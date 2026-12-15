@@ -19,6 +19,7 @@ def test_make_todo():
     assert r.json()["tool"] == "make_todo"
     assert "明天下午3点开会" in r.json()["result"]
 
+# TODO(W01-T03): 修复工具失败伪装成功后，改期望为明确错误响应
 def test_calculator_division_by_zero_fallback():
     r = client.post("/agent",json={"text": "calc 1/0"})
     assert "兜底" in r.json()["result"]
