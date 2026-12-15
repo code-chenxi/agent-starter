@@ -9,12 +9,20 @@ def test_health():
     assert r.json()["mode"] == "mock"
 
 def test_calculator():
-    r= client.post("/agent",json={"text" : "calc 12*8+5"})
+    r = client.post("/agent",json={"text" : "calc 12*8+5"})
     assert r.status_code == 200
     assert r.json() == {"tool": "calculator", "args": {"expr": "12*8+5"}, "result": "101"}, r.json()
 
 def test_make_todo():
-    r= client.post("/agent",json={"text": "todo 明天下午3点开会"})
+    r = client.post("/agent",json={"text": "todo 明天下午3点开会"})
     assert r.status_code == 200
     assert r.json()["tool"] == "make_todo"
     assert "明天下午3点开会" in r.json()["result"]
+
+def test_calculator_division_by_zero_fallback():
+    r = client.post("/agent",json={"text": "calc 1/0"})
+    assert "兜底" in r.json()["result"]
+
+def test_empty_text_rejected():
+    r = client.post("/agent",json={"text":""})
+    assert r.status_code == 422
