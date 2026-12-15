@@ -5,7 +5,7 @@
         -d '{"text": "calc 12*8+5"}'
 """
 from fastapi import FastAPI
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from agent_tools import TOOLS, mock_llm
 
@@ -14,6 +14,14 @@ app = FastAPI(title="Mock Agent")
 
 class AgentRequest(BaseModel):
     text: str = Field(min_length=1, max_length=500)
+
+    @field_validator("text")
+    @classmethod
+    def text_must_not_be_blank(cls,value:str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("text must not be blank")
+        return value
 
 
 @app.get("/health")
