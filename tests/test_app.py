@@ -12,3 +12,9 @@ def test_calculator():
     r= client.post("/agent",json={"text" : "calc 12*8+5"})
     assert r.status_code == 200
     assert r.json() == {"tool": "calculator", "args": {"expr": "12*8+5"}, "result": "101"}, r.json()
+
+def test_make_todo():
+    r= client.post("/agent",json={"text": "todo 明天下午3点开会"})
+    assert r.status_code == 200
+    assert r.json()["tool"] == "make_todo"
+    assert "明天下午3点开会" in r.json()["result"]
