@@ -27,3 +27,7 @@ def test_calculator_division_by_zero_fallback():
 def test_empty_text_rejected():
     r = client.post("/agent",json={"text":""})
     assert r.status_code == 422
+
+def test_whitespace_text_rejected():
+    r = client.post("/agent", json={"text": "   "})
+    assert r.status_code == 422
