@@ -1,0 +1,5 @@
+name: "github_via_muse_connector"
+title: "GitHub via Muse Connector"
+description: "Push code, open and manage pull requests, and handle issues on GitHub through Muse's connector with approval-gated writes; use whenever the user asks to push, commit to GitHub, create or update a PR, or create, comment on, or close an issue."
+category: "Work and knowledge"
+include_in_prompt: true
