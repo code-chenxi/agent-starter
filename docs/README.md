@@ -9,6 +9,10 @@
 3. `03-python_agent_12_week_execution_plan.md` —— ChatGPT 按评审意见重写的 12 周执行版（定稿，按此执行）
 4. `04-12周执行版评审与第1周清单.md` —— 执行版复核结论与第 1 周清单
 
+## skills/ 自定义 Skill
+
+- `github_via_muse_connector/` —— 通过 Muse 连接器操作 GitHub 的规范（推送、PR、Issue），正本在 Muse 虚拟机的自定义 skill 目录，这里是存档副本
+
 ## weekly/ 每周任务与复盘
 
 - `WEEK1.md` —— 第 1 周（2026-12-15 至 12-21）：修复 starter，建立 pytest 基础
