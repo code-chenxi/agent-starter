@@ -1,0 +1,14 @@
+# 文档索引
+
+## roadmap/ 学习路线与计划
+
+按产生顺序编号，记录路线从初稿到定稿的演进：
+
+1. `01-python_agent_development_roadmap.md` —— ChatGPT 初版路线（10 周 / 每天 3 小时）
+2. `02-AI应用开发路线评审与12周适配版.md` —— 对初版的评审与按每周 3–4 小时适配的版本
+3. `03-python_agent_12_week_execution_plan.md` —— ChatGPT 按评审意见重写的 12 周执行版（定稿，按此执行）
+4. `04-12周执行版评审与第1周清单.md` —— 执行版复核结论与第 1 周清单
+
+## weekly/ 每周任务与复盘
+
+- `WEEK1.md` —— 第 1 周（2026-12-15 至 12-21）：修复 starter，建立 pytest 基础
