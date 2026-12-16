@@ -1,6 +1,6 @@
 # 阶段 0 学习计划：前置基础（15 项）
 
-对应清单：[FastAPI 从零完整学习清单](../fastapi-prerequisites.md) 阶段 0（0.1–0.15）。
+对应清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md) 阶段 0（0.1–0.15）。
 节奏：6 次学习，每次 60–90 分钟，总计约 6–8 小时；按每周 3–4 小时算约 2 周。
 学法：每项先预测运行结果 → 在 openidea 亲手写一小段并运行 → 对照项目代码 → 口头讲清才算过。只看懂不打勾。
 
@@ -57,7 +57,7 @@
 
 ## 记录方式
 
-- 每学完一项：清单 `fastapi-prerequisites.md` 对应项打勾，笔记写进本目录（`docs/learning/stage0/`），由 Muse 提交推送（走 Issue/PR 流程），用户本地 Pull 同步。
+- 每学完一项：清单 `fastapi-prerequisites.md` 对应项打勾，笔记写进本目录（`docs/learning/stages/stage0/`），由 Muse 提交推送（走 Issue/PR 流程），用户本地 Pull 同步。
 - 已在第 1 周接触过的项（0.5、0.10、0.11、0.12、0.14、0.15）不跳过，但以快速验收为主，讲得清就过。
 
 ## 阶段 0 之后
