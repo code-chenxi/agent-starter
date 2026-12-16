@@ -31,3 +31,15 @@ def test_empty_text_rejected():
 def test_whitespace_text_rejected():
     r = client.post("/agent", json={"text": "   "})
     assert r.status_code == 422
+
+def test_calculator_rejects_bool():
+    r = client.post("/agent", json={"text": "calc True+1"})
+    assert "兜底" in r.json()["result"]
+
+def test_calculator_rejects_non_finite():
+    r = client.post("/agent", json={"text": "calc 1e999"})
+    assert "兜底" in r.json()["result"]
+
+def test_calculator_rejects_overflow_result():
+    r = client.post("/agent", json={"text": "calc 1e308*10"})
+    assert "兜底" in r.json()["result"]
