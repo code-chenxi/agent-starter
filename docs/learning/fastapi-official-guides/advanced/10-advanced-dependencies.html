@@ -1,0 +1,596 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>高级依赖项 - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"></head><body><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html" aria-current="page">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="../about/00-index.html">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><aside class="offline-sidebar" aria-label="文档目录"><a class="offline-guide-link" href="../python-types/00-python-types.html">Python 类型提示简介</a><a class="offline-guide-link" href="../tutorial/00-async.html">并发 async / await</a><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../tutorial/00-tutorial.html">教程 - 用户指南</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../tutorial/01-first-steps.html">第一步</a></li><li><a href="../tutorial/02-path-params.html">路径参数</a></li><li><a href="../tutorial/03-query-params.html">查询参数</a></li><li><a href="../tutorial/04-body.html">请求体</a></li><li><a href="../tutorial/05-query-params-str-validations.html">查询参数和字符串校验</a></li><li><a href="../tutorial/06-path-params-numeric-validations.html">路径参数和数值校验</a></li><li><a href="../tutorial/07-query-param-models.html">查询参数模型</a></li><li><a href="../tutorial/08-body-multiple-params.html">请求体 - 多个参数</a></li><li><a href="../tutorial/09-body-fields.html">请求体 - 字段</a></li><li><a href="../tutorial/10-body-nested-models.html">请求体 - 嵌套模型</a></li><li><a href="../tutorial/11-schema-extra-example.html">声明请求示例数据</a></li><li><a href="../tutorial/12-extra-data-types.html">额外数据类型</a></li><li><a href="../tutorial/13-cookie-params.html">Cookie 参数</a></li><li><a href="../tutorial/14-header-params.html">Header 参数</a></li><li><a href="../tutorial/15-cookie-param-models.html">Cookie 参数模型</a></li><li><a href="../tutorial/16-header-param-models.html">Header 参数模型</a></li><li><a href="../tutorial/17-response-model.html">响应模型 - 返回类型</a></li><li><a href="../tutorial/18-extra-models.html">更多模型</a></li><li><a href="../tutorial/19-response-status-code.html">响应状态码</a></li><li><a href="../tutorial/20-request-forms.html">表单数据</a></li><li><a href="../tutorial/21-request-form-models.html">表单模型</a></li><li><a href="../tutorial/22-request-files.html">请求文件</a></li><li><a href="../tutorial/23-request-forms-and-files.html">请求表单与文件</a></li><li><a href="../tutorial/24-handling-errors.html">处理错误</a></li><li><a href="../tutorial/25-path-operation-configuration.html">路径操作配置</a></li><li><a href="../tutorial/26-encoder.html">JSON 兼容编码器</a></li><li><a href="../tutorial/27-body-updates.html">请求体 - 更新数据</a></li><li><a href="../tutorial/28-dependencies.html">依赖项</a></li><li class="subchapter"><a href="../tutorial/29-dependencies-classes-as-dependencies.html">类作为依赖项</a></li><li class="subchapter"><a href="../tutorial/30-dependencies-sub-dependencies.html">子依赖项</a></li><li class="subchapter"><a href="../tutorial/31-dependencies-dependencies-in-path-operation-decorators.html">路径操作装饰器依赖项</a></li><li class="subchapter"><a href="../tutorial/32-dependencies-global-dependencies.html">全局依赖项</a></li><li class="subchapter"><a href="../tutorial/33-dependencies-dependencies-with-yield.html">使用 yield 的依赖项</a></li><li><a href="../tutorial/34-security.html">安全性</a></li><li class="subchapter"><a href="../tutorial/35-security-first-steps.html">安全 - 第一步</a></li><li class="subchapter"><a href="../tutorial/36-security-get-current-user.html">获取当前用户</a></li><li class="subchapter"><a href="../tutorial/37-security-simple-oauth2.html">OAuth2 实现简单的 Password 和 Bearer 验证</a></li><li class="subchapter"><a href="../tutorial/38-security-oauth2-jwt.html">使用密码（及哈希）的 OAuth2，基于 JWT 的 Bearer 令牌</a></li><li><a href="../tutorial/39-middleware.html">中间件</a></li><li><a href="../tutorial/40-cors.html">CORS（跨域资源共享）</a></li><li><a href="../tutorial/41-sql-databases.html">SQL（关系型）数据库</a></li><li><a href="../tutorial/42-bigger-applications.html">更大的应用 - 多个文件</a></li><li><a href="../tutorial/43-stream-json-lines.html">流式传输 JSON Lines</a></li><li><a href="../tutorial/44-server-sent-events.html">服务器发送事件（SSE）</a></li><li><a href="../tutorial/45-background-tasks.html">后台任务</a></li><li><a href="../tutorial/46-metadata.html">元数据和文档 URL</a></li><li><a href="../tutorial/47-frontend.html">前端</a></li><li><a href="../tutorial/48-static-files.html">静态文件</a></li><li><a href="../tutorial/49-testing.html">测试</a></li><li><a href="../tutorial/50-debugging.html">调试</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="00-advanced.html">高级用户指南</a><details class="offline-chapter-list" open><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="01-stream-data.html">流式数据</a></li><li><a href="02-path-operation-advanced-configuration.html">路径操作的高级配置</a></li><li><a href="03-additional-status-codes.html">额外的状态码</a></li><li><a href="04-response-directly.html">直接返回响应</a></li><li><a href="05-custom-response.html">自定义响应 - HTML、流、文件等</a></li><li><a href="06-additional-responses.html">OpenAPI 中的附加响应</a></li><li><a href="07-response-cookies.html">响应 Cookies</a></li><li><a href="08-response-headers.html">响应头</a></li><li><a href="09-response-change-status-code.html">响应 - 更改状态码</a></li><li><a href="10-advanced-dependencies.html" aria-current="page">高级依赖项</a></li><li><a href="11-security.html">高级安全</a></li><li class="subchapter"><a href="12-security-oauth2-scopes.html">OAuth2 作用域</a></li><li class="subchapter"><a href="13-security-http-basic-auth.html">HTTP 基础授权</a></li><li><a href="14-using-request-directly.html">直接使用 Request</a></li><li><a href="15-dataclasses.html">使用数据类</a></li><li><a href="16-middleware.html">高级中间件</a></li><li><a href="17-sub-applications.html">子应用 - 挂载</a></li><li><a href="18-behind-a-proxy.html">使用代理</a></li><li><a href="19-templates.html">模板</a></li><li><a href="20-websockets.html">WebSockets</a></li><li><a href="21-lifespan.html">Lifespan Dependencies</a></li><li><a href="22-opentelemetry.html">OpenTelemetry</a></li><li><a href="23-testing-websockets.html">测试 WebSockets</a></li><li><a href="24-testing-lifespan.html">Testing Lifespan Dependencies</a></li><li><a href="25-testing-dependencies.html">使用覆盖测试依赖项</a></li><li><a href="26-async-tests.html">异步测试</a></li><li><a href="27-settings.html">设置和环境变量</a></li><li><a href="28-openapi-callbacks.html">OpenAPI 回调</a></li><li><a href="29-openapi-webhooks.html">OpenAPI 网络钩子</a></li><li><a href="30-wsgi.html">包含 WSGI - Flask，Django，其它</a></li><li><a href="31-generate-clients.html">生成 SDK</a></li><li><a href="32-advanced-python-types.html">高级 Python 类型</a></li><li><a href="33-json-base64-bytes.html">在 JSON 中使用 Base64 表示字节</a></li><li><a href="34-strict-content-type.html">严格的 Content-Type 检查</a></li><li><a href="35-request-body-limits.html">请求体大小限制</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../deployment/00-index.html">部署</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../deployment/01-versions.html">关于 FastAPI 版本</a></li><li><a href="../deployment/02-fastapicloud.html">FastAPI Cloud</a></li><li><a href="../deployment/03-https.html">关于 HTTPS</a></li><li><a href="../deployment/04-manually.html">手动运行服务器</a></li><li><a href="../deployment/05-concepts.html">部署概念</a></li><li><a href="../deployment/06-cloud.html">在云服务商上部署 FastAPI</a></li><li><a href="../deployment/07-server-workers.html">服务器工作进程（Workers） - 使用 Uvicorn 的多工作进程模式</a></li><li><a href="../deployment/08-docker.html">容器中的 FastAPI - Docker</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../how-to/00-index.html">如何操作 - 诀窍</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../how-to/01-general.html">通用 - 如何操作 - 诀窍</a></li><li><a href="../how-to/02-migrate-from-pydantic-v1-to-pydantic-v2.html">从 Pydantic v1 迁移到 Pydantic v2</a></li><li><a href="../how-to/03-graphql.html">GraphQL</a></li><li><a href="../how-to/04-custom-request-and-route.html">自定义 Request 和 APIRoute 类</a></li><li><a href="../how-to/05-conditional-openapi.html">按条件配置 OpenAPI</a></li><li><a href="../how-to/06-extending-openapi.html">扩展 OpenAPI</a></li><li><a href="../how-to/07-separate-openapi-schemas.html">是否为输入和输出分别生成 OpenAPI JSON Schema</a></li><li><a href="../how-to/08-custom-docs-ui-assets.html">自托管自定义文档 UI 静态资源</a></li><li><a href="../how-to/09-configure-swagger-ui.html">配置 Swagger UI</a></li><li><a href="../how-to/10-testing-database.html">测试数据库</a></li><li><a href="../how-to/11-authentication-error-status-code.html">使用旧的 403 认证错误状态码</a></li></ol></details></div><a class="offline-guide-link" href="36-fastapi-cli.html">FastAPI CLI</a><a class="offline-guide-link" href="37-editor-support.html">编辑器支持</a><a class="offline-guide-link" href="38-ai-development.html">使用 AI 开发</a></aside><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="advanced-dependencies">高级依赖项<a class="headerlink" href="#advanced-dependencies" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="38-ai-development.html">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/advanced/advanced-dependencies/">英文版本</a></p>
+</details>
+<h2 id="parameterized-dependencies">参数化的依赖项<a class="headerlink" href="#parameterized-dependencies" title="Permanent link">&para;</a></h2>
+<p>目前我们看到的依赖项都是固定的函数或类。</p>
+<p>但有时你可能希望为依赖项设置参数，而不必声明许多不同的函数或类。</p>
+<p>假设我们要有一个依赖项，用来检查查询参数 <code>q</code> 是否包含某个固定内容。</p>
+<p>但我们希望能够把这个固定内容参数化。</p>
+<h2 id="a-callable-instance">“可调用”的实例<a class="headerlink" href="#a-callable-instance" title="Permanent link">&para;</a></h2>
+<p>在 Python 中，可以让某个类的实例变成“可调用对象”（callable）。</p>
+<p>这里指的是类的实例（类本身已经是可调用的），而不是类本身。</p>
+<p>为此，声明一个 <code>__call__</code> 方法：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">FixedContentQueryChecker</span><span class="p">:</span>
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fixed_content</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">        <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="o">=</span> <span class="n">fixed_content</span>
+</div><div class="line">
+</div><div class="line hl">    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">):</span>
+</div><div class="line">        <span class="k">if</span> <span class="n">q</span><span class="p">:</span>
+</div><div class="line">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="ow">in</span> <span class="n">q</span>
+</div><div class="line">        <span class="k">return</span> <span class="kc">False</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">checker</span> <span class="o">=</span> <span class="n">FixedContentQueryChecker</span><span class="p">(</span><span class="s2">&quot;bar&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/query-checker/&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_query_check</span><span class="p">(</span><span class="n">fixed_content_included</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">checker</span><span class="p">)]):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;fixed_content_in_query&quot;</span><span class="p">:</span> <span class="n">fixed_content_included</span><span class="p">}</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:1"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">FixedContentQueryChecker</span><span class="p">:</span>
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fixed_content</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">        <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="o">=</span> <span class="n">fixed_content</span>
+</div><div class="line">
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">):</span>
+</div><div class="line">        <span class="k">if</span> <span class="n">q</span><span class="p">:</span>
+</div><div class="line">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="ow">in</span> <span class="n">q</span>
+</div><div class="line">        <span class="k">return</span> <span class="kc">False</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">checker</span> <span class="o">=</span> <span class="n">FixedContentQueryChecker</span><span class="p">(</span><span class="s2">&quot;bar&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/query-checker/&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_query_check</span><span class="p">(</span><span class="n">fixed_content_included</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">checker</span><span class="p">)):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;fixed_content_in_query&quot;</span><span class="p">:</span> <span class="n">fixed_content_included</span><span class="p">}</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<p>在这种情况下，<strong>FastAPI</strong> 会使用这个 <code>__call__</code> 来检查附加参数和子依赖，并且稍后会调用它，把返回值传递给你的<em>路径操作函数</em>中的参数。</p>
+<h2 id="parameterize-the-instance">参数化实例<a class="headerlink" href="#parameterize-the-instance" title="Permanent link">&para;</a></h2>
+<p>现在，我们可以用 <code>__init__</code> 声明实例的参数，用来“参数化”这个依赖项：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">FixedContentQueryChecker</span><span class="p">:</span>
+</div><div class="line hl">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fixed_content</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">        <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="o">=</span> <span class="n">fixed_content</span>
+</div><div class="line">
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">):</span>
+</div><div class="line">        <span class="k">if</span> <span class="n">q</span><span class="p">:</span>
+</div><div class="line">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="ow">in</span> <span class="n">q</span>
+</div><div class="line">        <span class="k">return</span> <span class="kc">False</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">checker</span> <span class="o">=</span> <span class="n">FixedContentQueryChecker</span><span class="p">(</span><span class="s2">&quot;bar&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/query-checker/&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_query_check</span><span class="p">(</span><span class="n">fixed_content_included</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">checker</span><span class="p">)]):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;fixed_content_in_query&quot;</span><span class="p">:</span> <span class="n">fixed_content_included</span><span class="p">}</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:1"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">FixedContentQueryChecker</span><span class="p">:</span>
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fixed_content</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">        <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="o">=</span> <span class="n">fixed_content</span>
+</div><div class="line">
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">):</span>
+</div><div class="line">        <span class="k">if</span> <span class="n">q</span><span class="p">:</span>
+</div><div class="line">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="ow">in</span> <span class="n">q</span>
+</div><div class="line">        <span class="k">return</span> <span class="kc">False</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">checker</span> <span class="o">=</span> <span class="n">FixedContentQueryChecker</span><span class="p">(</span><span class="s2">&quot;bar&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/query-checker/&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_query_check</span><span class="p">(</span><span class="n">fixed_content_included</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">checker</span><span class="p">)):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;fixed_content_in_query&quot;</span><span class="p">:</span> <span class="n">fixed_content_included</span><span class="p">}</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<p>在本例中，<strong>FastAPI</strong> 不会接触或关心 <code>__init__</code>，我们会在自己的代码中直接使用它。</p>
+<h2 id="create-an-instance">创建实例<a class="headerlink" href="#create-an-instance" title="Permanent link">&para;</a></h2>
+<p>我们可以这样创建该类的实例：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">FixedContentQueryChecker</span><span class="p">:</span>
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fixed_content</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">        <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="o">=</span> <span class="n">fixed_content</span>
+</div><div class="line">
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">):</span>
+</div><div class="line">        <span class="k">if</span> <span class="n">q</span><span class="p">:</span>
+</div><div class="line">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="ow">in</span> <span class="n">q</span>
+</div><div class="line">        <span class="k">return</span> <span class="kc">False</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="n">checker</span> <span class="o">=</span> <span class="n">FixedContentQueryChecker</span><span class="p">(</span><span class="s2">&quot;bar&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/query-checker/&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_query_check</span><span class="p">(</span><span class="n">fixed_content_included</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">checker</span><span class="p">)]):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;fixed_content_in_query&quot;</span><span class="p">:</span> <span class="n">fixed_content_included</span><span class="p">}</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:1"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">FixedContentQueryChecker</span><span class="p">:</span>
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fixed_content</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">        <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="o">=</span> <span class="n">fixed_content</span>
+</div><div class="line">
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">):</span>
+</div><div class="line">        <span class="k">if</span> <span class="n">q</span><span class="p">:</span>
+</div><div class="line">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="ow">in</span> <span class="n">q</span>
+</div><div class="line">        <span class="k">return</span> <span class="kc">False</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">checker</span> <span class="o">=</span> <span class="n">FixedContentQueryChecker</span><span class="p">(</span><span class="s2">&quot;bar&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/query-checker/&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_query_check</span><span class="p">(</span><span class="n">fixed_content_included</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">checker</span><span class="p">)):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;fixed_content_in_query&quot;</span><span class="p">:</span> <span class="n">fixed_content_included</span><span class="p">}</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<p>这样就把依赖项“参数化”了，现在它内部带有属性 <code>checker.fixed_content</code> 的值 <code>"bar"</code>。</p>
+<h2 id="use-the-instance-as-a-dependency">把实例作为依赖项<a class="headerlink" href="#use-the-instance-as-a-dependency" title="Permanent link">&para;</a></h2>
+<p>然后，我们可以在 <code>Depends(checker)</code> 中使用这个 <code>checker</code>，而不是 <code>Depends(FixedContentQueryChecker)</code>，因为依赖项是实例 <code>checker</code>，不是类本身。</p>
+<p>解析依赖项时，<strong>FastAPI</strong> 会像这样调用 <code>checker</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">checker</span><span class="p">(</span><span class="n">q</span><span class="o">=</span><span class="s2">&quot;somequery&quot;</span><span class="p">)</span>
+</div></code></pre></div>
+<p>...并将其返回值作为依赖项的值，传给我们的<em>路径操作函数</em>中的参数 <code>fixed_content_included</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">FixedContentQueryChecker</span><span class="p">:</span>
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fixed_content</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">        <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="o">=</span> <span class="n">fixed_content</span>
+</div><div class="line">
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">):</span>
+</div><div class="line">        <span class="k">if</span> <span class="n">q</span><span class="p">:</span>
+</div><div class="line">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="ow">in</span> <span class="n">q</span>
+</div><div class="line">        <span class="k">return</span> <span class="kc">False</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">checker</span> <span class="o">=</span> <span class="n">FixedContentQueryChecker</span><span class="p">(</span><span class="s2">&quot;bar&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/query-checker/&quot;</span><span class="p">)</span>
+</div><div class="line hl"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_query_check</span><span class="p">(</span><span class="n">fixed_content_included</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">checker</span><span class="p">)]):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;fixed_content_in_query&quot;</span><span class="p">:</span> <span class="n">fixed_content_included</span><span class="p">}</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:1"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">FixedContentQueryChecker</span><span class="p">:</span>
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fixed_content</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">        <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="o">=</span> <span class="n">fixed_content</span>
+</div><div class="line">
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">):</span>
+</div><div class="line">        <span class="k">if</span> <span class="n">q</span><span class="p">:</span>
+</div><div class="line">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fixed_content</span> <span class="ow">in</span> <span class="n">q</span>
+</div><div class="line">        <span class="k">return</span> <span class="kc">False</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">checker</span> <span class="o">=</span> <span class="n">FixedContentQueryChecker</span><span class="p">(</span><span class="s2">&quot;bar&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/query-checker/&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_query_check</span><span class="p">(</span><span class="n">fixed_content_included</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">checker</span><span class="p">)):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;fixed_content_in_query&quot;</span><span class="p">:</span> <span class="n">fixed_content_included</span><span class="p">}</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>这些看起来可能有些牵强，目前它的用处也许还不太明显。</p>
+<p>这些示例刻意保持简单，但展示了整体的工作方式。</p>
+<p>在安全相关的章节里，有一些工具函数就是以相同的方式实现的。</p>
+<p>如果你理解了这里的内容，你就已经知道那些安全工具在底层是如何工作的。</p>
+</div>
+<h2 id="limit-dependency-concurrency">限制依赖项并发数<a class="headerlink" href="#limit-dependency-concurrency" title="Permanent link">&para;</a></h2>
+<p>在某些情况下，你可能希望限制同时使用某个依赖项的请求数量。</p>
+<p>例如，你的数据库可用连接数可能有限。你可以让新请求在创建会话之前等待，直到另一个请求使用完它的会话。</p>
+<p>你可以通过 <code>Depends()</code> 中的 <code>max_concurrency</code> 来实现这一点。</p>
+<p>我们来更新 <a href="../tutorial/41-sql-databases.html">SQL 数据库教程</a>中的 <code>SessionDep</code> 别名：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">SessionDep</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Session</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_session</span><span class="p">,</span> <span class="n">max_concurrency</span><span class="o">=</span><span class="mi">5</span><span class="p">)]</span>
+</div></code></pre></div>
+<p>现在，最多可以有<strong>五个请求</strong>同时通过这个依赖项保持数据库会话打开。</p>
+<p>如果另一个请求需要会话，它会等待，直到其中一个会话关闭。</p>
+<p>等待期间，它<strong>不会占用工作线程</strong>，因此这些线程可以运行其他代码。</p>
+<p>该值必须是正整数。默认值是 <code>None</code>，表示 FastAPI 不限制该依赖项同时运行的次数。</p>
+<h3 id="share-the-limit-between-routes">在路由之间共享限制<a class="headerlink" href="#share-the-limit-between-routes" title="Permanent link">&para;</a></h3>
+<p>该示例中的所有路由都使用同一个 <code>SessionDep</code> 别名，因此它们共享五个会话的限制。</p>
+<p>要共享限制，请复用<strong>同一个 <code>Depends()</code> 对象</strong>，例如像这里一样在 <code>Annotated</code> 别名中使用它。</p>
+<p>如果你为每个路由都编写一个新的 <code>Depends(get_session, max_concurrency=5)</code>，那么每个路由都会有各自独立的五个会话的限制。即使它们都使用同一个 <code>get_session</code> 函数，也是如此。</p>
+<p>在另一个应用中复用同一个 <code>SessionDep</code> 也会共享限制，前提是两个应用运行在同一个事件循环中。这也包括挂载的应用。</p>
+<p>例如，如果两个应用为同一个数据库连接池使用这个 <code>SessionDep</code>，那么它们通过这个依赖项总共最多可以保持五个会话打开。</p>
+<p>如果这些应用使用不同的连接池，并且需要独立的限制，请为每个应用创建单独的 <code>Depends()</code> 对象。</p>
+<h3 id="close-the-session-before-allowing-another-one">关闭会话后再允许创建下一个<a class="headerlink" href="#close-the-session-before-allowing-another-one" title="Permanent link">&para;</a></h3>
+<p>在这个示例中，<code>get_session</code> 使用了 <code>yield</code>。在退出代码完成会话关闭之前，该会话会一直占用并发名额。</p>
+<p>依赖项的 <code>scope</code> 决定了退出代码何时运行：</p>
+<ul>
+<li>使用默认的 <code>scope="request"</code> 时，它会在响应发送之后运行。</li>
+<li>使用 <code>scope="function"</code> 时，它会在<em>路径操作函数</em>结束后、发送响应之前运行。</li>
+</ul>
+<p>你可以阅读关于<a href="../tutorial/33-dependencies-dependencies-with-yield.html#early-exit-and-scope">提前退出与作用域</a>的更多内容。</p>
+<p>对于不带 <code>yield</code> 的依赖项，调用只会在函数结束之前占用并发名额。</p>
+<p>如果你在 WebSocket 处理函数中使用带 <code>yield</code> 的依赖项，它会一直占用并发名额，直到处理函数退出且依赖项的退出代码执行完毕。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>复用<a href="../tutorial/30-dependencies-sub-dependencies.html#using-the-same-dependency-multiple-times">缓存的依赖项值</a>不会再次占用并发名额。如果不同的声明共享该值，只有实际调用依赖项的声明才会占用其自身的并发名额。</p>
+</div>
+<h3 id="choose-a-limit-for-your-application">为应用选择限制值<a class="headerlink" href="#choose-a-limit-for-your-application" title="Permanent link">&para;</a></h3>
+<p>根据这些会话可用的数据库连接数，选择合适的限制值。</p>
+<p>如果应用的其他部分也使用这些连接，请为它们预留空间。FastAPI 不知道你的数据库连接池大小。</p>
+<p>每个工作进程都有自己的限制。例如，使用这个依赖项的两个工作进程总共最多可以保持十个会话打开。</p>
+<div class="admonition note">
+<p class="admonition-title">技术细节</p>
+<p>每个事件循环的限制也是独立的。在不同事件循环中运行的应用不会共享限制，即使它们复用了同一个 <code>Depends()</code> 对象。</p>
+</div>
+<h3 id="dependencies-that-need-more-than-one-resource">需要多个资源的依赖项<a class="headerlink" href="#dependencies-that-need-more-than-one-resource" title="Permanent link">&para;</a></h3>
+<p>FastAPI 会先运行依赖项的子依赖项，然后再应用该依赖项的限制。</p>
+<p>因此，要限制数据库会话数，请在创建会话的 <code>Depends(get_session, ...)</code> 上设置 <code>max_concurrency</code>。</p>
+<p>如果一个请求在仍持有某个会话时又需要另一个会话，而持有的会话只有在请求结束时才会关闭，那么该请求可能会陷入阻塞。</p>
+<p>例如，假设同一个请求两次使用了一个共享的 <code>Depends(get_session, max_concurrency=1, use_cache=False)</code>。</p>
+<p>第一次调用创建一个会话。第二次调用等待该会话关闭。但第一个会话必须等请求结束才能关闭，而请求正在等待第二次调用。</p>
+<p>两个请求也可能陷入阻塞：一个持有会话并等待另一个资源，而另一个持有该资源并等待会话。</p>
+<p>如果你的请求需要多个资源，请按相同的顺序获取它们。FastAPI 会分别应用每个限制，不会提前预留请求所需的全部资源。</p>
+<h2 id="dependencies-with-yield-httpexception-except-and-background-tasks">带 <code>yield</code> 的依赖项、<code>HTTPException</code>、<code>except</code> 与后台任务<a class="headerlink" href="#dependencies-with-yield-httpexception-except-and-background-tasks" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>你很可能不需要了解这些技术细节。</p>
+<p>这些细节主要在你的 FastAPI 应用版本低于 0.121.0 且你正遇到带 <code>yield</code> 的依赖项问题时才有用。</p>
+</div>
+<p>带 <code>yield</code> 的依赖项随着时间演进以覆盖不同用例并修复一些问题，下面是变更摘要。</p>
+<h3 id="dependencies-with-yield-and-scope">带 <code>yield</code> 的依赖项与 <code>scope</code><a class="headerlink" href="#dependencies-with-yield-and-scope" title="Permanent link">&para;</a></h3>
+<p>在 0.121.0 版本中，FastAPI 为带 <code>yield</code> 的依赖项新增了 <code>Depends(scope="function")</code> 的支持。</p>
+<p>使用 <code>Depends(scope="function")</code> 时，<code>yield</code> 之后的退出代码会在<em>路径操作函数</em>结束后、响应发送给客户端之前立即执行。</p>
+<p>而当使用默认的 <code>Depends(scope="request")</code> 时，<code>yield</code> 之后的退出代码会在响应发送之后执行。</p>
+<p>你可以在文档 <a href="../tutorial/33-dependencies-dependencies-with-yield.html#early-exit-and-scope">带 <code>yield</code> 的依赖项 - 提前退出与 <code>scope</code></a> 中了解更多。</p>
+<h3 id="dependencies-with-yield-and-streamingresponse-technical-details">带 <code>yield</code> 的依赖项与 <code>StreamingResponse</code>（技术细节）<a class="headerlink" href="#dependencies-with-yield-and-streamingresponse-technical-details" title="Permanent link">&para;</a></h3>
+<p>在 FastAPI 0.118.0 之前，如果你使用带 <code>yield</code> 的依赖项，它会在<em>路径操作函数</em>返回后、发送响应之前运行 <code>yield</code> 之后的退出代码。</p>
+<p>这样做的目的是避免在等待响应通过网络传输期间不必要地占用资源。</p>
+<p>这也意味着，如果你返回的是 <code>StreamingResponse</code>，那么该带 <code>yield</code> 的依赖项的退出代码会在开始发送响应前就已经执行完毕。</p>
+<p>例如，如果你在带 <code>yield</code> 的依赖项中持有一个数据库会话，那么 <code>StreamingResponse</code> 在流式发送数据时将无法使用该会话，因为会话已经在 <code>yield</code> 之后的退出代码里被关闭了。</p>
+<p>在 0.118.0 中，这一行为被回退为：让 <code>yield</code> 之后的退出代码在响应发送之后再执行。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>如你在下文所见，这与 0.106.0 之前的行为非常相似，但对若干边界情况做了改进和修复。</p>
+</div>
+<h4 id="use-cases-with-early-exit-code">需要提前执行退出代码的用例<a class="headerlink" href="#use-cases-with-early-exit-code" title="Permanent link">&para;</a></h4>
+<p>在某些特定条件下，旧的行为（在发送响应之前执行带 <code>yield</code> 依赖项的退出代码）会更有利。</p>
+<p>例如，设想你在带 <code>yield</code> 的依赖项中仅用数据库会话来校验用户，而在<em>路径操作函数</em>中并不会再次使用该会话；同时，响应需要很长时间才能发送完，比如一个缓慢发送数据的 <code>StreamingResponse</code>，且它出于某种原因并不使用数据库。</p>
+<p>这种情况下，会一直持有数据库会话直到响应发送完毕；但如果并不再使用它，就没有必要一直占用。</p>
+<p>代码可能如下：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">HTTPException</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamingResponse</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">sqlmodel</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">Session</span><span class="p">,</span> <span class="n">SQLModel</span><span class="p">,</span> <span class="n">create_engine</span>
+</div><div class="line">
+</div><div class="line"><span class="n">engine</span> <span class="o">=</span> <span class="n">create_engine</span><span class="p">(</span><span class="s2">&quot;postgresql+psycopg://postgres:postgres@localhost/db&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">SQLModel</span><span class="p">,</span> <span class="n">table</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+</div><div class="line">    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</div><div class="line">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_session</span><span class="p">():</span>
+</div><div class="line">    <span class="k">with</span> <span class="n">Session</span><span class="p">(</span><span class="n">engine</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">session</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Session</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_session</span><span class="p">)]):</span>
+</div><div class="line">    <span class="n">user</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">User</span><span class="p">,</span> <span class="n">user_id</span><span class="p">)</span>
+</div><div class="line">    <span class="k">if</span> <span class="ow">not</span> <span class="n">user</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">403</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Not authorized&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">generate_stream</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">    <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">query</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">ch</span>
+</div><div class="line">        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/generate&quot;</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_user</span><span class="p">)])</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">StreamingResponse</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="n">generate_stream</span><span class="p">(</span><span class="n">query</span><span class="p">))</span>
+</div></code></pre></div>
+<p>退出代码（自动关闭 <code>Session</code>）位于：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="c1"># Code above omitted 👆</span>
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_session</span><span class="p">():</span>
+</div><div class="line">    <span class="k">with</span> <span class="n">Session</span><span class="p">(</span><span class="n">engine</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">session</span>
+</div><div class="line">
+</div><div class="line"><span class="c1"># Code below omitted 👇</span>
+</div></code></pre></div>
+<details>
+<summary>👀 Full file preview</summary>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">HTTPException</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamingResponse</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">sqlmodel</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">Session</span><span class="p">,</span> <span class="n">SQLModel</span><span class="p">,</span> <span class="n">create_engine</span>
+</div><div class="line">
+</div><div class="line"><span class="n">engine</span> <span class="o">=</span> <span class="n">create_engine</span><span class="p">(</span><span class="s2">&quot;postgresql+psycopg://postgres:postgres@localhost/db&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">SQLModel</span><span class="p">,</span> <span class="n">table</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+</div><div class="line">    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</div><div class="line">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_session</span><span class="p">():</span>
+</div><div class="line">    <span class="k">with</span> <span class="n">Session</span><span class="p">(</span><span class="n">engine</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">session</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Session</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_session</span><span class="p">)]):</span>
+</div><div class="line">    <span class="n">user</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">User</span><span class="p">,</span> <span class="n">user_id</span><span class="p">)</span>
+</div><div class="line">    <span class="k">if</span> <span class="ow">not</span> <span class="n">user</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">403</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Not authorized&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">generate_stream</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">    <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">query</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">ch</span>
+</div><div class="line">        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/generate&quot;</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_user</span><span class="p">)])</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">StreamingResponse</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="n">generate_stream</span><span class="p">(</span><span class="n">query</span><span class="p">))</span>
+</div></code></pre></div>
+</details>
+<p>...会在响应把慢速数据发送完之后才运行：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="c1"># Code above omitted 👆</span>
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">generate_stream</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line hl">    <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">query</span><span class="p">:</span>
+</div><div class="line hl">        <span class="k">yield</span> <span class="n">ch</span>
+</div><div class="line hl">        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/generate&quot;</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_user</span><span class="p">)])</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">StreamingResponse</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="n">generate_stream</span><span class="p">(</span><span class="n">query</span><span class="p">))</span>
+</div></code></pre></div>
+<details>
+<summary>👀 Full file preview</summary>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">HTTPException</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamingResponse</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">sqlmodel</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">Session</span><span class="p">,</span> <span class="n">SQLModel</span><span class="p">,</span> <span class="n">create_engine</span>
+</div><div class="line">
+</div><div class="line"><span class="n">engine</span> <span class="o">=</span> <span class="n">create_engine</span><span class="p">(</span><span class="s2">&quot;postgresql+psycopg://postgres:postgres@localhost/db&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">SQLModel</span><span class="p">,</span> <span class="n">table</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+</div><div class="line">    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</div><div class="line">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_session</span><span class="p">():</span>
+</div><div class="line">    <span class="k">with</span> <span class="n">Session</span><span class="p">(</span><span class="n">engine</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">session</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Session</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_session</span><span class="p">)]):</span>
+</div><div class="line">    <span class="n">user</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">User</span><span class="p">,</span> <span class="n">user_id</span><span class="p">)</span>
+</div><div class="line">    <span class="k">if</span> <span class="ow">not</span> <span class="n">user</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">403</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Not authorized&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">generate_stream</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line hl">    <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">query</span><span class="p">:</span>
+</div><div class="line hl">        <span class="k">yield</span> <span class="n">ch</span>
+</div><div class="line hl">        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/generate&quot;</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_user</span><span class="p">)])</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">StreamingResponse</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="n">generate_stream</span><span class="p">(</span><span class="n">query</span><span class="p">))</span>
+</div></code></pre></div>
+</details>
+<p>但由于 <code>generate_stream()</code> 并不使用数据库会话，因此在发送响应期间保持会话打开并非必要。</p>
+<p>如果你使用的是 SQLModel（或 SQLAlchemy）并碰到这种特定用例，你可以在不再需要时显式关闭会话：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="c1"># Code above omitted 👆</span>
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Session</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_session</span><span class="p">)]):</span>
+</div><div class="line">    <span class="n">user</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">User</span><span class="p">,</span> <span class="n">user_id</span><span class="p">)</span>
+</div><div class="line">    <span class="k">if</span> <span class="ow">not</span> <span class="n">user</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">403</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Not authorized&quot;</span><span class="p">)</span>
+</div><div class="line hl">    <span class="n">session</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line"><span class="c1"># Code below omitted 👇</span>
+</div></code></pre></div>
+<details>
+<summary>👀 Full file preview</summary>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">HTTPException</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamingResponse</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">sqlmodel</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">Session</span><span class="p">,</span> <span class="n">SQLModel</span><span class="p">,</span> <span class="n">create_engine</span>
+</div><div class="line">
+</div><div class="line"><span class="n">engine</span> <span class="o">=</span> <span class="n">create_engine</span><span class="p">(</span><span class="s2">&quot;postgresql+psycopg://postgres:postgres@localhost/db&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">SQLModel</span><span class="p">,</span> <span class="n">table</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+</div><div class="line">    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</div><div class="line">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_session</span><span class="p">():</span>
+</div><div class="line">    <span class="k">with</span> <span class="n">Session</span><span class="p">(</span><span class="n">engine</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">session</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Session</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_session</span><span class="p">)]):</span>
+</div><div class="line">    <span class="n">user</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">User</span><span class="p">,</span> <span class="n">user_id</span><span class="p">)</span>
+</div><div class="line">    <span class="k">if</span> <span class="ow">not</span> <span class="n">user</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">403</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Not authorized&quot;</span><span class="p">)</span>
+</div><div class="line hl">    <span class="n">session</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">generate_stream</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">    <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">query</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">ch</span>
+</div><div class="line">        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/generate&quot;</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_user</span><span class="p">)])</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">StreamingResponse</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="n">generate_stream</span><span class="p">(</span><span class="n">query</span><span class="p">))</span>
+</div></code></pre></div>
+</details>
+<p>这样会话会释放数据库连接，让其他请求可以使用。</p>
+<p>如果你还有其他需要在 <code>yield</code> 依赖项中提前退出的用例，请创建一个 <a href="https://github.com/fastapi/fastapi/discussions/new?category=questions">GitHub 讨论问题</a>，说明你的具体用例以及为何提前关闭会对你有帮助。</p>
+<p>如果确有有力的用例需要提前关闭，我会考虑新增一种选择性启用提前关闭的方式。</p>
+<h3 id="dependencies-with-yield-and-except-technical-details">带 <code>yield</code> 的依赖项与 <code>except</code>（技术细节）<a class="headerlink" href="#dependencies-with-yield-and-except-technical-details" title="Permanent link">&para;</a></h3>
+<p>在 FastAPI 0.110.0 之前，如果你在带 <code>yield</code> 的依赖项中用 <code>except</code> 捕获了一个异常，并且没有再次抛出它，那么该异常会被自动抛出/转发给任意异常处理器或内部服务器错误处理器。</p>
+<p>在 0.110.0 中对此作出了变更，以修复将异常转发为未处理（内部服务器错误）时造成的内存消耗问题，并使其与常规 Python 代码的行为保持一致。</p>
+<h3 id="background-tasks-and-dependencies-with-yield-technical-details">后台任务与带 <code>yield</code> 的依赖项（技术细节）<a class="headerlink" href="#background-tasks-and-dependencies-with-yield-technical-details" title="Permanent link">&para;</a></h3>
+<p>在 FastAPI 0.106.0 之前，<code>yield</code> 之后抛出异常是不可行的，因为带 <code>yield</code> 的依赖项中的退出代码会在响应发送之后才执行，此时<a href="../tutorial/24-handling-errors.html#install-custom-exception-handlers">异常处理器</a>已经运行完毕。</p>
+<p>之所以这样设计，主要是为了允许在后台任务中继续使用依赖项通过 <code>yield</code>“产出”的对象，因为退出代码会在后台任务完成之后才执行。</p>
+<p>在 FastAPI 0.106.0 中，这一行为被修改，目的是避免在等待响应通过网络传输时一直占用资源。</p>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>另外，后台任务通常是一段独立的逻辑，应该单独处理，并使用它自己的资源（例如它自己的数据库连接）。</p>
+<p>因此，这样做你的代码通常会更清晰。</p>
+</div>
+<p>如果你过去依赖于旧行为，现在应在后台任务内部自行创建所需资源，并且只在内部使用不依赖于带 <code>yield</code> 依赖项资源的数据。</p>
+<p>例如，不要复用相同的数据库会话，而是在后台任务内部创建一个新的会话，并用这个新会话从数据库获取对象。然后，不是把数据库对象本身作为参数传给后台任务函数，而是传递该对象的 ID，并在后台任务函数内部再次获取该对象。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="09-response-change-status-code.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>响应 - 更改状态码</span></a><a class="pn-next" href="11-security.html"><span class="pn-label">下一页</span><span class="pn-title">高级安全<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#parameterized-dependencies">参数化的依赖项</a></li><li><a href="#a-callable-instance">“可调用”的实例</a></li><li><a href="#parameterize-the-instance">参数化实例</a></li><li><a href="#create-an-instance">创建实例</a></li><li><a href="#use-the-instance-as-a-dependency">把实例作为依赖项</a></li><li><a href="#limit-dependency-concurrency">限制依赖项并发数</a></li><li class="subheading"><a href="#share-the-limit-between-routes">在路由之间共享限制</a></li><li class="subheading"><a href="#close-the-session-before-allowing-another-one">关闭会话后再允许创建下一个</a></li><li class="subheading"><a href="#choose-a-limit-for-your-application">为应用选择限制值</a></li><li class="subheading"><a href="#dependencies-that-need-more-than-one-resource">需要多个资源的依赖项</a></li><li><a href="#dependencies-with-yield-httpexception-except-and-background-tasks">带 <code>yield</code> 的依赖项、<code>HTTPException</code>、<code>except</code> 与后台任务</a></li><li class="subheading"><a href="#dependencies-with-yield-and-scope">带 <code>yield</code> 的依赖项与 <code>scope</code></a></li><li class="subheading"><a href="#dependencies-with-yield-and-streamingresponse-technical-details">带 <code>yield</code> 的依赖项与 <code>StreamingResponse</code>（技术细节）</a></li><li class="subheading"><a href="#use-cases-with-early-exit-code">需要提前执行退出代码的用例</a></li><li class="subheading"><a href="#dependencies-with-yield-and-except-technical-details">带 <code>yield</code> 的依赖项与 <code>except</code>（技术细节）</a></li><li class="subheading"><a href="#background-tasks-and-dependencies-with-yield-technical-details">后台任务与带 <code>yield</code> 的依赖项（技术细节）</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/advanced/advanced-dependencies/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"></script></body></html>

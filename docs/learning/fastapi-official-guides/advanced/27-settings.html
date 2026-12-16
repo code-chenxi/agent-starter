@@ -1,0 +1,609 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>设置和环境变量 - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"></head><body><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html" aria-current="page">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="../about/00-index.html">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><aside class="offline-sidebar" aria-label="文档目录"><a class="offline-guide-link" href="../python-types/00-python-types.html">Python 类型提示简介</a><a class="offline-guide-link" href="../tutorial/00-async.html">并发 async / await</a><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../tutorial/00-tutorial.html">教程 - 用户指南</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../tutorial/01-first-steps.html">第一步</a></li><li><a href="../tutorial/02-path-params.html">路径参数</a></li><li><a href="../tutorial/03-query-params.html">查询参数</a></li><li><a href="../tutorial/04-body.html">请求体</a></li><li><a href="../tutorial/05-query-params-str-validations.html">查询参数和字符串校验</a></li><li><a href="../tutorial/06-path-params-numeric-validations.html">路径参数和数值校验</a></li><li><a href="../tutorial/07-query-param-models.html">查询参数模型</a></li><li><a href="../tutorial/08-body-multiple-params.html">请求体 - 多个参数</a></li><li><a href="../tutorial/09-body-fields.html">请求体 - 字段</a></li><li><a href="../tutorial/10-body-nested-models.html">请求体 - 嵌套模型</a></li><li><a href="../tutorial/11-schema-extra-example.html">声明请求示例数据</a></li><li><a href="../tutorial/12-extra-data-types.html">额外数据类型</a></li><li><a href="../tutorial/13-cookie-params.html">Cookie 参数</a></li><li><a href="../tutorial/14-header-params.html">Header 参数</a></li><li><a href="../tutorial/15-cookie-param-models.html">Cookie 参数模型</a></li><li><a href="../tutorial/16-header-param-models.html">Header 参数模型</a></li><li><a href="../tutorial/17-response-model.html">响应模型 - 返回类型</a></li><li><a href="../tutorial/18-extra-models.html">更多模型</a></li><li><a href="../tutorial/19-response-status-code.html">响应状态码</a></li><li><a href="../tutorial/20-request-forms.html">表单数据</a></li><li><a href="../tutorial/21-request-form-models.html">表单模型</a></li><li><a href="../tutorial/22-request-files.html">请求文件</a></li><li><a href="../tutorial/23-request-forms-and-files.html">请求表单与文件</a></li><li><a href="../tutorial/24-handling-errors.html">处理错误</a></li><li><a href="../tutorial/25-path-operation-configuration.html">路径操作配置</a></li><li><a href="../tutorial/26-encoder.html">JSON 兼容编码器</a></li><li><a href="../tutorial/27-body-updates.html">请求体 - 更新数据</a></li><li><a href="../tutorial/28-dependencies.html">依赖项</a></li><li class="subchapter"><a href="../tutorial/29-dependencies-classes-as-dependencies.html">类作为依赖项</a></li><li class="subchapter"><a href="../tutorial/30-dependencies-sub-dependencies.html">子依赖项</a></li><li class="subchapter"><a href="../tutorial/31-dependencies-dependencies-in-path-operation-decorators.html">路径操作装饰器依赖项</a></li><li class="subchapter"><a href="../tutorial/32-dependencies-global-dependencies.html">全局依赖项</a></li><li class="subchapter"><a href="../tutorial/33-dependencies-dependencies-with-yield.html">使用 yield 的依赖项</a></li><li><a href="../tutorial/34-security.html">安全性</a></li><li class="subchapter"><a href="../tutorial/35-security-first-steps.html">安全 - 第一步</a></li><li class="subchapter"><a href="../tutorial/36-security-get-current-user.html">获取当前用户</a></li><li class="subchapter"><a href="../tutorial/37-security-simple-oauth2.html">OAuth2 实现简单的 Password 和 Bearer 验证</a></li><li class="subchapter"><a href="../tutorial/38-security-oauth2-jwt.html">使用密码（及哈希）的 OAuth2，基于 JWT 的 Bearer 令牌</a></li><li><a href="../tutorial/39-middleware.html">中间件</a></li><li><a href="../tutorial/40-cors.html">CORS（跨域资源共享）</a></li><li><a href="../tutorial/41-sql-databases.html">SQL（关系型）数据库</a></li><li><a href="../tutorial/42-bigger-applications.html">更大的应用 - 多个文件</a></li><li><a href="../tutorial/43-stream-json-lines.html">流式传输 JSON Lines</a></li><li><a href="../tutorial/44-server-sent-events.html">服务器发送事件（SSE）</a></li><li><a href="../tutorial/45-background-tasks.html">后台任务</a></li><li><a href="../tutorial/46-metadata.html">元数据和文档 URL</a></li><li><a href="../tutorial/47-frontend.html">前端</a></li><li><a href="../tutorial/48-static-files.html">静态文件</a></li><li><a href="../tutorial/49-testing.html">测试</a></li><li><a href="../tutorial/50-debugging.html">调试</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="00-advanced.html">高级用户指南</a><details class="offline-chapter-list" open><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="01-stream-data.html">流式数据</a></li><li><a href="02-path-operation-advanced-configuration.html">路径操作的高级配置</a></li><li><a href="03-additional-status-codes.html">额外的状态码</a></li><li><a href="04-response-directly.html">直接返回响应</a></li><li><a href="05-custom-response.html">自定义响应 - HTML、流、文件等</a></li><li><a href="06-additional-responses.html">OpenAPI 中的附加响应</a></li><li><a href="07-response-cookies.html">响应 Cookies</a></li><li><a href="08-response-headers.html">响应头</a></li><li><a href="09-response-change-status-code.html">响应 - 更改状态码</a></li><li><a href="10-advanced-dependencies.html">高级依赖项</a></li><li><a href="11-security.html">高级安全</a></li><li class="subchapter"><a href="12-security-oauth2-scopes.html">OAuth2 作用域</a></li><li class="subchapter"><a href="13-security-http-basic-auth.html">HTTP 基础授权</a></li><li><a href="14-using-request-directly.html">直接使用 Request</a></li><li><a href="15-dataclasses.html">使用数据类</a></li><li><a href="16-middleware.html">高级中间件</a></li><li><a href="17-sub-applications.html">子应用 - 挂载</a></li><li><a href="18-behind-a-proxy.html">使用代理</a></li><li><a href="19-templates.html">模板</a></li><li><a href="20-websockets.html">WebSockets</a></li><li><a href="21-lifespan.html">Lifespan Dependencies</a></li><li><a href="22-opentelemetry.html">OpenTelemetry</a></li><li><a href="23-testing-websockets.html">测试 WebSockets</a></li><li><a href="24-testing-lifespan.html">Testing Lifespan Dependencies</a></li><li><a href="25-testing-dependencies.html">使用覆盖测试依赖项</a></li><li><a href="26-async-tests.html">异步测试</a></li><li><a href="27-settings.html" aria-current="page">设置和环境变量</a></li><li><a href="28-openapi-callbacks.html">OpenAPI 回调</a></li><li><a href="29-openapi-webhooks.html">OpenAPI 网络钩子</a></li><li><a href="30-wsgi.html">包含 WSGI - Flask，Django，其它</a></li><li><a href="31-generate-clients.html">生成 SDK</a></li><li><a href="32-advanced-python-types.html">高级 Python 类型</a></li><li><a href="33-json-base64-bytes.html">在 JSON 中使用 Base64 表示字节</a></li><li><a href="34-strict-content-type.html">严格的 Content-Type 检查</a></li><li><a href="35-request-body-limits.html">请求体大小限制</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../deployment/00-index.html">部署</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../deployment/01-versions.html">关于 FastAPI 版本</a></li><li><a href="../deployment/02-fastapicloud.html">FastAPI Cloud</a></li><li><a href="../deployment/03-https.html">关于 HTTPS</a></li><li><a href="../deployment/04-manually.html">手动运行服务器</a></li><li><a href="../deployment/05-concepts.html">部署概念</a></li><li><a href="../deployment/06-cloud.html">在云服务商上部署 FastAPI</a></li><li><a href="../deployment/07-server-workers.html">服务器工作进程（Workers） - 使用 Uvicorn 的多工作进程模式</a></li><li><a href="../deployment/08-docker.html">容器中的 FastAPI - Docker</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../how-to/00-index.html">如何操作 - 诀窍</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../how-to/01-general.html">通用 - 如何操作 - 诀窍</a></li><li><a href="../how-to/02-migrate-from-pydantic-v1-to-pydantic-v2.html">从 Pydantic v1 迁移到 Pydantic v2</a></li><li><a href="../how-to/03-graphql.html">GraphQL</a></li><li><a href="../how-to/04-custom-request-and-route.html">自定义 Request 和 APIRoute 类</a></li><li><a href="../how-to/05-conditional-openapi.html">按条件配置 OpenAPI</a></li><li><a href="../how-to/06-extending-openapi.html">扩展 OpenAPI</a></li><li><a href="../how-to/07-separate-openapi-schemas.html">是否为输入和输出分别生成 OpenAPI JSON Schema</a></li><li><a href="../how-to/08-custom-docs-ui-assets.html">自托管自定义文档 UI 静态资源</a></li><li><a href="../how-to/09-configure-swagger-ui.html">配置 Swagger UI</a></li><li><a href="../how-to/10-testing-database.html">测试数据库</a></li><li><a href="../how-to/11-authentication-error-status-code.html">使用旧的 403 认证错误状态码</a></li></ol></details></div><a class="offline-guide-link" href="36-fastapi-cli.html">FastAPI CLI</a><a class="offline-guide-link" href="37-editor-support.html">编辑器支持</a><a class="offline-guide-link" href="38-ai-development.html">使用 AI 开发</a></aside><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="settings-and-environment-variables">设置和环境变量<a class="headerlink" href="#settings-and-environment-variables" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="38-ai-development.html">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/advanced/settings/">英文版本</a></p>
+</details>
+<p>在许多情况下，你的应用可能需要一些外部设置或配置，例如密钥、数据库凭据、电子邮件服务的凭据等。</p>
+<p>这些设置中的大多数是可变的（可能会改变），例如数据库 URL。并且很多可能是敏感的，比如密钥。</p>
+<p>因此，通常会将它们提供为由应用程序读取的环境变量。</p>
+<p><strong>环境变量</strong>（也称为 <strong>env var</strong>）是存在于 Python 代码之外、操作系统中的值，可以由你的应用和其他程序读取。</p>
+<p>你可以在运行命令时为该命令创建环境变量。你将在下面看到特定于平台的命令。</p>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>阅读<a href="https://tiangolo.com/guides/environment-variables/">环境变量指南</a>以详细了解环境变量的工作方式。</p>
+</div>
+<h2 id="types-and-validation">类型和验证<a class="headerlink" href="#types-and-validation" title="Permanent link">&para;</a></h2>
+<p>这些环境变量只能处理文本字符串，因为它们在 Python 之外，并且必须与其他程序及系统的其余部分兼容（甚至与不同的操作系统，如 Linux、Windows、macOS）。</p>
+<p>这意味着，在 Python 中从环境变量读取的任何值都是 <code>str</code> 类型，任何到不同类型的转换或任何验证都必须在代码中完成。</p>
+<h2 id="pydantic-settings">Pydantic 的 <code>Settings</code><a class="headerlink" href="#pydantic-settings" title="Permanent link">&para;</a></h2>
+<p>幸运的是，Pydantic 提供了一个很好的工具来处理来自环境变量的这些设置：<a href="https://pydantic.dev/docs/validation/latest/concepts/pydantic_settings/">Pydantic：Settings 管理</a>。</p>
+<h3 id="install-pydantic-settings">安装 <code>pydantic-settings</code><a class="headerlink" href="#install-pydantic-settings" title="Permanent link">&para;</a></h3>
+<p>将 <code>pydantic-settings</code> 包添加到你的项目：</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span>uv<span class="w"> </span>add<span class="w"> </span>pydantic-settings
+</div><div class="line"><span class="go">---&gt; 100%</span>
+</div></code></pre></div>
+
+</div>
+
+<p>当你用以下方式安装 <code>all</code> 扩展时，它也会被一并安装：</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;fastapi[all]&quot;</span>
+</div><div class="line"><span class="go">---&gt; 100%</span>
+</div></code></pre></div>
+
+</div>
+
+<h3 id="create-the-settings-object">创建 <code>Settings</code> 对象<a class="headerlink" href="#create-the-settings-object" title="Permanent link">&para;</a></h3>
+<p>从 Pydantic 导入 <code>BaseSettings</code> 并创建一个子类，这与创建 Pydantic 模型非常相似。</p>
+<p>与 Pydantic 模型一样，用类型注解声明类属性，也可以指定默认值。</p>
+<p>你可以使用与 Pydantic 模型相同的验证功能和工具，例如不同的数据类型，以及使用 <code>Field()</code> 进行附加验证。</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line hl"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseSettings</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">class</span><span class="w"> </span><span class="nc">Settings</span><span class="p">(</span><span class="n">BaseSettings</span><span class="p">):</span>
+</div><div class="line hl">    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;Awesome API&quot;</span>
+</div><div class="line hl">    <span class="n">admin_email</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line hl">    <span class="n">items_per_user</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">()</span>
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/info&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span>
+</div><div class="line">        <span class="s2">&quot;app_name&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">app_name</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;admin_email&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">admin_email</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;items_per_user&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">items_per_user</span><span class="p">,</span>
+</div><div class="line">    <span class="p">}</span>
+</div></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>如果你想要一个可以快速复制粘贴的示例，请不要使用这个示例，使用下面最后一个示例。</p>
+</div>
+<p>当你创建该 <code>Settings</code> 类的实例（此处是 <code>settings</code> 对象）时，Pydantic 会以不区分大小写的方式读取环境变量，因此，大写变量 <code>APP_NAME</code> 仍会用于属性 <code>app_name</code>。</p>
+<p>接着它会转换并验证数据。因此，当你使用该 <code>settings</code> 对象时，你将获得你声明的类型的数据（例如 <code>items_per_user</code> 将是 <code>int</code>）。</p>
+<h3 id="use-the-settings">使用 <code>settings</code><a class="headerlink" href="#use-the-settings" title="Permanent link">&para;</a></h3>
+<p>然后你可以在应用中使用新的 <code>settings</code> 对象：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseSettings</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">Settings</span><span class="p">(</span><span class="n">BaseSettings</span><span class="p">):</span>
+</div><div class="line">    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;Awesome API&quot;</span>
+</div><div class="line">    <span class="n">admin_email</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">    <span class="n">items_per_user</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">()</span>
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/info&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span>
+</div><div class="line hl">        <span class="s2">&quot;app_name&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">app_name</span><span class="p">,</span>
+</div><div class="line hl">        <span class="s2">&quot;admin_email&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">admin_email</span><span class="p">,</span>
+</div><div class="line hl">        <span class="s2">&quot;items_per_user&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">items_per_user</span><span class="p">,</span>
+</div><div class="line">    <span class="p">}</span>
+</div></code></pre></div>
+<h3 id="run-the-server">运行服务器<a class="headerlink" href="#run-the-server" title="Permanent link">&para;</a></h3>
+<p>接下来，运行服务器，并把配置作为环境变量传入，例如你可以设置 <code>ADMIN_EMAIL</code> 和 <code>APP_NAME</code>：</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Linux, macOS, Windows Bash</label><label for="__tabbed_1_2">Windows PowerShell</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span><span class="nv">ADMIN_EMAIL</span><span class="o">=</span><span class="s2">&quot;deadpool@example.com&quot;</span><span class="w"> </span><span class="nv">APP_NAME</span><span class="o">=</span><span class="s2">&quot;ChimichangApp&quot;</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>run<span class="w"> </span>main.py
+</div><div class="line">
+</div><div class="line"><span class="go">&lt;span style=&quot;color: green;&quot;&gt;INFO&lt;/span&gt;:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)</span>
+</div></code></pre></div>
+
+</div>
+
+</div>
+<div class="tabbed-block">
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span><span class="nv">$Env</span>:ADMIN_EMAIL<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;deadpool@example.com&quot;</span>
+</div><div class="line"><span class="gp">$ </span><span class="nv">$Env</span>:APP_NAME<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;ChimichangApp&quot;</span>
+</div><div class="line"><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>run<span class="w"> </span>main.py
+</div><div class="line">
+</div><div class="line"><span class="go">&lt;span style=&quot;color: green;&quot;&gt;INFO&lt;/span&gt;:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)</span>
+</div></code></pre></div>
+
+</div>
+
+</div>
+</div>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>在 Bash 中，要为单个命令设置多个环境变量，只需用空格分隔它们，并把它们都放在命令前面。</p>
+</div>
+<p>然后，<code>admin_email</code> 设置将为 <code>"deadpool@example.com"</code>。</p>
+<p><code>app_name</code> 将为 <code>"ChimichangApp"</code>。</p>
+<p>而 <code>items_per_user</code> 会保持默认值 <code>50</code>。</p>
+<h2 id="settings-in-another-module">在另一个模块中放置设置<a class="headerlink" href="#settings-in-another-module" title="Permanent link">&para;</a></h2>
+<p>你可以把这些设置放在另一个模块文件中，就像你在<a href="../tutorial/42-bigger-applications.html">更大的应用 - 多个文件</a>中看到的那样。</p>
+<p>例如，可以有一个 <code>config.py</code> 文件：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseSettings</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">Settings</span><span class="p">(</span><span class="n">BaseSettings</span><span class="p">):</span>
+</div><div class="line">    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;Awesome API&quot;</span>
+</div><div class="line">    <span class="n">admin_email</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">    <span class="n">items_per_user</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">()</span>
+</div></code></pre></div>
+<p>然后在 <code>main.py</code> 文件中使用它：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line hl"><span class="kn">from</span><span class="w"> </span><span class="nn">.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">settings</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/info&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span>
+</div><div class="line hl">        <span class="s2">&quot;app_name&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">app_name</span><span class="p">,</span>
+</div><div class="line hl">        <span class="s2">&quot;admin_email&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">admin_email</span><span class="p">,</span>
+</div><div class="line hl">        <span class="s2">&quot;items_per_user&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">items_per_user</span><span class="p">,</span>
+</div><div class="line">    <span class="p">}</span>
+</div></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>你还需要一个 <code>__init__.py</code> 文件，就像你在<a href="../tutorial/42-bigger-applications.html">更大的应用 - 多个文件</a>中看到的那样。</p>
+</div>
+<h2 id="settings-in-a-dependency">在依赖项中提供设置<a class="headerlink" href="#settings-in-a-dependency" title="Permanent link">&para;</a></h2>
+<p>在某些情况下，从依赖项中提供设置可能更有用，而不是在所有地方都使用一个全局的 <code>settings</code> 对象。</p>
+<p>这在测试期间尤其有用，因为可以很容易地用你自己的自定义设置覆盖依赖项。</p>
+<h3 id="the-config-file">配置文件<a class="headerlink" href="#the-config-file" title="Permanent link">&para;</a></h3>
+<p>延续上一个示例，你的 <code>config.py</code> 文件可能如下所示：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseSettings</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">Settings</span><span class="p">(</span><span class="n">BaseSettings</span><span class="p">):</span>
+</div><div class="line">    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;Awesome API&quot;</span>
+</div><div class="line">    <span class="n">admin_email</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">    <span class="n">items_per_user</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:1"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseSettings</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">Settings</span><span class="p">(</span><span class="n">BaseSettings</span><span class="p">):</span>
+</div><div class="line">    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;Awesome API&quot;</span>
+</div><div class="line">    <span class="n">admin_email</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">    <span class="n">items_per_user</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<p>注意，现在我们不再创建默认实例 <code>settings = Settings()</code>。</p>
+<h3 id="the-main-app-file">主应用文件<a class="headerlink" href="#the-main-app-file" title="Permanent link">&para;</a></h3>
+<p>现在我们创建一个依赖项，返回一个新的 <code>config.Settings()</code>。</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line hl"><span class="kn">from</span><span class="w"> </span><span class="nn">.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Settings</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@lru_cache</span>
+</div><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">get_settings</span><span class="p">():</span>
+</div><div class="line hl">    <span class="k">return</span> <span class="n">Settings</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/info&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="n">settings</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Settings</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_settings</span><span class="p">)]):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span>
+</div><div class="line">        <span class="s2">&quot;app_name&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">app_name</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;admin_email&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">admin_email</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;items_per_user&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">items_per_user</span><span class="p">,</span>
+</div><div class="line">    <span class="p">}</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:1"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Settings</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@lru_cache</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_settings</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">Settings</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/info&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="n">settings</span><span class="p">:</span> <span class="n">Settings</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_settings</span><span class="p">)):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span>
+</div><div class="line">        <span class="s2">&quot;app_name&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">app_name</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;admin_email&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">admin_email</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;items_per_user&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">items_per_user</span><span class="p">,</span>
+</div><div class="line">    <span class="p">}</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>我们稍后会讨论 <code>@lru_cache</code>。</p>
+<p>目前你可以把 <code>get_settings()</code> 当作普通函数。</p>
+</div>
+<p>然后我们可以在路径操作函数中将其作为依赖项引入，并在需要的任何地方使用它。</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Settings</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@lru_cache</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_settings</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">Settings</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/info&quot;</span><span class="p">)</span>
+</div><div class="line hl"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="n">settings</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Settings</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_settings</span><span class="p">)]):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span>
+</div><div class="line hl">        <span class="s2">&quot;app_name&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">app_name</span><span class="p">,</span>
+</div><div class="line hl">        <span class="s2">&quot;admin_email&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">admin_email</span><span class="p">,</span>
+</div><div class="line hl">        <span class="s2">&quot;items_per_user&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">items_per_user</span><span class="p">,</span>
+</div><div class="line">    <span class="p">}</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:1"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Settings</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@lru_cache</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_settings</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">Settings</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/info&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="n">settings</span><span class="p">:</span> <span class="n">Settings</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_settings</span><span class="p">)):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span>
+</div><div class="line">        <span class="s2">&quot;app_name&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">app_name</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;admin_email&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">admin_email</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;items_per_user&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">items_per_user</span><span class="p">,</span>
+</div><div class="line">    <span class="p">}</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<h3 id="settings-and-testing">设置与测试<a class="headerlink" href="#settings-and-testing" title="Permanent link">&para;</a></h3>
+<p>接着，在测试期间，通过为 <code>get_settings</code> 创建依赖项覆盖，就可以很容易地提供一个不同的设置对象：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.testclient</span><span class="w"> </span><span class="kn">import</span> <span class="n">TestClient</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Settings</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">.main</span><span class="w"> </span><span class="kn">import</span> <span class="n">app</span><span class="p">,</span> <span class="n">get_settings</span>
+</div><div class="line">
+</div><div class="line"><span class="n">client</span> <span class="o">=</span> <span class="n">TestClient</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">get_settings_override</span><span class="p">():</span>
+</div><div class="line hl">    <span class="k">return</span> <span class="n">Settings</span><span class="p">(</span><span class="n">admin_email</span><span class="o">=</span><span class="s2">&quot;testing_admin@example.com&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="n">app</span><span class="o">.</span><span class="n">dependency_overrides</span><span class="p">[</span><span class="n">get_settings</span><span class="p">]</span> <span class="o">=</span> <span class="n">get_settings_override</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">test_app</span><span class="p">():</span>
+</div><div class="line">    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/info&quot;</span><span class="p">)</span>
+</div><div class="line">    <span class="n">data</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+</div><div class="line">    <span class="k">assert</span> <span class="n">data</span> <span class="o">==</span> <span class="p">{</span>
+</div><div class="line">        <span class="s2">&quot;app_name&quot;</span><span class="p">:</span> <span class="s2">&quot;Awesome API&quot;</span><span class="p">,</span>
+</div><div class="line hl">        <span class="s2">&quot;admin_email&quot;</span><span class="p">:</span> <span class="s2">&quot;testing_admin@example.com&quot;</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;items_per_user&quot;</span><span class="p">:</span> <span class="mi">50</span><span class="p">,</span>
+</div><div class="line">    <span class="p">}</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="5:1"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.testclient</span><span class="w"> </span><span class="kn">import</span> <span class="n">TestClient</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Settings</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">.main</span><span class="w"> </span><span class="kn">import</span> <span class="n">app</span><span class="p">,</span> <span class="n">get_settings</span>
+</div><div class="line">
+</div><div class="line"><span class="n">client</span> <span class="o">=</span> <span class="n">TestClient</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_settings_override</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">Settings</span><span class="p">(</span><span class="n">admin_email</span><span class="o">=</span><span class="s2">&quot;testing_admin@example.com&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">app</span><span class="o">.</span><span class="n">dependency_overrides</span><span class="p">[</span><span class="n">get_settings</span><span class="p">]</span> <span class="o">=</span> <span class="n">get_settings_override</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">test_app</span><span class="p">():</span>
+</div><div class="line">    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/info&quot;</span><span class="p">)</span>
+</div><div class="line">    <span class="n">data</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+</div><div class="line">    <span class="k">assert</span> <span class="n">data</span> <span class="o">==</span> <span class="p">{</span>
+</div><div class="line">        <span class="s2">&quot;app_name&quot;</span><span class="p">:</span> <span class="s2">&quot;Awesome API&quot;</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;admin_email&quot;</span><span class="p">:</span> <span class="s2">&quot;testing_admin@example.com&quot;</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;items_per_user&quot;</span><span class="p">:</span> <span class="mi">50</span><span class="p">,</span>
+</div><div class="line">    <span class="p">}</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<p>在依赖项覆盖中，我们在创建新的 <code>Settings</code> 对象时为 <code>admin_email</code> 设置了一个新值，然后返回该新对象。</p>
+<p>然后我们可以测试它是否被使用。</p>
+<h2 id="reading-a-env-file">读取 <code>.env</code> 文件<a class="headerlink" href="#reading-a-env-file" title="Permanent link">&para;</a></h2>
+<p>如果你有许多设置可能经常变化，或在不同环境中不同，那么把它们放进一个文件中，然后像环境变量一样从中读取，可能非常有用。</p>
+<p>这种做法非常常见：这些环境变量通常放在名为 <code>.env</code> 的文件中，该文件被称为 “dotenv”。</p>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>以点（<code>.</code>）开头的文件在类 Unix 系统（如 Linux 和 macOS）中是隐藏文件。</p>
+<p>但 dotenv 文件并不一定必须是这个确切的文件名。</p>
+</div>
+<p>Pydantic 支持使用一个外部库来从这类文件中读取。你可以在 <a href="https://pydantic.dev/docs/validation/latest/concepts/pydantic_settings/#dotenv-env-support">Pydantic Settings：Dotenv（.env）支持</a> 中阅读更多信息。</p>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>要使其工作，请使用 <code>uv add python-dotenv</code> 将 <code>python-dotenv</code> 添加到你的项目。</p>
+</div>
+<h3 id="the-env-file"><code>.env</code> 文件<a class="headerlink" href="#the-env-file" title="Permanent link">&para;</a></h3>
+<p>你可以有一个 <code>.env</code> 文件，内容如下：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="nv">ADMIN_EMAIL</span><span class="o">=</span><span class="s2">&quot;deadpool@example.com&quot;</span>
+</div><div class="line"><span class="nv">APP_NAME</span><span class="o">=</span><span class="s2">&quot;ChimichangApp&quot;</span>
+</div></code></pre></div>
+<h3 id="read-settings-from-env">从 <code>.env</code> 中读取设置<a class="headerlink" href="#read-settings-from-env" title="Permanent link">&para;</a></h3>
+<p>然后更新 <code>config.py</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseSettings</span><span class="p">,</span> <span class="n">SettingsConfigDict</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">Settings</span><span class="p">(</span><span class="n">BaseSettings</span><span class="p">):</span>
+</div><div class="line">    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;Awesome API&quot;</span>
+</div><div class="line">    <span class="n">admin_email</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">    <span class="n">items_per_user</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span>
+</div><div class="line">
+</div><div class="line hl">    <span class="n">model_config</span> <span class="o">=</span> <span class="n">SettingsConfigDict</span><span class="p">(</span><span class="n">env_file</span><span class="o">=</span><span class="s2">&quot;.env&quot;</span><span class="p">)</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="6:1"><input checked="checked" id="__tabbed_6_1" name="__tabbed_6" type="radio" /><div class="tabbed-labels"><label for="__tabbed_6_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseSettings</span><span class="p">,</span> <span class="n">SettingsConfigDict</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">Settings</span><span class="p">(</span><span class="n">BaseSettings</span><span class="p">):</span>
+</div><div class="line">    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;Awesome API&quot;</span>
+</div><div class="line">    <span class="n">admin_email</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">    <span class="n">items_per_user</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span>
+</div><div class="line">
+</div><div class="line">    <span class="n">model_config</span> <span class="o">=</span> <span class="n">SettingsConfigDict</span><span class="p">(</span><span class="n">env_file</span><span class="o">=</span><span class="s2">&quot;.env&quot;</span><span class="p">)</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p><code>model_config</code> 属性仅用于 Pydantic 配置。你可以在 <a href="https://pydantic.dev/docs/validation/latest/concepts/config/">Pydantic：概念：配置</a> 中阅读更多信息。</p>
+</div>
+<p>这里我们在你的 Pydantic <code>Settings</code> 类中定义配置项 <code>env_file</code>，并将其设置为我们想要使用的 dotenv 文件名。</p>
+<h3 id="creating-the-settings-only-once-with-lru-cache">使用 <code>lru_cache</code> 仅创建一次 <code>Settings</code><a class="headerlink" href="#creating-the-settings-only-once-with-lru-cache" title="Permanent link">&para;</a></h3>
+<p>从磁盘读取文件通常是一个代价较高（缓慢）的操作，所以你可能希望只在第一次读取，然后复用同一个设置对象，而不是为每个请求都重新读取。</p>
+<p>但是，每次我们执行：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">Settings</span><span class="p">()</span>
+</div></code></pre></div>
+<p>都会创建一个新的 <code>Settings</code> 对象，并且在创建时会再次读取 <code>.env</code> 文件。</p>
+<p>如果依赖项函数是这样的：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_settings</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">Settings</span><span class="p">()</span>
+</div></code></pre></div>
+<p>我们就会为每个请求创建该对象，并为每个请求读取 <code>.env</code> 文件。 ⚠️</p>
+<p>但由于我们在顶部使用了 <code>@lru_cache</code> 装饰器，<code>Settings</code> 对象只会在第一次调用时创建一次。 ✔️</p>
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="nd">@lru_cache</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_settings</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">config</span><span class="o">.</span><span class="n">Settings</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/info&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="n">settings</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">config</span><span class="o">.</span><span class="n">Settings</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_settings</span><span class="p">)]):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span>
+</div><div class="line">        <span class="s2">&quot;app_name&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">app_name</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;admin_email&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">admin_email</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;items_per_user&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">items_per_user</span><span class="p">,</span>
+</div><div class="line">    <span class="p">}</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="7:1"><input checked="checked" id="__tabbed_7_1" name="__tabbed_7" type="radio" /><div class="tabbed-labels"><label for="__tabbed_7_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@lru_cache</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_settings</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">config</span><span class="o">.</span><span class="n">Settings</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/info&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="n">settings</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">Settings</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_settings</span><span class="p">)):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span>
+</div><div class="line">        <span class="s2">&quot;app_name&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">app_name</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;admin_email&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">admin_email</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;items_per_user&quot;</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">items_per_user</span><span class="p">,</span>
+</div><div class="line">    <span class="p">}</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<p>接着，对于后续请求中依赖项里对 <code>get_settings()</code> 的任何调用，它不会再次执行 <code>get_settings()</code> 的内部代码并创建新的 <code>Settings</code> 对象，而是会一遍又一遍地返回第一次调用时返回的那个相同对象。</p>
+<h4 id="lru-cache-technical-details"><code>lru_cache</code> 技术细节<a class="headerlink" href="#lru-cache-technical-details" title="Permanent link">&para;</a></h4>
+<p><code>@lru_cache</code> 会修改它所装饰的函数，使其返回第一次返回的相同值，而不是每次都重新计算并执行函数代码。</p>
+<p>因此，下面的函数会针对每个参数组合执行一次。然后，当以完全相同的参数组合调用该函数时，将重复使用该参数组合先前返回的值。</p>
+<p>例如，如果你有一个函数：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="nd">@lru_cache</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">say_hi</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">salutation</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;Ms.&quot;</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;Hello </span><span class="si">{</span><span class="n">salutation</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span>
+</div></code></pre></div>
+<p>你的程序可能会像这样执行：</p>
+<pre class="mermaid"><code>sequenceDiagram
+
+participant code as Code
+participant function as say_hi()
+participant execute as Execute function
+
+    rect rgba(0, 255, 0, .1)
+        code -&gt;&gt; function: say_hi(name="Camila")
+        function -&gt;&gt; execute: 执行函数代码
+        execute -&gt;&gt; code: 返回结果
+    end
+
+    rect rgba(0, 255, 255, .1)
+        code -&gt;&gt; function: say_hi(name="Camila")
+        function -&gt;&gt; code: 返回存储的结果
+    end
+
+    rect rgba(0, 255, 0, .1)
+        code -&gt;&gt; function: say_hi(name="Rick")
+        function -&gt;&gt; execute: 执行函数代码
+        execute -&gt;&gt; code: 返回结果
+    end
+
+    rect rgba(0, 255, 0, .1)
+        code -&gt;&gt; function: say_hi(name="Rick", salutation="Mr.")
+        function -&gt;&gt; execute: 执行函数代码
+        execute -&gt;&gt; code: 返回结果
+    end
+
+    rect rgba(0, 255, 255, .1)
+        code -&gt;&gt; function: say_hi(name="Rick")
+        function -&gt;&gt; code: 返回存储的结果
+    end
+
+    rect rgba(0, 255, 255, .1)
+        code -&gt;&gt; function: say_hi(name="Camila")
+        function -&gt;&gt; code: 返回存储的结果
+    end</code></pre>
+<p>在我们的依赖项 <code>get_settings()</code> 的情况下，该函数甚至不接受任何参数，因此它始终返回相同的值。</p>
+<p>这样，它的行为几乎就像是一个全局变量。但由于它使用了依赖项函数，我们可以在测试时很容易地覆盖它。</p>
+<p><code>@lru_cache</code> 是 <code>functools</code> 的一部分，它属于 Python 标准库。你可以在 <a href="https://docs.python.org/3/library/functools.html#functools.lru_cache">Python 文档中关于 <code>@lru_cache</code> 的章节</a>阅读更多信息。</p>
+<h2 id="recap">小结<a class="headerlink" href="#recap" title="Permanent link">&para;</a></h2>
+<p>你可以使用 Pydantic Settings 来处理应用的设置或配置，享受 Pydantic 模型的全部能力。</p>
+<ul>
+<li>通过使用依赖项，你可以简化测试。</li>
+<li>你可以与它一起使用 <code>.env</code> 文件。</li>
+<li>使用 <code>@lru_cache</code> 可以避免为每个请求反复读取 dotenv 文件，同时允许你在测试时进行覆盖。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="26-async-tests.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>异步测试</span></a><a class="pn-next" href="28-openapi-callbacks.html"><span class="pn-label">下一页</span><span class="pn-title">OpenAPI 回调<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#types-and-validation">类型和验证</a></li><li><a href="#pydantic-settings">Pydantic 的 <code>Settings</code></a></li><li class="subheading"><a href="#install-pydantic-settings">安装 <code>pydantic-settings</code></a></li><li class="subheading"><a href="#create-the-settings-object">创建 <code>Settings</code> 对象</a></li><li class="subheading"><a href="#use-the-settings">使用 <code>settings</code></a></li><li class="subheading"><a href="#run-the-server">运行服务器</a></li><li><a href="#settings-in-another-module">在另一个模块中放置设置</a></li><li><a href="#settings-in-a-dependency">在依赖项中提供设置</a></li><li class="subheading"><a href="#the-config-file">配置文件</a></li><li class="subheading"><a href="#the-main-app-file">主应用文件</a></li><li class="subheading"><a href="#settings-and-testing">设置与测试</a></li><li><a href="#reading-a-env-file">读取 <code>.env</code> 文件</a></li><li class="subheading"><a href="#the-env-file"><code>.env</code> 文件</a></li><li class="subheading"><a href="#read-settings-from-env">从 <code>.env</code> 中读取设置</a></li><li class="subheading"><a href="#creating-the-settings-only-once-with-lru-cache">使用 <code>lru_cache</code> 仅创建一次 <code>Settings</code></a></li><li class="subheading"><a href="#lru-cache-technical-details"><code>lru_cache</code> 技术细节</a></li><li><a href="#recap">小结</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/advanced/settings/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"></script></body></html>

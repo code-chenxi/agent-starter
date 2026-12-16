@@ -1,0 +1,288 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>并发 async / await - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"></head><body><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html" aria-current="page">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="../about/00-index.html">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><aside class="offline-sidebar" aria-label="文档目录"><a class="offline-guide-link" href="../python-types/00-python-types.html">Python 类型提示简介</a><a class="offline-guide-link" href="00-async.html" aria-current="page">并发 async / await</a><div class="offline-chapter-nav"><a class="offline-chapter-home" href="00-tutorial.html">教程 - 用户指南</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="01-first-steps.html">第一步</a></li><li><a href="02-path-params.html">路径参数</a></li><li><a href="03-query-params.html">查询参数</a></li><li><a href="04-body.html">请求体</a></li><li><a href="05-query-params-str-validations.html">查询参数和字符串校验</a></li><li><a href="06-path-params-numeric-validations.html">路径参数和数值校验</a></li><li><a href="07-query-param-models.html">查询参数模型</a></li><li><a href="08-body-multiple-params.html">请求体 - 多个参数</a></li><li><a href="09-body-fields.html">请求体 - 字段</a></li><li><a href="10-body-nested-models.html">请求体 - 嵌套模型</a></li><li><a href="11-schema-extra-example.html">声明请求示例数据</a></li><li><a href="12-extra-data-types.html">额外数据类型</a></li><li><a href="13-cookie-params.html">Cookie 参数</a></li><li><a href="14-header-params.html">Header 参数</a></li><li><a href="15-cookie-param-models.html">Cookie 参数模型</a></li><li><a href="16-header-param-models.html">Header 参数模型</a></li><li><a href="17-response-model.html">响应模型 - 返回类型</a></li><li><a href="18-extra-models.html">更多模型</a></li><li><a href="19-response-status-code.html">响应状态码</a></li><li><a href="20-request-forms.html">表单数据</a></li><li><a href="21-request-form-models.html">表单模型</a></li><li><a href="22-request-files.html">请求文件</a></li><li><a href="23-request-forms-and-files.html">请求表单与文件</a></li><li><a href="24-handling-errors.html">处理错误</a></li><li><a href="25-path-operation-configuration.html">路径操作配置</a></li><li><a href="26-encoder.html">JSON 兼容编码器</a></li><li><a href="27-body-updates.html">请求体 - 更新数据</a></li><li><a href="28-dependencies.html">依赖项</a></li><li class="subchapter"><a href="29-dependencies-classes-as-dependencies.html">类作为依赖项</a></li><li class="subchapter"><a href="30-dependencies-sub-dependencies.html">子依赖项</a></li><li class="subchapter"><a href="31-dependencies-dependencies-in-path-operation-decorators.html">路径操作装饰器依赖项</a></li><li class="subchapter"><a href="32-dependencies-global-dependencies.html">全局依赖项</a></li><li class="subchapter"><a href="33-dependencies-dependencies-with-yield.html">使用 yield 的依赖项</a></li><li><a href="34-security.html">安全性</a></li><li class="subchapter"><a href="35-security-first-steps.html">安全 - 第一步</a></li><li class="subchapter"><a href="36-security-get-current-user.html">获取当前用户</a></li><li class="subchapter"><a href="37-security-simple-oauth2.html">OAuth2 实现简单的 Password 和 Bearer 验证</a></li><li class="subchapter"><a href="38-security-oauth2-jwt.html">使用密码（及哈希）的 OAuth2，基于 JWT 的 Bearer 令牌</a></li><li><a href="39-middleware.html">中间件</a></li><li><a href="40-cors.html">CORS（跨域资源共享）</a></li><li><a href="41-sql-databases.html">SQL（关系型）数据库</a></li><li><a href="42-bigger-applications.html">更大的应用 - 多个文件</a></li><li><a href="43-stream-json-lines.html">流式传输 JSON Lines</a></li><li><a href="44-server-sent-events.html">服务器发送事件（SSE）</a></li><li><a href="45-background-tasks.html">后台任务</a></li><li><a href="46-metadata.html">元数据和文档 URL</a></li><li><a href="47-frontend.html">前端</a></li><li><a href="48-static-files.html">静态文件</a></li><li><a href="49-testing.html">测试</a></li><li><a href="50-debugging.html">调试</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../advanced/00-advanced.html">高级用户指南</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../advanced/01-stream-data.html">流式数据</a></li><li><a href="../advanced/02-path-operation-advanced-configuration.html">路径操作的高级配置</a></li><li><a href="../advanced/03-additional-status-codes.html">额外的状态码</a></li><li><a href="../advanced/04-response-directly.html">直接返回响应</a></li><li><a href="../advanced/05-custom-response.html">自定义响应 - HTML、流、文件等</a></li><li><a href="../advanced/06-additional-responses.html">OpenAPI 中的附加响应</a></li><li><a href="../advanced/07-response-cookies.html">响应 Cookies</a></li><li><a href="../advanced/08-response-headers.html">响应头</a></li><li><a href="../advanced/09-response-change-status-code.html">响应 - 更改状态码</a></li><li><a href="../advanced/10-advanced-dependencies.html">高级依赖项</a></li><li><a href="../advanced/11-security.html">高级安全</a></li><li class="subchapter"><a href="../advanced/12-security-oauth2-scopes.html">OAuth2 作用域</a></li><li class="subchapter"><a href="../advanced/13-security-http-basic-auth.html">HTTP 基础授权</a></li><li><a href="../advanced/14-using-request-directly.html">直接使用 Request</a></li><li><a href="../advanced/15-dataclasses.html">使用数据类</a></li><li><a href="../advanced/16-middleware.html">高级中间件</a></li><li><a href="../advanced/17-sub-applications.html">子应用 - 挂载</a></li><li><a href="../advanced/18-behind-a-proxy.html">使用代理</a></li><li><a href="../advanced/19-templates.html">模板</a></li><li><a href="../advanced/20-websockets.html">WebSockets</a></li><li><a href="../advanced/21-lifespan.html">Lifespan Dependencies</a></li><li><a href="../advanced/22-opentelemetry.html">OpenTelemetry</a></li><li><a href="../advanced/23-testing-websockets.html">测试 WebSockets</a></li><li><a href="../advanced/24-testing-lifespan.html">Testing Lifespan Dependencies</a></li><li><a href="../advanced/25-testing-dependencies.html">使用覆盖测试依赖项</a></li><li><a href="../advanced/26-async-tests.html">异步测试</a></li><li><a href="../advanced/27-settings.html">设置和环境变量</a></li><li><a href="../advanced/28-openapi-callbacks.html">OpenAPI 回调</a></li><li><a href="../advanced/29-openapi-webhooks.html">OpenAPI 网络钩子</a></li><li><a href="../advanced/30-wsgi.html">包含 WSGI - Flask，Django，其它</a></li><li><a href="../advanced/31-generate-clients.html">生成 SDK</a></li><li><a href="../advanced/32-advanced-python-types.html">高级 Python 类型</a></li><li><a href="../advanced/33-json-base64-bytes.html">在 JSON 中使用 Base64 表示字节</a></li><li><a href="../advanced/34-strict-content-type.html">严格的 Content-Type 检查</a></li><li><a href="../advanced/35-request-body-limits.html">请求体大小限制</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../deployment/00-index.html">部署</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../deployment/01-versions.html">关于 FastAPI 版本</a></li><li><a href="../deployment/02-fastapicloud.html">FastAPI Cloud</a></li><li><a href="../deployment/03-https.html">关于 HTTPS</a></li><li><a href="../deployment/04-manually.html">手动运行服务器</a></li><li><a href="../deployment/05-concepts.html">部署概念</a></li><li><a href="../deployment/06-cloud.html">在云服务商上部署 FastAPI</a></li><li><a href="../deployment/07-server-workers.html">服务器工作进程（Workers） - 使用 Uvicorn 的多工作进程模式</a></li><li><a href="../deployment/08-docker.html">容器中的 FastAPI - Docker</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../how-to/00-index.html">如何操作 - 诀窍</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../how-to/01-general.html">通用 - 如何操作 - 诀窍</a></li><li><a href="../how-to/02-migrate-from-pydantic-v1-to-pydantic-v2.html">从 Pydantic v1 迁移到 Pydantic v2</a></li><li><a href="../how-to/03-graphql.html">GraphQL</a></li><li><a href="../how-to/04-custom-request-and-route.html">自定义 Request 和 APIRoute 类</a></li><li><a href="../how-to/05-conditional-openapi.html">按条件配置 OpenAPI</a></li><li><a href="../how-to/06-extending-openapi.html">扩展 OpenAPI</a></li><li><a href="../how-to/07-separate-openapi-schemas.html">是否为输入和输出分别生成 OpenAPI JSON Schema</a></li><li><a href="../how-to/08-custom-docs-ui-assets.html">自托管自定义文档 UI 静态资源</a></li><li><a href="../how-to/09-configure-swagger-ui.html">配置 Swagger UI</a></li><li><a href="../how-to/10-testing-database.html">测试数据库</a></li><li><a href="../how-to/11-authentication-error-status-code.html">使用旧的 403 认证错误状态码</a></li></ol></details></div><a class="offline-guide-link" href="../advanced/36-fastapi-cli.html">FastAPI CLI</a><a class="offline-guide-link" href="../advanced/37-editor-support.html">编辑器支持</a><a class="offline-guide-link" href="../advanced/38-ai-development.html">使用 AI 开发</a></aside><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="concurrency-and-async-await">并发 async / await<a class="headerlink" href="#concurrency-and-async-await" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="../advanced/38-ai-development.html">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/async/">英文版本</a></p>
+</details>
+<p>有关路径操作函数的 <code>async def</code> 语法以及异步代码、并发和并行的一些背景知识。</p>
+<h2 id="in-a-hurry">赶时间吗？<a class="headerlink" href="#in-a-hurry" title="Permanent link">&para;</a></h2>
+<p><abbr title="too long; didn't read - 太长；没看"><strong>TL;DR:</strong></abbr></p>
+<p>如果你正在使用第三方库，它们会告诉你使用 <code>await</code> 关键字来调用它们，就像这样：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">some_library</span><span class="p">()</span>
+</div></code></pre></div>
+<p>然后，通过 <code>async def</code> 声明你的 <em>路径操作函数</em>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)</span>
+</div><div class="line hl"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_results</span><span class="p">():</span>
+</div><div class="line">    <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">some_library</span><span class="p">()</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">results</span>
+</div></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>你只能在被 <code>async def</code> 创建的函数内使用 <code>await</code>。</p>
+</div>
+<hr />
+<p>如果你正在使用一个第三方库和某些组件（比如：数据库、API、文件系统等）进行通信，而该第三方库不支持使用 <code>await</code>（目前大多数数据库库都是这样），这种情况你可以像平常那样使用 <code>def</code> 声明一个路径操作函数，就像这样：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)</span>
+</div><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">results</span><span class="p">():</span>
+</div><div class="line">    <span class="n">results</span> <span class="o">=</span> <span class="n">some_library</span><span class="p">()</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">results</span>
+</div></code></pre></div>
+<hr />
+<p>如果你的应用程序（以某种方式）不需要与其他任何东西通信而等待其响应，请使用 <code>async def</code>，即使函数内部不需要使用 <code>await</code>。</p>
+<hr />
+<p>如果你不清楚，使用 <code>def</code> 就好。</p>
+<hr />
+<p><strong>注意</strong>：你可以根据需要在路径操作函数中混合使用 <code>def</code> 和 <code>async def</code>，并使用最适合你的方式去定义每个函数。FastAPI 将为它们做正确的事情。</p>
+<p>无论如何，在上述任何情况下，FastAPI 仍将异步工作，速度也非常快。</p>
+<p>但是，通过遵循上述步骤，它将能够进行一些性能优化。</p>
+<h2 id="technical-details">技术细节<a class="headerlink" href="#technical-details" title="Permanent link">&para;</a></h2>
+<p>Python 的现代版本支持通过一种叫<strong>“协程”</strong>——使用 <code>async</code> 和 <code>await</code> 语法的东西来写<strong>“异步代码”</strong>。</p>
+<p>让我们在下面的部分中逐一介绍：</p>
+<ul>
+<li><strong>异步代码</strong></li>
+<li><strong><code>async</code> 和 <code>await</code></strong></li>
+<li><strong>协程</strong></li>
+</ul>
+<h2 id="asynchronous-code">异步代码<a class="headerlink" href="#asynchronous-code" title="Permanent link">&para;</a></h2>
+<p>异步代码仅仅意味着编程语言 💬 有办法告诉计算机/程序 🤖 在代码中的某个点，它 🤖 将不得不等待在某些地方完成一些事情。让我们假设一些事情被称为 "慢文件"📝。</p>
+<p>所以，在等待"慢文件"📝完成的这段时间，计算机可以做一些其他工作。</p>
+<p>然后计算机/程序 🤖 每次有机会都会回来，因为它又在等待，或者它 🤖 完成了当前所有的工作。而且它 🤖 将查看它等待的所有任务中是否有已经完成的，做它必须做的任何事情。</p>
+<p>接下来，它 🤖 取第一个完成的任务（比如是我们的"慢文件"📝）并继续与之相关的一切。</p>
+<p>这个"等待其他事情"通常指的是一些相对较慢（与处理器和 RAM 存储器的速度相比）的 <abbr title="Input and Output - 输入和输出">I/O</abbr> 操作，比如说等待：</p>
+<ul>
+<li>通过网络发送来自客户端的数据</li>
+<li>客户端通过网络接收由你的程序发送的数据</li>
+<li>磁盘中文件的内容被系统读取并提供给你的程序</li>
+<li>你的程序提供给系统的内容被写入磁盘</li>
+<li>一个 API 的远程调用</li>
+<li>一个数据库操作，直到完成</li>
+<li>一个数据库查询，直到返回结果</li>
+<li>等等。</li>
+</ul>
+<p>这个执行的时间大多是在等待 <abbr title="Input and Output - 输入和输出">I/O</abbr> 操作，因此它们被叫做 "I/O 密集型" 操作。</p>
+<p>它被称为"异步"的原因是因为计算机/程序不必与慢任务"同步"，去等待任务完成的确切时刻，而在此期间不做任何事情直到能够获取任务结果才继续工作。</p>
+<p>相反，作为一个"异步"系统，一旦完成，任务就可以排队等待一段时间（几微秒），等待计算机程序完成它要做的任何事情，然后回来获取结果并继续处理它们。</p>
+<p>对于"同步"（与"异步"相反），他们通常也使用"顺序"一词，因为计算机程序在切换到另一个任务之前是按顺序执行所有步骤，即使这些步骤涉及到等待。</p>
+<h3 id="concurrency-and-burgers">并发与汉堡<a class="headerlink" href="#concurrency-and-burgers" title="Permanent link">&para;</a></h3>
+<p>上述<strong>异步</strong>代码的思想有时也被称为<strong>“并发”</strong>，它不同于<strong>“并行”</strong>。</p>
+<p><strong>并发</strong>和<strong>并行</strong>都与“不同的事情或多或少同时发生”有关。</p>
+<p>但是<em>并发</em>和<em>并行</em>之间的细节是完全不同的。</p>
+<p>要了解差异，请想象以下关于汉堡的故事：</p>
+<h3 id="concurrent-burgers">并发汉堡<a class="headerlink" href="#concurrent-burgers" title="Permanent link">&para;</a></h3>
+<p>你和你的恋人一起去快餐店，你排队在后面，收银员从你前面的人接单。😍</p>
+<p><img src="../assets/img/async/concurrent-burgers/concurrent-burgers-01.png" class="illustration"></p>
+<p>然后轮到你了，你为你的恋人和你选了两个非常豪华的汉堡。🍔🍔</p>
+<p><img src="../assets/img/async/concurrent-burgers/concurrent-burgers-02.png" class="illustration"></p>
+<p>收银员对厨房里的厨师说了一些话，让他们知道他们必须为你准备汉堡（尽管他们目前正在为之前的顾客准备汉堡）。</p>
+<p><img src="../assets/img/async/concurrent-burgers/concurrent-burgers-03.png" class="illustration"></p>
+<p>你付钱了。 💸</p>
+<p>收银员给你轮到的号码。</p>
+<p><img src="../assets/img/async/concurrent-burgers/concurrent-burgers-04.png" class="illustration"></p>
+<p>当你在等待的时候，你和你的恋人一起去挑选一张桌子，然后你们坐下来聊了很长时间（因为汉堡很豪华，需要一些时间来准备）。</p>
+<p>当你和你的恋人坐在桌子旁，等待汉堡的时候，你可以用这段时间来欣赏你的恋人是多么的棒、可爱和聪明✨😍✨。</p>
+<p><img src="../assets/img/async/concurrent-burgers/concurrent-burgers-05.png" class="illustration"></p>
+<p>在等待中和你的恋人交谈时，你会不时地查看柜台上显示的号码，看看是否已经轮到你了。</p>
+<p>然后在某个时刻，终于轮到你了。你去柜台拿汉堡然后回到桌子上。</p>
+<p><img src="../assets/img/async/concurrent-burgers/concurrent-burgers-06.png" class="illustration"></p>
+<p>你们享用了汉堡，整个过程都很开心。✨</p>
+<p><img src="../assets/img/async/concurrent-burgers/concurrent-burgers-07.png" class="illustration"></p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>漂亮的插画来自 <a href="https://www.instagram.com/ketrinadrawsalot">Ketrina Thompson</a>。🎨</p>
+</div>
+<hr />
+<p>在那个故事里，假设你是计算机程序 🤖。</p>
+<p>当你在排队时，你只是闲着😴，等待轮到你，不做任何非常“有成效”的事情。但排队很快，因为收银员只接订单（不准备订单），所以这一切都还好。</p>
+<p>然后，当轮到你时，需要你做一些实际性的“有成效”的工作，比如查看菜单，决定你想要什么，让你的恋人选择，支付，检查你是否提供了正确的账单或卡，检查你的收费是否正确，检查订单是否有正确的项目，等等。</p>
+<p>此时，即使你仍然没有汉堡，你和收银员的工作也“暂停”了⏸，因为你必须等待一段时间 🕙 让你的汉堡做好。</p>
+<p>但是，当你离开柜台并坐在桌子旁，手里拿着你的号码时，你可以将焦点切换到 🔀 你的恋人上，并在这上面“工作”⏯ 🤓。你可以做一些非常“有成效”的事情，比如和你的恋人调情😍。</p>
+<p>之后，收银员 💁 把号码显示在显示屏上，并说到“汉堡做好了”，而当显示的号码变成你的号码时，你不会立刻疯狂地跳起来。因为你知道没有人会偷你的汉堡，因为你有你的号码，而其他人又有他们自己的号码。</p>
+<p>所以你要等待你的恋人完成故事（完成当前的工作 ⏯ / 正在处理的任务 🤓)，轻轻微笑，说你要去拿汉堡 ⏸。</p>
+<p>然后你去柜台 🔀，回到现在已经完成 ⏯ 的初始任务，拿起汉堡，说声谢谢，然后把它们送到桌上。这就完成了与柜台交互的那个步骤/任务 ⏹。这反过来又产生了一项新任务，即“吃汉堡”🔀 ⏯，而上一个“拿汉堡”的任务已经结束了 ⏹。</p>
+<h3 id="parallel-burgers">并行汉堡<a class="headerlink" href="#parallel-burgers" title="Permanent link">&para;</a></h3>
+<p>现在让我们假设不是“并发汉堡”，而是“并行汉堡”。</p>
+<p>你和你的恋人一起去吃并行快餐。</p>
+<p>你站在队伍中，同时是厨师的几个收银员（比方说 8 个）从前面的人那里接单。</p>
+<p>你之前的每个人都在等待他们的汉堡准备好后才离开柜台，因为 8 名收银员都会在下一份订单前马上准备好汉堡。</p>
+<p><img src="../assets/img/async/parallel-burgers/parallel-burgers-01.png" class="illustration"></p>
+<p>然后，终于轮到你了，你为你的恋人和你订购了两个非常精美的汉堡。</p>
+<p>你付钱了 💸。</p>
+<p><img src="../assets/img/async/parallel-burgers/parallel-burgers-02.png" class="illustration"></p>
+<p>收银员去厨房。</p>
+<p>你站在柜台前 🕙 等待着，这样就不会有人在你之前抢走你的汉堡，因为没有轮流的号码。</p>
+<p><img src="../assets/img/async/parallel-burgers/parallel-burgers-03.png" class="illustration"></p>
+<p>当你和你的恋人忙于不让任何人出现在你面前，并且在它们到来的时候拿走你的汉堡时，你无法关注到你的恋人。😞</p>
+<p>这是“同步”的工作，你被迫与收银员/厨师 👨‍🍳“同步”。你必须 🕙 等待，并在收银员/厨师 👨‍🍳 完成汉堡并将它们交给你的确切时刻出现在那儿，否则其他人可能会拿走它们。</p>
+<p><img src="../assets/img/async/parallel-burgers/parallel-burgers-04.png" class="illustration"></p>
+<p>你经过长时间的等待 🕙，收银员/厨师 👨‍🍳 终于带着汉堡回到了柜台。</p>
+<p><img src="../assets/img/async/parallel-burgers/parallel-burgers-05.png" class="illustration"></p>
+<p>你拿着汉堡，和你的恋人一起上桌。</p>
+<p>你们仅仅是吃了它们，就结束了。⏹</p>
+<p><img src="../assets/img/async/parallel-burgers/parallel-burgers-06.png" class="illustration"></p>
+<p>没有太多的交谈或调情，因为大部分时间 🕙 都在柜台前等待。😞</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>漂亮的插画来自 <a href="https://www.instagram.com/ketrinadrawsalot">Ketrina Thompson</a>。🎨</p>
+</div>
+<hr />
+<p>在这个并行汉堡的场景中，你是一个计算机程序 🤖 且有两个处理器（你和你的恋人），都在等待 🕙，并将他们的注意力 ⏯ 投入到长时间“在柜台前等待”🕙 上。</p>
+<p>这家快餐店有 8 个处理器（收银员/厨师）。而并发汉堡店可能只有 2 个（一个收银员和一个厨师）。</p>
+<p>但最终的体验仍然不是最好的。😞</p>
+<hr />
+<p>这就是汉堡故事对应的并行版本。🍔</p>
+<p>一种更“贴近生活”的例子，想象一家银行。</p>
+<p>直到最近，大多数银行都有多个出纳员 👨‍💼👨‍💼👨‍💼👨‍💼 还有一条长长排队队伍 🕙🕙🕙🕙🕙🕙🕙🕙。</p>
+<p>所有收银员都是一个接一个地在客户面前做完所有的工作 👨‍💼⏯。</p>
+<p>你必须在队伍里 🕙 排很久，否则就会错过你的顺序。</p>
+<p>你可不会想带你的恋人 😍 和你一起去银行办事 🏦。</p>
+<h3 id="burger-conclusion">汉堡结论<a class="headerlink" href="#burger-conclusion" title="Permanent link">&para;</a></h3>
+<p>在“你与恋人一起吃汉堡”的这个场景中，因为有很多等待 🕙，使用并发系统更有意义 ⏸🔀⏯。</p>
+<p>大多数 Web 应用都是这样的。</p>
+<p>你的服务器正在等待 🕙 很多很多用户通过他们不太好的网络发送来的请求。</p>
+<p>然后再次等待 🕙 响应回来。</p>
+<p>这个“等待”🕙 是以微秒为单位测量的，但总的来说，最后还是等待很久。</p>
+<p>这就是为什么为 Web API 使用异步 ⏸🔀⏯ 很有意义。</p>
+<p>这种异步机制正是 NodeJS 受到欢迎的原因（尽管 NodeJS 不是并行的），也是 Go 作为编程语言的优势所在。</p>
+<p>这与 <strong>FastAPI</strong> 的性能水平相同。</p>
+<p>你可以同时拥有并行性和异步性，你可以获得比大多数经过测试的 NodeJS 框架更高的性能，并且与 Go 不相上下，Go 是一种更接近于 C 的编译语言（<a href="https://www.techempower.com/benchmarks/#section=data-r17&amp;hw=ph&amp;test=query&amp;l=zijmkf-1">全部归功于 Starlette</a>）。</p>
+<h3 id="is-concurrency-better-than-parallelism">并发比并行好吗？<a class="headerlink" href="#is-concurrency-better-than-parallelism" title="Permanent link">&para;</a></h3>
+<p>不！这不是故事的本意。</p>
+<p>并发不同于并行。而是在需要大量等待的特定场景下效果更好。因此，在 Web 应用程序开发中，它通常比并行要好得多，但这并不意味着全部。</p>
+<p>因此，为了平衡这一点，想象一下下面的短篇故事：</p>
+<blockquote>
+<p>你必须打扫一个又大又脏的房子。</p>
+</blockquote>
+<p><em>是的，这就是完整的故事。</em></p>
+<hr />
+<p>在任何地方，都不需要等待 🕙，只需要在房子的多个地方做着很多工作。</p>
+<p>你可以像汉堡的例子那样轮流执行，先是客厅，然后是厨房，但因为你不需要等待 🕙，对于任何事情都是清洁，清洁，还是清洁，轮流不会影响任何事情。</p>
+<p>无论是否轮流执行（并发），都需要相同的时间来完成，而你也会完成相同的工作量。</p>
+<p>但在这种情况下，如果你能带上 8 名前收银员/厨师，现在是清洁工一起清扫，他们中的每一个人（加上你）都能占据房子的一个区域来清扫，你就可以在额外的帮助下并行地更快地完成所有工作。</p>
+<p>在这个场景中，每个清洁工（包括你）都将是一个处理器，完成这个工作的一部分。</p>
+<p>由于大多数执行时间是由实际工作（而不是等待）占用的，并且计算机中的工作是由 <abbr title="Central Processing Unit - 中央处理器">CPU</abbr> 完成的，所以他们称这些问题为“CPU 密集型”。</p>
+<hr />
+<p>CPU 密集型操作的常见示例是需要复杂的数学处理。</p>
+<p>例如：</p>
+<ul>
+<li><strong>音频</strong>或<strong>图像</strong>处理；</li>
+<li><strong>计算机视觉</strong>：一幅图像由数百万像素组成，每个像素有 3 种颜色值，处理通常需要同时对这些像素进行计算；</li>
+<li><strong>机器学习</strong>：它通常需要大量的“矩阵”和“向量”乘法。想象一个包含数字的巨大电子表格，并同时将所有数字相乘；</li>
+<li><strong>深度学习</strong>：这是机器学习的一个子领域，同样适用。只是需要做乘法的不再是单个数字电子表格，而是一大批这样的表格，在很多情况下，你需要使用一个特殊的处理器来构建和/或使用这些模型。</li>
+</ul>
+<h3 id="concurrency-parallelism-web-machine-learning">并发 + 并行: Web + 机器学习<a class="headerlink" href="#concurrency-parallelism-web-machine-learning" title="Permanent link">&para;</a></h3>
+<p>使用 <strong>FastAPI</strong>，你可以利用 Web 开发中常见的并发机制的优势（NodeJS 的主要吸引力）。</p>
+<p>并且，你也可以利用并行和多进程（让多个进程并行运行）的优点来处理与机器学习系统中类似的 <strong>CPU 密集型</strong> 工作。</p>
+<p>这一点，再加上 Python 是<strong>数据科学</strong>、机器学习（尤其是深度学习）的主要语言这一简单事实，使得 <strong>FastAPI</strong> 与数据科学/机器学习 Web API 和应用程序（以及其他许多应用程序）非常匹配。</p>
+<p>了解如何在生产环境中实现这种并行性，可查看此文 <a href="https://fastapi.tiangolo.com/zh/deployment/">部署</a>。</p>
+<h2 id="async-and-await"><code>async</code> 和 <code>await</code><a class="headerlink" href="#async-and-await" title="Permanent link">&para;</a></h2>
+<p>现代版本的 Python 有一种非常直观的方式来定义异步代码。这使它看起来就像正常的“顺序”代码，并在适当的时候为你“等待”。</p>
+<p>当有一个操作需要等待才能给出结果，且支持这个新的 Python 特性时，你可以编写如下代码：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">burgers</span> <span class="o">=</span> <span class="k">await</span> <span class="n">get_burgers</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</div></code></pre></div>
+<p>这里的关键是 <code>await</code>。它告诉 Python 它必须等待 ⏸ <code>get_burgers(2)</code> 完成它的工作 🕙，然后将结果存储在 <code>burgers</code> 中。这样，Python 就会知道此时它可以去做其他事情 🔀 ⏯（比如接收另一个请求）。</p>
+<p>要使 <code>await</code> 工作，它必须位于支持这种异步机制的函数内。因此，只需使用 <code>async def</code> 声明它：</p>
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_burgers</span><span class="p">(</span><span class="n">number</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+</div><div class="line">    <span class="c1"># 执行一些异步操作来制作汉堡</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">burgers</span>
+</div></code></pre></div>
+<p>...而不是 <code>def</code>:</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="c1"># 这不是异步的</span>
+</div><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">get_sequential_burgers</span><span class="p">(</span><span class="n">number</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+</div><div class="line">    <span class="c1"># 执行一些顺序操作来制作汉堡</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">burgers</span>
+</div></code></pre></div>
+<p>使用 <code>async def</code>，Python 就知道在该函数中，它将遇上 <code>await</code>，并且它可以“暂停”⏸ 执行该函数，直至执行其他操作 🔀 后回来。</p>
+<p>当你想调用一个 <code>async def</code> 函数时，你必须“等待”它。因此，这不会起作用：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="c1"># 这样不行，因为 get_burgers 是用 async def 定义的</span>
+</div><div class="line"><span class="n">burgers</span> <span class="o">=</span> <span class="n">get_burgers</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</div></code></pre></div>
+<hr />
+<p>因此，如果你使用的库告诉你可以使用 <code>await</code> 调用它，则需要使用 <code>async def</code> 创建路径操作函数，如：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/burgers&quot;</span><span class="p">)</span>
+</div><div class="line hl"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_burgers</span><span class="p">():</span>
+</div><div class="line hl">    <span class="n">burgers</span> <span class="o">=</span> <span class="k">await</span> <span class="n">get_burgers</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">burgers</span>
+</div></code></pre></div>
+<h3 id="more-technical-details">更多技术细节<a class="headerlink" href="#more-technical-details" title="Permanent link">&para;</a></h3>
+<p>你可能已经注意到，<code>await</code> 只能在 <code>async def</code> 定义的函数内部使用。</p>
+<p>但与此同时，必须“等待”通过 <code>async def</code> 定义的函数。因此，带 <code>async def</code> 的函数也只能在 <code>async def</code> 定义的函数内部调用。</p>
+<p>那么，这关于先有鸡还是先有蛋的问题，如何调用第一个 <code>async</code> 函数？</p>
+<p>如果你使用 <strong>FastAPI</strong>，你不必担心这一点，因为“第一个”函数将是你的路径操作函数，FastAPI 将知道如何做正确的事情。</p>
+<p>但如果你想在没有 FastAPI 的情况下使用 <code>async</code> / <code>await</code>，则可以这样做。</p>
+<h3 id="write-your-own-async-code">编写自己的异步代码<a class="headerlink" href="#write-your-own-async-code" title="Permanent link">&para;</a></h3>
+<p>Starlette（和 <strong>FastAPI</strong>）是基于 <a href="https://anyio.readthedocs.io/en/stable/">AnyIO</a> 实现的，这使得它们可以兼容 Python 的标准库 <a href="https://docs.python.org/3/library/asyncio-task.html">asyncio</a> 和 <a href="https://trio.readthedocs.io/en/stable/">Trio</a>。</p>
+<p>特别是，你可以直接使用 <a href="https://anyio.readthedocs.io/en/stable/">AnyIO</a> 来处理高级的并发用例，这些用例需要在自己的代码中使用更高级的模式。</p>
+<p>即使你没有使用 FastAPI，你也可以使用 <a href="https://anyio.readthedocs.io/en/stable/">AnyIO</a> 编写自己的异步程序，使其拥有较高的兼容性并获得一些好处（例如，结构化并发）。</p>
+<p>我基于 AnyIO 新建了一个库，作为一个轻量级的封装层，用来优化类型注解，同时提供了更好的<strong>自动补全</strong>、<strong>内联错误提示</strong>等功能。这个库还附带了一个友好的入门指南和教程，能帮助你<strong>理解</strong>并编写<strong>自己的异步代码</strong>：<a href="https://asyncer.tiangolo.com/">Asyncer</a>。如果你有<strong>结合使用异步代码和常规</strong>（阻塞/同步）代码的需求，这个库会特别有用。</p>
+<h3 id="other-forms-of-asynchronous-code">其他形式的异步代码<a class="headerlink" href="#other-forms-of-asynchronous-code" title="Permanent link">&para;</a></h3>
+<p>这种使用 <code>async</code> 和 <code>await</code> 的风格在语言中相对较新。</p>
+<p>但它使处理异步代码变得容易很多。</p>
+<p>这种相同的语法（或几乎相同）最近也包含在现代版本的 JavaScript 中（在浏览器和 NodeJS 中）。</p>
+<p>但在此之前，处理异步代码非常复杂和困难。</p>
+<p>在以前版本的 Python，你可以使用多线程或者 <a href="https://www.gevent.org/">Gevent</a>。但代码的理解、调试和思考都要复杂许多。</p>
+<p>在以前版本的 NodeJS / 浏览器 JavaScript 中，你会使用“回调”，因此也可能导致“回调地狱”。</p>
+<h2 id="coroutines">协程<a class="headerlink" href="#coroutines" title="Permanent link">&para;</a></h2>
+<p><strong>协程</strong>只是 <code>async def</code> 函数返回的一个非常奇特的东西的称呼。Python 知道它有点像一个函数，它可以启动，也会在某个时刻结束，而且它可能会在内部暂停 ⏸，只要内部有一个 <code>await</code>。</p>
+<p>通过使用 <code>async</code> 和 <code>await</code> 的异步代码的所有功能大多数被概括为“协程”。它可以与 Go 的主要关键特性 “Goroutines” 相媲美。</p>
+<h2 id="conclusion">结论<a class="headerlink" href="#conclusion" title="Permanent link">&para;</a></h2>
+<p>让我们再来回顾下上文所说的：</p>
+<blockquote>
+<p>Python 的现代版本可以通过使用 <code>async</code> 和 <code>await</code> 语法创建<strong>协程</strong>，并用于支持<strong>异步代码</strong>。</p>
+</blockquote>
+<p>现在应该能明白其含义了。✨</p>
+<p>所有这些使得 FastAPI（通过 Starlette）如此强大，也是它拥有如此令人印象深刻的性能的原因。</p>
+<h2 id="very-technical-details">非常技术性的细节<a class="headerlink" href="#very-technical-details" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>你可以跳过这里。</p>
+<p>这些都是 FastAPI 如何在内部工作的技术细节。</p>
+<p>如果你有相当多的技术知识（协程、线程、阻塞等），并且对 FastAPI 如何处理 <code>async def</code> 与常规 <code>def</code> 感到好奇，请继续。</p>
+</div>
+<h3 id="path-operation-functions">路径操作函数<a class="headerlink" href="#path-operation-functions" title="Permanent link">&para;</a></h3>
+<p>当你使用 <code>def</code> 而不是 <code>async def</code> 来声明一个<em>路径操作函数</em>时，它运行在外部的线程池中并等待其结果，而不是直接调用（因为它会阻塞服务器）。</p>
+<p>如果你使用过另一个不以上述方式工作的异步框架，并且你习惯于用普通的 <code>def</code> 定义普通的仅计算路径操作函数，以获得微小的性能增益（大约 100 纳秒），请注意，在 FastAPI 中，效果将完全相反。在这些情况下，最好使用 <code>async def</code>，除非路径操作函数内使用执行阻塞 <abbr title="Input/Output - 输入/输出：磁盘读写，网络通信。">I/O</abbr> 的代码。</p>
+<p>在这两种情况下，<strong>FastAPI</strong> 很可能<a href="https://fastapi.tiangolo.com/zh/#performance">仍然会更快</a>（或至少与之前的框架相当）。</p>
+<h3 id="dependencies">依赖<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h3>
+<p>这同样适用于<a href="28-dependencies.html">依赖</a>。如果一个依赖是标准的 <code>def</code> 函数而不是 <code>async def</code>，它将被运行在外部线程池中。</p>
+<h3 id="sub-dependencies">子依赖<a class="headerlink" href="#sub-dependencies" title="Permanent link">&para;</a></h3>
+<p>你可以拥有多个相互依赖的依赖以及<a href="30-dependencies-sub-dependencies.html">子依赖</a>（作为函数的参数），它们中的一些可能是通过 <code>async def</code> 声明，也可能是通过 <code>def</code> 声明。它们仍然可以正常工作，这些通过 <code>def</code> 声明的函数将会在外部线程中调用（来自线程池），而不是“被等待”。</p>
+<h3 id="other-utility-functions">其他工具函数<a class="headerlink" href="#other-utility-functions" title="Permanent link">&para;</a></h3>
+<p>你可直接调用通过 <code>def</code> 或 <code>async def</code> 创建的任何其他工具函数，FastAPI 不会影响你调用它们的方式。</p>
+<p>这与 FastAPI 为你调用<em>路径操作函数</em>和依赖项的逻辑相反。</p>
+<p>如果你的工具函数是通过 <code>def</code> 声明的，它将被直接调用（在代码中编写的地方），而不会在线程池中；如果这个函数通过 <code>async def</code> 声明，当在代码中调用时，你就应该使用 <code>await</code> 等待函数的结果。</p>
+<hr />
+<p>再次提醒，这些是非常技术性的细节，如果你来搜索它可能对你有用。</p>
+<p>否则，你最好应该遵守的指导原则<a href="#in-a-hurry">赶时间吗？</a>。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="../python-types/00-python-types.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>Python 类型提示简介</span></a><a class="pn-next" href="00-tutorial.html"><span class="pn-label">下一页</span><span class="pn-title">教程 - 用户指南<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#in-a-hurry">赶时间吗？</a></li><li><a href="#technical-details">技术细节</a></li><li><a href="#asynchronous-code">异步代码</a></li><li class="subheading"><a href="#concurrency-and-burgers">并发与汉堡</a></li><li class="subheading"><a href="#concurrent-burgers">并发汉堡</a></li><li class="subheading"><a href="#parallel-burgers">并行汉堡</a></li><li class="subheading"><a href="#burger-conclusion">汉堡结论</a></li><li class="subheading"><a href="#is-concurrency-better-than-parallelism">并发比并行好吗？</a></li><li class="subheading"><a href="#concurrency-parallelism-web-machine-learning">并发 + 并行: Web + 机器学习</a></li><li><a href="#async-and-await"><code>async</code> 和 <code>await</code></a></li><li class="subheading"><a href="#more-technical-details">更多技术细节</a></li><li class="subheading"><a href="#write-your-own-async-code">编写自己的异步代码</a></li><li class="subheading"><a href="#other-forms-of-asynchronous-code">其他形式的异步代码</a></li><li><a href="#coroutines">协程</a></li><li><a href="#conclusion">结论</a></li><li><a href="#very-technical-details">非常技术性的细节</a></li><li class="subheading"><a href="#path-operation-functions">路径操作函数</a></li><li class="subheading"><a href="#dependencies">依赖</a></li><li class="subheading"><a href="#sub-dependencies">子依赖</a></li><li class="subheading"><a href="#other-utility-functions">其他工具函数</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/async/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"></script></body></html>

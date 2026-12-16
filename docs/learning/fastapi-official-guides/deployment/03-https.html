@@ -1,0 +1,199 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>关于 HTTPS - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"offline-reading.css"></head><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html" aria-current="page">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="../about/00-index.html">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><aside class="offline-sidebar" aria-label="文档目录"><a class="offline-guide-link" href="../python-types/00-python-types.html">Python 类型提示简介</a><a class="offline-guide-link" href="../tutorial/00-async.html">并发 async / await</a><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../tutorial/00-tutorial.html">教程 - 用户指南</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../tutorial/01-first-steps.html">第一步</a></li><li><a href="../tutorial/02-path-params.html">路径参数</a></li><li><a href="../tutorial/03-query-params.html">查询参数</a></li><li><a href="../tutorial/04-body.html">请求体</a></li><li><a href="../tutorial/05-query-params-str-validations.html">查询参数和字符串校验</a></li><li><a href="../tutorial/06-path-params-numeric-validations.html">路径参数和数值校验</a></li><li><a href="../tutorial/07-query-param-models.html">查询参数模型</a></li><li><a href="../tutorial/08-body-multiple-params.html">请求体 - 多个参数</a></li><li><a href="../tutorial/09-body-fields.html">请求体 - 字段</a></li><li><a href="../tutorial/10-body-nested-models.html">请求体 - 嵌套模型</a></li><li><a href="../tutorial/11-schema-extra-example.html">声明请求示例数据</a></li><li><a href="../tutorial/12-extra-data-types.html">额外数据类型</a></li><li><a href="../tutorial/13-cookie-params.html">Cookie 参数</a></li><li><a href="../tutorial/14-header-params.html">Header 参数</a></li><li><a href="../tutorial/15-cookie-param-models.html">Cookie 参数模型</a></li><li><a href="../tutorial/16-header-param-models.html">Header 参数模型</a></li><li><a href="../tutorial/17-response-model.html">响应模型 - 返回类型</a></li><li><a href="../tutorial/18-extra-models.html">更多模型</a></li><li><a href="../tutorial/19-response-status-code.html">响应状态码</a></li><li><a href="../tutorial/20-request-forms.html">表单数据</a></li><li><a href="../tutorial/21-request-form-models.html">表单模型</a></li><li><a href="../tutorial/22-request-files.html">请求文件</a></li><li><a href="../tutorial/23-request-forms-and-files.html">请求表单与文件</a></li><li><a href="../tutorial/24-handling-errors.html">处理错误</a></li><li><a href="../tutorial/25-path-operation-configuration.html">路径操作配置</a></li><li><a href="../tutorial/26-encoder.html">JSON 兼容编码器</a></li><li><a href="../tutorial/27-body-updates.html">请求体 - 更新数据</a></li><li><a href="../tutorial/28-dependencies.html">依赖项</a></li><li class="subchapter"><a href="../tutorial/29-dependencies-classes-as-dependencies.html">类作为依赖项</a></li><li class="subchapter"><a href="../tutorial/30-dependencies-sub-dependencies.html">子依赖项</a></li><li class="subchapter"><a href="../tutorial/31-dependencies-dependencies-in-path-operation-decorators.html">路径操作装饰器依赖项</a></li><li class="subchapter"><a href="../tutorial/32-dependencies-global-dependencies.html">全局依赖项</a></li><li class="subchapter"><a href="../tutorial/33-dependencies-dependencies-with-yield.html">使用 yield 的依赖项</a></li><li><a href="../tutorial/34-security.html">安全性</a></li><li class="subchapter"><a href="../tutorial/35-security-first-steps.html">安全 - 第一步</a></li><li class="subchapter"><a href="../tutorial/36-security-get-current-user.html">获取当前用户</a></li><li class="subchapter"><a href="../tutorial/37-security-simple-oauth2.html">OAuth2 实现简单的 Password 和 Bearer 验证</a></li><li class="subchapter"><a href="../tutorial/38-security-oauth2-jwt.html">使用密码（及哈希）的 OAuth2，基于 JWT 的 Bearer 令牌</a></li><li><a href="../tutorial/39-middleware.html">中间件</a></li><li><a href="../tutorial/40-cors.html">CORS（跨域资源共享）</a></li><li><a href="../tutorial/41-sql-databases.html">SQL（关系型）数据库</a></li><li><a href="../tutorial/42-bigger-applications.html">更大的应用 - 多个文件</a></li><li><a href="../tutorial/43-stream-json-lines.html">流式传输 JSON Lines</a></li><li><a href="../tutorial/44-server-sent-events.html">服务器发送事件（SSE）</a></li><li><a href="../tutorial/45-background-tasks.html">后台任务</a></li><li><a href="../tutorial/46-metadata.html">元数据和文档 URL</a></li><li><a href="../tutorial/47-frontend.html">前端</a></li><li><a href="../tutorial/48-static-files.html">静态文件</a></li><li><a href="../tutorial/49-testing.html">测试</a></li><li><a href="../tutorial/50-debugging.html">调试</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../advanced/00-advanced.html">高级用户指南</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../advanced/01-stream-data.html">流式数据</a></li><li><a href="../advanced/02-path-operation-advanced-configuration.html">路径操作的高级配置</a></li><li><a href="../advanced/03-additional-status-codes.html">额外的状态码</a></li><li><a href="../advanced/04-response-directly.html">直接返回响应</a></li><li><a href="../advanced/05-custom-response.html">自定义响应 - HTML、流、文件等</a></li><li><a href="../advanced/06-additional-responses.html">OpenAPI 中的附加响应</a></li><li><a href="../advanced/07-response-cookies.html">响应 Cookies</a></li><li><a href="../advanced/08-response-headers.html">响应头</a></li><li><a href="../advanced/09-response-change-status-code.html">响应 - 更改状态码</a></li><li><a href="../advanced/10-advanced-dependencies.html">高级依赖项</a></li><li><a href="../advanced/11-security.html">高级安全</a></li><li class="subchapter"><a href="../advanced/12-security-oauth2-scopes.html">OAuth2 作用域</a></li><li class="subchapter"><a href="../advanced/13-security-http-basic-auth.html">HTTP 基础授权</a></li><li><a href="../advanced/14-using-request-directly.html">直接使用 Request</a></li><li><a href="../advanced/15-dataclasses.html">使用数据类</a></li><li><a href="../advanced/16-middleware.html">高级中间件</a></li><li><a href="../advanced/17-sub-applications.html">子应用 - 挂载</a></li><li><a href="../advanced/18-behind-a-proxy.html">使用代理</a></li><li><a href="../advanced/19-templates.html">模板</a></li><li><a href="../advanced/20-websockets.html">WebSockets</a></li><li><a href="../advanced/21-lifespan.html">Lifespan Dependencies</a></li><li><a href="../advanced/22-opentelemetry.html">OpenTelemetry</a></li><li><a href="../advanced/23-testing-websockets.html">测试 WebSockets</a></li><li><a href="../advanced/24-testing-lifespan.html">Testing Lifespan Dependencies</a></li><li><a href="../advanced/25-testing-dependencies.html">使用覆盖测试依赖项</a></li><li><a href="../advanced/26-async-tests.html">异步测试</a></li><li><a href="../advanced/27-settings.html">设置和环境变量</a></li><li><a href="../advanced/28-openapi-callbacks.html">OpenAPI 回调</a></li><li><a href="../advanced/29-openapi-webhooks.html">OpenAPI 网络钩子</a></li><li><a href="../advanced/30-wsgi.html">包含 WSGI - Flask，Django，其它</a></li><li><a href="../advanced/31-generate-clients.html">生成 SDK</a></li><li><a href="../advanced/32-advanced-python-types.html">高级 Python 类型</a></li><li><a href="../advanced/33-json-base64-bytes.html">在 JSON 中使用 Base64 表示字节</a></li><li><a href="../advanced/34-strict-content-type.html">严格的 Content-Type 检查</a></li><li><a href="../advanced/35-request-body-limits.html">请求体大小限制</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="00-index.html">部署</a><details class="offline-chapter-list" open><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="01-versions.html">关于 FastAPI 版本</a></li><li><a href="02-fastapicloud.html">FastAPI Cloud</a></li><li><a href="03-https.html" aria-current="page">关于 HTTPS</a></li><li><a href="04-manually.html">手动运行服务器</a></li><li><a href="05-concepts.html">部署概念</a></li><li><a href="06-cloud.html">在云服务商上部署 FastAPI</a></li><li><a href="07-server-workers.html">服务器工作进程（Workers） - 使用 Uvicorn 的多工作进程模式</a></li><li><a href="08-docker.html">容器中的 FastAPI - Docker</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../how-to/00-index.html">如何操作 - 诀窍</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../how-to/01-general.html">通用 - 如何操作 - 诀窍</a></li><li><a href="../how-to/02-migrate-from-pydantic-v1-to-pydantic-v2.html">从 Pydantic v1 迁移到 Pydantic v2</a></li><li><a href="../how-to/03-graphql.html">GraphQL</a></li><li><a href="../how-to/04-custom-request-and-route.html">自定义 Request 和 APIRoute 类</a></li><li><a href="../how-to/05-conditional-openapi.html">按条件配置 OpenAPI</a></li><li><a href="../how-to/06-extending-openapi.html">扩展 OpenAPI</a></li><li><a href="../how-to/07-separate-openapi-schemas.html">是否为输入和输出分别生成 OpenAPI JSON Schema</a></li><li><a href="../how-to/08-custom-docs-ui-assets.html">自托管自定义文档 UI 静态资源</a></li><li><a href="../how-to/09-configure-swagger-ui.html">配置 Swagger UI</a></li><li><a href="../how-to/10-testing-database.html">测试数据库</a></li><li><a href="../how-to/11-authentication-error-status-code.html">使用旧的 403 认证错误状态码</a></li></ol></details></div><a class="offline-guide-link" href="../advanced/36-fastapi-cli.html">FastAPI CLI</a><a class="offline-guide-link" href="../advanced/37-editor-support.html">编辑器支持</a><a class="offline-guide-link" href="../advanced/38-ai-development.html">使用 AI 开发</a></aside><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="about-https">关于 HTTPS<a class="headerlink" href="#about-https" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="https://fastapi.tiangolo.com/zh/ai-development/">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/deployment/https/">英文版本</a></p>
+</details>
+<p>人们很容易认为 HTTPS 仅仅是“启用”或“未启用”的东西。</p>
+<p>但实际情况比这复杂得多。</p>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>如果你很赶时间或不在乎，请继续阅读后续章节，它们会提供逐步的教程，告诉你怎么使用不同技术把一切都配置好。</p>
+</div>
+<p>要从用户的视角<strong>了解 HTTPS 的基础知识</strong>，请查看 <a href="https://howhttps.works/">https://howhttps.works/</a>。</p>
+<p>现在，从<strong>开发人员的视角</strong>，在了解 HTTPS 时需要记住以下几点：</p>
+<ul>
+<li>要使用 HTTPS，<strong>服务器</strong>需要拥有由<strong>第三方</strong>生成的<strong>"证书(certificate)"</strong>。<ul>
+<li>这些证书实际上是从第三方<strong>获取</strong>的，而不是“生成”的。</li>
+</ul>
+</li>
+<li>证书有<strong>生命周期</strong>。<ul>
+<li>它们会<strong>过期</strong>。</li>
+<li>然后它们需要<strong>更新</strong>，<strong>再次从第三方获取</strong>。</li>
+</ul>
+</li>
+<li>连接的加密发生在 <strong>TCP 层</strong>。<ul>
+<li>这是 HTTP 协议<strong>下面的一层</strong>。</li>
+<li>因此，<strong>证书和加密</strong>处理是在 <strong>HTTP之前</strong>完成的。</li>
+</ul>
+</li>
+<li><strong>TCP 不知道域名</strong>。 仅仅知道 IP 地址。<ul>
+<li>有关所请求的 <strong>特定域名</strong> 的信息位于 <strong>HTTP 数据</strong>中。</li>
+</ul>
+</li>
+<li><strong>HTTPS 证书</strong>“证明”<strong>某个域名</strong>，但协议和加密发生在 TCP 层，在知道正在处理哪个域名<strong>之前</strong>。</li>
+<li><strong>默认情况下</strong>，这意味着你<strong>每个 IP 地址只能拥有一个 HTTPS 证书</strong>。<ul>
+<li>无论你的服务器有多大，或者服务器上的每个应用程序有多小。</li>
+<li>不过，对此有一个<strong>解决方案</strong>。</li>
+</ul>
+</li>
+<li><strong>TLS</strong> 协议（在 HTTP 之下的 TCP 层处理加密的协议）有一个<strong>扩展</strong>，称为 <strong><a href="https://en.wikipedia.org/wiki/Server_Name_Indication"><abbr title="Server Name Indication - 服务器名称指示">SNI</abbr></a></strong>。<ul>
+<li>SNI 扩展允许一台服务器（具有 <strong>单个 IP 地址</strong>）拥有 <strong>多个 HTTPS 证书</strong> 并提供 <strong>多个 HTTPS 域名/应用程序</strong>。</li>
+<li>为此，服务器上会有<strong>单独</strong>的一个组件（程序）侦听<strong>公共 IP 地址</strong>，这个组件必须拥有服务器中的<strong>所有 HTTPS 证书</strong>。</li>
+</ul>
+</li>
+<li><strong>获得安全连接后</strong>，通信协议<strong>仍然是HTTP</strong>。<ul>
+<li>内容是 <strong>加密过的</strong>，即使它们是通过 <strong>HTTP 协议</strong> 发送的。</li>
+</ul>
+</li>
+</ul>
+<p>通常的做法是在服务器上运行<strong>一个程序/HTTP 服务器</strong>并<strong>管理所有 HTTPS 部分</strong>：接收<strong>加密的 HTTPS 请求</strong>， 将 <strong>解密的 HTTP 请求</strong> 发送到在同一服务器中运行的实际 HTTP 应用程序（在本例中为 <strong>FastAPI</strong> 应用程序），从应用程序中获取 <strong>HTTP 响应</strong>， 使用适当的 <strong>HTTPS 证书</strong>对其进行加密并使用 <strong>HTTPS</strong> 将其发送回客户端。 此服务器通常被称为 <strong><a href="https://en.wikipedia.org/wiki/TLS_termination_proxy">TLS 终止代理(TLS Termination Proxy)</a></strong>。</p>
+<p>你可以用作 TLS 终止代理的一些选项包括：</p>
+<ul>
+<li>Traefik（也可以处理证书更新）</li>
+<li>Caddy（也可以处理证书更新）</li>
+<li>Nginx</li>
+<li>HAProxy</li>
+</ul>
+<h2 id="lets-encrypt">Let's Encrypt<a class="headerlink" href="#lets-encrypt" title="Permanent link">&para;</a></h2>
+<p>在 Let's Encrypt 之前，这些 <strong>HTTPS 证书</strong> 由受信任的第三方出售。</p>
+<p>过去，获得这些证书的过程非常繁琐，需要大量的文书工作，而且证书非常昂贵。</p>
+<p>但随后 <strong><a href="https://letsencrypt.org/">Let's Encrypt</a></strong> 创建了。</p>
+<p>它是 Linux 基金会的一个项目。 它以自动方式免费提供 <strong>HTTPS 证书</strong>。 这些证书可以使用所有符合标准的安全加密，并且有效期很短（大约 3 个月），因此<strong>安全性实际上更好</strong>，因为它们的生命周期缩短了。</p>
+<p>域可以被安全地验证并自动生成证书。 这还允许自动更新这些证书。</p>
+<p>我们的想法是自动获取和更新这些证书，以便你可以永远免费拥有<strong>安全的 HTTPS</strong>。</p>
+<h2 id="https-for-developers">面向开发人员的 HTTPS<a class="headerlink" href="#https-for-developers" title="Permanent link">&para;</a></h2>
+<p>这里有一个 HTTPS API 看起来是什么样的示例，我们会分步说明，并且主要关注对开发人员重要的部分。</p>
+<h3 id="domain-name">域名<a class="headerlink" href="#domain-name" title="Permanent link">&para;</a></h3>
+<p>第一步我们要先<strong>获取</strong>一些<strong>域名(Domain Name)</strong>。 然后可以在 DNS 服务器（可能是你的同一家云服务商提供的）中配置它。</p>
+<p>你可能拥有一个云服务器（虚拟机）或类似的东西，并且它会有一个<dfn title="不会随时间改变。非动态的。">固定</dfn> <strong>公共IP地址</strong>。</p>
+<p>在 DNS 服务器中，你可以配置一条记录（一个 <code>A record</code>）以将 <strong>你的域名</strong> 指向你服务器的公共 <strong>IP 地址</strong>。</p>
+<p>这个操作一般只需要在最开始执行一次。</p>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>域名这部分发生在 HTTPS 之前，由于这一切都依赖于域名和 IP 地址，所以先在这里提一下。</p>
+</div>
+<h3 id="dns">DNS<a class="headerlink" href="#dns" title="Permanent link">&para;</a></h3>
+<p>现在让我们关注真正的 HTTPS 部分。</p>
+<p>首先，浏览器将通过 <strong>DNS 服务器</strong> 查询<strong>域名的IP</strong> 是什么，在本例中为 <code>someapp.example.com</code>。</p>
+<p>DNS 服务器会告诉浏览器使用某个特定的 <strong>IP 地址</strong>。 这将是你在 DNS 服务器中为你的服务器配置的公共 IP 地址。</p>
+<p><img src="../assets/img/deployment/https/https01.drawio.svg"></p>
+<h3 id="tls-handshake-start">TLS 握手开始<a class="headerlink" href="#tls-handshake-start" title="Permanent link">&para;</a></h3>
+<p>然后，浏览器将在<strong>端口 443</strong>（HTTPS 端口）上与该 IP 地址进行通信。</p>
+<p>通信的第一部分只是建立客户端和服务器之间的连接并决定它们将使用的加密密钥等。</p>
+<p><img src="../assets/img/deployment/https/https02.drawio.svg"></p>
+<p>客户端和服务器之间建立 TLS 连接的过程称为 <strong>TLS 握手</strong>。</p>
+<h3 id="tls-with-sni-extension">带有 SNI 扩展的 TLS<a class="headerlink" href="#tls-with-sni-extension" title="Permanent link">&para;</a></h3>
+<p><strong>服务器中只有一个进程</strong>可以侦听特定 <strong>IP 地址</strong>的特定 <strong>端口</strong>。 可能有其他进程在同一 IP 地址的其他端口上侦听，但每个 IP 地址和端口组合只有一个进程。</p>
+<p>TLS (HTTPS) 默认使用端口<code>443</code>。 这就是我们需要的端口。</p>
+<p>由于只有一个进程可以监听此端口，因此监听端口的进程将是 <strong>TLS 终止代理</strong>。</p>
+<p>TLS 终止代理可以访问一个或多个 <strong>TLS 证书</strong>（HTTPS 证书）。</p>
+<p>使用上面讨论的 <strong>SNI 扩展</strong>，TLS 终止代理将检查应该用于此连接的可用 TLS (HTTPS) 证书，并使用与客户端期望的域名相匹配的证书。</p>
+<p>在这种情况下，它将使用<code>someapp.example.com</code>的证书。</p>
+<p><img src="../assets/img/deployment/https/https03.drawio.svg"></p>
+<p>客户端已经<strong>信任</strong>生成该 TLS 证书的实体（在本例中为 Let's Encrypt，但我们稍后会看到），因此它可以<strong>验证</strong>该证书是否有效。</p>
+<p>然后，通过使用证书，客户端和 TLS 终止代理 <strong>决定如何加密</strong> <strong>TCP 通信</strong> 的其余部分。 这就完成了 <strong>TLS 握手</strong> 部分。</p>
+<p>此后，客户端和服务器就拥有了<strong>加密的 TCP 连接</strong>，这就是 TLS 提供的功能。 然后他们可以使用该连接来启动实际的 <strong>HTTP 通信</strong>。</p>
+<p>这就是 <strong>HTTPS</strong>，它只是 <strong>安全 TLS 连接</strong> 内的普通 <strong>HTTP</strong>，而不是纯粹的（未加密的）TCP 连接。</p>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>请注意，通信加密发生在 <strong>TCP 层</strong>，而不是 HTTP 层。</p>
+</div>
+<h3 id="https-request">HTTPS 请求<a class="headerlink" href="#https-request" title="Permanent link">&para;</a></h3>
+<p>现在客户端和服务器（特别是浏览器和 TLS 终止代理）具有 <strong>加密的 TCP 连接</strong>，它们可以开始 <strong>HTTP 通信</strong>。</p>
+<p>接下来，客户端发送一个 <strong>HTTPS 请求</strong>。 这其实只是一个通过 TLS 加密连接的 HTTP 请求。</p>
+<p><img src="../assets/img/deployment/https/https04.drawio.svg"></p>
+<h3 id="decrypt-the-request">解密请求<a class="headerlink" href="#decrypt-the-request" title="Permanent link">&para;</a></h3>
+<p>TLS 终止代理将使用协商好的加密算法<strong>解密请求</strong>，并将<strong>（解密的）HTTP 请求</strong>传输到运行应用程序的进程（例如运行 FastAPI 应用的 Uvicorn 进程）。</p>
+<p><img src="../assets/img/deployment/https/https05.drawio.svg"></p>
+<h3 id="http-response">HTTP 响应<a class="headerlink" href="#http-response" title="Permanent link">&para;</a></h3>
+<p>应用程序将处理请求并向 TLS 终止代理发送<strong>（未加密）HTTP 响应</strong>。</p>
+<p><img src="../assets/img/deployment/https/https06.drawio.svg"></p>
+<h3 id="https-response">HTTPS 响应<a class="headerlink" href="#https-response" title="Permanent link">&para;</a></h3>
+<p>然后，TLS 终止代理将使用之前协商的加密算法（以<code>someapp.example.com</code>的证书开头）对响应进行加密，并将其发送回浏览器。</p>
+<p>接下来，浏览器将验证响应是否有效和是否使用了正确的加密密钥等。然后它会<strong>解密响应</strong>并处理它。</p>
+<p><img src="../assets/img/deployment/https/https07.drawio.svg"></p>
+<p>客户端（浏览器）将知道响应来自正确的服务器，因为它使用了他们之前使用 <strong>HTTPS 证书</strong> 协商出的加密算法。</p>
+<h3 id="multiple-applications">多个应用程序<a class="headerlink" href="#multiple-applications" title="Permanent link">&para;</a></h3>
+<p>在同一台（或多台）服务器中，可能存在<strong>多个应用程序</strong>，例如其他 API 程序或数据库。</p>
+<p>只有一个进程可以处理特定的 IP 和端口（在我们的示例中为 TLS 终止代理），但其他应用程序/进程也可以在服务器上运行，只要它们不尝试使用相同的 <strong>公共 IP 和端口的组合</strong>。</p>
+<p><img src="../assets/img/deployment/https/https08.drawio.svg"></p>
+<p>这样，TLS 终止代理就可以为多个应用程序处理<strong>多个域名</strong>的 HTTPS 和证书，然后在每种情况下将请求传输到正确的应用程序。</p>
+<h3 id="certificate-renewal">证书更新<a class="headerlink" href="#certificate-renewal" title="Permanent link">&para;</a></h3>
+<p>在未来的某个时候，每个证书都会<strong>过期</strong>（大约在获得证书后 3 个月）。</p>
+<p>然后，会有另一个程序（在某些情况下是另一个程序，在某些情况下可能是同一个 TLS 终止代理）与 Let's Encrypt 通信并更新证书。</p>
+<p><img src="../assets/img/deployment/https/https.drawio.svg"></p>
+<p><strong>TLS 证书</strong> <strong>与域名相关联</strong>，而不是与 IP 地址相关联。</p>
+<p>因此，要更新证书，更新程序需要向权威机构（Let's Encrypt）<strong>证明</strong>它确实<strong>“拥有”并控制该域名</strong>。</p>
+<p>有多种方法可以做到这一点，并适应不同的应用需求。 一些流行的方式是：</p>
+<ul>
+<li><strong>修改一些DNS记录</strong>。<ul>
+<li>为此，续订程序需要支持 DNS 提供商的 API，因此，要看你使用的 DNS 提供商是否提供这一功能。</li>
+</ul>
+</li>
+<li><strong>在与域名关联的公共 IP 地址上作为服务器运行</strong>（至少在证书获取过程中）。<ul>
+<li>正如我们上面所说，只有一个进程可以监听特定的 IP 和端口。</li>
+<li>这就是当同一个 TLS 终止代理还负责证书续订过程时它非常有用的原因之一。</li>
+<li>否则，你可能需要暂时停止 TLS 终止代理，启动续订程序以获取证书，然后使用 TLS 终止代理配置它们，然后重新启动 TLS 终止代理。 这并不理想，因为你的应用程序在 TLS 终止代理关闭期间将不可用。</li>
+</ul>
+</li>
+</ul>
+<p>在仍然为应用提供服务的同时完成整个更新流程，是你想要用 TLS 终止代理拥有一个<strong>单独系统来处理 HTTPS</strong>，而不是直接在应用服务器（例如 Uvicorn）上使用 TLS 证书的主要原因之一。</p>
+<h2 id="proxy-forwarded-headers">代理转发请求头<a class="headerlink" href="#proxy-forwarded-headers" title="Permanent link">&para;</a></h2>
+<p>当使用代理来处理 HTTPS 时，你的<strong>应用服务器</strong>（例如通过 FastAPI CLI 运行的 Uvicorn）对 HTTPS 过程并不了解，它只通过纯 HTTP 与 <strong>TLS 终止代理</strong>通信。</p>
+<p>这个<strong>代理</strong>通常会在将请求转发给<strong>应用服务器</strong>之前，临时设置一些 HTTP 请求头，以便让应用服务器知道该请求是由代理<strong>转发</strong>过来的。</p>
+<div class="admonition note">
+<p class="admonition-title">技术细节</p>
+<p>这些代理请求头包括：</p>
+<ul>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For">X-Forwarded-For</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-Proto">X-Forwarded-Proto</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-Host">X-Forwarded-Host</a></li>
+</ul>
+</div>
+<p>不过，由于<strong>应用服务器</strong>并不知道自己位于受信任的<strong>代理</strong>之后，默认情况下，它不会信任这些请求头。</p>
+<p>但你可以配置<strong>应用服务器</strong>去信任由<strong>代理</strong>发送的这些<em>转发</em>请求头。如果你在使用 FastAPI CLI，可以使用 <em>CLI 选项</em> <code>--forwarded-allow-ips</code> 指定它应该信任哪些 IP 发来的这些<em>转发</em>请求头。</p>
+<p>例如，如果<strong>应用服务器</strong>只接收来自受信任<strong>代理</strong>的通信，你可以设置 <code>--forwarded-allow-ips="*"</code>，让它信任所有传入的 IP，因为它只会接收来自<strong>代理</strong>所使用 IP 的请求。</p>
+<p>这样，应用就能知道自己的公共 URL、是否使用 HTTPS、域名等信息。</p>
+<p>这在需要正确处理重定向等场景时很有用。</p>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>你可以在文档中了解更多：<a href="https://fastapi.tiangolo.com/zh/advanced/behind-a-proxy/#enable-proxy-forwarded-headers">在代理之后 - 启用代理转发请求头</a></p>
+</div>
+<h2 id="recap">回顾<a class="headerlink" href="#recap" title="Permanent link">&para;</a></h2>
+<p>拥有<strong>HTTPS</strong> 非常重要，并且在大多数情况下相当<strong>关键</strong>。 作为开发人员，你围绕 HTTPS 所做的大部分努力就是<strong>理解这些概念</strong>以及它们的工作原理。</p>
+<p>一旦你了解了<strong>面向开发人员的 HTTPS</strong> 的基础知识，你就可以轻松组合和配置不同的工具，以帮助你以简单的方式管理一切。</p>
+<p>在接下来的一些章节中，我将向你展示几个为 <strong>FastAPI</strong> 应用程序设置 <strong>HTTPS</strong> 的具体示例。 🔒</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="02-fastapicloud.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>FastAPI Cloud</span></a><a class="pn-next" href="04-manually.html"><span class="pn-label">下一页</span><span class="pn-title">手动运行服务器<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#lets-encrypt">Let's Encrypt</a></li><li><a href="#https-for-developers">面向开发人员的 HTTPS</a></li><li class="subheading"><a href="#domain-name">域名</a></li><li class="subheading"><a href="#dns">DNS</a></li><li class="subheading"><a href="#tls-handshake-start">TLS 握手开始</a></li><li class="subheading"><a href="#tls-with-sni-extension">带有 SNI 扩展的 TLS</a></li><li class="subheading"><a href="#https-request">HTTPS 请求</a></li><li class="subheading"><a href="#decrypt-the-request">解密请求</a></li><li class="subheading"><a href="#http-response">HTTP 响应</a></li><li class="subheading"><a href="#https-response">HTTPS 响应</a></li><li class="subheading"><a href="#multiple-applications">多个应用程序</a></li><li class="subheading"><a href="#certificate-renewal">证书更新</a></li><li><a href="#proxy-forwarded-headers">代理转发请求头</a></li><li><a href="#recap">回顾</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/deployment/https/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"offline-toc.js"></script></body></html>
