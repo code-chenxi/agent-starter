@@ -2,16 +2,26 @@
 Run: python3 agent_tools.py
 Try: calc 12*8+5   /   todo 明天下午3点开会   /   quit
 """
-import ast, json, operator
+import ast, json, math, operator
 
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
 def calculator(expr: str) -> str:
+    def ensure_finite(value):
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError("non-finite number")
+        return value
+
     def ev(node):
         if isinstance(node, ast.Expression): return ev(node.body)
-        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)): return node.value
-        if isinstance(node, ast.BinOp) and type(node.op) in OPS: return OPS[type(node.op)](ev(node.left), ev(node.right))
-        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub): return -ev(node.operand)
+        if isinstance(node, ast.Constant):
+            if isinstance(node.value, bool) or not isinstance(node.value, (int, float)):
+                raise ValueError("only numbers")
+            return ensure_finite(node.value)
+        if isinstance(node, ast.BinOp) and type(node.op) in OPS:
+            return ensure_finite(OPS[type(node.op)](ev(node.left), ev(node.right)))
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return ensure_finite(-ev(node.operand))
         raise ValueError("only + - * / and numbers")
     return str(ev(ast.parse(expr, mode="eval")))
 
