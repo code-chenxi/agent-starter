@@ -19,10 +19,10 @@ def test_make_todo():
     assert r.json()["tool"] == "make_todo"
     assert "明天下午3点开会" in r.json()["result"]
 
-# TODO(W01-T03): 修复工具失败伪装成功后，改期望为明确错误响应
-def test_calculator_division_by_zero_fallback():
+def test_calculator_division_by_zero_rejected():
     r = client.post("/agent",json={"text": "calc 1/0"})
-    assert "兜底" in r.json()["result"]
+    assert r.status_code == 422
+    assert "工具执行失败" in r.json()["detail"]
 
 def test_empty_text_rejected():
     r = client.post("/agent",json={"text":""})
@@ -34,12 +34,15 @@ def test_whitespace_text_rejected():
 
 def test_calculator_rejects_bool():
     r = client.post("/agent", json={"text": "calc True+1"})
-    assert "兜底" in r.json()["result"]
+    assert r.status_code == 422
+    assert "工具执行失败" in r.json()["detail"]
 
 def test_calculator_rejects_non_finite():
     r = client.post("/agent", json={"text": "calc 1e999"})
-    assert "兜底" in r.json()["result"]
+    assert r.status_code == 422
+    assert "工具执行失败" in r.json()["detail"]
 
 def test_calculator_rejects_overflow_result():
     r = client.post("/agent", json={"text": "calc 1e308*10"})
-    assert "兜底" in r.json()["result"]
+    assert r.status_code == 422
+    assert "工具执行失败" in r.json()["detail"]
