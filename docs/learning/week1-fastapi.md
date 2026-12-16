@@ -42,7 +42,35 @@ agent = app.post("/agent")(agent)
 - **路由按「方法 + 路径」匹配**。路径不存在返回 404；路径存在但方法不对（如 GET 打 `/agent`）返回 405
 - FastAPI 还自动登记了 `/docs`、`/openapi.json` 等路由，所以文档页不用自己写
 
+### 和 Java / Spring 的对照
+
+| 本仓库 | Spring 对应 |
+|---|---|
+| `@app.post("/agent")` | `@PostMapping("/agent")` |
+| `agent()` 函数 | Controller 方法（Python 不需要类，函数直接登记路径） |
+| `req: AgentRequest` | `@RequestBody` + `@Valid`（FastAPI 靠类型标注驱动绑定与文档生成） |
+| `AgentRequest` 约束 | DTO 上的 `@Size` 等校验注解 |
+| `raise HTTPException(422, ...)` | `ResponseStatusException` / `@ExceptionHandler` |
+| uvicorn | 内嵌 Tomcat |
+| 路由表分发 | `DispatcherServlet` + `HandlerMapping` |
+
+## 第 3 节：Pydantic 校验
+
+Pydantic 模型是「数据长什么样」的声明。继承 `BaseModel` 后，类属性就是字段定义，实例化时自动校验，不合法直接抛 `ValidationError`，不会产生半成品对象。
+
+`AgentRequest` 里三层规则：
+
+- `text: str`：类型必须是字符串。传数字 `123` 直接失败，不做隐式转换
+- `Field(min_length=1, max_length=500)`：声明式约束，相当于 DTO 上的校验注解
+- `@field_validator("text")`：自定义校验。先 `strip()` 去空白，为空抛 `ValueError`；返回值会替换原值，所以校验同时完成了数据规范化——函数里拿到的 `req.text` 已经是干净的
+
+校验发生的时机分两种：
+
+- **请求体**：FastAPI 在调用 `agent()` 之前自动校验。失败时函数根本不执行，FastAPI 直接返回 422 并附带结构化错误详情（哪个字段、什么问题）
+- **模型输出**：`ToolCall` 不是 HTTP 请求，没人自动校验，所以代码里手动 `ToolCall.model_validate(...)`，自己捕获 `ValidationError` 转成 422。同一套校验机制，两个入口
+
+`ToolCall.args` 用 `Field(default_factory=dict)` 给默认值：模型没传 `args` 时自动补空字典；用工厂函数而不是直接写 `{}`，是为了每个实例拿到独立的字典，不共享可变默认值。
+
 ## 待补章节
 
-- 第 3 节：Pydantic 校验——`AgentRequest` 和 `ToolCall` 如何工作
 - 第 4 节：错误处理——为什么用 422 + `detail`，和 500 的区别
