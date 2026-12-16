@@ -11,9 +11,13 @@
 
 ## skills/ 自定义 Skill
 
+入口见 `skills/README.md`。
+
 - `github_via_muse_connector/` —— 通过 Muse 连接器操作 GitHub 的规范（推送、PR、Issue），正本在 Muse 虚拟机的自定义 skill 目录，这里是存档副本
 
 ## weekly/ 每周任务与复盘
+
+入口见 `weekly/README.md`。
 
 - `WEEK1.md` —— 第 1 周（2026-12-15 至 12-21）：修复 starter，建立 pytest 基础
 
