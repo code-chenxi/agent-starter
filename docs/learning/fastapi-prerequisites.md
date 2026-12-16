@@ -1,102 +1,146 @@
-# 前置知识清单（12 周计划）
+# FastAPI 从零完整学习清单
 
-状态标记：✅ 已掌握 / 🔶 接触过需巩固 / ⬜ 待学。按层补，不刷整本官方文档。
+假设完全不懂 FastAPI，从头列全。查证以官方网页 https://fastapi.tiangolo.com 为准；仓库内 `fastapi-official-guides/` 只是离线备份，不作依据。标记：⭐ 12 周计划必学 / ✅ 已学过 / 其余按需。
 
-## 一、Python 语言
+## 阶段 0：前置基础（学 FastAPI 之前）
 
-| 主题 | 状态 | 用在哪 |
-|---|---|---|
-| 类型注解（str \| None、dict、泛型） | 🔶 | 全程，FastAPI/Pydantic 靠它驱动 |
-| 装饰器原理 | 🔶 | 路由、pytest fixture |
-| 异常处理与自定义异常 | 🔶 | 错误分层 |
-| 上下文管理器 with | ⬜ | 文件、数据库会话、httpx 客户端 |
-| 生成器与迭代器 | ⬜ | 流式输出（第 4 周） |
-| async/await 与事件循环 | ⬜ | 第 2 周起全部 IO |
-| 模块与包、相对导入 | 🔶 | 项目拆分（第 5 周） |
-| dataclass 与 Pydantic 模型区别 | ⬜ | 数据建模选型 |
-| 常见坑：bool 是 int 子类、浮点非有限、可变默认参数 | ✅ | 第 1 周已踩过 |
+- [ ] 0.1 Python 基础语法与函数
+- [ ] 0.2 Python 类型注解（str | None、list、dict、泛型）
+- [ ] 0.3 Python 类与对象、继承
+- [ ] 0.4 Python 装饰器原理
+- [ ] 0.5 Python 异常处理
+- [ ] 0.6 Python 上下文管理器 with
+- [ ] 0.7 Python 生成器与迭代器
+- [ ] 0.8 Python async/await 与事件循环
+- [ ] 0.9 Python 模块与包、导入机制
+- [ ] 0.10 虚拟环境与包管理（venv/uv、pyproject.toml）
+- [ ] 0.11 HTTP 协议：请求/响应、方法、状态码
+- [ ] 0.12 JSON 数据格式
+- [ ] 0.13 REST 接口设计概念
+- [ ] 0.14 Pydantic 基础：BaseModel 与校验
+- [ ] 0.15 命令行与 Git 基础
 
-## 二、HTTP 与 Web 基础
+## 阶段 1：官方教程（tutorial，共 51 节，按序学）
 
-| 主题 | 状态 | 用在哪 |
-|---|---|---|
-| 请求/响应结构、方法与状态码语义 | 🔶 | 接口设计、错误处理 |
-| JSON 与 Content-Type | ✅ | 全程 |
-| 路径/查询/请求体/请求头参数区别 | 🔶 | 接口设计 |
-| REST 资源建模 | ⬜ | 第 5 周起多接口 |
-| OpenAPI/Swagger 文档生成原理 | ⬜ | 接口自文档 |
-| CORS、中间件概念 | ⬜ | 第 10 周 |
-| SSE 与流式传输原理 | ⬜ | 第 4 周 |
-| 超时、重试、连接池概念 | ⬜ | 第 2 周模型调用 |
+- [ ] 00-async 异步入门 async/await ⭐（https://fastapi.tiangolo.com/tutorial/async/）
+- [ ] 00-tutorial 教程总览（https://fastapi.tiangolo.com/tutorial/tutorial/）
+- [ ] 01-first-steps 第一步：创建应用与第一个接口 ⭐ ✅（https://fastapi.tiangolo.com/tutorial/first-steps/）
+- [ ] 02-path-params 路径参数 ⭐ ✅（https://fastapi.tiangolo.com/tutorial/path-params/）
+- [ ] 03-query-params 查询参数 ⭐（https://fastapi.tiangolo.com/tutorial/query-params/）
+- [ ] 04-body 请求体 ⭐ ✅（https://fastapi.tiangolo.com/tutorial/body/）
+- [ ] 05-query-params-str-validations 查询参数字符串校验 ⭐（https://fastapi.tiangolo.com/tutorial/query-params-str-validations/）
+- [ ] 06-path-params-numeric-validations 路径参数数值校验 ⭐（https://fastapi.tiangolo.com/tutorial/path-params-numeric-validations/）
+- [ ] 07-query-param-models 查询参数模型（https://fastapi.tiangolo.com/tutorial/query-param-models/）
+- [ ] 08-body-multiple-params 请求体多参数（https://fastapi.tiangolo.com/tutorial/body-multiple-params/）
+- [ ] 09-body-fields 请求体字段 Field ⭐（https://fastapi.tiangolo.com/tutorial/body-fields/）
+- [ ] 10-body-nested-models 嵌套模型 ⭐（https://fastapi.tiangolo.com/tutorial/body-nested-models/）
+- [ ] 11-schema-extra-example Schema 示例数据（https://fastapi.tiangolo.com/tutorial/schema-extra-example/）
+- [ ] 12-extra-data-types 额外数据类型（https://fastapi.tiangolo.com/tutorial/extra-data-types/）
+- [ ] 13-cookie-params Cookie 参数（https://fastapi.tiangolo.com/tutorial/cookie-params/）
+- [ ] 14-header-params 请求头参数（https://fastapi.tiangolo.com/tutorial/header-params/）
+- [ ] 15-cookie-param-models Cookie 参数模型（https://fastapi.tiangolo.com/tutorial/cookie-param-models/）
+- [ ] 16-header-param-models 请求头参数模型（https://fastapi.tiangolo.com/tutorial/header-param-models/）
+- [ ] 17-response-model 响应模型 ⭐（https://fastapi.tiangolo.com/tutorial/response-model/）
+- [ ] 18-extra-models 额外模型 ⭐（https://fastapi.tiangolo.com/tutorial/extra-models/）
+- [ ] 19-response-status-code 响应状态码 ⭐ ✅（https://fastapi.tiangolo.com/tutorial/response-status-code/）
+- [ ] 20-request-forms 表单请求（https://fastapi.tiangolo.com/tutorial/request-forms/）
+- [ ] 21-request-form-models 表单模型（https://fastapi.tiangolo.com/tutorial/request-form-models/）
+- [ ] 22-request-files 文件上传（https://fastapi.tiangolo.com/tutorial/request-files/）
+- [ ] 23-request-forms-and-files 表单与文件（https://fastapi.tiangolo.com/tutorial/request-forms-and-files/）
+- [ ] 24-handling-errors 错误处理 ⭐ ✅（https://fastapi.tiangolo.com/tutorial/handling-errors/）
+- [ ] 25-path-operation-configuration 路径操作配置（https://fastapi.tiangolo.com/tutorial/path-operation-configuration/）
+- [ ] 26-encoder JSON 编码器 jsonable_encoder（https://fastapi.tiangolo.com/tutorial/encoder/）
+- [ ] 27-body-updates 请求体更新 PUT/PATCH（https://fastapi.tiangolo.com/tutorial/body-updates/）
+- [ ] 28-dependencies 依赖注入入门 ⭐（https://fastapi.tiangolo.com/tutorial/dependencies/）
+- [ ] 29-dependencies-classes-as-dependencies 类作为依赖（https://fastapi.tiangolo.com/tutorial/dependencies-classes-as-dependencies/）
+- [ ] 30-dependencies-sub-dependencies 子依赖 ⭐（https://fastapi.tiangolo.com/tutorial/dependencies-sub-dependencies/）
+- [ ] 31-dependencies-dependencies-in-path-operation-decorators 装饰器中的依赖（https://fastapi.tiangolo.com/tutorial/dependencies-dependencies-in-path-operation-decorators/）
+- [ ] 32-dependencies-global-dependencies 全局依赖（https://fastapi.tiangolo.com/tutorial/dependencies-global-dependencies/）
+- [ ] 33-dependencies-dependencies-with-yield yield 依赖（资源释放） ⭐（https://fastapi.tiangolo.com/tutorial/dependencies-dependencies-with-yield/）
+- [ ] 34-security 安全总览（https://fastapi.tiangolo.com/tutorial/security/）
+- [ ] 35-security-first-steps 安全第一步 OAuth2 密码模式（https://fastapi.tiangolo.com/tutorial/security-first-steps/）
+- [ ] 36-security-get-current-user 获取当前用户（https://fastapi.tiangolo.com/tutorial/security-get-current-user/）
+- [ ] 37-security-simple-oauth2 简单 OAuth2（https://fastapi.tiangolo.com/tutorial/security-simple-oauth2/）
+- [ ] 38-security-oauth2-jwt OAuth2 与 JWT（https://fastapi.tiangolo.com/tutorial/security-oauth2-jwt/）
+- [ ] 39-middleware 中间件（https://fastapi.tiangolo.com/tutorial/middleware/）
+- [ ] 40-cors 跨域 CORS（https://fastapi.tiangolo.com/tutorial/cors/）
+- [ ] 41-sql-databases SQL 数据库 ⭐（https://fastapi.tiangolo.com/tutorial/sql-databases/）
+- [ ] 42-bigger-applications 大型应用拆分 APIRouter ⭐（https://fastapi.tiangolo.com/tutorial/bigger-applications/）
+- [ ] 43-stream-json-lines 流式 JSON Lines ⭐（https://fastapi.tiangolo.com/tutorial/stream-json-lines/）
+- [ ] 44-server-sent-events 服务器推送事件 SSE ⭐（https://fastapi.tiangolo.com/tutorial/server-sent-events/）
+- [ ] 45-background-tasks 后台任务（https://fastapi.tiangolo.com/tutorial/background-tasks/）
+- [ ] 46-metadata 元数据与文档地址（https://fastapi.tiangolo.com/tutorial/metadata/）
+- [ ] 47-frontend 前端集成（https://fastapi.tiangolo.com/tutorial/frontend/）
+- [ ] 48-static-files 静态文件（https://fastapi.tiangolo.com/tutorial/static-files/）
+- [ ] 49-testing 测试 TestClient ⭐ ✅（https://fastapi.tiangolo.com/tutorial/testing/）
+- [ ] 50-debugging 调试（https://fastapi.tiangolo.com/tutorial/debugging/）
 
-## 三、FastAPI 本身
+## 阶段 2：进阶主题（advanced，共 39 节）
 
-| 主题 | 状态 | 官方文档 |
-|---|---|---|
-| 应用对象、路由装饰器、uvicorn 分工 | ✅ | tutorial/01-first-steps |
-| 请求体校验、422、field_validator | ✅ | tutorial/04-body |
-| 响应模型 response_model、额外模型 | ⬜ | tutorial/17、18 |
-| 依赖注入 Depends（含 yield 依赖） | ⬜ | tutorial/28–33 |
-| 配置与环境变量 pydantic-settings | ⬜ | advanced/27-settings |
-| 错误处理进阶、自定义异常处理器 | 🔶 | tutorial/24 |
-| APIRouter 大型应用拆分 | ⬜ | tutorial/42 |
-| 生命周期 lifespan | ⬜ | advanced/21 |
-| 后台任务、中间件、CORS | ⬜ | tutorial/39、40、45 |
-| 安全鉴权（API Key、OAuth2、JWT） | ⬜ | tutorial/34–38 |
+- [ ] 00-advanced 进阶总览（https://fastapi.tiangolo.com/advanced/advanced/）
+- [ ] 01-stream-data 流式数据 ⭐（https://fastapi.tiangolo.com/advanced/stream-data/）
+- [ ] 02-path-operation-advanced-configuration 路径操作高级配置（https://fastapi.tiangolo.com/advanced/path-operation-advanced-configuration/）
+- [ ] 03-additional-status-codes 额外状态码（https://fastapi.tiangolo.com/advanced/additional-status-codes/）
+- [ ] 04-response-directly 直接返回响应（https://fastapi.tiangolo.com/advanced/response-directly/）
+- [ ] 05-custom-response 自定义响应（https://fastapi.tiangolo.com/advanced/custom-response/）
+- [ ] 06-additional-responses 额外响应定义（https://fastapi.tiangolo.com/advanced/additional-responses/）
+- [ ] 07-response-cookies 响应 Cookie（https://fastapi.tiangolo.com/advanced/response-cookies/）
+- [ ] 08-response-headers 响应头（https://fastapi.tiangolo.com/advanced/response-headers/）
+- [ ] 09-response-change-status-code 修改响应状态码（https://fastapi.tiangolo.com/advanced/response-change-status-code/）
+- [ ] 10-advanced-dependencies 高级依赖（https://fastapi.tiangolo.com/advanced/advanced-dependencies/）
+- [ ] 11-security 安全进阶（https://fastapi.tiangolo.com/advanced/security/）
+- [ ] 12-security-oauth2-scopes OAuth2 作用域（https://fastapi.tiangolo.com/advanced/security-oauth2-scopes/）
+- [ ] 13-security-http-basic-auth HTTP 基本认证（https://fastapi.tiangolo.com/advanced/security-http-basic-auth/）
+- [ ] 14-using-request-directly 直接使用 Request 对象（https://fastapi.tiangolo.com/advanced/using-request-directly/）
+- [ ] 15-dataclasses dataclass 支持（https://fastapi.tiangolo.com/advanced/dataclasses/）
+- [ ] 16-middleware 中间件进阶（https://fastapi.tiangolo.com/advanced/middleware/）
+- [ ] 17-sub-applications 子应用挂载（https://fastapi.tiangolo.com/advanced/sub-applications/）
+- [ ] 18-behind-a-proxy 反向代理之后（https://fastapi.tiangolo.com/advanced/behind-a-proxy/）
+- [ ] 19-templates 模板引擎（https://fastapi.tiangolo.com/advanced/templates/）
+- [ ] 20-websockets WebSockets（https://fastapi.tiangolo.com/advanced/websockets/）
+- [ ] 21-lifespan 生命周期事件 lifespan ⭐（https://fastapi.tiangolo.com/advanced/lifespan/）
+- [ ] 22-opentelemetry OpenTelemetry 可观测性（https://fastapi.tiangolo.com/advanced/opentelemetry/）
+- [ ] 23-testing-websockets 测试 WebSockets（https://fastapi.tiangolo.com/advanced/testing-websockets/）
+- [ ] 24-testing-lifespan 测试 lifespan（https://fastapi.tiangolo.com/advanced/testing-lifespan/）
+- [ ] 25-testing-dependencies 测试依赖覆盖 ⭐（https://fastapi.tiangolo.com/advanced/testing-dependencies/）
+- [ ] 26-async-tests 异步测试 ⭐（https://fastapi.tiangolo.com/advanced/async-tests/）
+- [ ] 27-settings 配置与环境变量 ⭐（https://fastapi.tiangolo.com/advanced/settings/）
+- [ ] 28-openapi-callbacks OpenAPI 回调（https://fastapi.tiangolo.com/advanced/openapi-callbacks/）
+- [ ] 29-openapi-webhooks OpenAPI Webhooks（https://fastapi.tiangolo.com/advanced/openapi-webhooks/）
+- [ ] 30-wsgi WSGI 兼容（https://fastapi.tiangolo.com/advanced/wsgi/）
+- [ ] 31-generate-clients 生成客户端（https://fastapi.tiangolo.com/advanced/generate-clients/）
+- [ ] 32-advanced-python-types 高级 Python 类型（https://fastapi.tiangolo.com/advanced/advanced-python-types/）
+- [ ] 33-json-base64-bytes JSON 中的 base64 字节（https://fastapi.tiangolo.com/advanced/json-base64-bytes/）
+- [ ] 34-strict-content-type 严格 Content-Type（https://fastapi.tiangolo.com/advanced/strict-content-type/）
+- [ ] 35-request-body-limits 请求体大小限制（https://fastapi.tiangolo.com/advanced/request-body-limits/）
+- [ ] 36-fastapi-cli FastAPI CLI（https://fastapi.tiangolo.com/advanced/fastapi-cli/）
+- [ ] 37-editor-support 编辑器支持（https://fastapi.tiangolo.com/advanced/editor-support/）
+- [ ] 38-ai-development AI 辅助开发（https://fastapi.tiangolo.com/advanced/ai-development/）
 
-## 四、Pydantic
+## 阶段 3：部署（deployment，共 9 节）
 
-| 主题 | 状态 | 用在哪 |
-|---|---|---|
-| BaseModel、Field 约束、model_validate | ✅ | 入参/模型输出校验 |
-| 嵌套模型、列表模型 | ⬜ | 工具参数、结构化输出 |
-| 校验器与序列化器 | 🔶 | 数据规范化 |
-| JSON Schema 生成 | ⬜ | 工具定义给模型看（第 3 周） |
-| 设置管理 BaseSettings | ⬜ | 第 2 周 |
+- [ ] 00-index 部署总览（https://fastapi.tiangolo.com/deployment/index/）
+- [ ] 01-versions 版本管理（https://fastapi.tiangolo.com/deployment/versions/）
+- [ ] 02-fastapicloud FastAPI Cloud（https://fastapi.tiangolo.com/deployment/fastapicloud/）
+- [ ] 03-https HTTPS（https://fastapi.tiangolo.com/deployment/https/）
+- [ ] 04-manually 手动部署（https://fastapi.tiangolo.com/deployment/manually/）
+- [ ] 05-concepts 部署概念（https://fastapi.tiangolo.com/deployment/concepts/）
+- [ ] 06-cloud 云部署（https://fastapi.tiangolo.com/deployment/cloud/）
+- [ ] 07-server-workers 服务器与 Worker（https://fastapi.tiangolo.com/deployment/server-workers/）
+- [ ] 08-docker Docker 部署（https://fastapi.tiangolo.com/deployment/docker/）
 
-## 五、测试
+## 阶段 4：配套知识（贯穿 12 周）
 
-| 主题 | 状态 | 用在哪 |
-|---|---|---|
-| pytest 发现、断言、-v | ✅ | 全程 |
-| monkeypatch 打桩 | ✅ | 模型输出边界 |
-| fixture 夹具 | ⬜ | 测试复用 |
-| 依赖覆盖 dependency_overrides | ⬜ | mock/真实切换 |
-| 异步测试 | ⬜ | 第 2 周起 |
-| 特征测试与回归保护 | ✅ | 第 1 周已实践 |
+- [ ] pytest：发现、断言、fixture、monkeypatch、异步测试
+- [ ] httpx：同步/异步客户端、超时、连接池
+- [ ] SQLite 与 SQL 基础
+- [ ] 日志 logging
+- [ ] Docker 基础
+- [ ] LLM 接口：Chat Completions、Tool Calling、结构化输出、Token 与上下文
+- [ ] Agent Loop 与工具注册
+- [ ] 评估方法：用例集与通过率
 
-## 六、工程与工具
+## 学法
 
-| 主题 | 状态 | 用在哪 |
-|---|---|---|
-| 虚拟环境、pyproject.toml、依赖管理 | 🔶 | 全程 |
-| Git 分支、PR、Issue 流程 | ✅ | 已入仓 WORKFLOW |
-| 日志 logging | ⬜ | 第 2 周起排障 |
-| httpx 客户端（同步/异步、超时） | ⬜ | 第 2 周模型调用 |
-| SQLite 与 SQL 基础 | ⬜ | 第 5 周持久化 |
-| Docker 基础 | ⬜ | 第 11 周部署 |
-| 环境变量与密钥管理 | 🔶 | 第 2 周 |
+按阶段顺序推进；⭐ 项优先且必须动手落进本仓库项目，其余先理解概念、用到再深挖。每节学完在清单打勾，笔记追加进 `docs/learning/`。
 
-## 七、LLM 与 Agent 概念
-
-| 主题 | 状态 | 用在哪 |
-|---|---|---|
-| Chat Completions 接口结构、messages 角色 | ⬜ | 第 2 周 |
-| Tool Calling 协议与参数 Schema | 🔶 | 第 2–3 周，已实测一次 |
-| 结构化输出与 JSON 模式 | ⬜ | 第 2 周 |
-| Token、上下文窗口、温度等参数 | ⬜ | 第 2 周 |
-| 流式输出协议 | 🔶 | 第 4 周，已实测 |
-| Agent Loop、工具注册表 | ⬜ | 第 3 周 |
-| 评估方法（用例集、通过率） | ⬜ | 第 8 周 |
-
-## 补学顺序（进第 2 周前）
-
-1. async/await 与事件循环
-2. httpx 异步客户端与超时
-3. 配置与环境变量（BaseSettings）
-4. 依赖注入 Depends
-5. 响应模型与嵌套模型
-6. LLM 接口结构、Tool Calling、Token 概念
-7. 依赖覆盖与异步测试
-
-其余按周用到再补，每项先讲原理对照本仓库代码，再落一小步，笔记入仓。
