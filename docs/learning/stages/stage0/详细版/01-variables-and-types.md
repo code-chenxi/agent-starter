@@ -1,6 +1,6 @@
 # 阶段 0-01 详细版：变量和简单的数据类型（清单 0.1）
 
-参考结构：《Python 编程：从入门到实践（第三版）》第 2 章。本文件是详细版，逐节展开讲解；提炼版见 `01-variables-and-types.md`。配套代码：`examples/stage0/01_variables_and_types.py`。讲解与例子均为自写，不照搬原书文字与练习。
+参考结构：《Python 编程：从入门到实践（第三版）》第 2 章。本文件是详细版，逐节展开讲解；提炼版见 `../提炼版/01-variables-and-types.md`。配套代码：`examples/stage0/01_variables_and_types.py`。讲解与例子均为自写，不照搬原书文字与练习。
 
 ## 2.1 变量
 
