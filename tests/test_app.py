@@ -46,3 +46,16 @@ def test_calculator_rejects_overflow_result():
     r = client.post("/agent", json={"text": "calc 1e308*10"})
     assert r.status_code == 422
     assert "工具执行失败" in r.json()["detail"]
+
+def test_unknown_tool_rejected(monkeypatch):
+    monkeypatch.setattr("app.mock_llm", lambda text: {"tool": "nope", "args": {}})
+    r = client.post("/agent", json={"text": "calc 1+1"})
+    assert r.status_code == 422
+    assert "未知工具" in r.json()["detail"]
+
+
+def test_malformed_model_output_rejected(monkeypatch):
+    monkeypatch.setattr("app.mock_llm", lambda text: {"args": {}})
+    r = client.post("/agent", json={"text": "calc 1+1"})
+    assert r.status_code == 422
+    assert "模型输出" in r.json()["detail"]

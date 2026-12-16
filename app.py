@@ -5,7 +5,7 @@
         -d '{"text": "calc 12*8+5"}'
 """
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from agent_tools import TOOLS, mock_llm
 
@@ -23,6 +23,9 @@ class AgentRequest(BaseModel):
             raise ValueError("text must not be blank")
         return value
 
+class ToolCall(BaseModel):
+    tool: str | None
+    args: dict = Field(default_factory=dict)
 
 @app.get("/health")
 def health() -> dict:
@@ -32,18 +35,21 @@ def health() -> dict:
 @app.post("/agent")
 def agent(req: AgentRequest) -> dict:
     # 1) 模型（这里是 mock）只负责决定调哪个工具、传什么参数
-    call = mock_llm(req.text.strip())
-    if not call["tool"]:
-        return {"tool": None, "args": {}, "result": call["args"]["reply"]}
+    try:
+        call = ToolCall.model_validate(mock_llm(req.text.strip()))
+    except ValidationError:
+        raise HTTPException(status_code=422, detail="模型输出结构不合法")
+    if not call.tool:
+        return {"tool": None, "args": {}, "result": call.args.get("reply", "")}
 
     # 2) 永远校验模型给的工具名，不能盲信模型输出
-    fn = TOOLS.get(call["tool"])
+    fn = TOOLS.get(call.tool)
     if fn is None:
-        return {"tool": call["tool"], "args": call["args"], "result": f"未知工具: {call['tool']}"}
+        raise HTTPException(status_code=422, detail=f"未知工具: {call.tool}")
 
     # 3) 真正执行工具的是你的代码；失败要有兜底，不让接口崩
     try:
-        result = fn(**call["args"])
+        result = fn(**call.args)
     except Exception as e:
         raise HTTPException(status_code=422, detail=f"工具执行失败: {e}")
-    return {"tool": call["tool"], "args": call["args"], "result": result}
+    return {"tool": call.tool, "args": call.args, "result": result}
