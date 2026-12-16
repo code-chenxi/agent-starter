@@ -16,6 +16,7 @@
 - `agent_tools.py`：mock 模型 + `calculator` / `make_todo` 两个工具（只用标准库）
 - `tests/test_app.py`：13 个接口测试，含 monkeypatch 模拟的坏模型输出
 - `docs/weekly/`：每周任务清单；`docs/roadmap/`：12 周计划与评审文档
+- `docs/learning/`：学习总清单与分阶段笔记；`examples/`：配套自学示例代码（按阶段分子文件夹）
 
 ## 环境安装（Windows）
 
