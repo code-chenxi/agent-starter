@@ -15,4 +15,10 @@ examples/
 
 | 阶段 | 示例 | 配套文档 |
 |---|---|---|
-| 阶段 0 第 1 次 | [01_basic_syntax_functions_types.py](stage0/01_basic_syntax_functions_types.py) | [基础语法、函数与类型注解](../docs/learning/stages/stage0/01-basic-syntax-functions-types.md) |
+| 阶段 0-01 | [01_variables_and_types.py](stage0/01_variables_and_types.py) | [变量和简单的数据类型](../docs/learning/stages/stage0/01-variables-and-types.md) |
+| 阶段 0-02 | [02_lists.py](stage0/02_lists.py) | [列表](../docs/learning/stages/stage0/02-lists.md) |
+| 阶段 0-03 | [03_if_statements.py](stage0/03_if_statements.py) | [if 语句](../docs/learning/stages/stage0/03-if-statements.md) |
+| 阶段 0-04 | [04_dictionaries.py](stage0/04_dictionaries.py) | [字典](../docs/learning/stages/stage0/04-dictionaries.md) |
+| 阶段 0-05 | [05_input_and_while.py](stage0/05_input_and_while.py) | [用户输入和 while 循环](../docs/learning/stages/stage0/05-input-and-while.md) |
+| 阶段 0-06 | [06_functions.py](stage0/06_functions.py) | [函数](../docs/learning/stages/stage0/06-functions.md) |
+| 阶段 0-07 | [07_type_annotations.py](stage0/07_type_annotations.py) | [类型注解](../docs/learning/stages/stage0/07-type-annotations.md) |

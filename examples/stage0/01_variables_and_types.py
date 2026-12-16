@@ -1,0 +1,64 @@
+"""阶段 0-01：变量和简单的数据类型（清单 0.1；参考《从入门到实践》第 2 章结构）。
+
+配套文档：docs/learning/stages/stage0/01-variables-and-types.md
+"""
+
+# ---- 变量：赋值即创建，类型跟着值走 ----
+message = "Hello Python world!"
+print(message)
+message = "Hello Python Crash Course world!"   # 重新赋值，旧值被替换
+print(message)
+
+# 命名：蛇形命名 user_name；不能以数字开头；全大写视为常量（约定，不强制）
+user_name = "chenxi"
+MAX_RETRIES = 3
+print(user_name, MAX_RETRIES)
+
+# ---- 字符串：单双引号都行，内部有引号时换一种 ----
+print("It's a string.")
+print('He said "hello".')
+
+name = "ada lovelace"
+print(name.title())      # 每个单词首字母大写
+print(name.upper())      # 全大写
+print(name.lower())      # 全小写
+print(name)              # 方法不改变原字符串，要保存就重新赋值
+name = name.title()
+print(name)
+
+# f-string 拼字符串（首选）
+first_name, last_name = "ada", "lovelace"   # 一行给多个变量赋值
+full_name = f"{first_name} {last_name}"
+print(f"Hello, {full_name.title()}!")
+
+# 空白：\t 制表符，\n 换行；strip 去空白（不改原串）
+print("Languages:\n\tPython\n\tC\n\tJavaScript")
+favorite = " python "
+print(repr(favorite.strip()), repr(favorite.lstrip()), repr(favorite.rstrip()))
+# removeprefix / removesuffix 去前缀后缀
+url = "https://example.com"
+print(url.removeprefix("https://"))
+
+# 切片与常用操作
+text = "calc 12*8+5"
+print(text[0], text[-1], text[5:], text[:4], len(text))
+print(text.startswith("calc "), "a,b,c".split(","), ",".join(["a", "b"]))
+
+# ---- 数：int / float，运算中有 float 结果就是 float ----
+print(2 + 3, 3 - 2, 2 * 3, 3 / 2)     # / 永远是 float
+print(3 ** 2, 3 ** 3, 10 // 3, 10 % 3)  # 乘方、整除、取余
+print(0.1 + 0.2)                       # 浮点误差：0.30000000000000004
+print(1_000_000)                       # 下划线分隔大数字，读起来清楚
+x, y, z = 0, 0, 0                      # 多重赋值
+print(x, y, z)
+
+# bool 与 None
+print(True, False, None, type(True), True + 1)  # bool 是 int 子类
+
+# ---- 注释与类型转换 ----
+age = 28
+print("age=" + str(age))   # 字符串拼接要先 str() 转换，f-string 不用
+print(int("42") + 1, float("3.5") * 2)
+# int("3.5") 会报错 ValueError；用户输入永远是字符串，转换前先想清楚
+
+print("01 跑完")
