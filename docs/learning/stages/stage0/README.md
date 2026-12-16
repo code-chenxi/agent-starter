@@ -46,7 +46,7 @@
 
 | 次 | 笔记文件（学完后创建） | 内容 |
 |---|---|---|
-| 第 1 次 | [01-basic-syntax-functions-types.md](01-basic-syntax-functions-types.md) | 0.1 基础语法与函数、0.2 类型注解；代码 `examples/stage0/01_basic_syntax_functions_types.py` |
+| 第 1 次 | 01–07 共 7 篇（见下） | 0.1 基础语法与函数、0.2 类型注解；代码 `examples/stage0/01–07_*.py` |
 | 第 2 次 | `02-classes-and-decorators.md` | 0.3 类、0.4 装饰器 |
 | 第 3 次 | `03-exceptions-with-generators.md` | 0.5 异常、0.6 with、0.7 生成器 |
 | 第 4 次 | `04-async-modules-venv.md` | 0.8 async/await、0.9 模块、0.10 虚拟环境 |
@@ -54,6 +54,16 @@
 | 第 6 次 | `06-pydantic-git-and-review.md` | 0.14 Pydantic、0.15 命令行与 Git、阶段验收 |
 
 示例代码进 `examples/stage0/`，与本文档同编号对应；自己改着玩的练习不用提交。
+
+第 1 次按《Python 编程：从入门到实践（第三版）》第 2–8 章结构拆为 7 篇，配套讲义：https://scruel.github.io/pcc_3e_slides/
+
+1. [01-variables-and-types.md](01-variables-and-types.md) 变量和简单的数据类型
+2. [02-lists.md](02-lists.md) 列表
+3. [03-if-statements.md](03-if-statements.md) if 语句
+4. [04-dictionaries.md](04-dictionaries.md) 字典
+5. [05-input-and-while.md](05-input-and-while.md) 用户输入和 while 循环
+6. [06-functions.md](06-functions.md) 函数
+7. [07-type-annotations.md](07-type-annotations.md) 类型注解
 
 ## 记录方式
 
