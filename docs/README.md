@@ -16,3 +16,7 @@
 ## weekly/ 每周任务与复盘
 
 - `WEEK1.md` —— 第 1 周（2026-12-15 至 12-21）：修复 starter，建立 pytest 基础
+
+## learning/ 学习笔记
+
+三条线分开：`fastapi-prerequisites.md` 总清单（114 项，唯一打勾处）、`stages/` 分阶段系统学习、`weeks/` 12 周项目周记，另有 `reference/` 离线资料。入口见 `learning/README.md`。
