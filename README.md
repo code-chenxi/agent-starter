@@ -1,28 +1,65 @@
-# FastAPI 版 mock Agent（约 20 分钟）
+# Agent Starter
 
-你主要用 FastAPI，所以把工具调用骨架直接套成了你熟悉的接口层。不用 API Key，不用 GPU。
+一个用 FastAPI 写的单 Agent 应用骨架，按 12 周计划持续演进。当前是 mock 模型阶段：不需要 API Key，不需要 GPU，先把接口、工具调用和校验打牢，再接真实模型。
+
+## 当前状态（第 1 周）
+
+- `GET /health` 健康检查，`POST /agent` 接收文本、调用工具、返回结果
+- mock 模型根据输入决定调哪个工具：`calc 12*8+5` 走计算器，`todo 明天下午3点开会` 生成待办
+- 请求输入、模型输出、工具参数三层校验，非法情况统一返回 HTTP 422 + `detail` 说明，不伪装成功
+- 13 个 pytest 测试覆盖正常路径与边界情况，全部通过
+- 下一步（第 2 周）：接入真实模型 API，支持 Tool Calling 与流式输出
 
 ## 文件
-- `app.py`：`GET /health`、`POST /agent` 两个接口
-- `agent_tools.py`：mock 模型 + `calculator` / `make_todo` 两个工具（只用标准库）
-- `test_app.py`：5 个接口测试
 
-## 跑起来
-```bash
-pip install fastapi uvicorn
-uvicorn app:app --reload
-curl -X POST localhost:8000/agent -H 'content-type: application/json' -d '{"text": "calc 12*8+5"}'
+- `app.py`：FastAPI 接口层。请求校验、模型输出结构校验、工具分发、错误处理
+- `agent_tools.py`：mock 模型 + `calculator` / `make_todo` 两个工具（只用标准库）
+- `tests/test_app.py`：13 个接口测试，含 monkeypatch 模拟的坏模型输出
+- `docs/weekly/`：每周任务清单；`docs/roadmap/`：12 周计划与评审文档
+
+## 环境安装（Windows）
+
+需要 Python 3.11+。在项目根目录：
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -e ".[dev]"
+```
+
+依赖声明在 `pyproject.toml`：运行时 `fastapi`、`uvicorn`、`pydantic>=2`，开发依赖 `pytest`、`httpx`。
+
+## 启动
+
+```powershell
+.venv\Scripts\python.exe -m uvicorn app:app --reload
+```
+
+打开 `http://localhost:8000/docs` 可以在页面里直接试接口。也可以用命令行：
+
+```powershell
+curl -X POST localhost:8000/agent -H "content-type: application/json" -d "{\"text\": \"calc 12*8+5\"}"
 # {"tool":"calculator","args":{"expr":"12*8+5"},"result":"101"}
 ```
-也可以打开 `localhost:8000/docs` 直接在页面里试。
 
-## 只看三步
-1. `mock_llm()` 决定调哪个工具、传什么参数——真实模型以后就替换这一步，接口不用改。
-2. `TOOLS.get(...)` 校验工具名——模型输出永远不能盲信。
-3. 工具由你的代码执行，失败走兜底，不让接口崩。
+## 运行测试
 
-## 一个小练习
-自己加第三个工具，例如 `now`（返回当前时间）：在 `agent_tools.py` 里写函数、注册进 `TOOLS`、在 `mock_llm()` 里加一条路由，再补一个测试。做完你就完整走过一遍「加工具」的全流程了。
+```powershell
+.venv\Scripts\python.exe -m pytest -v
+```
 
-## 验证范围
-以上代码只在 Muse 自己的虚拟机上写好并实测（5 个测试通过）。没有连接或操作你的电脑或服务器，也没有在你那边启动任何服务。
+预期 `13 passed`。在 IDE 里也可以用全量 pytest 运行配置一键运行。
+
+## 工作原理
+
+1. 模型（当前是 mock）只负责决定调哪个工具、传什么参数，返回结构化结果。第 2 周接真实模型时替换这一步，接口不用改。
+2. 模型输出先过结构校验（`ToolCall`），工具名再查白名单——模型输出永远不能盲信。
+3. 工具由应用代码执行。执行失败、参数错误、未知工具都返回 422 明确错误，不返回伪装成成功的 200。
+
+## 第 1 周改动记录
+
+- 测试从顶层断言迁移到 pytest，统一放在 `tests/` 下
+- 纯空白输入被拒绝并返回 422
+- 计算器拒绝 bool、非有限值和溢出结果
+- 工具失败从 HTTP 200 兜底文案改为 422 + `detail`
+- 新增模型输出结构校验，未知工具返回 422
+- 补齐缺参数、参数类型错误等边界测试
