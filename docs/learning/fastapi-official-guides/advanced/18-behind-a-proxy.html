@@ -1,0 +1,382 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>使用代理 - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"></head><body><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html" aria-current="page">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="../about/00-index.html">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><aside class="offline-sidebar" aria-label="文档目录"><a class="offline-guide-link" href="../python-types/00-python-types.html">Python 类型提示简介</a><a class="offline-guide-link" href="../tutorial/00-async.html">并发 async / await</a><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../tutorial/00-tutorial.html">教程 - 用户指南</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../tutorial/01-first-steps.html">第一步</a></li><li><a href="../tutorial/02-path-params.html">路径参数</a></li><li><a href="../tutorial/03-query-params.html">查询参数</a></li><li><a href="../tutorial/04-body.html">请求体</a></li><li><a href="../tutorial/05-query-params-str-validations.html">查询参数和字符串校验</a></li><li><a href="../tutorial/06-path-params-numeric-validations.html">路径参数和数值校验</a></li><li><a href="../tutorial/07-query-param-models.html">查询参数模型</a></li><li><a href="../tutorial/08-body-multiple-params.html">请求体 - 多个参数</a></li><li><a href="../tutorial/09-body-fields.html">请求体 - 字段</a></li><li><a href="../tutorial/10-body-nested-models.html">请求体 - 嵌套模型</a></li><li><a href="../tutorial/11-schema-extra-example.html">声明请求示例数据</a></li><li><a href="../tutorial/12-extra-data-types.html">额外数据类型</a></li><li><a href="../tutorial/13-cookie-params.html">Cookie 参数</a></li><li><a href="../tutorial/14-header-params.html">Header 参数</a></li><li><a href="../tutorial/15-cookie-param-models.html">Cookie 参数模型</a></li><li><a href="../tutorial/16-header-param-models.html">Header 参数模型</a></li><li><a href="../tutorial/17-response-model.html">响应模型 - 返回类型</a></li><li><a href="../tutorial/18-extra-models.html">更多模型</a></li><li><a href="../tutorial/19-response-status-code.html">响应状态码</a></li><li><a href="../tutorial/20-request-forms.html">表单数据</a></li><li><a href="../tutorial/21-request-form-models.html">表单模型</a></li><li><a href="../tutorial/22-request-files.html">请求文件</a></li><li><a href="../tutorial/23-request-forms-and-files.html">请求表单与文件</a></li><li><a href="../tutorial/24-handling-errors.html">处理错误</a></li><li><a href="../tutorial/25-path-operation-configuration.html">路径操作配置</a></li><li><a href="../tutorial/26-encoder.html">JSON 兼容编码器</a></li><li><a href="../tutorial/27-body-updates.html">请求体 - 更新数据</a></li><li><a href="../tutorial/28-dependencies.html">依赖项</a></li><li class="subchapter"><a href="../tutorial/29-dependencies-classes-as-dependencies.html">类作为依赖项</a></li><li class="subchapter"><a href="../tutorial/30-dependencies-sub-dependencies.html">子依赖项</a></li><li class="subchapter"><a href="../tutorial/31-dependencies-dependencies-in-path-operation-decorators.html">路径操作装饰器依赖项</a></li><li class="subchapter"><a href="../tutorial/32-dependencies-global-dependencies.html">全局依赖项</a></li><li class="subchapter"><a href="../tutorial/33-dependencies-dependencies-with-yield.html">使用 yield 的依赖项</a></li><li><a href="../tutorial/34-security.html">安全性</a></li><li class="subchapter"><a href="../tutorial/35-security-first-steps.html">安全 - 第一步</a></li><li class="subchapter"><a href="../tutorial/36-security-get-current-user.html">获取当前用户</a></li><li class="subchapter"><a href="../tutorial/37-security-simple-oauth2.html">OAuth2 实现简单的 Password 和 Bearer 验证</a></li><li class="subchapter"><a href="../tutorial/38-security-oauth2-jwt.html">使用密码（及哈希）的 OAuth2，基于 JWT 的 Bearer 令牌</a></li><li><a href="../tutorial/39-middleware.html">中间件</a></li><li><a href="../tutorial/40-cors.html">CORS（跨域资源共享）</a></li><li><a href="../tutorial/41-sql-databases.html">SQL（关系型）数据库</a></li><li><a href="../tutorial/42-bigger-applications.html">更大的应用 - 多个文件</a></li><li><a href="../tutorial/43-stream-json-lines.html">流式传输 JSON Lines</a></li><li><a href="../tutorial/44-server-sent-events.html">服务器发送事件（SSE）</a></li><li><a href="../tutorial/45-background-tasks.html">后台任务</a></li><li><a href="../tutorial/46-metadata.html">元数据和文档 URL</a></li><li><a href="../tutorial/47-frontend.html">前端</a></li><li><a href="../tutorial/48-static-files.html">静态文件</a></li><li><a href="../tutorial/49-testing.html">测试</a></li><li><a href="../tutorial/50-debugging.html">调试</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="00-advanced.html">高级用户指南</a><details class="offline-chapter-list" open><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="01-stream-data.html">流式数据</a></li><li><a href="02-path-operation-advanced-configuration.html">路径操作的高级配置</a></li><li><a href="03-additional-status-codes.html">额外的状态码</a></li><li><a href="04-response-directly.html">直接返回响应</a></li><li><a href="05-custom-response.html">自定义响应 - HTML、流、文件等</a></li><li><a href="06-additional-responses.html">OpenAPI 中的附加响应</a></li><li><a href="07-response-cookies.html">响应 Cookies</a></li><li><a href="08-response-headers.html">响应头</a></li><li><a href="09-response-change-status-code.html">响应 - 更改状态码</a></li><li><a href="10-advanced-dependencies.html">高级依赖项</a></li><li><a href="11-security.html">高级安全</a></li><li class="subchapter"><a href="12-security-oauth2-scopes.html">OAuth2 作用域</a></li><li class="subchapter"><a href="13-security-http-basic-auth.html">HTTP 基础授权</a></li><li><a href="14-using-request-directly.html">直接使用 Request</a></li><li><a href="15-dataclasses.html">使用数据类</a></li><li><a href="16-middleware.html">高级中间件</a></li><li><a href="17-sub-applications.html">子应用 - 挂载</a></li><li><a href="18-behind-a-proxy.html" aria-current="page">使用代理</a></li><li><a href="19-templates.html">模板</a></li><li><a href="20-websockets.html">WebSockets</a></li><li><a href="21-lifespan.html">Lifespan Dependencies</a></li><li><a href="22-opentelemetry.html">OpenTelemetry</a></li><li><a href="23-testing-websockets.html">测试 WebSockets</a></li><li><a href="24-testing-lifespan.html">Testing Lifespan Dependencies</a></li><li><a href="25-testing-dependencies.html">使用覆盖测试依赖项</a></li><li><a href="26-async-tests.html">异步测试</a></li><li><a href="27-settings.html">设置和环境变量</a></li><li><a href="28-openapi-callbacks.html">OpenAPI 回调</a></li><li><a href="29-openapi-webhooks.html">OpenAPI 网络钩子</a></li><li><a href="30-wsgi.html">包含 WSGI - Flask，Django，其它</a></li><li><a href="31-generate-clients.html">生成 SDK</a></li><li><a href="32-advanced-python-types.html">高级 Python 类型</a></li><li><a href="33-json-base64-bytes.html">在 JSON 中使用 Base64 表示字节</a></li><li><a href="34-strict-content-type.html">严格的 Content-Type 检查</a></li><li><a href="35-request-body-limits.html">请求体大小限制</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../deployment/00-index.html">部署</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../deployment/01-versions.html">关于 FastAPI 版本</a></li><li><a href="../deployment/02-fastapicloud.html">FastAPI Cloud</a></li><li><a href="../deployment/03-https.html">关于 HTTPS</a></li><li><a href="../deployment/04-manually.html">手动运行服务器</a></li><li><a href="../deployment/05-concepts.html">部署概念</a></li><li><a href="../deployment/06-cloud.html">在云服务商上部署 FastAPI</a></li><li><a href="../deployment/07-server-workers.html">服务器工作进程（Workers） - 使用 Uvicorn 的多工作进程模式</a></li><li><a href="../deployment/08-docker.html">容器中的 FastAPI - Docker</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../how-to/00-index.html">如何操作 - 诀窍</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../how-to/01-general.html">通用 - 如何操作 - 诀窍</a></li><li><a href="../how-to/02-migrate-from-pydantic-v1-to-pydantic-v2.html">从 Pydantic v1 迁移到 Pydantic v2</a></li><li><a href="../how-to/03-graphql.html">GraphQL</a></li><li><a href="../how-to/04-custom-request-and-route.html">自定义 Request 和 APIRoute 类</a></li><li><a href="../how-to/05-conditional-openapi.html">按条件配置 OpenAPI</a></li><li><a href="../how-to/06-extending-openapi.html">扩展 OpenAPI</a></li><li><a href="../how-to/07-separate-openapi-schemas.html">是否为输入和输出分别生成 OpenAPI JSON Schema</a></li><li><a href="../how-to/08-custom-docs-ui-assets.html">自托管自定义文档 UI 静态资源</a></li><li><a href="../how-to/09-configure-swagger-ui.html">配置 Swagger UI</a></li><li><a href="../how-to/10-testing-database.html">测试数据库</a></li><li><a href="../how-to/11-authentication-error-status-code.html">使用旧的 403 认证错误状态码</a></li></ol></details></div><a class="offline-guide-link" href="36-fastapi-cli.html">FastAPI CLI</a><a class="offline-guide-link" href="37-editor-support.html">编辑器支持</a><a class="offline-guide-link" href="38-ai-development.html">使用 AI 开发</a></aside><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="behind-a-proxy">使用代理<a class="headerlink" href="#behind-a-proxy" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="38-ai-development.html">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/advanced/behind-a-proxy/">英文版本</a></p>
+</details>
+<p>在很多情况下，你会在 FastAPI 应用前面使用像 Traefik 或 Nginx 这样的<strong>代理</strong>。</p>
+<p>这些代理可以处理 HTTPS 证书等事项。</p>
+<h2 id="proxy-forwarded-headers">代理转发的请求头<a class="headerlink" href="#proxy-forwarded-headers" title="Permanent link">&para;</a></h2>
+<p>在你的应用前面的<strong>代理</strong>通常会在把请求转发给你的<strong>服务器</strong>之前，临时设置一些请求头，让服务器知道该请求是由代理<strong>转发</strong>的，并告知原始（公网）URL，包括域名、是否使用 HTTPS 等。</p>
+<p>由 <code>fastapi run</code> 启动的<strong>服务器</strong>能够解析这些请求头，然后把这些信息传递给你的应用。</p>
+<p>但出于安全考虑，由于服务器并不知道自己处在受信任的代理之后，它默认不会解析这些请求头。</p>
+<div class="admonition note">
+<p class="admonition-title">技术细节</p>
+<p>这些代理相关的请求头包括：</p>
+<ul>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For">X-Forwarded-For</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-Proto">X-Forwarded-Proto</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-Host">X-Forwarded-Host</a></li>
+</ul>
+</div>
+<h3 id="enable-proxy-forwarded-headers">启用代理转发的请求头<a class="headerlink" href="#enable-proxy-forwarded-headers" title="Permanent link">&para;</a></h3>
+<p>你可以用 <em>CLI 选项</em> <code>--forwarded-allow-ips</code> 启动 FastAPI CLI，并传入应该被信任、允许读取这些转发请求头的 IP 地址列表。</p>
+<p>如果设置为 <code>--forwarded-allow-ips="*"</code>，就会信任所有来源 IP。</p>
+<p>如果你的<strong>服务器</strong>位于受信任的<strong>代理</strong>之后，并且只有代理会与它通信，这将使其接受该<strong>代理</strong>的任何 IP。</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>run<span class="w"> </span>--forwarded-allow-ips<span class="o">=</span><span class="s2">&quot;*&quot;</span>
+</div></code></pre></div>
+
+</div>
+
+<h3 id="redirects-with-https">使用 HTTPS 的重定向<a class="headerlink" href="#redirects-with-https" title="Permanent link">&para;</a></h3>
+<p>例如，假设你定义了一个<em>路径操作</em> <code>/items/</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">read_items</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">[</span><span class="s2">&quot;plumbus&quot;</span><span class="p">,</span> <span class="s2">&quot;portal gun&quot;</span><span class="p">]</span>
+</div></code></pre></div>
+<p>如果客户端尝试访问 <code>/items</code>，默认会被重定向到 <code>/items/</code>。</p>
+<p>但在设置 <em>CLI 选项</em> <code>--forwarded-allow-ips</code> 之前，它可能会重定向到 <code>http://localhost:8000/items/</code>。</p>
+<p>而你的应用可能托管在 <code>https://mysuperapp.com</code>，重定向应当是 <code>https://mysuperapp.com/items/</code>。</p>
+<p>通过设置 <code>--proxy-headers</code>，FastAPI 现在就可以重定向到正确的位置。😎</p>
+<div class="highlight"><pre><span></span><code><div class="line">https://mysuperapp.com/items/
+</div></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>如果你想了解更多关于 HTTPS 的内容，查看指南：<a href="../deployment/03-https.html">关于 HTTPS</a>。</p>
+</div>
+<h3 id="how-proxy-forwarded-headers-work">代理转发请求头如何工作<a class="headerlink" href="#how-proxy-forwarded-headers-work" title="Permanent link">&para;</a></h3>
+<p>下面是一个可视化图示，展示了<strong>代理</strong>如何在客户端与<strong>应用服务器</strong>之间添加转发请求头：</p>
+<pre class="mermaid"><code>sequenceDiagram
+    participant Client
+    participant Proxy as Proxy/Load Balancer
+    participant Server as FastAPI Server
+
+    Client-&gt;&gt;Proxy: HTTPS Request&lt;br/&gt;Host: mysuperapp.com&lt;br/&gt;Path: /items
+
+    Note over Proxy: Proxy adds forwarded headers
+
+    Proxy-&gt;&gt;Server: HTTP Request&lt;br/&gt;X-Forwarded-For: [client IP]&lt;br/&gt;X-Forwarded-Proto: https&lt;br/&gt;X-Forwarded-Host: mysuperapp.com&lt;br/&gt;Path: /items
+
+    Note over Server: Server interprets headers&lt;br/&gt;(if --forwarded-allow-ips is set)
+
+    Server-&gt;&gt;Proxy: HTTP Response&lt;br/&gt;with correct HTTPS URLs
+
+    Proxy-&gt;&gt;Client: HTTPS Response</code></pre>
+<p><strong>代理</strong>会拦截原始客户端请求，并在将请求传递给<strong>应用服务器</strong>之前，添加特殊的<em>转发</em>请求头（<code>X-Forwarded-*</code>）。</p>
+<p>这些请求头保留了原始请求中否则会丢失的信息：</p>
+<ul>
+<li><strong>X-Forwarded-For</strong>：原始客户端的 IP 地址</li>
+<li><strong>X-Forwarded-Proto</strong>：原始协议（<code>https</code>）</li>
+<li><strong>X-Forwarded-Host</strong>：原始主机（<code>mysuperapp.com</code>）</li>
+</ul>
+<p>当 <strong>FastAPI CLI</strong> 配置了 <code>--forwarded-allow-ips</code> 后，它会信任并使用这些请求头，例如用于在重定向中生成正确的 URL。</p>
+<h2 id="proxy-with-a-stripped-path-prefix">移除路径前缀的代理<a class="headerlink" href="#proxy-with-a-stripped-path-prefix" title="Permanent link">&para;</a></h2>
+<p>你可能会有一个代理，为你的应用添加一个路径前缀。</p>
+<p>在这些情况下，你可以使用 <code>fastapi run --root-path</code> 来配置服务器。</p>
+<p><code>root_path</code> 是 ASGI 规范（FastAPI 基于该规范，通过 Starlette 构建）提供的机制。</p>
+<p><code>root_path</code> 用于处理这些特定情况。</p>
+<p>在挂载子应用时，它也会在内部使用。</p>
+<p>“移除路径前缀的代理”在这里的意思是：你可以在代码中声明一个路径 <code>/app</code>，然后在顶层添加一层（代理），把你的 <strong>FastAPI</strong> 应用放在类似 <code>/api/v1</code> 的路径下。</p>
+<p>在这种情况下，原始路径 <code>/app</code> 实际上会在 <code>/api/v1/app</code> 提供服务。</p>
+<p>即使你的所有代码都假设只有 <code>/app</code>。</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">Request</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/app&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">read_main</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello World&quot;</span><span class="p">,</span> <span class="s2">&quot;root_path&quot;</span><span class="p">:</span> <span class="n">request</span><span class="o">.</span><span class="n">scope</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;root_path&quot;</span><span class="p">)}</span>
+</div></code></pre></div>
+<p>代理会在将请求传递给服务器之前，实时<strong>“移除”</strong>这个<strong>路径前缀</strong>，让你的应用认为它是在 <code>/app</code> 被服务，这样你就不需要更新所有代码去包含 <code>/api/v1</code> 前缀。</p>
+<p>到这里，一切都会像往常一样工作。</p>
+<p>但是，当你打开集成的文档界面（前端）时，它会期望在 <code>/openapi.json</code> 获取 OpenAPI 模式，而不是在 <code>/api/v1/openapi.json</code>。</p>
+<p>因此，（在浏览器中运行的）前端会尝试访问 <code>/openapi.json</code>，但无法获取 OpenAPI 模式。</p>
+<p>因为我们的应用使用了路径前缀为 <code>/api/v1</code> 的代理，前端需要从 <code>/api/v1/openapi.json</code> 获取 OpenAPI 模式。</p>
+<pre class="mermaid"><code>graph LR
+
+browser("Browser")
+proxy["Proxy on http://0.0.0.0:9999/api/v1/app"]
+server["Server on http://127.0.0.1:8000/app"]
+
+browser --&gt; proxy
+proxy --&gt; server</code></pre>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>IP <code>0.0.0.0</code> 通常表示程序监听该机器/服务器上的所有可用 IP。</p>
+</div>
+<p>文档界面还需要 OpenAPI 模式声明该 API 的 <code>server</code> 位于 <code>/api/v1</code>（代理后面）。例如：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="p">{</span>
+</div><div class="line"><span class="w">    </span><span class="nt">&quot;openapi&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;3.1.0&quot;</span><span class="p">,</span>
+</div><div class="line"><span class="w">    </span><span class="c1">// 这里还有更多内容</span>
+</div><div class="line hl"><span class="w">    </span><span class="nt">&quot;servers&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</div><div class="line hl"><span class="w">        </span><span class="p">{</span>
+</div><div class="line hl"><span class="w">            </span><span class="nt">&quot;url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/api/v1&quot;</span>
+</div><div class="line hl"><span class="w">        </span><span class="p">}</span>
+</div><div class="line hl"><span class="w">    </span><span class="p">],</span>
+</div><div class="line"><span class="w">    </span><span class="nt">&quot;paths&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</div><div class="line"><span class="w">            </span><span class="c1">// 这里还有更多内容</span>
+</div><div class="line"><span class="w">    </span><span class="p">}</span>
+</div><div class="line"><span class="p">}</span>
+</div></code></pre></div>
+<p>在此示例中，“Proxy” 可以是 <strong>Traefik</strong> 之类的。而 <code>fastapi run</code> 会启动运行你的 FastAPI 应用的服务器。</p>
+<h3 id="providing-the-root-path">提供 <code>root_path</code><a class="headerlink" href="#providing-the-root-path" title="Permanent link">&para;</a></h3>
+<p>为此，你可以像下面这样使用命令行选项 <code>--root-path</code>：</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>run<span class="w"> </span>main.py<span class="w"> </span>--forwarded-allow-ips<span class="o">=</span><span class="s2">&quot;*&quot;</span><span class="w"> </span>--root-path<span class="w"> </span>/api/v1
+</div></code></pre></div>
+
+</div>
+
+<div class="admonition note">
+<p class="admonition-title">技术细节</p>
+<p>ASGI 规范为这种用例定义了 <code>root_path</code>。</p>
+<p>命令行选项 <code>--root-path</code> 会提供该 <code>root_path</code>。</p>
+</div>
+<h3 id="checking-the-current-root-path">查看当前的 <code>root_path</code><a class="headerlink" href="#checking-the-current-root-path" title="Permanent link">&para;</a></h3>
+<p>你可以获取应用在每个请求中使用的当前 <code>root_path</code>，它是 <code>scope</code> 字典的一部分（ASGI 规范的一部分）。</p>
+<p>这里我们把它包含在响应消息中仅用于演示。</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">Request</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/app&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">read_main</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">):</span>
+</div><div class="line hl">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello World&quot;</span><span class="p">,</span> <span class="s2">&quot;root_path&quot;</span><span class="p">:</span> <span class="n">request</span><span class="o">.</span><span class="n">scope</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;root_path&quot;</span><span class="p">)}</span>
+</div></code></pre></div>
+<p>然后，如果你这样启动服务器：</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>run<span class="w"> </span>main.py<span class="w"> </span>--forwarded-allow-ips<span class="o">=</span><span class="s2">&quot;*&quot;</span><span class="w"> </span>--root-path<span class="w"> </span>/api/v1
+</div></code></pre></div>
+
+</div>
+
+<p>响应类似于：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="p">{</span>
+</div><div class="line"><span class="w">    </span><span class="nt">&quot;message&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Hello World&quot;</span><span class="p">,</span>
+</div><div class="line"><span class="w">    </span><span class="nt">&quot;root_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/api/v1&quot;</span>
+</div><div class="line"><span class="p">}</span>
+</div></code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">已弃用的 <code>root_path</code> 参数</p>
+<p>在 FastAPI 0.145.0 及更早版本中，也可以在 <code>FastAPI()</code> 中配置 <code>root_path</code>。此参数现已弃用，因为其行为与服务器配置不一致。请改用 <code>fastapi run --root-path /api/v1</code>。</p>
+</div>
+<h2 id="about-proxies-with-a-stripped-path-prefix">关于移除路径前缀的代理<a class="headerlink" href="#about-proxies-with-a-stripped-path-prefix" title="Permanent link">&para;</a></h2>
+<p>请记住，移除路径前缀只是配置代理的一种方式。</p>
+<p>在很多情况下，默认是代理不会移除路径前缀。</p>
+<p>在这种情况下（没有移除路径前缀），代理会监听类似 <code>https://myawesomeapp.com</code>，当浏览器访问 <code>https://myawesomeapp.com/api/v1/app</code> 且你的服务器监听 <code>http://127.0.0.1:8000</code> 时，代理（未移除路径前缀）会以相同路径访问服务器：<code>http://127.0.0.1:8000/api/v1/app</code>。</p>
+<h2 id="testing-locally-with-traefik">使用 Traefik 进行本地测试<a class="headerlink" href="#testing-locally-with-traefik" title="Permanent link">&para;</a></h2>
+<p>你可以很容易地使用 <a href="https://docs.traefik.io/">Traefik</a> 在本地运行一个移除路径前缀的实验。</p>
+<p><a href="https://github.com/traefik/traefik/releases">下载 Traefik</a>，它是一个单独的二进制文件，你可以解压压缩包并直接在终端中运行。</p>
+<p>然后创建一个 <code>traefik.toml</code> 文件，内容如下：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="k">[entryPoints]</span>
+</div><div class="line"><span class="w">  </span><span class="k">[entryPoints.http]</span>
+</div><div class="line hl"><span class="w">    </span><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;:9999&quot;</span>
+</div><div class="line">
+</div><div class="line"><span class="k">[providers]</span>
+</div><div class="line"><span class="w">  </span><span class="k">[providers.file]</span>
+</div><div class="line"><span class="w">    </span><span class="n">filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;routes.toml&quot;</span>
+</div></code></pre></div>
+<p>这告诉 Traefik 监听端口 9999，并使用另一个文件 <code>routes.toml</code>。</p>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>我们使用 9999 端口而不是标准 HTTP 端口 80，这样你就不需要用管理员（<code>sudo</code>）权限运行。</p>
+</div>
+<p>现在创建另一个文件 <code>routes.toml</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="k">[http]</span>
+</div><div class="line"><span class="w">  </span><span class="k">[http.middlewares]</span>
+</div><div class="line">
+</div><div class="line"><span class="w">    </span><span class="k">[http.middlewares.api-stripprefix.stripPrefix]</span>
+</div><div class="line hl"><span class="w">      </span><span class="n">prefixes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;/api/v1&quot;</span><span class="p">]</span>
+</div><div class="line">
+</div><div class="line"><span class="w">  </span><span class="k">[http.routers]</span>
+</div><div class="line">
+</div><div class="line"><span class="w">    </span><span class="k">[http.routers.app-http]</span>
+</div><div class="line"><span class="w">      </span><span class="n">entryPoints</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;http&quot;</span><span class="p">]</span>
+</div><div class="line"><span class="w">      </span><span class="n">service</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;app&quot;</span>
+</div><div class="line hl"><span class="w">      </span><span class="n">rule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;PathPrefix(`/api/v1`)&quot;</span>
+</div><div class="line"><span class="w">      </span><span class="n">middlewares</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;api-stripprefix&quot;</span><span class="p">]</span>
+</div><div class="line">
+</div><div class="line"><span class="w">  </span><span class="k">[http.services]</span>
+</div><div class="line">
+</div><div class="line"><span class="w">    </span><span class="k">[http.services.app]</span>
+</div><div class="line"><span class="w">      </span><span class="k">[http.services.app.loadBalancer]</span>
+</div><div class="line"><span class="w">        </span><span class="k">[[http.services.app.loadBalancer.servers]]</span>
+</div><div class="line hl"><span class="w">          </span><span class="n">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;http://127.0.0.1:8000&quot;</span>
+</div></code></pre></div>
+<p>这个文件配置 Traefik 使用路径前缀 <code>/api/v1</code>。</p>
+<p>随后 Traefik 会把请求转发到运行在 <code>http://127.0.0.1:8000</code> 的服务器。</p>
+<p>现在启动 Traefik：</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span>./traefik<span class="w"> </span>--configFile<span class="o">=</span>traefik.toml
+</div><div class="line">
+</div><div class="line"><span class="go">INFO[0000] Configuration loaded from file: /home/user/awesomeapi/traefik.toml</span>
+</div></code></pre></div>
+
+</div>
+
+<p>然后使用 <code>--root-path</code> 选项启动你的应用：</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>run<span class="w"> </span>main.py<span class="w"> </span>--forwarded-allow-ips<span class="o">=</span><span class="s2">&quot;*&quot;</span><span class="w"> </span>--root-path<span class="w"> </span>/api/v1
+</div></code></pre></div>
+
+</div>
+
+<h3 id="check-the-responses">查看响应<a class="headerlink" href="#check-the-responses" title="Permanent link">&para;</a></h3>
+<p>现在，如果你访问服务器端口对应的 URL：<a href="http://127.0.0.1:8000/app">http://127.0.0.1:8000/app</a>，你会看到正常响应：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="p">{</span>
+</div><div class="line"><span class="w">    </span><span class="nt">&quot;message&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Hello World&quot;</span><span class="p">,</span>
+</div><div class="line"><span class="w">    </span><span class="nt">&quot;root_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/api/v1&quot;</span>
+</div><div class="line"><span class="p">}</span>
+</div></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>注意，尽管你是通过 <code>http://127.0.0.1:8000/app</code> 访问，它仍显示 <code>root_path</code> 为 <code>/api/v1</code>，该值来自 <code>--root-path</code> 选项。</p>
+</div>
+<p>现在打开包含路径前缀、使用 Traefik 端口的 URL：<a href="http://127.0.0.1:9999/api/v1/app">http://127.0.0.1:9999/api/v1/app</a>。</p>
+<p>我们得到相同的响应：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="p">{</span>
+</div><div class="line"><span class="w">    </span><span class="nt">&quot;message&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Hello World&quot;</span><span class="p">,</span>
+</div><div class="line"><span class="w">    </span><span class="nt">&quot;root_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/api/v1&quot;</span>
+</div><div class="line"><span class="p">}</span>
+</div></code></pre></div>
+<p>但这次 URL 中带有代理提供的前缀路径：<code>/api/v1</code>。</p>
+<p>当然，这里的想法是每个人都通过代理访问应用，因此带有路径前缀 <code>/api/v1</code> 的版本才是“正确”的。</p>
+<p>而不带路径前缀的版本（<code>http://127.0.0.1:8000/app</code>）由服务器直接提供，仅供_代理_（Traefik）访问。</p>
+<p>这说明了代理（Traefik）如何使用路径前缀，以及服务器如何使用 <code>--root-path</code> 选项提供的 <code>root_path</code>。</p>
+<h3 id="check-the-docs-ui">查看文档界面<a class="headerlink" href="#check-the-docs-ui" title="Permanent link">&para;</a></h3>
+<p>有趣的部分来了。✨</p>
+<p>访问应用的“官方”方式应该是通过我们定义的带有路径前缀的代理。因此，正如预期的那样，如果你尝试不带路径前缀、直接由服务器提供的文档界面，它将无法工作，因为它期望通过代理访问。</p>
+<p>你可以在 <a href="http://127.0.0.1:8000/docs">http://127.0.0.1:8000/docs</a> 查看：</p>
+<p><img src="../assets/img/tutorial/behind-a-proxy/image01.png"></p>
+<p>但如果我们在“官方”URL（代理端口为 <code>9999</code>）的 <code>/api/v1/docs</code> 访问文档界面，它就能正常工作！🎉</p>
+<p>你可以在 <a href="http://127.0.0.1:9999/api/v1/docs">http://127.0.0.1:9999/api/v1/docs</a> 查看：</p>
+<p><img src="../assets/img/tutorial/behind-a-proxy/image02.png"></p>
+<p>完全符合我们的预期。✔️</p>
+<p>这是因为 FastAPI 使用该 <code>root_path</code> 在 OpenAPI 中创建默认的 <code>server</code>，其 URL 来自 <code>root_path</code>。</p>
+<h2 id="additional-servers">附加的服务器<a class="headerlink" href="#additional-servers" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>这是一个更高级的用例，可以跳过。</p>
+</div>
+<p>默认情况下，<strong>FastAPI</strong> 会在 OpenAPI 模式中使用 <code>root_path</code> 的 URL 创建一个 <code>server</code>。</p>
+<p>但你也可以提供其他备选的 <code>servers</code>，例如你希望让“同一个”文档界面同时与预发布环境和生产环境交互。</p>
+<p>如果你传入了自定义的 <code>servers</code> 列表，并且存在 <code>root_path</code>（因为你的 API 位于代理后面），<strong>FastAPI</strong> 会在列表开头插入一个使用该 <code>root_path</code> 的“server”。</p>
+<p>例如，使用相同的 <code>fastapi run --root-path /api/v1</code> 服务器配置：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">Request</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span>
+</div><div class="line hl">    <span class="n">servers</span><span class="o">=</span><span class="p">[</span>
+</div><div class="line hl">        <span class="p">{</span><span class="s2">&quot;url&quot;</span><span class="p">:</span> <span class="s2">&quot;https://stag.example.com&quot;</span><span class="p">,</span> <span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;Staging environment&quot;</span><span class="p">},</span>
+</div><div class="line hl">        <span class="p">{</span><span class="s2">&quot;url&quot;</span><span class="p">:</span> <span class="s2">&quot;https://prod.example.com&quot;</span><span class="p">,</span> <span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;Production environment&quot;</span><span class="p">},</span>
+</div><div class="line hl">    <span class="p">],</span>
+</div><div class="line"><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/app&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">read_main</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello World&quot;</span><span class="p">,</span> <span class="s2">&quot;root_path&quot;</span><span class="p">:</span> <span class="n">request</span><span class="o">.</span><span class="n">scope</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;root_path&quot;</span><span class="p">)}</span>
+</div></code></pre></div>
+<p>会生成如下的 OpenAPI 模式：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="p">{</span>
+</div><div class="line"><span class="w">    </span><span class="nt">&quot;openapi&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;3.1.0&quot;</span><span class="p">,</span>
+</div><div class="line"><span class="w">    </span><span class="c1">// 这里还有更多内容</span>
+</div><div class="line"><span class="w">    </span><span class="nt">&quot;servers&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</div><div class="line hl"><span class="w">        </span><span class="p">{</span>
+</div><div class="line hl"><span class="w">            </span><span class="nt">&quot;url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/api/v1&quot;</span>
+</div><div class="line hl"><span class="w">        </span><span class="p">},</span>
+</div><div class="line"><span class="w">        </span><span class="p">{</span>
+</div><div class="line"><span class="w">            </span><span class="nt">&quot;url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://stag.example.com&quot;</span><span class="p">,</span>
+</div><div class="line"><span class="w">            </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Staging environment&quot;</span>
+</div><div class="line"><span class="w">        </span><span class="p">},</span>
+</div><div class="line"><span class="w">        </span><span class="p">{</span>
+</div><div class="line"><span class="w">            </span><span class="nt">&quot;url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://prod.example.com&quot;</span><span class="p">,</span>
+</div><div class="line"><span class="w">            </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Production environment&quot;</span>
+</div><div class="line"><span class="w">        </span><span class="p">}</span>
+</div><div class="line"><span class="w">    </span><span class="p">],</span>
+</div><div class="line"><span class="w">    </span><span class="nt">&quot;paths&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</div><div class="line"><span class="w">            </span><span class="c1">// 这里还有更多内容</span>
+</div><div class="line"><span class="w">    </span><span class="p">}</span>
+</div><div class="line"><span class="p">}</span>
+</div></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>注意这个自动生成的服务器，<code>url</code> 的值为 <code>/api/v1</code>，取自 <code>root_path</code>。</p>
+</div>
+<p>在文档界面 <a href="http://127.0.0.1:9999/api/v1/docs">http://127.0.0.1:9999/api/v1/docs</a> 中，它看起来是这样的：</p>
+<p><img src="../assets/img/tutorial/behind-a-proxy/image03.png"></p>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>文档界面会与你所选择的服务器交互。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">技术细节</p>
+<p>OpenAPI 规范中的 <code>servers</code> 属性是可选的。</p>
+<p>如果你没有指定 <code>servers</code> 参数，并且 <code>root_path</code> 等于 <code>/</code>，则默认情况下，生成的 OpenAPI 模式中会完全省略 <code>servers</code> 属性，这等价于只有一个 <code>url</code> 值为 <code>/</code> 的服务器。</p>
+</div>
+<h3 id="disable-automatic-server-from-root-path">从 <code>root_path</code> 禁用自动服务器<a class="headerlink" href="#disable-automatic-server-from-root-path" title="Permanent link">&para;</a></h3>
+<p>如果你不希望 <strong>FastAPI</strong> 包含一个使用 <code>root_path</code> 的自动服务器，可以使用参数 <code>root_path_in_servers=False</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">Request</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span>
+</div><div class="line">    <span class="n">servers</span><span class="o">=</span><span class="p">[</span>
+</div><div class="line">        <span class="p">{</span><span class="s2">&quot;url&quot;</span><span class="p">:</span> <span class="s2">&quot;https://stag.example.com&quot;</span><span class="p">,</span> <span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;Staging environment&quot;</span><span class="p">},</span>
+</div><div class="line">        <span class="p">{</span><span class="s2">&quot;url&quot;</span><span class="p">:</span> <span class="s2">&quot;https://prod.example.com&quot;</span><span class="p">,</span> <span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;Production environment&quot;</span><span class="p">},</span>
+</div><div class="line">    <span class="p">],</span>
+</div><div class="line hl">    <span class="n">root_path_in_servers</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</div><div class="line"><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/app&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">read_main</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello World&quot;</span><span class="p">,</span> <span class="s2">&quot;root_path&quot;</span><span class="p">:</span> <span class="n">request</span><span class="o">.</span><span class="n">scope</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;root_path&quot;</span><span class="p">)}</span>
+</div></code></pre></div>
+<p>这样它就不会被包含到 OpenAPI 模式中。</p>
+<h2 id="mounting-a-sub-application">挂载子应用<a class="headerlink" href="#mounting-a-sub-application" title="Permanent link">&para;</a></h2>
+<p>如果你需要在使用带有 <code>root_path</code> 的代理时挂载一个子应用（参见 <a href="17-sub-applications.html">子应用 - 挂载</a>），你可以像预期的那样正常操作。</p>
+<p>FastAPI 会在内部智能地使用 <code>root_path</code>，因此它可以直接正常工作。✨</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="17-sub-applications.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>子应用 - 挂载</span></a><a class="pn-next" href="19-templates.html"><span class="pn-label">下一页</span><span class="pn-title">模板<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#proxy-forwarded-headers">代理转发的请求头</a></li><li class="subheading"><a href="#enable-proxy-forwarded-headers">启用代理转发的请求头</a></li><li class="subheading"><a href="#redirects-with-https">使用 HTTPS 的重定向</a></li><li class="subheading"><a href="#how-proxy-forwarded-headers-work">代理转发请求头如何工作</a></li><li><a href="#proxy-with-a-stripped-path-prefix">移除路径前缀的代理</a></li><li class="subheading"><a href="#providing-the-root-path">提供 <code>root_path</code></a></li><li class="subheading"><a href="#checking-the-current-root-path">查看当前的 <code>root_path</code></a></li><li><a href="#about-proxies-with-a-stripped-path-prefix">关于移除路径前缀的代理</a></li><li><a href="#testing-locally-with-traefik">使用 Traefik 进行本地测试</a></li><li class="subheading"><a href="#check-the-responses">查看响应</a></li><li class="subheading"><a href="#check-the-docs-ui">查看文档界面</a></li><li><a href="#additional-servers">附加的服务器</a></li><li class="subheading"><a href="#disable-automatic-server-from-root-path">从 <code>root_path</code> 禁用自动服务器</a></li><li><a href="#mounting-a-sub-application">挂载子应用</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/advanced/behind-a-proxy/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"></script></body></html>

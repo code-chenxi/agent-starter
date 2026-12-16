@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基准测试 - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"offline-reading.css"></head><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="00-index.html" aria-current="page">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><aside class="offline-sidebar" aria-label="关于目录"><a class="offline-guide-link" href="01-alternatives.html">替代方案、灵感与对比</a><a class="offline-guide-link" href="02-history-design-future.html">历史、设计、未来</a><a class="offline-guide-link" href="03-benchmarks.html" aria-current="page">基准测试</a><a class="offline-guide-link" href="04-management.html">Repository Management</a></aside><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="benchmarks">基准测试<a class="headerlink" href="#benchmarks" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="https://fastapi.tiangolo.com/zh/ai-development/">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/benchmarks/">英文版本</a></p>
+</details>
+<p>第三方机构 TechEmpower 的基准测试表明在 Uvicorn 下运行的 <strong>FastAPI</strong> 应用程序是 <a href="https://www.techempower.com/benchmarks/#section=test&amp;runid=7464e520-0dc2-473d-bd34-dbdfd7e85911&amp;hw=ph&amp;test=query&amp;l=zijzen-7">可用的最快的 Python 框架之一</a>，仅次于 Starlette 和 Uvicorn 本身（由 FastAPI 内部使用）。</p>
+<p>但是在查看基准得分和对比时，请注意以下几点。</p>
+<h2 id="benchmarks-and-speed">基准测试和速度<a class="headerlink" href="#benchmarks-and-speed" title="Permanent link">&para;</a></h2>
+<p>当你查看基准测试时，几个不同类型的工具被等效地做比较是很常见的情况。</p>
+<p>具体来说，是将 Uvicorn，Starlette 和 FastAPI 一起比较（在许多其它工具中）。</p>
+<p>该工具解决的问题最简单，它将获得更好的性能。而且大多数基准测试并未测试该工具提供的其他功能。</p>
+<p>层次结构如下：</p>
+<ul>
+<li>
+<p><strong>Uvicorn</strong>：ASGI服务器</p>
+<ul>
+<li><strong>Starlette</strong>：（使用 Uvicorn）网络微框架<ul>
+<li><strong>FastAPI</strong>：（使用 Starlette） 具有多个附加功能的API微框架，用于构建API，进行数据验证等。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Uvicorn</strong>:</p>
+<ul>
+<li>具有最佳性能，因为除了服务器本身外，它没有太多额外的代码。</li>
+<li>你不会直接在 Uvicorn 中编写应用程序。这意味着你的代码至少必须包含 Starlette（或 <strong>FastAPI</strong>）提供的代码。如果你这样做了（即直接在 Uvicorn 中编写应用程序），最终的应用程序会和使用了框架并且最小化了应用代码和 bug 的情况具有相同的性能损耗。</li>
+<li>如果你要对比 Uvicorn，请将其与 Daphne，Hypercorn，uWSGI 等应用服务器进行比较。</li>
+</ul>
+</li>
+<li><strong>Starlette</strong>:<ul>
+<li>性能仅次于 Uvicorn。实际上，Starlette 使用 Uvicorn 运行。因此，由于必须执行更多的代码，它只会比 Uvicorn 更慢。</li>
+<li>但它为你提供了构建简单的网络程序的工具，并具有基于路径的路由等功能。</li>
+<li>如果想对比与 Starlette 对标的开发框架，请将其与 Sanic，Flask，Django 等网络框架（或微框架）进行比较。</li>
+</ul>
+</li>
+<li><strong>FastAPI</strong>:<ul>
+<li>与 Starlette 使用 Uvicorn 一样，由于 <strong>FastAPI</strong> 使用 Starlette，因此 FastAPI 不能比 Starlette 更快。</li>
+<li>FastAPI 在 Starlette 基础上提供了更多功能。例如在开发 API 时，所需的数据验证和序列化功能。FastAPI 可以帮助你自动生成 API文档，（文档在应用程序启动时自动生成，所以不会增加应用程序运行时的开销）。</li>
+<li>如果你不使用 FastAPI 而直接使用 Starlette（或诸如 Sanic，Flask，Responder 等其它工具），你则要自己实现所有的数据验证和序列化。那么最终你的应用程序会和使用 FastAPI 构建的程序有相同的开销。一般这种数据验证和序列化的操作在你应用程序的代码中会占很大比重。</li>
+<li>因此，通过使用 FastAPI 意味着你可以节省开发时间，减少编码错误，用更少的编码实现其功能，并且相比不使用 FastAPI 你很大可能会获得相同或更好的性能（因为那样你必须在代码中实现所有相同的功能）。</li>
+<li>如果你想对比 FastAPI，请与能够提供数据验证、序列化和文档的网络应用程序框架（或工具集）进行对比，例如具有集成自动数据验证、序列化和自动化文档的 Flask-apispec，NestJS，Molten 等。</li>
+</ul>
+</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="02-history-design-future.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>历史、设计、未来</span></a><a class="pn-next" href="04-management.html"><span class="pn-label">下一页</span><span class="pn-title">Repository Management<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#benchmarks-and-speed">基准测试和速度</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/benchmarks/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"offline-toc.js"></script></body></html>

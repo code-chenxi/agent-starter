@@ -8,3 +8,4 @@
 | 第 1 周 | [pytest 与测试方法](week1-pytest.md) | 自动发现、TestClient、先红后绿、monkeypatch、边界测试 |
 | 第 1 周 | [Python 坑与计算器原理](week1-python-pitfalls.md) | bool 是 int 子类、浮点非有限值、AST 白名单、虚拟环境 |
 | 前置 | [Windows 环境安装 FastAPI 及配套操作](windows-fastapi-setup/README.md) | uv、FastAPI、VS Code 环境安装与排障，装饰器/异步/类型注解/Pydantic 基础笔记（2026-12-07 至 12-09） |
+| 前置 | [FastAPI 官方文档整理版](fastapi-official-guides/README.md) | 官方教程/高级/部署离线文档 274 个文件（2026-12-09 整理） |

@@ -1,0 +1,657 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>使用 yield 的依赖项 - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"></head><body><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html" aria-current="page">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="../about/00-index.html">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><aside class="offline-sidebar" aria-label="文档目录"><a class="offline-guide-link" href="../python-types/00-python-types.html">Python 类型提示简介</a><a class="offline-guide-link" href="00-async.html">并发 async / await</a><div class="offline-chapter-nav"><a class="offline-chapter-home" href="00-tutorial.html">教程 - 用户指南</a><details class="offline-chapter-list" open><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="01-first-steps.html">第一步</a></li><li><a href="02-path-params.html">路径参数</a></li><li><a href="03-query-params.html">查询参数</a></li><li><a href="04-body.html">请求体</a></li><li><a href="05-query-params-str-validations.html">查询参数和字符串校验</a></li><li><a href="06-path-params-numeric-validations.html">路径参数和数值校验</a></li><li><a href="07-query-param-models.html">查询参数模型</a></li><li><a href="08-body-multiple-params.html">请求体 - 多个参数</a></li><li><a href="09-body-fields.html">请求体 - 字段</a></li><li><a href="10-body-nested-models.html">请求体 - 嵌套模型</a></li><li><a href="11-schema-extra-example.html">声明请求示例数据</a></li><li><a href="12-extra-data-types.html">额外数据类型</a></li><li><a href="13-cookie-params.html">Cookie 参数</a></li><li><a href="14-header-params.html">Header 参数</a></li><li><a href="15-cookie-param-models.html">Cookie 参数模型</a></li><li><a href="16-header-param-models.html">Header 参数模型</a></li><li><a href="17-response-model.html">响应模型 - 返回类型</a></li><li><a href="18-extra-models.html">更多模型</a></li><li><a href="19-response-status-code.html">响应状态码</a></li><li><a href="20-request-forms.html">表单数据</a></li><li><a href="21-request-form-models.html">表单模型</a></li><li><a href="22-request-files.html">请求文件</a></li><li><a href="23-request-forms-and-files.html">请求表单与文件</a></li><li><a href="24-handling-errors.html">处理错误</a></li><li><a href="25-path-operation-configuration.html">路径操作配置</a></li><li><a href="26-encoder.html">JSON 兼容编码器</a></li><li><a href="27-body-updates.html">请求体 - 更新数据</a></li><li><a href="28-dependencies.html">依赖项</a></li><li class="subchapter"><a href="29-dependencies-classes-as-dependencies.html">类作为依赖项</a></li><li class="subchapter"><a href="30-dependencies-sub-dependencies.html">子依赖项</a></li><li class="subchapter"><a href="31-dependencies-dependencies-in-path-operation-decorators.html">路径操作装饰器依赖项</a></li><li class="subchapter"><a href="32-dependencies-global-dependencies.html">全局依赖项</a></li><li class="subchapter"><a href="33-dependencies-dependencies-with-yield.html" aria-current="page">使用 yield 的依赖项</a></li><li><a href="34-security.html">安全性</a></li><li class="subchapter"><a href="35-security-first-steps.html">安全 - 第一步</a></li><li class="subchapter"><a href="36-security-get-current-user.html">获取当前用户</a></li><li class="subchapter"><a href="37-security-simple-oauth2.html">OAuth2 实现简单的 Password 和 Bearer 验证</a></li><li class="subchapter"><a href="38-security-oauth2-jwt.html">使用密码（及哈希）的 OAuth2，基于 JWT 的 Bearer 令牌</a></li><li><a href="39-middleware.html">中间件</a></li><li><a href="40-cors.html">CORS（跨域资源共享）</a></li><li><a href="41-sql-databases.html">SQL（关系型）数据库</a></li><li><a href="42-bigger-applications.html">更大的应用 - 多个文件</a></li><li><a href="43-stream-json-lines.html">流式传输 JSON Lines</a></li><li><a href="44-server-sent-events.html">服务器发送事件（SSE）</a></li><li><a href="45-background-tasks.html">后台任务</a></li><li><a href="46-metadata.html">元数据和文档 URL</a></li><li><a href="47-frontend.html">前端</a></li><li><a href="48-static-files.html">静态文件</a></li><li><a href="49-testing.html">测试</a></li><li><a href="50-debugging.html">调试</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../advanced/00-advanced.html">高级用户指南</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../advanced/01-stream-data.html">流式数据</a></li><li><a href="../advanced/02-path-operation-advanced-configuration.html">路径操作的高级配置</a></li><li><a href="../advanced/03-additional-status-codes.html">额外的状态码</a></li><li><a href="../advanced/04-response-directly.html">直接返回响应</a></li><li><a href="../advanced/05-custom-response.html">自定义响应 - HTML、流、文件等</a></li><li><a href="../advanced/06-additional-responses.html">OpenAPI 中的附加响应</a></li><li><a href="../advanced/07-response-cookies.html">响应 Cookies</a></li><li><a href="../advanced/08-response-headers.html">响应头</a></li><li><a href="../advanced/09-response-change-status-code.html">响应 - 更改状态码</a></li><li><a href="../advanced/10-advanced-dependencies.html">高级依赖项</a></li><li><a href="../advanced/11-security.html">高级安全</a></li><li class="subchapter"><a href="../advanced/12-security-oauth2-scopes.html">OAuth2 作用域</a></li><li class="subchapter"><a href="../advanced/13-security-http-basic-auth.html">HTTP 基础授权</a></li><li><a href="../advanced/14-using-request-directly.html">直接使用 Request</a></li><li><a href="../advanced/15-dataclasses.html">使用数据类</a></li><li><a href="../advanced/16-middleware.html">高级中间件</a></li><li><a href="../advanced/17-sub-applications.html">子应用 - 挂载</a></li><li><a href="../advanced/18-behind-a-proxy.html">使用代理</a></li><li><a href="../advanced/19-templates.html">模板</a></li><li><a href="../advanced/20-websockets.html">WebSockets</a></li><li><a href="../advanced/21-lifespan.html">Lifespan Dependencies</a></li><li><a href="../advanced/22-opentelemetry.html">OpenTelemetry</a></li><li><a href="../advanced/23-testing-websockets.html">测试 WebSockets</a></li><li><a href="../advanced/24-testing-lifespan.html">Testing Lifespan Dependencies</a></li><li><a href="../advanced/25-testing-dependencies.html">使用覆盖测试依赖项</a></li><li><a href="../advanced/26-async-tests.html">异步测试</a></li><li><a href="../advanced/27-settings.html">设置和环境变量</a></li><li><a href="../advanced/28-openapi-callbacks.html">OpenAPI 回调</a></li><li><a href="../advanced/29-openapi-webhooks.html">OpenAPI 网络钩子</a></li><li><a href="../advanced/30-wsgi.html">包含 WSGI - Flask，Django，其它</a></li><li><a href="../advanced/31-generate-clients.html">生成 SDK</a></li><li><a href="../advanced/32-advanced-python-types.html">高级 Python 类型</a></li><li><a href="../advanced/33-json-base64-bytes.html">在 JSON 中使用 Base64 表示字节</a></li><li><a href="../advanced/34-strict-content-type.html">严格的 Content-Type 检查</a></li><li><a href="../advanced/35-request-body-limits.html">请求体大小限制</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../deployment/00-index.html">部署</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../deployment/01-versions.html">关于 FastAPI 版本</a></li><li><a href="../deployment/02-fastapicloud.html">FastAPI Cloud</a></li><li><a href="../deployment/03-https.html">关于 HTTPS</a></li><li><a href="../deployment/04-manually.html">手动运行服务器</a></li><li><a href="../deployment/05-concepts.html">部署概念</a></li><li><a href="../deployment/06-cloud.html">在云服务商上部署 FastAPI</a></li><li><a href="../deployment/07-server-workers.html">服务器工作进程（Workers） - 使用 Uvicorn 的多工作进程模式</a></li><li><a href="../deployment/08-docker.html">容器中的 FastAPI - Docker</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../how-to/00-index.html">如何操作 - 诀窍</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../how-to/01-general.html">通用 - 如何操作 - 诀窍</a></li><li><a href="../how-to/02-migrate-from-pydantic-v1-to-pydantic-v2.html">从 Pydantic v1 迁移到 Pydantic v2</a></li><li><a href="../how-to/03-graphql.html">GraphQL</a></li><li><a href="../how-to/04-custom-request-and-route.html">自定义 Request 和 APIRoute 类</a></li><li><a href="../how-to/05-conditional-openapi.html">按条件配置 OpenAPI</a></li><li><a href="../how-to/06-extending-openapi.html">扩展 OpenAPI</a></li><li><a href="../how-to/07-separate-openapi-schemas.html">是否为输入和输出分别生成 OpenAPI JSON Schema</a></li><li><a href="../how-to/08-custom-docs-ui-assets.html">自托管自定义文档 UI 静态资源</a></li><li><a href="../how-to/09-configure-swagger-ui.html">配置 Swagger UI</a></li><li><a href="../how-to/10-testing-database.html">测试数据库</a></li><li><a href="../how-to/11-authentication-error-status-code.html">使用旧的 403 认证错误状态码</a></li></ol></details></div><a class="offline-guide-link" href="../advanced/36-fastapi-cli.html">FastAPI CLI</a><a class="offline-guide-link" href="../advanced/37-editor-support.html">编辑器支持</a><a class="offline-guide-link" href="../advanced/38-ai-development.html">使用 AI 开发</a></aside><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="dependencies-with-yield">使用 yield 的依赖项<a class="headerlink" href="#dependencies-with-yield" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="../advanced/38-ai-development.html">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/">英文版本</a></p>
+</details>
+<p>FastAPI 支持那些在完成后执行一些<dfn title="有时也称为：“退出代码”、“清理代码”、“拆卸代码”、“关闭代码”、“上下文管理器退出代码”等">额外步骤</dfn>的依赖项。</p>
+<p>为此，使用 <code>yield</code> 而不是 <code>return</code>，并把这些额外步骤（代码）写在后面。</p>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>确保在每个依赖里只使用一次 <code>yield</code>。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">技术细节</p>
+<p>任何可以与以下装饰器一起使用的函数：</p>
+<ul>
+<li><a href="https://docs.python.org/3/library/contextlib.html#contextlib.contextmanager"><code>@contextlib.contextmanager</code></a> 或</li>
+<li><a href="https://docs.python.org/3/library/contextlib.html#contextlib.asynccontextmanager"><code>@contextlib.asynccontextmanager</code></a></li>
+</ul>
+<p>都可以作为 <strong>FastAPI</strong> 的依赖项。</p>
+<p>实际上，FastAPI 在内部就是用的这两个装饰器。</p>
+</div>
+<h2 id="a-database-dependency-with-yield">使用 <code>yield</code> 的数据库依赖项<a class="headerlink" href="#a-database-dependency-with-yield" title="Permanent link">&para;</a></h2>
+<p>例如，你可以用这种方式创建一个数据库会话，并在完成后将其关闭。</p>
+<p>在创建响应之前，只会执行 <code>yield</code> 语句及其之前的代码：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_db</span><span class="p">():</span>
+</div><div class="line hl">    <span class="n">db</span> <span class="o">=</span> <span class="n">DBSession</span><span class="p">()</span>
+</div><div class="line hl">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line hl">        <span class="k">yield</span> <span class="n">db</span>
+</div><div class="line">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line">        <span class="n">db</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</div></code></pre></div>
+<p><code>yield</code> 产生的值会注入到 <em>路径操作</em> 和其他依赖项中：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_db</span><span class="p">():</span>
+</div><div class="line">    <span class="n">db</span> <span class="o">=</span> <span class="n">DBSession</span><span class="p">()</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line hl">        <span class="k">yield</span> <span class="n">db</span>
+</div><div class="line">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line">        <span class="n">db</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</div></code></pre></div>
+<p><code>yield</code> 语句后面的代码会在响应之后执行：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_db</span><span class="p">():</span>
+</div><div class="line">    <span class="n">db</span> <span class="o">=</span> <span class="n">DBSession</span><span class="p">()</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">db</span>
+</div><div class="line hl">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line hl">        <span class="n">db</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</div></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>你可以使用 <code>async</code> 或普通函数。</p>
+<p><strong>FastAPI</strong> 会像处理普通依赖一样对它们进行正确处理。</p>
+</div>
+<h2 id="a-dependency-with-yield-and-try">同时使用 <code>yield</code> 和 <code>try</code> 的依赖项<a class="headerlink" href="#a-dependency-with-yield-and-try" title="Permanent link">&para;</a></h2>
+<p>如果你在带有 <code>yield</code> 的依赖中使用了 <code>try</code> 代码块，那么当使用该依赖时抛出的任何异常你都会收到。</p>
+<p>例如，如果在中间的某处代码中（在另一个依赖或在某个 <em>路径操作</em> 中）发生了数据库事务“回滚”或产生了其他异常，你会在你的依赖中收到这个异常。</p>
+<p>因此，你可以在该依赖中用 <code>except SomeException</code> 来捕获这个特定异常。</p>
+<p>同样地，你可以使用 <code>finally</code> 来确保退出步骤一定会被执行，无论是否发生异常。</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_db</span><span class="p">():</span>
+</div><div class="line">    <span class="n">db</span> <span class="o">=</span> <span class="n">DBSession</span><span class="p">()</span>
+</div><div class="line hl">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">db</span>
+</div><div class="line hl">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line">        <span class="n">db</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</div></code></pre></div>
+<h2 id="sub-dependencies-with-yield">使用 <code>yield</code> 的子依赖项<a class="headerlink" href="#sub-dependencies-with-yield" title="Permanent link">&para;</a></h2>
+<p>你可以声明任意大小和形状的子依赖及其“树”，其中任意一个或全部都可以使用 <code>yield</code>。</p>
+<p><strong>FastAPI</strong> 会确保每个带有 <code>yield</code> 的依赖中的“退出代码”按正确的顺序运行。</p>
+<p>例如，<code>dependency_c</code> 可以依赖 <code>dependency_b</code>，而 <code>dependency_b</code> 则依赖 <code>dependency_a</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">dependency_a</span><span class="p">():</span>
+</div><div class="line">    <span class="n">dep_a</span> <span class="o">=</span> <span class="n">generate_dep_a</span><span class="p">()</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">dep_a</span>
+</div><div class="line">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line">        <span class="n">dep_a</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">dependency_b</span><span class="p">(</span><span class="n">dep_a</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">DepA</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">dependency_a</span><span class="p">)]):</span>
+</div><div class="line">    <span class="n">dep_b</span> <span class="o">=</span> <span class="n">generate_dep_b</span><span class="p">()</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">dep_b</span>
+</div><div class="line">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line">        <span class="n">dep_b</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">dep_a</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">dependency_c</span><span class="p">(</span><span class="n">dep_b</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">DepB</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">dependency_b</span><span class="p">)]):</span>
+</div><div class="line">    <span class="n">dep_c</span> <span class="o">=</span> <span class="n">generate_dep_c</span><span class="p">()</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">dep_c</span>
+</div><div class="line">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line">        <span class="n">dep_c</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">dep_b</span><span class="p">)</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:1"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">dependency_a</span><span class="p">():</span>
+</div><div class="line">    <span class="n">dep_a</span> <span class="o">=</span> <span class="n">generate_dep_a</span><span class="p">()</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">dep_a</span>
+</div><div class="line">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line">        <span class="n">dep_a</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">dependency_b</span><span class="p">(</span><span class="n">dep_a</span><span class="o">=</span><span class="n">Depends</span><span class="p">(</span><span class="n">dependency_a</span><span class="p">)):</span>
+</div><div class="line">    <span class="n">dep_b</span> <span class="o">=</span> <span class="n">generate_dep_b</span><span class="p">()</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">dep_b</span>
+</div><div class="line">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line">        <span class="n">dep_b</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">dep_a</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">dependency_c</span><span class="p">(</span><span class="n">dep_b</span><span class="o">=</span><span class="n">Depends</span><span class="p">(</span><span class="n">dependency_b</span><span class="p">)):</span>
+</div><div class="line">    <span class="n">dep_c</span> <span class="o">=</span> <span class="n">generate_dep_c</span><span class="p">()</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">dep_c</span>
+</div><div class="line">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line">        <span class="n">dep_c</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">dep_b</span><span class="p">)</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<p>并且它们都可以使用 <code>yield</code>。</p>
+<p>在这种情况下，<code>dependency_c</code> 在执行其退出代码时需要 <code>dependency_b</code>（此处命名为 <code>dep_b</code>）的值仍然可用。</p>
+<p>而 <code>dependency_b</code> 又需要 <code>dependency_a</code>（此处命名为 <code>dep_a</code>）的值在其退出代码中可用。</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">dependency_a</span><span class="p">():</span>
+</div><div class="line">    <span class="n">dep_a</span> <span class="o">=</span> <span class="n">generate_dep_a</span><span class="p">()</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">dep_a</span>
+</div><div class="line">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line">        <span class="n">dep_a</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">dependency_b</span><span class="p">(</span><span class="n">dep_a</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">DepA</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">dependency_a</span><span class="p">)]):</span>
+</div><div class="line">    <span class="n">dep_b</span> <span class="o">=</span> <span class="n">generate_dep_b</span><span class="p">()</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">dep_b</span>
+</div><div class="line hl">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line hl">        <span class="n">dep_b</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">dep_a</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">dependency_c</span><span class="p">(</span><span class="n">dep_b</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">DepB</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">dependency_b</span><span class="p">)]):</span>
+</div><div class="line">    <span class="n">dep_c</span> <span class="o">=</span> <span class="n">generate_dep_c</span><span class="p">()</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">dep_c</span>
+</div><div class="line hl">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line hl">        <span class="n">dep_c</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">dep_b</span><span class="p">)</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:1"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">dependency_a</span><span class="p">():</span>
+</div><div class="line">    <span class="n">dep_a</span> <span class="o">=</span> <span class="n">generate_dep_a</span><span class="p">()</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">dep_a</span>
+</div><div class="line">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line">        <span class="n">dep_a</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">dependency_b</span><span class="p">(</span><span class="n">dep_a</span><span class="o">=</span><span class="n">Depends</span><span class="p">(</span><span class="n">dependency_a</span><span class="p">)):</span>
+</div><div class="line">    <span class="n">dep_b</span> <span class="o">=</span> <span class="n">generate_dep_b</span><span class="p">()</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">dep_b</span>
+</div><div class="line">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line">        <span class="n">dep_b</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">dep_a</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">dependency_c</span><span class="p">(</span><span class="n">dep_b</span><span class="o">=</span><span class="n">Depends</span><span class="p">(</span><span class="n">dependency_b</span><span class="p">)):</span>
+</div><div class="line">    <span class="n">dep_c</span> <span class="o">=</span> <span class="n">generate_dep_c</span><span class="p">()</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">dep_c</span>
+</div><div class="line">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line">        <span class="n">dep_c</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">dep_b</span><span class="p">)</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<p>同样地，你可以将一些依赖用 <code>yield</code>，另一些用 <code>return</code>，并让其中一些依赖依赖于另一些。</p>
+<p>你也可以有一个依赖需要多个带有 <code>yield</code> 的依赖，等等。</p>
+<p>你可以拥有任何你想要的依赖组合。</p>
+<p><strong>FastAPI</strong> 将确保一切都按正确的顺序运行。</p>
+<div class="admonition note">
+<p class="admonition-title">技术细节</p>
+<p>这要归功于 Python 的<a href="https://docs.python.org/3/library/contextlib.html">上下文管理器</a>。</p>
+<p><strong>FastAPI</strong> 在内部使用它们来实现这一点。</p>
+</div>
+<h2 id="dependencies-with-yield-and-httpexception">同时使用 <code>yield</code> 和 <code>HTTPException</code> 的依赖项<a class="headerlink" href="#dependencies-with-yield-and-httpexception" title="Permanent link">&para;</a></h2>
+<p>你已经看到可以在带有 <code>yield</code> 的依赖中使用 <code>try</code> 块尝试执行一些代码，然后在 <code>finally</code> 之后运行一些退出代码。</p>
+<p>你也可以使用 <code>except</code> 来捕获引发的异常并对其进行处理。</p>
+<p>例如，你可以抛出一个不同的异常，如 <code>HTTPException</code>。</p>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>这是一种相对高级的技巧，在大多数情况下你并不需要使用它，因为你可以在应用的其他代码中（例如在 <em>路径操作函数</em> 里）抛出异常（包括 <code>HTTPException</code>）。</p>
+<p>但是如果你需要，它就在这里。🤓</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">HTTPException</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
+</div><div class="line">    <span class="s2">&quot;plumbus&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;Freshly pickled plumbus&quot;</span><span class="p">,</span> <span class="s2">&quot;owner&quot;</span><span class="p">:</span> <span class="s2">&quot;Morty&quot;</span><span class="p">},</span>
+</div><div class="line">    <span class="s2">&quot;portal-gun&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;Gun to create portals&quot;</span><span class="p">,</span> <span class="s2">&quot;owner&quot;</span><span class="p">:</span> <span class="s2">&quot;Rick&quot;</span><span class="p">},</span>
+</div><div class="line"><span class="p">}</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">OwnerError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+</div><div class="line">    <span class="k">pass</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">get_username</span><span class="p">():</span>
+</div><div class="line hl">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line hl">        <span class="k">yield</span> <span class="s2">&quot;Rick&quot;</span>
+</div><div class="line hl">    <span class="k">except</span> <span class="n">OwnerError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</div><div class="line hl">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Owner error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/</span><span class="si">{item_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">username</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_username</span><span class="p">)]):</span>
+</div><div class="line">    <span class="k">if</span> <span class="n">item_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Item not found&quot;</span><span class="p">)</span>
+</div><div class="line">    <span class="n">item</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">item_id</span><span class="p">]</span>
+</div><div class="line">    <span class="k">if</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;owner&quot;</span><span class="p">]</span> <span class="o">!=</span> <span class="n">username</span><span class="p">:</span>
+</div><div class="line hl">        <span class="k">raise</span> <span class="n">OwnerError</span><span class="p">(</span><span class="n">username</span><span class="p">)</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">item</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:1"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">HTTPException</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
+</div><div class="line">    <span class="s2">&quot;plumbus&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;Freshly pickled plumbus&quot;</span><span class="p">,</span> <span class="s2">&quot;owner&quot;</span><span class="p">:</span> <span class="s2">&quot;Morty&quot;</span><span class="p">},</span>
+</div><div class="line">    <span class="s2">&quot;portal-gun&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;Gun to create portals&quot;</span><span class="p">,</span> <span class="s2">&quot;owner&quot;</span><span class="p">:</span> <span class="s2">&quot;Rick&quot;</span><span class="p">},</span>
+</div><div class="line"><span class="p">}</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">OwnerError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+</div><div class="line">    <span class="k">pass</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_username</span><span class="p">():</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="s2">&quot;Rick&quot;</span>
+</div><div class="line">    <span class="k">except</span> <span class="n">OwnerError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Owner error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/</span><span class="si">{item_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">username</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_username</span><span class="p">)):</span>
+</div><div class="line">    <span class="k">if</span> <span class="n">item_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Item not found&quot;</span><span class="p">)</span>
+</div><div class="line">    <span class="n">item</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">item_id</span><span class="p">]</span>
+</div><div class="line">    <span class="k">if</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;owner&quot;</span><span class="p">]</span> <span class="o">!=</span> <span class="n">username</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">OwnerError</span><span class="p">(</span><span class="n">username</span><span class="p">)</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">item</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<p>如果你想捕获异常并基于它创建一个自定义响应，请创建一个<a href="24-handling-errors.html#install-custom-exception-handlers">自定义异常处理器</a>。</p>
+<h2 id="dependencies-with-yield-and-except">同时使用 <code>yield</code> 和 <code>except</code> 的依赖项<a class="headerlink" href="#dependencies-with-yield-and-except" title="Permanent link">&para;</a></h2>
+<p>如果你在带有 <code>yield</code> 的依赖中使用 <code>except</code> 捕获了一个异常，并且你没有再次抛出它（或抛出一个新异常），FastAPI 将无法察觉发生过异常，就像普通的 Python 代码那样：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">HTTPException</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">InternalError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+</div><div class="line">    <span class="k">pass</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_username</span><span class="p">():</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="s2">&quot;Rick&quot;</span>
+</div><div class="line hl">    <span class="k">except</span> <span class="n">InternalError</span><span class="p">:</span>
+</div><div class="line hl">        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Oops, we didn&#39;t raise again, Britney 😱&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/</span><span class="si">{item_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">username</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_username</span><span class="p">)]):</span>
+</div><div class="line">    <span class="k">if</span> <span class="n">item_id</span> <span class="o">==</span> <span class="s2">&quot;portal-gun&quot;</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">InternalError</span><span class="p">(</span>
+</div><div class="line">            <span class="sa">f</span><span class="s2">&quot;The portal gun is too dangerous to be owned by </span><span class="si">{</span><span class="n">username</span><span class="si">}</span><span class="s2">&quot;</span>
+</div><div class="line">        <span class="p">)</span>
+</div><div class="line">    <span class="k">if</span> <span class="n">item_id</span> <span class="o">!=</span> <span class="s2">&quot;plumbus&quot;</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span>
+</div><div class="line">            <span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Item not found, there&#39;s only a plumbus here&quot;</span>
+</div><div class="line">        <span class="p">)</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">item_id</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:1"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">HTTPException</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">InternalError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+</div><div class="line">    <span class="k">pass</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_username</span><span class="p">():</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="s2">&quot;Rick&quot;</span>
+</div><div class="line">    <span class="k">except</span> <span class="n">InternalError</span><span class="p">:</span>
+</div><div class="line">        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Oops, we didn&#39;t raise again, Britney 😱&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/</span><span class="si">{item_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">username</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_username</span><span class="p">)):</span>
+</div><div class="line">    <span class="k">if</span> <span class="n">item_id</span> <span class="o">==</span> <span class="s2">&quot;portal-gun&quot;</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">InternalError</span><span class="p">(</span>
+</div><div class="line">            <span class="sa">f</span><span class="s2">&quot;The portal gun is too dangerous to be owned by </span><span class="si">{</span><span class="n">username</span><span class="si">}</span><span class="s2">&quot;</span>
+</div><div class="line">        <span class="p">)</span>
+</div><div class="line">    <span class="k">if</span> <span class="n">item_id</span> <span class="o">!=</span> <span class="s2">&quot;plumbus&quot;</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span>
+</div><div class="line">            <span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Item not found, there&#39;s only a plumbus here&quot;</span>
+</div><div class="line">        <span class="p">)</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">item_id</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<p>在这种情况下，客户端会像预期那样看到一个 <em>HTTP 500 Internal Server Error</em> 响应，因为我们没有抛出 <code>HTTPException</code> 或类似异常，但服务器将<strong>没有任何日志</strong>或其他关于错误是什么的提示。😱</p>
+<h3 id="always-raise-in-dependencies-with-yield-and-except">在带有 <code>yield</code> 和 <code>except</code> 的依赖中务必 <code>raise</code><a class="headerlink" href="#always-raise-in-dependencies-with-yield-and-except" title="Permanent link">&para;</a></h3>
+<p>如果你在带有 <code>yield</code> 的依赖中捕获到了一个异常，除非你抛出另一个 <code>HTTPException</code> 或类似异常，<strong>否则你应该重新抛出原始异常</strong>。</p>
+<p>你可以使用 <code>raise</code> 重新抛出同一个异常：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">HTTPException</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">InternalError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+</div><div class="line">    <span class="k">pass</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_username</span><span class="p">():</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="s2">&quot;Rick&quot;</span>
+</div><div class="line">    <span class="k">except</span> <span class="n">InternalError</span><span class="p">:</span>
+</div><div class="line">        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;We don&#39;t swallow the internal error here, we raise again 😎&quot;</span><span class="p">)</span>
+</div><div class="line hl">        <span class="k">raise</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/</span><span class="si">{item_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">username</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_username</span><span class="p">)]):</span>
+</div><div class="line">    <span class="k">if</span> <span class="n">item_id</span> <span class="o">==</span> <span class="s2">&quot;portal-gun&quot;</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">InternalError</span><span class="p">(</span>
+</div><div class="line">            <span class="sa">f</span><span class="s2">&quot;The portal gun is too dangerous to be owned by </span><span class="si">{</span><span class="n">username</span><span class="si">}</span><span class="s2">&quot;</span>
+</div><div class="line">        <span class="p">)</span>
+</div><div class="line">    <span class="k">if</span> <span class="n">item_id</span> <span class="o">!=</span> <span class="s2">&quot;plumbus&quot;</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span>
+</div><div class="line">            <span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Item not found, there&#39;s only a plumbus here&quot;</span>
+</div><div class="line">        <span class="p">)</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">item_id</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="5:1"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">HTTPException</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">InternalError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+</div><div class="line">    <span class="k">pass</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_username</span><span class="p">():</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="s2">&quot;Rick&quot;</span>
+</div><div class="line">    <span class="k">except</span> <span class="n">InternalError</span><span class="p">:</span>
+</div><div class="line">        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;We don&#39;t swallow the internal error here, we raise again 😎&quot;</span><span class="p">)</span>
+</div><div class="line">        <span class="k">raise</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/</span><span class="si">{item_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">username</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_username</span><span class="p">)):</span>
+</div><div class="line">    <span class="k">if</span> <span class="n">item_id</span> <span class="o">==</span> <span class="s2">&quot;portal-gun&quot;</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">InternalError</span><span class="p">(</span>
+</div><div class="line">            <span class="sa">f</span><span class="s2">&quot;The portal gun is too dangerous to be owned by </span><span class="si">{</span><span class="n">username</span><span class="si">}</span><span class="s2">&quot;</span>
+</div><div class="line">        <span class="p">)</span>
+</div><div class="line">    <span class="k">if</span> <span class="n">item_id</span> <span class="o">!=</span> <span class="s2">&quot;plumbus&quot;</span><span class="p">:</span>
+</div><div class="line">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span>
+</div><div class="line">            <span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">&quot;Item not found, there&#39;s only a plumbus here&quot;</span>
+</div><div class="line">        <span class="p">)</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">item_id</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<p>现在客户端仍会得到同样的 <em>HTTP 500 Internal Server Error</em> 响应，但服务器日志中会有我们自定义的 <code>InternalError</code>。😎</p>
+<h2 id="execution-of-dependencies-with-yield">使用 <code>yield</code> 的依赖项的执行<a class="headerlink" href="#execution-of-dependencies-with-yield" title="Permanent link">&para;</a></h2>
+<p>执行顺序大致如下图所示。时间轴从上到下，每一列都代表交互或执行代码的一部分。</p>
+<pre class="mermaid"><code>sequenceDiagram
+
+participant client as Client
+participant handler as Exception handler
+participant dep as Dep with yield
+participant operation as Path Operation
+participant tasks as Background tasks
+
+    Note over client,operation: Can raise exceptions, including HTTPException
+    client -&gt;&gt; dep: Start request
+    Note over dep: Run code up to yield
+    opt raise Exception
+        dep --&gt;&gt; handler: Raise Exception
+        handler --&gt;&gt; client: HTTP error response
+    end
+    dep -&gt;&gt; operation: Run dependency, e.g. DB session
+    opt raise
+        operation --&gt;&gt; dep: Raise Exception (e.g. HTTPException)
+        opt handle
+            dep --&gt;&gt; dep: Can catch exception, raise a new HTTPException, raise other exception
+        end
+        handler --&gt;&gt; client: HTTP error response
+    end
+
+    operation -&gt;&gt; client: Return response to client
+    Note over client,operation: Response is already sent, can't change it anymore
+    opt Tasks
+        operation --&gt;&gt; tasks: Send background tasks
+    end
+    opt Raise other exception
+        tasks --&gt;&gt; tasks: Handle exceptions in the background task code
+    end</code></pre>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>只会向客户端发送<strong>一次响应</strong>。它可能是某个错误响应，或者是来自 <em>路径操作</em> 的响应。</p>
+<p>在其中一个响应发送之后，就不能再发送其他响应了。</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>如果你在 <em>路径操作函数</em> 的代码中引发任何异常，它都会被传递给带有 <code>yield</code> 的依赖项，包括 <code>HTTPException</code>。在大多数情况下，你会希望在带有 <code>yield</code> 的依赖中重新抛出相同的异常或一个新的异常，以确保它被正确处理。</p>
+</div>
+<h2 id="early-exit-and-scope">提前退出与 <code>scope</code><a class="headerlink" href="#early-exit-and-scope" title="Permanent link">&para;</a></h2>
+<p>通常，带有 <code>yield</code> 的依赖的退出代码会在响应发送给客户端<strong>之后</strong>执行。</p>
+<p>但如果你知道在从 <em>路径操作函数</em> 返回之后不再需要使用该依赖，你可以使用 <code>Depends(scope="function")</code> 告诉 FastAPI：应当在 <em>路径操作函数</em> 返回后、但在<strong>响应发送之前</strong>关闭该依赖。</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_username</span><span class="p">():</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="s2">&quot;Rick&quot;</span>
+</div><div class="line">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line hl">        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Cleanup up before response is sent&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/users/me&quot;</span><span class="p">)</span>
+</div><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">get_user_me</span><span class="p">(</span><span class="n">username</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_username</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="s2">&quot;function&quot;</span><span class="p">)]):</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">username</span>
+</div></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="6:1"><input checked="checked" id="__tabbed_6_1" name="__tabbed_6" type="radio" /><div class="tabbed-labels"><label for="__tabbed_6_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_username</span><span class="p">():</span>
+</div><div class="line">    <span class="k">try</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="s2">&quot;Rick&quot;</span>
+</div><div class="line">    <span class="k">finally</span><span class="p">:</span>
+</div><div class="line">        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Cleanup up before response is sent&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/users/me&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_user_me</span><span class="p">(</span><span class="n">username</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_username</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="s2">&quot;function&quot;</span><span class="p">)):</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">username</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<p><code>Depends()</code> 接收一个 <code>scope</code> 参数，可为：</p>
+<ul>
+<li><code>"function"</code>：在处理请求的 <em>路径操作函数</em> 之前启动依赖，在 <em>路径操作函数</em> 结束后结束依赖，但在响应发送给客户端<strong>之前</strong>。因此，依赖函数将围绕这个<em>路径操作函数</em>执行。</li>
+<li><code>"request"</code>：在处理请求的 <em>路径操作函数</em> 之前启动依赖（与使用 <code>"function"</code> 时类似），但在响应发送给客户端<strong>之后</strong>结束。因此，依赖函数将围绕这个<strong>请求</strong>与响应周期执行。</li>
+</ul>
+<p>如果未指定且依赖包含 <code>yield</code>，则默认 <code>scope</code> 为 <code>"request"</code>。</p>
+<h3 id="scope-for-sub-dependencies">子依赖的 <code>scope</code><a class="headerlink" href="#scope-for-sub-dependencies" title="Permanent link">&para;</a></h3>
+<p>当你声明一个 <code>scope="request"</code>（默认）的依赖时，任何子依赖也需要有 <code>"request"</code> 的 <code>scope</code>。</p>
+<p>但一个 <code>scope</code> 为 <code>"function"</code> 的依赖可以有 <code>scope</code> 为 <code>"function"</code> 和 <code>"request"</code> 的子依赖。</p>
+<p>这是因为任何依赖都需要能够在子依赖之前运行其退出代码，因为它的退出代码中可能还需要使用这些子依赖。</p>
+<pre class="mermaid"><code>sequenceDiagram
+
+participant client as Client
+participant dep_req as Dep scope="request"
+participant dep_func as Dep scope="function"
+participant operation as Path Operation
+
+    client -&gt;&gt; dep_req: Start request
+    Note over dep_req: Run code up to yield
+    dep_req -&gt;&gt; dep_func: Pass dependency
+    Note over dep_func: Run code up to yield
+    dep_func -&gt;&gt; operation: Run path operation with dependency
+    operation -&gt;&gt; dep_func: Return from path operation
+    Note over dep_func: Run code after yield
+    Note over dep_func: ✅ Dependency closed
+    dep_func -&gt;&gt; client: Send response to client
+    Note over client: Response sent
+    Note over dep_req: Run code after yield
+    Note over dep_req: ✅ Dependency closed</code></pre>
+<h2 id="dependencies-with-yield-httpexception-except-and-background-tasks">包含 <code>yield</code>、<code>HTTPException</code>、<code>except</code> 和后台任务的依赖项<a class="headerlink" href="#dependencies-with-yield-httpexception-except-and-background-tasks" title="Permanent link">&para;</a></h2>
+<p>带有 <code>yield</code> 的依赖项随着时间演进以涵盖不同的用例并修复了一些问题。</p>
+<p>如果你想了解在不同 FastAPI 版本中发生了哪些变化，可以在进阶指南中阅读更多：<a href="../advanced/10-advanced-dependencies.html#dependencies-with-yield-httpexception-except-and-background-tasks">高级依赖项 —— 包含 <code>yield</code>、<code>HTTPException</code>、<code>except</code> 和后台任务的依赖项</a>。</p>
+<h2 id="context-managers">上下文管理器<a class="headerlink" href="#context-managers" title="Permanent link">&para;</a></h2>
+<h3 id="what-are-context-managers">什么是“上下文管理器”<a class="headerlink" href="#what-are-context-managers" title="Permanent link">&para;</a></h3>
+<p>“上下文管理器”是你可以在 <code>with</code> 语句中使用的任意 Python 对象。</p>
+<p>例如，<a href="https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files">你可以用 <code>with</code> 来读取文件</a>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;./somefile.txt&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+</div><div class="line">    <span class="n">contents</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+</div><div class="line">    <span class="nb">print</span><span class="p">(</span><span class="n">contents</span><span class="p">)</span>
+</div></code></pre></div>
+<p>在底层，<code>open("./somefile.txt")</code> 会创建一个“上下文管理器”对象。</p>
+<p>当 <code>with</code> 代码块结束时，它会确保文件被关闭，即使期间发生了异常。</p>
+<p>当你用 <code>yield</code> 创建一个依赖时，<strong>FastAPI</strong> 会在内部为它创建一个上下文管理器，并与其他相关工具结合使用。</p>
+<h3 id="using-context-managers-in-dependencies-with-yield">在带有 <code>yield</code> 的依赖中使用上下文管理器<a class="headerlink" href="#using-context-managers-in-dependencies-with-yield" title="Permanent link">&para;</a></h3>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>这算是一个“高级”概念。</p>
+<p>如果你刚开始使用 <strong>FastAPI</strong>，现在可以先跳过。</p>
+</div>
+<p>在 Python 中，你可以通过<a href="https://docs.python.org/3/reference/datamodel.html#context-managers">创建一个带有 <code>__enter__()</code> 和 <code>__exit__()</code> 方法的类</a>来创建上下文管理器。</p>
+<p>你也可以在 <strong>FastAPI</strong> 的带有 <code>yield</code> 的依赖中通过在依赖函数内部使用
+<code>with</code> 或 <code>async with</code> 语句来使用它们：</p>
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="k">class</span><span class="w"> </span><span class="nc">MySuperContextManager</span><span class="p">:</span>
+</div><div class="line hl">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</div><div class="line hl">        <span class="bp">self</span><span class="o">.</span><span class="n">db</span> <span class="o">=</span> <span class="n">DBSession</span><span class="p">()</span>
+</div><div class="line hl">
+</div><div class="line hl">    <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</div><div class="line hl">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">db</span>
+</div><div class="line hl">
+</div><div class="line hl">    <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exc_type</span><span class="p">,</span> <span class="n">exc_value</span><span class="p">,</span> <span class="n">traceback</span><span class="p">):</span>
+</div><div class="line hl">        <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_db</span><span class="p">():</span>
+</div><div class="line hl">    <span class="k">with</span> <span class="n">MySuperContextManager</span><span class="p">()</span> <span class="k">as</span> <span class="n">db</span><span class="p">:</span>
+</div><div class="line">        <span class="k">yield</span> <span class="n">db</span>
+</div></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>另一种创建上下文管理器的方式是：</p>
+<ul>
+<li><a href="https://docs.python.org/3/library/contextlib.html#contextlib.contextmanager"><code>@contextlib.contextmanager</code></a> 或</li>
+<li><a href="https://docs.python.org/3/library/contextlib.html#contextlib.asynccontextmanager"><code>@contextlib.asynccontextmanager</code></a></li>
+</ul>
+<p>用它们去装饰一个只包含单个 <code>yield</code> 的函数。</p>
+<p>这正是 <strong>FastAPI</strong> 在内部处理带有 <code>yield</code> 的依赖时所使用的方式。</p>
+<p>但你不需要（也不应该）为 FastAPI 的依赖去使用这些装饰器。FastAPI 会在内部为你处理好。</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="32-dependencies-global-dependencies.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>全局依赖项</span></a><a class="pn-next" href="34-security.html"><span class="pn-label">下一页</span><span class="pn-title">安全性<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#a-database-dependency-with-yield">使用 <code>yield</code> 的数据库依赖项</a></li><li><a href="#a-dependency-with-yield-and-try">同时使用 <code>yield</code> 和 <code>try</code> 的依赖项</a></li><li><a href="#sub-dependencies-with-yield">使用 <code>yield</code> 的子依赖项</a></li><li><a href="#dependencies-with-yield-and-httpexception">同时使用 <code>yield</code> 和 <code>HTTPException</code> 的依赖项</a></li><li><a href="#dependencies-with-yield-and-except">同时使用 <code>yield</code> 和 <code>except</code> 的依赖项</a></li><li class="subheading"><a href="#always-raise-in-dependencies-with-yield-and-except">在带有 <code>yield</code> 和 <code>except</code> 的依赖中务必 <code>raise</code></a></li><li><a href="#execution-of-dependencies-with-yield">使用 <code>yield</code> 的依赖项的执行</a></li><li><a href="#early-exit-and-scope">提前退出与 <code>scope</code></a></li><li class="subheading"><a href="#scope-for-sub-dependencies">子依赖的 <code>scope</code></a></li><li><a href="#dependencies-with-yield-httpexception-except-and-background-tasks">包含 <code>yield</code>、<code>HTTPException</code>、<code>except</code> 和后台任务的依赖项</a></li><li><a href="#context-managers">上下文管理器</a></li><li class="subheading"><a href="#what-are-context-managers">什么是“上下文管理器”</a></li><li class="subheading"><a href="#using-context-managers-in-dependencies-with-yield">在带有 <code>yield</code> 的依赖中使用上下文管理器</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/tutorial/dependencies/dependencies-with-yield/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"></script></body></html>

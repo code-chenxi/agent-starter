@@ -1,0 +1,302 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>更多模型 - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"></head><body><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html" aria-current="page">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="../about/00-index.html">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><aside class="offline-sidebar" aria-label="文档目录"><a class="offline-guide-link" href="../python-types/00-python-types.html">Python 类型提示简介</a><a class="offline-guide-link" href="00-async.html">并发 async / await</a><div class="offline-chapter-nav"><a class="offline-chapter-home" href="00-tutorial.html">教程 - 用户指南</a><details class="offline-chapter-list" open><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="01-first-steps.html">第一步</a></li><li><a href="02-path-params.html">路径参数</a></li><li><a href="03-query-params.html">查询参数</a></li><li><a href="04-body.html">请求体</a></li><li><a href="05-query-params-str-validations.html">查询参数和字符串校验</a></li><li><a href="06-path-params-numeric-validations.html">路径参数和数值校验</a></li><li><a href="07-query-param-models.html">查询参数模型</a></li><li><a href="08-body-multiple-params.html">请求体 - 多个参数</a></li><li><a href="09-body-fields.html">请求体 - 字段</a></li><li><a href="10-body-nested-models.html">请求体 - 嵌套模型</a></li><li><a href="11-schema-extra-example.html">声明请求示例数据</a></li><li><a href="12-extra-data-types.html">额外数据类型</a></li><li><a href="13-cookie-params.html">Cookie 参数</a></li><li><a href="14-header-params.html">Header 参数</a></li><li><a href="15-cookie-param-models.html">Cookie 参数模型</a></li><li><a href="16-header-param-models.html">Header 参数模型</a></li><li><a href="17-response-model.html">响应模型 - 返回类型</a></li><li><a href="18-extra-models.html" aria-current="page">更多模型</a></li><li><a href="19-response-status-code.html">响应状态码</a></li><li><a href="20-request-forms.html">表单数据</a></li><li><a href="21-request-form-models.html">表单模型</a></li><li><a href="22-request-files.html">请求文件</a></li><li><a href="23-request-forms-and-files.html">请求表单与文件</a></li><li><a href="24-handling-errors.html">处理错误</a></li><li><a href="25-path-operation-configuration.html">路径操作配置</a></li><li><a href="26-encoder.html">JSON 兼容编码器</a></li><li><a href="27-body-updates.html">请求体 - 更新数据</a></li><li><a href="28-dependencies.html">依赖项</a></li><li class="subchapter"><a href="29-dependencies-classes-as-dependencies.html">类作为依赖项</a></li><li class="subchapter"><a href="30-dependencies-sub-dependencies.html">子依赖项</a></li><li class="subchapter"><a href="31-dependencies-dependencies-in-path-operation-decorators.html">路径操作装饰器依赖项</a></li><li class="subchapter"><a href="32-dependencies-global-dependencies.html">全局依赖项</a></li><li class="subchapter"><a href="33-dependencies-dependencies-with-yield.html">使用 yield 的依赖项</a></li><li><a href="34-security.html">安全性</a></li><li class="subchapter"><a href="35-security-first-steps.html">安全 - 第一步</a></li><li class="subchapter"><a href="36-security-get-current-user.html">获取当前用户</a></li><li class="subchapter"><a href="37-security-simple-oauth2.html">OAuth2 实现简单的 Password 和 Bearer 验证</a></li><li class="subchapter"><a href="38-security-oauth2-jwt.html">使用密码（及哈希）的 OAuth2，基于 JWT 的 Bearer 令牌</a></li><li><a href="39-middleware.html">中间件</a></li><li><a href="40-cors.html">CORS（跨域资源共享）</a></li><li><a href="41-sql-databases.html">SQL（关系型）数据库</a></li><li><a href="42-bigger-applications.html">更大的应用 - 多个文件</a></li><li><a href="43-stream-json-lines.html">流式传输 JSON Lines</a></li><li><a href="44-server-sent-events.html">服务器发送事件（SSE）</a></li><li><a href="45-background-tasks.html">后台任务</a></li><li><a href="46-metadata.html">元数据和文档 URL</a></li><li><a href="47-frontend.html">前端</a></li><li><a href="48-static-files.html">静态文件</a></li><li><a href="49-testing.html">测试</a></li><li><a href="50-debugging.html">调试</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../advanced/00-advanced.html">高级用户指南</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../advanced/01-stream-data.html">流式数据</a></li><li><a href="../advanced/02-path-operation-advanced-configuration.html">路径操作的高级配置</a></li><li><a href="../advanced/03-additional-status-codes.html">额外的状态码</a></li><li><a href="../advanced/04-response-directly.html">直接返回响应</a></li><li><a href="../advanced/05-custom-response.html">自定义响应 - HTML、流、文件等</a></li><li><a href="../advanced/06-additional-responses.html">OpenAPI 中的附加响应</a></li><li><a href="../advanced/07-response-cookies.html">响应 Cookies</a></li><li><a href="../advanced/08-response-headers.html">响应头</a></li><li><a href="../advanced/09-response-change-status-code.html">响应 - 更改状态码</a></li><li><a href="../advanced/10-advanced-dependencies.html">高级依赖项</a></li><li><a href="../advanced/11-security.html">高级安全</a></li><li class="subchapter"><a href="../advanced/12-security-oauth2-scopes.html">OAuth2 作用域</a></li><li class="subchapter"><a href="../advanced/13-security-http-basic-auth.html">HTTP 基础授权</a></li><li><a href="../advanced/14-using-request-directly.html">直接使用 Request</a></li><li><a href="../advanced/15-dataclasses.html">使用数据类</a></li><li><a href="../advanced/16-middleware.html">高级中间件</a></li><li><a href="../advanced/17-sub-applications.html">子应用 - 挂载</a></li><li><a href="../advanced/18-behind-a-proxy.html">使用代理</a></li><li><a href="../advanced/19-templates.html">模板</a></li><li><a href="../advanced/20-websockets.html">WebSockets</a></li><li><a href="../advanced/21-lifespan.html">Lifespan Dependencies</a></li><li><a href="../advanced/22-opentelemetry.html">OpenTelemetry</a></li><li><a href="../advanced/23-testing-websockets.html">测试 WebSockets</a></li><li><a href="../advanced/24-testing-lifespan.html">Testing Lifespan Dependencies</a></li><li><a href="../advanced/25-testing-dependencies.html">使用覆盖测试依赖项</a></li><li><a href="../advanced/26-async-tests.html">异步测试</a></li><li><a href="../advanced/27-settings.html">设置和环境变量</a></li><li><a href="../advanced/28-openapi-callbacks.html">OpenAPI 回调</a></li><li><a href="../advanced/29-openapi-webhooks.html">OpenAPI 网络钩子</a></li><li><a href="../advanced/30-wsgi.html">包含 WSGI - Flask，Django，其它</a></li><li><a href="../advanced/31-generate-clients.html">生成 SDK</a></li><li><a href="../advanced/32-advanced-python-types.html">高级 Python 类型</a></li><li><a href="../advanced/33-json-base64-bytes.html">在 JSON 中使用 Base64 表示字节</a></li><li><a href="../advanced/34-strict-content-type.html">严格的 Content-Type 检查</a></li><li><a href="../advanced/35-request-body-limits.html">请求体大小限制</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../deployment/00-index.html">部署</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../deployment/01-versions.html">关于 FastAPI 版本</a></li><li><a href="../deployment/02-fastapicloud.html">FastAPI Cloud</a></li><li><a href="../deployment/03-https.html">关于 HTTPS</a></li><li><a href="../deployment/04-manually.html">手动运行服务器</a></li><li><a href="../deployment/05-concepts.html">部署概念</a></li><li><a href="../deployment/06-cloud.html">在云服务商上部署 FastAPI</a></li><li><a href="../deployment/07-server-workers.html">服务器工作进程（Workers） - 使用 Uvicorn 的多工作进程模式</a></li><li><a href="../deployment/08-docker.html">容器中的 FastAPI - Docker</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../how-to/00-index.html">如何操作 - 诀窍</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../how-to/01-general.html">通用 - 如何操作 - 诀窍</a></li><li><a href="../how-to/02-migrate-from-pydantic-v1-to-pydantic-v2.html">从 Pydantic v1 迁移到 Pydantic v2</a></li><li><a href="../how-to/03-graphql.html">GraphQL</a></li><li><a href="../how-to/04-custom-request-and-route.html">自定义 Request 和 APIRoute 类</a></li><li><a href="../how-to/05-conditional-openapi.html">按条件配置 OpenAPI</a></li><li><a href="../how-to/06-extending-openapi.html">扩展 OpenAPI</a></li><li><a href="../how-to/07-separate-openapi-schemas.html">是否为输入和输出分别生成 OpenAPI JSON Schema</a></li><li><a href="../how-to/08-custom-docs-ui-assets.html">自托管自定义文档 UI 静态资源</a></li><li><a href="../how-to/09-configure-swagger-ui.html">配置 Swagger UI</a></li><li><a href="../how-to/10-testing-database.html">测试数据库</a></li><li><a href="../how-to/11-authentication-error-status-code.html">使用旧的 403 认证错误状态码</a></li></ol></details></div><a class="offline-guide-link" href="../advanced/36-fastapi-cli.html">FastAPI CLI</a><a class="offline-guide-link" href="../advanced/37-editor-support.html">编辑器支持</a><a class="offline-guide-link" href="../advanced/38-ai-development.html">使用 AI 开发</a></aside><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="extra-models">更多模型<a class="headerlink" href="#extra-models" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="../advanced/38-ai-development.html">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/tutorial/extra-models/">英文版本</a></p>
+</details>
+<p>书接上文，多个关联模型这种情况很常见。</p>
+<p>特别是用户模型，因为：</p>
+<ul>
+<li><strong>输入模型</strong>应该含密码</li>
+<li><strong>输出模型</strong>不应含密码</li>
+<li><strong>数据库模型</strong>可能需要包含哈希后的密码</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">危险</p>
+<p>不要存储用户的明文密码。始终只存储之后可用于校验的“安全哈希”。</p>
+<p>如果你还不了解，可以在<a href="37-security-simple-oauth2.html#password-hashing">安全性章节</a>中学习什么是“密码哈希”。</p>
+</div>
+<h2 id="multiple-models">多个模型<a class="headerlink" href="#multiple-models" title="Permanent link">&para;</a></h2>
+<p>下面的代码展示了不同模型处理密码字段的方式，及使用位置的大致思路：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">EmailStr</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">class</span><span class="w"> </span><span class="nc">UserIn</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</div><div class="line">    <span class="n">username</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line hl">    <span class="n">password</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">    <span class="n">email</span><span class="p">:</span> <span class="n">EmailStr</span>
+</div><div class="line">    <span class="n">full_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">class</span><span class="w"> </span><span class="nc">UserOut</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</div><div class="line">    <span class="n">username</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">    <span class="n">email</span><span class="p">:</span> <span class="n">EmailStr</span>
+</div><div class="line">    <span class="n">full_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">class</span><span class="w"> </span><span class="nc">UserInDB</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</div><div class="line">    <span class="n">username</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line hl">    <span class="n">hashed_password</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">    <span class="n">email</span><span class="p">:</span> <span class="n">EmailStr</span>
+</div><div class="line">    <span class="n">full_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">fake_password_hasher</span><span class="p">(</span><span class="n">raw_password</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line hl">    <span class="k">return</span> <span class="s2">&quot;supersecret&quot;</span> <span class="o">+</span> <span class="n">raw_password</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">fake_save_user</span><span class="p">(</span><span class="n">user_in</span><span class="p">:</span> <span class="n">UserIn</span><span class="p">):</span>
+</div><div class="line hl">    <span class="n">hashed_password</span> <span class="o">=</span> <span class="n">fake_password_hasher</span><span class="p">(</span><span class="n">user_in</span><span class="o">.</span><span class="n">password</span><span class="p">)</span>
+</div><div class="line hl">    <span class="n">user_in_db</span> <span class="o">=</span> <span class="n">UserInDB</span><span class="p">(</span><span class="o">**</span><span class="n">user_in</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(),</span> <span class="n">hashed_password</span><span class="o">=</span><span class="n">hashed_password</span><span class="p">)</span>
+</div><div class="line">    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;User saved! ..not really&quot;</span><span class="p">)</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">user_in_db</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/user/&quot;</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="n">UserOut</span><span class="p">)</span>
+</div><div class="line hl"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">create_user</span><span class="p">(</span><span class="n">user_in</span><span class="p">:</span> <span class="n">UserIn</span><span class="p">):</span>
+</div><div class="line">    <span class="n">user_saved</span> <span class="o">=</span> <span class="n">fake_save_user</span><span class="p">(</span><span class="n">user_in</span><span class="p">)</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">user_saved</span>
+</div></code></pre></div>
+<h3 id="about-user-in-model-dump">关于 <code>**user_in.model_dump()</code><a class="headerlink" href="#about-user-in-model-dump" title="Permanent link">&para;</a></h3>
+<h4 id="pydantics-model-dump">Pydantic 的 <code>.model_dump()</code><a class="headerlink" href="#pydantics-model-dump" title="Permanent link">&para;</a></h4>
+<p><code>user_in</code> 是类 <code>UserIn</code> 的 Pydantic 模型。</p>
+<p>Pydantic 模型有 <code>.model_dump()</code> 方法，会返回包含模型数据的 <code>dict</code>。</p>
+<p>因此，如果使用如下方式创建 Pydantic 对象 <code>user_in</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">user_in</span> <span class="o">=</span> <span class="n">UserIn</span><span class="p">(</span><span class="n">username</span><span class="o">=</span><span class="s2">&quot;john&quot;</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="s2">&quot;secret&quot;</span><span class="p">,</span> <span class="n">email</span><span class="o">=</span><span class="s2">&quot;john.doe@example.com&quot;</span><span class="p">)</span>
+</div></code></pre></div>
+<p>就能以如下方式调用：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">user_dict</span> <span class="o">=</span> <span class="n">user_in</span><span class="o">.</span><span class="n">model_dump</span><span class="p">()</span>
+</div></code></pre></div>
+<p>现在，变量 <code>user_dict</code> 中的是包含数据的 <code>dict</code>（它是 <code>dict</code>，不是 Pydantic 模型对象）。</p>
+<p>以如下方式调用：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="nb">print</span><span class="p">(</span><span class="n">user_dict</span><span class="p">)</span>
+</div></code></pre></div>
+<p>输出的就是 Python <code>dict</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="p">{</span>
+</div><div class="line">    <span class="s2">&quot;username&quot;</span><span class="p">:</span> <span class="s2">&quot;john&quot;</span><span class="p">,</span>
+</div><div class="line">    <span class="s2">&quot;password&quot;</span><span class="p">:</span> <span class="s2">&quot;secret&quot;</span><span class="p">,</span>
+</div><div class="line">    <span class="s2">&quot;email&quot;</span><span class="p">:</span> <span class="s2">&quot;john.doe@example.com&quot;</span><span class="p">,</span>
+</div><div class="line">    <span class="s2">&quot;full_name&quot;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+</div><div class="line"><span class="p">}</span>
+</div></code></pre></div>
+<h4 id="unpacking-a-dict">解包 <code>dict</code><a class="headerlink" href="#unpacking-a-dict" title="Permanent link">&para;</a></h4>
+<p>把 <code>dict</code>（如 <code>user_dict</code>）以 <code>**user_dict</code> 形式传递给函数（或类），Python 会执行“解包”。它会把 <code>user_dict</code> 的键和值作为关键字参数直接传递。</p>
+<p>因此，接着上面的 <code>user_dict</code> 继续编写如下代码：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">UserInDB</span><span class="p">(</span><span class="o">**</span><span class="n">user_dict</span><span class="p">)</span>
+</div></code></pre></div>
+<p>就会生成如下结果：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">UserInDB</span><span class="p">(</span>
+</div><div class="line">    <span class="n">username</span><span class="o">=</span><span class="s2">&quot;john&quot;</span><span class="p">,</span>
+</div><div class="line">    <span class="n">password</span><span class="o">=</span><span class="s2">&quot;secret&quot;</span><span class="p">,</span>
+</div><div class="line">    <span class="n">email</span><span class="o">=</span><span class="s2">&quot;john.doe@example.com&quot;</span><span class="p">,</span>
+</div><div class="line">    <span class="n">full_name</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</div><div class="line"><span class="p">)</span>
+</div></code></pre></div>
+<p>或更精准，直接使用 <code>user_dict</code>（无论它将来包含什么字段）：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">UserInDB</span><span class="p">(</span>
+</div><div class="line">    <span class="n">username</span><span class="o">=</span><span class="n">user_dict</span><span class="p">[</span><span class="s2">&quot;username&quot;</span><span class="p">],</span>
+</div><div class="line">    <span class="n">password</span><span class="o">=</span><span class="n">user_dict</span><span class="p">[</span><span class="s2">&quot;password&quot;</span><span class="p">],</span>
+</div><div class="line">    <span class="n">email</span><span class="o">=</span><span class="n">user_dict</span><span class="p">[</span><span class="s2">&quot;email&quot;</span><span class="p">],</span>
+</div><div class="line">    <span class="n">full_name</span><span class="o">=</span><span class="n">user_dict</span><span class="p">[</span><span class="s2">&quot;full_name&quot;</span><span class="p">],</span>
+</div><div class="line"><span class="p">)</span>
+</div></code></pre></div>
+<h4 id="a-pydantic-model-from-the-contents-of-another">用另一个模型的内容生成 Pydantic 模型<a class="headerlink" href="#a-pydantic-model-from-the-contents-of-another" title="Permanent link">&para;</a></h4>
+<p>上例中 ，从 <code>user_in.model_dump()</code> 中得到了 <code>user_dict</code>，下面的代码：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">user_dict</span> <span class="o">=</span> <span class="n">user_in</span><span class="o">.</span><span class="n">model_dump</span><span class="p">()</span>
+</div><div class="line"><span class="n">UserInDB</span><span class="p">(</span><span class="o">**</span><span class="n">user_dict</span><span class="p">)</span>
+</div></code></pre></div>
+<p>等效于：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">UserInDB</span><span class="p">(</span><span class="o">**</span><span class="n">user_in</span><span class="o">.</span><span class="n">model_dump</span><span class="p">())</span>
+</div></code></pre></div>
+<p>...因为 <code>user_in.model_dump()</code> 是 <code>dict</code>，在传递给 <code>UserInDB</code> 时，把 <code>**</code> 加在 <code>user_in.model_dump()</code> 前，可以让 Python 进行解包。</p>
+<p>这样，就可以用其它 Pydantic 模型中的数据生成 Pydantic 模型。</p>
+<h4 id="unpacking-a-dict-and-extra-keywords">解包 <code>dict</code> 并添加额外关键字参数<a class="headerlink" href="#unpacking-a-dict-and-extra-keywords" title="Permanent link">&para;</a></h4>
+<p>接下来，继续添加关键字参数 <code>hashed_password=hashed_password</code>，例如：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">UserInDB</span><span class="p">(</span><span class="o">**</span><span class="n">user_in</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(),</span> <span class="n">hashed_password</span><span class="o">=</span><span class="n">hashed_password</span><span class="p">)</span>
+</div></code></pre></div>
+<p>...输出结果如下：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">UserInDB</span><span class="p">(</span>
+</div><div class="line">    <span class="n">username</span><span class="o">=</span><span class="n">user_dict</span><span class="p">[</span><span class="s2">&quot;username&quot;</span><span class="p">],</span>
+</div><div class="line">    <span class="n">password</span><span class="o">=</span><span class="n">user_dict</span><span class="p">[</span><span class="s2">&quot;password&quot;</span><span class="p">],</span>
+</div><div class="line">    <span class="n">email</span><span class="o">=</span><span class="n">user_dict</span><span class="p">[</span><span class="s2">&quot;email&quot;</span><span class="p">],</span>
+</div><div class="line">    <span class="n">full_name</span><span class="o">=</span><span class="n">user_dict</span><span class="p">[</span><span class="s2">&quot;full_name&quot;</span><span class="p">],</span>
+</div><div class="line">    <span class="n">hashed_password</span><span class="o">=</span><span class="n">hashed_password</span><span class="p">,</span>
+</div><div class="line"><span class="p">)</span>
+</div></code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>配套的辅助函数 <code>fake_password_hasher</code> 和 <code>fake_save_user</code> 仅用于演示可能的数据流，当然并不提供真实的安全性。</p>
+</div>
+<h2 id="reduce-duplication">减少重复<a class="headerlink" href="#reduce-duplication" title="Permanent link">&para;</a></h2>
+<p>减少代码重复是 <strong>FastAPI</strong> 的核心思想之一。</p>
+<p>代码重复会导致 bug、安全问题、代码失步等问题（更新了某个位置的代码，但没有同步更新其它位置的代码）。</p>
+<p>上面的这些模型共享了大量数据，拥有重复的属性名和类型。</p>
+<p>我们可以做得更好。</p>
+<p>声明 <code>UserBase</code> 模型作为其它模型的基类。然后，用该类衍生出继承其属性（类型声明、校验等）的子类。</p>
+<p>所有数据转换、校验、文档等功能仍将正常运行。</p>
+<p>这样，就可以仅声明模型之间的差异部分（具有明文的 <code>password</code>、具有 <code>hashed_password</code> 以及不包括密码）：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">EmailStr</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">class</span><span class="w"> </span><span class="nc">UserBase</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</div><div class="line">    <span class="n">username</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">    <span class="n">email</span><span class="p">:</span> <span class="n">EmailStr</span>
+</div><div class="line">    <span class="n">full_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">class</span><span class="w"> </span><span class="nc">UserIn</span><span class="p">(</span><span class="n">UserBase</span><span class="p">):</span>
+</div><div class="line hl">    <span class="n">password</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">class</span><span class="w"> </span><span class="nc">UserOut</span><span class="p">(</span><span class="n">UserBase</span><span class="p">):</span>
+</div><div class="line hl">    <span class="k">pass</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">class</span><span class="w"> </span><span class="nc">UserInDB</span><span class="p">(</span><span class="n">UserBase</span><span class="p">):</span>
+</div><div class="line hl">    <span class="n">hashed_password</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">fake_password_hasher</span><span class="p">(</span><span class="n">raw_password</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="s2">&quot;supersecret&quot;</span> <span class="o">+</span> <span class="n">raw_password</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">fake_save_user</span><span class="p">(</span><span class="n">user_in</span><span class="p">:</span> <span class="n">UserIn</span><span class="p">):</span>
+</div><div class="line">    <span class="n">hashed_password</span> <span class="o">=</span> <span class="n">fake_password_hasher</span><span class="p">(</span><span class="n">user_in</span><span class="o">.</span><span class="n">password</span><span class="p">)</span>
+</div><div class="line">    <span class="n">user_in_db</span> <span class="o">=</span> <span class="n">UserInDB</span><span class="p">(</span><span class="o">**</span><span class="n">user_in</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(),</span> <span class="n">hashed_password</span><span class="o">=</span><span class="n">hashed_password</span><span class="p">)</span>
+</div><div class="line">    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;User saved! ..not really&quot;</span><span class="p">)</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">user_in_db</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/user/&quot;</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="n">UserOut</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">create_user</span><span class="p">(</span><span class="n">user_in</span><span class="p">:</span> <span class="n">UserIn</span><span class="p">):</span>
+</div><div class="line">    <span class="n">user_saved</span> <span class="o">=</span> <span class="n">fake_save_user</span><span class="p">(</span><span class="n">user_in</span><span class="p">)</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">user_saved</span>
+</div></code></pre></div>
+<h2 id="union-or-anyof"><code>Union</code> 或 <code>anyOf</code><a class="headerlink" href="#union-or-anyof" title="Permanent link">&para;</a></h2>
+<p>响应可以声明为两个或多个类型的 <code>Union</code>，即该响应可以是这些类型中的任意一种。</p>
+<p>在 OpenAPI 中会用 <code>anyOf</code> 表示。</p>
+<p>为此，请使用 Python 标准类型提示 <a href="https://docs.python.org/3/library/typing.html#typing.Union"><code>typing.Union</code></a>：</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>定义 <a href="https://pydantic.dev/docs/validation/latest/concepts/unions/"><code>Union</code></a> 类型时，要把更具体的类型写在前面，然后是不太具体的类型。下例中，更具体的 <code>PlaneItem</code> 位于 <code>Union[PlaneItem, CarItem]</code> 中的 <code>CarItem</code> 之前。</p>
+</div>
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">BaseItem</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</div><div class="line">    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">    <span class="nb">type</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">CarItem</span><span class="p">(</span><span class="n">BaseItem</span><span class="p">):</span>
+</div><div class="line">    <span class="nb">type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;car&quot;</span>
+</div><div class="line hl">
+</div><div class="line hl">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">PlaneItem</span><span class="p">(</span><span class="n">BaseItem</span><span class="p">):</span>
+</div><div class="line">    <span class="nb">type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;plane&quot;</span>
+</div><div class="line hl">    <span class="n">size</span><span class="p">:</span> <span class="nb">int</span>
+</div><div class="line hl">
+</div><div class="line hl">
+</div><div class="line"><span class="n">items</span> <span class="o">=</span> <span class="p">{</span>
+</div><div class="line">    <span class="s2">&quot;item1&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;All my friends drive a low rider&quot;</span><span class="p">,</span> <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;car&quot;</span><span class="p">},</span>
+</div><div class="line">    <span class="s2">&quot;item2&quot;</span><span class="p">:</span> <span class="p">{</span>
+</div><div class="line">        <span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;Music is my aeroplane, it&#39;s my aeroplane&quot;</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;plane&quot;</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;size&quot;</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
+</div><div class="line">    <span class="p">},</span>
+</div><div class="line"><span class="p">}</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/</span><span class="si">{item_id}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="n">PlaneItem</span> <span class="o">|</span> <span class="n">CarItem</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line hl">    <span class="k">return</span> <span class="n">items</span><span class="p">[</span><span class="n">item_id</span><span class="p">]</span>
+</div></code></pre></div>
+<h3 id="union-in-python-3-10">Python 3.10 中的 <code>Union</code><a class="headerlink" href="#union-in-python-3-10" title="Permanent link">&para;</a></h3>
+<p>在这个示例中，我们把 <code>Union[PlaneItem, CarItem]</code> 作为参数 <code>response_model</code> 的值传入。</p>
+<p>因为这是作为“参数的值”而不是放在“类型注解”中，所以即使在 Python 3.10 也必须使用 <code>Union</code>。</p>
+<p>如果是在类型注解中，我们就可以使用竖线：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">some_variable</span><span class="p">:</span> <span class="n">PlaneItem</span> <span class="o">|</span> <span class="n">CarItem</span>
+</div></code></pre></div>
+<p>但如果把它写成赋值 <code>response_model=PlaneItem | CarItem</code>，就会报错，因为 Python 会尝试在 <code>PlaneItem</code> 和 <code>CarItem</code> 之间执行一个“无效的运算”，而不是把它当作类型注解来解析。</p>
+<h2 id="list-of-models">模型列表<a class="headerlink" href="#list-of-models" title="Permanent link">&para;</a></h2>
+<p>同样地，你可以声明由对象列表构成的响应。</p>
+<p>为此，请使用标准的 Python <code>list</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">Item</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</div><div class="line">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">items</span> <span class="o">=</span> <span class="p">[</span>
+</div><div class="line">    <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Foo&quot;</span><span class="p">,</span> <span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;There comes my hero&quot;</span><span class="p">},</span>
+</div><div class="line">    <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Red&quot;</span><span class="p">,</span> <span class="s2">&quot;description&quot;</span><span class="p">:</span> <span class="s2">&quot;It&#39;s my aeroplane&quot;</span><span class="p">},</span>
+</div><div class="line"><span class="p">]</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/&quot;</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="nb">list</span><span class="p">[</span><span class="n">Item</span><span class="p">])</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_items</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">items</span>
+</div></code></pre></div>
+<h2 id="response-with-arbitrary-dict">任意 <code>dict</code> 的响应<a class="headerlink" href="#response-with-arbitrary-dict" title="Permanent link">&para;</a></h2>
+<p>你也可以使用普通的任意 <code>dict</code> 来声明响应，只需声明键和值的类型，无需使用 Pydantic 模型。</p>
+<p>如果你事先不知道有效的字段/属性名（Pydantic 模型需要预先知道字段）时，这很有用。</p>
+<p>此时，可以使用 <code>dict</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/keyword-weights/&quot;</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_keyword_weights</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;foo&quot;</span><span class="p">:</span> <span class="mf">2.3</span><span class="p">,</span> <span class="s2">&quot;bar&quot;</span><span class="p">:</span> <span class="mf">3.4</span><span class="p">}</span>
+</div></code></pre></div>
+<h2 id="recap">小结<a class="headerlink" href="#recap" title="Permanent link">&para;</a></h2>
+<p>针对不同场景，可以随意使用不同的 Pydantic 模型并通过继承复用。</p>
+<p>当一个实体需要具备不同的“状态”时，无需只为该实体定义一个数据模型。例如，<strong>用户</strong>“实体”就可能有包含 <code>password</code>、包含 <code>password_hash</code> 以及不含密码等多种状态。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="17-response-model.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>响应模型 - 返回类型</span></a><a class="pn-next" href="19-response-status-code.html"><span class="pn-label">下一页</span><span class="pn-title">响应状态码<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#multiple-models">多个模型</a></li><li class="subheading"><a href="#about-user-in-model-dump">关于 <code>**user_in.model_dump()</code></a></li><li class="subheading"><a href="#pydantics-model-dump">Pydantic 的 <code>.model_dump()</code></a></li><li class="subheading"><a href="#unpacking-a-dict">解包 <code>dict</code></a></li><li class="subheading"><a href="#a-pydantic-model-from-the-contents-of-another">用另一个模型的内容生成 Pydantic 模型</a></li><li class="subheading"><a href="#unpacking-a-dict-and-extra-keywords">解包 <code>dict</code> 并添加额外关键字参数</a></li><li><a href="#reduce-duplication">减少重复</a></li><li><a href="#union-or-anyof"><code>Union</code> 或 <code>anyOf</code></a></li><li class="subheading"><a href="#union-in-python-3-10">Python 3.10 中的 <code>Union</code></a></li><li><a href="#list-of-models">模型列表</a></li><li><a href="#response-with-arbitrary-dict">任意 <code>dict</code> 的响应</a></li><li><a href="#recap">小结</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/tutorial/extra-models/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"></script></body></html>
