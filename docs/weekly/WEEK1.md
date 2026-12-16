@@ -38,12 +38,12 @@
 
 ## 本周验收
 
-- [x] W01-T01 pytest 自动发现测试
-- [x] W01-T02 全部测试通过（13 passed）
-- [x] W01-T03 工具失败不再伪装成成功（422 + detail）
-- [x] W01-T04 非法输入得到明确错误（空白、bool、非有限值、溢出、坏参数）
-- [x] W01-T05 `/health` 与 `/agent` 原有正常行为不变
-- [x] W01-T06 第 2 周模型选型已定并完成最小验证
+- [x] W01-T01（[Issue #1](https://github.com/code-chenxi/agent-starter/issues/1)）pytest 自动发现测试
+- [x] W01-T02（[Issue #2](https://github.com/code-chenxi/agent-starter/issues/2)）全部测试通过（13 passed）
+- [x] W01-T03（[Issue #3](https://github.com/code-chenxi/agent-starter/issues/3)）工具失败不再伪装成成功（422 + detail）
+- [x] W01-T04（[Issue #4](https://github.com/code-chenxi/agent-starter/issues/4)）非法输入得到明确错误（空白、bool、非有限值、溢出、坏参数）
+- [x] W01-T05（[Issue #5](https://github.com/code-chenxi/agent-starter/issues/5)）`/health` 与 `/agent` 原有正常行为不变
+- [x] W01-T06（[Issue #6](https://github.com/code-chenxi/agent-starter/issues/6)）第 2 周模型选型已定并完成最小验证
 
 ## 第 2 周模型选型（已定）
 
