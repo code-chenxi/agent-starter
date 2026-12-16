@@ -1,0 +1,133 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>子应用 - 挂载 - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"></head><body><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html" aria-current="page">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="../about/00-index.html">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><aside class="offline-sidebar" aria-label="文档目录"><a class="offline-guide-link" href="../python-types/00-python-types.html">Python 类型提示简介</a><a class="offline-guide-link" href="../tutorial/00-async.html">并发 async / await</a><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../tutorial/00-tutorial.html">教程 - 用户指南</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../tutorial/01-first-steps.html">第一步</a></li><li><a href="../tutorial/02-path-params.html">路径参数</a></li><li><a href="../tutorial/03-query-params.html">查询参数</a></li><li><a href="../tutorial/04-body.html">请求体</a></li><li><a href="../tutorial/05-query-params-str-validations.html">查询参数和字符串校验</a></li><li><a href="../tutorial/06-path-params-numeric-validations.html">路径参数和数值校验</a></li><li><a href="../tutorial/07-query-param-models.html">查询参数模型</a></li><li><a href="../tutorial/08-body-multiple-params.html">请求体 - 多个参数</a></li><li><a href="../tutorial/09-body-fields.html">请求体 - 字段</a></li><li><a href="../tutorial/10-body-nested-models.html">请求体 - 嵌套模型</a></li><li><a href="../tutorial/11-schema-extra-example.html">声明请求示例数据</a></li><li><a href="../tutorial/12-extra-data-types.html">额外数据类型</a></li><li><a href="../tutorial/13-cookie-params.html">Cookie 参数</a></li><li><a href="../tutorial/14-header-params.html">Header 参数</a></li><li><a href="../tutorial/15-cookie-param-models.html">Cookie 参数模型</a></li><li><a href="../tutorial/16-header-param-models.html">Header 参数模型</a></li><li><a href="../tutorial/17-response-model.html">响应模型 - 返回类型</a></li><li><a href="../tutorial/18-extra-models.html">更多模型</a></li><li><a href="../tutorial/19-response-status-code.html">响应状态码</a></li><li><a href="../tutorial/20-request-forms.html">表单数据</a></li><li><a href="../tutorial/21-request-form-models.html">表单模型</a></li><li><a href="../tutorial/22-request-files.html">请求文件</a></li><li><a href="../tutorial/23-request-forms-and-files.html">请求表单与文件</a></li><li><a href="../tutorial/24-handling-errors.html">处理错误</a></li><li><a href="../tutorial/25-path-operation-configuration.html">路径操作配置</a></li><li><a href="../tutorial/26-encoder.html">JSON 兼容编码器</a></li><li><a href="../tutorial/27-body-updates.html">请求体 - 更新数据</a></li><li><a href="../tutorial/28-dependencies.html">依赖项</a></li><li class="subchapter"><a href="../tutorial/29-dependencies-classes-as-dependencies.html">类作为依赖项</a></li><li class="subchapter"><a href="../tutorial/30-dependencies-sub-dependencies.html">子依赖项</a></li><li class="subchapter"><a href="../tutorial/31-dependencies-dependencies-in-path-operation-decorators.html">路径操作装饰器依赖项</a></li><li class="subchapter"><a href="../tutorial/32-dependencies-global-dependencies.html">全局依赖项</a></li><li class="subchapter"><a href="../tutorial/33-dependencies-dependencies-with-yield.html">使用 yield 的依赖项</a></li><li><a href="../tutorial/34-security.html">安全性</a></li><li class="subchapter"><a href="../tutorial/35-security-first-steps.html">安全 - 第一步</a></li><li class="subchapter"><a href="../tutorial/36-security-get-current-user.html">获取当前用户</a></li><li class="subchapter"><a href="../tutorial/37-security-simple-oauth2.html">OAuth2 实现简单的 Password 和 Bearer 验证</a></li><li class="subchapter"><a href="../tutorial/38-security-oauth2-jwt.html">使用密码（及哈希）的 OAuth2，基于 JWT 的 Bearer 令牌</a></li><li><a href="../tutorial/39-middleware.html">中间件</a></li><li><a href="../tutorial/40-cors.html">CORS（跨域资源共享）</a></li><li><a href="../tutorial/41-sql-databases.html">SQL（关系型）数据库</a></li><li><a href="../tutorial/42-bigger-applications.html">更大的应用 - 多个文件</a></li><li><a href="../tutorial/43-stream-json-lines.html">流式传输 JSON Lines</a></li><li><a href="../tutorial/44-server-sent-events.html">服务器发送事件（SSE）</a></li><li><a href="../tutorial/45-background-tasks.html">后台任务</a></li><li><a href="../tutorial/46-metadata.html">元数据和文档 URL</a></li><li><a href="../tutorial/47-frontend.html">前端</a></li><li><a href="../tutorial/48-static-files.html">静态文件</a></li><li><a href="../tutorial/49-testing.html">测试</a></li><li><a href="../tutorial/50-debugging.html">调试</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="00-advanced.html">高级用户指南</a><details class="offline-chapter-list" open><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="01-stream-data.html">流式数据</a></li><li><a href="02-path-operation-advanced-configuration.html">路径操作的高级配置</a></li><li><a href="03-additional-status-codes.html">额外的状态码</a></li><li><a href="04-response-directly.html">直接返回响应</a></li><li><a href="05-custom-response.html">自定义响应 - HTML、流、文件等</a></li><li><a href="06-additional-responses.html">OpenAPI 中的附加响应</a></li><li><a href="07-response-cookies.html">响应 Cookies</a></li><li><a href="08-response-headers.html">响应头</a></li><li><a href="09-response-change-status-code.html">响应 - 更改状态码</a></li><li><a href="10-advanced-dependencies.html">高级依赖项</a></li><li><a href="11-security.html">高级安全</a></li><li class="subchapter"><a href="12-security-oauth2-scopes.html">OAuth2 作用域</a></li><li class="subchapter"><a href="13-security-http-basic-auth.html">HTTP 基础授权</a></li><li><a href="14-using-request-directly.html">直接使用 Request</a></li><li><a href="15-dataclasses.html">使用数据类</a></li><li><a href="16-middleware.html">高级中间件</a></li><li><a href="17-sub-applications.html" aria-current="page">子应用 - 挂载</a></li><li><a href="18-behind-a-proxy.html">使用代理</a></li><li><a href="19-templates.html">模板</a></li><li><a href="20-websockets.html">WebSockets</a></li><li><a href="21-lifespan.html">Lifespan Dependencies</a></li><li><a href="22-opentelemetry.html">OpenTelemetry</a></li><li><a href="23-testing-websockets.html">测试 WebSockets</a></li><li><a href="24-testing-lifespan.html">Testing Lifespan Dependencies</a></li><li><a href="25-testing-dependencies.html">使用覆盖测试依赖项</a></li><li><a href="26-async-tests.html">异步测试</a></li><li><a href="27-settings.html">设置和环境变量</a></li><li><a href="28-openapi-callbacks.html">OpenAPI 回调</a></li><li><a href="29-openapi-webhooks.html">OpenAPI 网络钩子</a></li><li><a href="30-wsgi.html">包含 WSGI - Flask，Django，其它</a></li><li><a href="31-generate-clients.html">生成 SDK</a></li><li><a href="32-advanced-python-types.html">高级 Python 类型</a></li><li><a href="33-json-base64-bytes.html">在 JSON 中使用 Base64 表示字节</a></li><li><a href="34-strict-content-type.html">严格的 Content-Type 检查</a></li><li><a href="35-request-body-limits.html">请求体大小限制</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../deployment/00-index.html">部署</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../deployment/01-versions.html">关于 FastAPI 版本</a></li><li><a href="../deployment/02-fastapicloud.html">FastAPI Cloud</a></li><li><a href="../deployment/03-https.html">关于 HTTPS</a></li><li><a href="../deployment/04-manually.html">手动运行服务器</a></li><li><a href="../deployment/05-concepts.html">部署概念</a></li><li><a href="../deployment/06-cloud.html">在云服务商上部署 FastAPI</a></li><li><a href="../deployment/07-server-workers.html">服务器工作进程（Workers） - 使用 Uvicorn 的多工作进程模式</a></li><li><a href="../deployment/08-docker.html">容器中的 FastAPI - Docker</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../how-to/00-index.html">如何操作 - 诀窍</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../how-to/01-general.html">通用 - 如何操作 - 诀窍</a></li><li><a href="../how-to/02-migrate-from-pydantic-v1-to-pydantic-v2.html">从 Pydantic v1 迁移到 Pydantic v2</a></li><li><a href="../how-to/03-graphql.html">GraphQL</a></li><li><a href="../how-to/04-custom-request-and-route.html">自定义 Request 和 APIRoute 类</a></li><li><a href="../how-to/05-conditional-openapi.html">按条件配置 OpenAPI</a></li><li><a href="../how-to/06-extending-openapi.html">扩展 OpenAPI</a></li><li><a href="../how-to/07-separate-openapi-schemas.html">是否为输入和输出分别生成 OpenAPI JSON Schema</a></li><li><a href="../how-to/08-custom-docs-ui-assets.html">自托管自定义文档 UI 静态资源</a></li><li><a href="../how-to/09-configure-swagger-ui.html">配置 Swagger UI</a></li><li><a href="../how-to/10-testing-database.html">测试数据库</a></li><li><a href="../how-to/11-authentication-error-status-code.html">使用旧的 403 认证错误状态码</a></li></ol></details></div><a class="offline-guide-link" href="36-fastapi-cli.html">FastAPI CLI</a><a class="offline-guide-link" href="37-editor-support.html">编辑器支持</a><a class="offline-guide-link" href="38-ai-development.html">使用 AI 开发</a></aside><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="sub-applications-mounts">子应用 - 挂载<a class="headerlink" href="#sub-applications-mounts" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="38-ai-development.html">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/advanced/sub-applications/">英文版本</a></p>
+</details>
+<p>如果需要两个独立的 FastAPI 应用，拥有各自独立的 OpenAPI 与文档 UI，则需设置一个主应用，并<strong>挂载</strong>一个（或多个）子应用。</p>
+<h2 id="mounting-a-fastapi-application">挂载 <strong>FastAPI</strong> 应用<a class="headerlink" href="#mounting-a-fastapi-application" title="Permanent link">&para;</a></h2>
+<p><strong>挂载</strong>是指在特定路径中添加完全<strong>独立</strong>的应用，然后在该路径下使用<em>路径操作</em>声明的子应用处理所有事务。</p>
+<h3 id="top-level-application">顶层应用<a class="headerlink" href="#top-level-application" title="Permanent link">&para;</a></h3>
+<p>首先，创建主（顶层）<strong>FastAPI</strong> 应用及其<em>路径操作</em>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line hl"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/app&quot;</span><span class="p">)</span>
+</div><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">read_main</span><span class="p">():</span>
+</div><div class="line hl">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello World from main app&quot;</span><span class="p">}</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">subapi</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@subapi</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/sub&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">read_sub</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello World from sub API&quot;</span><span class="p">}</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">app</span><span class="o">.</span><span class="n">mount</span><span class="p">(</span><span class="s2">&quot;/subapi&quot;</span><span class="p">,</span> <span class="n">subapi</span><span class="p">)</span>
+</div></code></pre></div>
+<h3 id="sub-application">子应用<a class="headerlink" href="#sub-application" title="Permanent link">&para;</a></h3>
+<p>接下来，创建子应用及其<em>路径操作</em>。</p>
+<p>子应用只是另一个标准 FastAPI 应用，但这个应用是被<strong>挂载</strong>的应用：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/app&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">read_main</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello World from main app&quot;</span><span class="p">}</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="n">subapi</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="nd">@subapi</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/sub&quot;</span><span class="p">)</span>
+</div><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">read_sub</span><span class="p">():</span>
+</div><div class="line hl">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello World from sub API&quot;</span><span class="p">}</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">app</span><span class="o">.</span><span class="n">mount</span><span class="p">(</span><span class="s2">&quot;/subapi&quot;</span><span class="p">,</span> <span class="n">subapi</span><span class="p">)</span>
+</div></code></pre></div>
+<h3 id="mount-the-sub-application">挂载子应用<a class="headerlink" href="#mount-the-sub-application" title="Permanent link">&para;</a></h3>
+<p>在顶层应用 <code>app</code> 中，挂载子应用 <code>subapi</code>。</p>
+<p>本例的子应用挂载在 <code>/subapi</code> 路径下：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/app&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">read_main</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello World from main app&quot;</span><span class="p">}</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="n">subapi</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@subapi</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/sub&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">read_sub</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello World from sub API&quot;</span><span class="p">}</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="n">app</span><span class="o">.</span><span class="n">mount</span><span class="p">(</span><span class="s2">&quot;/subapi&quot;</span><span class="p">,</span> <span class="n">subapi</span><span class="p">)</span>
+</div></code></pre></div>
+<h3 id="check-the-automatic-api-docs">查看自动 API 文档<a class="headerlink" href="#check-the-automatic-api-docs" title="Permanent link">&para;</a></h3>
+<p>现在，运行 <code>fastapi</code> 命令：</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>dev
+</div><div class="line">
+</div><div class="line"><span class="go">&lt;span style=&quot;color: green;&quot;&gt;INFO&lt;/span&gt;:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)</span>
+</div></code></pre></div>
+
+</div>
+
+<p>然后在 <a href="http://127.0.0.1:8000/docs">http://127.0.0.1:8000/docs</a> 打开文档。</p>
+<p>下图显示的是主应用 API 文档，只包括其自有的<em>路径操作</em>。</p>
+<p><img src="../assets/img/tutorial/sub-applications/image01.png"></p>
+<p>然后查看子应用文档 <a href="http://127.0.0.1:8000/subapi/docs">http://127.0.0.1:8000/subapi/docs</a>。</p>
+<p>下图显示的是子应用的 API 文档，也是只包括其自有的<em>路径操作</em>，所有这些路径操作都在 <code>/subapi</code> 子路径前缀下。</p>
+<p><img src="../assets/img/tutorial/sub-applications/image02.png"></p>
+<p>两个用户界面都可以正常运行，因为浏览器能够与每个指定的应用或子应用会话。</p>
+<h3 id="technical-details-root-path">技术细节：<code>root_path</code><a class="headerlink" href="#technical-details-root-path" title="Permanent link">&para;</a></h3>
+<p>以上述方式挂载子应用时，FastAPI 使用 ASGI 规范中的 <code>root_path</code> 机制处理挂载子应用路径之间的通信。</p>
+<p>这样，子应用就可以为自动文档使用路径前缀。</p>
+<p>并且子应用还可以再挂载子应用，一切都会正常运行，FastAPI 可以自动处理所有 <code>root_path</code>。</p>
+<p>关于 <code>root_path</code> 及如何显式使用 <code>root_path</code> 的内容，详见<a href="18-behind-a-proxy.html">使用代理</a>一章。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="16-middleware.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>高级中间件</span></a><a class="pn-next" href="18-behind-a-proxy.html"><span class="pn-label">下一页</span><span class="pn-title">使用代理<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#mounting-a-fastapi-application">挂载 FastAPI 应用</a></li><li class="subheading"><a href="#top-level-application">顶层应用</a></li><li class="subheading"><a href="#sub-application">子应用</a></li><li class="subheading"><a href="#mount-the-sub-application">挂载子应用</a></li><li class="subheading"><a href="#check-the-automatic-api-docs">查看自动 API 文档</a></li><li class="subheading"><a href="#technical-details-root-path">技术细节：<code>root_path</code></a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/advanced/sub-applications/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"></script></body></html>

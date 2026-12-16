@@ -1,0 +1,333 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Python 类型提示简介 - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"></head><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html" aria-current="page">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="../about/00-index.html">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><aside class="offline-sidebar" aria-label="文档目录"><a class="offline-guide-link" href="00-python-types.html" aria-current="page">Python 类型提示简介</a><a class="offline-guide-link" href="../tutorial/00-async.html">并发 async / await</a><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../tutorial/00-tutorial.html">教程 - 用户指南</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../tutorial/01-first-steps.html">第一步</a></li><li><a href="../tutorial/02-path-params.html">路径参数</a></li><li><a href="../tutorial/03-query-params.html">查询参数</a></li><li><a href="../tutorial/04-body.html">请求体</a></li><li><a href="../tutorial/05-query-params-str-validations.html">查询参数和字符串校验</a></li><li><a href="../tutorial/06-path-params-numeric-validations.html">路径参数和数值校验</a></li><li><a href="../tutorial/07-query-param-models.html">查询参数模型</a></li><li><a href="../tutorial/08-body-multiple-params.html">请求体 - 多个参数</a></li><li><a href="../tutorial/09-body-fields.html">请求体 - 字段</a></li><li><a href="../tutorial/10-body-nested-models.html">请求体 - 嵌套模型</a></li><li><a href="../tutorial/11-schema-extra-example.html">声明请求示例数据</a></li><li><a href="../tutorial/12-extra-data-types.html">额外数据类型</a></li><li><a href="../tutorial/13-cookie-params.html">Cookie 参数</a></li><li><a href="../tutorial/14-header-params.html">Header 参数</a></li><li><a href="../tutorial/15-cookie-param-models.html">Cookie 参数模型</a></li><li><a href="../tutorial/16-header-param-models.html">Header 参数模型</a></li><li><a href="../tutorial/17-response-model.html">响应模型 - 返回类型</a></li><li><a href="../tutorial/18-extra-models.html">更多模型</a></li><li><a href="../tutorial/19-response-status-code.html">响应状态码</a></li><li><a href="../tutorial/20-request-forms.html">表单数据</a></li><li><a href="../tutorial/21-request-form-models.html">表单模型</a></li><li><a href="../tutorial/22-request-files.html">请求文件</a></li><li><a href="../tutorial/23-request-forms-and-files.html">请求表单与文件</a></li><li><a href="../tutorial/24-handling-errors.html">处理错误</a></li><li><a href="../tutorial/25-path-operation-configuration.html">路径操作配置</a></li><li><a href="../tutorial/26-encoder.html">JSON 兼容编码器</a></li><li><a href="../tutorial/27-body-updates.html">请求体 - 更新数据</a></li><li><a href="../tutorial/28-dependencies.html">依赖项</a></li><li class="subchapter"><a href="../tutorial/29-dependencies-classes-as-dependencies.html">类作为依赖项</a></li><li class="subchapter"><a href="../tutorial/30-dependencies-sub-dependencies.html">子依赖项</a></li><li class="subchapter"><a href="../tutorial/31-dependencies-dependencies-in-path-operation-decorators.html">路径操作装饰器依赖项</a></li><li class="subchapter"><a href="../tutorial/32-dependencies-global-dependencies.html">全局依赖项</a></li><li class="subchapter"><a href="../tutorial/33-dependencies-dependencies-with-yield.html">使用 yield 的依赖项</a></li><li><a href="../tutorial/34-security.html">安全性</a></li><li class="subchapter"><a href="../tutorial/35-security-first-steps.html">安全 - 第一步</a></li><li class="subchapter"><a href="../tutorial/36-security-get-current-user.html">获取当前用户</a></li><li class="subchapter"><a href="../tutorial/37-security-simple-oauth2.html">OAuth2 实现简单的 Password 和 Bearer 验证</a></li><li class="subchapter"><a href="../tutorial/38-security-oauth2-jwt.html">使用密码（及哈希）的 OAuth2，基于 JWT 的 Bearer 令牌</a></li><li><a href="../tutorial/39-middleware.html">中间件</a></li><li><a href="../tutorial/40-cors.html">CORS（跨域资源共享）</a></li><li><a href="../tutorial/41-sql-databases.html">SQL（关系型）数据库</a></li><li><a href="../tutorial/42-bigger-applications.html">更大的应用 - 多个文件</a></li><li><a href="../tutorial/43-stream-json-lines.html">流式传输 JSON Lines</a></li><li><a href="../tutorial/44-server-sent-events.html">服务器发送事件（SSE）</a></li><li><a href="../tutorial/45-background-tasks.html">后台任务</a></li><li><a href="../tutorial/46-metadata.html">元数据和文档 URL</a></li><li><a href="../tutorial/47-frontend.html">前端</a></li><li><a href="../tutorial/48-static-files.html">静态文件</a></li><li><a href="../tutorial/49-testing.html">测试</a></li><li><a href="../tutorial/50-debugging.html">调试</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../advanced/00-advanced.html">高级用户指南</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../advanced/01-stream-data.html">流式数据</a></li><li><a href="../advanced/02-path-operation-advanced-configuration.html">路径操作的高级配置</a></li><li><a href="../advanced/03-additional-status-codes.html">额外的状态码</a></li><li><a href="../advanced/04-response-directly.html">直接返回响应</a></li><li><a href="../advanced/05-custom-response.html">自定义响应 - HTML、流、文件等</a></li><li><a href="../advanced/06-additional-responses.html">OpenAPI 中的附加响应</a></li><li><a href="../advanced/07-response-cookies.html">响应 Cookies</a></li><li><a href="../advanced/08-response-headers.html">响应头</a></li><li><a href="../advanced/09-response-change-status-code.html">响应 - 更改状态码</a></li><li><a href="../advanced/10-advanced-dependencies.html">高级依赖项</a></li><li><a href="../advanced/11-security.html">高级安全</a></li><li class="subchapter"><a href="../advanced/12-security-oauth2-scopes.html">OAuth2 作用域</a></li><li class="subchapter"><a href="../advanced/13-security-http-basic-auth.html">HTTP 基础授权</a></li><li><a href="../advanced/14-using-request-directly.html">直接使用 Request</a></li><li><a href="../advanced/15-dataclasses.html">使用数据类</a></li><li><a href="../advanced/16-middleware.html">高级中间件</a></li><li><a href="../advanced/17-sub-applications.html">子应用 - 挂载</a></li><li><a href="../advanced/18-behind-a-proxy.html">使用代理</a></li><li><a href="../advanced/19-templates.html">模板</a></li><li><a href="../advanced/20-websockets.html">WebSockets</a></li><li><a href="../advanced/21-lifespan.html">Lifespan Dependencies</a></li><li><a href="../advanced/22-opentelemetry.html">OpenTelemetry</a></li><li><a href="../advanced/23-testing-websockets.html">测试 WebSockets</a></li><li><a href="../advanced/24-testing-lifespan.html">Testing Lifespan Dependencies</a></li><li><a href="../advanced/25-testing-dependencies.html">使用覆盖测试依赖项</a></li><li><a href="../advanced/26-async-tests.html">异步测试</a></li><li><a href="../advanced/27-settings.html">设置和环境变量</a></li><li><a href="../advanced/28-openapi-callbacks.html">OpenAPI 回调</a></li><li><a href="../advanced/29-openapi-webhooks.html">OpenAPI 网络钩子</a></li><li><a href="../advanced/30-wsgi.html">包含 WSGI - Flask，Django，其它</a></li><li><a href="../advanced/31-generate-clients.html">生成 SDK</a></li><li><a href="../advanced/32-advanced-python-types.html">高级 Python 类型</a></li><li><a href="../advanced/33-json-base64-bytes.html">在 JSON 中使用 Base64 表示字节</a></li><li><a href="../advanced/34-strict-content-type.html">严格的 Content-Type 检查</a></li><li><a href="../advanced/35-request-body-limits.html">请求体大小限制</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../deployment/00-index.html">部署</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../deployment/01-versions.html">关于 FastAPI 版本</a></li><li><a href="../deployment/02-fastapicloud.html">FastAPI Cloud</a></li><li><a href="../deployment/03-https.html">关于 HTTPS</a></li><li><a href="../deployment/04-manually.html">手动运行服务器</a></li><li><a href="../deployment/05-concepts.html">部署概念</a></li><li><a href="../deployment/06-cloud.html">在云服务商上部署 FastAPI</a></li><li><a href="../deployment/07-server-workers.html">服务器工作进程（Workers） - 使用 Uvicorn 的多工作进程模式</a></li><li><a href="../deployment/08-docker.html">容器中的 FastAPI - Docker</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../how-to/00-index.html">如何操作 - 诀窍</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../how-to/01-general.html">通用 - 如何操作 - 诀窍</a></li><li><a href="../how-to/02-migrate-from-pydantic-v1-to-pydantic-v2.html">从 Pydantic v1 迁移到 Pydantic v2</a></li><li><a href="../how-to/03-graphql.html">GraphQL</a></li><li><a href="../how-to/04-custom-request-and-route.html">自定义 Request 和 APIRoute 类</a></li><li><a href="../how-to/05-conditional-openapi.html">按条件配置 OpenAPI</a></li><li><a href="../how-to/06-extending-openapi.html">扩展 OpenAPI</a></li><li><a href="../how-to/07-separate-openapi-schemas.html">是否为输入和输出分别生成 OpenAPI JSON Schema</a></li><li><a href="../how-to/08-custom-docs-ui-assets.html">自托管自定义文档 UI 静态资源</a></li><li><a href="../how-to/09-configure-swagger-ui.html">配置 Swagger UI</a></li><li><a href="../how-to/10-testing-database.html">测试数据库</a></li><li><a href="../how-to/11-authentication-error-status-code.html">使用旧的 403 认证错误状态码</a></li></ol></details></div><a class="offline-guide-link" href="../advanced/36-fastapi-cli.html">FastAPI CLI</a><a class="offline-guide-link" href="../advanced/37-editor-support.html">编辑器支持</a><a class="offline-guide-link" href="../advanced/38-ai-development.html">使用 AI 开发</a></aside><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="python-types-intro">Python 类型提示简介<a class="headerlink" href="#python-types-intro" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="https://fastapi.tiangolo.com/zh/ai-development/">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/python-types/">英文版本</a></p>
+</details>
+<p>Python 支持可选的“类型提示”（也叫“类型注解”）。</p>
+<p>这些 <strong>“类型提示”</strong> 或注解是一种特殊语法，用来声明变量的<dfn title="例如：str、int、float、bool">类型</dfn>。</p>
+<p>通过为变量声明类型，编辑器和工具可以为你提供更好的支持。</p>
+<p>这只是一个关于 Python 类型提示的<strong>快速入门/复习</strong>。它只涵盖与 <strong>FastAPI</strong> 一起使用所需的最少部分...实际上非常少。</p>
+<p><strong>FastAPI</strong> 完全基于这些类型提示构建，它们带来了许多优势和好处。</p>
+<p>但即使你从不使用 <strong>FastAPI</strong>，了解一些类型提示也会让你受益。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>如果你已经是 Python 专家，并且对类型提示了如指掌，可以跳到下一章。</p>
+</div>
+<h2 id="motivation">动机<a class="headerlink" href="#motivation" title="Permanent link">&para;</a></h2>
+<p>让我们从一个简单的例子开始：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_full_name</span><span class="p">(</span><span class="n">first_name</span><span class="p">,</span> <span class="n">last_name</span><span class="p">):</span>
+</div><div class="line">    <span class="n">full_name</span> <span class="o">=</span> <span class="n">first_name</span><span class="o">.</span><span class="n">title</span><span class="p">()</span> <span class="o">+</span> <span class="s2">&quot; &quot;</span> <span class="o">+</span> <span class="n">last_name</span><span class="o">.</span><span class="n">title</span><span class="p">()</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">full_name</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nb">print</span><span class="p">(</span><span class="n">get_full_name</span><span class="p">(</span><span class="s2">&quot;john&quot;</span><span class="p">,</span> <span class="s2">&quot;doe&quot;</span><span class="p">))</span>
+</div></code></pre></div>
+<p>运行这个程序会输出：</p>
+<div class="highlight"><pre><span></span><code><div class="line">John Doe
+</div></code></pre></div>
+<p>这个函数做了下面这些事情：</p>
+<ul>
+<li>接收 <code>first_name</code> 和 <code>last_name</code>。</li>
+<li>通过 <code>title()</code> 将每个参数的第一个字母转换为大写。</li>
+<li>用一个空格将它们<dfn title="把它们合在一起成为一个，内容一个接在另一个后面。">拼接</dfn>起来。</li>
+</ul>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_full_name</span><span class="p">(</span><span class="n">first_name</span><span class="p">,</span> <span class="n">last_name</span><span class="p">):</span>
+</div><div class="line hl">    <span class="n">full_name</span> <span class="o">=</span> <span class="n">first_name</span><span class="o">.</span><span class="n">title</span><span class="p">()</span> <span class="o">+</span> <span class="s2">&quot; &quot;</span> <span class="o">+</span> <span class="n">last_name</span><span class="o">.</span><span class="n">title</span><span class="p">()</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">full_name</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nb">print</span><span class="p">(</span><span class="n">get_full_name</span><span class="p">(</span><span class="s2">&quot;john&quot;</span><span class="p">,</span> <span class="s2">&quot;doe&quot;</span><span class="p">))</span>
+</div></code></pre></div>
+<h3 id="edit-it">修改它<a class="headerlink" href="#edit-it" title="Permanent link">&para;</a></h3>
+<p>这是一个非常简单的程序。</p>
+<p>但现在想象你要从零开始写它。</p>
+<p>在某个时刻你开始定义函数，并且准备好了参数...</p>
+<p>接下来你需要调用“那个把首字母变大写的方法”。</p>
+<p>是 <code>upper</code>？是 <code>uppercase</code>？<code>first_uppercase</code>？还是 <code>capitalize</code>？</p>
+<p>然后，你试试程序员的老朋友——编辑器的自动补全。</p>
+<p>你输入函数的第一个参数 <code>first_name</code>，再输入一个点（<code>.</code>），然后按下 <code>Ctrl+Space</code> 触发补全。</p>
+<p>但很遗憾，没有什么有用的提示：</p>
+<p><img src="../assets/img/python-types/image01.png"></p>
+<h3 id="add-types">添加类型<a class="headerlink" href="#add-types" title="Permanent link">&para;</a></h3>
+<p>我们来改前一个版本的一行代码。</p>
+<p>我们会把这个片段，也就是函数参数，从：</p>
+<div class="highlight"><pre><span></span><code><div class="line">    <span class="n">first_name</span><span class="p">,</span> <span class="n">last_name</span>
+</div></code></pre></div>
+<p>改成：</p>
+<div class="highlight"><pre><span></span><code><div class="line">    <span class="n">first_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">last_name</span><span class="p">:</span> <span class="nb">str</span>
+</div></code></pre></div>
+<p>就是这样。</p>
+<p>这些就是“类型提示”：</p>
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">get_full_name</span><span class="p">(</span><span class="n">first_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">last_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">    <span class="n">full_name</span> <span class="o">=</span> <span class="n">first_name</span><span class="o">.</span><span class="n">title</span><span class="p">()</span> <span class="o">+</span> <span class="s2">&quot; &quot;</span> <span class="o">+</span> <span class="n">last_name</span><span class="o">.</span><span class="n">title</span><span class="p">()</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">full_name</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nb">print</span><span class="p">(</span><span class="n">get_full_name</span><span class="p">(</span><span class="s2">&quot;john&quot;</span><span class="p">,</span> <span class="s2">&quot;doe&quot;</span><span class="p">))</span>
+</div></code></pre></div>
+<p>这和声明默认值不同，比如：</p>
+<div class="highlight"><pre><span></span><code><div class="line">    <span class="n">first_name</span><span class="o">=</span><span class="s2">&quot;john&quot;</span><span class="p">,</span> <span class="n">last_name</span><span class="o">=</span><span class="s2">&quot;doe&quot;</span>
+</div></code></pre></div>
+<p>这是两码事。</p>
+<p>我们用的是冒号（<code>:</code>），不是等号（<code>=</code>）。</p>
+<p>而且添加类型提示通常不会改变代码本来的行为。</p>
+<p>现在，再想象你又在编写这个函数了，不过这次加上了类型提示。</p>
+<p>在同样的位置，你用 <code>Ctrl+Space</code> 触发自动补全，就能看到：</p>
+<p><img src="../assets/img/python-types/image02.png"></p>
+<p>这样，你可以滚动查看选项，直到找到那个“看着眼熟”的：</p>
+<p><img src="../assets/img/python-types/image03.png"></p>
+<h2 id="more-motivation">更多动机<a class="headerlink" href="#more-motivation" title="Permanent link">&para;</a></h2>
+<p>看这个已经带有类型提示的函数：</p>
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">get_name_with_age</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">age</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+</div><div class="line">    <span class="n">name_with_age</span> <span class="o">=</span> <span class="n">name</span> <span class="o">+</span> <span class="s2">&quot; is this old: &quot;</span> <span class="o">+</span> <span class="n">age</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">name_with_age</span>
+</div></code></pre></div>
+<p>因为编辑器知道变量的类型，你不仅能得到补全，还能获得错误检查：</p>
+<p><img src="../assets/img/python-types/image04.png"></p>
+<p>现在你知道需要修复它，用 <code>str(age)</code> 把 <code>age</code> 转成字符串：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_name_with_age</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">age</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+</div><div class="line hl">    <span class="n">name_with_age</span> <span class="o">=</span> <span class="n">name</span> <span class="o">+</span> <span class="s2">&quot; is this old: &quot;</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">age</span><span class="p">)</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">name_with_age</span>
+</div></code></pre></div>
+<h2 id="declaring-types">声明类型<a class="headerlink" href="#declaring-types" title="Permanent link">&para;</a></h2>
+<p>你刚刚看到的是声明类型提示的主要位置：函数参数。</p>
+<p>这也是你在 <strong>FastAPI</strong> 中使用它们的主要场景。</p>
+<h3 id="simple-types">简单类型<a class="headerlink" href="#simple-types" title="Permanent link">&para;</a></h3>
+<p>你不仅可以声明 <code>str</code>，还可以声明所有标准的 Python 类型。</p>
+<p>例如：</p>
+<ul>
+<li><code>int</code></li>
+<li><code>float</code></li>
+<li><code>bool</code></li>
+<li><code>bytes</code></li>
+</ul>
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">get_items</span><span class="p">(</span><span class="n">item_a</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">item_b</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">item_c</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">item_d</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">item_e</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">item_a</span><span class="p">,</span> <span class="n">item_b</span><span class="p">,</span> <span class="n">item_c</span><span class="p">,</span> <span class="n">item_d</span><span class="p">,</span> <span class="n">item_e</span>
+</div></code></pre></div>
+<h3 id="typing-module"><code>typing</code> 模块<a class="headerlink" href="#typing-module" title="Permanent link">&para;</a></h3>
+<p>在一些额外的用例中，你可能需要从标准库的 <code>typing</code> 模块导入内容。比如当你想声明“任意类型”时，可以使用 <code>typing</code> 中的 <code>Any</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">some_function</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
+</div><div class="line">    <span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</div></code></pre></div>
+<h3 id="generic-types">泛型类型<a class="headerlink" href="#generic-types" title="Permanent link">&para;</a></h3>
+<p>有些类型可以在方括号中接收“类型参数”（type parameters），用于声明其内部值的类型。比如“字符串列表”可以写为 <code>list[str]</code>。</p>
+<p>这些能接收类型参数的类型称为<strong>泛型类型</strong>（Generic types）或<strong>泛型</strong>（Generics）。</p>
+<p>你可以把相同的内建类型作为泛型使用（带方括号和内部类型）：</p>
+<ul>
+<li><code>list</code></li>
+<li><code>tuple</code></li>
+<li><code>set</code></li>
+<li><code>dict</code></li>
+</ul>
+<h4 id="list">列表<a class="headerlink" href="#list" title="Permanent link">&para;</a></h4>
+<p>例如，我们来定义一个由 <code>str</code> 组成的 <code>list</code> 变量。</p>
+<p>用同样的冒号（<code>:</code>）语法声明变量。</p>
+<p>类型写 <code>list</code>。</p>
+<p>因为 list 是一种包含内部类型的类型，把内部类型写在方括号里：</p>
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">process_items</span><span class="p">(</span><span class="n">items</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]):</span>
+</div><div class="line">    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
+</div><div class="line">        <span class="nb">print</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+</div></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>方括号中的这些内部类型称为“类型参数”（type parameters）。</p>
+<p>在这个例子中，<code>str</code> 是传给 <code>list</code> 的类型参数。</p>
+</div>
+<p>这表示：“变量 <code>items</code> 是一个 <code>list</code>，并且列表中的每一个元素都是 <code>str</code>”。</p>
+<p>这样，即使是在处理列表中的元素时，编辑器也能给你提供支持：</p>
+<p><img src="../assets/img/python-types/image05.png"></p>
+<p>没有类型的话，这几乎是不可能做到的。</p>
+<p>注意，变量 <code>item</code> 是列表 <code>items</code> 中的一个元素。</p>
+<p>即便如此，编辑器仍然知道它是 <code>str</code>，并为此提供支持。</p>
+<h4 id="tuple-and-set">元组和集合<a class="headerlink" href="#tuple-and-set" title="Permanent link">&para;</a></h4>
+<p>声明 <code>tuple</code> 和 <code>set</code> 的方式类似：</p>
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">process_items</span><span class="p">(</span><span class="n">items_t</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="n">items_s</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">bytes</span><span class="p">]):</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">items_t</span><span class="p">,</span> <span class="n">items_s</span>
+</div></code></pre></div>
+<p>这表示：</p>
+<ul>
+<li>变量 <code>items_t</code> 是一个含有 3 个元素的 <code>tuple</code>，分别是一个 <code>int</code>、另一个 <code>int</code>，以及一个 <code>str</code>。</li>
+<li>变量 <code>items_s</code> 是一个 <code>set</code>，其中每个元素的类型是 <code>bytes</code>。</li>
+</ul>
+<h4 id="dict">字典<a class="headerlink" href="#dict" title="Permanent link">&para;</a></h4>
+<p>定义 <code>dict</code> 时，需要传入 2 个类型参数，用逗号分隔。</p>
+<p>第一个类型参数用于字典的键。</p>
+<p>第二个类型参数用于字典的值：</p>
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">process_items</span><span class="p">(</span><span class="n">prices</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]):</span>
+</div><div class="line">    <span class="k">for</span> <span class="n">item_name</span><span class="p">,</span> <span class="n">item_price</span> <span class="ow">in</span> <span class="n">prices</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</div><div class="line">        <span class="nb">print</span><span class="p">(</span><span class="n">item_name</span><span class="p">)</span>
+</div><div class="line">        <span class="nb">print</span><span class="p">(</span><span class="n">item_price</span><span class="p">)</span>
+</div></code></pre></div>
+<p>这表示：</p>
+<ul>
+<li>变量 <code>prices</code> 是一个 <code>dict</code>：<ul>
+<li>这个 <code>dict</code> 的键是 <code>str</code> 类型（比如，每个条目的名称）。</li>
+<li>这个 <code>dict</code> 的值是 <code>float</code> 类型（比如，每个条目的价格）。</li>
+</ul>
+</li>
+</ul>
+<h4 id="union">Union<a class="headerlink" href="#union" title="Permanent link">&para;</a></h4>
+<p>你可以声明一个变量可以是<strong>若干种类型</strong>中的任意一种，比如既可以是 <code>int</code> 也可以是 <code>str</code>。</p>
+<p>定义时使用<dfn title='也叫“按位或运算符”，但这里与该含义无关'>竖线（<code>|</code>）</dfn>把两种类型分开。</p>
+<p>这称为“联合类型”（union），因为变量可以是这两类类型集合的并集中的任意一个。</p>
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">process_item</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">    <span class="nb">print</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+</div></code></pre></div>
+<p>这表示 <code>item</code> 可以是 <code>int</code> 或 <code>str</code>。</p>
+<h4 id="possibly-none">可能为 <code>None</code><a class="headerlink" href="#possibly-none" title="Permanent link">&para;</a></h4>
+<p>你可以声明一个值的类型是某种类型（比如 <code>str</code>），但它也可能是 <code>None</code>。</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:1"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">say_hi</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+</div><div class="line">    <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</div><div class="line">        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Hey </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">!&quot;</span><span class="p">)</span>
+</div><div class="line">    <span class="k">else</span><span class="p">:</span>
+</div><div class="line">        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Hello World&quot;</span><span class="p">)</span>
+</div></code></pre></div>
+</div>
+</div>
+</div>
+<p>使用 <code>str | None</code> 而不是仅仅 <code>str</code>，可以让编辑器帮助你发现把值当成总是 <code>str</code> 的错误（实际上它也可能是 <code>None</code>）。</p>
+<h3 id="classes-as-types">类作为类型<a class="headerlink" href="#classes-as-types" title="Permanent link">&para;</a></h3>
+<p>你也可以把类声明为变量的类型。</p>
+<p>假设你有一个名为 <code>Person</code> 的类，带有 name：</p>
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="k">class</span><span class="w"> </span><span class="nc">Person</span><span class="p">:</span>
+</div><div class="line hl">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line hl">        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">get_person_name</span><span class="p">(</span><span class="n">one_person</span><span class="p">:</span> <span class="n">Person</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">one_person</span><span class="o">.</span><span class="n">name</span>
+</div></code></pre></div>
+<p>然后你可以声明一个变量是 <code>Person</code> 类型：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">Person</span><span class="p">:</span>
+</div><div class="line">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">get_person_name</span><span class="p">(</span><span class="n">one_person</span><span class="p">:</span> <span class="n">Person</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">one_person</span><span class="o">.</span><span class="n">name</span>
+</div></code></pre></div>
+<p>接着，你会再次获得所有的编辑器支持：</p>
+<p><img src="../assets/img/python-types/image06.png"></p>
+<p>注意，这表示“<code>one_person</code> 是类 <code>Person</code> 的一个<strong>实例</strong>（instance）”。</p>
+<p>它并不表示“<code>one_person</code> 是名为 <code>Person</code> 的<strong>类</strong>（class）”。</p>
+<h2 id="pydantic-models">Pydantic 模型<a class="headerlink" href="#pydantic-models" title="Permanent link">&para;</a></h2>
+<p><a href="https://pydantic.dev/docs/">Pydantic</a> 是一个用于执行数据校验的 Python 库。</p>
+<p>你将数据的“结构”声明为带有属性的类。</p>
+<p>每个属性都有一个类型。</p>
+<p>然后你用一些值创建这个类的实例，它会校验这些值，并在需要时把它们转换为合适的类型，返回一个包含所有数据的对象。</p>
+<p>你还能对这个结果对象获得完整的编辑器支持。</p>
+<p>下面是来自 Pydantic 官方文档的一个示例：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</div><div class="line">    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
+</div><div class="line">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;John Doe&quot;</span>
+</div><div class="line">    <span class="n">signup_ts</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</div><div class="line">    <span class="n">friends</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="n">external_data</span> <span class="o">=</span> <span class="p">{</span>
+</div><div class="line">    <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;123&quot;</span><span class="p">,</span>
+</div><div class="line">    <span class="s2">&quot;signup_ts&quot;</span><span class="p">:</span> <span class="s2">&quot;2017-06-01 12:22&quot;</span><span class="p">,</span>
+</div><div class="line">    <span class="s2">&quot;friends&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;2&quot;</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;3&quot;</span><span class="p">],</span>
+</div><div class="line"><span class="p">}</span>
+</div><div class="line"><span class="n">user</span> <span class="o">=</span> <span class="n">User</span><span class="p">(</span><span class="o">**</span><span class="n">external_data</span><span class="p">)</span>
+</div><div class="line"><span class="nb">print</span><span class="p">(</span><span class="n">user</span><span class="p">)</span>
+</div><div class="line"><span class="c1"># &gt; User id=123 name=&#39;John Doe&#39; signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]</span>
+</div><div class="line"><span class="nb">print</span><span class="p">(</span><span class="n">user</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+</div><div class="line"><span class="c1"># &gt; 123</span>
+</div></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>要了解更多关于 <a href="https://pydantic.dev/docs/">Pydantic 的信息，请查看其文档</a>。</p>
+</div>
+<p><strong>FastAPI</strong> 完全建立在 Pydantic 之上。</p>
+<p>你会在<a href="https://fastapi.tiangolo.com/zh/tutorial/">教程 - 用户指南</a>中看到更多的实战示例。</p>
+<h2 id="type-hints-with-metadata-annotations">带元数据注解的类型提示<a class="headerlink" href="#type-hints-with-metadata-annotations" title="Permanent link">&para;</a></h2>
+<p>Python 还提供了一个特性，可以使用 <code>Annotated</code> 在这些类型提示中放入<strong>额外的<dfn title="关于数据的数据，此处指关于类型的信息，例如描述。">元数据</dfn></strong>。</p>
+<p>你可以从 <code>typing</code> 导入 <code>Annotated</code>。</p>
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">say_hello</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="s2">&quot;this is just metadata&quot;</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</div><div class="line">    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;Hello </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span>
+</div></code></pre></div>
+<p>Python 本身不会对这个 <code>Annotated</code> 做任何处理。对于编辑器和其他工具，类型仍然是 <code>str</code>。</p>
+<p>但你可以在 <code>Annotated</code> 中为 <strong>FastAPI</strong> 提供额外的元数据，来描述你希望应用如何行为。</p>
+<p>重要的是要记住：传给 <code>Annotated</code> 的<strong>第一个<em>类型参数</em></strong>才是<strong>实际类型</strong>。其余的只是给其他工具用的元数据。</p>
+<p>现在你只需要知道 <code>Annotated</code> 的存在，并且它是标准 Python。😎</p>
+<p>稍后你会看到它有多么<strong>强大</strong>。</p>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>这是<strong>标准 Python</strong>，这意味着你仍然可以在编辑器里获得<strong>尽可能好的开发体验</strong>，并能和你用来分析、重构代码的工具良好协作等。✨</p>
+<p>同时你的代码也能与许多其他 Python 工具和库高度兼容。🚀</p>
+</div>
+<h2 id="type-hints-in-fastapi"><strong>FastAPI</strong> 中的类型提示<a class="headerlink" href="#type-hints-in-fastapi" title="Permanent link">&para;</a></h2>
+<p><strong>FastAPI</strong> 利用这些类型提示来完成多件事情。</p>
+<p>在 <strong>FastAPI</strong> 中，用类型提示来声明参数，你将获得：</p>
+<ul>
+<li><strong>编辑器支持</strong>。</li>
+<li><strong>类型检查</strong>。</li>
+</ul>
+<p>...并且 <strong>FastAPI</strong> 会使用相同的声明来：</p>
+<ul>
+<li><strong>定义要求</strong>：从请求路径参数、查询参数、请求头、请求体、依赖等。</li>
+<li><strong>转换数据</strong>：把请求中的数据转换为所需类型。</li>
+<li><strong>校验数据</strong>：对于每个请求：<ul>
+<li>当数据无效时，自动生成返回给客户端的<strong>错误</strong>。</li>
+</ul>
+</li>
+<li>使用 OpenAPI <strong>记录</strong> API：<ul>
+<li>然后用于自动生成交互式文档界面。</li>
+</ul>
+</li>
+</ul>
+<p>这些听起来可能有点抽象。别担心。你会在<a href="https://fastapi.tiangolo.com/zh/tutorial/">教程 - 用户指南</a>中看到所有这些的实际效果。</p>
+<p>重要的是，通过使用标准的 Python 类型，而且只在一个地方声明（而不是添加更多类、装饰器等），<strong>FastAPI</strong> 会为你完成大量工作。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>如果你已经读完整个教程，又回来想进一步了解类型，一个不错的资源是 <a href="https://mypy.readthedocs.io/en/latest/cheat_sheet_py3.html"><code>mypy</code> 的“速查表”</a>。</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="../%E5%AD%A6%E4%B9%A0.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>学习</span></a><a class="pn-next" href="../tutorial/00-async.html"><span class="pn-label">下一页</span><span class="pn-title">并发 async / await<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#motivation">动机</a></li><li class="subheading"><a href="#edit-it">修改它</a></li><li class="subheading"><a href="#add-types">添加类型</a></li><li><a href="#more-motivation">更多动机</a></li><li><a href="#declaring-types">声明类型</a></li><li class="subheading"><a href="#simple-types">简单类型</a></li><li class="subheading"><a href="#typing-module"><code>typing</code> 模块</a></li><li class="subheading"><a href="#generic-types">泛型类型</a></li><li class="subheading"><a href="#list">列表</a></li><li class="subheading"><a href="#tuple-and-set">元组和集合</a></li><li class="subheading"><a href="#dict">字典</a></li><li class="subheading"><a href="#union">Union</a></li><li class="subheading"><a href="#possibly-none">可能为 <code>None</code></a></li><li class="subheading"><a href="#classes-as-types">类作为类型</a></li><li><a href="#pydantic-models">Pydantic 模型</a></li><li><a href="#type-hints-with-metadata-annotations">带元数据注解的类型提示</a></li><li><a href="#type-hints-in-fastapi">FastAPI 中的类型提示</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/python-types/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"></script></body></html>
