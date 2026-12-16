@@ -57,7 +57,7 @@
 
 第 1 次按《Python 编程：从入门到实践（第三版）》第 2–8 章结构拆为 7 篇，配套讲义：https://scruel.github.io/pcc_3e_slides/
 
-1. [01-variables-and-types.md](01-variables-and-types.md) 变量和简单的数据类型
+1. [01-variables-and-types.md](01-variables-and-types.md) 变量和简单的数据类型（提炼版）／[01-variables-and-types-detailed.md](01-variables-and-types-detailed.md)（详细版）
 2. [02-lists.md](02-lists.md) 列表
 3. [03-if-statements.md](03-if-statements.md) if 语句
 4. [04-dictionaries.md](04-dictionaries.md) 字典
