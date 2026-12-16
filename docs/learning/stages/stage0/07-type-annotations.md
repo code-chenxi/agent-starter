@@ -17,7 +17,7 @@ count: int = 0                               # 变量也能注解
 
 ## 注解给谁看
 
-Python 运行时**默认不强制**注解：`calculator(expr: str)` 传整数照常运行。注解的读者是人（看签名就懂）、编辑器（标黄提醒传错类型）、框架（FastAPI/Pydantic 读注解做校验，类型不对、缺字段返回 422）。
+**Python 运行时默认不强制注解**：`calculator(expr: str)` 传整数照常运行。注解的读者是人（看签名就懂）、编辑器（标黄提醒传错类型）、框架（FastAPI/Pydantic 读注解做校验，类型不对、缺字段返回 422）。
 
 项目对照：`AgentRequest.text: str`、`ToolCall.tool: str | None`、`args: dict`，请求与模型输出校验全靠这些注解驱动；第 1 周修的未知工具、缺字段问题就是注解校验在工作。
 
