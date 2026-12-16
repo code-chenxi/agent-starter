@@ -1,6 +1,6 @@
 # FastAPI 从零完整学习清单
 
-假设完全不懂 FastAPI，从头列全。查证以官方网页 https://fastapi.tiangolo.com 为准；仓库内 `fastapi-official-guides/` 只是离线备份，不作依据。标记：⭐ 12 周计划必学 / ✅ 已学过 / 其余按需。
+假设完全不懂 FastAPI，从头列全。查证以官方网页 https://fastapi.tiangolo.com 为准；仓库内 `reference/fastapi-official-guides/` 只是离线备份，不作依据。标记：⭐ 12 周计划必学 / ✅ 已学过 / 其余按需。
 
 ## 阶段 0：前置基础（学 FastAPI 之前）
 
