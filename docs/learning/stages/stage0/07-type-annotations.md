@@ -1,4 +1,4 @@
-# 阶段 0-07：类型注解（0.2）
+# 阶段 0-07：类型注解（清单 0.2）
 
 书中未覆盖，为 FastAPI/Pydantic 打底。配套代码：`examples/stage0/07_type_annotations.py`。
 
