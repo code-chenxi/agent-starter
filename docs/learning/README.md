@@ -10,3 +10,4 @@
 | 前置 | [Windows 环境安装 FastAPI 及配套操作](reference/windows-fastapi-setup/README.md) | uv、FastAPI、VS Code 环境安装与排障，装饰器/异步/类型注解/Pydantic 基础笔记（2026-12-07 至 12-09） |
 | 前置 | [FastAPI 官方文档整理版](reference/fastapi-official-guides/README.md) | 官方教程/高级/部署离线文档 274 个文件（2026-12-09 整理） |
 | 前置 | [FastAPI 从零完整学习清单](fastapi-prerequisites.md) | 前置、教程、进阶、部署全量 114 项，标注必学与已学 |
+| 前置 | [阶段 0 学习计划](stage0/README.md) | 前置基础 15 项分 6 次学完：每次目标、动手任务与验收标准，笔记陆续放进 `stage0/` |
