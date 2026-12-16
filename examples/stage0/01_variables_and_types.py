@@ -83,4 +83,11 @@ print(repr(f"{42:5d}"), repr(f"{'hi':<6}"), repr(f"{'hi':^6}"))
 print(f"{1000000:,}", f"{3.5:+.1f}")
 print(f"{age=}")          # 调试写法：连变量名一起显示
 
+# 运算顺序：括号优先，其次乘方、乘除、加减
+print((2 + 3) * 4, 2 + 3 * 4, 2 ** 3 * 2)
+# 三引号多行字符串
+poem = """line one
+line two"""
+print(poem)
+
 print("01 跑完")
