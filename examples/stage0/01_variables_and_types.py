@@ -14,6 +14,21 @@ user_name = "chenxi"
 MAX_RETRIES = 3
 print(user_name, MAX_RETRIES)
 
+# 赋值写法：链式、解包、交换、复合赋值
+x = y = z = 0
+a, b = 1, 2
+a, b = b, a
+print(x, y, z, a, b)
+count = 0
+count += 1
+print(count, type(count), isinstance(count, int))
+
+# 可变类型别名坑：b = a 后改 b，a 也变（列表详见 02 篇）
+list_a = [1, 2]
+list_b = list_a
+list_b.append(3)
+print(list_a, list_b)
+
 # ---- 字符串：单双引号都行，内部有引号时换一种 ----
 print("It's a string.")
 print('He said "hello".')
@@ -63,7 +78,9 @@ print(int("42") + 1, float("3.5") * 2)
 
 # f-string 格式说明：冒号后面控制小数位、百分比、补零、对齐
 price = 3.14159
-print(f"{price:.2f}", f"{0.856:.1%}", f"{42:05d}", f"{'hi':>6}")
+print(f"{price:.2f}", f"{price:.0f}", f"{0.856:.1%}", f"{42:05d}")
+print(repr(f"{42:5d}"), repr(f"{'hi':<6}"), repr(f"{'hi':^6}"))
+print(f"{1000000:,}", f"{3.5:+.1f}")
 print(f"{age=}")          # 调试写法：连变量名一起显示
 
 print("01 跑完")
