@@ -4,7 +4,7 @@
 
 ## 创建与访问
 
-字典是键→值映射：`{"color": "green", "points": 5}`。`d["color"]` 取值，键不存在抛 `KeyError`；`d.get("speed")` 取不到返回 None，还可给默认值 `d.get("speed", "unknown")`。处理外部数据（模型输出、请求体）优先用 get 或先校验，别假设键一定在。
+字典是键→值映射：`{"color": "green", "points": 5}`。`d["color"]` 取值，**键不存在抛 `KeyError`**；`d.get("speed")` 取不到返回 None，还可给默认值 `d.get("speed", "unknown")`。**处理外部数据（模型输出、请求体）优先用 get** 或先校验，别假设键一定在。
 
 添加/修改都是 `d["key"] = value`；`del d["key"]` 删除。字典很适合存对象状态，书中外星人例子：位置、速度都在一个字典里，按速度算移动距离再更新位置。
 

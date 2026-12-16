@@ -61,4 +61,9 @@ print("age=" + str(age))   # 字符串拼接要先 str() 转换，f-string 不�
 print(int("42") + 1, float("3.5") * 2)
 # int("3.5") 会报错 ValueError；用户输入永远是字符串，转换前先想清楚
 
+# f-string 格式说明：冒号后面控制小数位、百分比、补零、对齐
+price = 3.14159
+print(f"{price:.2f}", f"{0.856:.1%}", f"{42:05d}", f"{'hi':>6}")
+print(f"{age=}")          # 调试写法：连变量名一起显示
+
 print("01 跑完")
