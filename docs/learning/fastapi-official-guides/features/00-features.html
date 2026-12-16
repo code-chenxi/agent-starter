@@ -1,0 +1,213 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>特性 - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"offline-reading.css"></head><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="00-features.html" aria-current="page">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="../about/00-index.html">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="features">特性<a class="headerlink" href="#features" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="../advanced/38-ai-development.html">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/features/">英文版本</a></p>
+</details>
+<h2 id="fastapi-features">FastAPI 特性<a class="headerlink" href="#fastapi-features" title="Permanent link">&para;</a></h2>
+<p><strong>FastAPI</strong> 提供了以下内容：</p>
+<h3 id="based-on-open-standards">基于开放标准<a class="headerlink" href="#based-on-open-standards" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://github.com/OAI/OpenAPI-Specification"><strong>OpenAPI</strong></a> 用于创建 API，包含对<dfn title="也称为：端点、路由">路径</dfn> <dfn title="也称为 HTTP 方法，如 POST、GET、PUT、DELETE">操作</dfn>、参数、请求体、安全等的声明。</li>
+<li>使用 <a href="https://json-schema.org/"><strong>JSON Schema</strong></a> 自动生成数据模型文档（因为 OpenAPI 本身就是基于 JSON Schema 的）。</li>
+<li>经过了缜密的研究后围绕这些标准而设计。并非狗尾续貂。</li>
+<li>这也允许了在很多语言中自动<strong>生成客户端代码</strong>。</li>
+</ul>
+<h3 id="automatic-docs">自动生成文档<a class="headerlink" href="#automatic-docs" title="Permanent link">&para;</a></h3>
+<p>交互式 API 文档以及具探索性 web 界面。因为该框架是基于 OpenAPI，所以有很多可选项，FastAPI 默认自带两个交互式 API 文档。</p>
+<ul>
+<li><a href="https://github.com/swagger-api/swagger-ui"><strong>Swagger UI</strong></a>，可交互式操作，能在浏览器中直接调用和测试你的 API。</li>
+</ul>
+<p><img alt="Swagger UI 交互" src="../assets/img/index/index-03-swagger-02.png" /></p>
+<ul>
+<li>另外的 API 文档：<a href="https://github.com/Redocly/redoc"><strong>ReDoc</strong></a>。</li>
+</ul>
+<p><img alt="ReDoc" src="../assets/img/index/index-06-redoc-02.png" /></p>
+<h3 id="just-modern-python">就是现代 Python<a class="headerlink" href="#just-modern-python" title="Permanent link">&para;</a></h3>
+<p>全部都基于标准的 <strong>Python 类型</strong> 声明（感谢 Pydantic）。没有新的语法需要学习。只需要标准的现代 Python。</p>
+<p>如果你需要2分钟来复习如何使用 Python 类型（即使你不使用 FastAPI），看看这个简短的教程：<a href="../python-types/">Python 类型</a>。</p>
+<p>编写带有类型标注的标准 Python：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+</div><div class="line">
+</div><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="c1"># 将变量声明为 str</span>
+</div><div class="line"><span class="c1"># 并在函数内获得编辑器支持</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="n">user_id</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="c1"># 一个 Pydantic 模型</span>
+</div><div class="line"><span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</div><div class="line">    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
+</div><div class="line">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line">    <span class="n">joined</span><span class="p">:</span> <span class="n">date</span>
+</div></code></pre></div>
+<p>可以像这样来使用：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">my_user</span><span class="p">:</span> <span class="n">User</span> <span class="o">=</span> <span class="n">User</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;John Doe&quot;</span><span class="p">,</span> <span class="n">joined</span><span class="o">=</span><span class="s2">&quot;2018-07-19&quot;</span><span class="p">)</span>
+</div><div class="line">
+</div><div class="line"><span class="n">second_user_data</span> <span class="o">=</span> <span class="p">{</span>
+</div><div class="line">    <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
+</div><div class="line">    <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Mary&quot;</span><span class="p">,</span>
+</div><div class="line">    <span class="s2">&quot;joined&quot;</span><span class="p">:</span> <span class="s2">&quot;2018-11-30&quot;</span><span class="p">,</span>
+</div><div class="line"><span class="p">}</span>
+</div><div class="line">
+</div><div class="line"><span class="n">my_second_user</span><span class="p">:</span> <span class="n">User</span> <span class="o">=</span> <span class="n">User</span><span class="p">(</span><span class="o">**</span><span class="n">second_user_data</span><span class="p">)</span>
+</div></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p><code>**second_user_data</code> 意思是：</p>
+<p>直接将 <code>second_user_data</code> 字典的键和值作为 key-value 参数传入，等同于：<code>User(id=4, name="Mary", joined="2018-11-30")</code></p>
+</div>
+<h3 id="editor-support">编辑器支持<a class="headerlink" href="#editor-support" title="Permanent link">&para;</a></h3>
+<p>整个框架都被设计得易于使用且直观，所有的决定都在开发之前就在多个编辑器上进行了测试，来确保最佳的开发体验。</p>
+<p>在 Python 开发者调查中，我们能看到<a href="https://www.jetbrains.com/research/python-developers-survey-2017/#tools-and-features">被使用最多的功能之一是“自动补全”</a>。</p>
+<p>整个 <strong>FastAPI</strong> 框架就是基于这一点的。任何地方都可以进行自动补全。</p>
+<p>你几乎不需要经常回来看文档。</p>
+<p>在这里，你的编辑器可能会这样帮助你：</p>
+<ul>
+<li>在 <a href="https://code.visualstudio.com/">Visual Studio Code</a> 中:</li>
+</ul>
+<p><img alt="编辑器支持" src="../assets/img/vscode-completion.png" /></p>
+<ul>
+<li>在 <a href="https://www.jetbrains.com/pycharm/">PyCharm</a> 中:</li>
+</ul>
+<p><img alt="编辑器支持" src="../assets/img/pycharm-completion.png" /></p>
+<p>你将能进行代码补全，这是在之前你可能曾认为不可能的事。例如，在来自请求 JSON 体（可能是嵌套的）中的键 <code>price</code>。</p>
+<p>不会再输错键名，来回翻看文档，或者来回滚动寻找你最后使用的 <code>username</code> 或者 <code>user_name</code>。</p>
+<h3 id="short">简洁<a class="headerlink" href="#short" title="Permanent link">&para;</a></h3>
+<p>任何类型都有合理的<strong>默认值</strong>，任何地方都有可选配置。所有的参数都可以微调，来满足你的需求，定义成你需要的 API。</p>
+<p>但是默认情况下，一切都能<strong>“顺利工作”</strong>。</p>
+<h3 id="validation">验证<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h3>
+<ul>
+<li>
+<p>校验大部分（甚至所有？）的 Python <strong>数据类型</strong>，包括：</p>
+<ul>
+<li>JSON 对象 (<code>dict</code>)。</li>
+<li>JSON 数组 (<code>list</code>) 定义成员类型。</li>
+<li>字符串 (<code>str</code>) 字段，定义最小和最大长度。</li>
+<li>数字 (<code>int</code>, <code>float</code>) 有最大值和最小值，等等。</li>
+</ul>
+</li>
+<li>
+<p>校验更特殊的类型，比如：</p>
+<ul>
+<li>URL。</li>
+<li>Email。</li>
+<li>UUID。</li>
+<li>...及其他。</li>
+</ul>
+</li>
+</ul>
+<p>所有的校验都由完善且强大的 <strong>Pydantic</strong> 处理。</p>
+<h3 id="security-and-authentication">安全性及身份验证<a class="headerlink" href="#security-and-authentication" title="Permanent link">&para;</a></h3>
+<p>集成了安全性和身份验证。不需要在数据库或数据模型上作出任何妥协。</p>
+<p>OpenAPI 中定义的所有安全模式，包括：</p>
+<ul>
+<li>HTTP 基本认证。</li>
+<li><strong>OAuth2</strong>（也使用 <strong>JWT tokens</strong>）。在 <a href="../tutorial/38-security-oauth2-jwt.html">使用 JWT 的 OAuth2</a> 查看教程。</li>
+<li>API 密钥，在:<ul>
+<li>请求头。</li>
+<li>查询参数。</li>
+<li>Cookies，等等。</li>
+</ul>
+</li>
+</ul>
+<p>加上来自 Starlette（包括 <strong>session cookies</strong>）的所有安全特性。</p>
+<p>所有的这些都是可复用的工具和组件，可以轻松与你的系统，数据存储，关系型以及 NoSQL 数据库等等集成。</p>
+<h3 id="dependency-injection">依赖注入<a class="headerlink" href="#dependency-injection" title="Permanent link">&para;</a></h3>
+<p>FastAPI 有一个使用非常简单，但是非常强大的<dfn title='也称为 "组件"、"资源"、"服务"、"提供者"'><strong>依赖注入</strong></dfn>系统。</p>
+<ul>
+<li>甚至依赖也可以有依赖，创建一个层级或者<strong>“图”依赖</strong>。</li>
+<li>所有<strong>自动化处理</strong>都由框架完成。</li>
+<li>所有的依赖关系都可以从请求中获取数据，并且<strong>增加了路径操作</strong>约束和自动文档生成。</li>
+<li>即使是在依赖项中定义的<em>路径操作</em>参数也会<strong>自动验证</strong>。</li>
+<li>支持复杂的用户身份认证系统，<strong>数据库连接</strong>等等。</li>
+<li><strong>无需迁就</strong>数据库，前端等。但是和它们集成很简单。</li>
+</ul>
+<h3 id="unlimited-plug-ins">无限制的“插件”<a class="headerlink" href="#unlimited-plug-ins" title="Permanent link">&para;</a></h3>
+<p>或者说，导入并使用你需要的代码，而不需要它们。</p>
+<p>任何集成都被设计得被易于使用（用依赖关系），你可以用和<em>路径操作</em>相同的结构和语法，在两行代码中为你的应用创建一个“插件”。</p>
+<h3 id="tested">测试<a class="headerlink" href="#tested" title="Permanent link">&para;</a></h3>
+<ul>
+<li>100% <dfn title="自动测试的代码量">测试覆盖</dfn>。</li>
+<li>代码库100% <dfn title="Python 类型注解，有了这个你的编辑器和外部工具可以给你更好的支持">类型标注</dfn>。</li>
+<li>用于生产应用。</li>
+</ul>
+<h2 id="starlette-features">Starlette 特性<a class="headerlink" href="#starlette-features" title="Permanent link">&para;</a></h2>
+<p><strong>FastAPI</strong> 与 <a href="https://starlette.dev/"><strong>Starlette</strong></a> 完全兼容（并基于它构建）。所以，你有的其他的 Starlette 代码也能正常工作。</p>
+<p><code>FastAPI</code> 实际上是 <code>Starlette</code> 的一个子类。所以，如果你已经知道或者使用 Starlette，大部分的功能会以相同的方式工作。</p>
+<p>通过 <strong>FastAPI</strong> 你可以获得所有 <strong>Starlette</strong> 的特性（FastAPI 就像加强版的 Starlette）：</p>
+<ul>
+<li>令人惊叹的性能。它是<a href="https://github.com/encode/starlette#performance">Python 可用的最快的框架之一，和 <strong>NodeJS</strong> 及 <strong>Go</strong> 相当</a>。</li>
+<li><strong>支持 WebSocket</strong>。</li>
+<li>进程内后台任务。</li>
+<li>启动和关闭事件。</li>
+<li>测试客户端基于 HTTPX。</li>
+<li><strong>CORS</strong>、GZip、静态文件、流响应。</li>
+<li>支持 <strong>Session 和 Cookie</strong>。</li>
+<li>100% 测试覆盖率。</li>
+<li>代码库 100% 类型标注。</li>
+</ul>
+<h2 id="pydantic-features">Pydantic 特性<a class="headerlink" href="#pydantic-features" title="Permanent link">&para;</a></h2>
+<p><strong>FastAPI</strong> 与 <a href="https://pydantic.dev/docs/"><strong>Pydantic</strong></a> 完全兼容（并基于它构建）。所以，你有的其他的 Pydantic 代码也能正常工作。</p>
+<p>兼容包括基于 Pydantic 的外部库，例如用于数据库的 <abbr title="Object-Relational Mapper - 对象关系映射器">ORM</abbr> 和 <abbr title="Object-Document Mapper - 对象文档映射器">ODM</abbr>。</p>
+<p>这也意味着在很多情况下，你可以将从请求中获得的相同对象<strong>直接传到数据库</strong>，因为所有的验证都是自动的。</p>
+<p>反之亦然，在很多情况下，你也可以将从数据库中获取的对象<strong>直接传到客户端</strong>。</p>
+<p>通过 <strong>FastAPI</strong> 你可以获得所有 <strong>Pydantic</strong> 的特性（FastAPI 基于 Pydantic 做了所有的数据处理）：</p>
+<ul>
+<li><strong>不烧脑</strong>：<ul>
+<li>没有新的模式定义微型语言需要学习。</li>
+<li>如果你知道 Python 类型，你就知道如何使用 Pydantic。</li>
+</ul>
+</li>
+<li>和你 <strong><abbr title="Integrated Development Environment - 集成开发环境: 类似于代码编辑器">IDE</abbr>/<dfn title="一个检查代码错误的程序">linter</dfn>/大脑</strong> 适配:<ul>
+<li>因为 pydantic 数据结构仅仅是你定义的类的实例；自动补全，linting，mypy 以及你的直觉应该可以和你验证的数据一起正常工作。</li>
+</ul>
+</li>
+<li>验证<strong>复杂结构</strong>:<ul>
+<li>使用分层的 Pydantic 模型，Python <code>typing</code> 的 <code>List</code> 和 <code>Dict</code> 等等。</li>
+<li>验证器使我们能够简单清楚地将复杂的数据模式定义、检查并记录为 JSON Schema。</li>
+<li>你可以拥有深度<strong>嵌套的 JSON</strong> 对象并对它们进行验证和注释。</li>
+</ul>
+</li>
+<li><strong>可扩展</strong>:<ul>
+<li>Pydantic 允许定义自定义数据类型，或者你可以通过模型上使用验证器装饰器装饰的方法扩展验证。</li>
+</ul>
+</li>
+<li>100% 测试覆盖率。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="../home/00-index.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>FastAPI</span></a><a class="pn-next" href="../resources/00-index.html"><span class="pn-label">下一页</span><span class="pn-title">资源<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#fastapi-features">FastAPI 特性</a></li><li class="subheading"><a href="#based-on-open-standards">基于开放标准</a></li><li class="subheading"><a href="#automatic-docs">自动生成文档</a></li><li class="subheading"><a href="#just-modern-python">就是现代 Python</a></li><li class="subheading"><a href="#editor-support">编辑器支持</a></li><li class="subheading"><a href="#short">简洁</a></li><li class="subheading"><a href="#validation">验证</a></li><li class="subheading"><a href="#security-and-authentication">安全性及身份验证</a></li><li class="subheading"><a href="#dependency-injection">依赖注入</a></li><li class="subheading"><a href="#unlimited-plug-ins">无限制的“插件”</a></li><li class="subheading"><a href="#tested">测试</a></li><li><a href="#starlette-features">Starlette 特性</a></li><li><a href="#pydantic-features">Pydantic 特性</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/features/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"offline-toc.js"></script></body></html>

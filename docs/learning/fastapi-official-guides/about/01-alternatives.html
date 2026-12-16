@@ -1,0 +1,329 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>替代方案、灵感与对比 - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"offline-reading.css"></head><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="00-index.html" aria-current="page">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><aside class="offline-sidebar" aria-label="关于目录"><a class="offline-guide-link" href="01-alternatives.html" aria-current="page">替代方案、灵感与对比</a><a class="offline-guide-link" href="02-history-design-future.html">历史、设计、未来</a><a class="offline-guide-link" href="03-benchmarks.html">基准测试</a><a class="offline-guide-link" href="04-management.html">Repository Management</a></aside><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="alternatives-inspiration-and-comparisons">替代方案、灵感与对比<a class="headerlink" href="#alternatives-inspiration-and-comparisons" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="https://fastapi.tiangolo.com/zh/ai-development/">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/alternatives/">英文版本</a></p>
+</details>
+<p>是什么启发了 <strong>FastAPI</strong>，它与替代方案的比较，以及它从中学到的东西。</p>
+<h2 id="intro">介绍<a class="headerlink" href="#intro" title="Permanent link">&para;</a></h2>
+<p>没有前人的工作，就不会有 <strong>FastAPI</strong>。</p>
+<p>在它诞生之前，已经有许多工具为其提供了灵感。</p>
+<p>我曾经多年避免创建一个新框架。起初，我尝试用许多不同的框架、插件和工具来解决 <strong>FastAPI</strong> 所覆盖的全部功能。</p>
+<p>但在某个时刻，除了创造一个能提供所有这些功能的东西之外，别无选择；它要吸收以往工具的最佳理念，并以尽可能好的方式组合起来，利用之前都不存在的语言特性（Python 3.6+ 类型提示）。</p>
+<h2 id="previous-tools">先前的工具<a class="headerlink" href="#previous-tools" title="Permanent link">&para;</a></h2>
+<h3 id="django"><a href="https://www.djangoproject.com/">Django</a><a class="headerlink" href="#django" title="Permanent link">&para;</a></h3>
+<p>它是最流行且被广泛信任的 Python 框架。被用于构建 Instagram 等系统。</p>
+<p>它与关系型数据库（如 MySQL、PostgreSQL）耦合相对紧密，因此若要以 NoSQL 数据库（如 Couchbase、MongoDB、Cassandra 等）作为主要存储引擎并不容易。</p>
+<p>它最初用于在后端生成 HTML，而不是创建由现代前端（如 React、Vue.js、Angular）或与之通信的其他系统（如 <abbr title="Internet of Things - 物联网">IoT</abbr> 设备）使用的 API。</p>
+<h3 id="django-rest-framework"><a href="https://www.django-rest-framework.org/">Django REST Framework</a><a class="headerlink" href="#django-rest-framework" title="Permanent link">&para;</a></h3>
+<p>Django REST Framework 作为一个灵活工具箱而创建，用于在底层使用 Django 构建 Web API，从而增强其 API 能力。</p>
+<p>它被包括 Mozilla、Red Hat、Eventbrite 在内的许多公司使用。</p>
+<p>它是最早的<strong>自动 API 文档</strong>的范例之一，这正是启发“寻找” <strong>FastAPI</strong> 的最初想法之一。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>Django REST Framework 由 Tom Christie 创建。他也是 Starlette 和 Uvicorn 的作者，<strong>FastAPI</strong> 就是基于它们构建的。</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">启发 <strong>FastAPI</strong>：</p>
+<p>提供自动化的 API 文档 Web 界面。</p>
+</div>
+<h3 id="flask"><a href="https://flask.palletsprojects.com">Flask</a><a class="headerlink" href="#flask" title="Permanent link">&para;</a></h3>
+<p>Flask 是一个“微框架”，它不包含数据库集成，也没有像 Django 那样的许多默认内建功能。</p>
+<p>这种简单与灵活使得可以将 NoSQL 数据库作为主要的数据存储系统。</p>
+<p>由于非常简单，它相对直观易学，尽管文档在某些部分略显偏技术。</p>
+<p>它也常用于不一定需要数据库、用户管理，或任何 Django 预构建功能的应用；当然，许多这类功能可以通过插件添加。</p>
+<p>这种组件解耦、可按需扩展的“微框架”特性，是我想保留的关键点。</p>
+<p>鉴于 Flask 的简洁，它似乎非常适合构建 API。接下来要找的，就是 Flask 版的 “Django REST Framework”。</p>
+<div class="admonition tip">
+<p class="admonition-title">启发 <strong>FastAPI</strong>：</p>
+<p>成为微框架。让按需组合所需的工具与组件变得容易。</p>
+<p>提供简单易用的路由系统。</p>
+</div>
+<h3 id="requests"><a href="https://requests.readthedocs.io">Requests</a><a class="headerlink" href="#requests" title="Permanent link">&para;</a></h3>
+<p><strong>FastAPI</strong> 实际上不是 <strong>Requests</strong> 的替代品。它们的作用范围完全不同。</p>
+<p>在 FastAPI 应用程序内部使用 Requests 其实非常常见。</p>
+<p>尽管如此，FastAPI 依然从 Requests 中获得了不少灵感。</p>
+<p><strong>Requests</strong> 是一个用于与 API 交互（作为客户端）的库，而 <strong>FastAPI</strong> 是一个用于构建 API（作为服务端）的库。</p>
+<p>它们处在某种意义上的“对立端”，彼此互补。</p>
+<p>Requests 设计非常简单直观，易于使用，且有合理的默认值。同时它也非常强大、可定制。</p>
+<p>这就是为什么，正如其官网所说：</p>
+<blockquote>
+<p>Requests 是有史以来下载量最高的 Python 包之一</p>
+</blockquote>
+<p>它的用法非常简单。例如，进行一次 <code>GET</code> 请求，你会这样写：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;http://example.com/some/url&quot;</span><span class="p">)</span>
+</div></code></pre></div>
+<p>对应地，FastAPI 的 API <em>路径操作</em>可能看起来是这样的：</p>
+<div class="highlight"><pre><span></span><code><div class="line hl"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/some/url&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">read_url</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;message&quot;</span><span class="p">:</span> <span class="s2">&quot;Hello World&quot;</span><span class="p">}</span>
+</div></code></pre></div>
+<p>可以看到 <code>requests.get(...)</code> 与 <code>@app.get(...)</code> 的相似之处。</p>
+<div class="admonition tip">
+<p class="admonition-title">启发 <strong>FastAPI</strong>：</p>
+<ul>
+<li>提供简单直观的 API。</li>
+<li>直接、自然地使用 HTTP 方法名（操作）。</li>
+<li>具备合理默认值，同时支持强大定制能力。</li>
+</ul>
+</div>
+<h3 id="swagger-openapi"><a href="https://swagger.io/">Swagger</a> / <a href="https://github.com/OAI/OpenAPI-Specification/">OpenAPI</a><a class="headerlink" href="#swagger-openapi" title="Permanent link">&para;</a></h3>
+<p>我想从 Django REST Framework 得到的主要特性之一是自动 API 文档。</p>
+<p>随后我发现有一个用于用 JSON（或 YAML，JSON 的扩展）来描述 API 的标准，称为 Swagger。</p>
+<p>并且已经有了用于 Swagger API 的 Web 用户界面。因此，只要能为 API 生成 Swagger 文档，就能自动使用这个 Web 界面。</p>
+<p>后来，Swagger 交由 Linux 基金会管理，并更名为 OpenAPI。</p>
+<p>因此，在谈到 2.0 版本时人们常说 “Swagger”，而 3+ 版本则称为 “OpenAPI”。</p>
+<div class="admonition tip">
+<p class="admonition-title">启发 <strong>FastAPI</strong>：</p>
+<p>采用并使用开放的 API 规范标准，而非自定义模式。</p>
+<p>并集成基于标准的用户界面工具：</p>
+<ul>
+<li><a href="https://github.com/swagger-api/swagger-ui">Swagger UI</a></li>
+<li><a href="https://github.com/Redocly/redoc">ReDoc</a></li>
+</ul>
+<p>选择这两者是因为它们相当流行且稳定；但稍作搜索，你就能找到数十种 OpenAPI 的替代用户界面（都可以与 <strong>FastAPI</strong> 搭配使用）。</p>
+</div>
+<h3 id="flask-rest-frameworks">Flask REST 框架<a class="headerlink" href="#flask-rest-frameworks" title="Permanent link">&para;</a></h3>
+<p>有若干基于 Flask 的 REST 框架，但在投入时间精力深入调研后，我发现许多已停止维护或被弃用，并存在多处未解决问题，不太适合采用。</p>
+<h3 id="marshmallow"><a href="https://marshmallow.readthedocs.io/en/stable/">Marshmallow</a><a class="headerlink" href="#marshmallow" title="Permanent link">&para;</a></h3>
+<p>API 系统所需的主要特性之一是数据“<dfn title="也称为：编组、转换">序列化</dfn>”，即将代码（Python）中的数据转换为可通过网络发送的形式。例如，将包含数据库数据的对象转换为 JSON 对象、将 <code>datetime</code> 对象转换为字符串等。</p>
+<p>API 的另一个重要特性是数据校验，确保数据在给定约束下是有效的。例如，某个字段必须是 <code>int</code> 而不是任意字符串。这对传入数据尤其有用。</p>
+<p>没有数据校验系统的话，你就得在代码里手写所有检查。</p>
+<p>这些正是 Marshmallow 要提供的功能。它是个很棒的库，我之前大量使用过。</p>
+<p>但它诞生于 Python 类型提示出现之前。因此，定义每个<dfn title="数据应如何构造的定义">模式</dfn>都需要使用 Marshmallow 提供的特定工具和类。</p>
+<div class="admonition tip">
+<p class="admonition-title">启发 <strong>FastAPI</strong>：</p>
+<p>使用代码定义“模式”，自动提供数据类型与校验。</p>
+</div>
+<h3 id="webargs"><a href="https://webargs.readthedocs.io/en/latest/">Webargs</a><a class="headerlink" href="#webargs" title="Permanent link">&para;</a></h3>
+<p>API 的另一个重要需求是从传入请求中<dfn title="读取并转换为 Python 数据">解析</dfn>数据。</p>
+<p>Webargs 是一个在多个框架（包括 Flask）之上提供该功能的工具。</p>
+<p>它在底层使用 Marshmallow 进行数据校验，并且由相同的开发者创建。</p>
+<p>在拥有 <strong>FastAPI</strong> 之前，我也大量使用过它，这是个很棒的工具。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>Webargs 由与 Marshmallow 相同的开发者创建。</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">启发 <strong>FastAPI</strong>：</p>
+<p>对传入请求数据进行自动校验。</p>
+</div>
+<h3 id="apispec"><a href="https://apispec.readthedocs.io/en/stable/">APISpec</a><a class="headerlink" href="#apispec" title="Permanent link">&para;</a></h3>
+<p>Marshmallow 与 Webargs 通过插件提供了校验、解析与序列化。</p>
+<p>但文档仍然缺失，于是出现了 APISpec。</p>
+<p>它为许多框架提供插件（Starlette 也有插件）。</p>
+<p>它的工作方式是：你在处理路由的每个函数的文档字符串里，用 YAML 格式编写模式定义。</p>
+<p>然后它会生成 OpenAPI 模式。</p>
+<p>这正是它在 Flask、Starlette、Responder 等框架里的工作方式。</p>
+<p>但这样我们又回到了在 Python 字符串中维护一套“微语法”（一大段 YAML）的问题上。</p>
+<p>编辑器很难为此提供帮助；而且如果我们修改了参数或 Marshmallow 模式，却忘了同步更新那个 YAML 文档字符串，生成的模式就会过时。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>APISpec 由与 Marshmallow 相同的开发者创建。</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">启发 <strong>FastAPI</strong>：</p>
+<p>支持开放的 API 标准 OpenAPI。</p>
+</div>
+<h3 id="flask-apispec"><a href="https://flask-apispec.readthedocs.io/en/latest/">Flask-apispec</a><a class="headerlink" href="#flask-apispec" title="Permanent link">&para;</a></h3>
+<p>这是一个 Flask 插件，将 Webargs、Marshmallow 与 APISpec 结合在一起。</p>
+<p>它利用 Webargs 与 Marshmallow 的信息，通过 APISpec 自动生成 OpenAPI 模式。</p>
+<p>这是个很棒却被低估的工具；它理应比许多 Flask 插件更流行。或许是因为它的文档过于简洁与抽象。</p>
+<p>这解决了在 Python 文档字符串里书写 YAML（另一套语法）的问题。</p>
+<p>在构建 <strong>FastAPI</strong> 之前，Flask + Flask-apispec + Marshmallow + Webargs 的组合是我最喜欢的后端技术栈。</p>
+<p>使用它促成了若干 Flask 全栈脚手架的诞生。以下是我（以及若干外部团队）至今使用的主要技术栈：</p>
+<ul>
+<li><a href="https://github.com/tiangolo/full-stack">https://github.com/tiangolo/full-stack</a></li>
+<li><a href="https://github.com/tiangolo/full-stack-flask-couchbase">https://github.com/tiangolo/full-stack-flask-couchbase</a></li>
+<li><a href="https://github.com/tiangolo/full-stack-flask-couchdb">https://github.com/tiangolo/full-stack-flask-couchdb</a></li>
+</ul>
+<p>这些全栈脚手架也成为了<a href="https://fastapi.tiangolo.com/zh/project-generation/"><strong>FastAPI</strong> 项目脚手架</a>的基础。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>Flask-apispec 由与 Marshmallow 相同的开发者创建。</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">启发 <strong>FastAPI</strong>：</p>
+<p>从定义序列化与校验的同一份代码自动生成 OpenAPI 模式。</p>
+</div>
+<h3 id="nestjs-and-angular"><a href="https://nestjs.com/">NestJS</a>（以及 <a href="https://angular.dev/">Angular</a>）<a class="headerlink" href="#nestjs-and-angular" title="Permanent link">&para;</a></h3>
+<p>这甚至不是 Python。NestJS 是一个 JavaScript（TypeScript）的 NodeJS 框架，受 Angular 启发。</p>
+<p>它实现了与 Flask-apispec 有些类似的效果。</p>
+<p>它集成了受 Angular 2 启发的依赖注入系统。与我所知的其他依赖注入系统一样，需要预先注册“可注入项”，因此会增加冗长与重复。</p>
+<p>由于参数用 TypeScript 类型描述（类似 Python 类型提示），编辑器支持相当好。</p>
+<p>但由于 TypeScript 的类型在编译为 JavaScript 后不会保留，无法只依赖这些类型同时定义校验、序列化与文档。受此以及一些设计决策影响，为了获得校验、序列化与自动 schema 生成，需要在许多位置添加装饰器，因此代码会相当冗长。</p>
+<p>它对嵌套模型的支持并不好。如果请求的 JSON 体是包含嵌套 JSON 对象的 JSON 对象，则无法被正确文档化和校验。</p>
+<div class="admonition tip">
+<p class="admonition-title">启发 <strong>FastAPI</strong>：</p>
+<p>使用 Python 类型以获得出色的编辑器支持。</p>
+<p>拥有强大的依赖注入系统，并设法尽量减少代码重复。</p>
+</div>
+<h3 id="sanic"><a href="https://sanic.readthedocs.io/en/latest/">Sanic</a><a class="headerlink" href="#sanic" title="Permanent link">&para;</a></h3>
+<p>它是最早的一批基于 <code>asyncio</code> 的极速 Python 框架之一，且做得与 Flask 很相似。</p>
+<div class="admonition note">
+<p class="admonition-title">技术细节</p>
+<p>它使用了 <a href="https://github.com/MagicStack/uvloop"><code>uvloop</code></a> 来替代 Python 默认的 <code>asyncio</code> 循环。这正是它如此之快的原因。</p>
+<p>它显然启发了 Uvicorn 和 Starlette；在公开的基准测试中，它们目前比 Sanic 更快。</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">启发 <strong>FastAPI</strong>：</p>
+<p>找到实现疯狂性能的路径。</p>
+<p>这就是 <strong>FastAPI</strong> 基于 Starlette 的原因，因为它是目前可用的最快框架（由第三方基准测试验证）。</p>
+</div>
+<h3 id="falcon"><a href="https://falconframework.org/">Falcon</a><a class="headerlink" href="#falcon" title="Permanent link">&para;</a></h3>
+<p>Falcon 是另一个高性能 Python 框架，它被设计为精简且可作为 Hug 等其他框架的基础。</p>
+<p>它设计为接收两个参数的函数：一个“请求”和一个“响应”。然后从请求中“读取”，向响应中“写入”。由于这种设计，无法用标准的 Python 类型提示将请求参数和请求体声明为函数形参。</p>
+<p>因此，数据校验、序列化与文档要么需要手写完成，无法自动化；要么需要在 Falcon 之上实现一个框架，例如 Hug。其他受 Falcon 设计启发、采用“一个 request 对象 + 一个 response 对象作为参数”的框架也有同样的区别。</p>
+<div class="admonition tip">
+<p class="admonition-title">启发 <strong>FastAPI</strong>：</p>
+<p>寻找获得卓越性能的方法。</p>
+<p>与 Hug（Hug 基于 Falcon）一起，启发 <strong>FastAPI</strong> 在函数中声明一个 <code>response</code> 参数。尽管在 FastAPI 中它是可选的，主要用于设置 headers、cookies 和可选的状态码。</p>
+</div>
+<h3 id="molten"><a href="https://moltenframework.com/">Molten</a><a class="headerlink" href="#molten" title="Permanent link">&para;</a></h3>
+<p>我在构建 <strong>FastAPI</strong> 的早期阶段发现了 Molten。它有不少相似的想法：</p>
+<ul>
+<li>基于 Python 类型提示。</li>
+<li>从这些类型获得校验与文档。</li>
+<li>依赖注入系统。</li>
+</ul>
+<p>它没有使用像 Pydantic 这样的第三方数据校验、序列化与文档库，而是有自己的实现。因此这些数据类型定义不太容易在其他地方复用。</p>
+<p>它需要稍微冗长一些的配置。并且由于基于 WSGI（而非 ASGI），它并未设计为充分利用 Uvicorn、Starlette、Sanic 等工具所提供的高性能。</p>
+<p>其依赖注入系统需要预先注册依赖，且依赖根据声明的类型来解析。因此无法为同一类型声明多于一个“组件”。</p>
+<p>路由在一个地方集中声明，使用在其他地方声明的函数（而不是使用可以直接放在处理端点函数之上的装饰器）。这更接近 Django 的做法，而不是 Flask（和 Starlette）。它在代码中割裂了相对紧耦合的内容。</p>
+<div class="admonition tip">
+<p class="admonition-title">启发 <strong>FastAPI</strong>：</p>
+<p>通过模型属性的“默认值”为数据类型定义额外校验。这提升了编辑器支持，而这在当时的 Pydantic 中尚不可用。</p>
+<p>这实际上促成了对 Pydantic 的部分更新，以支持这种校验声明风格（这些功能现已在 Pydantic 中可用）。</p>
+</div>
+<h3 id="hug"><a href="https://github.com/hugapi/hug">Hug</a><a class="headerlink" href="#hug" title="Permanent link">&para;</a></h3>
+<p>Hug 是最早使用 Python 类型提示来声明 API 参数类型的框架之一。这一绝妙想法也启发了其他工具。</p>
+<p>它在声明中使用自定义类型而不是标准的 Python 类型，但这依然是巨大的进步。</p>
+<p>它也是最早生成一个自定义 JSON 模式来声明整个 API 的框架之一。</p>
+<p>它并不基于 OpenAPI 与 JSON Schema 这类标准。因此与其他工具（如 Swagger UI）的集成并非一帆风顺。但它仍是非常有创新性的想法。</p>
+<p>它有一个有趣且少见的特性：使用同一框架，可以同时创建 API 与 CLI。</p>
+<p>由于基于同步 Python Web 框架的上一代标准（WSGI），它无法处理 WebSocket 等，尽管它的性能仍然很高。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>Hug 由 Timothy Crosley 创建，他也是 <a href="https://github.com/PyCQA/isort"><code>isort</code></a> 的作者，这是一个能自动排序 Python 文件中导入的优秀工具。</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">启发 <strong>FastAPI</strong> 的想法：</p>
+<p>Hug 启发了 APIStar 的部分设计，也是我当时最看好的工具之一，与 APIStar 并列。</p>
+<p>Hug 促使 <strong>FastAPI</strong> 使用 Python 类型提示来声明参数，并自动生成定义整个 API 的模式。</p>
+<p>Hug 启发 <strong>FastAPI</strong> 在函数中声明 <code>response</code> 参数，用于设置 headers 与 cookies。</p>
+</div>
+<h3 id="apistar-0-5"><a href="https://github.com/encode/apistar">APIStar</a> (&lt;= 0.5)<a class="headerlink" href="#apistar-0-5" title="Permanent link">&para;</a></h3>
+<p>就在决定动手构建 <strong>FastAPI</strong> 之前，我找到了 <strong>APIStar</strong> 服务器。它几乎具备我想要的一切，设计也很出色。</p>
+<p>在我见过的框架中，它是最早使用 Python 类型提示来声明参数和请求的实现之一（早于 NestJS 与 Molten）。我与 Hug 几乎同时发现了它。但 APIStar 使用了 OpenAPI 标准。</p>
+<p>它基于相同的类型提示，在多处自动进行数据校验、序列化并生成 OpenAPI 模式。</p>
+<p>请求体模式定义并未使用与 Pydantic 相同的 Python 类型提示，它更接近 Marshmallow，因此编辑器支持不如 Pydantic 好，但即便如此，APIStar 仍是当时可用的最佳选择。</p>
+<p>它在当时拥有最好的性能基准（仅被 Starlette 超越）。</p>
+<p>起初它没有自动 API 文档 Web 界面，但我知道我可以把 Swagger UI 加进去。</p>
+<p>它有一个依赖注入系统。与上文提到的其他工具一样，需要预先注册组件。但这依然是很棒的特性。</p>
+<p>我从未在完整项目中使用过它，因为它没有安全集成，因此我无法用它替代基于 Flask-apispec 的全栈脚手架所具备的全部功能。我曾把“提交一个增加该功能的 PR”放在了待办里。</p>
+<p>但随后，项目的重心发生了变化。</p>
+<p>它不再是一个 API Web 框架，因为作者需要专注于 Starlette。</p>
+<p>现在 APIStar 是一组用于校验 OpenAPI 规范的工具，而不是 Web 框架。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>APIStar 由 Tom Christie 创建。他还创建了：</p>
+<ul>
+<li>Django REST Framework</li>
+<li>Starlette（<strong>FastAPI</strong> 基于其之上）</li>
+<li>Uvicorn（被 Starlette 与 <strong>FastAPI</strong> 使用）</li>
+</ul>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">启发 <strong>FastAPI</strong>：</p>
+<p>诞生。</p>
+<p>用同一套 Python 类型同时声明多件事（数据校验、序列化与文档），并且还能提供出色的编辑器支持——我认为这是个极其巧妙的想法。</p>
+<p>在长时间寻找与测试多种替代之后，APIStar 是当时最好的选择。</p>
+<p>随后 APIStar 不再作为服务器存在，而 Starlette 出现，成为实现该体系的更佳基础。这成为构建 <strong>FastAPI</strong> 的最终灵感来源。</p>
+<p>我把 <strong>FastAPI</strong> 视为 APIStar 的“精神续作”，并在此基础上，结合前述工具的经验，改进并增强了功能、类型系统及其他各方面。</p>
+</div>
+<h2 id="used-by-fastapi"><strong>FastAPI</strong> 所使用的组件<a class="headerlink" href="#used-by-fastapi" title="Permanent link">&para;</a></h2>
+<h3 id="pydantic"><a href="https://pydantic.dev/docs/">Pydantic</a><a class="headerlink" href="#pydantic" title="Permanent link">&para;</a></h3>
+<p>Pydantic 是一个基于 Python 类型提示来定义数据校验、序列化与文档（使用 JSON Schema）的库。</p>
+<p>这使得它极其直观。</p>
+<p>它可与 Marshmallow 类比。尽管在基准测试中它比 Marshmallow 更快。并且由于同样基于 Python 类型提示，编辑器支持优秀。</p>
+<div class="admonition tip">
+<p class="admonition-title"><strong>FastAPI</strong> 用它来：</p>
+<p>处理所有数据校验、数据序列化与自动模型文档（基于 JSON Schema）。</p>
+<p>随后 <strong>FastAPI</strong> 会把这些 JSON Schema 数据纳入 OpenAPI（以及完成其他所有工作）。</p>
+</div>
+<h3 id="starlette"><a href="https://starlette.dev/">Starlette</a><a class="headerlink" href="#starlette" title="Permanent link">&para;</a></h3>
+<p>Starlette 是一个轻量级的 <dfn title="构建异步 Python Web 应用的新标准">ASGI</dfn> 框架/工具集，非常适合构建高性能的 asyncio 服务。</p>
+<p>它非常简单直观。被设计为易于扩展，且具有模块化组件。</p>
+<p>它具备：</p>
+<ul>
+<li>性能极其出色。</li>
+<li>支持 WebSocket。</li>
+<li>进程内后台任务。</li>
+<li>启动与停止事件。</li>
+<li>基于 HTTPX 的测试客户端。</li>
+<li>CORS、GZip、静态文件、流式响应。</li>
+<li>会话与 Cookie 支持。</li>
+<li>100% 测试覆盖率。</li>
+<li>100% 类型注解的代码库。</li>
+<li>极少的强依赖。</li>
+</ul>
+<p>Starlette 目前是测试中最快的 Python 框架。仅次于 Uvicorn，它不是框架，而是服务器。</p>
+<p>Starlette 提供了 Web 微框架的全部基础能力。</p>
+<p>但它不提供自动的数据校验、序列化或文档。</p>
+<p>这正是 <strong>FastAPI</strong> 在其之上增加的主要内容之一，全部基于 Python 类型提示（通过 Pydantic）。此外还有依赖注入系统、安全工具、OpenAPI 模式生成等。</p>
+<div class="admonition note">
+<p class="admonition-title">技术细节</p>
+<p>ASGI 是由 Django 核心团队成员推动的新“标准”。它尚不是正式的“Python 标准”（PEP），尽管正朝此方向推进。</p>
+<p>尽管如此，已有多种工具将其作为“标准”使用。这极大提升了互操作性：你可以把 Uvicorn 换成其他 ASGI 服务器（如 Daphne 或 Hypercorn），或添加 ASGI 兼容的工具，如 <code>python-socketio</code>。</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title"><strong>FastAPI</strong> 用它来：</p>
+<p>处理所有核心 Web 部分，并在其之上扩展功能。</p>
+<p><code>FastAPI</code> 类本身直接继承自 <code>Starlette</code>。</p>
+<p>因此，凡是你能用 Starlette 完成的事，也能直接用 <strong>FastAPI</strong> 完成；可以把它看作“加速版”的 Starlette。</p>
+</div>
+<h3 id="uvicorn"><a href="https://uvicorn.dev">Uvicorn</a><a class="headerlink" href="#uvicorn" title="Permanent link">&para;</a></h3>
+<p>Uvicorn 是一个基于 uvloop 与 httptools 构建的极速 ASGI 服务器。</p>
+<p>它不是 Web 框架，而是服务器。例如它不提供按路径路由的工具——这是 Starlette（或 <strong>FastAPI</strong>）这类框架在其之上提供的功能。</p>
+<p>它是 Starlette 与 <strong>FastAPI</strong> 推荐的服务器。</p>
+<div class="admonition tip">
+<p class="admonition-title"><strong>FastAPI</strong> 推荐将其作为：</p>
+<p>运行 <strong>FastAPI</strong> 应用的主要 Web 服务器。</p>
+<p>你也可以使用 <code>--workers</code> 命令行选项以获得异步的多进程服务器。</p>
+<p>更多细节见<a href="https://fastapi.tiangolo.com/zh/deployment/">部署</a>一节。</p>
+</div>
+<h2 id="benchmarks-and-speed">基准与速度<a class="headerlink" href="#benchmarks-and-speed" title="Permanent link">&para;</a></h2>
+<p>要理解、比较并查看 Uvicorn、Starlette 与 FastAPI 之间的差异，请查看<a href="https://fastapi.tiangolo.com/zh/benchmarks/">基准</a>一节。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="00-index.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>关于</span></a><a class="pn-next" href="02-history-design-future.html"><span class="pn-label">下一页</span><span class="pn-title">历史、设计、未来<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#intro">介绍</a></li><li><a href="#previous-tools">先前的工具</a></li><li class="subheading"><a href="#django">Django</a></li><li class="subheading"><a href="#django-rest-framework">Django REST Framework</a></li><li class="subheading"><a href="#flask">Flask</a></li><li class="subheading"><a href="#requests">Requests</a></li><li class="subheading"><a href="#swagger-openapi">Swagger / OpenAPI</a></li><li class="subheading"><a href="#flask-rest-frameworks">Flask REST 框架</a></li><li class="subheading"><a href="#marshmallow">Marshmallow</a></li><li class="subheading"><a href="#webargs">Webargs</a></li><li class="subheading"><a href="#apispec">APISpec</a></li><li class="subheading"><a href="#flask-apispec">Flask-apispec</a></li><li class="subheading"><a href="#nestjs-and-angular">NestJS（以及 Angular）</a></li><li class="subheading"><a href="#sanic">Sanic</a></li><li class="subheading"><a href="#falcon">Falcon</a></li><li class="subheading"><a href="#molten">Molten</a></li><li class="subheading"><a href="#hug">Hug</a></li><li class="subheading"><a href="#apistar-0-5">APIStar (&lt;= 0.5)</a></li><li><a href="#used-by-fastapi">FastAPI 所使用的组件</a></li><li class="subheading"><a href="#pydantic">Pydantic</a></li><li class="subheading"><a href="#starlette">Starlette</a></li><li class="subheading"><a href="#uvicorn">Uvicorn</a></li><li><a href="#benchmarks-and-speed">基准与速度</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/alternatives/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"offline-toc.js"></script></body></html>
