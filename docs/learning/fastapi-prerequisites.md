@@ -1,6 +1,6 @@
 # FastAPI 从零完整学习清单
 
-假设完全不懂 FastAPI，从头列全。官方文档离线版在 `fastapi-official-guides/`，每节对应一个 HTML 文件。标记：⭐ 12 周计划必学 / ✅ 已学过 / 其余按需。
+假设完全不懂 FastAPI，从头列全。查证以官方网页 https://fastapi.tiangolo.com 为准；仓库内 `fastapi-official-guides/` 只是离线备份，不作依据。标记：⭐ 12 周计划必学 / ✅ 已学过 / 其余按需。
 
 ## 阶段 0：前置基础（学 FastAPI 之前）
 
@@ -22,112 +22,112 @@
 
 ## 阶段 1：官方教程（tutorial，共 51 节，按序学）
 
-- [ ] 00-async 异步入门 async/await ⭐（`fastapi-official-guides/tutorial/00-async.html`）
-- [ ] 00-tutorial 教程总览（`fastapi-official-guides/tutorial/00-tutorial.html`）
-- [ ] 01-first-steps 第一步：创建应用与第一个接口 ⭐ ✅（`fastapi-official-guides/tutorial/01-first-steps.html`）
-- [ ] 02-path-params 路径参数 ⭐ ✅（`fastapi-official-guides/tutorial/02-path-params.html`）
-- [ ] 03-query-params 查询参数 ⭐（`fastapi-official-guides/tutorial/03-query-params.html`）
-- [ ] 04-body 请求体 ⭐ ✅（`fastapi-official-guides/tutorial/04-body.html`）
-- [ ] 05-query-params-str-validations 查询参数字符串校验 ⭐（`fastapi-official-guides/tutorial/05-query-params-str-validations.html`）
-- [ ] 06-path-params-numeric-validations 路径参数数值校验 ⭐（`fastapi-official-guides/tutorial/06-path-params-numeric-validations.html`）
-- [ ] 07-query-param-models 查询参数模型（`fastapi-official-guides/tutorial/07-query-param-models.html`）
-- [ ] 08-body-multiple-params 请求体多参数（`fastapi-official-guides/tutorial/08-body-multiple-params.html`）
-- [ ] 09-body-fields 请求体字段 Field ⭐（`fastapi-official-guides/tutorial/09-body-fields.html`）
-- [ ] 10-body-nested-models 嵌套模型 ⭐（`fastapi-official-guides/tutorial/10-body-nested-models.html`）
-- [ ] 11-schema-extra-example Schema 示例数据（`fastapi-official-guides/tutorial/11-schema-extra-example.html`）
-- [ ] 12-extra-data-types 额外数据类型（`fastapi-official-guides/tutorial/12-extra-data-types.html`）
-- [ ] 13-cookie-params Cookie 参数（`fastapi-official-guides/tutorial/13-cookie-params.html`）
-- [ ] 14-header-params 请求头参数（`fastapi-official-guides/tutorial/14-header-params.html`）
-- [ ] 15-cookie-param-models Cookie 参数模型（`fastapi-official-guides/tutorial/15-cookie-param-models.html`）
-- [ ] 16-header-param-models 请求头参数模型（`fastapi-official-guides/tutorial/16-header-param-models.html`）
-- [ ] 17-response-model 响应模型 ⭐（`fastapi-official-guides/tutorial/17-response-model.html`）
-- [ ] 18-extra-models 额外模型 ⭐（`fastapi-official-guides/tutorial/18-extra-models.html`）
-- [ ] 19-response-status-code 响应状态码 ⭐ ✅（`fastapi-official-guides/tutorial/19-response-status-code.html`）
-- [ ] 20-request-forms 表单请求（`fastapi-official-guides/tutorial/20-request-forms.html`）
-- [ ] 21-request-form-models 表单模型（`fastapi-official-guides/tutorial/21-request-form-models.html`）
-- [ ] 22-request-files 文件上传（`fastapi-official-guides/tutorial/22-request-files.html`）
-- [ ] 23-request-forms-and-files 表单与文件（`fastapi-official-guides/tutorial/23-request-forms-and-files.html`）
-- [ ] 24-handling-errors 错误处理 ⭐ ✅（`fastapi-official-guides/tutorial/24-handling-errors.html`）
-- [ ] 25-path-operation-configuration 路径操作配置（`fastapi-official-guides/tutorial/25-path-operation-configuration.html`）
-- [ ] 26-encoder JSON 编码器 jsonable_encoder（`fastapi-official-guides/tutorial/26-encoder.html`）
-- [ ] 27-body-updates 请求体更新 PUT/PATCH（`fastapi-official-guides/tutorial/27-body-updates.html`）
-- [ ] 28-dependencies 依赖注入入门 ⭐（`fastapi-official-guides/tutorial/28-dependencies.html`）
-- [ ] 29-dependencies-classes-as-dependencies 类作为依赖（`fastapi-official-guides/tutorial/29-dependencies-classes-as-dependencies.html`）
-- [ ] 30-dependencies-sub-dependencies 子依赖 ⭐（`fastapi-official-guides/tutorial/30-dependencies-sub-dependencies.html`）
-- [ ] 31-dependencies-dependencies-in-path-operation-decorators 装饰器中的依赖（`fastapi-official-guides/tutorial/31-dependencies-dependencies-in-path-operation-decorators.html`）
-- [ ] 32-dependencies-global-dependencies 全局依赖（`fastapi-official-guides/tutorial/32-dependencies-global-dependencies.html`）
-- [ ] 33-dependencies-dependencies-with-yield yield 依赖（资源释放） ⭐（`fastapi-official-guides/tutorial/33-dependencies-dependencies-with-yield.html`）
-- [ ] 34-security 安全总览（`fastapi-official-guides/tutorial/34-security.html`）
-- [ ] 35-security-first-steps 安全第一步 OAuth2 密码模式（`fastapi-official-guides/tutorial/35-security-first-steps.html`）
-- [ ] 36-security-get-current-user 获取当前用户（`fastapi-official-guides/tutorial/36-security-get-current-user.html`）
-- [ ] 37-security-simple-oauth2 简单 OAuth2（`fastapi-official-guides/tutorial/37-security-simple-oauth2.html`）
-- [ ] 38-security-oauth2-jwt OAuth2 与 JWT（`fastapi-official-guides/tutorial/38-security-oauth2-jwt.html`）
-- [ ] 39-middleware 中间件（`fastapi-official-guides/tutorial/39-middleware.html`）
-- [ ] 40-cors 跨域 CORS（`fastapi-official-guides/tutorial/40-cors.html`）
-- [ ] 41-sql-databases SQL 数据库 ⭐（`fastapi-official-guides/tutorial/41-sql-databases.html`）
-- [ ] 42-bigger-applications 大型应用拆分 APIRouter ⭐（`fastapi-official-guides/tutorial/42-bigger-applications.html`）
-- [ ] 43-stream-json-lines 流式 JSON Lines ⭐（`fastapi-official-guides/tutorial/43-stream-json-lines.html`）
-- [ ] 44-server-sent-events 服务器推送事件 SSE ⭐（`fastapi-official-guides/tutorial/44-server-sent-events.html`）
-- [ ] 45-background-tasks 后台任务（`fastapi-official-guides/tutorial/45-background-tasks.html`）
-- [ ] 46-metadata 元数据与文档地址（`fastapi-official-guides/tutorial/46-metadata.html`）
-- [ ] 47-frontend 前端集成（`fastapi-official-guides/tutorial/47-frontend.html`）
-- [ ] 48-static-files 静态文件（`fastapi-official-guides/tutorial/48-static-files.html`）
-- [ ] 49-testing 测试 TestClient ⭐ ✅（`fastapi-official-guides/tutorial/49-testing.html`）
-- [ ] 50-debugging 调试（`fastapi-official-guides/tutorial/50-debugging.html`）
+- [ ] 00-async 异步入门 async/await ⭐（https://fastapi.tiangolo.com/tutorial/async/）
+- [ ] 00-tutorial 教程总览（https://fastapi.tiangolo.com/tutorial/tutorial/）
+- [ ] 01-first-steps 第一步：创建应用与第一个接口 ⭐ ✅（https://fastapi.tiangolo.com/tutorial/first-steps/）
+- [ ] 02-path-params 路径参数 ⭐ ✅（https://fastapi.tiangolo.com/tutorial/path-params/）
+- [ ] 03-query-params 查询参数 ⭐（https://fastapi.tiangolo.com/tutorial/query-params/）
+- [ ] 04-body 请求体 ⭐ ✅（https://fastapi.tiangolo.com/tutorial/body/）
+- [ ] 05-query-params-str-validations 查询参数字符串校验 ⭐（https://fastapi.tiangolo.com/tutorial/query-params-str-validations/）
+- [ ] 06-path-params-numeric-validations 路径参数数值校验 ⭐（https://fastapi.tiangolo.com/tutorial/path-params-numeric-validations/）
+- [ ] 07-query-param-models 查询参数模型（https://fastapi.tiangolo.com/tutorial/query-param-models/）
+- [ ] 08-body-multiple-params 请求体多参数（https://fastapi.tiangolo.com/tutorial/body-multiple-params/）
+- [ ] 09-body-fields 请求体字段 Field ⭐（https://fastapi.tiangolo.com/tutorial/body-fields/）
+- [ ] 10-body-nested-models 嵌套模型 ⭐（https://fastapi.tiangolo.com/tutorial/body-nested-models/）
+- [ ] 11-schema-extra-example Schema 示例数据（https://fastapi.tiangolo.com/tutorial/schema-extra-example/）
+- [ ] 12-extra-data-types 额外数据类型（https://fastapi.tiangolo.com/tutorial/extra-data-types/）
+- [ ] 13-cookie-params Cookie 参数（https://fastapi.tiangolo.com/tutorial/cookie-params/）
+- [ ] 14-header-params 请求头参数（https://fastapi.tiangolo.com/tutorial/header-params/）
+- [ ] 15-cookie-param-models Cookie 参数模型（https://fastapi.tiangolo.com/tutorial/cookie-param-models/）
+- [ ] 16-header-param-models 请求头参数模型（https://fastapi.tiangolo.com/tutorial/header-param-models/）
+- [ ] 17-response-model 响应模型 ⭐（https://fastapi.tiangolo.com/tutorial/response-model/）
+- [ ] 18-extra-models 额外模型 ⭐（https://fastapi.tiangolo.com/tutorial/extra-models/）
+- [ ] 19-response-status-code 响应状态码 ⭐ ✅（https://fastapi.tiangolo.com/tutorial/response-status-code/）
+- [ ] 20-request-forms 表单请求（https://fastapi.tiangolo.com/tutorial/request-forms/）
+- [ ] 21-request-form-models 表单模型（https://fastapi.tiangolo.com/tutorial/request-form-models/）
+- [ ] 22-request-files 文件上传（https://fastapi.tiangolo.com/tutorial/request-files/）
+- [ ] 23-request-forms-and-files 表单与文件（https://fastapi.tiangolo.com/tutorial/request-forms-and-files/）
+- [ ] 24-handling-errors 错误处理 ⭐ ✅（https://fastapi.tiangolo.com/tutorial/handling-errors/）
+- [ ] 25-path-operation-configuration 路径操作配置（https://fastapi.tiangolo.com/tutorial/path-operation-configuration/）
+- [ ] 26-encoder JSON 编码器 jsonable_encoder（https://fastapi.tiangolo.com/tutorial/encoder/）
+- [ ] 27-body-updates 请求体更新 PUT/PATCH（https://fastapi.tiangolo.com/tutorial/body-updates/）
+- [ ] 28-dependencies 依赖注入入门 ⭐（https://fastapi.tiangolo.com/tutorial/dependencies/）
+- [ ] 29-dependencies-classes-as-dependencies 类作为依赖（https://fastapi.tiangolo.com/tutorial/dependencies-classes-as-dependencies/）
+- [ ] 30-dependencies-sub-dependencies 子依赖 ⭐（https://fastapi.tiangolo.com/tutorial/dependencies-sub-dependencies/）
+- [ ] 31-dependencies-dependencies-in-path-operation-decorators 装饰器中的依赖（https://fastapi.tiangolo.com/tutorial/dependencies-dependencies-in-path-operation-decorators/）
+- [ ] 32-dependencies-global-dependencies 全局依赖（https://fastapi.tiangolo.com/tutorial/dependencies-global-dependencies/）
+- [ ] 33-dependencies-dependencies-with-yield yield 依赖（资源释放） ⭐（https://fastapi.tiangolo.com/tutorial/dependencies-dependencies-with-yield/）
+- [ ] 34-security 安全总览（https://fastapi.tiangolo.com/tutorial/security/）
+- [ ] 35-security-first-steps 安全第一步 OAuth2 密码模式（https://fastapi.tiangolo.com/tutorial/security-first-steps/）
+- [ ] 36-security-get-current-user 获取当前用户（https://fastapi.tiangolo.com/tutorial/security-get-current-user/）
+- [ ] 37-security-simple-oauth2 简单 OAuth2（https://fastapi.tiangolo.com/tutorial/security-simple-oauth2/）
+- [ ] 38-security-oauth2-jwt OAuth2 与 JWT（https://fastapi.tiangolo.com/tutorial/security-oauth2-jwt/）
+- [ ] 39-middleware 中间件（https://fastapi.tiangolo.com/tutorial/middleware/）
+- [ ] 40-cors 跨域 CORS（https://fastapi.tiangolo.com/tutorial/cors/）
+- [ ] 41-sql-databases SQL 数据库 ⭐（https://fastapi.tiangolo.com/tutorial/sql-databases/）
+- [ ] 42-bigger-applications 大型应用拆分 APIRouter ⭐（https://fastapi.tiangolo.com/tutorial/bigger-applications/）
+- [ ] 43-stream-json-lines 流式 JSON Lines ⭐（https://fastapi.tiangolo.com/tutorial/stream-json-lines/）
+- [ ] 44-server-sent-events 服务器推送事件 SSE ⭐（https://fastapi.tiangolo.com/tutorial/server-sent-events/）
+- [ ] 45-background-tasks 后台任务（https://fastapi.tiangolo.com/tutorial/background-tasks/）
+- [ ] 46-metadata 元数据与文档地址（https://fastapi.tiangolo.com/tutorial/metadata/）
+- [ ] 47-frontend 前端集成（https://fastapi.tiangolo.com/tutorial/frontend/）
+- [ ] 48-static-files 静态文件（https://fastapi.tiangolo.com/tutorial/static-files/）
+- [ ] 49-testing 测试 TestClient ⭐ ✅（https://fastapi.tiangolo.com/tutorial/testing/）
+- [ ] 50-debugging 调试（https://fastapi.tiangolo.com/tutorial/debugging/）
 
 ## 阶段 2：进阶主题（advanced，共 39 节）
 
-- [ ] 00-advanced 进阶总览（`fastapi-official-guides/advanced/00-advanced.html`）
-- [ ] 01-stream-data 流式数据 ⭐（`fastapi-official-guides/advanced/01-stream-data.html`）
-- [ ] 02-path-operation-advanced-configuration 路径操作高级配置（`fastapi-official-guides/advanced/02-path-operation-advanced-configuration.html`）
-- [ ] 03-additional-status-codes 额外状态码（`fastapi-official-guides/advanced/03-additional-status-codes.html`）
-- [ ] 04-response-directly 直接返回响应（`fastapi-official-guides/advanced/04-response-directly.html`）
-- [ ] 05-custom-response 自定义响应（`fastapi-official-guides/advanced/05-custom-response.html`）
-- [ ] 06-additional-responses 额外响应定义（`fastapi-official-guides/advanced/06-additional-responses.html`）
-- [ ] 07-response-cookies 响应 Cookie（`fastapi-official-guides/advanced/07-response-cookies.html`）
-- [ ] 08-response-headers 响应头（`fastapi-official-guides/advanced/08-response-headers.html`）
-- [ ] 09-response-change-status-code 修改响应状态码（`fastapi-official-guides/advanced/09-response-change-status-code.html`）
-- [ ] 10-advanced-dependencies 高级依赖（`fastapi-official-guides/advanced/10-advanced-dependencies.html`）
-- [ ] 11-security 安全进阶（`fastapi-official-guides/advanced/11-security.html`）
-- [ ] 12-security-oauth2-scopes OAuth2 作用域（`fastapi-official-guides/advanced/12-security-oauth2-scopes.html`）
-- [ ] 13-security-http-basic-auth HTTP 基本认证（`fastapi-official-guides/advanced/13-security-http-basic-auth.html`）
-- [ ] 14-using-request-directly 直接使用 Request 对象（`fastapi-official-guides/advanced/14-using-request-directly.html`）
-- [ ] 15-dataclasses dataclass 支持（`fastapi-official-guides/advanced/15-dataclasses.html`）
-- [ ] 16-middleware 中间件进阶（`fastapi-official-guides/advanced/16-middleware.html`）
-- [ ] 17-sub-applications 子应用挂载（`fastapi-official-guides/advanced/17-sub-applications.html`）
-- [ ] 18-behind-a-proxy 反向代理之后（`fastapi-official-guides/advanced/18-behind-a-proxy.html`）
-- [ ] 19-templates 模板引擎（`fastapi-official-guides/advanced/19-templates.html`）
-- [ ] 20-websockets WebSockets（`fastapi-official-guides/advanced/20-websockets.html`）
-- [ ] 21-lifespan 生命周期事件 lifespan ⭐（`fastapi-official-guides/advanced/21-lifespan.html`）
-- [ ] 22-opentelemetry OpenTelemetry 可观测性（`fastapi-official-guides/advanced/22-opentelemetry.html`）
-- [ ] 23-testing-websockets 测试 WebSockets（`fastapi-official-guides/advanced/23-testing-websockets.html`）
-- [ ] 24-testing-lifespan 测试 lifespan（`fastapi-official-guides/advanced/24-testing-lifespan.html`）
-- [ ] 25-testing-dependencies 测试依赖覆盖 ⭐（`fastapi-official-guides/advanced/25-testing-dependencies.html`）
-- [ ] 26-async-tests 异步测试 ⭐（`fastapi-official-guides/advanced/26-async-tests.html`）
-- [ ] 27-settings 配置与环境变量 ⭐（`fastapi-official-guides/advanced/27-settings.html`）
-- [ ] 28-openapi-callbacks OpenAPI 回调（`fastapi-official-guides/advanced/28-openapi-callbacks.html`）
-- [ ] 29-openapi-webhooks OpenAPI Webhooks（`fastapi-official-guides/advanced/29-openapi-webhooks.html`）
-- [ ] 30-wsgi WSGI 兼容（`fastapi-official-guides/advanced/30-wsgi.html`）
-- [ ] 31-generate-clients 生成客户端（`fastapi-official-guides/advanced/31-generate-clients.html`）
-- [ ] 32-advanced-python-types 高级 Python 类型（`fastapi-official-guides/advanced/32-advanced-python-types.html`）
-- [ ] 33-json-base64-bytes JSON 中的 base64 字节（`fastapi-official-guides/advanced/33-json-base64-bytes.html`）
-- [ ] 34-strict-content-type 严格 Content-Type（`fastapi-official-guides/advanced/34-strict-content-type.html`）
-- [ ] 35-request-body-limits 请求体大小限制（`fastapi-official-guides/advanced/35-request-body-limits.html`）
-- [ ] 36-fastapi-cli FastAPI CLI（`fastapi-official-guides/advanced/36-fastapi-cli.html`）
-- [ ] 37-editor-support 编辑器支持（`fastapi-official-guides/advanced/37-editor-support.html`）
-- [ ] 38-ai-development AI 辅助开发（`fastapi-official-guides/advanced/38-ai-development.html`）
+- [ ] 00-advanced 进阶总览（https://fastapi.tiangolo.com/advanced/advanced/）
+- [ ] 01-stream-data 流式数据 ⭐（https://fastapi.tiangolo.com/advanced/stream-data/）
+- [ ] 02-path-operation-advanced-configuration 路径操作高级配置（https://fastapi.tiangolo.com/advanced/path-operation-advanced-configuration/）
+- [ ] 03-additional-status-codes 额外状态码（https://fastapi.tiangolo.com/advanced/additional-status-codes/）
+- [ ] 04-response-directly 直接返回响应（https://fastapi.tiangolo.com/advanced/response-directly/）
+- [ ] 05-custom-response 自定义响应（https://fastapi.tiangolo.com/advanced/custom-response/）
+- [ ] 06-additional-responses 额外响应定义（https://fastapi.tiangolo.com/advanced/additional-responses/）
+- [ ] 07-response-cookies 响应 Cookie（https://fastapi.tiangolo.com/advanced/response-cookies/）
+- [ ] 08-response-headers 响应头（https://fastapi.tiangolo.com/advanced/response-headers/）
+- [ ] 09-response-change-status-code 修改响应状态码（https://fastapi.tiangolo.com/advanced/response-change-status-code/）
+- [ ] 10-advanced-dependencies 高级依赖（https://fastapi.tiangolo.com/advanced/advanced-dependencies/）
+- [ ] 11-security 安全进阶（https://fastapi.tiangolo.com/advanced/security/）
+- [ ] 12-security-oauth2-scopes OAuth2 作用域（https://fastapi.tiangolo.com/advanced/security-oauth2-scopes/）
+- [ ] 13-security-http-basic-auth HTTP 基本认证（https://fastapi.tiangolo.com/advanced/security-http-basic-auth/）
+- [ ] 14-using-request-directly 直接使用 Request 对象（https://fastapi.tiangolo.com/advanced/using-request-directly/）
+- [ ] 15-dataclasses dataclass 支持（https://fastapi.tiangolo.com/advanced/dataclasses/）
+- [ ] 16-middleware 中间件进阶（https://fastapi.tiangolo.com/advanced/middleware/）
+- [ ] 17-sub-applications 子应用挂载（https://fastapi.tiangolo.com/advanced/sub-applications/）
+- [ ] 18-behind-a-proxy 反向代理之后（https://fastapi.tiangolo.com/advanced/behind-a-proxy/）
+- [ ] 19-templates 模板引擎（https://fastapi.tiangolo.com/advanced/templates/）
+- [ ] 20-websockets WebSockets（https://fastapi.tiangolo.com/advanced/websockets/）
+- [ ] 21-lifespan 生命周期事件 lifespan ⭐（https://fastapi.tiangolo.com/advanced/lifespan/）
+- [ ] 22-opentelemetry OpenTelemetry 可观测性（https://fastapi.tiangolo.com/advanced/opentelemetry/）
+- [ ] 23-testing-websockets 测试 WebSockets（https://fastapi.tiangolo.com/advanced/testing-websockets/）
+- [ ] 24-testing-lifespan 测试 lifespan（https://fastapi.tiangolo.com/advanced/testing-lifespan/）
+- [ ] 25-testing-dependencies 测试依赖覆盖 ⭐（https://fastapi.tiangolo.com/advanced/testing-dependencies/）
+- [ ] 26-async-tests 异步测试 ⭐（https://fastapi.tiangolo.com/advanced/async-tests/）
+- [ ] 27-settings 配置与环境变量 ⭐（https://fastapi.tiangolo.com/advanced/settings/）
+- [ ] 28-openapi-callbacks OpenAPI 回调（https://fastapi.tiangolo.com/advanced/openapi-callbacks/）
+- [ ] 29-openapi-webhooks OpenAPI Webhooks（https://fastapi.tiangolo.com/advanced/openapi-webhooks/）
+- [ ] 30-wsgi WSGI 兼容（https://fastapi.tiangolo.com/advanced/wsgi/）
+- [ ] 31-generate-clients 生成客户端（https://fastapi.tiangolo.com/advanced/generate-clients/）
+- [ ] 32-advanced-python-types 高级 Python 类型（https://fastapi.tiangolo.com/advanced/advanced-python-types/）
+- [ ] 33-json-base64-bytes JSON 中的 base64 字节（https://fastapi.tiangolo.com/advanced/json-base64-bytes/）
+- [ ] 34-strict-content-type 严格 Content-Type（https://fastapi.tiangolo.com/advanced/strict-content-type/）
+- [ ] 35-request-body-limits 请求体大小限制（https://fastapi.tiangolo.com/advanced/request-body-limits/）
+- [ ] 36-fastapi-cli FastAPI CLI（https://fastapi.tiangolo.com/advanced/fastapi-cli/）
+- [ ] 37-editor-support 编辑器支持（https://fastapi.tiangolo.com/advanced/editor-support/）
+- [ ] 38-ai-development AI 辅助开发（https://fastapi.tiangolo.com/advanced/ai-development/）
 
 ## 阶段 3：部署（deployment，共 9 节）
 
-- [ ] 00-index 部署总览（`fastapi-official-guides/deployment/00-index.html`）
-- [ ] 01-versions 版本管理（`fastapi-official-guides/deployment/01-versions.html`）
-- [ ] 02-fastapicloud FastAPI Cloud（`fastapi-official-guides/deployment/02-fastapicloud.html`）
-- [ ] 03-https HTTPS（`fastapi-official-guides/deployment/03-https.html`）
-- [ ] 04-manually 手动部署（`fastapi-official-guides/deployment/04-manually.html`）
-- [ ] 05-concepts 部署概念（`fastapi-official-guides/deployment/05-concepts.html`）
-- [ ] 06-cloud 云部署（`fastapi-official-guides/deployment/06-cloud.html`）
-- [ ] 07-server-workers 服务器与 Worker（`fastapi-official-guides/deployment/07-server-workers.html`）
-- [ ] 08-docker Docker 部署（`fastapi-official-guides/deployment/08-docker.html`）
+- [ ] 00-index 部署总览（https://fastapi.tiangolo.com/deployment/index/）
+- [ ] 01-versions 版本管理（https://fastapi.tiangolo.com/deployment/versions/）
+- [ ] 02-fastapicloud FastAPI Cloud（https://fastapi.tiangolo.com/deployment/fastapicloud/）
+- [ ] 03-https HTTPS（https://fastapi.tiangolo.com/deployment/https/）
+- [ ] 04-manually 手动部署（https://fastapi.tiangolo.com/deployment/manually/）
+- [ ] 05-concepts 部署概念（https://fastapi.tiangolo.com/deployment/concepts/）
+- [ ] 06-cloud 云部署（https://fastapi.tiangolo.com/deployment/cloud/）
+- [ ] 07-server-workers 服务器与 Worker（https://fastapi.tiangolo.com/deployment/server-workers/）
+- [ ] 08-docker Docker 部署（https://fastapi.tiangolo.com/deployment/docker/）
 
 ## 阶段 4：配套知识（贯穿 12 周）
 
