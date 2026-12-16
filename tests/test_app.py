@@ -53,9 +53,20 @@ def test_unknown_tool_rejected(monkeypatch):
     assert r.status_code == 422
     assert "未知工具" in r.json()["detail"]
 
-
 def test_malformed_model_output_rejected(monkeypatch):
     monkeypatch.setattr("app.mock_llm", lambda text: {"args": {}})
     r = client.post("/agent", json={"text": "calc 1+1"})
     assert r.status_code == 422
     assert "模型输出" in r.json()["detail"]
+
+def test_missing_tool_args_rejected(monkeypatch):
+    monkeypatch.setattr("app.mock_llm", lambda text: {"tool": "calculator", "args": {}})
+    r = client.post("/agent", json={"text": "calc 1+1"})
+    assert r.status_code == 422
+    assert "工具执行失败" in r.json()["detail"]
+
+def test_wrong_arg_type_rejected(monkeypatch):
+    monkeypatch.setattr("app.mock_llm", lambda text: {"tool": "calculator", "args": {"expr": 123}})
+    r = client.post("/agent", json={"text": "calc 1+1"})
+    assert r.status_code == 422
+    assert "工具执行失败" in r.json()["detail"]
