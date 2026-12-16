@@ -4,7 +4,7 @@
 试：  curl -X POST localhost:8000/agent -H 'content-type: application/json' \
         -d '{"text": "calc 12*8+5"}'
 """
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
 from agent_tools import TOOLS, mock_llm
@@ -45,5 +45,5 @@ def agent(req: AgentRequest) -> dict:
     try:
         result = fn(**call["args"])
     except Exception as e:
-        result = f"工具执行失败，已兜底: {e}"
+        raise HTTPException(status_code=422, detail=f"工具执行失败: {e}")
     return {"tool": call["tool"], "args": call["args"], "result": result}
