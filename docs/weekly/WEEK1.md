@@ -47,7 +47,7 @@
 
 ## 第 2 周模型选型（已定）
 
-哆啦小站 OpenAI 兼容接口，`base_url = https://open.cdn01.cn/v1`，模型 `deepseek-v4.1-flash-1214`。Tool Calling 与流式输出已实测通过。Key 只放本地 `.env`，不进 Git；保留 mock 模式，没 Key 时测试仍全绿。详见 `docs/learning/week1/week1-fastapi.md`。
+哆啦小站 OpenAI 兼容接口，`base_url = https://open.cdn01.cn/v1`，模型 `deepseek-v4.1-flash-1214`。Tool Calling 与流式输出已实测通过。Key 只放本地 `.env`，不进 Git；保留 mock 模式，没 Key 时测试仍全绿。详见 `docs/learning/weeks/week1/week1-fastapi.md`。
 
 ## 复盘
 
