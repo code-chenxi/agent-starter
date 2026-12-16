@@ -100,7 +100,7 @@ Pydantic 模型是「数据长什么样」的声明。继承 `BaseModel` 后，�
 
 ## 第 2 周模型选型（W01-T06）
 
-选定：哆啦小站（OpenAI 兼容接口），`base_url = https://open.cdn01.cn/v1`，模型 `deepseek-v4.1-flash`。
+选定：哆啦小站（OpenAI 兼容接口），`base_url = https://open.cdn01.cn/v1`，模型 `deepseek-v4.1-flash-1214`。
 
 最小验证已通过（2026-12-16，经本地网关转发实测）：
 
