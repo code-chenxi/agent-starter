@@ -97,3 +97,15 @@ Pydantic 模型是「数据长什么样」的声明。继承 `BaseModel` 后，�
 ## 小结
 
 第 1 周原理回补完成：uvicorn 管网络、FastAPI 管翻译分发、Pydantic 管数据合同、状态码管错误语义。后续接真实模型时，新增的只是模型调用层，这套接口与校验骨架不变。
+
+## 第 2 周模型选型（W01-T06）
+
+选定：哆啦小站（OpenAI 兼容接口），`base_url = https://open.cdn01.cn/v1`，模型 `deepseek-v4.1-flash`。
+
+最小验证已通过（2026-12-16，经本地网关转发实测）：
+
+- Tool Calling：模型正确请求 `calculator` 工具，参数 `{"expr": "12*8+5"}`，结构可被第 1 周的校验层接收
+- 流式输出：正常逐段返回，以 `[DONE]` 结束
+- 用量统计：响应含 token usage，可用于成本记录
+
+项目侧配置原则：Key 只放本地 `.env`（`MODEL_BASE_URL`、`MODEL_API_KEY`、`MODEL_NAME`），不进 Git、不发聊天；保留 mock 模式，没 Key 时现有测试仍全绿。
