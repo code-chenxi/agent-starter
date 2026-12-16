@@ -42,18 +42,18 @@
 
 ## 目录规划
 
-本文件是阶段 0 的入口（计划 + 进度索引）。每次学习一篇笔记，学完才建，不预建空文件：
+本文件是阶段 0 的入口（计划 + 进度索引）。自学模式：每次学习由 Muse 推送一篇讲解文档（本目录）+ 一份可运行示例代码（仓库根目录 `examples/stage0/`，代码与文档分开、按阶段分子文件夹），学习者 Pull 下来自己看、自己跑，不懂再问。笔记文件学完才建，不预建空文件：
 
 | 次 | 笔记文件（学完后创建） | 内容 |
 |---|---|---|
-| 第 1 次 | `01-functions-and-types.md` | 0.1 函数、0.2 类型注解 |
+| 第 1 次 | [01-basic-syntax-functions-types.md](01-basic-syntax-functions-types.md) | 0.1 基础语法与函数、0.2 类型注解；代码 `examples/stage0/01_basic_syntax_functions_types.py` |
 | 第 2 次 | `02-classes-and-decorators.md` | 0.3 类、0.4 装饰器 |
 | 第 3 次 | `03-exceptions-with-generators.md` | 0.5 异常、0.6 with、0.7 生成器 |
 | 第 4 次 | `04-async-modules-venv.md` | 0.8 async/await、0.9 模块、0.10 虚拟环境 |
 | 第 5 次 | `05-http-json-rest.md` | 0.11 HTTP、0.12 JSON、0.13 REST |
 | 第 6 次 | `06-pydantic-git-and-review.md` | 0.14 Pydantic、0.15 命令行与 Git、阶段验收 |
 
-练习代码不进仓库，在本地临时文件里写；只有讲清并验收过的结论进笔记。
+示例代码进 `examples/stage0/`，与本文档同编号对应；自己改着玩的练习不用提交。
 
 ## 记录方式
 
