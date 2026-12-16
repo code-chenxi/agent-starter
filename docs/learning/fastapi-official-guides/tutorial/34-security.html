@@ -1,0 +1,113 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>安全性 - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"></head><body><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html" aria-current="page">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="../about/00-index.html">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><aside class="offline-sidebar" aria-label="文档目录"><a class="offline-guide-link" href="../python-types/00-python-types.html">Python 类型提示简介</a><a class="offline-guide-link" href="00-async.html">并发 async / await</a><div class="offline-chapter-nav"><a class="offline-chapter-home" href="00-tutorial.html">教程 - 用户指南</a><details class="offline-chapter-list" open><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="01-first-steps.html">第一步</a></li><li><a href="02-path-params.html">路径参数</a></li><li><a href="03-query-params.html">查询参数</a></li><li><a href="04-body.html">请求体</a></li><li><a href="05-query-params-str-validations.html">查询参数和字符串校验</a></li><li><a href="06-path-params-numeric-validations.html">路径参数和数值校验</a></li><li><a href="07-query-param-models.html">查询参数模型</a></li><li><a href="08-body-multiple-params.html">请求体 - 多个参数</a></li><li><a href="09-body-fields.html">请求体 - 字段</a></li><li><a href="10-body-nested-models.html">请求体 - 嵌套模型</a></li><li><a href="11-schema-extra-example.html">声明请求示例数据</a></li><li><a href="12-extra-data-types.html">额外数据类型</a></li><li><a href="13-cookie-params.html">Cookie 参数</a></li><li><a href="14-header-params.html">Header 参数</a></li><li><a href="15-cookie-param-models.html">Cookie 参数模型</a></li><li><a href="16-header-param-models.html">Header 参数模型</a></li><li><a href="17-response-model.html">响应模型 - 返回类型</a></li><li><a href="18-extra-models.html">更多模型</a></li><li><a href="19-response-status-code.html">响应状态码</a></li><li><a href="20-request-forms.html">表单数据</a></li><li><a href="21-request-form-models.html">表单模型</a></li><li><a href="22-request-files.html">请求文件</a></li><li><a href="23-request-forms-and-files.html">请求表单与文件</a></li><li><a href="24-handling-errors.html">处理错误</a></li><li><a href="25-path-operation-configuration.html">路径操作配置</a></li><li><a href="26-encoder.html">JSON 兼容编码器</a></li><li><a href="27-body-updates.html">请求体 - 更新数据</a></li><li><a href="28-dependencies.html">依赖项</a></li><li class="subchapter"><a href="29-dependencies-classes-as-dependencies.html">类作为依赖项</a></li><li class="subchapter"><a href="30-dependencies-sub-dependencies.html">子依赖项</a></li><li class="subchapter"><a href="31-dependencies-dependencies-in-path-operation-decorators.html">路径操作装饰器依赖项</a></li><li class="subchapter"><a href="32-dependencies-global-dependencies.html">全局依赖项</a></li><li class="subchapter"><a href="33-dependencies-dependencies-with-yield.html">使用 yield 的依赖项</a></li><li><a href="34-security.html" aria-current="page">安全性</a></li><li class="subchapter"><a href="35-security-first-steps.html">安全 - 第一步</a></li><li class="subchapter"><a href="36-security-get-current-user.html">获取当前用户</a></li><li class="subchapter"><a href="37-security-simple-oauth2.html">OAuth2 实现简单的 Password 和 Bearer 验证</a></li><li class="subchapter"><a href="38-security-oauth2-jwt.html">使用密码（及哈希）的 OAuth2，基于 JWT 的 Bearer 令牌</a></li><li><a href="39-middleware.html">中间件</a></li><li><a href="40-cors.html">CORS（跨域资源共享）</a></li><li><a href="41-sql-databases.html">SQL（关系型）数据库</a></li><li><a href="42-bigger-applications.html">更大的应用 - 多个文件</a></li><li><a href="43-stream-json-lines.html">流式传输 JSON Lines</a></li><li><a href="44-server-sent-events.html">服务器发送事件（SSE）</a></li><li><a href="45-background-tasks.html">后台任务</a></li><li><a href="46-metadata.html">元数据和文档 URL</a></li><li><a href="47-frontend.html">前端</a></li><li><a href="48-static-files.html">静态文件</a></li><li><a href="49-testing.html">测试</a></li><li><a href="50-debugging.html">调试</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../advanced/00-advanced.html">高级用户指南</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../advanced/01-stream-data.html">流式数据</a></li><li><a href="../advanced/02-path-operation-advanced-configuration.html">路径操作的高级配置</a></li><li><a href="../advanced/03-additional-status-codes.html">额外的状态码</a></li><li><a href="../advanced/04-response-directly.html">直接返回响应</a></li><li><a href="../advanced/05-custom-response.html">自定义响应 - HTML、流、文件等</a></li><li><a href="../advanced/06-additional-responses.html">OpenAPI 中的附加响应</a></li><li><a href="../advanced/07-response-cookies.html">响应 Cookies</a></li><li><a href="../advanced/08-response-headers.html">响应头</a></li><li><a href="../advanced/09-response-change-status-code.html">响应 - 更改状态码</a></li><li><a href="../advanced/10-advanced-dependencies.html">高级依赖项</a></li><li><a href="../advanced/11-security.html">高级安全</a></li><li class="subchapter"><a href="../advanced/12-security-oauth2-scopes.html">OAuth2 作用域</a></li><li class="subchapter"><a href="../advanced/13-security-http-basic-auth.html">HTTP 基础授权</a></li><li><a href="../advanced/14-using-request-directly.html">直接使用 Request</a></li><li><a href="../advanced/15-dataclasses.html">使用数据类</a></li><li><a href="../advanced/16-middleware.html">高级中间件</a></li><li><a href="../advanced/17-sub-applications.html">子应用 - 挂载</a></li><li><a href="../advanced/18-behind-a-proxy.html">使用代理</a></li><li><a href="../advanced/19-templates.html">模板</a></li><li><a href="../advanced/20-websockets.html">WebSockets</a></li><li><a href="../advanced/21-lifespan.html">Lifespan Dependencies</a></li><li><a href="../advanced/22-opentelemetry.html">OpenTelemetry</a></li><li><a href="../advanced/23-testing-websockets.html">测试 WebSockets</a></li><li><a href="../advanced/24-testing-lifespan.html">Testing Lifespan Dependencies</a></li><li><a href="../advanced/25-testing-dependencies.html">使用覆盖测试依赖项</a></li><li><a href="../advanced/26-async-tests.html">异步测试</a></li><li><a href="../advanced/27-settings.html">设置和环境变量</a></li><li><a href="../advanced/28-openapi-callbacks.html">OpenAPI 回调</a></li><li><a href="../advanced/29-openapi-webhooks.html">OpenAPI 网络钩子</a></li><li><a href="../advanced/30-wsgi.html">包含 WSGI - Flask，Django，其它</a></li><li><a href="../advanced/31-generate-clients.html">生成 SDK</a></li><li><a href="../advanced/32-advanced-python-types.html">高级 Python 类型</a></li><li><a href="../advanced/33-json-base64-bytes.html">在 JSON 中使用 Base64 表示字节</a></li><li><a href="../advanced/34-strict-content-type.html">严格的 Content-Type 检查</a></li><li><a href="../advanced/35-request-body-limits.html">请求体大小限制</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../deployment/00-index.html">部署</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../deployment/01-versions.html">关于 FastAPI 版本</a></li><li><a href="../deployment/02-fastapicloud.html">FastAPI Cloud</a></li><li><a href="../deployment/03-https.html">关于 HTTPS</a></li><li><a href="../deployment/04-manually.html">手动运行服务器</a></li><li><a href="../deployment/05-concepts.html">部署概念</a></li><li><a href="../deployment/06-cloud.html">在云服务商上部署 FastAPI</a></li><li><a href="../deployment/07-server-workers.html">服务器工作进程（Workers） - 使用 Uvicorn 的多工作进程模式</a></li><li><a href="../deployment/08-docker.html">容器中的 FastAPI - Docker</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../how-to/00-index.html">如何操作 - 诀窍</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../how-to/01-general.html">通用 - 如何操作 - 诀窍</a></li><li><a href="../how-to/02-migrate-from-pydantic-v1-to-pydantic-v2.html">从 Pydantic v1 迁移到 Pydantic v2</a></li><li><a href="../how-to/03-graphql.html">GraphQL</a></li><li><a href="../how-to/04-custom-request-and-route.html">自定义 Request 和 APIRoute 类</a></li><li><a href="../how-to/05-conditional-openapi.html">按条件配置 OpenAPI</a></li><li><a href="../how-to/06-extending-openapi.html">扩展 OpenAPI</a></li><li><a href="../how-to/07-separate-openapi-schemas.html">是否为输入和输出分别生成 OpenAPI JSON Schema</a></li><li><a href="../how-to/08-custom-docs-ui-assets.html">自托管自定义文档 UI 静态资源</a></li><li><a href="../how-to/09-configure-swagger-ui.html">配置 Swagger UI</a></li><li><a href="../how-to/10-testing-database.html">测试数据库</a></li><li><a href="../how-to/11-authentication-error-status-code.html">使用旧的 403 认证错误状态码</a></li></ol></details></div><a class="offline-guide-link" href="../advanced/36-fastapi-cli.html">FastAPI CLI</a><a class="offline-guide-link" href="../advanced/37-editor-support.html">编辑器支持</a><a class="offline-guide-link" href="../advanced/38-ai-development.html">使用 AI 开发</a></aside><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="security">安全性<a class="headerlink" href="#security" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="../advanced/38-ai-development.html">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/tutorial/security/">英文版本</a></p>
+</details>
+<p>有许多方法可以处理安全性、身份认证和授权等问题。</p>
+<p>而且这通常是一个复杂而「困难」的话题。</p>
+<p>在许多框架和系统中，仅处理安全性和身份认证就会花费大量的精力和代码（在许多情况下，可能占编写的所有代码的 50％ 或更多）。</p>
+<p><strong>FastAPI</strong> 提供了多种工具，可帮助你以标准的方式轻松、快速地处理<strong>安全性</strong>，而无需研究和学习所有的安全规范。</p>
+<p>但首先，让我们来看一些小的概念。</p>
+<h2 id="in-a-hurry">赶时间<a class="headerlink" href="#in-a-hurry" title="Permanent link">&para;</a></h2>
+<p>如果你不关心这些术语，而只需要<em>立即</em>通过基于用户名和密码的身份认证来增加安全性，请跳转到接下来的章节。</p>
+<h2 id="oauth2">OAuth2<a class="headerlink" href="#oauth2" title="Permanent link">&para;</a></h2>
+<p>OAuth2是一个规范，它定义了几种处理身份认证和授权的方法。</p>
+<p>它是一个相当广泛的规范，涵盖了一些复杂的使用场景。</p>
+<p>它包括了使用「第三方」进行身份认证的方法。</p>
+<p>这就是所有带有「使用 Facebook，Google，X (Twitter)，GitHub 登录」的系统背后所使用的机制。</p>
+<h3 id="oauth-1">OAuth 1<a class="headerlink" href="#oauth-1" title="Permanent link">&para;</a></h3>
+<p>有一个 OAuth 1，它与 OAuth2 完全不同，并且更为复杂，因为它直接包含了有关如何加密通信的规范。</p>
+<p>如今它已经不是很流行，没有被广泛使用了。</p>
+<p>OAuth2 没有指定如何加密通信，它期望你为应用程序使用 HTTPS 进行通信。</p>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>在有关<strong>部署</strong>的章节中，你将了解如何使用 Traefik 和 Let's Encrypt 免费设置 HTTPS。</p>
+</div>
+<h2 id="openid-connect">OpenID Connect<a class="headerlink" href="#openid-connect" title="Permanent link">&para;</a></h2>
+<p>OpenID Connect 是另一个基于 <strong>OAuth2</strong> 的规范。</p>
+<p>它只是扩展了 OAuth2，并明确了一些在 OAuth2 中相对模糊的内容，以尝试使其更具互操作性。</p>
+<p>例如，Google 登录使用 OpenID Connect（底层使用OAuth2）。</p>
+<p>但是 Facebook 登录不支持 OpenID Connect。它具有自己的 OAuth2 风格。</p>
+<h3 id="openid-not-openid-connect">OpenID（非「OpenID Connect」）<a class="headerlink" href="#openid-not-openid-connect" title="Permanent link">&para;</a></h3>
+<p>还有一个「OpenID」规范。它试图解决与 <strong>OpenID Connect</strong> 相同的问题，但它不是基于 OAuth2。</p>
+<p>因此，它是一个完整的附加系统。</p>
+<p>如今它已经不是很流行，没有被广泛使用了。</p>
+<h2 id="openapi">OpenAPI<a class="headerlink" href="#openapi" title="Permanent link">&para;</a></h2>
+<p>OpenAPI（以前称为 Swagger）是用于构建 API 的开放规范（现已成为 Linux Foundation 的一部分）。</p>
+<p><strong>FastAPI</strong> 基于 <strong>OpenAPI</strong>。</p>
+<p>这就是使多个自动交互式文档界面，代码生成等成为可能的原因。</p>
+<p>OpenAPI 有一种定义多个安全「方案」的方法。</p>
+<p>通过使用它们，你可以利用所有这些基于标准的工具，包括这些交互式文档系统。</p>
+<p>OpenAPI 定义了以下安全方案：</p>
+<ul>
+<li><code>apiKey</code>：一个特定于应用程序的密钥，可以来自：<ul>
+<li>查询参数。</li>
+<li>请求头。</li>
+<li>cookie。</li>
+</ul>
+</li>
+<li><code>http</code>：标准的 HTTP 身份认证系统，包括：<ul>
+<li><code>bearer</code>: 一个值为 <code>Bearer</code> 加令牌字符串的 <code>Authorization</code> 请求头。这是从 OAuth2 继承的。</li>
+<li>HTTP Basic 认证方式。</li>
+<li>HTTP Digest，等等。</li>
+</ul>
+</li>
+<li><code>oauth2</code>：所有的 OAuth2 处理安全性的方式（称为「流程」）。
+    *以下几种流程适合构建 OAuth 2.0 身份认证的提供者（例如 Google，Facebook，X (Twitter)，GitHub 等）：
+        * <code>implicit</code>
+        * <code>clientCredentials</code>
+        * <code>authorizationCode</code><ul>
+<li>但是有一个特定的「流程」可以完美地用于直接在同一应用程序中处理身份认证：<ul>
+<li><code>password</code>：接下来的几章将介绍它的示例。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><code>openIdConnect</code>：提供了一种定义如何自动发现 OAuth2 身份认证数据的方法。<ul>
+<li>此自动发现机制是 OpenID Connect 规范中定义的内容。</li>
+</ul>
+</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>集成其他身份认证/授权提供者（例如Google，Facebook，X (Twitter)，GitHub等）也是可能的，而且较为容易。</p>
+<p>最复杂的问题是创建一个像这样的身份认证/授权提供程序，但是 <strong>FastAPI</strong> 为你提供了轻松完成任务的工具，同时为你解决了重活。</p>
+</div>
+<h2 id="fastapi-utilities"><strong>FastAPI</strong> 实用工具<a class="headerlink" href="#fastapi-utilities" title="Permanent link">&para;</a></h2>
+<p>FastAPI 在 <code>fastapi.security</code> 模块中为每个安全方案提供了几种工具，这些工具简化了这些安全机制的使用方法。</p>
+<p>在接下来的章节中，你将看到如何使用 <strong>FastAPI</strong> 所提供的这些工具为你的 API 增加安全性。</p>
+<p>而且你还将看到它如何自动地被集成到交互式文档系统中。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="33-dependencies-dependencies-with-yield.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>使用 yield 的依赖项</span></a><a class="pn-next" href="35-security-first-steps.html"><span class="pn-label">下一页</span><span class="pn-title">安全 - 第一步<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#in-a-hurry">赶时间</a></li><li><a href="#oauth2">OAuth2</a></li><li class="subheading"><a href="#oauth-1">OAuth 1</a></li><li><a href="#openid-connect">OpenID Connect</a></li><li class="subheading"><a href="#openid-not-openid-connect">OpenID（非「OpenID Connect」）</a></li><li><a href="#openapi">OpenAPI</a></li><li><a href="#fastapi-utilities">FastAPI 实用工具</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/tutorial/security/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"></script></body></html>

@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>历史、设计、未来 - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"offline-reading.css"></head><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="00-index.html" aria-current="page">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><aside class="offline-sidebar" aria-label="关于目录"><a class="offline-guide-link" href="01-alternatives.html">替代方案、灵感与对比</a><a class="offline-guide-link" href="02-history-design-future.html" aria-current="page">历史、设计、未来</a><a class="offline-guide-link" href="03-benchmarks.html">基准测试</a><a class="offline-guide-link" href="04-management.html">Repository Management</a></aside><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="history-design-and-future">历史、设计、未来<a class="headerlink" href="#history-design-and-future" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="https://fastapi.tiangolo.com/zh/ai-development/">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/history-design-future/">英文版本</a></p>
+</details>
+<p>不久前，<a href="https://github.com/fastapi/fastapi/issues/3#issuecomment-454956920">曾有 <strong>FastAPI</strong> 用户问过</a>：</p>
+<blockquote>
+<p>这个项目有怎样的历史？好像它只用了几周就从默默无闻变得众所周知...</p>
+</blockquote>
+<p>在此，我们简单回顾一下 <strong>FastAPI</strong> 的历史。</p>
+<h2 id="alternatives">备选方案<a class="headerlink" href="#alternatives" title="Permanent link">&para;</a></h2>
+<p>有那么几年，我曾领导数个开发团队为诸多复杂需求创建各种 API，这些需求包括机器学习、分布系统、异步任务、NoSQL 数据库等领域。</p>
+<p>作为工作的一部分，我需要调研很多备选方案、还要测试并且使用这些备选方案。</p>
+<p><strong>FastAPI</strong> 其实只是延续了这些前辈的历史。</p>
+<p>正如<a href="https://fastapi.tiangolo.com/zh/alternatives/">备选方案</a>一章所述：</p>
+<blockquote>
+<p>没有大家之前所做的工作，<strong>FastAPI</strong> 就不会存在。</p>
+<p>以前创建的这些工具为它的出现提供了灵感。</p>
+<p>在那几年中，我一直回避创建新的框架。首先，我尝试使用各种框架、插件、工具解决 <strong>FastAPI</strong> 现在的功能。</p>
+<p>但到了一定程度之后，我别无选择，只能从之前的工具中汲取最优思路，并以尽量好的方式把这些思路整合在一起，使用之前甚至是不支持的语言特性（Python 3.6+ 的类型提示），从而创建一个能满足我所有需求的框架。</p>
+</blockquote>
+<h2 id="investigation">调研<a class="headerlink" href="#investigation" title="Permanent link">&para;</a></h2>
+<p>通过使用之前所有的备选方案，我有机会从它们之中学到了很多东西，获取了很多想法，并以我和我的开发团队能想到的最好方式把这些思路整合成一体。</p>
+<p>例如，大家都清楚，在理想状态下，它应该基于标准的 Python 类型提示。</p>
+<p>而且，最好的方式是使用现有的标准。</p>
+<p>因此，甚至在开发 <strong>FastAPI</strong> 前，我就花了几个月的时间研究 OpenAPI、JSON Schema、OAuth2 等规范。深入理解它们之间的关系、重叠及区别之处。</p>
+<h2 id="design">设计<a class="headerlink" href="#design" title="Permanent link">&para;</a></h2>
+<p>然后，我又花了一些时间从用户角度（使用 FastAPI 的开发者）设计了开发者 <strong>API</strong>。</p>
+<p>同时，我还在最流行的 Python 代码编辑器中测试了很多思路，包括 PyCharm、VS Code、基于 Jedi 的编辑器。</p>
+<p>根据最新 <a href="https://www.jetbrains.com/research/python-developers-survey-2018/#development-tools">Python 开发者调研报告</a>显示，这几种编辑器覆盖了约 80% 的用户。</p>
+<p>也就是说，<strong>FastAPI</strong> 针对差不多 80% 的 Python 开发者使用的编辑器进行了测试，而且其它大多数编辑器的工作方式也与之类似，因此，<strong>FastAPI</strong> 的优势几乎能在所有编辑器上体现。</p>
+<p>通过这种方式，我就能找到尽可能减少代码重复的最佳方式，进而实现处处都有自动补全、类型提示与错误检查等支持。</p>
+<p>所有这些都是为了给开发者提供最佳的开发体验。</p>
+<h2 id="requirements">需求项<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
+<p>经过测试多种备选方案，我最终决定使用 <a href="https://pydantic.dev/docs/"><strong>Pydantic</strong></a>，并充分利用它的优势。</p>
+<p>我甚至为它做了不少贡献，让它完美兼容了 JSON Schema，支持多种方式定义约束声明，并基于多个编辑器，改进了它对编辑器支持（类型检查、自动补全）。</p>
+<p>在开发期间，我还为 <a href="https://starlette.dev/"><strong>Starlette</strong></a> 做了不少贡献，这是另一个关键需求项。</p>
+<h2 id="development">开发<a class="headerlink" href="#development" title="Permanent link">&para;</a></h2>
+<p>当我启动 <strong>FastAPI</strong> 开发的时候，绝大多数部件都已经就位，设计已经定义，需求项和工具也已经准备就绪，相关标准与规范的知识储备也非常清晰而新鲜。</p>
+<h2 id="future">未来<a class="headerlink" href="#future" title="Permanent link">&para;</a></h2>
+<p>至此，<strong>FastAPI</strong> 及其理念已经为很多人所用。</p>
+<p>对于很多用例，它比以前很多备选方案都更适用。</p>
+<p>很多开发者和开发团队已经依赖 <strong>FastAPI</strong> 开发他们的项目（包括我和我的团队）。</p>
+<p>但，<strong>FastAPI</strong> 仍有很多改进的余地，也还需要添加更多的功能。</p>
+<p><strong>FastAPI</strong> 前景光明。</p>
+<p>在此，我们衷心感谢<a href="https://fastapi.tiangolo.com/zh/help-fastapi/">你的帮助</a>。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="01-alternatives.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>替代方案、灵感与对比</span></a><a class="pn-next" href="03-benchmarks.html"><span class="pn-label">下一页</span><span class="pn-title">基准测试<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#alternatives">备选方案</a></li><li><a href="#investigation">调研</a></li><li><a href="#design">设计</a></li><li><a href="#requirements">需求项</a></li><li><a href="#development">开发</a></li><li><a href="#future">未来</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/history-design-future/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"offline-toc.js"></script></body></html>

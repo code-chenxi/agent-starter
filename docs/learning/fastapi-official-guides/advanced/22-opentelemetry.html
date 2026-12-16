@@ -1,0 +1,198 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenTelemetry - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"></head><body><header class="site-header"><a class="site-brand" href="../home/00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="../home/00-index.html">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html" aria-current="page">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="../about/00-index.html">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><aside class="offline-sidebar" aria-label="文档目录"><a class="offline-guide-link" href="../python-types/00-python-types.html">Python 类型提示简介</a><a class="offline-guide-link" href="../tutorial/00-async.html">并发 async / await</a><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../tutorial/00-tutorial.html">教程 - 用户指南</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../tutorial/01-first-steps.html">第一步</a></li><li><a href="../tutorial/02-path-params.html">路径参数</a></li><li><a href="../tutorial/03-query-params.html">查询参数</a></li><li><a href="../tutorial/04-body.html">请求体</a></li><li><a href="../tutorial/05-query-params-str-validations.html">查询参数和字符串校验</a></li><li><a href="../tutorial/06-path-params-numeric-validations.html">路径参数和数值校验</a></li><li><a href="../tutorial/07-query-param-models.html">查询参数模型</a></li><li><a href="../tutorial/08-body-multiple-params.html">请求体 - 多个参数</a></li><li><a href="../tutorial/09-body-fields.html">请求体 - 字段</a></li><li><a href="../tutorial/10-body-nested-models.html">请求体 - 嵌套模型</a></li><li><a href="../tutorial/11-schema-extra-example.html">声明请求示例数据</a></li><li><a href="../tutorial/12-extra-data-types.html">额外数据类型</a></li><li><a href="../tutorial/13-cookie-params.html">Cookie 参数</a></li><li><a href="../tutorial/14-header-params.html">Header 参数</a></li><li><a href="../tutorial/15-cookie-param-models.html">Cookie 参数模型</a></li><li><a href="../tutorial/16-header-param-models.html">Header 参数模型</a></li><li><a href="../tutorial/17-response-model.html">响应模型 - 返回类型</a></li><li><a href="../tutorial/18-extra-models.html">更多模型</a></li><li><a href="../tutorial/19-response-status-code.html">响应状态码</a></li><li><a href="../tutorial/20-request-forms.html">表单数据</a></li><li><a href="../tutorial/21-request-form-models.html">表单模型</a></li><li><a href="../tutorial/22-request-files.html">请求文件</a></li><li><a href="../tutorial/23-request-forms-and-files.html">请求表单与文件</a></li><li><a href="../tutorial/24-handling-errors.html">处理错误</a></li><li><a href="../tutorial/25-path-operation-configuration.html">路径操作配置</a></li><li><a href="../tutorial/26-encoder.html">JSON 兼容编码器</a></li><li><a href="../tutorial/27-body-updates.html">请求体 - 更新数据</a></li><li><a href="../tutorial/28-dependencies.html">依赖项</a></li><li class="subchapter"><a href="../tutorial/29-dependencies-classes-as-dependencies.html">类作为依赖项</a></li><li class="subchapter"><a href="../tutorial/30-dependencies-sub-dependencies.html">子依赖项</a></li><li class="subchapter"><a href="../tutorial/31-dependencies-dependencies-in-path-operation-decorators.html">路径操作装饰器依赖项</a></li><li class="subchapter"><a href="../tutorial/32-dependencies-global-dependencies.html">全局依赖项</a></li><li class="subchapter"><a href="../tutorial/33-dependencies-dependencies-with-yield.html">使用 yield 的依赖项</a></li><li><a href="../tutorial/34-security.html">安全性</a></li><li class="subchapter"><a href="../tutorial/35-security-first-steps.html">安全 - 第一步</a></li><li class="subchapter"><a href="../tutorial/36-security-get-current-user.html">获取当前用户</a></li><li class="subchapter"><a href="../tutorial/37-security-simple-oauth2.html">OAuth2 实现简单的 Password 和 Bearer 验证</a></li><li class="subchapter"><a href="../tutorial/38-security-oauth2-jwt.html">使用密码（及哈希）的 OAuth2，基于 JWT 的 Bearer 令牌</a></li><li><a href="../tutorial/39-middleware.html">中间件</a></li><li><a href="../tutorial/40-cors.html">CORS（跨域资源共享）</a></li><li><a href="../tutorial/41-sql-databases.html">SQL（关系型）数据库</a></li><li><a href="../tutorial/42-bigger-applications.html">更大的应用 - 多个文件</a></li><li><a href="../tutorial/43-stream-json-lines.html">流式传输 JSON Lines</a></li><li><a href="../tutorial/44-server-sent-events.html">服务器发送事件（SSE）</a></li><li><a href="../tutorial/45-background-tasks.html">后台任务</a></li><li><a href="../tutorial/46-metadata.html">元数据和文档 URL</a></li><li><a href="../tutorial/47-frontend.html">前端</a></li><li><a href="../tutorial/48-static-files.html">静态文件</a></li><li><a href="../tutorial/49-testing.html">测试</a></li><li><a href="../tutorial/50-debugging.html">调试</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="00-advanced.html">高级用户指南</a><details class="offline-chapter-list" open><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="01-stream-data.html">流式数据</a></li><li><a href="02-path-operation-advanced-configuration.html">路径操作的高级配置</a></li><li><a href="03-additional-status-codes.html">额外的状态码</a></li><li><a href="04-response-directly.html">直接返回响应</a></li><li><a href="05-custom-response.html">自定义响应 - HTML、流、文件等</a></li><li><a href="06-additional-responses.html">OpenAPI 中的附加响应</a></li><li><a href="07-response-cookies.html">响应 Cookies</a></li><li><a href="08-response-headers.html">响应头</a></li><li><a href="09-response-change-status-code.html">响应 - 更改状态码</a></li><li><a href="10-advanced-dependencies.html">高级依赖项</a></li><li><a href="11-security.html">高级安全</a></li><li class="subchapter"><a href="12-security-oauth2-scopes.html">OAuth2 作用域</a></li><li class="subchapter"><a href="13-security-http-basic-auth.html">HTTP 基础授权</a></li><li><a href="14-using-request-directly.html">直接使用 Request</a></li><li><a href="15-dataclasses.html">使用数据类</a></li><li><a href="16-middleware.html">高级中间件</a></li><li><a href="17-sub-applications.html">子应用 - 挂载</a></li><li><a href="18-behind-a-proxy.html">使用代理</a></li><li><a href="19-templates.html">模板</a></li><li><a href="20-websockets.html">WebSockets</a></li><li><a href="21-lifespan.html">Lifespan Dependencies</a></li><li><a href="22-opentelemetry.html" aria-current="page">OpenTelemetry</a></li><li><a href="23-testing-websockets.html">测试 WebSockets</a></li><li><a href="24-testing-lifespan.html">Testing Lifespan Dependencies</a></li><li><a href="25-testing-dependencies.html">使用覆盖测试依赖项</a></li><li><a href="26-async-tests.html">异步测试</a></li><li><a href="27-settings.html">设置和环境变量</a></li><li><a href="28-openapi-callbacks.html">OpenAPI 回调</a></li><li><a href="29-openapi-webhooks.html">OpenAPI 网络钩子</a></li><li><a href="30-wsgi.html">包含 WSGI - Flask，Django，其它</a></li><li><a href="31-generate-clients.html">生成 SDK</a></li><li><a href="32-advanced-python-types.html">高级 Python 类型</a></li><li><a href="33-json-base64-bytes.html">在 JSON 中使用 Base64 表示字节</a></li><li><a href="34-strict-content-type.html">严格的 Content-Type 检查</a></li><li><a href="35-request-body-limits.html">请求体大小限制</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../deployment/00-index.html">部署</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../deployment/01-versions.html">关于 FastAPI 版本</a></li><li><a href="../deployment/02-fastapicloud.html">FastAPI Cloud</a></li><li><a href="../deployment/03-https.html">关于 HTTPS</a></li><li><a href="../deployment/04-manually.html">手动运行服务器</a></li><li><a href="../deployment/05-concepts.html">部署概念</a></li><li><a href="../deployment/06-cloud.html">在云服务商上部署 FastAPI</a></li><li><a href="../deployment/07-server-workers.html">服务器工作进程（Workers） - 使用 Uvicorn 的多工作进程模式</a></li><li><a href="../deployment/08-docker.html">容器中的 FastAPI - Docker</a></li></ol></details></div><div class="offline-chapter-nav"><a class="offline-chapter-home" href="../how-to/00-index.html">如何操作 - 诀窍</a><details class="offline-chapter-list"><summary class="offline-chapter-toggle" aria-label="展开或收起章节目录" title="展开或收起章节目录"></summary><ol><li><a href="../how-to/01-general.html">通用 - 如何操作 - 诀窍</a></li><li><a href="../how-to/02-migrate-from-pydantic-v1-to-pydantic-v2.html">从 Pydantic v1 迁移到 Pydantic v2</a></li><li><a href="../how-to/03-graphql.html">GraphQL</a></li><li><a href="../how-to/04-custom-request-and-route.html">自定义 Request 和 APIRoute 类</a></li><li><a href="../how-to/05-conditional-openapi.html">按条件配置 OpenAPI</a></li><li><a href="../how-to/06-extending-openapi.html">扩展 OpenAPI</a></li><li><a href="../how-to/07-separate-openapi-schemas.html">是否为输入和输出分别生成 OpenAPI JSON Schema</a></li><li><a href="../how-to/08-custom-docs-ui-assets.html">自托管自定义文档 UI 静态资源</a></li><li><a href="../how-to/09-configure-swagger-ui.html">配置 Swagger UI</a></li><li><a href="../how-to/10-testing-database.html">测试数据库</a></li><li><a href="../how-to/11-authentication-error-status-code.html">使用旧的 403 认证错误状态码</a></li></ol></details></div><a class="offline-guide-link" href="36-fastapi-cli.html">FastAPI CLI</a><a class="offline-guide-link" href="37-editor-support.html">编辑器支持</a><a class="offline-guide-link" href="38-ai-development.html">使用 AI 开发</a></aside><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="opentelemetry">OpenTelemetry<a class="headerlink" href="#opentelemetry" title="Permanent link">&para;</a></h1>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="38-ai-development.html">使用 AI 开发</a>。</p>
+</details>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/advanced/opentelemetry/">英文版本</a></p>
+</details>
+<p>当你的 API 运行时，你可能想知道它接收了多少流量、哪些请求较慢，以及何时发生错误。</p>
+<p><strong>遥测</strong>是反映应用行为的数据，可以帮助你回答这些问题。常见类型包括：</p>
+<ul>
+<li><strong>指标（Metrics）</strong>：可以按时间汇总的测量值，例如响应时间和正在处理的请求数。</li>
+<li><strong>追踪（Traces）</strong>：记录单个请求及处理该请求所执行的操作。每个计时的操作称为一个 <strong>span</strong>。</li>
+<li><strong>日志（Logs）</strong>：带有时间戳的事件记录，例如应用启动或操作失败。</li>
+</ul>
+<p><a href="https://opentelemetry.io/"><strong>OpenTelemetry</strong></a> 是一套用于收集遥测数据并将其发送到监控服务的标准和工具，你可以在监控服务的仪表板中查看这些数据。</p>
+<p><strong>FastAPI 默认提供 OpenTelemetry 支持</strong>，用于 HTTP 请求的追踪、指标和日志。WebSocket 连接也提供追踪和日志。要查看这些数据，请配置监控服务来接收它们。</p>
+<h2 id="install-fastapi">安装 FastAPI<a class="headerlink" href="#install-fastapi" title="Permanent link">&para;</a></h2>
+<p>安装 FastAPI 时启用 <code>standard</code> 扩展依赖，其中包含发送遥测数据所需的包：</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;fastapi[standard]&quot;</span>
+</div><div class="line"><span class="go">---&gt; 100%</span>
+</div></code></pre></div>
+
+</div>
+
+<h2 id="create-the-app">创建应用<a class="headerlink" href="#create-the-app" title="Permanent link">&para;</a></h2>
+<p>创建文件 <code>main.py</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/</span><span class="si">{item_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;item_id&quot;</span><span class="p">:</span> <span class="n">item_id</span><span class="p">}</span>
+</div></code></pre></div>
+<p>你无需编写任何自定义代码即可收集遥测数据。</p>
+<h2 id="fastapi-cloud">FastAPI Cloud<a class="headerlink" href="#fastapi-cloud" title="Permanent link">&para;</a></h2>
+<p>使用 <code>fastapi[standard]</code> 部署到 <a href="https://fastapicloud.com">FastAPI Cloud</a> 时，指标功能会自动工作。你无需进行其他配置。</p>
+<p>使用 Pro 套餐时，你可以在<a href="https://fastapicloud.com/docs/monitoring-and-performance/metrics/">指标仪表板</a>中查看请求数、错误率和响应时间。</p>
+<p><img src="../assets/img/tutorial/opentelemetry/image01.png" alt="显示示例数据的 FastAPI Cloud Pro 指标仪表板"></p>
+<h2 id="other-monitoring-services">其他监控服务<a class="headerlink" href="#other-monitoring-services" title="Permanent link">&para;</a></h2>
+<p>要将遥测数据发送到其他监控服务，请配置一个接受 <strong>OTLP</strong> 的端点，OTLP 是 OpenTelemetry 用于发送遥测数据的协议。请使用该服务的 HTTP/protobuf 基础端点。</p>
+<p>设置以下环境变量，将示例 URL 替换为你的端点：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="nb">export</span><span class="w"> </span><span class="nv">FASTAPI_OTEL_AUTO_CONFIGURE</span><span class="o">=</span><span class="nb">true</span>
+</div><div class="line"><span class="nb">export</span><span class="w"> </span><span class="nv">OTEL_SERVICE_NAME</span><span class="o">=</span>my-api
+</div><div class="line"><span class="nb">export</span><span class="w"> </span><span class="nv">OTEL_EXPORTER_OTLP_ENDPOINT</span><span class="o">=</span>https://collector.example.com
+</div></code></pre></div>
+<p><code>FASTAPI_OTEL_AUTO_CONFIGURE=true</code> 启用 FastAPI 的 exporter 自动配置。<code>OTEL_SERVICE_NAME</code> 用于在监控服务中标识你的应用。端点是接收数据的基础 URL。追踪会发送到该 URL 下的 <code>/v1/traces</code>，指标发送到 <code>/v1/metrics</code>，日志发送到 <code>/v1/logs</code>。</p>
+<p>如果你的服务需要身份验证，请将 <code>OTEL_EXPORTER_OTLP_HEADERS</code> 设置为该服务指定的请求头，例如 <code>api-key=YOUR_API_KEY</code>。</p>
+<h2 id="run-the-app">运行应用<a class="headerlink" href="#run-the-app" title="Permanent link">&para;</a></h2>
+<p>在同一个终端中启动应用：</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>run
+</div></code></pre></div>
+
+</div>
+
+<p>在另一个终端中发送请求：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span>curl<span class="w"> </span>http://127.0.0.1:8000/items/1
+</div><div class="line"><span class="go">{&quot;item_id&quot;:1}</span>
+</div></code></pre></div>
+<p>打开你的监控服务，找到 <code>my-api</code>。下一次导出后，你就能看到一条包含 <code>GET /items/{item_id}</code> span 的追踪，以及请求数、响应耗时和活跃请求数的指标。</p>
+<h2 id="customize-telemetry">自定义遥测<a class="headerlink" href="#customize-telemetry" title="Permanent link">&para;</a></h2>
+<h3 id="configure-providers-and-exporters">配置 provider 和 exporter<a class="headerlink" href="#configure-providers-and-exporters" title="Permanent link">&para;</a></h3>
+<p><strong>provider</strong> 提供用于记录追踪、指标或日志的对象。其配置决定了这些数据的处理和导出方式。</p>
+<p>遥测库可以配置 OpenTelemetry 的全局 provider。在应用启动之前配置好该库，FastAPI 就会自动使用这些 provider。</p>
+<p>默认情况下，FastAPI 使用已配置的 provider，不会添加 exporter。当启用自动配置且环境中设置了 OTLP 端点时，FastAPI 会为每个已启用的 provider 添加一个向该目标发送数据的 exporter。现有的 exporter 会继续向各自的目标发送数据。</p>
+<p>如果另一个库已经配置了向同一目标导出数据，请不要设置 <code>FASTAPI_OTEL_AUTO_CONFIGURE</code>，或将其设置为 <code>false</code>，以避免遥测数据重复。</p>
+<p>你也可以直接在 <code>telemetry</code> 字典中传入 provider。例如，下面的 provider 使用 OpenTelemetry 的控制台 exporter，在终端中打印请求 span：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line hl"><span class="kn">from</span><span class="w"> </span><span class="nn">opentelemetry.sdk.trace</span><span class="w"> </span><span class="kn">import</span> <span class="n">TracerProvider</span>
+</div><div class="line hl"><span class="kn">from</span><span class="w"> </span><span class="nn">opentelemetry.sdk.trace.export</span><span class="w"> </span><span class="kn">import</span> <span class="n">BatchSpanProcessor</span><span class="p">,</span> <span class="n">ConsoleSpanExporter</span>
+</div><div class="line hl">
+</div><div class="line hl"><span class="n">tracer_provider</span> <span class="o">=</span> <span class="n">TracerProvider</span><span class="p">()</span>
+</div><div class="line hl"><span class="n">tracer_provider</span><span class="o">.</span><span class="n">add_span_processor</span><span class="p">(</span><span class="n">BatchSpanProcessor</span><span class="p">(</span><span class="n">ConsoleSpanExporter</span><span class="p">()))</span>
+</div><div class="line hl">
+</div><div class="line hl"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span><span class="n">telemetry</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;tracer_provider&quot;</span><span class="p">:</span> <span class="n">tracer_provider</span><span class="p">})</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/</span><span class="si">{item_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;item_id&quot;</span><span class="p">:</span> <span class="n">item_id</span><span class="p">}</span>
+</div></code></pre></div>
+<p><strong>exporter</strong> 将 span 发送到目标位置。<code>BatchSpanProcessor</code> 将 span 分组，并在后台发送。要使用监控库的目标位置，请将控制台 exporter 替换为该库提供的 exporter。更多配置选项请参阅 <a href="https://opentelemetry.io/docs/languages/python/instrumentation/">OpenTelemetry 的 Python 插桩指南</a>。</p>
+<p>在同一个字典中使用 <code>meter_provider</code> 或 <code>logger_provider</code> 来提供指标或日志 provider。创建 provider 的应用或库负责管理其关闭过程。FastAPI 负责管理它所添加的导出组件。</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>OpenTelemetry 默认使用全局 provider。不保证<a href="17-sub-applications.html">挂载的子应用</a>可以拥有独立的遥测配置。</p>
+</div>
+<h3 id="trace-request-operations">追踪请求操作<a class="headerlink" href="#trace-request-operations" title="Permanent link">&para;</a></h3>
+<p>默认情况下，请求追踪包含以下操作的 span：解析依赖项、运行路径操作函数、序列化响应，以及运行 FastAPI 的 <code>BackgroundTasks</code> 中的每个任务。这些 span 使用相同的 provider 和 exporter。</p>
+<p>后台任务的 span 仍属于该请求的追踪。它们在 HTTP 响应 span 结束后运行，因此不会增加测得的响应时间。</p>
+<p>要仅记录 HTTP 请求 span，请将 <code>operation_spans</code> 设置为 <code>False</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line hl"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span><span class="n">telemetry</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;operation_spans&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">})</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/</span><span class="si">{item_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;item_id&quot;</span><span class="p">:</span> <span class="n">item_id</span><span class="p">}</span>
+</div></code></pre></div>
+<h3 id="trace-websocket-connections">追踪 WebSocket 连接<a class="headerlink" href="#trace-websocket-connections" title="Permanent link">&para;</a></h3>
+<p>每个 WebSocket 连接都有一个类似 <code>WS /ws/{room}</code> 的 span，涵盖处理函数和依赖项清理过程。它使用相同的 provider 和设置，包括用于依赖项解析和端点执行的 <code>operation_spans</code>。</p>
+<p>HTTP 请求指标仅涵盖 HTTP 请求。使用代码 <code>1000</code> 或 <code>1001</code> 正常断开的 WebSocket 连接不会产生日志错误。</p>
+<h3 id="inspect-errors">检查错误<a class="headerlink" href="#inspect-errors" title="Permanent link">&para;</a></h3>
+<p>FastAPI 将未处理的异常记录为 OpenTelemetry 日志，并关联到请求或连接的追踪。即使追踪未被采样，也会记录错误日志。</p>
+<p>异常日志包含异常类型、消息和堆栈追踪。消息和堆栈追踪可能包含敏感信息。请使用 provider 的日志处理器对其进行过滤或脱敏，或将 <code>logs</code> 设置为 <code>False</code> 来禁用这些日志。</p>
+<p>FastAPI 还会将请求验证失败记录为警告日志，其中包含路由和错误数量。这些日志不包含无效的输入。</p>
+<h2 id="choose-what-to-record">选择要记录的内容<a class="headerlink" href="#choose-what-to-record" title="Permanent link">&para;</a></h2>
+<p><code>telemetry</code> 字典还接受以下设置：</p>
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th>用途</th>
+<th>默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tracing</code></td>
+<td>记录 HTTP 请求和 WebSocket 连接的 span</td>
+<td><code>True</code></td>
+</tr>
+<tr>
+<td><code>metrics</code></td>
+<td>记录 HTTP 请求指标</td>
+<td><code>True</code></td>
+</tr>
+<tr>
+<td><code>logs</code></td>
+<td>记录验证失败和未处理的异常</td>
+<td><code>True</code></td>
+</tr>
+<tr>
+<td><code>operation_spans</code></td>
+<td>为请求操作添加 span</td>
+<td><code>True</code></td>
+</tr>
+<tr>
+<td><code>exclude</code></td>
+<td>当接收 ASGI scope 的函数返回 <code>True</code> 时跳过请求</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td><code>auto_configure</code></td>
+<td>为环境变量中设置的端点添加 exporter</td>
+<td>若 <code>FASTAPI_OTEL_AUTO_CONFIGURE=true</code> 则为 <code>True</code>，否则为 <code>False</code></td>
+</tr>
+</tbody>
+</table>
+<p>例如，要收集指标，同时排除健康检查：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span>
+</div><div class="line">    <span class="n">telemetry</span><span class="o">=</span><span class="p">{</span>
+</div><div class="line">        <span class="s2">&quot;tracing&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+</div><div class="line">        <span class="s2">&quot;exclude&quot;</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">scope</span><span class="p">:</span> <span class="n">scope</span><span class="p">[</span><span class="s2">&quot;path&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;/health&quot;</span><span class="p">,</span>
+</div><div class="line">    <span class="p">}</span>
+</div><div class="line"><span class="p">)</span>
+</div></code></pre></div>
+<p>在 <code>telemetry</code> 字典中显式设置的 <code>auto_configure</code> 值会覆盖 <code>FASTAPI_OTEL_AUTO_CONFIGURE</code>。使用 <code>telemetry={"auto_configure": True}</code> 在代码中启用自动配置，或使用 <code>telemetry={"auto_configure": False}</code> 为某个应用禁用自动配置，即使环境变量已启用它。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><a class="pn-prev" href="21-lifespan.html"><span class="pn-label">上一页</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">&#8592;</span>Lifespan Dependencies</span></a><a class="pn-next" href="23-testing-websockets.html"><span class="pn-label">下一页</span><span class="pn-title">测试 WebSockets<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#install-fastapi">安装 FastAPI</a></li><li><a href="#create-the-app">创建应用</a></li><li><a href="#fastapi-cloud">FastAPI Cloud</a></li><li><a href="#other-monitoring-services">其他监控服务</a></li><li><a href="#run-the-app">运行应用</a></li><li><a href="#customize-telemetry">自定义遥测</a></li><li class="subheading"><a href="#configure-providers-and-exporters">配置 provider 和 exporter</a></li><li class="subheading"><a href="#trace-request-operations">追踪请求操作</a></li><li class="subheading"><a href="#trace-websocket-connections">追踪 WebSocket 连接</a></li><li class="subheading"><a href="#inspect-errors">检查错误</a></li><li><a href="#choose-what-to-record">选择要记录的内容</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/advanced/opentelemetry/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"></script></body></html>

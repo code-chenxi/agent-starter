@@ -1,0 +1,509 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FastAPI - FastAPI</title><style>*{box-sizing:border-box}body{margin:2rem auto;padding:0 1.2rem;max-width:1000px;font:16px/1.7 system-ui,sans-serif;color:#17212a;background:#fff}a{color:#006d62}nav,footer{padding:.7rem 0;border-bottom:1px solid #ccc}footer{border-bottom:0;border-top:1px solid #ccc;margin-top:3rem}img,svg,video{max-width:100%;height:auto}pre{overflow:auto;padding:1rem;background:#f1f4f6;border-radius:6px;font-size:.88rem;line-height:1.5}code{font-family:Consolas,monospace}p code,li code{background:#f1f4f6;padding:.1em .3em}.headerlink{margin-left:.5em;text-decoration:none;opacity:.45}details,.admonition{border:1px solid #d8dedf;padding:.6rem 1rem;margin:1rem 0;border-radius:6px}summary{cursor:pointer}table{border-collapse:collapse;display:block;max-width:100%;overflow:auto}th,td{border:1px solid #ccc;padding:.4rem .65rem}blockquote{margin-left:0;border-left:4px solid #9acac5;padding-left:1rem}.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#6f42c1}.highlight .s,.highlight .s1,.highlight .s2{color:#006d62}.highlight .c,.highlight .c1{color:#59636e}.hll{display:block;background:#fff4cb}</style><link rel="stylesheet" href="../assets/offline-reading.css"offline-reading.css"></head><header class="site-header"><a class="site-brand" href="00-index.html"><img src="../assets/img/site/favicon.png" alt="FastAPI">FastAPI</a><nav class="site-tabs" aria-label="站点导航"><a href="00-index.html" aria-current="page">FastAPI</a><a href="../features/00-features.html">特性</a><a href="../%E5%AD%A6%E4%B9%A0.html">学习</a><a href="https://fastapi.tiangolo.com/reference/">Reference</a><a href="../resources/00-index.html">资源</a><a href="../about/00-index.html">关于</a><a href="https://fastapi.tiangolo.com/release-notes/">Release Notes</a></nav></header><div class="offline-layout"><main><article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="fastapi">FastAPI<a class="headerlink" href="#fastapi" title="Permanent link">&para;</a></h1>
+<details>
+<summary>🌐 由 AI 与人类协作翻译</summary>
+<p>本翻译由人类引导的 AI 生成。🤝</p>
+<p>可能存在误解原意或不够自然等问题。🤖</p>
+<p>你可以通过<a href="https://fastapi.tiangolo.com/zh/contributing/#translations">帮助我们更好地引导 AI LLM</a>来改进此翻译。</p>
+<p><a href="https://fastapi.tiangolo.com/">英文版本</a></p>
+</details>
+<style>
+.md-content .md-typeset h1 { display: none; }
+</style>
+
+<p align="center">
+  <a href="https://fastapi.tiangolo.com/zh"><img src="../assets/img/logo-margin/logo-teal.png" alt="FastAPI"></a>
+</p>
+<p align="center">
+    <em>FastAPI 框架，高性能，易于学习，高效编码，生产可用</em>
+</p>
+<p align="center">
+<a href="https://github.com/fastapi/fastapi/actions?query=workflow%3ATest+event%3Apush+branch%3Amaster">
+    <img src="https://github.com/fastapi/fastapi/actions/workflows/test.yml/badge.svg?event=push&branch=master" alt="Test">
+</a>
+<a href="https://coverage-badge.samuelcolvin.workers.dev/redirect/fastapi/fastapi">
+    <img src="https://coverage-badge.samuelcolvin.workers.dev/fastapi/fastapi.svg" alt="Coverage">
+</a>
+<a href="https://pypi.org/project/fastapi">
+    <img src="https://img.shields.io/pypi/v/fastapi?color=%2334D058&label=pypi%20package" alt="Package version">
+</a>
+<a href="https://pypi.org/project/fastapi">
+    <img src="https://img.shields.io/pypi/pyversions/fastapi.svg?color=%2334D058" alt="Supported Python versions">
+</a>
+</p>
+
+<hr />
+<p><strong>文档</strong>： <a href="https://fastapi.tiangolo.com/zh">https://fastapi.tiangolo.com/zh</a></p>
+<p><strong>源码</strong>： <a href="https://github.com/fastapi/fastapi">https://github.com/fastapi/fastapi</a></p>
+<hr />
+<p>FastAPI 是一个用于构建 API 的现代、快速（高性能）的 Web 框架，使用 Python 并基于标准的 Python 类型提示。</p>
+<details>
+<summary>AI 编程智能体</summary>
+<p>使用与你安装的版本对应的官方 FastAPI 技能。在你的项目目录中安装：</p>
+<div class="highlight"><pre><span></span><code><div class="line">uvx<span class="w"> </span>library-skills
+</div></code></pre></div>
+<p>参阅 <a href="../advanced/38-ai-development.html">使用 AI 开发</a>。</p>
+</details>
+<p>关键特性：</p>
+<ul>
+<li><strong>快速</strong>：极高性能，可与 <strong>NodeJS</strong> 和 <strong>Go</strong> 并肩（归功于 Starlette 和 Pydantic）。<a href="#performance">最快的 Python 框架之一</a>。</li>
+<li><strong>高效编码</strong>：功能开发速度提升约 200% ～ 300%。*</li>
+<li><strong>更少 bug</strong>：人为（开发者）错误减少约 40%。*</li>
+<li><strong>直观</strong>：极佳的编辑器支持。处处皆可<dfn title="也被称为：自动完成、自动补全、IntelliSense">自动补全</dfn>。更少的调试时间。</li>
+<li><strong>易用</strong>：为易用和易学而设计。更少的文档阅读时间。</li>
+<li><strong>简短</strong>：最小化代码重复。一次参数声明即可获得多种功能。更少的 bug。</li>
+<li><strong>健壮</strong>：生产可用级代码。并带有自动生成的交互式文档。</li>
+<li><strong>标准化</strong>：基于（并完全兼容）API 的开放标准：<a href="https://github.com/OAI/OpenAPI-Specification">OpenAPI</a>（以前称为 Swagger）和 <a href="https://json-schema.org/">JSON Schema</a>。</li>
+</ul>
+<p><small>* 基于某内部开发团队在构建生产应用时的测试估算。</small></p>
+<h2 id="sponsors">赞助商<a class="headerlink" href="#sponsors" title="Permanent link">&para;</a></h2>
+<!-- sponsors -->
+
+<h3 id="keystone-sponsor">Keystone 赞助商<a class="headerlink" href="#keystone-sponsor" title="Permanent link">&para;</a></h3>
+<div class="fastapi-sponsors fastapi-sponsors--keystone">
+<a class="fastapi-sponsors__card fastapi-sponsors__card--keystone" href="https://fastapicloud.com" title="FastAPI Cloud is now generally available. By the same team behind FastAPI. You code. We cloud."><img class="fastapi-sponsors__banner" src="../assets/img/sponsors/fastapicloud.png" alt="FastAPI Cloud is now generally available. By the same team behind FastAPI. You code. We cloud."></a>
+</div>
+
+<h3 id="gold-sponsors">金牌赞助商<a class="headerlink" href="#gold-sponsors" title="Permanent link">&para;</a></h3>
+<div class="fastapi-sponsors fastapi-sponsors--gold">
+<a class="fastapi-sponsors__card fastapi-sponsors__card--gold" href="https://blockbee.io?ref=fastapi" title="BlockBee Cryptocurrency Payment Gateway"><img class="fastapi-sponsors__banner" src="../assets/img/sponsors/blockbee.png" alt="BlockBee Cryptocurrency Payment Gateway" loading="lazy"></a>
+<a class="fastapi-sponsors__card fastapi-sponsors__card--gold" href="https://www.propelauth.com/?utm_source=fastapi&utm_campaign=1223&utm_medium=mainbadge" title="Auth, user management and more for your B2B product"><img class="fastapi-sponsors__banner" src="../assets/img/sponsors/propelauth.png" alt="Auth, user management and more for your B2B product" loading="lazy"></a>
+<a class="fastapi-sponsors__card fastapi-sponsors__card--gold" href="https://www.coderabbit.ai/?utm_source=fastapi&utm_medium=badge&utm_campaign=fastapi" title="Cut Code Review Time & Bugs in Half with CodeRabbit"><img class="fastapi-sponsors__banner" src="../assets/img/sponsors/coderabbit.png" alt="Cut Code Review Time & Bugs in Half with CodeRabbit" loading="lazy"></a>
+<a class="fastapi-sponsors__card fastapi-sponsors__card--gold" href="https://subtotal.com/?utm_source=fastapi&utm_medium=sponsorship&utm_campaign=open-source" title="The Gold Standard in Retail Account Linking"><img class="fastapi-sponsors__banner" src="../assets/img/sponsors/subtotal.svg" alt="The Gold Standard in Retail Account Linking" loading="lazy"></a>
+<a class="fastapi-sponsors__card fastapi-sponsors__card--gold" href="https://docs.railway.com/guides/fastapi?utm_medium=integration&utm_source=docs&utm_campaign=fastapi" title="Deploy enterprise applications at startup speed"><img class="fastapi-sponsors__banner" src="../assets/img/sponsors/railway.png" alt="Deploy enterprise applications at startup speed" loading="lazy"></a>
+<a class="fastapi-sponsors__card fastapi-sponsors__card--gold" href="https://www.greptile.com/?utm_source=fastapi&utm_medium=sponsorship&utm_campaign=fastapi_sponsor_page" title="Greptile: The AI Code Reviewer"><img class="fastapi-sponsors__banner" src="../assets/img/sponsors/greptile.png" alt="Greptile: The AI Code Reviewer" loading="lazy"></a>
+<a class="fastapi-sponsors__card fastapi-sponsors__card--gold" href="https://microauth.com/fastapi?utm_source=fastapi" title="MicroAuth - Launch an API business in minutes: branded developer portals, rate limiting, and billing for your API"><img class="fastapi-sponsors__banner" src="../assets/img/sponsors/microauth.png" alt="MicroAuth - Launch an API business in minutes: branded developer portals, rate limiting, and billing for your API" loading="lazy"></a>
+</div>
+
+<h3 id="silver-sponsors">银牌赞助商<a class="headerlink" href="#silver-sponsors" title="Permanent link">&para;</a></h3>
+<div class="fastapi-sponsors fastapi-sponsors--silver">
+<a class="fastapi-sponsors__card fastapi-sponsors__card--silver" href="https://databento.com/?utm_source=fastapi&utm_medium=sponsor&utm_content=display" title="Pay as you go for market data"><img class="fastapi-sponsors__banner" src="../assets/img/sponsors/databento.svg" alt="Pay as you go for market data" loading="lazy"></a>
+<a class="fastapi-sponsors__card fastapi-sponsors__card--silver" href="https://www.svix.com/" title="Svix - Webhooks as a service"><img class="fastapi-sponsors__banner" src="../assets/img/sponsors/svix.svg" alt="Svix - Webhooks as a service" loading="lazy"></a>
+<a class="fastapi-sponsors__card fastapi-sponsors__card--silver" href="https://dribia.com/en/" title="Dribia - Data Science within your reach"><img class="fastapi-sponsors__banner" src="../assets/img/sponsors/dribia.png" alt="Dribia - Data Science within your reach" loading="lazy"></a>
+<a class="fastapi-sponsors__card fastapi-sponsors__card--silver" href="https://www.bairesdev.com/" title="BairesDev | Nearshore Software Development & Staff Augmentation Company"><img class="fastapi-sponsors__banner" src="../assets/img/sponsors/bairesdev.svg" alt="BairesDev | Nearshore Software Development & Staff Augmentation Company" loading="lazy"></a>
+<a class="fastapi-sponsors__card fastapi-sponsors__card--silver" href="https://tutorcruncher.com/?utm_source=fastapi" title="TutorCruncher"><img class="fastapi-sponsors__banner" src="../assets/img/sponsors/tutorcruncher.png" alt="TutorCruncher" loading="lazy"></a>
+<a class="fastapi-sponsors__card fastapi-sponsors__card--silver" href="https://encore.dev/py?utm_source=fastapi&utm_medium=sponsor&utm_campaign=fastapi-sponsorship" title="Encore: Build and deploy FastAPI apps to your own AWS or GCP account, with the infrastructure handled for you"><img class="fastapi-sponsors__banner" src="../assets/img/sponsors/encore.png" alt="Encore: Build and deploy FastAPI apps to your own AWS or GCP account, with the infrastructure handled for you" loading="lazy"></a>
+
+</div>
+
+<!-- /sponsors -->
+
+<p><a href="https://fastapi.tiangolo.com/zh/fastapi-people/#sponsors">其他赞助商</a></p>
+<h2 id="opinions">评价<a class="headerlink" href="#opinions" title="Permanent link">&para;</a></h2>
+<!-- only-mkdocs -->
+<div class="fastapi-opinions" data-fastapi-opinions>
+  <div class="fastapi-opinions__tabs" role="tablist" aria-label="Companies using FastAPI">
+    <button class="fastapi-opinions__tab" role="tab" type="button" id="fo-tab-microsoft" aria-controls="fo-panel-microsoft" aria-selected="true" tabindex="0">
+      <span class="fastapi-opinions__mark"><img src="../assets/img/logos/microsoft.svg" alt="Microsoft" loading="lazy"></span>
+    </button>
+    <button class="fastapi-opinions__tab" role="tab" type="button" id="fo-tab-uber" aria-controls="fo-panel-uber" aria-selected="false" tabindex="-1">
+      <span class="fastapi-opinions__mark"><img src="../assets/img/logos/uber.svg" alt="Uber" loading="lazy"></span>
+    </button>
+    <button class="fastapi-opinions__tab" role="tab" type="button" id="fo-tab-netflix" aria-controls="fo-panel-netflix" aria-selected="false" tabindex="-1">
+      <span class="fastapi-opinions__mark"><img src="../assets/img/logos/netflix.svg" alt="Netflix" loading="lazy"></span>
+    </button>
+    <button class="fastapi-opinions__tab" role="tab" type="button" id="fo-tab-cisco" aria-controls="fo-panel-cisco" aria-selected="false" tabindex="-1">
+      <span class="fastapi-opinions__mark"><img src="../assets/img/logos/cisco.svg" alt="Cisco" loading="lazy"></span>
+    </button>
+  </div>
+
+  <div class="fastapi-opinions__panel" id="fo-panel-microsoft" role="tabpanel" aria-labelledby="fo-tab-microsoft" tabindex="0">
+    <blockquote class="fastapi-opinions__quote">“我最近大量使用 <strong>FastAPI</strong>。我实际上计划把它用于我团队在 <strong>微软的所有机器学习（ML）服务</strong>。其中一些正在集成进核心 <strong>Windows</strong> 产品以及一些 <strong>Office</strong> 产品。”</blockquote>
+    <div class="fastapi-opinions__attr">— Kabir Khan，<strong>Microsoft</strong> <a href="https://github.com/fastapi/fastapi/pull/26">(参考)</a></div>
+  </div>
+  <div class="fastapi-opinions__panel" id="fo-panel-uber" role="tabpanel" aria-labelledby="fo-tab-uber" tabindex="0" hidden>
+    <blockquote class="fastapi-opinions__quote">“我们采用了 <strong>FastAPI</strong> 库来启动一个可查询获取<strong>预测结果</strong>的 <strong>REST</strong> 服务器。” <em>[用于 Ludwig]</em></blockquote>
+    <div class="fastapi-opinions__attr">— Piero Molino，Yaroslav Dudin，Sai Sumanth Miryala，<strong>Uber</strong> <a href="https://www.uber.com/us/en/blog/ludwig-v0-2/">(参考)</a></div>
+  </div>
+  <div class="fastapi-opinions__panel" id="fo-panel-netflix" role="tabpanel" aria-labelledby="fo-tab-netflix" tabindex="0" hidden>
+    <blockquote class="fastapi-opinions__quote">“<strong>Netflix</strong> 很高兴宣布开源我们的<strong>危机管理</strong>编排框架：<strong>Dispatch</strong>！” <em>[使用 FastAPI 构建]</em></blockquote>
+    <div class="fastapi-opinions__attr">— Kevin Glisson，Marc Vilanova，Forest Monsen，<strong>Netflix</strong> <a href="https://netflixtechblog.com/introducing-dispatch-da4b8a2a8072">(参考)</a></div>
+  </div>
+  <div class="fastapi-opinions__panel" id="fo-panel-cisco" role="tabpanel" aria-labelledby="fo-tab-cisco" tabindex="0" hidden>
+    <blockquote class="fastapi-opinions__quote">“如果有人正在构建生产级的 Python API，我强烈推荐 <strong>FastAPI</strong>。它<strong>设计优雅</strong>、<strong>使用简单</strong>且<strong>高度可扩展</strong> —— 它已经成为我们 API 优先开发战略中的<strong>关键组件</strong>。”</blockquote>
+    <div class="fastapi-opinions__attr">— Deon Pillsbury，<strong>Cisco</strong> <a href="https://www.linkedin.com/posts/deonpillsbury_cisco-cx-python-activity-6963242628536487936-trAp/">(参考)</a></div>
+  </div>
+</div>
+<!-- /only-mkdocs -->
+
+<div class="only-github">
+<p>「<em>[...] 我最近大量使用 <strong>FastAPI</strong>。[...] 我实际上计划把它用于我团队在 <strong>微软的所有机器学习（ML）服务</strong>。其中一些正在集成进核心 <strong>Windows</strong> 产品以及一些 <strong>Office</strong> 产品。</em>」</p>
+<div style="text-align: right; margin-right: 10%;">Kabir Khan - <strong>Microsoft</strong> <a href="https://github.com/fastapi/fastapi/pull/26"><small>(参考)</small></a></div>
+<hr />
+<p>「<em>我们采用 <strong>FastAPI</strong> 库来启动一个可查询以获取<strong>预测结果</strong>的 <strong>REST</strong> 服务器。[用于 Ludwig]</em>」</p>
+<div style="text-align: right; margin-right: 10%;">Piero Molino，Yaroslav Dudin，Sai Sumanth Miryala - <strong>Uber</strong> <a href="https://www.uber.com/us/en/blog/ludwig-v0-2/"><small>(参考)</small></a></div>
+<hr />
+<p>「<em><strong>Netflix</strong> 很高兴宣布开源我们的<strong>危机管理</strong>编排框架：<strong>Dispatch</strong>！[使用 <strong>FastAPI</strong> 构建]</em>」</p>
+<div style="text-align: right; margin-right: 10%;">Kevin Glisson，Marc Vilanova，Forest Monsen - <strong>Netflix</strong> <a href="https://netflixtechblog.com/introducing-dispatch-da4b8a2a8072"><small>(参考)</small></a></div>
+<hr />
+<p>「<em>如果有人正在构建生产级的 Python API，我强烈推荐 <strong>FastAPI</strong>。它<strong>设计优雅</strong>、<strong>使用简单</strong>且<strong>高度可扩展</strong>，它已经成为我们 API 优先开发战略中的<strong>关键组件</strong>，并驱动了许多自动化和服务，比如我们的 Virtual TAC Engineer。</em>」</p>
+<div style="text-align: right; margin-right: 10%;">Deon Pillsbury - <strong>Cisco</strong> <a href="https://www.linkedin.com/posts/deonpillsbury_cisco-cx-python-activity-6963242628536487936-trAp/"><small>(参考)</small></a></div>
+<hr />
+</div>
+<h2 id="fastapi-mini-documentary">FastAPI 迷你纪录片<a class="headerlink" href="#fastapi-mini-documentary" title="Permanent link">&para;</a></h2>
+<p>在 2025 年末发布了一部 <a href="https://www.youtube.com/watch?v=mpR8ngthqiE">FastAPI 迷你纪录片</a>，你可以在线观看：</p>
+<p><a class="fastapi-feature-banner" href="https://www.youtube.com/watch?v=mpR8ngthqiE"><img src="../assets/img/fastapi-documentary.jpg" alt="FastAPI 迷你纪录片"></a></p>
+<h2 id="typer-the-fastapi-of-clis"><strong>Typer</strong>，命令行中的 FastAPI<a class="headerlink" href="#typer-the-fastapi-of-clis" title="Permanent link">&para;</a></h2>
+<p><a href="https://typer.tiangolo.com"><img src="https://typer.tiangolo.com/img/logo-margin/logo-margin-vector.svg" style="width: 20%;"></a></p>
+<p>如果你要开发一个用于终端而不是 Web API 的 <abbr title="Command Line Interface - 命令行界面">CLI</abbr> 应用，看看 <a href="https://typer.tiangolo.com/"><strong>Typer</strong></a>。</p>
+<p><strong>Typer</strong> 是 FastAPI 的小同胞。它的目标是成为<strong>命令行中的 FastAPI</strong>。⌨️ 🚀</p>
+<h2 id="requirements">依赖<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
+<p>FastAPI 站在巨人的肩膀之上：</p>
+<ul>
+<li><a href="https://starlette.dev/">Starlette</a> 负责 Web 部分。</li>
+<li><a href="https://pydantic.dev/docs/">Pydantic</a> 负责数据部分。</li>
+</ul>
+<h2 id="installation">安装<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
+<p>首先，<a href="https://docs.astral.sh/uv/getting-started/installation/">安装 <code>uv</code></a>，然后将 FastAPI 添加到你的项目中：</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;fastapi[standard]&quot;</span>
+</div><div class="line">
+</div><div class="line"><span class="go">---&gt; 100%</span>
+</div></code></pre></div>
+
+</div>
+
+<p><strong>注意</strong>: 请确保把 <code>"fastapi[standard]"</code> 用引号包起来，以保证在所有终端中都能正常工作。</p>
+<p>如果你更喜欢使用 <code>pip</code>，请在虚拟环境中安装 <code>fastapi[standard]</code>。请参阅<a href="../tutorial/00-tutorial.html#install-fastapi">安装指南</a>了解替代步骤。</p>
+<h2 id="example">示例<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
+<h3 id="create-it">创建<a class="headerlink" href="#create-it" title="Permanent link">&para;</a></h3>
+<p>创建文件 <code>main.py</code>，内容如下：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">read_root</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;Hello&quot;</span><span class="p">:</span> <span class="s2">&quot;World&quot;</span><span class="p">}</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/</span><span class="si">{item_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">read_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;item_id&quot;</span><span class="p">:</span> <span class="n">item_id</span><span class="p">,</span> <span class="s2">&quot;q&quot;</span><span class="p">:</span> <span class="n">q</span><span class="p">}</span>
+</div></code></pre></div>
+<details>
+<summary>或者使用 <code>async def</code>...</summary>
+<p>如果你的代码里会用到 <code>async</code> / <code>await</code>，请使用 <code>async def</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)</span>
+</div><div class="line hl"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_root</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;Hello&quot;</span><span class="p">:</span> <span class="s2">&quot;World&quot;</span><span class="p">}</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/</span><span class="si">{item_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line hl"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;item_id&quot;</span><span class="p">:</span> <span class="n">item_id</span><span class="p">,</span> <span class="s2">&quot;q&quot;</span><span class="p">:</span> <span class="n">q</span><span class="p">}</span>
+</div></code></pre></div>
+<p><strong>注意</strong>:</p>
+<p>如果你不确定，请查看文档中关于 <a href="https://fastapi.tiangolo.com/zh/async/#in-a-hurry"><code>async</code> 和 <code>await</code></a> 的 <em>"急用？"</em> 章节。</p>
+</details>
+<h3 id="run-it">运行<a class="headerlink" href="#run-it" title="Permanent link">&para;</a></h3>
+<p>用下面的命令运行服务器：</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>dev
+</div><div class="line">
+</div><div class="line"><span class="go"> ╭────────── FastAPI CLI - Development mode ───────────╮</span>
+</div><div class="line"><span class="go"> │                                                     │</span>
+</div><div class="line"><span class="go"> │  Serving at: http://127.0.0.1:8000                  │</span>
+</div><div class="line"><span class="go"> │                                                     │</span>
+</div><div class="line"><span class="go"> │  API docs: http://127.0.0.1:8000/docs               │</span>
+</div><div class="line"><span class="go"> │                                                     │</span>
+</div><div class="line"><span class="go"> │  Running in development mode, for production use:   │</span>
+</div><div class="line"><span class="go"> │                                                     │</span>
+</div><div class="line"><span class="go"> │  fastapi run                                        │</span>
+</div><div class="line"><span class="go"> │                                                     │</span>
+</div><div class="line"><span class="go"> ╰─────────────────────────────────────────────────────╯</span>
+</div><div class="line">
+</div><div class="line"><span class="go">INFO:     Will watch for changes in these directories: [&#39;/home/user/code/awesomeapp&#39;]</span>
+</div><div class="line"><span class="go">INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)</span>
+</div><div class="line"><span class="go">INFO:     Started reloader process [2248755] using WatchFiles</span>
+</div><div class="line"><span class="go">INFO:     Started server process [2248757]</span>
+</div><div class="line"><span class="go">INFO:     Waiting for application startup.</span>
+</div><div class="line"><span class="go">INFO:     Application startup complete.</span>
+</div></code></pre></div>
+
+</div>
+
+<details>
+<summary>关于命令 <code>fastapi dev</code>...</summary>
+<p><code>fastapi dev</code> 命令会自动读取你的 <code>main.py</code> 文件，检测其中的 <strong>FastAPI</strong> 应用，并使用 <a href="https://uvicorn.dev">Uvicorn</a> 启动服务器。</p>
+<p>默认情况下，<code>fastapi dev</code> 会在本地开发时启用自动重载。</p>
+<p>你可以在 <a href="https://fastapi.tiangolo.com/zh/fastapi-cli/">FastAPI CLI 文档</a> 中了解更多。</p>
+</details>
+<h3 id="check-it">检查<a class="headerlink" href="#check-it" title="Permanent link">&para;</a></h3>
+<p>用浏览器打开 <a href="http://127.0.0.1:8000/items/5?q=somequery">http://127.0.0.1:8000/items/5?q=somequery</a>。</p>
+<p>你会看到如下 JSON 响应：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="p">{</span><span class="nt">&quot;item_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;q&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;somequery&quot;</span><span class="p">}</span>
+</div></code></pre></div>
+<p>你已经创建了一个 API，它可以：</p>
+<ul>
+<li>在路径 <code>/</code> 和 <code>/items/{item_id}</code> 接收 HTTP 请求。</li>
+<li>以上两个路径都接受 <code>GET</code> <em>操作</em>（也称为 HTTP <em>方法</em>）。</li>
+<li>路径 <code>/items/{item_id}</code> 有一个应为 <code>int</code> 的<em>路径参数</em> <code>item_id</code>。</li>
+<li>路径 <code>/items/{item_id}</code> 有一个可选的 <code>str</code> 类型<em>查询参数</em> <code>q</code>。</li>
+</ul>
+<h3 id="interactive-api-docs">交互式 API 文档<a class="headerlink" href="#interactive-api-docs" title="Permanent link">&para;</a></h3>
+<p>现在访问 <a href="http://127.0.0.1:8000/docs">http://127.0.0.1:8000/docs</a>。</p>
+<p>你会看到自动生成的交互式 API 文档（由 <a href="https://github.com/swagger-api/swagger-ui">Swagger UI</a> 提供）：</p>
+<p><img alt="Swagger UI" src="../assets/img/index/index-01-swagger-ui-simple.png" /></p>
+<h3 id="alternative-api-docs">可选的 API 文档<a class="headerlink" href="#alternative-api-docs" title="Permanent link">&para;</a></h3>
+<p>然后访问 <a href="http://127.0.0.1:8000/redoc">http://127.0.0.1:8000/redoc</a>。</p>
+<p>你会看到另一个自动生成的文档（由 <a href="https://github.com/Redocly/redoc">ReDoc</a> 提供）：</p>
+<p><img alt="ReDoc" src="../assets/img/index/index-02-redoc-simple.png" /></p>
+<h2 id="example-upgrade">示例升级<a class="headerlink" href="#example-upgrade" title="Permanent link">&para;</a></h2>
+<p>现在修改 <code>main.py</code> 文件来接收来自 <code>PUT</code> 请求的请求体。</p>
+<p>借助 Pydantic，使用标准的 Python 类型来声明请求体。</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</div><div class="line hl"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+</div><div class="line">
+</div><div class="line"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="k">class</span><span class="w"> </span><span class="nc">Item</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</div><div class="line hl">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+</div><div class="line hl">    <span class="n">price</span><span class="p">:</span> <span class="nb">float</span>
+</div><div class="line hl">    <span class="n">is_offer</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">read_root</span><span class="p">():</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;Hello&quot;</span><span class="p">:</span> <span class="s2">&quot;World&quot;</span><span class="p">}</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items/</span><span class="si">{item_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line"><span class="k">def</span><span class="w"> </span><span class="nf">read_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+</div><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;item_id&quot;</span><span class="p">:</span> <span class="n">item_id</span><span class="p">,</span> <span class="s2">&quot;q&quot;</span><span class="p">:</span> <span class="n">q</span><span class="p">}</span>
+</div><div class="line">
+</div><div class="line">
+</div><div class="line hl"><span class="nd">@app</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="s2">&quot;/items/</span><span class="si">{item_id}</span><span class="s2">&quot;</span><span class="p">)</span>
+</div><div class="line hl"><span class="k">def</span><span class="w"> </span><span class="nf">update_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="n">Item</span><span class="p">):</span>
+</div><div class="line hl">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;item_name&quot;</span><span class="p">:</span> <span class="n">item</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">&quot;item_id&quot;</span><span class="p">:</span> <span class="n">item_id</span><span class="p">}</span>
+</div></code></pre></div>
+<p><code>fastapi dev</code> 服务器会自动重载。</p>
+<h3 id="interactive-api-docs-upgrade">交互式 API 文档升级<a class="headerlink" href="#interactive-api-docs-upgrade" title="Permanent link">&para;</a></h3>
+<p>现在访问 <a href="http://127.0.0.1:8000/docs">http://127.0.0.1:8000/docs</a>。</p>
+<ul>
+<li>交互式 API 文档会自动更新，并包含新的请求体：</li>
+</ul>
+<p><img alt="Swagger UI" src="../assets/img/index/index-03-swagger-02.png" /></p>
+<ul>
+<li>点击「Try it out」按钮，它允许你填写参数并直接与 API 交互：</li>
+</ul>
+<p><img alt="Swagger UI interaction" src="../assets/img/index/index-04-swagger-03.png" /></p>
+<ul>
+<li>然后点击「Execute」按钮，界面会与你的 API 通信、发送参数、获取结果并在屏幕上展示：</li>
+</ul>
+<p><img alt="Swagger UI interaction" src="../assets/img/index/index-05-swagger-04.png" /></p>
+<h3 id="alternative-api-docs-upgrade">可选文档升级<a class="headerlink" href="#alternative-api-docs-upgrade" title="Permanent link">&para;</a></h3>
+<p>再访问 <a href="http://127.0.0.1:8000/redoc">http://127.0.0.1:8000/redoc</a>。</p>
+<ul>
+<li>可选文档同样会体现新的查询参数和请求体：</li>
+</ul>
+<p><img alt="ReDoc" src="../assets/img/index/index-06-redoc-02.png" /></p>
+<h3 id="recap">总结<a class="headerlink" href="#recap" title="Permanent link">&para;</a></h3>
+<p>总之，你只需要把参数、请求体等的类型作为函数参数<strong>声明一次</strong>。</p>
+<p>这些都使用标准的现代 Python 类型即可。</p>
+<p>你不需要学习新的语法、某个特定库的方法或类等。</p>
+<p>只需要标准的 <strong>Python</strong>。</p>
+<p>例如，一个 <code>int</code>：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">item_id</span><span class="p">:</span> <span class="nb">int</span>
+</div></code></pre></div>
+<p>或者更复杂的 <code>Item</code> 模型：</p>
+<div class="highlight"><pre><span></span><code><div class="line"><span class="n">item</span><span class="p">:</span> <span class="n">Item</span>
+</div></code></pre></div>
+<p>...通过一次声明，你将获得：</p>
+<ul>
+<li>编辑器支持，包括：<ul>
+<li>自动补全。</li>
+<li>类型检查。</li>
+</ul>
+</li>
+<li>数据校验：<ul>
+<li>当数据无效时自动生成清晰的错误信息。</li>
+<li>即便是多层嵌套的 JSON 对象也会进行校验。</li>
+</ul>
+</li>
+<li><dfn title="也被称为：序列化、解析、编组">转换</dfn>输入数据：从网络读取到 Python 数据和类型。读取来源：<ul>
+<li>JSON。</li>
+<li>路径参数。</li>
+<li>查询参数。</li>
+<li>Cookies。</li>
+<li>请求头。</li>
+<li>表单。</li>
+<li>文件。</li>
+</ul>
+</li>
+<li><dfn title="也被称为：序列化、解析、编组">转换</dfn>输出数据：从 Python 数据和类型转换为网络数据（JSON）：<ul>
+<li>转换 Python 类型（<code>str</code>、<code>int</code>、<code>float</code>、<code>bool</code>、<code>list</code> 等）。</li>
+<li><code>datetime</code> 对象。</li>
+<li><code>UUID</code> 对象。</li>
+<li>数据库模型。</li>
+<li>...以及更多。</li>
+</ul>
+</li>
+<li>自动生成的交互式 API 文档，包括两种可选的用户界面：<ul>
+<li>Swagger UI。</li>
+<li>ReDoc。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<p>回到之前的代码示例，<strong>FastAPI</strong> 将会：</p>
+<ul>
+<li>校验 <code>GET</code> 和 <code>PUT</code> 请求的路径中是否包含 <code>item_id</code>。</li>
+<li>校验 <code>GET</code> 和 <code>PUT</code> 请求中的 <code>item_id</code> 是否为 <code>int</code> 类型。<ul>
+<li>如果不是，客户端会看到清晰有用的错误信息。</li>
+</ul>
+</li>
+<li>对于 <code>GET</code> 请求，检查是否存在名为 <code>q</code> 的可选查询参数（如 <code>http://127.0.0.1:8000/items/foo?q=somequery</code>）。<ul>
+<li>因为参数 <code>q</code> 被声明为 <code>= None</code>，所以它是可选的。</li>
+<li>如果没有 <code>None</code>，它就是必需的（就像 <code>PUT</code> 情况下的请求体）。</li>
+</ul>
+</li>
+<li>对于发送到 <code>/items/{item_id}</code> 的 <code>PUT</code> 请求，把请求体作为 JSON 读取：<ul>
+<li>检查是否存在必需属性 <code>name</code>，且为 <code>str</code>。</li>
+<li>检查是否存在必需属性 <code>price</code>，且为 <code>float</code>。</li>
+<li>检查是否存在可选属性 <code>is_offer</code>，如果存在则应为 <code>bool</code>。</li>
+<li>对于多层嵌套的 JSON 对象，同样适用。</li>
+</ul>
+</li>
+<li>自动完成 JSON 的读取与输出转换。</li>
+<li>使用 OpenAPI 记录所有内容，可用于：<ul>
+<li>交互式文档系统。</li>
+<li>多语言的客户端代码自动生成系统。</li>
+</ul>
+</li>
+<li>直接提供 2 种交互式文档 Web 界面。</li>
+</ul>
+<hr />
+<p>我们只是浅尝辄止，但你已经大致了解其工作方式了。</p>
+<p>尝试把这一行：</p>
+<div class="highlight"><pre><span></span><code><div class="line">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;item_name&quot;</span><span class="p">:</span> <span class="n">item</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">&quot;item_id&quot;</span><span class="p">:</span> <span class="n">item_id</span><span class="p">}</span>
+</div></code></pre></div>
+<p>...从：</p>
+<div class="highlight"><pre><span></span><code><div class="line">        <span class="o">...</span> <span class="s2">&quot;item_name&quot;</span><span class="p">:</span> <span class="n">item</span><span class="o">.</span><span class="n">name</span> <span class="o">...</span>
+</div></code></pre></div>
+<p>...改为：</p>
+<div class="highlight"><pre><span></span><code><div class="line">        <span class="o">...</span> <span class="s2">&quot;item_price&quot;</span><span class="p">:</span> <span class="n">item</span><span class="o">.</span><span class="n">price</span> <span class="o">...</span>
+</div></code></pre></div>
+<p>...看看你的编辑器如何自动补全属性并知道它们的类型：</p>
+<p><img alt="editor support" src="../assets/img/vscode-completion.png" /></p>
+<p>更多包含更多特性的完整示例，请参阅 <a href="https://fastapi.tiangolo.com/zh/tutorial/">教程 - 用户指南</a>。</p>
+<p><strong>剧透警告</strong>：教程 - 用户指南包括：</p>
+<ul>
+<li>来自不同位置的<strong>参数</strong>声明：<strong>请求头</strong>、<strong>cookies</strong>、<strong>表单字段</strong>和<strong>文件</strong>。</li>
+<li>如何设置<strong>校验约束</strong>，如 <code>maximum_length</code> 或 <code>regex</code>。</li>
+<li>功能强大且易用的 <strong><dfn title="也被称为：组件、资源、提供者、服务、可注入项">依赖注入</dfn></strong> 系统。</li>
+<li>安全与认证，包括对结合 <strong>JWT tokens</strong> 的 <strong>OAuth2</strong> 和 <strong>HTTP Basic</strong> 认证的支持。</li>
+<li>更高级（但同样简单）的 <strong>多层嵌套 JSON 模型</strong> 声明技巧（得益于 Pydantic）。</li>
+<li>通过 <a href="https://strawberry.rocks">Strawberry</a> 等库进行 <strong>GraphQL</strong> 集成。</li>
+<li>许多额外特性（归功于 Starlette），例如：<ul>
+<li><strong>WebSockets</strong></li>
+<li>基于 HTTPX 和 <code>pytest</code> 的极其简单的测试</li>
+<li><strong>CORS</strong></li>
+<li><strong>Cookie Sessions</strong></li>
+<li>...以及更多。</li>
+</ul>
+</li>
+</ul>
+<h3 id="deploy-your-app-optional">部署你的应用（可选）<a class="headerlink" href="#deploy-your-app-optional" title="Permanent link">&para;</a></h3>
+<p>你可以选择用一条命令将 FastAPI 应用部署到 <a href="https://fastapicloud.com">FastAPI Cloud</a>。🚀</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><div class="line"><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>deploy
+</div><div class="line">
+</div><div class="line"><span class="go">Deploying to FastAPI Cloud...</span>
+</div><div class="line">
+</div><div class="line"><span class="go">✅ Deployment successful!</span>
+</div><div class="line">
+</div><div class="line"><span class="go">🐔 Ready the chicken! Your app is ready at https://myapp.fastapicloud.dev</span>
+</div></code></pre></div>
+
+</div>
+
+<p>CLI 会自动检测你的 FastAPI 应用并将其部署到云端。如果你尚未登录，浏览器会打开以完成认证流程。</p>
+<p>就这样！现在你可以通过该 URL 访问你的应用了。✨</p>
+<h4 id="about-fastapi-cloud">关于 FastAPI Cloud<a class="headerlink" href="#about-fastapi-cloud" title="Permanent link">&para;</a></h4>
+<p><strong><a href="https://fastapicloud.com">FastAPI Cloud</a></strong> 由 <strong>FastAPI</strong> 的同一位作者和团队打造。</p>
+<p>它让你以最小的工作量就能<strong>构建</strong>、<strong>部署</strong>并<strong>访问</strong>一个 API。</p>
+<p>它把用 FastAPI 构建应用时的<strong>开发者体验</strong>带到了部署到云上的过程。🎉</p>
+<p>FastAPI Cloud 是 <em>FastAPI and friends</em> 开源项目的主要赞助方和资金提供者。✨</p>
+<h4 id="deploy-to-other-cloud-providers">部署到其他云厂商<a class="headerlink" href="#deploy-to-other-cloud-providers" title="Permanent link">&para;</a></h4>
+<p>FastAPI 是开源且基于标准的。你可以部署 FastAPI 应用到你选择的任意云厂商。</p>
+<p>按照你的云厂商的指南部署 FastAPI 应用即可。🤓</p>
+<h2 id="performance">性能<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h2>
+<p>独立机构 TechEmpower 的基准测试显示，运行在 Uvicorn 下的 <strong>FastAPI</strong> 应用是 <a href="https://www.techempower.com/benchmarks/#section=test&amp;runid=7464e520-0dc2-473d-bd34-dbdfd7e85911&amp;hw=ph&amp;test=query&amp;l=zijzen-7">最快的 Python 框架之一</a>，仅次于 Starlette 和 Uvicorn 本身（FastAPI 内部使用它们）。(*)</p>
+<p>想了解更多，请参阅 <a href="https://fastapi.tiangolo.com/zh/benchmarks/">基准测试</a> 章节。</p>
+<h2 id="dependencies">依赖项<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h2>
+<p>FastAPI 依赖 Pydantic 和 Starlette。</p>
+<h3 id="standard-dependencies"><code>standard</code> 依赖<a class="headerlink" href="#standard-dependencies" title="Permanent link">&para;</a></h3>
+<p>当你通过 <code>uv add "fastapi[standard]"</code> 安装 FastAPI 时，会包含 <code>standard</code> 组的一些可选依赖：</p>
+<p>Pydantic 使用：</p>
+<ul>
+<li><a href="https://github.com/JoshData/python-email-validator"><code>email-validator</code></a> - 用于 email 校验。</li>
+</ul>
+<p>Starlette 使用：</p>
+<ul>
+<li><a href="https://pydantic.dev/docs/httpx2/"><code>httpx2</code></a>（或 <code>httpx</code>）- 供 <code>TestClient</code> 使用。</li>
+<li><a href="https://jinja.palletsprojects.com"><code>jinja2</code></a> - 使用默认模板配置时需要。</li>
+<li><a href="https://github.com/Kludex/python-multipart"><code>python-multipart</code></a> - 使用 <code>request.form()</code> 支持表单<dfn title="将 HTTP 请求中的字符串转换为 Python 数据">「解析」</dfn>时需要。</li>
+</ul>
+<p>FastAPI 使用：</p>
+<ul>
+<li><a href="https://uvicorn.dev"><code>uvicorn</code></a> - 加载并提供你的应用的服务器。包含 <code>uvicorn[standard]</code>，其中包含高性能服务所需的一些依赖（例如 <code>uvloop</code>）。</li>
+<li><code>fastapi-cli[standard]</code> - 提供 <code>fastapi</code> 命令。<ul>
+<li>其中包含 <code>fastapi-cloud-cli</code>，它允许你将 FastAPI 应用部署到 <a href="https://fastapicloud.com">FastAPI Cloud</a>。</li>
+</ul>
+</li>
+</ul>
+<h3 id="without-standard-dependencies">不包含 <code>standard</code> 依赖<a class="headerlink" href="#without-standard-dependencies" title="Permanent link">&para;</a></h3>
+<p>如果你不想包含这些 <code>standard</code> 可选依赖，可以使用 <code>uv add fastapi</code>，而不是 <code>uv add "fastapi[standard]"</code>。</p>
+<h3 id="without-fastapi-cloud-cli">不包含 <code>fastapi-cloud-cli</code><a class="headerlink" href="#without-fastapi-cloud-cli" title="Permanent link">&para;</a></h3>
+<p>如果你想安装带有 standard 依赖但不包含 <code>fastapi-cloud-cli</code> 的 FastAPI，可以使用 <code>uv add "fastapi[standard-no-fastapi-cloud-cli]"</code>。</p>
+<h3 id="additional-optional-dependencies">其他可选依赖<a class="headerlink" href="#additional-optional-dependencies" title="Permanent link">&para;</a></h3>
+<p>还有一些你可能想安装的可选依赖。</p>
+<p>额外的 Pydantic 可选依赖：</p>
+<ul>
+<li><a href="https://pydantic.dev/docs/validation/latest/concepts/pydantic_settings/"><code>pydantic-settings</code></a> - 用于配置管理。</li>
+<li><a href="https://github.com/pydantic/pydantic-extra-types"><code>pydantic-extra-types</code></a> - 用于在 Pydantic 中使用的额外类型。</li>
+</ul>
+<p>额外的 FastAPI 可选依赖：</p>
+<ul>
+<li><a href="https://github.com/ijl/orjson"><code>orjson</code></a> - 使用 <code>ORJSONResponse</code> 时需要。</li>
+<li><a href="https://github.com/ultrajson/ultrajson"><code>ujson</code></a> - 使用 <code>UJSONResponse</code> 时需要。</li>
+</ul>
+<h2 id="license">许可协议<a class="headerlink" href="#license" title="Permanent link">&para;</a></h2>
+<p>该项目遵循 MIT 许可协议。</p>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article><nav class="offline-prevnexts" aria-label="翻页导航"><span></span><a class="pn-next" href="../features/00-features.html"><span class="pn-label">下一页</span><span class="pn-title">特性<span class="pn-arrow" aria-hidden="true">&#8594;</span></span></a></nav></main><aside class="offline-toc-sidebar" aria-label="本页目录"><div class="offline-page-toc"><h2>目录</h2><ul><li><a href="#sponsors">赞助商</a></li><li class="subheading"><a href="#keystone-sponsor">Keystone 赞助商</a></li><li class="subheading"><a href="#gold-sponsors">金牌赞助商</a></li><li class="subheading"><a href="#silver-sponsors">银牌赞助商</a></li><li><a href="#opinions">评价</a></li><li><a href="#fastapi-mini-documentary">FastAPI 迷你纪录片</a></li><li><a href="#typer-the-fastapi-of-clis">Typer，命令行中的 FastAPI</a></li><li><a href="#requirements">依赖</a></li><li><a href="#installation">安装</a></li><li><a href="#example">示例</a></li><li class="subheading"><a href="#create-it">创建</a></li><li class="subheading"><a href="#run-it">运行</a></li><li class="subheading"><a href="#check-it">检查</a></li><li class="subheading"><a href="#interactive-api-docs">交互式 API 文档</a></li><li class="subheading"><a href="#alternative-api-docs">可选的 API 文档</a></li><li><a href="#example-upgrade">示例升级</a></li><li class="subheading"><a href="#interactive-api-docs-upgrade">交互式 API 文档升级</a></li><li class="subheading"><a href="#alternative-api-docs-upgrade">可选文档升级</a></li><li class="subheading"><a href="#recap">总结</a></li><li class="subheading"><a href="#deploy-your-app-optional">部署你的应用（可选）</a></li><li class="subheading"><a href="#about-fastapi-cloud">关于 FastAPI Cloud</a></li><li class="subheading"><a href="#deploy-to-other-cloud-providers">部署到其他云厂商</a></li><li><a href="#performance">性能</a></li><li><a href="#dependencies">依赖项</a></li><li class="subheading"><a href="#standard-dependencies"><code>standard</code> 依赖</a></li><li class="subheading"><a href="#without-standard-dependencies">不包含 <code>standard</code> 依赖</a></li><li class="subheading"><a href="#without-fastapi-cloud-cli">不包含 <code>fastapi-cloud-cli</code></a></li><li class="subheading"><a href="#additional-optional-dependencies">其他可选依赖</a></li><li><a href="#license">许可协议</a></li></ul></div></aside></div><footer><a href="https://fastapi.tiangolo.com/zh/">FastAPI 官方原文</a> | <a href="https://github.com/fastapi/fastapi/blob/master/LICENSE">MIT License</a></footer><script src="../assets/offline-toc.js"offline-toc.js"></script></body></html>
