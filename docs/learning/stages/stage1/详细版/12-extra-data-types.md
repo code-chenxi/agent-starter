@@ -1,0 +1,101 @@
+# 额外数据类型（清单 阶段1 12-extra-data-types）
+
+官方链接：https://fastapi.tiangolo.com/tutorial/extra-data-types/
+
+除了 str/int/float，字段还能直接标 UUID、datetime、date、timedelta、Decimal 等类型，解析与序列化全自动，非法格式 422。
+
+## 本节目标
+
+- 能用 UUID/datetime/timedelta 声明字段
+- 知道金额用 Decimal 的原因
+- 知道这些类型跨参数位置通用
+
+## 核心要点速览
+
+- **`UUID` 字段**：校验 UUID 格式并转 UUID 对象，做资源 id 比 str 严谨；传非法串 422。
+- **`datetime` / `date` / `time`**：接受 ISO 8601 字符串（如 2026-12-18T10:00:00），转成时间对象，返回时自动转回 ISO 字符串。
+- **`timedelta`**：接受秒数或 ISO 8601 时长（如 PT1H30M），适合超时、有效期字段。
+- **`Decimal`**：金额类字段用它避免 float 精度问题，JSON 里以数字或字符串传输。
+- **`bytes`**：JSON 里以字符串传入转 bytes；二进制大文件别走 JSON，走文件上传（第22节）。
+- **`frozenset` / `set`**：集合字段去重（第10节）；**`Path`** 类型可表示文件路径（注意与 fastapi.Path 撞名，导入时改名）。
+- **这些类型在路径/查询/请求体/响应里通用**，规则一致，学会一处处处可用。
+
+## 时间类类型
+
+datetime 带时区信息时保留 tzinfo；不带时区是 naive 时间，跨系统传输建议统一带时区（UTC）。
+
+date 只到天、time 只到时刻，选粒度匹配业务，别全用 datetime 硬凑。
+
+timedelta 序列化为秒数（float）或 ISO 时长，取决于配置；读文档确认调用方预期。
+
+## 标识与数值类
+
+UUID 字段在路径参数里同样可用：`/calls/{call_id}` 标 UUID，格式不对直接 422，连数据库都不用查。
+
+Decimal 从字符串解析最精确；传 JSON 数字会先经 float 可能引入误差，金额接口约定传字符串。
+
+大整数超出 JS 安全范围时，前端会丢精度，这类 id 用字符串传输（UUID 天然是字符串）。
+
+```python
+@app.get('/calls/{call_id}')
+def get_call(call_id: UUID): ...  # 格式非法直接 422
+```
+
+## 字节与集合类
+
+bytes 字段在 JSON 里是字符串（按 utf-8 编码），适合小段文本型字节；真二进制走 multipart 上传。
+
+set/frozenset 去重且无序；需要保序去重自己在 validator 里处理。
+
+类型选得越精确，校验越靠前：能在声明层挡掉的非法数据，不要拖到业务层。
+
+## 完整示例
+
+运行 `examples/stage1/12_extra_data_types.py`，它用 TestClient 自测并打印结果，核心片段：
+
+```python
+from datetime import datetime, timedelta
+from uuid import UUID
+from pydantic import BaseModel
+
+class CallRecord(BaseModel):
+    call_id: UUID
+    started_at: datetime
+    timeout: timedelta = timedelta(seconds=30)
+
+@app.post("/calls")
+def create(rec: CallRecord):
+    return {"call_id": str(rec.call_id), "started_at": rec.started_at.isoformat()}
+```
+
+## 常见坑
+
+- datetime 不带时区跨系统对时出错。
+- 金额用 float 算出 0.30000000004。
+- bytes 字段传大文件把 JSON 撑爆。
+- pathlib.Path 与 fastapi.Path 撞名导入混淆。
+
+## 项目对照（agent-starter）
+
+- 调用记录 id 用 UUID、开始时间用 datetime、LLM 超时用 timedelta，都是这一节的直接应用。
+- 会话过期时间、token 有效期用 timedelta 表达，比裸 int 秒数自带单位、不易误读。
+- 以后算费用/额度用 Decimal，避免 float 的 0.1+0.2 精度坑。
+
+## 本章自检
+
+1. datetime 字段传什么格式？
+   <details><summary>看答案</summary>
+   ISO 8601 字符串，如 2026-12-18T10:00:00，非法格式 422。
+   </details>
+2. 金额为什么用 Decimal 不用 float？
+   <details><summary>看答案</summary>
+   float 二进制浮点有精度误差，Decimal 十进制精确。
+   </details>
+3. timedelta 能传哪些写法？
+   <details><summary>看答案</summary>
+   秒数数字或 ISO 8601 时长字符串如 PT1H30M。
+   </details>
+
+- [ ] 能用 UUID/datetime/timedelta 声明字段
+- [ ] 知道金额用 Decimal 的原因
+- [ ] 知道这些类型跨参数位置通用
