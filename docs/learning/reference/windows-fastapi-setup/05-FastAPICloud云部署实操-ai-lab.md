@@ -18,7 +18,7 @@
 | `uv run fastapi dev` | 启动本机开发服务器 | 前一篇教程中访问 `127.0.0.1:8000` |
 | `uv run fastapi deploy` | 发起 FastAPI Cloud 部署 | 本文的云端发布流程 |
 
-本地运行过程见：[FastAPI 官方教程：第一步（ai-lab 本机实操版）](../01-guides/02-FastAPI官方教程-第一步-ai-lab实操版.md)。
+本地运行过程见：[FastAPI 官方教程：第一步（ai-lab 本机实操版）](10-FastAPI官方教程练习截图.md)。
 
 官方流程参考：[FastAPI Cloud — Getting Started](https://fastapicloud.com/docs/getting-started/)。
 
@@ -247,7 +247,7 @@ Your app is ready at https://ai-lab.fastapicloud.dev
 - [FastAPI Cloud 控制台](https://dashboard.fastapicloud.com)
 - [FastAPI Cloud 官方入门指南](https://fastapicloud.com/docs/getting-started/)
 - [FastAPI 官方教程：可选云部署](https://fastapi.tiangolo.com/zh/tutorial/first-steps/#deploy-your-app-optional)
-- [本地：第一步与 ai-lab 本机实操](../01-guides/02-FastAPI官方教程-第一步-ai-lab实操版.md)
-- [本地：uv 安装与更新](01-uv安装与更新-Windows-20261207.md)
-- [上一篇：FastAPI 应用入口配置详解](04-FastAPI入口配置-entrypoint详解-20261207.md)
-- [本地：VS Code Python 扩展与环境配置](03-VSCode安装Python扩展与环境配置-20261207.md)
+- [本地：第一步与 ai-lab 本机实操](10-FastAPI官方教程练习截图.md)
+- [本地：uv 安装与更新](01-uv安装与更新-Windows.md)
+- [上一篇：FastAPI 应用入口配置详解](04-FastAPI应用入口配置-entrypoint详解.md)
+- [本地：VS Code Python 扩展与环境配置](03-VSCode安装Python扩展与环境配置.md)

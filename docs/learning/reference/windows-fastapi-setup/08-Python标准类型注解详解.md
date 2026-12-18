@@ -218,5 +218,5 @@ async def read_item(
 - [FastAPI 官方：路径参数](https://fastapi.tiangolo.com/zh/tutorial/path-params/)
 - [FastAPI 官方：路径参数和数值校验](https://fastapi.tiangolo.com/zh/tutorial/path-params-numeric-validations/)
 - [FastAPI 官方：响应模型与返回类型](https://fastapi.tiangolo.com/zh/tutorial/response-model/)
-- [本地：03-FastAPI 官方教程——路径参数](../01-guides/03-FastAPI官方教程-路径参数.md)
-- [本地：07-Python 异步编程详解](07-Python异步编程详解-20261207.md)
+- [本地：03-FastAPI 官方教程——路径参数](10-FastAPI官方教程练习截图.md)
+- [本地：07-Python 异步编程详解](07-Python异步编程详解.md)
