@@ -1,17 +1,17 @@
-# 协作流程
+# Collaboration Workflow
 
-从第 2 周起，12 周计划的每个验收任务按以下流程推进（第 1 周为直推 main，Issue 与提交链接已回填）。
+Starting in Week 2, each acceptance task in the 12-week plan follows this workflow. Week 1 was pushed directly to `main`, and its Issue and commit links have been backfilled.
 
-## 每任务五步
+## Five Steps per Task
 
-1. **建 Issue**：标题带事件编号，如 `[W02-T01] Mock 和真实模型可以切换`，正文写验收标准。空间事件回填 Issue 编号。
-2. **开分支**：从 `main` 开任务分支，命名 `weekN/wxx-txx-简短英文`，如 `week2/w02-t01-model-client`。
-3. **提交**：英文多行规范，标题 `type(weekN): English title [Wxx-Txx] (#Issue)`，正文写改动说明与验证结果。提交信息带 Issue 编号，GitHub 自动建立关联。
-4. **提 PR**：标题同提交规范，正文写改了什么、怎么验证、关联 Issue（`Closes #N` 自动关 Issue）。
-5. **合并收尾**：合并后确认 Issue 关闭，空间事件标完成并绑定提交；本地 Pull 同步。
+1. **Create an Issue**: Include the event ID in the title, for example `[W02-T01] Toggle between mock and real models`, and write acceptance criteria in the body. Backfill the Issue number in the workspace event.
+2. **Create a branch**: Create a task branch from `main` named `weekN/wxx-txx-short-english`, for example `week2/w02-t01-model-client`.
+3. **Commit**: Use a conventional English multi-line commit. The title format is `type(weekN): English title [Wxx-Txx] (#Issue)`. The body describes the changes and verification results. Include the Issue number in the commit message so GitHub automatically links it.
+4. **Open a PR**: Use the same title convention as the commit. In the body, describe what changed, how it was verified, and the related Issue (`Closes #N` automatically closes the Issue).
+5. **Merge and wrap up**: After merging, confirm the Issue is closed, mark the workspace event complete and bind the commit, then pull locally to synchronize.
 
-## 角色分工
+## Roles
 
-- 学习者本地写代码、跑测试，把改动文件发给 Muse
-- Muse 落盘、复跑全量测试、写提交、推分支、提 PR，写操作经学习者点批准卡
-- Key 只放本地 `.env`，不进 Git、不发聊天
+- The learner writes code and runs tests locally, then sends changed files to Muse.
+- Muse writes files, reruns the full test suite, creates commits, pushes branches, and opens PRs. Write operations require the learner's approval.
+- Keep keys only in the local `.env` file; never commit them to Git or send them in chat.
