@@ -337,7 +337,7 @@ uv run python pydantic_demo.py
 - [Errors：校验错误](https://docs.pydantic.dev/latest/errors/errors/)
 - [FastAPI 官方：请求体](https://fastapi.tiangolo.com/zh/tutorial/body/)
 
-- [本地：08-Python 标准类型注解详解](08-Python标准类型注解详解-20261207.md)
+- [本地：08-Python 标准类型注解详解](08-Python标准类型注解详解.md)
 
 ---
 
