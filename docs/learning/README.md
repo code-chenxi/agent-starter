@@ -15,10 +15,10 @@
 | 阶段 | 入口 | 状态 | 内容 |
 |---|---|---|---|
 | 阶段 0 前置基础 | [学习计划](stages/stage0/README.md) | 进行中 | 0.1–0.15 共 15 项，分 6 次学完 |
-| 阶段 1 官方教程 | — | 未开始 | tutorial 51 节，深学 ⭐ 项 |
-| 阶段 2 进阶主题 | — | 未开始 | advanced 39 节，深学 ⭐ 项 |
-| 阶段 3 部署 | — | 未开始 | deployment 9 节 |
-| 阶段 4 配套知识 | — | 未开始 | pytest、httpx、SQLite、日志、Docker、LLM 接口、Agent Loop、评估 |
+| 阶段 1 官方教程 | [学习计划](stages/stage1/README.md) | 材料已齐，未开始学 | tutorial 52 项（含两个 00），深学 ⭐ 项 |
+| 阶段 2 进阶主题 | [学习计划](stages/stage2/README.md) | 材料已齐，未开始学 | advanced 39 节，深学 ⭐ 项 |
+| 阶段 3 部署 | [学习计划](stages/stage3/README.md) | 材料已齐，未开始学 | deployment 9 节 |
+| 阶段 4 配套知识 | [学习计划](stages/stage4/README.md) | 材料已齐，未开始学 | pytest、httpx、SQLite、日志、Docker、LLM 接口、Agent Loop、评估 |
 
 ## 12 周项目笔记（weeks/）
 
