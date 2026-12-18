@@ -138,8 +138,8 @@ Get-NetTCPConnection -LocalPort 8000 -State Listen
 - [FastAPI CLI 官方源码与选项](https://github.com/fastapi/fastapi-cli/blob/master/src/fastapi_cli/cli.py)
 - [uv 官方：使用项目](https://docs.astral.sh/uv/guides/projects/)
 - [uv 官方：命令参考](https://docs.astral.sh/uv/reference/cli/)
-- [01-uv 安装与更新](01-uv安装与更新-Windows-20261207.md)
-- [04-FastAPI 应用入口配置详解](04-FastAPI入口配置-entrypoint详解-20261207.md)
-- [03-FastAPI 官方教程：路径参数](../01-guides/03-FastAPI官方教程-路径参数.md)
+- [01-uv 安装与更新](01-uv安装与更新-Windows.md)
+- [04-FastAPI 应用入口配置详解](04-FastAPI应用入口配置-entrypoint详解.md)
+- [03-FastAPI 官方教程：路径参数](10-FastAPI官方教程练习截图.md)
 
 本文中的 FastAPI 启动参数已核对项目本机 CLI 帮助，uv 同步选项已核对本机帮助。依赖增删和生产服务启动命令作为操作参考，不在整理笔记时自动执行。

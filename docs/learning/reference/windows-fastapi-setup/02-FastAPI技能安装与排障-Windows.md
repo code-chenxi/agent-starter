@@ -23,7 +23,7 @@ ai-lab/
 
 `fastapi` 是 FastAPI 技能；`library-skills` 是 Library Skills 工具本身的技能说明。应分别确认它们的安装结果。
 
-官方依据：[FastAPI — AI Agent 技能](https://fastapi.tiangolo.com/zh/tutorial/#ai-agent-skills)。本地正文见：[FastAPI 官方教程 - 用户指南](../01-guides/01-FastAPI官方教程-用户指南.md)。
+官方依据：[FastAPI — AI Agent 技能](https://fastapi.tiangolo.com/zh/tutorial/#ai-agent-skills)。本地正文见：[FastAPI 官方教程 - 用户指南](https://fastapi.tiangolo.com/tutorial/)。
 
 ## 二、直接复用的操作步骤
 
@@ -140,8 +140,8 @@ True
 
 ## 五、相关文档与官方链接
 
-- [本地：uv 安装与更新](01-uv安装与更新-Windows-20261207.md)
-- [本地：FastAPI 官方教程 - 用户指南](../01-guides/01-FastAPI官方教程-用户指南.md)
+- [本地：uv 安装与更新](01-uv安装与更新-Windows.md)
+- [本地：FastAPI 官方教程 - 用户指南](https://fastapi.tiangolo.com/tutorial/)
 - [FastAPI 官方：AI Agent 技能](https://fastapi.tiangolo.com/zh/tutorial/#ai-agent-skills)
 - [Library Skills 官方网站](https://library-skills.io/)
 - [Library Skills 官方使用说明（含复制模式）](https://library-skills.io/use/)
