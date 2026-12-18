@@ -4,12 +4,18 @@
 试：  curl -X POST localhost:8000/agent -H 'content-type: application/json' \
         -d '{"text": "calc 12*8+5"}'
 """
+import logging
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from agent_tools import TOOLS, mock_llm
 
 app = FastAPI(title="Mock Agent")
+logger = logging.getLogger(__name__)
+
+TOOL_EXECUTION_FAILED_CODE = "TOOL_EXECUTION_FAILED"
+TOOL_EXECUTION_FAILED_MESSAGE = "工具执行失败，请检查输入后重试"
 
 
 class AgentRequest(BaseModel):
@@ -50,6 +56,13 @@ def agent(req: AgentRequest) -> dict:
     # 3) 真正执行工具的是你的代码；失败要有兜底，不让接口崩
     try:
         result = fn(**call.args)
-    except Exception as e:
-        raise HTTPException(status_code=422, detail=f"工具执行失败: {e}")
+    except Exception:
+        logger.exception("工具执行失败: tool=%s", call.tool)
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": TOOL_EXECUTION_FAILED_CODE,
+                "message": TOOL_EXECUTION_FAILED_MESSAGE,
+            },
+        ) from None
     return {"tool": call.tool, "args": call.args, "result": result}
