@@ -63,3 +63,20 @@ examples/
 | 15-cookie-param-models | [15_cookie_param_models.py](stage1/15_cookie_param_models.py) | [Cookie 参数模型](../docs/learning/stages/stage1/提炼版/15-cookie-param-models.md) |
 | 16-header-param-models | [16_header_param_models.py](stage1/16_header_param_models.py) | [请求头参数模型](../docs/learning/stages/stage1/提炼版/16-header-param-models.md) |
 | 17-response-model | [17_response_model.py](stage1/17_response_model.py) | [响应模型](../docs/learning/stages/stage1/提炼版/17-response-model.md) |
+| 18-extra-models | [18_extra_models.py](stage1/18_extra_models.py) | [额外模型](../docs/learning/stages/stage1/提炼版/18-extra-models.md) |
+| 19-response-status-code | [19_response_status_code.py](stage1/19_response_status_code.py) | [响应状态码](../docs/learning/stages/stage1/提炼版/19-response-status-code.md) |
+| 20-request-forms | [20_request_forms.py](stage1/20_request_forms.py) | [表单请求](../docs/learning/stages/stage1/提炼版/20-request-forms.md) |
+| 21-request-form-models | [21_request_form_models.py](stage1/21_request_form_models.py) | [表单模型](../docs/learning/stages/stage1/提炼版/21-request-form-models.md) |
+| 22-request-files | [22_request_files.py](stage1/22_request_files.py) | [文件上传](../docs/learning/stages/stage1/提炼版/22-request-files.md) |
+| 23-request-forms-and-files | [23_request_forms_and_files.py](stage1/23_request_forms_and_files.py) | [表单与文件](../docs/learning/stages/stage1/提炼版/23-request-forms-and-files.md) |
+| 24-handling-errors | [24_handling_errors.py](stage1/24_handling_errors.py) | [错误处理](../docs/learning/stages/stage1/提炼版/24-handling-errors.md) |
+| 25-path-operation-configuration | [25_path_operation_configuration.py](stage1/25_path_operation_configuration.py) | [路径操作配置](../docs/learning/stages/stage1/提炼版/25-path-operation-configuration.md) |
+| 26-encoder | [26_encoder.py](stage1/26_encoder.py) | [JSON 编码器 jsonable_encoder](../docs/learning/stages/stage1/提炼版/26-encoder.md) |
+| 27-body-updates | [27_body_updates.py](stage1/27_body_updates.py) | [请求体更新 PUT/PATCH](../docs/learning/stages/stage1/提炼版/27-body-updates.md) |
+| 28-dependencies | [28_dependencies.py](stage1/28_dependencies.py) | [依赖注入入门](../docs/learning/stages/stage1/提炼版/28-dependencies.md) |
+| 29-dependencies-classes-as-dependencies | [29_dependencies_classes_as_dependencies.py](stage1/29_dependencies_classes_as_dependencies.py) | [类作为依赖](../docs/learning/stages/stage1/提炼版/29-dependencies-classes-as-dependencies.md) |
+| 30-dependencies-sub-dependencies | [30_dependencies_sub_dependencies.py](stage1/30_dependencies_sub_dependencies.py) | [子依赖](../docs/learning/stages/stage1/提炼版/30-dependencies-sub-dependencies.md) |
+| 31-dependencies-dependencies-in-path-operation-decorators | [31_dependencies_dependencies_in_path_operation_decorators.py](stage1/31_dependencies_dependencies_in_path_operation_decorators.py) | [装饰器中的依赖](../docs/learning/stages/stage1/提炼版/31-dependencies-dependencies-in-path-operation-decorators.md) |
+| 32-dependencies-global-dependencies | [32_dependencies_global_dependencies.py](stage1/32_dependencies_global_dependencies.py) | [全局依赖](../docs/learning/stages/stage1/提炼版/32-dependencies-global-dependencies.md) |
+| 33-dependencies-dependencies-with-yield | [33_dependencies_dependencies_with_yield.py](stage1/33_dependencies_dependencies_with_yield.py) | [yield 依赖（资源释放）](../docs/learning/stages/stage1/提炼版/33-dependencies-dependencies-with-yield.md) |
+| 34-security | [34_security.py](stage1/34_security.py) | [安全总览](../docs/learning/stages/stage1/提炼版/34-security.md) |
