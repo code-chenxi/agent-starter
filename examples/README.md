@@ -96,3 +96,28 @@ examples/
 | 48-static-files | [48_static_files.py](stage1/48_static_files.py) | [静态文件](../docs/learning/stages/stage1/提炼版/48-static-files.md) |
 | 49-testing | [49_testing.py](stage1/49_testing.py) | [测试 TestClient](../docs/learning/stages/stage1/提炼版/49-testing.md) |
 | 50-debugging | [50_debugging.py](stage1/50_debugging.py) | [调试](../docs/learning/stages/stage1/提炼版/50-debugging.md) |
+
+## 阶段 2 示例
+
+| 编号 | 示例 | 配套文档 |
+|---|---|---|
+| 00-advanced | [00_advanced.py](stage2/00_advanced.py) | [进阶总览](../docs/learning/stages/stage2/提炼版/00-advanced.md) |
+| 01-stream-data | [01_stream_data.py](stage2/01_stream_data.py) | [流式数据](../docs/learning/stages/stage2/提炼版/01-stream-data.md) |
+| 02-path-operation-advanced-configuration | [02_path_operation_advanced_configuration.py](stage2/02_path_operation_advanced_configuration.py) | [路径操作高级配置](../docs/learning/stages/stage2/提炼版/02-path-operation-advanced-configuration.md) |
+| 03-additional-status-codes | [03_additional_status_codes.py](stage2/03_additional_status_codes.py) | [额外状态码](../docs/learning/stages/stage2/提炼版/03-additional-status-codes.md) |
+| 04-response-directly | [04_response_directly.py](stage2/04_response_directly.py) | [直接返回响应](../docs/learning/stages/stage2/提炼版/04-response-directly.md) |
+| 05-custom-response | [05_custom_response.py](stage2/05_custom_response.py) | [自定义响应](../docs/learning/stages/stage2/提炼版/05-custom-response.md) |
+| 06-additional-responses | [06_additional_responses.py](stage2/06_additional_responses.py) | [额外响应定义](../docs/learning/stages/stage2/提炼版/06-additional-responses.md) |
+| 07-response-cookies | [07_response_cookies.py](stage2/07_response_cookies.py) | [响应 Cookie](../docs/learning/stages/stage2/提炼版/07-response-cookies.md) |
+| 08-response-headers | [08_response_headers.py](stage2/08_response_headers.py) | [响应头](../docs/learning/stages/stage2/提炼版/08-response-headers.md) |
+| 09-response-change-status-code | [09_response_change_status_code.py](stage2/09_response_change_status_code.py) | [修改响应状态码](../docs/learning/stages/stage2/提炼版/09-response-change-status-code.md) |
+| 10-advanced-dependencies | [10_advanced_dependencies.py](stage2/10_advanced_dependencies.py) | [高级依赖](../docs/learning/stages/stage2/提炼版/10-advanced-dependencies.md) |
+| 11-security | [11_security.py](stage2/11_security.py) | [安全进阶](../docs/learning/stages/stage2/提炼版/11-security.md) |
+| 12-security-oauth2-scopes | [12_security_oauth2_scopes.py](stage2/12_security_oauth2_scopes.py) | [OAuth2 作用域](../docs/learning/stages/stage2/提炼版/12-security-oauth2-scopes.md) |
+| 13-security-http-basic-auth | [13_security_http_basic_auth.py](stage2/13_security_http_basic_auth.py) | [HTTP 基本认证](../docs/learning/stages/stage2/提炼版/13-security-http-basic-auth.md) |
+| 14-using-request-directly | [14_using_request_directly.py](stage2/14_using_request_directly.py) | [直接使用 Request 对象](../docs/learning/stages/stage2/提炼版/14-using-request-directly.md) |
+| 15-dataclasses | [15_dataclasses.py](stage2/15_dataclasses.py) | [dataclass 支持](../docs/learning/stages/stage2/提炼版/15-dataclasses.md) |
+| 16-middleware | [16_middleware.py](stage2/16_middleware.py) | [中间件进阶](../docs/learning/stages/stage2/提炼版/16-middleware.md) |
+| 17-sub-applications | [17_sub_applications.py](stage2/17_sub_applications.py) | [子应用挂载](../docs/learning/stages/stage2/提炼版/17-sub-applications.md) |
+| 18-behind-a-proxy | [18_behind_a_proxy.py](stage2/18_behind_a_proxy.py) | [反向代理之后](../docs/learning/stages/stage2/提炼版/18-behind-a-proxy.md) |
+| 19-templates | [19_templates.py](stage2/19_templates.py) | [模板引擎](../docs/learning/stages/stage2/提炼版/19-templates.md) |
