@@ -121,3 +121,22 @@ examples/
 | 17-sub-applications | [17_sub_applications.py](stage2/17_sub_applications.py) | [子应用挂载](../docs/learning/stages/stage2/提炼版/17-sub-applications.md) |
 | 18-behind-a-proxy | [18_behind_a_proxy.py](stage2/18_behind_a_proxy.py) | [反向代理之后](../docs/learning/stages/stage2/提炼版/18-behind-a-proxy.md) |
 | 19-templates | [19_templates.py](stage2/19_templates.py) | [模板引擎](../docs/learning/stages/stage2/提炼版/19-templates.md) |
+| 20-websockets | [20_websockets.py](stage2/20_websockets.py) | [WebSockets](../docs/learning/stages/stage2/提炼版/20-websockets.md) |
+| 21-lifespan | [21_lifespan.py](stage2/21_lifespan.py) | [生命周期事件 lifespan](../docs/learning/stages/stage2/提炼版/21-lifespan.md) |
+| 22-opentelemetry | [22_opentelemetry.py](stage2/22_opentelemetry.py) | [OpenTelemetry 可观测性](../docs/learning/stages/stage2/提炼版/22-opentelemetry.md) |
+| 23-testing-websockets | [23_testing_websockets.py](stage2/23_testing_websockets.py) | [测试 WebSockets](../docs/learning/stages/stage2/提炼版/23-testing-websockets.md) |
+| 24-testing-lifespan | [24_testing_lifespan.py](stage2/24_testing_lifespan.py) | [测试 lifespan](../docs/learning/stages/stage2/提炼版/24-testing-lifespan.md) |
+| 25-testing-dependencies | [25_testing_dependencies.py](stage2/25_testing_dependencies.py) | [测试依赖覆盖](../docs/learning/stages/stage2/提炼版/25-testing-dependencies.md) |
+| 26-async-tests | [26_async_tests.py](stage2/26_async_tests.py) | [异步测试](../docs/learning/stages/stage2/提炼版/26-async-tests.md) |
+| 27-settings | [27_settings.py](stage2/27_settings.py) | [配置与环境变量](../docs/learning/stages/stage2/提炼版/27-settings.md) |
+| 28-openapi-callbacks | [28_openapi_callbacks.py](stage2/28_openapi_callbacks.py) | [OpenAPI 回调](../docs/learning/stages/stage2/提炼版/28-openapi-callbacks.md) |
+| 29-openapi-webhooks | [29_openapi_webhooks.py](stage2/29_openapi_webhooks.py) | [OpenAPI Webhooks](../docs/learning/stages/stage2/提炼版/29-openapi-webhooks.md) |
+| 30-wsgi | [30_wsgi.py](stage2/30_wsgi.py) | [WSGI 兼容](../docs/learning/stages/stage2/提炼版/30-wsgi.md) |
+| 31-generate-clients | [31_generate_clients.py](stage2/31_generate_clients.py) | [生成客户端](../docs/learning/stages/stage2/提炼版/31-generate-clients.md) |
+| 32-advanced-python-types | [32_advanced_python_types.py](stage2/32_advanced_python_types.py) | [高级 Python 类型](../docs/learning/stages/stage2/提炼版/32-advanced-python-types.md) |
+| 33-json-base64-bytes | [33_json_base64_bytes.py](stage2/33_json_base64_bytes.py) | [JSON 中的 base64 字节](../docs/learning/stages/stage2/提炼版/33-json-base64-bytes.md) |
+| 34-strict-content-type | [34_strict_content_type.py](stage2/34_strict_content_type.py) | [严格 Content-Type](../docs/learning/stages/stage2/提炼版/34-strict-content-type.md) |
+| 35-request-body-limits | [35_request_body_limits.py](stage2/35_request_body_limits.py) | [请求体大小限制](../docs/learning/stages/stage2/提炼版/35-request-body-limits.md) |
+| 36-fastapi-cli | [36_fastapi_cli.py](stage2/36_fastapi_cli.py) | [FastAPI CLI](../docs/learning/stages/stage2/提炼版/36-fastapi-cli.md) |
+| 37-editor-support | [37_editor_support.py](stage2/37_editor_support.py) | [编辑器支持](../docs/learning/stages/stage2/提炼版/37-editor-support.md) |
+| 38-ai-development | [38_ai_development.py](stage2/38_ai_development.py) | [AI 辅助开发](../docs/learning/stages/stage2/提炼版/38-ai-development.md) |
