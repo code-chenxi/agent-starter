@@ -140,3 +140,30 @@ examples/
 | 36-fastapi-cli | [36_fastapi_cli.py](stage2/36_fastapi_cli.py) | [FastAPI CLI](../docs/learning/stages/stage2/提炼版/36-fastapi-cli.md) |
 | 37-editor-support | [37_editor_support.py](stage2/37_editor_support.py) | [编辑器支持](../docs/learning/stages/stage2/提炼版/37-editor-support.md) |
 | 38-ai-development | [38_ai_development.py](stage2/38_ai_development.py) | [AI 辅助开发](../docs/learning/stages/stage2/提炼版/38-ai-development.md) |
+
+## 阶段 3 示例
+
+| 编号 | 示例 | 配套文档 |
+|---|---|---|
+| 00-index | [00_index.py](stage3/00_index.py) | [部署总览](../docs/learning/stages/stage3/提炼版/00-index.md) |
+| 01-versions | [01_versions.py](stage3/01_versions.py) | [版本管理](../docs/learning/stages/stage3/提炼版/01-versions.md) |
+| 02-fastapicloud | [02_fastapicloud.py](stage3/02_fastapicloud.py) | [FastAPI Cloud](../docs/learning/stages/stage3/提炼版/02-fastapicloud.md) |
+| 03-https | [03_https.py](stage3/03_https.py) | [HTTPS](../docs/learning/stages/stage3/提炼版/03-https.md) |
+| 04-manually | [04_manually.py](stage3/04_manually.py) | [手动部署](../docs/learning/stages/stage3/提炼版/04-manually.md) |
+| 05-concepts | [05_concepts.py](stage3/05_concepts.py) | [部署概念](../docs/learning/stages/stage3/提炼版/05-concepts.md) |
+| 06-cloud | [06_cloud.py](stage3/06_cloud.py) | [云部署](../docs/learning/stages/stage3/提炼版/06-cloud.md) |
+| 07-server-workers | [07_server_workers.py](stage3/07_server_workers.py) | [服务器与 Worker](../docs/learning/stages/stage3/提炼版/07-server-workers.md) |
+| 08-docker | [08_docker.py](stage3/08_docker.py) | [Docker 部署](../docs/learning/stages/stage3/提炼版/08-docker.md) |
+
+## 阶段 4 示例
+
+| 编号 | 示例 | 配套文档 |
+|---|---|---|
+| 01-pytest | [01_pytest.py](stage4/01_pytest.py) | [pytest](../docs/learning/stages/stage4/提炼版/01-pytest.md) |
+| 02-httpx | [02_httpx.py](stage4/02_httpx.py) | [httpx](../docs/learning/stages/stage4/提炼版/02-httpx.md) |
+| 03-sqlite | [03_sqlite.py](stage4/03_sqlite.py) | [SQLite 与 SQL 基础](../docs/learning/stages/stage4/提炼版/03-sqlite.md) |
+| 04-logging | [04_logging.py](stage4/04_logging.py) | [日志 logging](../docs/learning/stages/stage4/提炼版/04-logging.md) |
+| 05-docker | [05_docker.py](stage4/05_docker.py) | [Docker 基础](../docs/learning/stages/stage4/提炼版/05-docker.md) |
+| 06-llm-api | [06_llm_api.py](stage4/06_llm_api.py) | [LLM 接口](../docs/learning/stages/stage4/提炼版/06-llm-api.md) |
+| 07-agent-loop | [07_agent_loop.py](stage4/07_agent_loop.py) | [Agent Loop 与工具注册](../docs/learning/stages/stage4/提炼版/07-agent-loop.md) |
+| 08-evaluation | [08_evaluation.py](stage4/08_evaluation.py) | [评估方法](../docs/learning/stages/stage4/提炼版/08-evaluation.md) |
