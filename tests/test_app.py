@@ -1,7 +1,15 @@
+import logging
+
 from fastapi.testclient import TestClient
+
+import app as app_module
 from app import app
 
 client = TestClient(app)
+TOOL_EXECUTION_ERROR = {
+    "code": "TOOL_EXECUTION_FAILED",
+    "message": "工具执行失败，请检查输入后重试",
+}
 
 def test_health():
     r = client.get("/health")
@@ -22,7 +30,7 @@ def test_make_todo():
 def test_calculator_division_by_zero_rejected():
     r = client.post("/agent",json={"text": "calc 1/0"})
     assert r.status_code == 422
-    assert "工具执行失败" in r.json()["detail"]
+    assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
 
 def test_empty_text_rejected():
     r = client.post("/agent",json={"text":""})
@@ -35,17 +43,17 @@ def test_whitespace_text_rejected():
 def test_calculator_rejects_bool():
     r = client.post("/agent", json={"text": "calc True+1"})
     assert r.status_code == 422
-    assert "工具执行失败" in r.json()["detail"]
+    assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
 
 def test_calculator_rejects_non_finite():
     r = client.post("/agent", json={"text": "calc 1e999"})
     assert r.status_code == 422
-    assert "工具执行失败" in r.json()["detail"]
+    assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
 
 def test_calculator_rejects_overflow_result():
     r = client.post("/agent", json={"text": "calc 1e308*10"})
     assert r.status_code == 422
-    assert "工具执行失败" in r.json()["detail"]
+    assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
 
 def test_unknown_tool_rejected(monkeypatch):
     monkeypatch.setattr("app.mock_llm", lambda text: {"tool": "nope", "args": {}})
@@ -63,10 +71,34 @@ def test_missing_tool_args_rejected(monkeypatch):
     monkeypatch.setattr("app.mock_llm", lambda text: {"tool": "calculator", "args": {}})
     r = client.post("/agent", json={"text": "calc 1+1"})
     assert r.status_code == 422
-    assert "工具执行失败" in r.json()["detail"]
+    assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
 
 def test_wrong_arg_type_rejected(monkeypatch):
     monkeypatch.setattr("app.mock_llm", lambda text: {"tool": "calculator", "args": {"expr": 123}})
     r = client.post("/agent", json={"text": "calc 1+1"})
     assert r.status_code == 422
-    assert "工具执行失败" in r.json()["detail"]
+    assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
+
+
+def test_tool_exception_is_hidden_and_logged(monkeypatch, caplog):
+    internal_error = "internal-secret-detail"
+
+    def broken_tool():
+        raise RuntimeError(internal_error)
+
+    monkeypatch.setitem(app_module.TOOLS, "broken", broken_tool)
+    monkeypatch.setattr("app.mock_llm", lambda text: {"tool": "broken", "args": {}})
+    caplog.set_level(logging.ERROR, logger="app")
+
+    r = client.post("/agent", json={"text": "触发工具异常"})
+
+    assert r.status_code == 422
+    assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
+    assert internal_error not in r.text
+
+    app_records = [record for record in caplog.records if record.name == "app"]
+    assert len(app_records) == 1
+    assert app_records[0].levelno == logging.ERROR
+    assert "tool=broken" in app_records[0].getMessage()
+    assert isinstance(app_records[0].exc_info[1], RuntimeError)
+    assert str(app_records[0].exc_info[1]) == internal_error
