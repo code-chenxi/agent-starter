@@ -22,3 +22,16 @@ examples/
 | 阶段 0-05 | [05_input_and_while.py](stage0/05_input_and_while.py) | [用户输入和 while 循环](../docs/learning/stages/stage0/提炼版/05-input-and-while.md) |
 | 阶段 0-06 | [06_functions.py](stage0/06_functions.py) | [函数](../docs/learning/stages/stage0/提炼版/06-functions.md) |
 | 阶段 0-07 | [07_type_annotations.py](stage0/07_type_annotations.py) | [类型注解](../docs/learning/stages/stage0/提炼版/07-type-annotations.md) |
+| 阶段 0-08 | [08_classes.py](stage0/08_classes.py) | [类与对象、继承](../docs/learning/stages/stage0/提炼版/08-classes.md) |
+| 阶段 0-09 | [09_decorators.py](stage0/09_decorators.py) | [装饰器原理](../docs/learning/stages/stage0/提炼版/09-decorators.md) |
+| 阶段 0-10 | [10_exceptions.py](stage0/10_exceptions.py) | [异常处理](../docs/learning/stages/stage0/提炼版/10-exceptions.md) |
+| 阶段 0-11 | [11_context_managers.py](stage0/11_context_managers.py) | [上下文管理器 with](../docs/learning/stages/stage0/提炼版/11-context-managers.md) |
+| 阶段 0-12 | [12_generators.py](stage0/12_generators.py) | [生成器与迭代器](../docs/learning/stages/stage0/提炼版/12-generators.md) |
+| 阶段 0-13 | [13_async.py](stage0/13_async.py) | [async/await 与事件循环](../docs/learning/stages/stage0/提炼版/13-async.md) |
+| 阶段 0-14 | [14_modules.py](stage0/14_modules.py) | [模块与包、导入机制](../docs/learning/stages/stage0/提炼版/14-modules.md) |
+| 阶段 0-15 | [15_venv.py](stage0/15_venv.py) | [虚拟环境与包管理](../docs/learning/stages/stage0/提炼版/15-venv.md) |
+| 阶段 0-16 | [16_http.py](stage0/16_http.py) | [HTTP 协议](../docs/learning/stages/stage0/提炼版/16-http.md) |
+| 阶段 0-17 | [17_json.py](stage0/17_json.py) | [JSON 数据格式](../docs/learning/stages/stage0/提炼版/17-json.md) |
+| 阶段 0-18 | [18_rest.py](stage0/18_rest.py) | [REST 接口设计概念](../docs/learning/stages/stage0/提炼版/18-rest.md) |
+| 阶段 0-19 | [19_pydantic.py](stage0/19_pydantic.py) | [Pydantic 基础](../docs/learning/stages/stage0/提炼版/19-pydantic.md) |
+| 阶段 0-20 | [20_cli_git.py](stage0/20_cli_git.py) | [命令行与 Git 基础](../docs/learning/stages/stage0/提炼版/20-cli-git.md) |
