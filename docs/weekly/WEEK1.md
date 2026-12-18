@@ -33,7 +33,7 @@
 ### 第三次：收尾
 - [x] 未知工具、模型输出缺字段、缺参数、参数类型错误四个 monkeypatch 用例补齐
 - [x] 更新 README：环境安装、启动命令、测试命令、本周改动
-- [x] GitHub 仓库 `code-chenxi/agent-starter` 已建，提交按中文多行规范并绑定进度事件
+- [x] GitHub 仓库 `code-chenxi/agent-starter` 已建，提交按英文多行规范并绑定进度事件
 - [x] FastAPI 原理回补四节 + pytest / Python 坑笔记入仓（`docs/learning/`），含 Windows 环境前置资料 10 篇
 
 ## 本周验收

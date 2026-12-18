@@ -6,4 +6,4 @@
 
 | Skill | 用途 |
 |---|---|
-| [github_via_muse_connector](github_via_muse_connector/SKILL.md) | 通过 Muse 的 GitHub 连接器推送代码、提 PR、管 Issue：不用令牌、写操作经批准、中文多行提交、合并后删分支 |
+| [github_via_muse_connector](github_via_muse_connector/SKILL.md) | 通过 Muse 的 GitHub 连接器推送代码、提 PR、管 Issue：不用令牌、写操作经批准、英文多行提交、合并后删分支 |

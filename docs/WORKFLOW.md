@@ -6,7 +6,7 @@
 
 1. **建 Issue**：标题带事件编号，如 `[W02-T01] Mock 和真实模型可以切换`，正文写验收标准。空间事件回填 Issue 编号。
 2. **开分支**：从 `main` 开任务分支，命名 `weekN/wxx-txx-简短英文`，如 `week2/w02-t01-model-client`。
-3. **提交**：中文多行规范，标题 `type(weekN): 中文标题 [Wxx-Txx] (#Issue号)`，正文写改动说明与验证结果。提交信息带 Issue 编号，GitHub 自动建立关联。
+3. **提交**：英文多行规范，标题 `type(weekN): English title [Wxx-Txx] (#Issue)`，正文写改动说明与验证结果。提交信息带 Issue 编号，GitHub 自动建立关联。
 4. **提 PR**：标题同提交规范，正文写改了什么、怎么验证、关联 Issue（`Closes #N` 自动关 Issue）。
 5. **合并收尾**：合并后确认 Issue 关闭，空间事件标完成并绑定提交；本地 Pull 同步。
 
