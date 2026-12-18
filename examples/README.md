@@ -80,3 +80,19 @@ examples/
 | 32-dependencies-global-dependencies | [32_dependencies_global_dependencies.py](stage1/32_dependencies_global_dependencies.py) | [全局依赖](../docs/learning/stages/stage1/提炼版/32-dependencies-global-dependencies.md) |
 | 33-dependencies-dependencies-with-yield | [33_dependencies_dependencies_with_yield.py](stage1/33_dependencies_dependencies_with_yield.py) | [yield 依赖（资源释放）](../docs/learning/stages/stage1/提炼版/33-dependencies-dependencies-with-yield.md) |
 | 34-security | [34_security.py](stage1/34_security.py) | [安全总览](../docs/learning/stages/stage1/提炼版/34-security.md) |
+| 35-security-first-steps | [35_security_first_steps.py](stage1/35_security_first_steps.py) | [安全第一步 OAuth2 密码模式](../docs/learning/stages/stage1/提炼版/35-security-first-steps.md) |
+| 36-security-get-current-user | [36_security_get_current_user.py](stage1/36_security_get_current_user.py) | [获取当前用户](../docs/learning/stages/stage1/提炼版/36-security-get-current-user.md) |
+| 37-security-simple-oauth2 | [37_security_simple_oauth2.py](stage1/37_security_simple_oauth2.py) | [简单 OAuth2](../docs/learning/stages/stage1/提炼版/37-security-simple-oauth2.md) |
+| 38-security-oauth2-jwt | [38_security_oauth2_jwt.py](stage1/38_security_oauth2_jwt.py) | [OAuth2 与 JWT](../docs/learning/stages/stage1/提炼版/38-security-oauth2-jwt.md) |
+| 39-middleware | [39_middleware.py](stage1/39_middleware.py) | [中间件](../docs/learning/stages/stage1/提炼版/39-middleware.md) |
+| 40-cors | [40_cors.py](stage1/40_cors.py) | [跨域 CORS](../docs/learning/stages/stage1/提炼版/40-cors.md) |
+| 41-sql-databases | [41_sql_databases.py](stage1/41_sql_databases.py) | [SQL 数据库](../docs/learning/stages/stage1/提炼版/41-sql-databases.md) |
+| 42-bigger-applications | [42_bigger_applications.py](stage1/42_bigger_applications.py) | [大型应用拆分 APIRouter](../docs/learning/stages/stage1/提炼版/42-bigger-applications.md) |
+| 43-stream-json-lines | [43_stream_json_lines.py](stage1/43_stream_json_lines.py) | [流式 JSON Lines](../docs/learning/stages/stage1/提炼版/43-stream-json-lines.md) |
+| 44-server-sent-events | [44_server_sent_events.py](stage1/44_server_sent_events.py) | [服务器推送事件 SSE](../docs/learning/stages/stage1/提炼版/44-server-sent-events.md) |
+| 45-background-tasks | [45_background_tasks.py](stage1/45_background_tasks.py) | [后台任务](../docs/learning/stages/stage1/提炼版/45-background-tasks.md) |
+| 46-metadata | [46_metadata.py](stage1/46_metadata.py) | [元数据与文档地址](../docs/learning/stages/stage1/提炼版/46-metadata.md) |
+| 47-frontend | [47_frontend.py](stage1/47_frontend.py) | [前端集成](../docs/learning/stages/stage1/提炼版/47-frontend.md) |
+| 48-static-files | [48_static_files.py](stage1/48_static_files.py) | [静态文件](../docs/learning/stages/stage1/提炼版/48-static-files.md) |
+| 49-testing | [49_testing.py](stage1/49_testing.py) | [测试 TestClient](../docs/learning/stages/stage1/提炼版/49-testing.md) |
+| 50-debugging | [50_debugging.py](stage1/50_debugging.py) | [调试](../docs/learning/stages/stage1/提炼版/50-debugging.md) |
