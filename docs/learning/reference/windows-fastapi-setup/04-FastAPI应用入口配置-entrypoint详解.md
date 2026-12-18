@@ -120,6 +120,6 @@ Using import string: main:app (auto-discovered)
 ## 七、相关文档与官方链接
 
 - [官方：在 pyproject.toml 中配置应用 entrypoint](https://fastapi.tiangolo.com/zh/tutorial/first-steps/#configure-the-app-entrypoint-in-pyproject-toml)
-- [本地：FastAPI 第一步与 ai-lab 本机实操](../01-guides/02-FastAPI官方教程-第一步-ai-lab实操版.md)
-- [本地：VS Code Python 扩展与环境配置](03-VSCode安装Python扩展与环境配置-20261207.md)
-- [下一篇：FastAPI Cloud 云部署实操](05-FastAPICloud云部署实操-ai-lab-20261207.md)
+- [本地：FastAPI 第一步与 ai-lab 本机实操](10-FastAPI官方教程练习截图.md)
+- [本地：VS Code Python 扩展与环境配置](03-VSCode安装Python扩展与环境配置.md)
+- [下一篇：FastAPI Cloud 云部署实操](05-FastAPICloud云部署实操-ai-lab.md)

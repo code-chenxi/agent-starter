@@ -104,8 +104,8 @@ AI大模型应用开发/
 
 ## 七、相关文档与官方链接
 
-- [本地：uv 安装与更新](01-uv安装与更新-Windows-20261207.md)
-- [本地：FastAPI 技能安装与排障（含截图）](02-FastAPI技能安装与排障-Windows-20261207.md)
+- [本地：uv 安装与更新](01-uv安装与更新-Windows.md)
+- [本地：FastAPI 技能安装与排障（含截图）](02-FastAPI技能安装与排障-Windows.md)
 - [Python 扩展](https://marketplace.visualstudio.com/items?itemName=ms-python.python)
 - [Pylance 扩展](https://marketplace.visualstudio.com/items?itemName=ms-python.vscode-pylance)
 - [Python Debugger 扩展](https://marketplace.visualstudio.com/items?itemName=ms-python.debugpy)
