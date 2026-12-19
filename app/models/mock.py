@@ -85,6 +85,27 @@ class MockModelClient(ModelClient):
                 return self._final(result, messages)
             return _tool_call("make_todo", {"text": text}, call_id)
 
+        if user_text.startswith("wordcount "):
+            text = user_text[len("wordcount ") :].strip()
+            if results:
+                return self._final(next(iter(results.values())), messages)
+            return _tool_call("word_count", {"text": text}, call_id)
+
+        if user_text.startswith("convert "):
+            parts = user_text.split()
+            if len(parts) == 4:
+                if results:
+                    return self._final(next(iter(results.values())), messages)
+                return _tool_call(
+                    "convert_units",
+                    {
+                        "value": parts[1],
+                        "from_unit": parts[2].lower(),
+                        "to_unit": parts[3].lower(),
+                    },
+                    call_id,
+                )
+
         match = MULTI_STEP.match(user_text)
         if match:
             expr, task = match.groups()
