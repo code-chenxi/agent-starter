@@ -101,7 +101,8 @@ class ModelResponse(BaseModel):
 
     @model_validator(mode="after")
     def require_output(self) -> Self:
-        if self.content is None and not self.tool_calls:
+        blank_content = self.content is not None and not self.content.strip()
+        if (self.content is None or blank_content) and not self.tool_calls:
             raise ValueError("model response must contain content or tool calls")
         return self
 
