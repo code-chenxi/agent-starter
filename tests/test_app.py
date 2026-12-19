@@ -75,7 +75,7 @@ def test_health_reports_active_mode_and_registered_tools():
     assert response.json() == {
         "status": "ok",
         "mode": "mock",
-        "tools": ["calculator", "make_todo"],
+        "tools": ["calculator", "convert_units", "make_todo", "word_count"],
     }
 
 
@@ -148,7 +148,12 @@ def test_plain_text_returns_model_content():
     assert response.json()["result"] == "hello"
     assert response.json()["steps"] == []
     schemas = model.calls[0][1]
-    assert [schema.name for schema in schemas] == ["calculator", "make_todo"]
+    assert [schema.name for schema in schemas] == [
+        "calculator",
+        "convert_units",
+        "make_todo",
+        "word_count",
+    ]
 
 
 @pytest.mark.parametrize("text", ["", "   "])
