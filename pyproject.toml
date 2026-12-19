@@ -9,6 +9,7 @@ description = "FastAPI Agent starter: mock model + tool calling, evolving over a
 requires-python = ">=3.11"
 dependencies = [
     "fastapi",
+    "httpx",
     "uvicorn",
     "pydantic>=2",
 ]
