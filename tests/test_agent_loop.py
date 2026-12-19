@@ -7,10 +7,13 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from app.agent.loop import AgentLoop
+from app.agent.models import AgentEvent
+from app.agent.service import AgentService
 from app.models.base import (
     Message,
     ModelClient,
     ModelResponse,
+    ModelTimeoutError,
     ToolCall,
     ToolSchema,
 )
@@ -20,6 +23,10 @@ from app.tools.registry import ToolRegistry, ToolSpec, build_default_registry
 
 def run(coroutine):
     return asyncio.run(coroutine)
+
+
+async def collect_stream(stream):
+    return [event async for event in stream]
 
 
 @dataclass
@@ -36,7 +43,10 @@ class ScriptedModel(ModelClient):
         tools: list[ToolSchema] | None = None,
     ) -> ModelResponse:
         self.requests.append((list(messages), list(tools or [])))
-        return self.responses.pop(0)
+        outcome = self.responses.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
 
 
 def test_loop_runs_sequential_tools_and_correlates_results():
@@ -218,3 +228,92 @@ def test_duplicate_tool_call_ids_are_rejected():
                 ToolCall(id="same", name="calculator", arguments={"expr": "2+2"}),
             ]
         )
+
+
+def test_stream_emits_ordered_events_and_chunked_tokens():
+    final_content = "streamed answer with enough content to split"
+    model = ScriptedModel(
+        [
+            ModelResponse(
+                tool_calls=[
+                    ToolCall(
+                        id="stream-call-1",
+                        name="calculator",
+                        arguments={"expr": "6*7"},
+                    )
+                ]
+            ),
+            ModelResponse(content=final_content),
+        ]
+    )
+    loop = AgentLoop(model, build_default_registry(), max_steps=4)
+
+    events = run(
+        collect_stream(loop.stream("calc 6*7", request_id="stream-request"))
+    )
+
+    event_types = [event.type for event in events]
+    assert event_types[0] == "status"
+    assert event_types[1] == "tool_call"
+    assert event_types[2] == "tool_result"
+    assert event_types[-1] == "done"
+    assert event_types[3:-1] and set(event_types[3:-1]) == {"token"}
+    assert all(isinstance(event, AgentEvent) for event in events)
+    assert "".join(event.data["text"] for event in events[3:-1]) == final_content
+    assert events[1].data["tool_call_id"] == "stream-call-1"
+    assert events[2].data["step"]["tool_call_id"] == "stream-call-1"
+    assert events[-1].data["ok"] is True
+    assert events[-1].data["result"]["request_id"] == "stream-request"
+
+
+def test_service_stream_converts_failed_tool_to_error_and_failed_done():
+    class EmptyArguments(BaseModel):
+        pass
+
+    def broken_tool() -> str:
+        raise RuntimeError("internal")
+
+    registry = build_default_registry()
+    registry.register(
+        ToolSpec(
+            name="broken",
+            description="Fails in tests.",
+            arguments_model=EmptyArguments,
+            handler=broken_tool,
+        )
+    )
+    model = ScriptedModel(
+        [
+            ModelResponse(
+                tool_calls=[
+                    ToolCall(id="bad-1", name="broken", arguments={})
+                ]
+            ),
+            ModelResponse(content="recovered text"),
+        ]
+    )
+    service = AgentService(model, registry)
+
+    events = run(
+        collect_stream(service.stream("trigger", request_id="failed-request"))
+    )
+
+    assert [event.type for event in events][-2:] == ["error", "done"]
+    assert events[-2].data["error"]["code"] == "TOOL_EXECUTION_FAILED"
+    assert events[-1].data["ok"] is False
+    assert events[-1].data["request_id"] == "failed-request"
+
+
+def test_service_stream_maps_model_timeout_to_error_and_done():
+    service = AgentService(
+        ScriptedModel([ModelTimeoutError("timed out")]),
+        build_default_registry(),
+    )
+
+    events = run(
+        collect_stream(service.stream("hello", request_id="timeout-request"))
+    )
+
+    assert [event.type for event in events] == ["status", "error", "done"]
+    assert events[-2].data["error"]["code"] == "MODEL_TIMEOUT"
+    assert events[-1].data["ok"] is False
