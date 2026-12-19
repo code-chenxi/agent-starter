@@ -2,8 +2,8 @@ import logging
 
 from fastapi.testclient import TestClient
 
-import app as app_module
 from app import app
+import app.main as main_module
 
 client = TestClient(app)
 TOOL_EXECUTION_ERROR = {
@@ -56,25 +56,25 @@ def test_calculator_rejects_overflow_result():
     assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
 
 def test_unknown_tool_rejected(monkeypatch):
-    monkeypatch.setattr("app.mock_llm", lambda text: {"tool": "nope", "args": {}})
+    monkeypatch.setattr(main_module, "mock_llm", lambda text: {"tool": "nope", "args": {}})
     r = client.post("/agent", json={"text": "calc 1+1"})
     assert r.status_code == 422
     assert "未知工具" in r.json()["detail"]
 
 def test_malformed_model_output_rejected(monkeypatch):
-    monkeypatch.setattr("app.mock_llm", lambda text: {"args": {}})
+    monkeypatch.setattr(main_module, "mock_llm", lambda text: {"args": {}})
     r = client.post("/agent", json={"text": "calc 1+1"})
     assert r.status_code == 422
     assert "模型输出" in r.json()["detail"]
 
 def test_missing_tool_args_rejected(monkeypatch):
-    monkeypatch.setattr("app.mock_llm", lambda text: {"tool": "calculator", "args": {}})
+    monkeypatch.setattr(main_module, "mock_llm", lambda text: {"tool": "calculator", "args": {}})
     r = client.post("/agent", json={"text": "calc 1+1"})
     assert r.status_code == 422
     assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
 
 def test_wrong_arg_type_rejected(monkeypatch):
-    monkeypatch.setattr("app.mock_llm", lambda text: {"tool": "calculator", "args": {"expr": 123}})
+    monkeypatch.setattr(main_module, "mock_llm", lambda text: {"tool": "calculator", "args": {"expr": 123}})
     r = client.post("/agent", json={"text": "calc 1+1"})
     assert r.status_code == 422
     assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
@@ -86,9 +86,9 @@ def test_tool_exception_is_hidden_and_logged(monkeypatch, caplog):
     def broken_tool():
         raise RuntimeError(internal_error)
 
-    monkeypatch.setitem(app_module.TOOLS, "broken", broken_tool)
-    monkeypatch.setattr("app.mock_llm", lambda text: {"tool": "broken", "args": {}})
-    caplog.set_level(logging.ERROR, logger="app")
+    monkeypatch.setitem(main_module.TOOLS, "broken", broken_tool)
+    monkeypatch.setattr(main_module, "mock_llm", lambda text: {"tool": "broken", "args": {}})
+    caplog.set_level(logging.ERROR, logger="app.main")
 
     r = client.post("/agent", json={"text": "触发工具异常"})
 
@@ -96,7 +96,7 @@ def test_tool_exception_is_hidden_and_logged(monkeypatch, caplog):
     assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
     assert internal_error not in r.text
 
-    app_records = [record for record in caplog.records if record.name == "app"]
+    app_records = [record for record in caplog.records if record.name == "app.main"]
     assert len(app_records) == 1
     assert app_records[0].levelno == logging.ERROR
     assert "tool=broken" in app_records[0].getMessage()
