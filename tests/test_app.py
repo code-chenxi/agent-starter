@@ -27,6 +27,12 @@ TOOL_EXECUTION_ERROR = {
 }
 
 
+def error_payload(response):
+    payload = response.json()["error"]
+    assert payload["request_id"] == response.headers["X-Request-ID"]
+    return payload
+
+
 class StubModel(ModelClient):
     mode = "mock"
 
@@ -150,6 +156,9 @@ def test_empty_or_whitespace_text_is_rejected(text):
     response = client.post("/agent", json={"text": text})
 
     assert response.status_code == 422
+    payload = error_payload(response)
+    assert payload["code"] == "VALIDATION_ERROR"
+    assert payload["details"][0]["location"] == "body.text"
 
 
 @pytest.mark.parametrize(
@@ -162,7 +171,8 @@ def test_calculator_rejects_invalid_or_non_finite_expressions(text):
     response = client.post("/agent", json={"text": text})
 
     assert response.status_code == 422
-    assert response.json() == {"detail": TOOL_EXECUTION_ERROR}
+    assert error_payload(response)["code"] == TOOL_EXECUTION_ERROR["code"]
+    assert error_payload(response)["message"] == TOOL_EXECUTION_ERROR["message"]
 
 
 def test_unknown_tool_is_rejected_by_registry():
@@ -181,7 +191,7 @@ def test_unknown_tool_is_rejected_by_registry():
     response = client.post("/agent", json={"text": "run unknown tool"})
 
     assert response.status_code == 422
-    assert response.json()["detail"]["code"] == "TOOL_NOT_FOUND"
+    assert error_payload(response)["code"] == "TOOL_NOT_FOUND"
 
 
 @pytest.mark.parametrize(
@@ -204,7 +214,7 @@ def test_invalid_tool_arguments_are_rejected(arguments):
     response = client.post("/agent", json={"text": "calc 1+1"})
 
     assert response.status_code == 422
-    assert response.json()["detail"]["code"] == "TOOL_ARGUMENTS_INVALID"
+    assert error_payload(response)["code"] == "TOOL_ARGUMENTS_INVALID"
 
 
 def test_tool_exception_is_hidden_and_logged(caplog):
@@ -238,7 +248,7 @@ def test_tool_exception_is_hidden_and_logged(caplog):
     response = client.post("/agent", json={"text": "trigger failure"})
 
     assert response.status_code == 422
-    assert response.json() == {"detail": TOOL_EXECUTION_ERROR}
+    assert error_payload(response)["code"] == TOOL_EXECUTION_ERROR["code"]
     assert internal_error not in response.text
     assert any(record.name == "app.agent.loop" for record in caplog.records)
     error_records = [record for record in caplog.records if record.exc_info]
@@ -266,7 +276,7 @@ def test_agent_step_limit_returns_stable_error():
     response = TestClient(application).post("/agent", json={"text": "loop"})
 
     assert response.status_code == 422
-    assert response.json()["detail"]["code"] == "AGENT_MAX_STEPS_EXCEEDED"
+    assert error_payload(response)["code"] == "AGENT_MAX_STEPS_EXCEEDED"
 
 
 @pytest.mark.parametrize(
@@ -284,7 +294,7 @@ def test_model_failures_return_stable_errors(error, status_code, code):
     response = client.post("/agent", json={"text": "hello"})
 
     assert response.status_code == status_code
-    assert response.json()["detail"]["code"] == code
+    assert error_payload(response)["code"] == code
     assert str(error) not in response.text
 
 
@@ -329,3 +339,36 @@ def test_invalid_request_id_is_replaced_with_generated_identifier():
     generated = response.headers["X-Request-ID"]
     assert generated != "bad value with spaces"
     assert len(generated) == 32
+
+
+def test_unknown_route_uses_the_same_error_envelope():
+    client, _ = make_client()
+
+    response = client.get("/missing")
+
+    assert response.status_code == 404
+    assert error_payload(response)["code"] == "NOT_FOUND"
+
+
+def test_unexpected_exception_returns_generic_500_and_keeps_log_context(caplog):
+    class ExplodingModel(StubModel):
+        async def generate(self, messages, tools=None):
+            raise RuntimeError("private failure detail")
+
+    application = create_app(
+        Settings(model_mode="mock"),
+        model_client=ExplodingModel(ModelResponse(content="unused")),
+    )
+    client = TestClient(application, raise_server_exceptions=False)
+    caplog.set_level(logging.ERROR)
+
+    response = client.post(
+        "/agent",
+        headers={"X-Request-ID": "explode-123"},
+        json={"text": "hello"},
+    )
+
+    assert response.status_code == 500
+    assert error_payload(response)["code"] == "INTERNAL_ERROR"
+    assert "private failure detail" not in response.text
+    assert any("explode-123" in record.getMessage() for record in caplog.records)

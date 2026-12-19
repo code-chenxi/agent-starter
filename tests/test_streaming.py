@@ -7,7 +7,13 @@ from app.api.sse import parse_sse
 from app.api.streaming import stream_with_disconnect
 from app.core.config import Settings
 from app.main import create_app
-from app.models.base import Message, ModelClient, ModelResponse, ToolSchema
+from app.models.base import (
+    Message,
+    ModelClient,
+    ModelResponse,
+    ModelTimeoutError,
+    ToolSchema,
+)
 from app.models.mock import MockModelClient
 
 
@@ -42,6 +48,18 @@ class DisconnectAfterFirstPoll:
     async def is_disconnected(self) -> bool:
         self.checks += 1
         return self.checks > 1
+
+
+@dataclass
+class TimeoutModel(ModelClient):
+    mode: str = "mock"
+
+    async def generate(
+        self,
+        messages: list[Message],
+        tools: list[ToolSchema] | None = None,
+    ) -> ModelResponse:
+        raise ModelTimeoutError("timed out")
 
 
 def make_stream_client(model=None):
@@ -105,3 +123,24 @@ def test_disconnect_cancels_the_model_producer():
     assert [name for name, _ in emitted] == ["status"]
     assert model.calls == 1
     assert model.cancelled is True
+
+
+def test_sse_model_failure_uses_the_uniform_error_envelope():
+    client = TestClient(make_stream_client(model=TimeoutModel()))
+
+    response = client.post(
+        "/agent/stream",
+        headers={"X-Request-ID": "stream-timeout-1"},
+        json={"text": "hello"},
+    )
+
+    assert response.status_code == 200
+    events = parse_sse(response.text)
+    assert [name for name, _ in events] == ["status", "error", "done"]
+    error = events[1][1]["error"]
+    assert error == {
+        "code": "MODEL_TIMEOUT",
+        "message": "模型请求超时，请稍后重试",
+        "request_id": "stream-timeout-1",
+    }
+    assert events[2][1]["ok"] is False
