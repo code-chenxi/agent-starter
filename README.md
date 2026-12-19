@@ -1,10 +1,10 @@
 # Agent Starter
 
-一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 8 周：在 Agent Loop、SSE、SQLite 持久化、人工审批与本地 RAG 之上加入 MCP stdio Server、异步 Client、工具发现和 Agent 桥接；默认模式完全离线，测试不需要 API Key。
+一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 9 周：在 Agent Loop、SSE、SQLite、审批、评估、RAG 和 MCP 之上加入可选的 LangGraph 编排适配器，并用手写循环作为默认基线与行为对照；默认模式完全离线，测试不需要 API Key。
 
 ## 当前能力
 
-- `GET /health`：返回健康状态、当前有效模型模式和已注册工具名，不泄露配置值
+- `GET /health`：返回健康状态、当前有效模型模式、编排器和已注册工具名，不泄露配置值
 - `POST /agent`：执行最多 `max_agent_steps` 轮模型/工具循环，返回最终回答、关联步骤、模型调用数和 Token 用量
 - `POST /agent/stream`：以 SSE 依次推送 `status`、`tool_call`、`tool_result`、`token`、`error`、`done` 事件
 - `POST /conversations`、`GET /conversations`、`GET /conversations/{id}`：创建、列出和查看会话及历史
@@ -17,11 +17,12 @@
 - 评估：25 条固定任务覆盖工具选择、多步调用、审批、异常和模型故障；自动生成功率、准确率、延迟和成本报告
 - RAG：Markdown 安全加载、来源保留分块、中文友好的 BM25 检索、引用校验与 10 题检索基线
 - MCP：独立 stdio 计算器 Server、异步 Client、动态 Schema 校验、工具发现与 Agent 工具注册表桥接
+- 编排：默认手写 Agent Loop；`AGENT_ORCHESTRATOR=langgraph` 可切换到 `model → tools → finalize` StateGraph，保持相同响应、审批、SSE 和错误契约
 - 错误映射：超时、限流/暂时不可用、非法模型输出和工具错误返回稳定 HTTP 状态码与错误码
 - 可观测性：`X-Request-ID` 贯穿 HTTP、Agent Loop 和错误日志，工具步骤、状态、耗时与结束原因写入结构化 JSON
 - 错误结构：HTTP 与 SSE 失败统一返回 `code`、`message`、`request_id`，内部异常细节只进服务端日志
 - 持久化：SQLite 保存会话、消息和任务；支持默认 `data/agent.db` 或 `AGENT_DATABASE_PATH`
-- 测试：177 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
+- 测试：195 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
 
 ## 目录结构
 
@@ -39,6 +40,7 @@ app/
   evaluation/             评估集校验、离线 Runner 与报告生成
   rag/                    Markdown 分块、BM25、可信回答、知识 API 与检索评估
   mcp/                    MCP stdio Server/Client、Schema 桥接与离线冒烟命令
+  frameworks/             LangGraph 适配器与手写/框架离线对照基准
   tools/                  内置工具、类型化注册表与 Schema
 evaluation/tasks.json     25 条固定评估任务
 evaluation/rag_*          RAG 固定问题集与多语言测试语料
@@ -74,6 +76,7 @@ Windows 将解释器路径替换为 `.venv\Scripts\python.exe`。
 | `AGENT_MODEL_NAME` | `deepseek-v4.1-flash-1214` | 模型名称 |
 | `AGENT_MODEL_TIMEOUT_SECONDS` | `30` | 单次模型请求超时秒数 |
 | `AGENT_AGENT_MAX_STEPS` | `6` | 后续 Agent Loop 的最大步数 |
+| `AGENT_ORCHESTRATOR` | `manual` | `manual` 或 `langgraph`；默认保持手写循环 |
 | `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径 |
 | `AGENT_KNOWLEDGE_DIR` | `knowledge` | 本地 Markdown 知识库目录 |
 
@@ -134,7 +137,7 @@ curl -s -X POST http://127.0.0.1:8000/knowledge/query \
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`177 passed`。测试不会读取真实 Key，也不会访问模型供应商。
+当前预期：`195 passed`。测试不会读取真实 Key，也不会访问模型供应商。
 
 通过真实 MCP 协议启动本地 Server、发现工具并完成一次调用：
 
@@ -167,12 +170,23 @@ curl -s -X POST http://127.0.0.1:8000/knowledge/query \
 
 当前 10 题检索评估全部通过，基线见 `docs/reports/week7-rag-baseline.md`。
 
+运行手写循环与 LangGraph 的离线一致性基准：
+
+```bash
+.venv/bin/python -m app.frameworks.benchmark \
+  --iterations 15 \
+  --json-output docs/reports/week9-framework-comparison.json \
+  --markdown-output docs/reports/week9-framework-comparison.md
+```
+
+当前 6 个场景全部一致，报告见 `docs/reports/week9-framework-comparison.md`。
+
 ## 请求链路
 
 1. ASGI 中间件校验或生成 `request_id`，并让响应头、日志和 Agent 运行共享该 ID。
 2. FastAPI 校验并规范化用户输入。
 3. `build_model_client` 根据配置创建 Mock 或 OpenAI 兼容客户端；注册表生成可用工具 Schema。
-4. Agent Loop 调用模型，验证 `ModelResponse` 后执行白名单中的工具。
+4. 手写 Agent Loop 或可选 LangGraph 图调用模型，验证 `ModelResponse` 后执行白名单中的工具。
 5. 每个工具结果以原 `tool_call_id` 回传给模型，直到得到最终回答或达到最大步数。
 6. 普通接口聚合结果；流式接口边执行边发送 SSE 事件，并在客户端断开时取消生产任务。
 7. 模型或工具异常映射为统一错误；原始上游信息和异常细节不返回客户端。
@@ -188,6 +202,7 @@ curl -s -X POST http://127.0.0.1:8000/knowledge/query \
 - 第 6 周：新增安全工具、持久化人工审批、25 条固定评估集、离线评估 Runner 与基线报告。
 - 第 7 周：新增 Markdown RAG、中文友好 BM25、引用校验、知识 API 与 10 题检索基线。
 - 第 8 周：新增独立 MCP stdio Server、异步 Client、类型化错误、工具发现与 Agent 桥接。
-- 第 9–12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 继续实现。
+- 第 9 周：选择 LangGraph 作为可选编排框架，新增加载配置、API/SSE 集成、6 场景一致性测试与基准报告。
+- 第 10–12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 继续实现。
 
 每周验收、实现说明和验证命令见 `docs/weekly/`；学习资料进度与工程进度保持分开。

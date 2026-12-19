@@ -14,6 +14,7 @@
 | 第 6 周 | [工具扩展、人工审批与评估集](WEEK6.md) | 2026-12-19 | 已完成（124 tests passed） |
 | 第 7 周 | [最小 RAG](WEEK7.md) | 2026-12-19 | 已完成（161 tests passed） |
 | 第 8 周 | [MCP](WEEK8.md) | 2026-12-19 | 已完成（177 tests passed） |
+| 第 9 周 | [可选 LangGraph 编排](WEEK9.md) | 2026-12-19 | 已完成（195 tests passed） |
 
 ## 和其他目录的关系
 
