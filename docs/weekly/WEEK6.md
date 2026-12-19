@@ -22,9 +22,10 @@ high-risk action, and make Agent quality measurable with a fixed offline suite.
 - [x] W06-T04（[Issue #110](https://github.com/code-chenxi/agent-starter/issues/110) /
   [PR #115](https://github.com/code-chenxi/agent-starter/pull/115)）Build the
   deterministic evaluation runner, report writers, and Week 6 baseline.
-- [x] W06-T05（[Issue #111](https://github.com/code-chenxi/agent-starter/issues/111)）
-  Verify the complete suite offline and document tools, approvals, evaluation,
-  and verification.
+- [x] W06-T05（[Issue #111](https://github.com/code-chenxi/agent-starter/issues/111) /
+  [PR #116](https://github.com/code-chenxi/agent-starter/pull/116)）Verify the
+  complete suite offline and document tools, approvals, evaluation, and
+  verification.
 
 ## Acceptance
 
