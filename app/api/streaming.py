@@ -48,8 +48,8 @@ async def stream_with_disconnect(
                         "error": {
                             "code": "INTERNAL_ERROR",
                             "message": "流式执行失败",
+                            "request_id": request_id,
                         },
-                        "request_id": request_id,
                     },
                 )
             )

@@ -29,6 +29,14 @@ class ErrorSpec:
     def to_detail(self) -> dict[str, str]:
         return {"code": self.code, "message": self.message}
 
+    def to_envelope(self, request_id: str) -> dict[str, dict[str, str]]:
+        return {
+            "error": {
+                **self.to_detail(),
+                "request_id": request_id,
+            }
+        }
+
     def to_http_exception(self) -> HTTPException:
         return HTTPException(
             status_code=self.status_code,
