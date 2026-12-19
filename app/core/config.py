@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -55,6 +56,20 @@ def _read_bounded_float(
     return value
 
 
+def _read_nonnegative_float(
+    source: Mapping[str, str],
+    key: str,
+    default: float,
+) -> float:
+    raw = source.get(key)
+    if raw is None or not raw.strip():
+        return default
+    value = float(raw)
+    if not math.isfinite(value) or value < 0:
+        raise ValueError(f"{key} must be a finite non-negative number")
+    return value
+
+
 @dataclass(frozen=True, slots=True)
 class Settings:
     model_mode: str = "auto"
@@ -65,6 +80,8 @@ class Settings:
     model_max_attempts: int = 3
     model_retry_backoff_seconds: float = 0.25
     tool_timeout_seconds: float = 10.0
+    prompt_cost_per_million: float = 0.50
+    completion_cost_per_million: float = 1.50
     max_agent_steps: int = 6
     database_path: str = "data/agent.db"
     knowledge_dir: str = "knowledge"
@@ -86,6 +103,18 @@ class Settings:
             )
         if not 0 < self.tool_timeout_seconds <= 300:
             raise ValueError("tool_timeout_seconds must be between 0 and 300")
+        if not math.isfinite(self.prompt_cost_per_million) or (
+            self.prompt_cost_per_million < 0
+        ):
+            raise ValueError(
+                "prompt_cost_per_million must be a finite non-negative number"
+            )
+        if not math.isfinite(self.completion_cost_per_million) or (
+            self.completion_cost_per_million < 0
+        ):
+            raise ValueError(
+                "completion_cost_per_million must be a finite non-negative number"
+            )
         if not 1 <= self.max_agent_steps <= 20:
             raise ValueError("max_agent_steps must be between 1 and 20")
         normalized_orchestrator = self.orchestrator.strip().lower()
@@ -131,6 +160,16 @@ class Settings:
                 source,
                 "AGENT_TOOL_TIMEOUT_SECONDS",
                 10.0,
+            ),
+            prompt_cost_per_million=_read_nonnegative_float(
+                source,
+                "AGENT_PROMPT_COST_PER_MILLION",
+                0.50,
+            ),
+            completion_cost_per_million=_read_nonnegative_float(
+                source,
+                "AGENT_COMPLETION_COST_PER_MILLION",
+                1.50,
             ),
             max_agent_steps=_read_bounded_int(
                 source, "AGENT_AGENT_MAX_STEPS", 6, 1, 20
