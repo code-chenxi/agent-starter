@@ -1,11 +1,14 @@
 import asyncio
+import hashlib
 import json
 import sqlite3
 
+import pytest
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
 from app.agent.loop import AgentLoop
+from app.approvals import ApprovalService
 from app.core.config import Settings
 from app.main import create_app
 from app.models.base import ModelResponse, ToolCall
@@ -309,6 +312,117 @@ def test_approved_side_effect_timeout_is_not_retried(tmp_path):
     assert first_task["status"] == "failed"
     assert second_task["status"] == "failed"
     assert second_task["error_code"] == "TOOL_TIMEOUT"
+
+
+@pytest.mark.parametrize("side_effect", [False, True])
+def test_cancelled_approval_terminalizes_execution_and_idempotency(
+    tmp_path,
+    side_effect,
+):
+    calls: list[str] = []
+    entered = asyncio.Event()
+
+    async def blocking_delete(record_id: str) -> str:
+        calls.append(record_id)
+        entered.set()
+        await asyncio.Event().wait()
+        return json.dumps({"record_id": record_id, "deleted": True})
+
+    registry = ToolRegistry()
+    registry.register(
+        ToolSpec(
+            name="delete_record",
+            description="Blocking delete for cancellation coverage.",
+            arguments_model=DeleteArguments,
+            handler=blocking_delete,
+            requires_approval=True,
+            side_effect=side_effect,
+        )
+    )
+    repository = SQLiteRepository(tmp_path / "cancelled-approval.db")
+    conversation = repository.create_conversation("Cancelled approval")
+    task = repository.create_task(
+        conversation.id,
+        "delete cancel-once",
+        "request-cancel-once",
+    )
+    repository.mark_task_running(task.id)
+    approval = repository.create_approval_for_task(
+        task.id,
+        conversation.id,
+        tool_call_id="cancel-call",
+        tool_name="delete_record",
+        arguments={"record_id": "cancel-once"},
+        steps=[],
+        usage={},
+        model_calls=1,
+    )
+    service = ApprovalService(repository, registry)
+
+    async def cancel_execution() -> None:
+        running = asyncio.create_task(service.approve(approval.id))
+        async with asyncio.timeout(1):
+            await entered.wait()
+        running.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await running
+
+    asyncio.run(cancel_execution())
+
+    cancelled = repository.get_approval(approval.id)
+    failed_task = repository.get_task(task.id)
+    operation_key = (
+        "delete_record:"
+        + hashlib.sha256(b'{"record_id":"cancel-once"}').hexdigest()
+    )
+    operation = repository.get_tool_operation(operation_key)
+
+    assert calls == ["cancel-once"]
+    assert cancelled is not None
+    assert cancelled.status == "failed"
+    assert cancelled.error_code == "CLIENT_DISCONNECTED"
+    assert cancelled.decided_at is not None
+    assert failed_task is not None
+    assert failed_task.status == "failed"
+    assert failed_task.error_code == "CLIENT_DISCONNECTED"
+    assert failed_task.finished_at is not None
+
+    if side_effect:
+        assert operation is not None
+        assert operation.status == "failed"
+        assert operation.error_code == "CLIENT_DISCONNECTED"
+
+        retry_conversation = repository.create_conversation("Retry approval")
+        retry_task = repository.create_task(
+            retry_conversation.id,
+            "delete cancel-once",
+            "request-cancel-retry",
+        )
+        repository.mark_task_running(retry_task.id)
+        retry_approval = repository.create_approval_for_task(
+            retry_task.id,
+            retry_conversation.id,
+            tool_call_id="retry-call",
+            tool_name="delete_record",
+            arguments={"record_id": "cancel-once"},
+            steps=[],
+            usage={},
+            model_calls=1,
+        )
+        retried, retried_task = asyncio.run(
+            service.approve(retry_approval.id)
+        )
+
+        assert calls == ["cancel-once"]
+        assert retried.status == "failed"
+        assert retried.error_code == "CLIENT_DISCONNECTED"
+        assert retried_task is not None
+        assert retried_task.status == "failed"
+        assert retried_task.error_code == "CLIENT_DISCONNECTED"
+    else:
+        assert operation is None
+
+    repository.close()
 
 
 def test_reject_prevents_execution_and_later_approve_is_ignored(tmp_path):
