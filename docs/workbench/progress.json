@@ -1,0 +1,229 @@
+{
+  "project": {
+    "name": "Agent Starter",
+    "repository": "code-chenxi/agent-starter",
+    "tagline": "A testable FastAPI Agent built across twelve focused engineering weeks.",
+    "updated": "2026-12-19",
+    "branch": "main"
+  },
+  "weeks": [
+    {
+      "number": 1,
+      "title": "Fix starter and establish pytest",
+      "period": "2026-12-15 to 2026-12-21",
+      "status": "completed",
+      "summary": "Repair input and tool boundaries, then make the starter trustworthy with pytest.",
+      "tests_passed": 13,
+      "test_note": null,
+      "doc": "docs/weekly/WEEK1.md",
+      "milestone": 1,
+      "tasks": [
+        {"id": "W01-T01", "title": "Discover pytest tests automatically", "status": "completed", "issue": 1, "pr": null},
+        {"id": "W01-T02", "title": "Keep all baseline tests passing", "status": "completed", "issue": 2, "pr": null},
+        {"id": "W01-T03", "title": "Stop disguising tool failures as success", "status": "completed", "issue": 3, "pr": null},
+        {"id": "W01-T04", "title": "Return clear errors for invalid input", "status": "completed", "issue": 4, "pr": null},
+        {"id": "W01-T05", "title": "Preserve working health and Agent endpoints", "status": "completed", "issue": 5, "pr": null},
+        {"id": "W01-T06", "title": "Select the model API and validate it", "status": "completed", "issue": 6, "pr": null},
+        {"id": "W01-T07", "title": "Separate progress tracks and contain tool exceptions", "status": "completed", "issue": 64, "pr": null}
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Real model API and structured output",
+      "period": "2026-12-19",
+      "status": "completed",
+      "summary": "Add a provider-neutral model boundary, validated responses, and offline fallback.",
+      "tests_passed": 53,
+      "test_note": null,
+      "doc": "docs/weekly/WEEK2.md",
+      "milestone": 2,
+      "tasks": [
+        {"id": "W02-T01", "title": "Create the app package and environment-driven config", "status": "completed", "issue": 67, "pr": 72},
+        {"id": "W02-T02", "title": "Implement the async model client and OpenAI-compatible provider", "status": "completed", "issue": 68, "pr": 73},
+        {"id": "W02-T03", "title": "Validate model responses and expose tool schemas", "status": "completed", "issue": 69, "pr": 74},
+        {"id": "W02-T04", "title": "Integrate configurable model clients into the API", "status": "completed", "issue": 70, "pr": 75},
+        {"id": "W02-T05", "title": "Add offline tests and implementation documentation", "status": "completed", "issue": 71, "pr": 76}
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Build an Agent Loop from scratch",
+      "period": "2026-12-19",
+      "status": "completed",
+      "summary": "Execute bounded multi-step tool tasks with correlation, allow-listing, and logs.",
+      "tests_passed": 70,
+      "test_note": null,
+      "doc": "docs/weekly/WEEK3.md",
+      "milestone": 3,
+      "tasks": [
+        {"id": "W03-T01", "title": "Define serializable run, step, and result contracts", "status": "completed", "issue": 77, "pr": 82},
+        {"id": "W03-T02", "title": "Implement the bounded multi-step Agent Loop", "status": "completed", "issue": 78, "pr": 83},
+        {"id": "W03-T03", "title": "Integrate multi-step execution into the API", "status": "completed", "issue": 79, "pr": 84},
+        {"id": "W03-T04", "title": "Bound failures, log execution, and block unsafe tools", "status": "completed", "issue": 80, "pr": 85},
+        {"id": "W03-T05", "title": "Verify and document the Week 3 Agent Loop", "status": "completed", "issue": 81, "pr": 86}
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Streaming responses and error handling",
+      "period": "2026-12-19",
+      "status": "completed",
+      "summary": "Stream typed SSE events, cancel disconnected work, and unify public errors.",
+      "tests_passed": 80,
+      "test_note": null,
+      "doc": "docs/weekly/WEEK4.md",
+      "milestone": 4,
+      "tasks": [
+        {"id": "W04-T01", "title": "Add request IDs and correlated structured logs", "status": "completed", "issue": 87, "pr": 92},
+        {"id": "W04-T02", "title": "Add typed streaming events", "status": "completed", "issue": 88, "pr": 93},
+        {"id": "W04-T03", "title": "Serve the Agent stream as Server-Sent Events", "status": "completed", "issue": 89, "pr": 94},
+        {"id": "W04-T04", "title": "Standardize HTTP and stream error responses", "status": "completed", "issue": 90, "pr": 95},
+        {"id": "W04-T05", "title": "Verify and document streaming and errors", "status": "completed", "issue": 91, "pr": 96}
+      ]
+    },
+    {
+      "number": 5,
+      "title": "SQLite persistence",
+      "period": "2026-12-19",
+      "status": "completed",
+      "summary": "Persist conversations, messages, and task state across process restarts.",
+      "tests_passed": 97,
+      "test_note": null,
+      "doc": "docs/weekly/WEEK5.md",
+      "milestone": 5,
+      "tasks": [
+        {"id": "W05-T01", "title": "Add the SQLite schema and repository layer", "status": "completed", "issue": 97, "pr": 102},
+        {"id": "W05-T02", "title": "Expose conversation and message history APIs", "status": "completed", "issue": 98, "pr": 103},
+        {"id": "W05-T03", "title": "Persist Agent messages and task lifecycle", "status": "completed", "issue": 99, "pr": 104},
+        {"id": "W05-T04", "title": "Add task queries and persistence error handling", "status": "completed", "issue": 100, "pr": 105},
+        {"id": "W05-T05", "title": "Verify and document SQLite persistence", "status": "completed", "issue": 101, "pr": 106}
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Tools, approvals, and evaluation",
+      "period": "2026-12-19",
+      "status": "completed",
+      "summary": "Expand safe tools, gate destructive actions, and establish a fixed quality baseline.",
+      "tests_passed": 124,
+      "test_note": null,
+      "doc": "docs/weekly/WEEK6.md",
+      "milestone": 6,
+      "tasks": [
+        {"id": "W06-T01", "title": "Add safe word-count and unit-conversion tools", "status": "completed", "issue": 107, "pr": 112},
+        {"id": "W06-T02", "title": "Add persisted human approval for high-risk tools", "status": "completed", "issue": 108, "pr": 113},
+        {"id": "W06-T03", "title": "Create a fixed 25-task evaluation dataset", "status": "completed", "issue": 109, "pr": 114},
+        {"id": "W06-T04", "title": "Build the evaluation runner and Week 6 baseline", "status": "completed", "issue": 110, "pr": 115},
+        {"id": "W06-T05", "title": "Verify and document tools, approvals, and evaluation", "status": "completed", "issue": 111, "pr": 116}
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Minimal RAG",
+      "period": "2026-12-19",
+      "status": "completed",
+      "summary": "Retrieve local Markdown with BM25, preserve citations, and abstain without evidence.",
+      "tests_passed": 161,
+      "test_note": null,
+      "doc": "docs/weekly/WEEK7.md",
+      "milestone": 7,
+      "tasks": [
+        {"id": "W07-T01", "title": "Load Markdown and build source-aware chunks", "status": "completed", "issue": 117, "pr": 122},
+        {"id": "W07-T02", "title": "Build a Chinese-aware BM25 retriever and citations", "status": "completed", "issue": 118, "pr": 123},
+        {"id": "W07-T03", "title": "Add grounded RAG answers and the knowledge API", "status": "completed", "issue": 119, "pr": 124},
+        {"id": "W07-T04", "title": "Add a fixed ten-question RAG evaluation", "status": "completed", "issue": 120, "pr": 125},
+        {"id": "W07-T05", "title": "Verify and document the RAG workflow", "status": "completed", "issue": 121, "pr": 126}
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Model Context Protocol",
+      "period": "2026-12-19",
+      "status": "completed",
+      "summary": "Expose a tool through MCP and consume it through the Agent registry boundary.",
+      "tests_passed": 177,
+      "test_note": null,
+      "doc": "docs/weekly/WEEK8.md",
+      "milestone": 8,
+      "tasks": [
+        {"id": "W08-T01", "title": "Add the MCP SDK and calculator server", "status": "completed", "issue": 127, "pr": 132},
+        {"id": "W08-T02", "title": "Implement the async stdio client and error mapping", "status": "completed", "issue": 128, "pr": 133},
+        {"id": "W08-T03", "title": "Bridge discovered MCP tools into the registry", "status": "completed", "issue": 129, "pr": 134},
+        {"id": "W08-T04", "title": "Verify MCP lifecycle, errors, and offline behavior", "status": "completed", "issue": 130, "pr": 135},
+        {"id": "W08-T05", "title": "Document MCP server, client, bridge, and verification", "status": "completed", "issue": 131, "pr": 136}
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Optional LangGraph orchestration",
+      "period": "2026-12-19",
+      "status": "completed",
+      "summary": "Select one framework, keep the manual loop as baseline, and prove observable parity.",
+      "tests_passed": 195,
+      "test_note": null,
+      "doc": "docs/weekly/WEEK9.md",
+      "milestone": 9,
+      "tasks": [
+        {"id": "W09-T01", "title": "Select LangGraph and record the decision", "status": "completed", "issue": 137, "pr": 142},
+        {"id": "W09-T02", "title": "Implement the LangGraph Agent workflow adapter", "status": "completed", "issue": 138, "pr": 143},
+        {"id": "W09-T03", "title": "Integrate configurable orchestration into the service", "status": "completed", "issue": 139, "pr": 144},
+        {"id": "W09-T04", "title": "Verify manual and LangGraph parity", "status": "completed", "issue": 140, "pr": 145},
+        {"id": "W09-T05", "title": "Document framework integration and limitations", "status": "completed", "issue": 141, "pr": 146}
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Reliability and observability",
+      "period": "2026-12-19",
+      "status": "completed",
+      "summary": "Make retries, timeouts, idempotency, cancellation, traces, and cost predictable.",
+      "tests_passed": 226,
+      "test_note": null,
+      "doc": "docs/weekly/WEEK10.md",
+      "milestone": 10,
+      "tasks": [
+        {"id": "W10-T01", "title": "Add model timeout and bounded retries", "status": "completed", "issue": 147, "pr": 152},
+        {"id": "W10-T02", "title": "Enforce tool timeouts and side-effect idempotency", "status": "completed", "issue": 148, "pr": 153},
+        {"id": "W10-T03", "title": "Add task traces, failure classes, and cost accounting", "status": "completed", "issue": 149, "pr": 154},
+        {"id": "W10-T04", "title": "Harden cancellation across both orchestrators", "status": "completed", "issue": 150, "pr": 155},
+        {"id": "W10-T05", "title": "Rerun evaluation and document reliability", "status": "completed", "issue": 151, "pr": 156}
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Docker deployment",
+      "period": "2026-12-19",
+      "status": "completed",
+      "summary": "Package a safe, persistent, health-checked deployment and reusable verification tooling.",
+      "tests_passed": 234,
+      "test_note": "Docker build and restart remain pending on a Docker-capable host.",
+      "doc": "docs/weekly/WEEK11.md",
+      "milestone": 11,
+      "tasks": [
+        {"id": "W11-T01", "title": "Add a reproducible production Docker image", "status": "completed", "issue": 157, "pr": 162},
+        {"id": "W11-T02", "title": "Add Compose deployment with a SQLite volume", "status": "completed", "issue": 158, "pr": 163},
+        {"id": "W11-T03", "title": "Add deployment validation and smoke tooling", "status": "completed", "issue": 159, "pr": 164},
+        {"id": "W11-T04", "title": "Test deployment configuration and security", "status": "completed", "issue": 160, "pr": 165},
+        {"id": "W11-T05", "title": "Document Docker deployment and verification", "status": "completed", "issue": 161, "pr": 166}
+      ]
+    },
+    {
+      "number": 12,
+      "title": "Project wrap-up and release",
+      "period": "2026-12-19",
+      "status": "in_progress",
+      "summary": "Consolidate documentation, final verification, and a static plan workbench.",
+      "tests_passed": 244,
+      "test_note": null,
+      "doc": "docs/weekly/WEEK12.md",
+      "milestone": 12,
+      "tasks": [
+        {"id": "W12-T01", "title": "Finalize README, architecture, and demo guide", "status": "completed", "issue": 167, "pr": 172},
+        {"id": "W12-T02", "title": "Rerun final evaluations and save regression report", "status": "completed", "issue": 168, "pr": 173},
+        {"id": "W12-T03", "title": "Add structured workbench data and static generator", "status": "completed", "issue": 169, "pr": null},
+        {"id": "W12-T04", "title": "Build the static workbench and deploy GitHub Pages", "status": "pending", "issue": 170, "pr": null},
+        {"id": "W12-T05", "title": "Complete final acceptance and release handoff", "status": "pending", "issue": 171, "pr": null}
+      ]
+    }
+  ]
+}
