@@ -14,6 +14,8 @@ from app.models.base import (
     ModelClient,
     ModelResponse,
     ModelTimeoutError,
+    ModelUsage,
+    ToolCall,
     ToolSchema,
 )
 from app.models.mock import MockModelClient
@@ -40,6 +42,36 @@ class SlowModel(ModelClient):
     ) -> ModelResponse:
         await asyncio.sleep(5)
         return ModelResponse(content="late")
+
+
+class FailsSecondModel(ModelClient):
+    mode = "mock"
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    async def generate(
+        self,
+        messages: list[Message],
+        tools: list[ToolSchema] | None = None,
+    ) -> ModelResponse:
+        del messages, tools
+        self.calls += 1
+        if self.calls == 1:
+            return ModelResponse(
+                tool_calls=[
+                    ToolCall(
+                        id="calc-before-model-failure",
+                        name="calculator",
+                        arguments={"expr": "6*7"},
+                    )
+                ],
+                usage=ModelUsage(
+                    prompt_tokens=13,
+                    completion_tokens=7,
+                ),
+            )
+        raise ModelTimeoutError("second model call timed out")
 
 
 def make_app(tmp_path, model=None):
@@ -262,6 +294,81 @@ def test_stream_domain_failure_preserves_model_usage_and_trace(
             ]
         )
         == expected_model_calls
+    )
+
+
+@pytest.mark.parametrize("orchestrator", ["manual", "langgraph"])
+def test_stream_model_failure_preserves_partial_usage_and_trace(
+    tmp_path,
+    orchestrator,
+):
+    application = create_app(
+        Settings(
+            model_mode="mock",
+            database_path=str(tmp_path / "stream-model-failure.db"),
+            orchestrator=orchestrator,
+        ),
+        model_client=FailsSecondModel(),
+    )
+
+    with TestClient(application) as client:
+        response = client.post(
+            "/agent/stream",
+            headers={"X-Request-ID": "stream-model-failure"},
+            json={"text": "calculate before failing"},
+        )
+        events = parse_sse(response.text)
+        done = events[-1][1]
+        task = client.get(f"/tasks/{done['task_id']}").json()
+        trace = client.get(f"/tasks/{done['task_id']}/trace").json()
+
+    assert response.status_code == 200
+    assert [name for name, _ in events] == [
+        "status",
+        "tool_call",
+        "tool_result",
+        "error",
+        "done",
+    ]
+    error = next(data for name, data in events if name == "error")
+    assert error["error"] == {
+        "code": "MODEL_TIMEOUT",
+        "message": "模型请求超时，请稍后重试",
+        "request_id": "stream-model-failure",
+    }
+    assert done["ok"] is False
+    assert done["request_id"] == "stream-model-failure"
+    assert done["reason"] == "model_error"
+    partial = done["result"]
+    assert partial["stopped_reason"] == "model_error"
+    assert partial["model_calls"] == 1
+    assert partial["usage"] == {
+        "prompt_tokens": 13,
+        "completion_tokens": 7,
+        "total_tokens": 20,
+    }
+    assert partial["steps"][0]["tool"] == "calculator"
+    assert partial["steps"][0]["status"] == "completed"
+
+    assert task["status"] == "failed"
+    assert task["error_code"] == "MODEL_TIMEOUT"
+    assert task["steps"] == partial["steps"]
+    assert task["model_calls"] == 1
+    assert task["usage"] == partial["usage"]
+
+    assert trace["failure_code"] == "MODEL_TIMEOUT"
+    assert trace["failure_class"] == "model_timeout"
+    assert trace["model_calls"] == 1
+    assert trace["usage"] == partial["usage"]
+    assert (
+        len(
+            [
+                event
+                for event in trace["events"]
+                if event["name"] == "model.call"
+            ]
+        )
+        == 1
     )
 
 

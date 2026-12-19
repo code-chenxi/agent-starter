@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from app.agent.models import AgentEvent, AgentRunResult, ToolExecutionStep
 from app.agent.runtime import (
+    AgentModelCallError,
     add_usage,
     chunk_text,
     execute_tool_call,
@@ -18,6 +19,7 @@ from app.agent.runtime import (
 from app.models.base import (
     Message,
     ModelClient,
+    ModelClientError,
     ModelResponse,
     ModelResponseError,
     ModelUsage,
@@ -68,9 +70,12 @@ class AgentLoop:
         request_id: str | None = None,
     ) -> AgentRunResult:
         final_result: AgentRunResult | None = None
-        async for event in self.stream(text, request_id=request_id):
-            if event.type == "done":
-                final_result = AgentRunResult.model_validate(event.data["result"])
+        try:
+            async for event in self.stream(text, request_id=request_id):
+                if event.type == "done":
+                    final_result = AgentRunResult.model_validate(event.data["result"])
+        except AgentModelCallError as exc:
+            raise exc.error from exc
         if final_result is None:
             raise RuntimeError("Agent stream ended without a result")
         return final_result
@@ -106,10 +111,19 @@ class AgentLoop:
         while model_calls < self.max_steps:
             try:
                 response = await self.model_client.generate(messages, tool_schemas)
-                response = ModelResponse.model_validate(response)
-            except ValidationError as exc:
-                raise ModelResponseError(
-                    "model response validation failed"
+                try:
+                    response = ModelResponse.model_validate(response)
+                except ValidationError as exc:
+                    raise ModelResponseError(
+                        "model response validation failed"
+                    ) from exc
+            except ModelClientError as exc:
+                raise AgentModelCallError(
+                    exc,
+                    request_id=active_request_id,
+                    steps=steps,
+                    model_calls=model_calls,
+                    usage=total_usage,
                 ) from exc
             model_calls += 1
             total_usage = add_usage(total_usage, response.usage)

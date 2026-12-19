@@ -8,6 +8,7 @@ from collections.abc import AsyncIterator
 
 from app.agent.loop import AgentLoop
 from app.agent.models import AgentEvent, AgentRunResult
+from app.agent.runtime import AgentModelCallError
 from app.core.errors import (
     AGENT_MAX_STEPS_EXCEEDED,
     ErrorSpec,
@@ -94,6 +95,23 @@ class AgentService:
                     },
                 )
                 return
+        except AgentModelCallError as exc:
+            error = model_error_spec(exc.error)
+            log_event(
+                logger,
+                logging.WARNING,
+                "agent.model.failed",
+                code=error.code,
+                request_id=exc.result.request_id,
+            )
+            error_event, done_event = self._model_failure_events(
+                exc.error,
+                request_id=exc.result.request_id,
+                result=exc.result,
+            )
+            yield error_event
+            yield done_event
+            return
         except asyncio.CancelledError:
             log_event(
                 logger,
@@ -112,23 +130,38 @@ class AgentService:
                 code=error.code,
                 request_id=request_id,
             )
-            yield AgentEvent(
-                type="error",
-                data={
-                    "error": {
-                        **error.to_detail(),
-                        "request_id": request_id or "",
-                    },
-                },
+            error_event, done_event = self._model_failure_events(
+                exc,
+                request_id=request_id,
             )
-            yield AgentEvent(
-                type="done",
-                data={
-                    "ok": False,
-                    "request_id": request_id,
-                    "reason": "model_error",
+            yield error_event
+            yield done_event
+
+    @staticmethod
+    def _model_failure_events(
+        error: ModelClientError,
+        *,
+        request_id: str | None,
+        result: AgentRunResult | None = None,
+    ) -> tuple[AgentEvent, AgentEvent]:
+        spec = model_error_spec(error)
+        error_event = AgentEvent(
+            type="error",
+            data={
+                "error": {
+                    **spec.to_detail(),
+                    "request_id": request_id or "",
                 },
-            )
+            },
+        )
+        done_data: dict[str, object] = {
+            "ok": False,
+            "request_id": request_id,
+            "reason": "model_error",
+        }
+        if result is not None:
+            done_data["result"] = result.model_dump(mode="json")
+        return error_event, AgentEvent(type="done", data=done_data)
 
     @staticmethod
     def error_for(run: AgentRunResult) -> ErrorSpec | None:
