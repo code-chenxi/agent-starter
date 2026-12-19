@@ -362,12 +362,13 @@ def create_app(
         return approval.model_dump(mode="json")
 
     @application.post("/approvals/{approval_id}/approve")
-    def approve_tool(approval_id: str) -> dict:
+    async def approve_tool(approval_id: str) -> dict:
         try:
-            approval, task = ApprovalService(
+            service = ApprovalService(
                 active_repository,
                 active_tool_registry,
-            ).approve(approval_id)
+            )
+            approval, task = await service.approve(approval_id)
         except ApprovalNotFoundError:
             raise APPROVAL_NOT_FOUND.to_http_exception() from None
         except PersistenceError as exc:
