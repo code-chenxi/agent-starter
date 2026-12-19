@@ -75,6 +75,7 @@ def test_health_reports_active_mode_and_registered_tools():
     assert response.json() == {
         "status": "ok",
         "mode": "mock",
+        "orchestrator": "manual",
         "tools": [
             "calculator",
             "convert_units",

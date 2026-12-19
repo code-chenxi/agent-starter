@@ -7,6 +7,7 @@ def test_default_settings_are_offline():
     settings = Settings.from_env({})
 
     assert settings.model_mode == "auto"
+    assert settings.orchestrator == "manual"
     assert settings.effective_model_mode == "mock"
     assert settings.fell_back_to_mock is True
 
@@ -42,6 +43,14 @@ def test_auto_mode_with_key_selects_real():
     assert settings.effective_model_mode == "real"
 
 
+def test_orchestrator_is_case_insensitive_and_manual_by_default():
+    assert Settings.from_env({}).orchestrator == "manual"
+    assert (
+        Settings.from_env({"AGENT_ORCHESTRATOR": " LangGraph "}).orchestrator
+        == "langgraph"
+    )
+
+
 @pytest.mark.parametrize(
     ("env", "message"),
     [
@@ -49,6 +58,7 @@ def test_auto_mode_with_key_selects_real():
         ({"AGENT_MODEL_TIMEOUT_SECONDS": "0"}, "greater than zero"),
         ({"AGENT_AGENT_MAX_STEPS": "0"}, "between 1 and 20"),
         ({"AGENT_AGENT_MAX_STEPS": "21"}, "between 1 and 20"),
+        ({"AGENT_ORCHESTRATOR": "other"}, "orchestrator"),
     ],
 )
 def test_invalid_environment_values_fail_fast(env, message):
@@ -67,6 +77,7 @@ def test_health_reports_effective_mode_without_configuration_values():
                 model_mode="real",
                 model_api_key="do-not-expose",
                 model_base_url="https://provider.example/v1",
+                orchestrator="langgraph",
             )
         )
     )
@@ -75,5 +86,6 @@ def test_health_reports_effective_mode_without_configuration_values():
 
     assert response.status_code == 200
     assert response.json()["mode"] == "real"
+    assert response.json()["orchestrator"] == "langgraph"
     assert "do-not-expose" not in response.text
     assert "provider.example" not in response.text
