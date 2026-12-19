@@ -13,6 +13,7 @@ from app.core.errors import (
     agent_step_error_spec,
     model_error_spec,
 )
+from app.frameworks.langgraph_adapter import LangGraphAgent
 from app.models.base import ModelClient, ModelClientError
 from app.observability.logging import log_event
 from app.tools.registry import ToolRegistry
@@ -27,12 +28,25 @@ class AgentService:
         registry: ToolRegistry,
         *,
         max_steps: int = 6,
+        orchestrator: str = "manual",
     ) -> None:
-        self.loop = AgentLoop(
-            model_client,
-            registry,
-            max_steps=max_steps,
-        )
+        normalized = orchestrator.strip().lower()
+        if normalized == "manual":
+            runner = AgentLoop(
+                model_client,
+                registry,
+                max_steps=max_steps,
+            )
+        elif normalized == "langgraph":
+            runner = LangGraphAgent(
+                model_client,
+                registry,
+                max_steps=max_steps,
+            )
+        else:
+            raise ValueError(f"unsupported orchestrator: {orchestrator}")
+        self.orchestrator = normalized
+        self.loop = runner
 
     async def run(
         self,
