@@ -1,15 +1,16 @@
 # Agent Starter
 
-一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 2 周：应用已经抽成正式 `app/` 包，支持 Mock / OpenAI 兼容模型切换、结构化模型输出校验和类型化工具 Schema；默认模式完全离线，测试不需要 API Key。
+一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 3 周：应用拥有手写多步 Agent Loop，可连续执行多个工具、按调用 ID 关联结果、限制最大步数并输出结构化执行日志；默认模式完全离线，测试不需要 API Key。
 
 ## 当前能力
 
 - `GET /health`：返回健康状态、当前有效模型模式和已注册工具名，不泄露配置值
-- `POST /agent`：校验输入、调用模型、执行 `calculator` / `make_todo` 工具并返回结果
+- `POST /agent`：执行最多 `max_agent_steps` 轮模型/工具循环，返回最终回答、关联步骤、模型调用数和 Token 用量
 - 模型后端：`mock`、`real`、`auto` 三种模式，缺失 Key 时自动回退 `mock`
-- 可靠性：模型响应、工具调用、参数和未知工具均经过 Pydantic / 注册表校验
+- 可靠性：模型响应、工具调用、参数和未知工具均经过 Pydantic / 注册表校验；非白名单工具不会执行
 - 错误映射：超时、限流/暂时不可用、非法模型输出和工具错误返回稳定 HTTP 状态码与错误码
-- 测试：53 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
+- 可观测性：每次运行带 `request_id`，工具步骤、状态、耗时和结束原因写入结构化 JSON 日志
+- 测试：70 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
 
 ## 目录结构
 
@@ -18,6 +19,7 @@ app/
   main.py                 FastAPI 接口与依赖装配
   core/config.py          环境变量配置与模式回退
   core/errors.py          稳定 API 错误映射
+  agent/                  多步循环、步骤契约与 API 服务映射
   models/                 模型接口、Mock、OpenAI 兼容客户端与工厂
   tools/                  内置工具、类型化注册表与 Schema
 tests/                    离线 pytest 测试
@@ -75,6 +77,10 @@ curl -s http://127.0.0.1:8000/health
 curl -s -X POST http://127.0.0.1:8000/agent \
   -H "content-type: application/json" \
   -d '{"text":"calc 12*8+5"}'
+
+curl -s -X POST http://127.0.0.1:8000/agent \
+  -H "content-type: application/json" \
+  -d '{"text":"multi 23*4 -> plan review"}'
 ```
 
 ## 测试
@@ -83,20 +89,22 @@ curl -s -X POST http://127.0.0.1:8000/agent \
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`53 passed`。测试不会读取真实 Key，也不会访问模型供应商。
+当前预期：`70 passed`。测试不会读取真实 Key，也不会访问模型供应商。
 
 ## 请求链路
 
-1. FastAPI 校验并规范化用户输入。
-2. `build_model_client` 根据配置创建 Mock 或 OpenAI 兼容客户端。
-3. 客户端返回经过 Pydantic 校验的 `ModelResponse`；工具定义由注册表生成 JSON Schema。
-4. 应用只执行注册表中的工具，执行前再次校验工具参数。
-5. 模型或工具异常映射为稳定错误；原始上游信息和异常细节不返回客户端。
+1. FastAPI 校验并规范化用户输入，并分配 `request_id`。
+2. `build_model_client` 根据配置创建 Mock 或 OpenAI 兼容客户端；注册表生成可用工具 Schema。
+3. Agent Loop 调用模型，验证 `ModelResponse` 后执行白名单中的工具。
+4. 每个工具结果以原 `tool_call_id` 回传给模型，直到得到最终回答或达到最大步数。
+5. 步骤、耗时、Token 用量和结束原因进入响应与结构化日志。
+6. 模型或工具异常映射为稳定错误；原始上游信息和异常细节不返回客户端。
 
 ## 进度
 
 - 第 1 周：修复输入/工具边界，迁移 pytest 基础。
 - 第 2 周：应用包化、模型抽象与真实接口、结构化校验、注册表、离线测试。
-- 第 3–12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 继续实现。
+- 第 3 周：手写多步 Agent Loop、工具白名单、调用关联、步数上限和结构化日志。
+- 第 4–12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 继续实现。
 
 每周验收、实现说明和验证命令见 `docs/weekly/`；学习资料进度与工程进度保持分开。
