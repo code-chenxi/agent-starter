@@ -10,6 +10,19 @@ from app.models.base import ModelUsage
 
 StepStatus = Literal["completed", "failed", "rejected", "cancelled"]
 StopReason = Literal["completed", "max_steps", "approval_required", "cancelled"]
+EventType = Literal[
+    "status",
+    "tool_call",
+    "tool_result",
+    "token",
+    "error",
+    "done",
+]
+
+
+class AgentEvent(BaseModel):
+    type: EventType
+    data: dict[str, Any] = Field(default_factory=dict)
 
 
 class ToolExecutionStep(BaseModel):
