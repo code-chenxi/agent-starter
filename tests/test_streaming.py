@@ -109,8 +109,10 @@ def test_disconnect_cancels_the_model_producer():
         return [
             chunk
             async for chunk in stream_with_disconnect(
-                agent_service,
-                "wait for the model",
+                agent_service.stream(
+                    "wait for the model",
+                    request_id="disconnect-123",
+                ),
                 DisconnectAfterFirstPoll(),
                 request_id="disconnect-123",
                 poll_interval=0.005,
