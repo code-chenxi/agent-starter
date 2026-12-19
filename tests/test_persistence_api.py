@@ -372,6 +372,68 @@ def test_stream_model_failure_preserves_partial_usage_and_trace(
     )
 
 
+@pytest.mark.parametrize("orchestrator", ["manual", "langgraph"])
+def test_agent_model_failure_preserves_partial_usage_and_trace(
+    tmp_path,
+    orchestrator,
+):
+    application = create_app(
+        Settings(
+            model_mode="mock",
+            database_path=str(tmp_path / "model-failure.db"),
+            orchestrator=orchestrator,
+        ),
+        model_client=FailsSecondModel(),
+    )
+
+    with TestClient(application) as client:
+        response = client.post(
+            "/agent",
+            headers={"X-Request-ID": "model-failure"},
+            json={"text": "calculate before failing"},
+        )
+        conversations = client.get("/conversations").json()
+        task_id = client.get(
+            f"/conversations/{conversations[0]['id']}"
+        ).json()["tasks"][0]["id"]
+        task = client.get(f"/tasks/{task_id}").json()
+        trace = client.get(f"/tasks/{task_id}/trace").json()
+
+    assert response.status_code == 504
+    assert response.json() == {
+        "error": {
+            "code": "MODEL_TIMEOUT",
+            "message": "模型请求超时，请稍后重试",
+            "request_id": "model-failure",
+        }
+    }
+    assert task["status"] == "failed"
+    assert task["error_code"] == "MODEL_TIMEOUT"
+    assert task["steps"][0]["tool"] == "calculator"
+    assert task["steps"][0]["status"] == "completed"
+    assert task["model_calls"] == 1
+    assert task["usage"] == {
+        "prompt_tokens": 13,
+        "completion_tokens": 7,
+        "total_tokens": 20,
+    }
+
+    assert trace["failure_code"] == "MODEL_TIMEOUT"
+    assert trace["failure_class"] == "model_timeout"
+    assert trace["model_calls"] == 1
+    assert trace["usage"] == task["usage"]
+    assert (
+        len(
+            [
+                event
+                for event in trace["events"]
+                if event["name"] == "model.call"
+            ]
+        )
+        == 1
+    )
+
+
 def test_missing_task_returns_uniform_404(tmp_path):
     with TestClient(make_app(tmp_path)) as client:
         response = client.get(
