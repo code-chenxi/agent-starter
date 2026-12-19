@@ -21,9 +21,9 @@ behind a configurable boundary, and prove observable parity.
 - [x] W09-T04（[Issue #140](https://github.com/code-chenxi/agent-starter/issues/140) /
   [PR #145](https://github.com/code-chenxi/agent-starter/pull/145)）Add six
   deterministic parity scenarios and an offline benchmark report command.
-- [ ] W09-T05（Issue [#141](https://github.com/code-chenxi/agent-starter/issues/141) /
-  PR pending）Document the framework integration, decisions, verification, and
-  limitations.
+- [x] W09-T05（[Issue #141](https://github.com/code-chenxi/agent-starter/issues/141) /
+  [PR #146](https://github.com/code-chenxi/agent-starter/pull/146)）Document the
+  framework integration, decisions, verification, and limitations.
 
 ## Acceptance
 
