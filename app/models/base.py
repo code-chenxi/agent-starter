@@ -39,6 +39,8 @@ class Message(BaseModel):
 
     @model_validator(mode="after")
     def validate_role_fields(self) -> Self:
+        if self.role != "tool" and self.content is None and not self.tool_calls:
+            raise ValueError("message requires content or tool calls")
         if self.role == "tool":
             if not self.tool_call_id:
                 raise ValueError("tool messages require tool_call_id")
