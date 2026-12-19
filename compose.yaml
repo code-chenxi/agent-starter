@@ -1,0 +1,47 @@
+name: agent-starter
+
+services:
+  agent:
+    image: agent-starter:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      AGENT_MODEL_MODE: ${AGENT_MODEL_MODE:-}
+      AGENT_MODEL_API_KEY: ${AGENT_MODEL_API_KEY:-}
+      AGENT_MODEL_BASE_URL: ${AGENT_MODEL_BASE_URL:-}
+      AGENT_MODEL_NAME: ${AGENT_MODEL_NAME:-}
+      AGENT_MODEL_TIMEOUT_SECONDS: ${AGENT_MODEL_TIMEOUT_SECONDS:-}
+      AGENT_MODEL_MAX_ATTEMPTS: ${AGENT_MODEL_MAX_ATTEMPTS:-}
+      AGENT_MODEL_RETRY_BACKOFF_SECONDS: ${AGENT_MODEL_RETRY_BACKOFF_SECONDS:-}
+      AGENT_TOOL_TIMEOUT_SECONDS: ${AGENT_TOOL_TIMEOUT_SECONDS:-}
+      AGENT_PROMPT_COST_PER_MILLION: ${AGENT_PROMPT_COST_PER_MILLION:-}
+      AGENT_COMPLETION_COST_PER_MILLION: ${AGENT_COMPLETION_COST_PER_MILLION:-}
+      AGENT_ORCHESTRATOR: ${AGENT_ORCHESTRATOR:-}
+      AGENT_DATABASE_PATH: /data/agent.db
+      AGENT_KNOWLEDGE_DIR: /app/knowledge
+    volumes:
+      - agent-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).read()"
+      interval: 15s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  agent-data:
