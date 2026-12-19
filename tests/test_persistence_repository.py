@@ -1,4 +1,6 @@
 import sqlite3
+import threading
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -85,6 +87,122 @@ def test_task_can_fail_and_terminal_updates_are_idempotent(tmp_path):
     assert failed.error_code == "TOOL_EXECUTION_FAILED"
     assert failed.finished_at is not None
     assert failed_again.error_code == "TOOL_EXECUTION_FAILED"
+    repository.close()
+
+
+def test_completed_task_cannot_be_failed_by_a_late_update(tmp_path):
+    repository = SQLiteRepository(tmp_path / "agent.db")
+    conversation = repository.create_conversation()
+    task = repository.create_task(conversation.id, "finished", "request-done")
+    repository.mark_task_running(task.id)
+    completed = repository.complete_task(
+        task.id,
+        output_text="finished",
+        steps=[{"step": 1, "status": "completed"}],
+        usage={"total_tokens": 4},
+        model_calls=2,
+    )
+
+    failed = repository.fail_task(
+        task.id,
+        error_code="CLIENT_DISCONNECTED",
+        error_message="late cancellation",
+        steps=[{"step": 99, "status": "failed"}],
+        usage={"total_tokens": 99},
+        model_calls=99,
+    )
+
+    assert failed.status == "completed"
+    assert failed.output_text == "finished"
+    assert failed.error_code is None
+    assert failed.error_message is None
+    assert failed.steps == [{"step": 1, "status": "completed"}]
+    assert failed.usage == {"total_tokens": 4}
+    assert failed.model_calls == 2
+    assert failed.finished_at == completed.finished_at
+    repository.close()
+
+
+def test_failed_task_cannot_be_completed_by_a_late_update(tmp_path):
+    repository = SQLiteRepository(tmp_path / "agent.db")
+    conversation = repository.create_conversation()
+    task = repository.create_task(conversation.id, "failed", "request-failed")
+    repository.mark_task_running(task.id)
+    failed = repository.fail_task(
+        task.id,
+        error_code="TOOL_TIMEOUT",
+        error_message="tool timed out",
+        steps=[{"step": 1, "status": "failed"}],
+        usage={"total_tokens": 6},
+        model_calls=1,
+    )
+
+    completed = repository.complete_task(
+        task.id,
+        output_text="late output",
+        steps=[{"step": 99, "status": "completed"}],
+        usage={"total_tokens": 99},
+        model_calls=99,
+    )
+
+    assert completed.status == "failed"
+    assert completed.output_text is None
+    assert completed.error_code == "TOOL_TIMEOUT"
+    assert completed.error_message == "tool timed out"
+    assert completed.steps == [{"step": 1, "status": "failed"}]
+    assert completed.usage == {"total_tokens": 6}
+    assert completed.model_calls == 1
+    assert completed.finished_at == failed.finished_at
+    repository.close()
+
+
+def test_concurrent_terminal_updates_preserve_the_first_final_state(tmp_path):
+    repository = SQLiteRepository(tmp_path / "agent.db")
+    conversation = repository.create_conversation()
+
+    for index in range(20):
+        task = repository.create_task(
+            conversation.id,
+            "race",
+            f"request-race-{index}",
+        )
+        repository.mark_task_running(task.id)
+        barrier = threading.Barrier(2)
+
+        def complete(task_id: str = task.id) -> None:
+            barrier.wait()
+            repository.complete_task(
+                task_id,
+                output_text="completed",
+                steps=[],
+                usage={},
+                model_calls=1,
+            )
+
+        def fail(task_id: str = task.id) -> None:
+            barrier.wait()
+            repository.fail_task(
+                task_id,
+                error_code="TOOL_TIMEOUT",
+                error_message="timed out",
+                model_calls=1,
+            )
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(complete), pool.submit(fail)]
+            for future in futures:
+                future.result()
+
+        final = repository.get_task(task.id)
+        assert final is not None
+        if final.status == "completed":
+            assert final.output_text == "completed"
+            assert final.error_code is None
+        else:
+            assert final.status == "failed"
+            assert final.output_text is None
+            assert final.error_code == "TOOL_TIMEOUT"
+
     repository.close()
 
 
