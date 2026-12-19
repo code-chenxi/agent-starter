@@ -8,7 +8,11 @@ from app.models.mock import MockModelClient
 from app.models.openai_compat import OpenAICompatibleClient
 from app.tools.registry import (
     ToolArgumentsError,
+    ToolExecutionError,
     ToolNotFoundError,
+    ToolRegistry,
+    ToolSpec,
+    TodoArguments,
     build_default_registry,
 )
 
@@ -44,6 +48,28 @@ def test_registry_executes_valid_typed_arguments():
 
     assert registry.execute("calculator", {"expr": " 12*8+5 "}) == "101"
     assert '"task": "开会"' in registry.execute("make_todo", {"text": "开会"})
+
+
+def test_registry_awaits_async_handlers_while_keeping_sync_handlers():
+    async def echo(text: str) -> str:
+        await asyncio.sleep(0)
+        return f"async:{text}"
+
+    registry = ToolRegistry()
+    registry.register(
+        ToolSpec(
+            name="async_echo",
+            description="Async test tool.",
+            arguments_model=TodoArguments,
+            handler=echo,
+        )
+    )
+
+    assert asyncio.run(
+        registry.execute_async("async_echo", {"text": "hello"})
+    ) == "async:hello"
+    with pytest.raises(ToolExecutionError, match="async execution"):
+        registry.execute("async_echo", {"text": "hello"})
 
 
 @pytest.mark.parametrize(
