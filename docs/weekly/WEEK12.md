@@ -22,7 +22,8 @@ tests, documentation, and Pages deployment work passed on 2026-12-19 with
 - [x] W12-T04（[Issue #170](https://github.com/code-chenxi/agent-starter/issues/170) /
   [PR #175](https://github.com/code-chenxi/agent-starter/pull/175)）Build the
   static workbench, add GitHub Actions Pages deployment, and verify HTTP 200.
-- [x] W12-T05（[Issue #171](https://github.com/code-chenxi/agent-starter/issues/171)）
+- [x] W12-T05（[Issue #171](https://github.com/code-chenxi/agent-starter/issues/171) /
+  [PR #176](https://github.com/code-chenxi/agent-starter/pull/176)）
   Complete final acceptance, release documentation, and handoff.
 
 ## Final Acceptance

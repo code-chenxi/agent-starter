@@ -222,7 +222,7 @@
         {"id": "W12-T02", "title": "Rerun final evaluations and save regression report", "status": "completed", "issue": 168, "pr": 173},
         {"id": "W12-T03", "title": "Add structured workbench data and static generator", "status": "completed", "issue": 169, "pr": 174},
         {"id": "W12-T04", "title": "Build the static workbench and deploy GitHub Pages", "status": "completed", "issue": 170, "pr": 175},
-        {"id": "W12-T05", "title": "Complete final acceptance and release handoff", "status": "completed", "issue": 171, "pr": null}
+        {"id": "W12-T05", "title": "Complete final acceptance and release handoff", "status": "completed", "issue": 171, "pr": 176}
       ]
     }
   ]
