@@ -1,6 +1,6 @@
 # Agent Starter
 
-一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 7 周：在 Agent Loop、SSE、SQLite 持久化与人工审批之上加入本地 Markdown RAG、来源引用和检索评估；默认模式完全离线，测试不需要 API Key。
+一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 8 周：在 Agent Loop、SSE、SQLite 持久化、人工审批与本地 RAG 之上加入 MCP stdio Server、异步 Client、工具发现和 Agent 桥接；默认模式完全离线，测试不需要 API Key。
 
 ## 当前能力
 
@@ -16,11 +16,12 @@
 - 工具：`calculator`、`make_todo`、`word_count`、`convert_units` 与需要人工审批的 `delete_record`
 - 评估：25 条固定任务覆盖工具选择、多步调用、审批、异常和模型故障；自动生成功率、准确率、延迟和成本报告
 - RAG：Markdown 安全加载、来源保留分块、中文友好的 BM25 检索、引用校验与 10 题检索基线
+- MCP：独立 stdio 计算器 Server、异步 Client、动态 Schema 校验、工具发现与 Agent 工具注册表桥接
 - 错误映射：超时、限流/暂时不可用、非法模型输出和工具错误返回稳定 HTTP 状态码与错误码
 - 可观测性：`X-Request-ID` 贯穿 HTTP、Agent Loop 和错误日志，工具步骤、状态、耗时与结束原因写入结构化 JSON
 - 错误结构：HTTP 与 SSE 失败统一返回 `code`、`message`、`request_id`，内部异常细节只进服务端日志
 - 持久化：SQLite 保存会话、消息和任务；支持默认 `data/agent.db` 或 `AGENT_DATABASE_PATH`
-- 测试：161 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
+- 测试：177 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
 
 ## 目录结构
 
@@ -37,6 +38,7 @@ app/
   approvals/              人工审批状态流转与服务
   evaluation/             评估集校验、离线 Runner 与报告生成
   rag/                    Markdown 分块、BM25、可信回答、知识 API 与检索评估
+  mcp/                    MCP stdio Server/Client、Schema 桥接与离线冒烟命令
   tools/                  内置工具、类型化注册表与 Schema
 evaluation/tasks.json     25 条固定评估任务
 evaluation/rag_*          RAG 固定问题集与多语言测试语料
@@ -132,7 +134,16 @@ curl -s -X POST http://127.0.0.1:8000/knowledge/query \
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`161 passed`。测试不会读取真实 Key，也不会访问模型供应商。
+当前预期：`177 passed`。测试不会读取真实 Key，也不会访问模型供应商。
+
+通过真实 MCP 协议启动本地 Server、发现工具并完成一次调用：
+
+```bash
+.venv/bin/python -m app.mcp --list
+.venv/bin/python -m app.mcp '12*8+5'
+```
+
+离线冒烟命令会自动创建和关闭 stdio 子进程，不访问网络或模型 API。
 
 运行固定评估集并生成 JSON / Markdown 报告：
 
@@ -176,6 +187,7 @@ curl -s -X POST http://127.0.0.1:8000/knowledge/query \
 - 第 5 周：SQLite 会话、消息与任务持久化，重启可恢复。
 - 第 6 周：新增安全工具、持久化人工审批、25 条固定评估集、离线评估 Runner 与基线报告。
 - 第 7 周：新增 Markdown RAG、中文友好 BM25、引用校验、知识 API 与 10 题检索基线。
-- 第 8–12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 继续实现。
+- 第 8 周：新增独立 MCP stdio Server、异步 Client、类型化错误、工具发现与 Agent 桥接。
+- 第 9–12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 继续实现。
 
 每周验收、实现说明和验证命令见 `docs/weekly/`；学习资料进度与工程进度保持分开。
