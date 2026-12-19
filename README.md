@@ -1,6 +1,6 @@
 # Agent Starter
 
-一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 9 周：在 Agent Loop、SSE、SQLite、审批、评估、RAG 和 MCP 之上加入可选的 LangGraph 编排适配器，并用手写循环作为默认基线与行为对照；默认模式完全离线，测试不需要 API Key。
+一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 10 周：在 Agent Loop、SSE、SQLite、审批、评估、RAG、MCP 和可选 LangGraph 编排之上，补齐有限重试、工具超时、副作用幂等、取消清理、任务轨迹与成本估算；默认模式完全离线，测试不需要 API Key。
 
 ## 当前能力
 
@@ -9,10 +9,12 @@
 - `POST /agent/stream`：以 SSE 依次推送 `status`、`tool_call`、`tool_result`、`token`、`error`、`done` 事件
 - `POST /conversations`、`GET /conversations`、`GET /conversations/{id}`：创建、列出和查看会话及历史
 - `GET /tasks/{id}`：查询任务状态、输入输出、工具步骤、Token 用量和时间戳
+- `GET /tasks/{id}/trace`：从持久化任务生成生命周期、模型/工具事件、失败分类与成本轨迹，重启后仍可查询
 - `GET /approvals/{id}`、`POST /approvals/{id}/approve`、`POST /approvals/{id}/reject`：查看、批准或拒绝高风险工具执行
 - `GET /knowledge/status`、`POST /knowledge/query`：查看 Markdown 知识库状态，并返回带来源引用的可信回答或明确拒答
 - 模型后端：`mock`、`real`、`auto` 三种模式，缺失 Key 时自动回退 `mock`
-- 可靠性：模型响应、工具调用、参数和未知工具均经过 Pydantic / 注册表校验；非白名单工具不会执行
+- 可靠性：模型有限重试、模型/工具超时、持久化副作用幂等、双编排器取消清理与稳定失败分类
+- 可观测性与成本：`X-Request-ID` 贯穿链路；任务轨迹不返回密钥或上游原始响应，Token 成本可通过环境变量配置
 - 工具：`calculator`、`make_todo`、`word_count`、`convert_units` 与需要人工审批的 `delete_record`
 - 评估：25 条固定任务覆盖工具选择、多步调用、审批、异常和模型故障；自动生成功率、准确率、延迟和成本报告
 - RAG：Markdown 安全加载、来源保留分块、中文友好的 BM25 检索、引用校验与 10 题检索基线
@@ -22,7 +24,7 @@
 - 可观测性：`X-Request-ID` 贯穿 HTTP、Agent Loop 和错误日志，工具步骤、状态、耗时与结束原因写入结构化 JSON
 - 错误结构：HTTP 与 SSE 失败统一返回 `code`、`message`、`request_id`，内部异常细节只进服务端日志
 - 持久化：SQLite 保存会话、消息和任务；支持默认 `data/agent.db` 或 `AGENT_DATABASE_PATH`
-- 测试：195 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
+- 测试：226 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
 
 ## 目录结构
 
@@ -34,7 +36,7 @@ app/
   agent/                  多步循环、步骤契约与 API 服务映射
   api/                    SSE 格式化与断开感知的流适配器
   models/                 模型接口、Mock、OpenAI 兼容客户端与工厂
-  observability/          请求上下文、ASGI 中间件与结构化日志
+  observability/          请求上下文、ASGI 中间件、结构化日志、任务轨迹与成本
   persistence/            SQLite 仓库、Pydantic 记录与错误边界
   approvals/              人工审批状态流转与服务
   evaluation/             评估集校验、离线 Runner 与报告生成
@@ -75,6 +77,11 @@ Windows 将解释器路径替换为 `.venv\Scripts\python.exe`。
 | `AGENT_MODEL_BASE_URL` | `https://open.cdn01.cn/v1` | OpenAI 兼容接口地址 |
 | `AGENT_MODEL_NAME` | `deepseek-v4.1-flash-1214` | 模型名称 |
 | `AGENT_MODEL_TIMEOUT_SECONDS` | `30` | 单次模型请求超时秒数 |
+| `AGENT_MODEL_MAX_ATTEMPTS` | `3` | 单次模型调用的最大尝试次数（1–5） |
+| `AGENT_MODEL_RETRY_BACKOFF_SECONDS` | `0.25` | 可重试模型错误的基础退避秒数 |
+| `AGENT_TOOL_TIMEOUT_SECONDS` | `10` | 单次工具执行超时秒数（最大 300） |
+| `AGENT_PROMPT_COST_PER_MILLION` | `0.50` | 每百万提示 Token 的估算价格（USD） |
+| `AGENT_COMPLETION_COST_PER_MILLION` | `1.50` | 每百万完成 Token 的估算价格（USD） |
 | `AGENT_AGENT_MAX_STEPS` | `6` | 后续 Agent Loop 的最大步数 |
 | `AGENT_ORCHESTRATOR` | `manual` | `manual` 或 `langgraph`；默认保持手写循环 |
 | `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径 |
@@ -117,6 +124,7 @@ curl -N -X POST http://127.0.0.1:8000/agent/stream \
 curl -s http://127.0.0.1:8000/conversations
 curl -s http://127.0.0.1:8000/conversations/<conversation_id>
 curl -s http://127.0.0.1:8000/tasks/<task_id>
+curl -s http://127.0.0.1:8000/tasks/<task_id>/trace
 
 # 高风险工具返回 approval_required 和 approval_id
 curl -s -X POST http://127.0.0.1:8000/agent \
@@ -137,7 +145,7 @@ curl -s -X POST http://127.0.0.1:8000/knowledge/query \
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`195 passed`。测试不会读取真实 Key，也不会访问模型供应商。
+当前预期：`226 passed`。测试不会读取真实 Key，也不会访问模型供应商。
 
 通过真实 MCP 协议启动本地 Server、发现工具并完成一次调用：
 
@@ -203,6 +211,7 @@ curl -s -X POST http://127.0.0.1:8000/knowledge/query \
 - 第 7 周：新增 Markdown RAG、中文友好 BM25、引用校验、知识 API 与 10 题检索基线。
 - 第 8 周：新增独立 MCP stdio Server、异步 Client、类型化错误、工具发现与 Agent 桥接。
 - 第 9 周：选择 LangGraph 作为可选编排框架，新增加载配置、API/SSE 集成、6 场景一致性测试与基准报告。
-- 第 10–12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 继续实现。
+- 第 10 周：新增有限模型重试、工具超时、持久化副作用幂等、任务轨迹与成本估算，强化 SSE 取消并重跑固定评估。
+- 第 11–12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 继续实现。
 
 每周验收、实现说明和验证命令见 `docs/weekly/`；学习资料进度与工程进度保持分开。
