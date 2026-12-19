@@ -96,10 +96,14 @@ class MockModelClient(ModelClient):
             if len(parts) == 4:
                 if results:
                     return self._final(next(iter(results.values())), messages)
+                try:
+                    value: float | str = float(parts[1])
+                except ValueError:
+                    value = parts[1]
                 return _tool_call(
                     "convert_units",
                     {
-                        "value": parts[1],
+                        "value": value,
                         "from_unit": parts[2].lower(),
                         "to_unit": parts[3].lower(),
                     },
