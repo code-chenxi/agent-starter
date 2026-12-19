@@ -1,5 +1,12 @@
 # 文档索引
 
+## 项目入口
+
+- [architecture.md](architecture.md) —— 架构、请求流、模块职责与信任边界
+- [demo.md](demo.md) —— 3–5 分钟全离线演示脚本
+- [reports/](reports/) —— 固定评估、RAG、框架对照与最终验证报告
+- [workbench/](workbench/) —— 12 周进度数据与 GitHub Pages 静态工作台
+
 ## roadmap/ 学习路线与计划
 
 按产生顺序编号，记录路线从初稿到定稿的演进，入口与定稿说明见 `roadmap/README.md`：

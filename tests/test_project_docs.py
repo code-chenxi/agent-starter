@@ -99,3 +99,27 @@ def test_rag_parity_and_deployment_baselines_remain_green():
     assert final["rag_evaluation"]["metrics"]["passed_questions"] == 10
     assert final["framework_parity"]["scenarios_passed"] == 6
     assert final["deployment_files"]["passed"] is True
+
+
+def test_release_manifest_records_completed_plan_and_live_pages():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    progress = json.loads(
+        (ROOT / "docs/workbench/progress.json").read_text(encoding="utf-8")
+    )
+    report = json.loads(
+        (
+            ROOT / "docs/reports/week12-final-verification.json"
+        ).read_text(encoding="utf-8")
+    )
+    tasks = [
+        task for week in progress["weeks"] for task in week["tasks"]
+    ]
+
+    assert len(progress["weeks"]) == 12
+    assert all(week["status"] == "completed" for week in progress["weeks"])
+    assert len(tasks) == 62
+    assert all(task["status"] == "completed" for task in tasks)
+    assert progress["weeks"][-1]["tests_passed"] == 249
+    assert report["pytest"]["tests_passed"] == 249
+    assert report["pages"]["http_status"] == 200
+    assert "https://code-chenxi.github.io/agent-starter/" in readme

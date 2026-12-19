@@ -3,7 +3,7 @@
   "pytest": {
     "command": ".venv/bin/python -m pytest -q",
     "passed": true,
-    "tests_passed": 238,
+    "tests_passed": 249,
     "network_required": false
   },
   "fixed_evaluation": {
@@ -17,7 +17,7 @@
       "tool_selection_accuracy": 1.0,
       "argument_accuracy": 1.0,
       "exception_pass_rate": 1.0,
-      "average_latency_ms": 2.009,
+      "average_latency_ms": 2.791,
       "total_tokens": 1540,
       "total_cost_usd": 0.001111
     },
@@ -32,7 +32,7 @@
       "top_k_hits": 8,
       "evidence_hits": 8,
       "correct_abstentions": 10,
-      "average_latency_ms": 0.066
+      "average_latency_ms": 0.063
     },
     "regressions": 0
   },
@@ -52,5 +52,11 @@
   "docker_runtime": {
     "executed": false,
     "reason": "The current environment has no Docker CLI or daemon; static configuration and smoke logic are tested offline."
+  },
+  "pages": {
+    "url": "https://code-chenxi.github.io/agent-starter/",
+    "http_status": 200,
+    "workflow_run": "https://github.com/code-chenxi/agent-starter/actions/runs/50443142458",
+    "verified_on": "2026-12-19"
   }
 }

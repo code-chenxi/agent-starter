@@ -7,7 +7,7 @@ notation that Docker runtime verification was unavailable.
 
 | Check | Result | Comparison |
 | --- | ---: | --- |
-| Full pytest | 238 passed | No failures |
+| Full pytest | 249 passed | No failures |
 | Fixed 25-task evaluation | 25/25 | No regression from Week 6 or Week 10 |
 | Tool selection | 19/19 | No change |
 | Argument accuracy | 19/19 | No change |
@@ -16,6 +16,7 @@ notation that Docker runtime verification was unavailable.
 | Manual/LangGraph parity | 6/6 | No regression from Week 9 |
 | Deployment file checks | 11/11 | Passed |
 | Docker image build/restart | Not executed | No Docker CLI or daemon |
+| GitHub Pages | HTTP 200 | Actions run `50443142458` succeeded |
 
 ## Fixed Evaluation
 
@@ -31,7 +32,7 @@ notation that Docker runtime verification was unavailable.
 - Exception handling: `10/10` (100%)
 - Tokens: `1,540`
 - Estimated cost: `$0.001111`
-- Average latency: `2.009 ms` (host-dependent; Week 6 was `2.213 ms` and
+- Average latency: `2.791 ms` (host-dependent; Week 6 was `2.213 ms` and
   Week 10 was `2.121 ms`)
 
 No correctness, tool, argument, exception, token, or cost regression was found
@@ -50,7 +51,7 @@ relative to `docs/reports/week6-baseline.json` or
 - Answerable top-k hits: `8/8`
 - Expected evidence hits: `8/8`
 - Abstention accuracy: `10/10`
-- Average retrieval latency: `0.066 ms`
+- Average retrieval latency: `0.063 ms`
 
 ## Framework Parity
 
@@ -77,3 +78,10 @@ a Docker-capable host.
 
 The compact machine-readable record is
 `docs/reports/week12-final-verification.json`.
+
+## Pages
+
+- URL: <https://code-chenxi.github.io/agent-starter/>
+- Home page, `styles.css`, and `app.js` returned HTTP 200.
+- Deployment workflow:
+  <https://github.com/code-chenxi/agent-starter/actions/runs/50443142458>
