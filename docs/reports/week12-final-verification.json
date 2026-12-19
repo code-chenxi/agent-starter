@@ -1,0 +1,56 @@
+{
+  "generated_on": "2026-12-19",
+  "pytest": {
+    "command": ".venv/bin/python -m pytest -q",
+    "passed": true,
+    "tests_passed": 238,
+    "network_required": false
+  },
+  "fixed_evaluation": {
+    "command": ".venv/bin/python -m app.evaluation",
+    "baseline": "docs/reports/week6-baseline.json",
+    "metrics": {
+      "total_tasks": 25,
+      "passed_tasks": 25,
+      "failed_tasks": 0,
+      "task_success_rate": 1.0,
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "exception_pass_rate": 1.0,
+      "average_latency_ms": 2.009,
+      "total_tokens": 1540,
+      "total_cost_usd": 0.001111
+    },
+    "regressions": 0
+  },
+  "rag_evaluation": {
+    "command": ".venv/bin/python -m app.rag.evaluation",
+    "baseline": "docs/reports/week7-rag-baseline.json",
+    "metrics": {
+      "total_questions": 10,
+      "passed_questions": 10,
+      "top_k_hits": 8,
+      "evidence_hits": 8,
+      "correct_abstentions": 10,
+      "average_latency_ms": 0.066
+    },
+    "regressions": 0
+  },
+  "framework_parity": {
+    "command": ".venv/bin/python -m app.frameworks.benchmark --iterations 15",
+    "baseline": "docs/reports/week9-framework-comparison.json",
+    "scenarios_passed": 6,
+    "scenarios_total": 6,
+    "regressions": 0
+  },
+  "deployment_files": {
+    "command": ".venv/bin/python -m app.deployment --files-only --root .",
+    "passed": true,
+    "checks_passed": 11,
+    "checks_total": 11
+  },
+  "docker_runtime": {
+    "executed": false,
+    "reason": "The current environment has no Docker CLI or daemon; static configuration and smoke logic are tested offline."
+  }
+}
