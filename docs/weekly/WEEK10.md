@@ -75,6 +75,11 @@ The cancellation crosses service, manual loop or LangGraph stream, model call,
 tool call, and persistence cleanup. `AgentExecutionStore` records
 `CLIENT_DISCONNECTED`; LangGraph closes its async stream in `finally`.
 
+Post-plan hardening also settles an in-flight approved tool when its request is
+cancelled. The approval, parent task, and side-effect idempotency claim move to
+terminal failed states with `CLIENT_DISCONNECTED` in one transaction, so a
+retry cannot remain stuck in `executing` or repeat the same side effect.
+
 ### Traces and Failure Classes
 
 Traces are derived from persisted task rows rather than memory-only state, so
