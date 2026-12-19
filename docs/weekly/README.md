@@ -10,6 +10,7 @@
 | 第 2 周 | [真实模型 API 与结构化输出](WEEK2.md) | 2026-12-19 | 已完成（53 tests passed） |
 | 第 3 周 | [手写多步 Agent Loop](WEEK3.md) | 2026-12-19 | 已完成（70 tests passed） |
 | 第 4 周 | [流式响应与统一错误处理](WEEK4.md) | 2026-12-19 | 已完成（80 tests passed） |
+| 第 5 周 | [SQLite 会话与任务持久化](WEEK5.md) | 2026-12-19 | 已完成（97 tests passed） |
 
 ## 和其他目录的关系
 
