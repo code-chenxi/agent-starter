@@ -519,11 +519,34 @@ class SQLiteRepository:
 
         def operation(connection: sqlite3.Connection) -> None:
             task_row = connection.execute(
-                "SELECT id FROM agent_tasks WHERE id = ?",
+                "SELECT status FROM agent_tasks WHERE id = ?",
                 (task_id,),
             ).fetchone()
             if task_row is None:
                 raise PersistenceError("task does not exist")
+            if task_row["status"] not in {"pending", "running"}:
+                raise PersistenceError(
+                    "task cannot transition to awaiting_approval"
+                )
+            changed = connection.execute(
+                """
+                UPDATE agent_tasks
+                SET status = 'awaiting_approval', steps_json = ?, usage_json = ?,
+                    model_calls = ?, updated_at = ?
+                WHERE id = ? AND status IN ('pending', 'running')
+                """,
+                (
+                    json.dumps(steps, ensure_ascii=False),
+                    json.dumps(usage, ensure_ascii=False),
+                    model_calls,
+                    now,
+                    task_id,
+                ),
+            )
+            if changed.rowcount != 1:
+                raise PersistenceError(
+                    "task cannot transition to awaiting_approval"
+                )
             connection.execute(
                 """
                 INSERT INTO tool_approvals (
@@ -541,21 +564,6 @@ class SQLiteRepository:
                     json.dumps(arguments, ensure_ascii=False),
                     now,
                     now,
-                ),
-            )
-            connection.execute(
-                """
-                UPDATE agent_tasks
-                SET status = 'awaiting_approval', steps_json = ?, usage_json = ?,
-                    model_calls = ?, updated_at = ?
-                WHERE id = ?
-                """,
-                (
-                    json.dumps(steps, ensure_ascii=False),
-                    json.dumps(usage, ensure_ascii=False),
-                    model_calls,
-                    now,
-                    task_id,
                 ),
             )
 
@@ -595,18 +603,55 @@ class SQLiteRepository:
             ).fetchone()
             if row is None or row["status"] != "pending":
                 return False
-            connection.execute(
+            changed = connection.execute(
                 """
                 UPDATE tool_approvals
                 SET status = 'executing', updated_at = ?
                 WHERE id = ? AND status = 'pending'
+                  AND EXISTS (
+                      SELECT 1
+                      FROM agent_tasks
+                      WHERE agent_tasks.id = tool_approvals.task_id
+                        AND agent_tasks.status = 'awaiting_approval'
+                  )
                 """,
                 (now, approval_id),
             )
-            return True
+            return changed.rowcount == 1
 
         claimed = self._transaction(operation)
         return self.get_approval(approval_id), claimed
+
+    def fail_stale_approval(
+        self,
+        approval_id: str,
+        *,
+        error_code: str,
+        error_message: str,
+    ) -> ToolApprovalRecord | None:
+        now = _as_text(_utcnow())
+        self._execute(
+            """
+            UPDATE tool_approvals
+            SET status = 'failed', error_code = ?, error_message = ?,
+                updated_at = ?, decided_at = ?
+            WHERE id = ? AND status = 'pending'
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM agent_tasks
+                  WHERE agent_tasks.id = tool_approvals.task_id
+                    AND agent_tasks.status = 'awaiting_approval'
+              )
+            """,
+            (
+                error_code,
+                error_message,
+                now,
+                now,
+                approval_id,
+            ),
+        )
+        return self.get_approval(approval_id)
 
     def finish_approval(
         self,

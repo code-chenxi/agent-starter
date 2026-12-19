@@ -77,6 +77,10 @@ Approval claims are atomic. Repeating approve or reject on an already decided
 record is idempotent and does not execute the side effect twice. Rejection marks
 the approval and task as rejected.
 
+Post-plan hardening ties approval execution to task state. A pending approval
+is claimed only while its task is still `awaiting_approval`; a stale approval
+becomes `failed` with `TOOL_APPROVAL_STALE` and never invokes the tool.
+
 ## Evaluation Design
 
 `evaluation/tasks.json` is versioned and validated at load time. Its 25 tasks
