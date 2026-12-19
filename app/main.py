@@ -7,13 +7,12 @@ import logging
 from fastapi import FastAPI
 from pydantic import BaseModel, Field, field_validator
 
+from app.agent.service import AgentService
 from app.core.config import Settings
 from app.core.errors import (
-    TOOL_EXECUTION_FAILED,
     model_error_spec,
-    tool_error_spec,
 )
-from app.models.base import Message, ModelClient, ModelClientError
+from app.models.base import ModelClient, ModelClientError
 from app.models.factory import build_model_client
 from app.tools.registry import ToolRegistry, build_default_registry
 
@@ -55,11 +54,13 @@ def create_app(
 
     @application.post("/agent")
     async def agent(req: AgentRequest) -> dict:
+        service = AgentService(
+            active_model_client,
+            active_tool_registry,
+            max_steps=active_settings.max_agent_steps,
+        )
         try:
-            response = await active_model_client.generate(
-                [Message(role="user", content=req.text)],
-                active_tool_registry.schemas(),
-            )
+            run_result = await service.run(req.text)
         except ModelClientError as exc:
             logger.warning(
                 "Model call failed: mode=%s code=%s",
@@ -68,29 +69,9 @@ def create_app(
             )
             raise model_error_spec(exc).to_http_exception() from None
 
-        if not response.tool_calls:
-            reply = response.content or ""
-            return {
-                "tool": None,
-                "args": {},
-                "result": reply,
-            }
-
-        call = response.tool_calls[0]
-
-        try:
-            result = active_tool_registry.execute(call.name, call.arguments)
-        except Exception as exc:
-            known_error = tool_error_spec(exc)
-            if known_error is not None:
-                raise known_error.to_http_exception() from None
-            logger.exception("Tool execution failed: tool=%s", call.name)
-            raise TOOL_EXECUTION_FAILED.to_http_exception() from None
-
-        return {
-            "tool": call.name,
-            "args": call.arguments,
-            "result": result,
-        }
+        error = service.error_for(run_result)
+        if error is not None:
+            raise error.to_http_exception()
+        return service.to_response(run_result)
 
     return application

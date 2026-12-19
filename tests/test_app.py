@@ -31,6 +31,7 @@ class StubModel(ModelClient):
 
     def __init__(self, outcome):
         self.outcome = outcome
+        self.sequence = list(outcome) if isinstance(outcome, list) else None
         self.calls = []
 
     async def generate(
@@ -39,9 +40,10 @@ class StubModel(ModelClient):
         tools: list[ToolSchema] | None = None,
     ) -> ModelResponse:
         self.calls.append((messages, tools))
-        if isinstance(self.outcome, Exception):
-            raise self.outcome
-        return self.outcome
+        outcome = self.sequence.pop(0) if self.sequence else self.outcome
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
 
 
 class EmptyArguments(BaseModel):
@@ -89,11 +91,12 @@ def test_calculator_uses_injected_model_and_registry():
     response = client.post("/agent", json={"text": "calc 12*8+5"})
 
     assert response.status_code == 200
-    assert response.json() == {
-        "tool": "calculator",
-        "args": {"expr": "12*8+5"},
-        "result": "101",
-    }
+    body = response.json()
+    assert body["tool"] == "calculator"
+    assert body["args"] == {"expr": "12*8+5"}
+    assert body["result"] == "101"
+    assert body["steps"][0]["tool_call_id"] == "call_1"
+    assert body["model_calls"] == 2
     assert application.state.model_client is model
 
 
@@ -107,6 +110,22 @@ def test_make_todo_keeps_existing_response_shape():
     assert "明天下午3点开会" in response.json()["result"]
 
 
+def test_multi_step_request_runs_calculator_then_todo():
+    client, _ = make_client()
+
+    response = client.post(
+        "/agent",
+        json={"text": "multi 23*4 -> plan review"},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert [step["tool"] for step in body["steps"]] == ["calculator", "make_todo"]
+    assert [step["tool_call_id"] for step in body["steps"]] == ["call_1", "call_2"]
+    assert "92" in body["result"]
+    assert body["model_calls"] == 3
+
+
 def test_plain_text_returns_model_content():
     model = StubModel(ModelResponse(content="hello"))
     client, _ = make_client(model=model)
@@ -114,7 +133,10 @@ def test_plain_text_returns_model_content():
     response = client.post("/agent", json={"text": "hello"})
 
     assert response.status_code == 200
-    assert response.json() == {"tool": None, "args": {}, "result": "hello"}
+    assert response.json()["tool"] is None
+    assert response.json()["args"] == {}
+    assert response.json()["result"] == "hello"
+    assert response.json()["steps"] == []
     schemas = model.calls[0][1]
     assert [schema.name for schema in schemas] == ["calculator", "make_todo"]
 
@@ -143,11 +165,14 @@ def test_calculator_rejects_invalid_or_non_finite_expressions(text):
 
 def test_unknown_tool_is_rejected_by_registry():
     model = StubModel(
-        ModelResponse(
-            tool_calls=[
-                ToolCall(id="call_1", name="nope", arguments={}),
-            ]
-        )
+        [
+            ModelResponse(
+                tool_calls=[
+                    ToolCall(id="call_1", name="nope", arguments={}),
+                ]
+            ),
+            ModelResponse(content="Cannot use that tool."),
+        ]
     )
     client, _ = make_client(model=model)
 
@@ -163,11 +188,14 @@ def test_unknown_tool_is_rejected_by_registry():
 )
 def test_invalid_tool_arguments_are_rejected(arguments):
     model = StubModel(
-        ModelResponse(
-            tool_calls=[
-                ToolCall(id="call_1", name="calculator", arguments=arguments),
-            ]
-        )
+        [
+            ModelResponse(
+                tool_calls=[
+                    ToolCall(id="call_1", name="calculator", arguments=arguments),
+                ]
+            ),
+            ModelResponse(content="The arguments were invalid."),
+        ]
     )
     client, _ = make_client(model=model)
 
@@ -193,22 +221,49 @@ def test_tool_exception_is_hidden_and_logged(caplog):
         )
     )
     model = StubModel(
-        ModelResponse(
-            tool_calls=[
-                ToolCall(id="call_1", name="broken", arguments={}),
-            ]
-        )
+        [
+            ModelResponse(
+                tool_calls=[
+                    ToolCall(id="call_1", name="broken", arguments={}),
+                ]
+            ),
+            ModelResponse(content="The tool failed."),
+        ]
     )
     client, _ = make_client(model=model, registry=registry)
-    caplog.set_level(logging.ERROR, logger="app.main")
+    caplog.set_level(logging.ERROR, logger="app.agent.loop")
 
     response = client.post("/agent", json={"text": "trigger failure"})
 
     assert response.status_code == 422
     assert response.json() == {"detail": TOOL_EXECUTION_ERROR}
     assert internal_error not in response.text
-    assert any(record.name == "app.main" for record in caplog.records)
+    assert any(record.name == "app.agent.loop" for record in caplog.records)
     assert isinstance(caplog.records[-1].exc_info[1], RuntimeError)
+
+
+def test_agent_step_limit_returns_stable_error():
+    registry = build_default_registry()
+    model = StubModel(
+        [
+            ModelResponse(
+                tool_calls=[
+                    ToolCall(id=f"call_{index}", name="calculator", arguments={"expr": "1+1"})
+                ]
+            )
+            for index in range(2)
+        ]
+    )
+    application = create_app(
+        Settings(model_mode="mock", max_agent_steps=2),
+        model_client=model,
+        tool_registry=registry,
+    )
+
+    response = TestClient(application).post("/agent", json={"text": "loop"})
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "AGENT_MAX_STEPS_EXCEEDED"
 
 
 @pytest.mark.parametrize(
