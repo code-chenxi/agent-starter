@@ -17,10 +17,12 @@ from app.agent.execution import (
     AgentExecutionStore,
     ConversationNotFoundError,
 )
+from app.approvals import ApprovalNotFoundError, ApprovalService
 from app.api.streaming import stream_with_disconnect
 from app.core.config import Settings
 from app.core.error_handlers import register_error_handlers
 from app.core.errors import (
+    APPROVAL_NOT_FOUND,
     CONVERSATION_NOT_FOUND,
     PERSISTENCE_UNAVAILABLE,
     TASK_NOT_FOUND,
@@ -224,11 +226,23 @@ def create_app(
         error = service.error_for(run_result)
         if error is not None:
             raise error.to_http_exception()
-        return {
+        payload = {
             **service.to_response(run_result),
             "conversation_id": context.conversation_id,
             "task_id": context.task_id,
         }
+        if context.approval_id:
+            approval = repository_call(
+                "get_approval",
+                lambda: active_repository.get_approval(context.approval_id or ""),
+            )
+            if approval is not None:
+                payload["approval_id"] = approval.id
+                payload["pending_action"] = {
+                    "tool": approval.tool_name,
+                    "arguments": approval.arguments,
+                }
+        return payload
 
     @application.post("/agent/stream")
     async def agent_stream(req: AgentRequest, request: Request) -> StreamingResponse:
@@ -277,5 +291,49 @@ def create_app(
         if task is None:
             raise TASK_NOT_FOUND.to_http_exception()
         return task.model_dump(mode="json")
+
+    @application.get("/approvals/{approval_id}")
+    def get_approval(approval_id: str) -> dict:
+        approval = repository_call(
+            "get_approval",
+            lambda: active_repository.get_approval(approval_id),
+        )
+        if approval is None:
+            raise APPROVAL_NOT_FOUND.to_http_exception()
+        return approval.model_dump(mode="json")
+
+    @application.post("/approvals/{approval_id}/approve")
+    def approve_tool(approval_id: str) -> dict:
+        try:
+            approval, task = ApprovalService(
+                active_repository,
+                active_tool_registry,
+            ).approve(approval_id)
+        except ApprovalNotFoundError:
+            raise APPROVAL_NOT_FOUND.to_http_exception() from None
+        except PersistenceError as exc:
+            raise_persistence_unavailable("approve_tool", exc)
+            raise AssertionError("unreachable")
+        return {
+            "approval": approval.model_dump(mode="json"),
+            "task": task.model_dump(mode="json") if task else None,
+        }
+
+    @application.post("/approvals/{approval_id}/reject")
+    def reject_tool(approval_id: str) -> dict:
+        try:
+            approval, task = ApprovalService(
+                active_repository,
+                active_tool_registry,
+            ).reject(approval_id)
+        except ApprovalNotFoundError:
+            raise APPROVAL_NOT_FOUND.to_http_exception() from None
+        except PersistenceError as exc:
+            raise_persistence_unavailable("reject_tool", exc)
+            raise AssertionError("unreachable")
+        return {
+            "approval": approval.model_dump(mode="json"),
+            "task": task.model_dump(mode="json") if task else None,
+        }
 
     return application

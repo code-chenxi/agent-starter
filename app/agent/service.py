@@ -108,7 +108,7 @@ class AgentService:
     @staticmethod
     def error_for(run: AgentRunResult) -> ErrorSpec | None:
         for step in run.steps:
-            if step.error_code:
+            if step.error_code and step.status != "pending_approval":
                 return agent_step_error_spec(step.error_code)
         if run.stopped_reason == "max_steps":
             return AGENT_MAX_STEPS_EXCEEDED
@@ -119,6 +119,12 @@ class AgentService:
         last_step = run.steps[-1] if run.steps else None
         return {
             "request_id": run.request_id,
+            "status": (
+                "approval_required"
+                if run.stopped_reason == "approval_required"
+                else run.stopped_reason
+            ),
+            "stopped_reason": run.stopped_reason,
             "tool": last_step.tool if last_step and last_step.status == "completed" else None,
             "args": (
                 last_step.arguments

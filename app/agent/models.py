@@ -8,7 +8,13 @@ from pydantic import BaseModel, Field, model_validator
 
 from app.models.base import ModelUsage
 
-StepStatus = Literal["completed", "failed", "rejected", "cancelled"]
+StepStatus = Literal[
+    "completed",
+    "failed",
+    "rejected",
+    "pending_approval",
+    "cancelled",
+]
 StopReason = Literal["completed", "max_steps", "approval_required", "cancelled"]
 EventType = Literal[
     "status",
