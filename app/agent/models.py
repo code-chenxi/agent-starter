@@ -36,6 +36,7 @@ class ToolExecutionStep(BaseModel):
 
 
 class AgentRunResult(BaseModel):
+    request_id: str = Field(default="", max_length=64)
     content: str | None = None
     steps: list[ToolExecutionStep] = Field(default_factory=list)
     model_calls: int = Field(default=0, ge=0)
