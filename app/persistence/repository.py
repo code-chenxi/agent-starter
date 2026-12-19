@@ -197,12 +197,39 @@ class SQLiteRepository:
         self,
         statement: str,
         parameters: tuple[Any, ...] = (),
-    ) -> sqlite3.Cursor:
+    ) -> int:
         with self._lock:
             connection = self._connect()
             try:
                 with connection:
-                    return connection.execute(statement, parameters)
+                    cursor = connection.execute(statement, parameters)
+                    return cursor.rowcount
+            except sqlite3.Error as exc:
+                raise PersistenceError("database operation failed") from exc
+
+    def _fetch_one(
+        self,
+        statement: str,
+        parameters: tuple[Any, ...] = (),
+    ) -> sqlite3.Row | None:
+        with self._lock:
+            connection = self._connect()
+            try:
+                with connection:
+                    return connection.execute(statement, parameters).fetchone()
+            except sqlite3.Error as exc:
+                raise PersistenceError("database operation failed") from exc
+
+    def _fetch_all(
+        self,
+        statement: str,
+        parameters: tuple[Any, ...] = (),
+    ) -> list[sqlite3.Row]:
+        with self._lock:
+            connection = self._connect()
+            try:
+                with connection:
+                    return connection.execute(statement, parameters).fetchall()
             except sqlite3.Error as exc:
                 raise PersistenceError("database operation failed") from exc
 
@@ -234,11 +261,10 @@ class SQLiteRepository:
         return conversation
 
     def get_conversation(self, conversation_id: str) -> ConversationRecord | None:
-        cursor = self._execute(
+        row = self._fetch_one(
             "SELECT * FROM conversations WHERE id = ?",
             (conversation_id,),
         )
-        row = cursor.fetchone()
         return self._conversation_from_row(row) if row else None
 
     def list_conversations(
@@ -249,7 +275,7 @@ class SQLiteRepository:
     ) -> list[ConversationRecord]:
         safe_limit = min(max(limit, 1), 200)
         safe_offset = max(offset, 0)
-        cursor = self._execute(
+        rows = self._fetch_all(
             """
             SELECT * FROM conversations
             ORDER BY updated_at DESC, id DESC
@@ -257,7 +283,7 @@ class SQLiteRepository:
             """,
             (safe_limit, safe_offset),
         )
-        return [self._conversation_from_row(row) for row in cursor.fetchall()]
+        return [self._conversation_from_row(row) for row in rows]
 
     def add_message(
         self,
@@ -283,11 +309,10 @@ class SQLiteRepository:
         return message
 
     def get_message(self, message_id: str) -> StoredMessage | None:
-        cursor = self._execute(
+        row = self._fetch_one(
             "SELECT * FROM messages WHERE id = ?",
             (message_id,),
         )
-        row = cursor.fetchone()
         return self._message_from_row(row) if row else None
 
     def list_messages(
@@ -297,7 +322,7 @@ class SQLiteRepository:
         limit: int = 500,
     ) -> list[StoredMessage]:
         safe_limit = min(max(limit, 1), 2000)
-        cursor = self._execute(
+        rows = self._fetch_all(
             """
             SELECT * FROM messages
             WHERE conversation_id = ?
@@ -306,7 +331,7 @@ class SQLiteRepository:
             """,
             (conversation_id, safe_limit),
         )
-        return [self._message_from_row(row) for row in cursor.fetchall()]
+        return [self._message_from_row(row) for row in rows]
 
     def create_task(
         self,
@@ -332,7 +357,7 @@ class SQLiteRepository:
 
     def mark_task_running(self, task_id: str) -> AgentTaskRecord:
         now = _as_text(_utcnow())
-        cursor = self._execute(
+        changed = self._execute(
             """
             UPDATE agent_tasks
             SET status = 'running', started_at = ?, updated_at = ?
@@ -340,7 +365,7 @@ class SQLiteRepository:
             """,
             (now, now, task_id),
         )
-        if cursor.rowcount == 0:
+        if not changed:
             task = self.get_task(task_id)
             if task is None:
                 raise PersistenceError("task does not exist")
@@ -360,37 +385,49 @@ class SQLiteRepository:
         usage: dict[str, int],
         model_calls: int,
     ) -> AgentTaskRecord:
+        now = _as_text(_utcnow())
+        steps_json = json.dumps(steps, ensure_ascii=False)
+        usage_json = json.dumps(usage, ensure_ascii=False)
+
+        def operation(connection: sqlite3.Connection) -> None:
+            cursor = connection.execute(
+                """
+                UPDATE agent_tasks
+                SET status = 'completed', output_text = ?, error_code = NULL,
+                    error_message = NULL, steps_json = ?, usage_json = ?,
+                    model_calls = ?, updated_at = ?, finished_at = ?
+                WHERE id = ?
+                  AND status IN ('pending', 'running', 'awaiting_approval')
+                """,
+                (
+                    output_text,
+                    steps_json,
+                    usage_json,
+                    model_calls,
+                    now,
+                    now,
+                    task_id,
+                ),
+            )
+            if cursor.rowcount:
+                connection.execute(
+                    """
+                    UPDATE conversations
+                    SET updated_at = ?
+                    WHERE id = (
+                        SELECT conversation_id
+                        FROM agent_tasks
+                        WHERE id = ?
+                    )
+                    """,
+                    (now, task_id),
+                )
+
+        self._transaction(operation)
         task = self.get_task(task_id)
         if task is None:
             raise PersistenceError("task does not exist")
-        if task.status == "completed":
-            return task
-        now = _as_text(_utcnow())
-        self._execute(
-            """
-            UPDATE agent_tasks
-            SET status = 'completed', output_text = ?, error_code = NULL,
-                error_message = NULL, steps_json = ?, usage_json = ?,
-                model_calls = ?, updated_at = ?, finished_at = ?
-            WHERE id = ?
-            """,
-            (
-                output_text,
-                json.dumps(steps, ensure_ascii=False),
-                json.dumps(usage, ensure_ascii=False),
-                model_calls,
-                now,
-                now,
-                task_id,
-            ),
-        )
-        self._execute(
-            "UPDATE conversations SET updated_at = ? WHERE id = ?",
-            (now, task.conversation_id),
-        )
-        updated = self.get_task(task_id)
-        assert updated is not None
-        return updated
+        return task
 
     def fail_task(
         self,
@@ -402,49 +439,60 @@ class SQLiteRepository:
         usage: dict[str, int] | None = None,
         model_calls: int = 0,
     ) -> AgentTaskRecord:
+        now = _as_text(_utcnow())
+        steps_json = json.dumps(steps or [], ensure_ascii=False)
+        usage_json = json.dumps(usage or {}, ensure_ascii=False)
+
+        def operation(connection: sqlite3.Connection) -> None:
+            cursor = connection.execute(
+                """
+                UPDATE agent_tasks
+                SET status = 'failed', error_code = ?, error_message = ?,
+                    steps_json = ?, usage_json = ?, model_calls = ?,
+                    updated_at = ?, finished_at = ?
+                WHERE id = ?
+                  AND status IN ('pending', 'running', 'awaiting_approval')
+                """,
+                (
+                    error_code,
+                    error_message,
+                    steps_json,
+                    usage_json,
+                    model_calls,
+                    now,
+                    now,
+                    task_id,
+                ),
+            )
+            if cursor.rowcount:
+                connection.execute(
+                    """
+                    UPDATE conversations
+                    SET updated_at = ?
+                    WHERE id = (
+                        SELECT conversation_id
+                        FROM agent_tasks
+                        WHERE id = ?
+                    )
+                    """,
+                    (now, task_id),
+                )
+
+        self._transaction(operation)
         task = self.get_task(task_id)
         if task is None:
             raise PersistenceError("task does not exist")
-        if task.status == "failed":
-            return task
-        now = _as_text(_utcnow())
-        self._execute(
-            """
-            UPDATE agent_tasks
-            SET status = 'failed', error_code = ?, error_message = ?,
-                steps_json = ?, usage_json = ?, model_calls = ?,
-                updated_at = ?, finished_at = ?
-            WHERE id = ?
-            """,
-            (
-                error_code,
-                error_message,
-                json.dumps(steps or [], ensure_ascii=False),
-                json.dumps(usage or {}, ensure_ascii=False),
-                model_calls,
-                now,
-                now,
-                task_id,
-            ),
-        )
-        self._execute(
-            "UPDATE conversations SET updated_at = ? WHERE id = ?",
-            (now, task.conversation_id),
-        )
-        updated = self.get_task(task_id)
-        assert updated is not None
-        return updated
+        return task
 
     def get_task(self, task_id: str) -> AgentTaskRecord | None:
-        cursor = self._execute(
+        row = self._fetch_one(
             "SELECT * FROM agent_tasks WHERE id = ?",
             (task_id,),
         )
-        row = cursor.fetchone()
         return self._task_from_row(row) if row else None
 
     def list_tasks(self, conversation_id: str) -> list[AgentTaskRecord]:
-        cursor = self._execute(
+        rows = self._fetch_all(
             """
             SELECT * FROM agent_tasks
             WHERE conversation_id = ?
@@ -452,7 +500,7 @@ class SQLiteRepository:
             """,
             (conversation_id,),
         )
-        return [self._task_from_row(row) for row in cursor.fetchall()]
+        return [self._task_from_row(row) for row in rows]
 
     def create_approval_for_task(
         self,
@@ -517,15 +565,14 @@ class SQLiteRepository:
         return approval
 
     def get_approval(self, approval_id: str) -> ToolApprovalRecord | None:
-        cursor = self._execute(
+        row = self._fetch_one(
             "SELECT * FROM tool_approvals WHERE id = ?",
             (approval_id,),
         )
-        row = cursor.fetchone()
         return self._approval_from_row(row) if row else None
 
     def list_approvals(self, task_id: str) -> list[ToolApprovalRecord]:
-        cursor = self._execute(
+        rows = self._fetch_all(
             """
             SELECT * FROM tool_approvals
             WHERE task_id = ?
@@ -533,7 +580,7 @@ class SQLiteRepository:
             """,
             (task_id,),
         )
-        return [self._approval_from_row(row) for row in cursor.fetchall()]
+        return [self._approval_from_row(row) for row in rows]
 
     def claim_approval(
         self,
@@ -597,7 +644,7 @@ class SQLiteRepository:
         approval_id: str,
     ) -> tuple[ToolApprovalRecord | None, bool]:
         now = _as_text(_utcnow())
-        cursor = self._execute(
+        changed = self._execute(
             """
             UPDATE tool_approvals
             SET status = 'rejected', updated_at = ?, decided_at = ?
@@ -605,17 +652,16 @@ class SQLiteRepository:
             """,
             (now, now, approval_id),
         )
-        return self.get_approval(approval_id), cursor.rowcount == 1
+        return self.get_approval(approval_id), changed == 1
 
     def get_tool_operation(
         self,
         operation_key: str,
     ) -> ToolIdempotencyRecord | None:
-        cursor = self._execute(
+        row = self._fetch_one(
             "SELECT * FROM tool_idempotency WHERE operation_key = ?",
             (operation_key,),
         )
-        row = cursor.fetchone()
         return self._tool_operation_from_row(row) if row else None
 
     def claim_tool_operation(
