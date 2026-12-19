@@ -1,0 +1,232 @@
+"""Grounded answer generation over the local BM25 knowledge index."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from app.models.base import (
+    Message,
+    ModelClient,
+    ModelResponse,
+    ModelResponseError,
+    ModelUsage,
+)
+from app.rag.chunker import (
+    KnowledgeSourceError,
+    chunk_document,
+    load_markdown_documents,
+)
+from app.rag.models import (
+    Citation,
+    KnowledgeStatus,
+    RagQueryResult,
+)
+from app.rag.retriever import BM25Retriever, RetrievalHit
+
+CITATION_MARKER = re.compile(r"\[S([1-9][0-9]*)\]")
+SYSTEM_PROMPT = (
+    "Answer the question using only the numbered sources below. Cite every "
+    "supporting statement with [S1], [S2], and so on. If the sources do not "
+    "contain the answer, say that the knowledge base does not provide enough "
+    "evidence. Never invent sources or cite a reference that is not provided."
+)
+
+
+class RagError(Exception):
+    pass
+
+
+class KnowledgeBaseEmptyError(RagError):
+    pass
+
+
+class KnowledgeUnavailableError(RagError):
+    pass
+
+
+def _citation_from_hit(ref: str, hit: RetrievalHit) -> Citation:
+    return Citation(
+        ref=ref,
+        chunk_id=hit.chunk_id,
+        source=hit.source,
+        title=hit.title,
+        heading=hit.heading,
+        snippet=hit.snippet,
+        start_offset=hit.start_offset,
+        end_offset=hit.end_offset,
+        score=hit.score,
+    )
+
+
+def _citation_label(citation: Citation) -> str:
+    if citation.heading:
+        return f"{citation.source} — {citation.heading}"
+    return citation.source
+
+
+def _ground_answer(
+    answer: str,
+    citations: list[Citation],
+) -> tuple[str, list[Citation]]:
+    by_ref = {citation.ref: citation for citation in citations}
+    cleaned = CITATION_MARKER.sub(
+        lambda match: match.group(0)
+        if f"S{match.group(1)}" in by_ref
+        else "",
+        answer,
+    ).strip()
+    referenced: list[str] = []
+    for match in CITATION_MARKER.finditer(cleaned):
+        ref = f"S{match.group(1)}"
+        if ref in by_ref and ref not in referenced:
+            referenced.append(ref)
+    if not referenced:
+        top = citations[0]
+        referenced = [top.ref]
+        cleaned = (
+            f"{cleaned}\n\nSource: [{top.ref}] {_citation_label(top)}"
+            if cleaned
+            else f"Source: [{top.ref}] {_citation_label(top)}"
+        )
+    return cleaned, [by_ref[ref] for ref in referenced]
+
+
+class RagService:
+    def __init__(
+        self,
+        knowledge_dir: str | Path,
+        model_client: ModelClient,
+        *,
+        chunk_size: int = 800,
+        overlap: int = 100,
+        min_score: float = 0.1,
+    ) -> None:
+        self.knowledge_dir = Path(knowledge_dir)
+        self.model_client = model_client
+        self.chunk_size = chunk_size
+        self.overlap = overlap
+        self.min_score = min_score
+
+    def _load_index(self) -> tuple[int, list, BM25Retriever]:
+        if not self.knowledge_dir.exists() or not self.knowledge_dir.is_dir():
+            return 0, [], BM25Retriever([], min_score=self.min_score)
+        try:
+            documents = load_markdown_documents(self.knowledge_dir)
+        except KnowledgeSourceError as exc:
+            raise KnowledgeUnavailableError(
+                "knowledge documents are unavailable"
+            ) from exc
+        chunks = [
+            chunk
+            for document in documents
+            for chunk in chunk_document(
+                document,
+                chunk_size=self.chunk_size,
+                overlap=self.overlap,
+            )
+        ]
+        return len(documents), chunks, BM25Retriever(
+            chunks,
+            min_score=self.min_score,
+        )
+
+    def status(self) -> KnowledgeStatus:
+        try:
+            documents, chunks, _ = self._load_index()
+        except KnowledgeUnavailableError:
+            return KnowledgeStatus(
+                status="unavailable",
+                documents=0,
+                chunks=0,
+                min_score=self.min_score,
+            )
+        return KnowledgeStatus(
+            status="ready" if chunks else "empty",
+            documents=documents,
+            chunks=len(chunks),
+            min_score=self.min_score,
+        )
+
+    @staticmethod
+    def _messages(
+        question: str,
+        hits: list[RetrievalHit],
+        citations: list[Citation],
+    ) -> list[Message]:
+        source_blocks = []
+        for hit, citation in zip(hits, citations, strict=True):
+            heading = f" > {citation.heading}" if citation.heading else ""
+            source_blocks.append(
+                f"[{citation.ref}] {citation.source}{heading}\n"
+                f"{hit.content[:1200]}"
+            )
+        context = "\n\n".join(source_blocks)[:5000]
+        return [
+            Message(role="system", content=SYSTEM_PROMPT),
+            Message(
+                role="user",
+                content=f"Sources:\n{context}\n\nQuestion:\n{question}",
+            ),
+        ]
+
+    async def query(self, question: str, *, top_k: int = 4) -> RagQueryResult:
+        documents, chunks, retriever = self._load_index()
+        del documents
+        if not chunks:
+            raise KnowledgeBaseEmptyError("knowledge base has no documents")
+        hits = retriever.search(question, top_k=top_k)
+        if not hits:
+            return RagQueryResult(
+                question=question,
+                status="insufficient_evidence",
+                answer=(
+                    "The indexed knowledge does not provide enough evidence "
+                    "to answer this question."
+                ),
+                citations=[],
+                retrieved_count=0,
+                model_calls=0,
+                usage=ModelUsage(),
+            )
+
+        citations = [
+            _citation_from_hit(f"S{index}", hit)
+            for index, hit in enumerate(hits, start=1)
+        ]
+        if self.model_client.mode == "mock":
+            top_hit, top_citation = hits[0], citations[0]
+            answer = f"{top_hit.snippet} [{top_citation.ref}]"
+            return RagQueryResult(
+                question=question,
+                status="answered",
+                answer=answer,
+                citations=[top_citation],
+                retrieved_count=len(hits),
+                model_calls=0,
+                usage=ModelUsage(),
+            )
+
+        try:
+            response = ModelResponse.model_validate(
+                await self.model_client.generate(
+                    self._messages(question, hits, citations),
+                    tools=[],
+                )
+            )
+        except ValidationError as exc:
+            raise ModelResponseError("model response validation failed") from exc
+        if response.content is None or not response.content.strip():
+            raise ModelResponseError("RAG model response did not contain an answer")
+        answer, used_citations = _ground_answer(response.content, citations)
+        return RagQueryResult(
+            question=question,
+            status="answered",
+            answer=answer,
+            citations=used_citations,
+            retrieved_count=len(hits),
+            model_calls=1,
+            usage=response.usage,
+        )
