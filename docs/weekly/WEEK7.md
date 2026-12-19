@@ -21,8 +21,9 @@ grounded answers, and abstain when the documents do not contain enough evidence.
 - [x] W07-T04（[Issue #120](https://github.com/code-chenxi/agent-starter/issues/120) /
   [PR #125](https://github.com/code-chenxi/agent-starter/pull/125)）Add the fixed
   10-question retrieval evaluation and Week 7 baseline.
-- [x] W07-T05（[Issue #121](https://github.com/code-chenxi/agent-starter/issues/121)）
-  Verify the offline suite and document the complete RAG workflow.
+- [x] W07-T05（[Issue #121](https://github.com/code-chenxi/agent-starter/issues/121) /
+  [PR #126](https://github.com/code-chenxi/agent-starter/pull/126)）Verify the
+  offline suite and document the complete RAG workflow.
 
 ## Acceptance
 
