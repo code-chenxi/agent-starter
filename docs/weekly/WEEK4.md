@@ -66,10 +66,11 @@ On failure, an `error` event carries:
 ```
 
 It is followed by `done` with `ok: false`. For domain failures such as a failed
-tool step or the configured step limit, `done` retains the structured `result`
-so clients and persisted traces keep completed steps, model calls, and token
-usage. Non-streaming errors use the same three fields inside the top-level
-`error` object.
+tool step or the configured step limit, and for model failures after earlier
+steps completed, `done` retains the structured `result` so clients and
+persisted traces keep completed steps, model calls, and token usage.
+Non-streaming errors use the same three fields inside the top-level `error`
+object.
 
 ## Run and Verify
 

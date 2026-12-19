@@ -14,10 +14,16 @@ from pydantic import ValidationError
 
 from app.agent.loop import SYSTEM_PROMPT
 from app.agent.models import AgentEvent, AgentRunResult, ToolExecutionStep
-from app.agent.runtime import add_usage, chunk_text, execute_tool_call
+from app.agent.runtime import (
+    AgentModelCallError,
+    add_usage,
+    chunk_text,
+    execute_tool_call,
+)
 from app.models.base import (
     Message,
     ModelClient,
+    ModelClientError,
     ModelResponse,
     ModelResponseError,
     ModelUsage,
@@ -88,10 +94,19 @@ class LangGraphAgent:
                 state["messages"],
                 tool_schemas,
             )
-            response = ModelResponse.model_validate(response)
-        except ValidationError as exc:
-            raise ModelResponseError(
-                "model response validation failed"
+            try:
+                response = ModelResponse.model_validate(response)
+            except ValidationError as exc:
+                raise ModelResponseError(
+                    "model response validation failed"
+                ) from exc
+        except ModelClientError as exc:
+            raise AgentModelCallError(
+                exc,
+                request_id=state["request_id"],
+                steps=state["steps"],
+                model_calls=state["model_calls"],
+                usage=state["usage"],
             ) from exc
 
         model_calls = state["model_calls"] + 1
@@ -272,11 +287,14 @@ class LangGraphAgent:
         request_id: str | None = None,
     ) -> AgentRunResult:
         final_result: AgentRunResult | None = None
-        async for event in self.stream(text, request_id=request_id):
-            if event.type == "done":
-                final_result = AgentRunResult.model_validate(
-                    event.data["result"]
-                )
+        try:
+            async for event in self.stream(text, request_id=request_id):
+                if event.type == "done":
+                    final_result = AgentRunResult.model_validate(
+                        event.data["result"]
+                    )
+        except AgentModelCallError as exc:
+            raise exc.error from exc
         if final_result is None:
             raise RuntimeError("LangGraph stream ended without a result")
         return final_result
