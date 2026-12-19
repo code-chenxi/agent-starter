@@ -21,7 +21,8 @@ task traces predictable across both orchestration modes.
 - [x] W10-T04（[Issue #150](https://github.com/code-chenxi/agent-starter/issues/150) /
   [PR #155](https://github.com/code-chenxi/agent-starter/pull/155)）Harden
   cancellation for manual and LangGraph execution.
-- [x] W10-T05（[Issue #151](https://github.com/code-chenxi/agent-starter/issues/151)）
+- [x] W10-T05（[Issue #151](https://github.com/code-chenxi/agent-starter/issues/151) /
+  [PR #156](https://github.com/code-chenxi/agent-starter/pull/156)）
   Rerun the fixed evaluation and document the Week 10 baseline.
 
 ## Acceptance
