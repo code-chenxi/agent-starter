@@ -21,6 +21,7 @@ from app.models.base import (
 )
 from app.tools.registry import (
     ToolArgumentsError,
+    ToolExecutionError,
     ToolNotFoundError,
     ToolRegistry,
 )
@@ -183,7 +184,7 @@ class AgentLoop:
                         "arguments": call.arguments,
                     },
                 )
-                step, tool_message = self._execute_call(
+                step, tool_message = await self._execute_call(
                     call,
                     next_step,
                     active_request_id,
@@ -248,7 +249,7 @@ class AgentLoop:
             },
         )
 
-    def _execute_call(
+    async def _execute_call(
         self,
         call: ToolCall,
         step_number: int,
@@ -273,13 +274,24 @@ class AgentLoop:
                     error_code = "APPROVAL_REQUIRED"
                     error_message = "human approval is required before execution"
                 else:
-                    result = self.registry.execute(call.name, call.arguments)
+                    result = await self.registry.execute_async(
+                        call.name,
+                        call.arguments,
+                    )
         except ToolNotFoundError:
             error_code = "TOOL_NOT_FOUND"
             error_message = "tool is not registered"
         except ToolArgumentsError:
             error_code = "TOOL_ARGUMENTS_INVALID"
             error_message = "tool arguments are invalid"
+        except ToolExecutionError as exc:
+            logger.warning(
+                "Agent tool execution failed: tool=%s reason=%s",
+                call.name,
+                exc.code,
+            )
+            error_code = "TOOL_EXECUTION_FAILED"
+            error_message = "tool execution failed"
         except Exception:
             logger.exception("Agent tool execution failed: tool=%s", call.name)
             error_code = "TOOL_EXECUTION_FAILED"

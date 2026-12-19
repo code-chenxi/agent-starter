@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import asyncio
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+import inspect
 import math
 from typing import Any, Literal
 
@@ -38,6 +40,10 @@ class ToolNotFoundError(ToolError):
 
 class ToolArgumentsError(ToolError):
     code = "TOOL_ARGUMENTS_INVALID"
+
+
+class ToolExecutionError(ToolError):
+    code = "TOOL_EXECUTION_FAILED"
 
 
 class CalculatorArguments(BaseModel):
@@ -124,8 +130,9 @@ class ToolSpec:
     name: str
     description: str
     arguments_model: type[BaseModel]
-    handler: Callable[..., str]
+    handler: Callable[..., str] | Callable[..., Awaitable[str]]
     requires_approval: bool = False
+    timeout_seconds: float | None = None
 
     def to_schema(self) -> ToolSchema:
         return ToolSchema(
@@ -135,11 +142,53 @@ class ToolSpec:
         )
 
     def execute(self, arguments: dict[str, Any]) -> str:
+        validated = self._validate(arguments)
+        if inspect.iscoroutinefunction(self.handler):
+            raise ToolExecutionError(
+                f"async tool requires async execution: {self.name}"
+            )
+        return self.handler(**validated.model_dump())
+
+    async def execute_async(
+        self,
+        arguments: dict[str, Any],
+        *,
+        timeout_seconds: float | None = None,
+    ) -> str:
+        validated = self._validate(arguments)
+        timeout = self.timeout_seconds if timeout_seconds is None else timeout_seconds
+        if timeout is not None and timeout <= 0:
+            raise ValueError("timeout_seconds must be greater than zero")
+
+        async def invoke() -> str:
+            values = validated.model_dump()
+            if inspect.iscoroutinefunction(self.handler):
+                result = await self.handler(**values)
+            else:
+                result = await asyncio.to_thread(self.handler, **values)
+                if inspect.isawaitable(result):
+                    result = await result
+            if not isinstance(result, str):
+                raise ToolExecutionError(
+                    f"tool did not return text: {self.name}"
+                )
+            return result
+
+        if timeout is None:
+            return await invoke()
         try:
-            validated = self.arguments_model.model_validate(arguments)
+            async with asyncio.timeout(timeout):
+                return await invoke()
+        except TimeoutError as exc:
+            raise ToolExecutionError(
+                f"tool execution timed out: {self.name}"
+            ) from exc
+
+    def _validate(self, arguments: dict[str, Any]) -> BaseModel:
+        try:
+            return self.arguments_model.model_validate(arguments)
         except ValidationError as exc:
             raise ToolArgumentsError(f"invalid arguments for {self.name}") from exc
-        return self.handler(**validated.model_dump())
 
 
 class ToolRegistry:
@@ -165,6 +214,18 @@ class ToolRegistry:
 
     def execute(self, name: str, arguments: dict[str, Any]) -> str:
         return self.get(name).execute(arguments)
+
+    async def execute_async(
+        self,
+        name: str,
+        arguments: dict[str, Any],
+        *,
+        timeout_seconds: float | None = None,
+    ) -> str:
+        return await self.get(name).execute_async(
+            arguments,
+            timeout_seconds=timeout_seconds,
+        )
 
 
 def build_default_registry() -> ToolRegistry:
