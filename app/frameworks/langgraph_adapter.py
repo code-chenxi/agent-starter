@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from collections.abc import AsyncIterator, Iterable
@@ -308,13 +309,32 @@ class LangGraphAgent:
             "result": None,
             "events": [],
         }
-        async for update in self.graph.astream(
+        graph_stream = self.graph.astream(
             initial_state,
             stream_mode="updates",
-        ):
-            for patch in update.values():
-                if not isinstance(patch, dict):
-                    continue
-                for event in patch.get("events", []):
-                    if isinstance(event, AgentEvent):
-                        yield event
+        )
+        try:
+            async for update in graph_stream:
+                for patch in update.values():
+                    if not isinstance(patch, dict):
+                        continue
+                    for event in patch.get("events", []):
+                        if isinstance(event, AgentEvent):
+                            yield event
+        except asyncio.CancelledError:
+            logger.info(
+                json.dumps(
+                    {
+                        "event": "agent.run.cancelled",
+                        "request_id": active_request_id,
+                        "orchestrator": "langgraph",
+                    },
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                )
+            )
+            raise
+        finally:
+            close_stream = getattr(graph_stream, "aclose", None)
+            if close_stream is not None:
+                await close_stream()
