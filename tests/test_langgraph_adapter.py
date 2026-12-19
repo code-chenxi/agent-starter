@@ -3,6 +3,7 @@ import json
 import logging
 from dataclasses import dataclass, field
 
+import pytest
 from pydantic import BaseModel
 
 from app.agent.loop import AgentLoop
@@ -11,6 +12,7 @@ from app.models.base import (
     Message,
     ModelClient,
     ModelResponse,
+    ModelTimeoutError,
     ToolCall,
     ToolSchema,
 )
@@ -40,7 +42,10 @@ class ScriptedModel(ModelClient):
         tools: list[ToolSchema] | None = None,
     ) -> ModelResponse:
         self.requests.append((list(messages), list(tools or [])))
-        return self.responses.pop(0)
+        outcome = self.responses.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
 
 
 def test_graph_exposes_explicit_model_tools_and_finalize_nodes():
@@ -219,3 +224,24 @@ def test_graph_records_tool_failure_without_crashing(caplog):
         except json.JSONDecodeError:
             continue
     assert any(item.get("event") == "agent.run.finished" for item in records)
+
+
+def test_run_preserves_original_model_error_after_partial_work():
+    model = ScriptedModel(
+        [
+            ModelResponse(
+                tool_calls=[
+                    ToolCall(
+                        id="graph-calc-before-error",
+                        name="calculator",
+                        arguments={"expr": "6*7"},
+                    )
+                ]
+            ),
+            ModelTimeoutError("late timeout"),
+        ]
+    )
+    adapter = LangGraphAgent(model, build_default_registry(), max_steps=4)
+
+    with pytest.raises(ModelTimeoutError):
+        run(adapter.run("calculate then fail"))
