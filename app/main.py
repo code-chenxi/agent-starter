@@ -14,6 +14,8 @@ from app.core.errors import (
 )
 from app.models.base import ModelClient, ModelClientError
 from app.models.factory import build_model_client
+from app.observability.context import get_request_id
+from app.observability.middleware import RequestContextMiddleware
 from app.tools.registry import ToolRegistry, build_default_registry
 
 logger = logging.getLogger(__name__)
@@ -40,6 +42,7 @@ def create_app(
     active_model_client = model_client or build_model_client(active_settings)
     active_tool_registry = tool_registry or build_default_registry()
     application = FastAPI(title="Agent Starter", version="0.2.0")
+    application.add_middleware(RequestContextMiddleware)
     application.state.settings = active_settings
     application.state.model_client = active_model_client
     application.state.tool_registry = active_tool_registry
@@ -60,7 +63,10 @@ def create_app(
             max_steps=active_settings.max_agent_steps,
         )
         try:
-            run_result = await service.run(req.text)
+            run_result = await service.run(
+                req.text,
+                request_id=get_request_id(),
+            )
         except ModelClientError as exc:
             logger.warning(
                 "Model call failed: mode=%s code=%s",
