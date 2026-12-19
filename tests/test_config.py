@@ -56,6 +56,9 @@ def test_orchestrator_is_case_insensitive_and_manual_by_default():
     [
         ({"AGENT_MODEL_MODE": "invalid"}, "model_mode"),
         ({"AGENT_MODEL_TIMEOUT_SECONDS": "0"}, "greater than zero"),
+        ({"AGENT_MODEL_MAX_ATTEMPTS": "0"}, "between 1 and 5"),
+        ({"AGENT_MODEL_MAX_ATTEMPTS": "6"}, "between 1 and 5"),
+        ({"AGENT_MODEL_RETRY_BACKOFF_SECONDS": "-1"}, "between 0 and 10"),
         ({"AGENT_AGENT_MAX_STEPS": "0"}, "between 1 and 20"),
         ({"AGENT_AGENT_MAX_STEPS": "21"}, "between 1 and 20"),
         ({"AGENT_ORCHESTRATOR": "other"}, "orchestrator"),

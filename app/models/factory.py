@@ -32,5 +32,7 @@ def build_model_client(
         base_url=settings.model_base_url,
         model_name=settings.model_name,
         timeout_seconds=settings.model_timeout_seconds,
+        max_attempts=settings.model_max_attempts,
+        retry_backoff_seconds=settings.model_retry_backoff_seconds,
         http_client=http_client,
     )

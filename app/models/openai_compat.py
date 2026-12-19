@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 from typing import Any
 
 import httpx
@@ -21,6 +23,9 @@ from app.models.base import (
     ToolCall,
     ToolSchema,
 )
+from app.observability.logging import log_event
+
+logger = logging.getLogger(__name__)
 
 
 class OpenAICompatibleClient(ModelClient):
@@ -33,6 +38,8 @@ class OpenAICompatibleClient(ModelClient):
         base_url: str,
         model_name: str,
         timeout_seconds: float = 30.0,
+        max_attempts: int = 1,
+        retry_backoff_seconds: float = 0.0,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
         if not api_key.strip():
@@ -41,16 +48,57 @@ class OpenAICompatibleClient(ModelClient):
             raise ModelConfigurationError("model base URL is required")
         if not model_name.strip():
             raise ModelConfigurationError("model name is required")
+        if not 1 <= max_attempts <= 5:
+            raise ModelConfigurationError("max_attempts must be between 1 and 5")
+        if not 0 <= retry_backoff_seconds <= 10:
+            raise ModelConfigurationError(
+                "retry_backoff_seconds must be between 0 and 10"
+            )
         self._api_key = api_key.strip()
         self._base_url = base_url.rstrip("/")
         self._model_name = model_name
         self._timeout_seconds = timeout_seconds
+        self._max_attempts = max_attempts
+        self._retry_backoff_seconds = retry_backoff_seconds
         self._http_client = http_client
+
+    @property
+    def max_attempts(self) -> int:
+        return self._max_attempts
+
+    @property
+    def retry_backoff_seconds(self) -> float:
+        return self._retry_backoff_seconds
 
     async def generate(
         self,
         messages: list[Message],
         tools: list[ToolSchema] | None = None,
+    ) -> ModelResponse:
+        for attempt in range(1, self._max_attempts + 1):
+            try:
+                return await self._generate_once(messages, tools)
+            except (ModelTimeoutError, ModelTransientError) as exc:
+                if attempt >= self._max_attempts or not exc.retryable:
+                    raise
+                delay = self._retry_backoff_seconds * (2 ** (attempt - 1))
+                log_event(
+                    logger,
+                    logging.WARNING,
+                    "model.request.retrying",
+                    attempt=attempt + 1,
+                    max_attempts=self._max_attempts,
+                    delay_seconds=delay,
+                    code=exc.code,
+                )
+                if delay:
+                    await asyncio.sleep(delay)
+        raise AssertionError("retry loop exited unexpectedly")
+
+    async def _generate_once(
+        self,
+        messages: list[Message],
+        tools: list[ToolSchema] | None,
     ) -> ModelResponse:
         payload: dict[str, Any] = {
             "model": self._model_name,
@@ -69,13 +117,21 @@ class OpenAICompatibleClient(ModelClient):
         try:
             if self._http_client is not None:
                 response = await self._http_client.post(
-                    url, json=payload, headers=headers
+                    url,
+                    json=payload,
+                    headers=headers,
+                    timeout=self._timeout_seconds,
                 )
             else:
                 async with httpx.AsyncClient(
                     timeout=self._timeout_seconds
                 ) as client:
-                    response = await client.post(url, json=payload, headers=headers)
+                    response = await client.post(
+                        url,
+                        json=payload,
+                        headers=headers,
+                        timeout=self._timeout_seconds,
+                    )
         except httpx.TimeoutException as exc:
             raise ModelTimeoutError("model request timed out") from exc
         except httpx.RequestError as exc:

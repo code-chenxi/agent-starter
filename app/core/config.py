@@ -37,6 +37,24 @@ def _read_bounded_int(
     return value
 
 
+def _read_bounded_float(
+    source: Mapping[str, str],
+    key: str,
+    default: float,
+    minimum: float,
+    maximum: float,
+) -> float:
+    raw = source.get(key)
+    if raw is None or not raw.strip():
+        return default
+    value = float(raw)
+    if not minimum <= value <= maximum:
+        raise ValueError(
+            f"{key} must be between {minimum} and {maximum}"
+        )
+    return value
+
+
 @dataclass(frozen=True, slots=True)
 class Settings:
     model_mode: str = "auto"
@@ -44,6 +62,8 @@ class Settings:
     model_base_url: str = DEFAULT_MODEL_BASE_URL
     model_name: str = DEFAULT_MODEL_NAME
     model_timeout_seconds: float = 30.0
+    model_max_attempts: int = 3
+    model_retry_backoff_seconds: float = 0.25
     max_agent_steps: int = 6
     database_path: str = "data/agent.db"
     knowledge_dir: str = "knowledge"
@@ -57,6 +77,12 @@ class Settings:
             )
         if self.model_timeout_seconds <= 0:
             raise ValueError("model_timeout_seconds must be greater than zero")
+        if not 1 <= self.model_max_attempts <= 5:
+            raise ValueError("model_max_attempts must be between 1 and 5")
+        if not 0 <= self.model_retry_backoff_seconds <= 10:
+            raise ValueError(
+                "model_retry_backoff_seconds must be between 0 and 10"
+            )
         if not 1 <= self.max_agent_steps <= 20:
             raise ValueError("max_agent_steps must be between 1 and 20")
         normalized_orchestrator = self.orchestrator.strip().lower()
@@ -87,6 +113,16 @@ class Settings:
             model_name=source.get("AGENT_MODEL_NAME") or DEFAULT_MODEL_NAME,
             model_timeout_seconds=_read_positive_float(
                 source, "AGENT_MODEL_TIMEOUT_SECONDS", 30.0
+            ),
+            model_max_attempts=_read_bounded_int(
+                source, "AGENT_MODEL_MAX_ATTEMPTS", 3, 1, 5
+            ),
+            model_retry_backoff_seconds=_read_bounded_float(
+                source,
+                "AGENT_MODEL_RETRY_BACKOFF_SECONDS",
+                0.25,
+                0,
+                10,
             ),
             max_agent_steps=_read_bounded_int(
                 source, "AGENT_AGENT_MAX_STEPS", 6, 1, 20
