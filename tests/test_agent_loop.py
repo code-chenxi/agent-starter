@@ -300,6 +300,7 @@ def test_service_stream_converts_failed_tool_to_error_and_failed_done():
 
     assert [event.type for event in events][-2:] == ["error", "done"]
     assert events[-2].data["error"]["code"] == "TOOL_EXECUTION_FAILED"
+    assert events[-2].data["error"]["request_id"] == "failed-request"
     assert events[-1].data["ok"] is False
     assert events[-1].data["request_id"] == "failed-request"
 
@@ -316,4 +317,5 @@ def test_service_stream_maps_model_timeout_to_error_and_done():
 
     assert [event.type for event in events] == ["status", "error", "done"]
     assert events[-2].data["error"]["code"] == "MODEL_TIMEOUT"
+    assert events[-2].data["error"]["request_id"] == "timeout-request"
     assert events[-1].data["ok"] is False

@@ -63,8 +63,10 @@ class AgentService:
                 yield AgentEvent(
                     type="error",
                     data={
-                        "error": error.to_detail(),
-                        "request_id": run_result.request_id,
+                        "error": {
+                            **error.to_detail(),
+                            "request_id": run_result.request_id,
+                        },
                     },
                 )
                 yield AgentEvent(
@@ -88,8 +90,10 @@ class AgentService:
             yield AgentEvent(
                 type="error",
                 data={
-                    "error": error.to_detail(),
-                    "request_id": request_id,
+                    "error": {
+                        **error.to_detail(),
+                        "request_id": request_id or "",
+                    },
                 },
             )
             yield AgentEvent(
