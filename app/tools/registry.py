@@ -20,6 +20,7 @@ from app.models.base import ToolSchema
 from app.tools.builtin import (
     calculator,
     convert_units,
+    delete_record,
     make_todo,
     word_count,
 )
@@ -112,6 +113,12 @@ class ConvertArguments(BaseModel):
         return self
 
 
+class DeleteRecordArguments(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    record_id: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9._-]+$")
+
+
 @dataclass(frozen=True, slots=True)
 class ToolSpec:
     name: str
@@ -194,6 +201,18 @@ def build_default_registry() -> ToolRegistry:
             ),
             arguments_model=ConvertArguments,
             handler=convert_units,
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="delete_record",
+            description=(
+                "Delete a stored record by ID. This simulated side effect requires "
+                "explicit human approval."
+            ),
+            arguments_model=DeleteRecordArguments,
+            handler=delete_record,
+            requires_approval=True,
         )
     )
     return registry

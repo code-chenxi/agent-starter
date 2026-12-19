@@ -79,6 +79,11 @@ TASK_NOT_FOUND = ErrorSpec(
     code="TASK_NOT_FOUND",
     message="任务不存在",
 )
+APPROVAL_NOT_FOUND = ErrorSpec(
+    status_code=404,
+    code="APPROVAL_NOT_FOUND",
+    message="审批请求不存在",
+)
 PERSISTENCE_UNAVAILABLE = ErrorSpec(
     status_code=503,
     code="PERSISTENCE_ERROR",

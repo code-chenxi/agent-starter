@@ -171,6 +171,7 @@ class AgentLoop:
                     tool_calls=response.tool_calls,
                 )
             )
+            approval_step: ToolExecutionStep | None = None
             for call in response.tool_calls:
                 next_step = len(steps) + 1
                 yield AgentEvent(
@@ -188,11 +189,40 @@ class AgentLoop:
                     active_request_id,
                 )
                 steps.append(step)
-                messages.append(tool_message)
                 yield AgentEvent(
                     type="tool_result",
                     data={"step": step.model_dump(mode="json")},
                 )
+                if step.status == "pending_approval":
+                    approval_step = step
+                    break
+                messages.append(tool_message)
+
+            if approval_step is not None:
+                result = AgentRunResult(
+                    request_id=active_request_id,
+                    content=None,
+                    steps=steps,
+                    model_calls=model_calls,
+                    usage=total_usage,
+                    stopped_reason="approval_required",
+                )
+                _log_event(
+                    "agent.run.finished",
+                    request_id=active_request_id,
+                    stopped_reason=result.stopped_reason,
+                    model_calls=model_calls,
+                    tool_steps=len(steps),
+                )
+                yield AgentEvent(
+                    type="done",
+                    data={
+                        "ok": True,
+                        "status": "approval_required",
+                        "result": result.model_dump(mode="json"),
+                    },
+                )
+                return
 
         result = AgentRunResult(
             request_id=active_request_id,
@@ -238,7 +268,12 @@ class AgentLoop:
                 error_code = "TOOL_NOT_ALLOWED"
                 error_message = "tool is not allowed for this agent"
             else:
-                result = self.registry.execute(call.name, call.arguments)
+                spec = self.registry.get(call.name)
+                if spec.requires_approval:
+                    error_code = "APPROVAL_REQUIRED"
+                    error_message = "human approval is required before execution"
+                else:
+                    result = self.registry.execute(call.name, call.arguments)
         except ToolNotFoundError:
             error_code = "TOOL_NOT_FOUND"
             error_message = "tool is not registered"
@@ -252,6 +287,8 @@ class AgentLoop:
 
         if error_code in {"TOOL_NOT_ALLOWED", "TOOL_NOT_FOUND"}:
             status = "rejected"
+        elif error_code == "APPROVAL_REQUIRED":
+            status = "pending_approval"
         elif error_code is not None:
             status = "failed"
 

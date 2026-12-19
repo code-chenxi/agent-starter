@@ -19,6 +19,7 @@ def test_registry_exposes_json_schema_compatible_tool_definitions():
     assert registry.names() == [
         "calculator",
         "convert_units",
+        "delete_record",
         "make_todo",
         "word_count",
     ]
@@ -28,6 +29,14 @@ def test_registry_exposes_json_schema_compatible_tool_definitions():
     assert schemas["calculator"].parameters["additionalProperties"] is False
     assert schemas["make_todo"].parameters["properties"]["text"]["maxLength"] == 500
     assert "arithmetic" in schemas["calculator"].description
+    assert schemas["delete_record"].name == "delete_record"
+
+
+def test_high_risk_tool_is_marked_for_approval():
+    registry = build_default_registry()
+
+    assert registry.get("delete_record").requires_approval is True
+    assert registry.get("calculator").requires_approval is False
 
 
 def test_registry_executes_valid_typed_arguments():
