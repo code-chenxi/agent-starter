@@ -121,6 +121,164 @@ def test_approve_executes_once_and_completes_task_and_conversation(tmp_path):
     ]
 
 
+def test_async_approval_tool_executes_after_review(tmp_path):
+    calls: list[str] = []
+
+    async def delete(record_id: str) -> str:
+        await asyncio.sleep(0)
+        calls.append(record_id)
+        return json.dumps(
+            {"record_id": record_id, "deleted": True},
+            separators=(",", ":"),
+        )
+
+    registry = ToolRegistry()
+    registry.register(
+        ToolSpec(
+            name="delete_record",
+            description="Delete a record after approval.",
+            arguments_model=DeleteArguments,
+            handler=delete,
+            requires_approval=True,
+            side_effect=True,
+        )
+    )
+    application = create_app(
+        Settings(
+            model_mode="mock",
+            database_path=str(tmp_path / "async-approval.db"),
+        ),
+        model_client=MockModelClient(),
+        tool_registry=registry,
+    )
+
+    with TestClient(application) as client:
+        pending = client.post(
+            "/agent",
+            json={"text": "delete async-record"},
+        ).json()
+        approved = client.post(
+            f"/approvals/{pending['approval_id']}/approve"
+        )
+        task = client.get(f"/tasks/{pending['task_id']}").json()
+
+    assert calls == ["async-record"]
+    assert approved.status_code == 200
+    assert approved.json()["approval"]["status"] == "approved"
+    assert task["status"] == "completed"
+
+
+def test_approved_tool_timeout_fails_approval_and_task(tmp_path):
+    calls: list[str] = []
+
+    async def slow_delete(record_id: str) -> str:
+        calls.append(record_id)
+        await asyncio.sleep(0.05)
+        return json.dumps({"record_id": record_id, "deleted": True})
+
+    registry = ToolRegistry(default_timeout_seconds=0.01)
+    registry.register(
+        ToolSpec(
+            name="delete_record",
+            description="Slow approved action.",
+            arguments_model=DeleteArguments,
+            handler=slow_delete,
+            requires_approval=True,
+        )
+    )
+    application = create_app(
+        Settings(
+            model_mode="mock",
+            database_path=str(tmp_path / "approval-timeout.db"),
+        ),
+        model_client=MockModelClient(),
+        tool_registry=registry,
+    )
+
+    with TestClient(application) as client:
+        pending = client.post(
+            "/agent",
+            json={"text": "delete slow-record"},
+        ).json()
+        first = client.post(f"/approvals/{pending['approval_id']}/approve")
+        repeated = client.post(
+            f"/approvals/{pending['approval_id']}/approve"
+        )
+        task = client.get(f"/tasks/{pending['task_id']}").json()
+
+    assert calls == ["slow-record"]
+    assert first.status_code == 200
+    assert first.json()["approval"]["status"] == "failed"
+    assert first.json()["approval"]["error_code"] == "TOOL_TIMEOUT"
+    assert repeated.json()["approval"]["status"] == "failed"
+    assert task["status"] == "failed"
+    assert task["error_code"] == "TOOL_TIMEOUT"
+
+
+def test_approved_side_effect_timeout_is_not_retried(tmp_path):
+    calls: list[str] = []
+
+    async def slow_delete(record_id: str) -> str:
+        calls.append(record_id)
+        await asyncio.sleep(0.05)
+        return json.dumps({"record_id": record_id, "deleted": True})
+
+    registry = ToolRegistry(default_timeout_seconds=0.01)
+    registry.register(
+        ToolSpec(
+            name="delete_record",
+            description="Slow approved side effect.",
+            arguments_model=DeleteArguments,
+            handler=slow_delete,
+            requires_approval=True,
+            side_effect=True,
+        )
+    )
+    application = create_app(
+        Settings(
+            model_mode="mock",
+            database_path=str(tmp_path / "approval-side-effect-timeout.db"),
+        ),
+        model_client=MockModelClient(),
+        tool_registry=registry,
+    )
+
+    with TestClient(application) as client:
+        first_pending = client.post(
+            "/agent",
+            json={"text": "delete record-once"},
+        ).json()
+        second_pending = client.post(
+            "/agent",
+            json={"text": "delete record-once"},
+        ).json()
+        first = client.post(
+            f"/approvals/{first_pending['approval_id']}/approve"
+        )
+        second = client.post(
+            f"/approvals/{second_pending['approval_id']}/approve"
+        )
+        repeated = client.post(
+            f"/approvals/{second_pending['approval_id']}/approve"
+        )
+        first_task = client.get(
+            f"/tasks/{first_pending['task_id']}"
+        ).json()
+        second_task = client.get(
+            f"/tasks/{second_pending['task_id']}"
+        ).json()
+
+    assert calls == ["record-once"]
+    assert first.json()["approval"]["status"] == "failed"
+    assert first.json()["approval"]["error_code"] == "TOOL_TIMEOUT"
+    assert second.json()["approval"]["status"] == "failed"
+    assert second.json()["approval"]["error_code"] == "TOOL_TIMEOUT"
+    assert repeated.json()["approval"]["status"] == "failed"
+    assert first_task["status"] == "failed"
+    assert second_task["status"] == "failed"
+    assert second_task["error_code"] == "TOOL_TIMEOUT"
+
+
 def test_reject_prevents_execution_and_later_approve_is_ignored(tmp_path):
     calls: list[str] = []
     with TestClient(make_client(tmp_path, calls)) as client:
