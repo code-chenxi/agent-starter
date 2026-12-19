@@ -26,6 +26,12 @@ from app.rag.service import (
     RagError,
     RagService,
 )
+from app.rag.evaluation import (
+    RagEvaluationDataset,
+    RagEvaluationReport,
+    load_rag_evaluation_dataset,
+    run_rag_evaluation,
+)
 
 __all__ = [
     "BM25Retriever",
@@ -37,6 +43,8 @@ __all__ = [
     "KnowledgeStatus",
     "KnowledgeUnavailableError",
     "MarkdownDocument",
+    "RagEvaluationDataset",
+    "RagEvaluationReport",
     "RagError",
     "RagQueryResult",
     "RagService",
@@ -44,6 +52,8 @@ __all__ = [
     "chunk_document",
     "index_markdown_directory",
     "load_markdown_documents",
+    "load_rag_evaluation_dataset",
     "make_snippet",
+    "run_rag_evaluation",
     "tokenize",
 ]

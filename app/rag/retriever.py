@@ -15,6 +15,42 @@ CJK_RUN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+")
 TOKEN_PATTERN = re.compile(
     r"[a-z0-9_]+|[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+"
 )
+ENGLISH_STOPWORDS = frozenset(
+    {
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "by",
+        "do",
+        "does",
+        "for",
+        "from",
+        "how",
+        "i",
+        "in",
+        "is",
+        "it",
+        "no",
+        "of",
+        "on",
+        "or",
+        "the",
+        "this",
+        "to",
+        "was",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "why",
+        "with",
+    }
+)
 
 
 class RetrievalHit(BaseModel):
@@ -43,7 +79,8 @@ def tokenize(text: str) -> list[str]:
                     for index in range(len(value) - 1)
                 )
         else:
-            tokens.append(value)
+            if value not in ENGLISH_STOPWORDS:
+                tokens.append(value)
     return tokens
 
 

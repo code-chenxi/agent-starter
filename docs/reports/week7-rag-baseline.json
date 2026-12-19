@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "dataset_version": 1,
+  "top_k": 3,
+  "status": "passed",
+  "metrics": {
+    "total_questions": 10,
+    "passed_questions": 10,
+    "answerable_questions": 8,
+    "unanswerable_questions": 2,
+    "top_k_hits": 8,
+    "top_k_hit_rate": 1.0,
+    "evidence_hits": 8,
+    "evidence_hit_rate": 1.0,
+    "correct_abstentions": 10,
+    "abstention_accuracy": 1.0,
+    "average_latency_ms": 0.054
+  },
+  "results": [
+    {
+      "id": "loop-step-limit",
+      "question": "When does the multi-step agent loop stop at its configured limit?",
+      "answerable": true,
+      "expected_source": "agent_loop.md",
+      "expected_heading": "Multi-step loop",
+      "returned_count": 3,
+      "top_evidence": [
+        "agent_loop.md :: Multi-step loop",
+        "operations.md :: Database files",
+        "agent_loop.md :: Approval security"
+      ],
+      "top_k_hit": true,
+      "evidence_found": true,
+      "abstained": false,
+      "passed": true,
+      "latency_ms": 0.126
+    },
+    {
+      "id": "loop-call-correlation",
+      "question": "Which field correlates a tool result with its original tool call?",
+      "answerable": true,
+      "expected_source": "agent_loop.md",
+      "expected_heading": "Call correlation",
+      "returned_count": 3,
+      "top_evidence": [
+        "agent_loop.md :: Call correlation",
+        "agent_loop.md :: Multi-step loop",
+        "operations.md :: Database files"
+      ],
+      "top_k_hit": true,
+      "evidence_found": true,
+      "abstained": false,
+      "passed": true,
+      "latency_ms": 0.074
+    },
+    {
+      "id": "sqlite-persistence",
+      "question": "Where are conversations, messages, and approval records persisted?",
+      "answerable": true,
+      "expected_source": "agent_loop.md",
+      "expected_heading": "Persistence",
+      "returned_count": 2,
+      "top_evidence": [
+        "agent_loop.md :: Persistence",
+        "agent_loop.md :: Approval security"
+      ],
+      "top_k_hit": true,
+      "evidence_found": true,
+      "abstained": false,
+      "passed": true,
+      "latency_ms": 0.044
+    },
+    {
+      "id": "approval-security",
+      "question": "Which tools require human approval before execution?",
+      "answerable": true,
+      "expected_source": "agent_loop.md",
+      "expected_heading": "Approval security",
+      "returned_count": 3,
+      "top_evidence": [
+        "agent_loop.md :: Approval security",
+        "agent_loop.md :: Persistence",
+        "agent_loop.md :: Multi-step loop"
+      ],
+      "top_k_hit": true,
+      "evidence_found": true,
+      "abstained": false,
+      "passed": true,
+      "latency_ms": 0.046
+    },
+    {
+      "id": "evaluation-cost",
+      "question": "How is evaluation cost calculated from token usage?",
+      "answerable": true,
+      "expected_source": "operations.md",
+      "expected_heading": "Evaluation runner",
+      "returned_count": 2,
+      "top_evidence": [
+        "operations.md :: Evaluation runner",
+        "agent_loop.md :: Persistence"
+      ],
+      "top_k_hit": true,
+      "evidence_found": true,
+      "abstained": false,
+      "passed": true,
+      "latency_ms": 0.037
+    },
+    {
+      "id": "database-wal",
+      "question": "Which journal mode does the SQLite database use?",
+      "answerable": true,
+      "expected_source": "operations.md",
+      "expected_heading": "Database files",
+      "returned_count": 2,
+      "top_evidence": [
+        "operations.md :: Database files",
+        "agent_loop.md :: Persistence"
+      ],
+      "top_k_hit": true,
+      "evidence_found": true,
+      "abstained": false,
+      "passed": true,
+      "latency_ms": 0.033
+    },
+    {
+      "id": "offline-key-fallback",
+      "question": "没有配置 API 密钥时会发生什么？",
+      "answerable": true,
+      "expected_source": "zh_guide.md",
+      "expected_heading": "离线模式",
+      "returned_count": 3,
+      "top_evidence": [
+        "zh_guide.md :: 离线模式",
+        "operations.md :: Local run",
+        "operations.md :: Docker deployment"
+      ],
+      "top_k_hit": true,
+      "evidence_found": true,
+      "abstained": false,
+      "passed": true,
+      "latency_ms": 0.062
+    },
+    {
+      "id": "chinese-bm25",
+      "question": "知识库使用什么检索算法并返回来源引用？",
+      "answerable": true,
+      "expected_source": "zh_guide.md",
+      "expected_heading": "知识库检索",
+      "returned_count": 1,
+      "top_evidence": [
+        "zh_guide.md :: 知识库检索"
+      ],
+      "top_k_hit": true,
+      "evidence_found": true,
+      "abstained": false,
+      "passed": true,
+      "latency_ms": 0.052
+    },
+    {
+      "id": "unanswerable-space",
+      "question": "Who won the 2035 lunar regatta?",
+      "answerable": false,
+      "expected_source": null,
+      "expected_heading": null,
+      "returned_count": 0,
+      "top_evidence": [],
+      "top_k_hit": false,
+      "evidence_found": false,
+      "abstained": true,
+      "passed": true,
+      "latency_ms": 0.017
+    },
+    {
+      "id": "unanswerable-chinese",
+      "question": "2026 年火星农业补贴政策是什么？",
+      "answerable": false,
+      "expected_source": null,
+      "expected_heading": null,
+      "returned_count": 0,
+      "top_evidence": [],
+      "top_k_hit": false,
+      "evidence_found": false,
+      "abstained": true,
+      "passed": true,
+      "latency_ms": 0.044
+    }
+  ]
+}
