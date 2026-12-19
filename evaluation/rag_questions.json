@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "top_k": 3,
+  "questions": [
+    {
+      "id": "loop-step-limit",
+      "question": "When does the multi-step agent loop stop at its configured limit?",
+      "answerable": true,
+      "expected_source": "agent_loop.md",
+      "expected_heading": "Multi-step loop"
+    },
+    {
+      "id": "loop-call-correlation",
+      "question": "Which field correlates a tool result with its original tool call?",
+      "answerable": true,
+      "expected_source": "agent_loop.md",
+      "expected_heading": "Call correlation"
+    },
+    {
+      "id": "sqlite-persistence",
+      "question": "Where are conversations, messages, and approval records persisted?",
+      "answerable": true,
+      "expected_source": "agent_loop.md",
+      "expected_heading": "Persistence"
+    },
+    {
+      "id": "approval-security",
+      "question": "Which tools require human approval before execution?",
+      "answerable": true,
+      "expected_source": "agent_loop.md",
+      "expected_heading": "Approval security"
+    },
+    {
+      "id": "evaluation-cost",
+      "question": "How is evaluation cost calculated from token usage?",
+      "answerable": true,
+      "expected_source": "operations.md",
+      "expected_heading": "Evaluation runner"
+    },
+    {
+      "id": "database-wal",
+      "question": "Which journal mode does the SQLite database use?",
+      "answerable": true,
+      "expected_source": "operations.md",
+      "expected_heading": "Database files"
+    },
+    {
+      "id": "offline-key-fallback",
+      "question": "没有配置 API 密钥时会发生什么？",
+      "answerable": true,
+      "expected_source": "zh_guide.md",
+      "expected_heading": "离线模式"
+    },
+    {
+      "id": "chinese-bm25",
+      "question": "知识库使用什么检索算法并返回来源引用？",
+      "answerable": true,
+      "expected_source": "zh_guide.md",
+      "expected_heading": "知识库检索"
+    },
+    {
+      "id": "unanswerable-space",
+      "question": "Who won the 2035 lunar regatta?",
+      "answerable": false
+    },
+    {
+      "id": "unanswerable-chinese",
+      "question": "2026 年火星农业补贴政策是什么？",
+      "answerable": false
+    }
+  ]
+}

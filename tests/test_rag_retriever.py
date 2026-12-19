@@ -29,6 +29,7 @@ def chunk(
 
 def test_tokenize_supports_english_chinese_and_mixed_text():
     assert tokenize("FastAPI runs locally") == ["fastapi", "runs", "locally"]
+    assert tokenize("What is the local API?") == ["local", "api"]
     assert tokenize("本地知识库检索") == ["本地", "地知", "知识", "识库", "库检", "检索"]
     assert tokenize("部署 API 2026") == ["部署", "api", "2026"]
     assert tokenize("！？。") == []
