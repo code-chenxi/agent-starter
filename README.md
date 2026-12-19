@@ -1,6 +1,6 @@
 # Agent Starter
 
-一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 10 周：在 Agent Loop、SSE、SQLite、审批、评估、RAG、MCP 和可选 LangGraph 编排之上，补齐有限重试、工具超时、副作用幂等、取消清理、任务轨迹与成本估算；默认模式完全离线，测试不需要 API Key。
+一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 11 周：在 Agent Loop、SSE、SQLite、审批、评估、RAG、MCP、可选 LangGraph 编排和可靠性能力之上，补齐非 root 容器镜像、持久化 Compose 部署与部署冒烟工具；默认模式完全离线，测试不需要 API Key。
 
 ## 当前能力
 
@@ -20,11 +20,12 @@
 - RAG：Markdown 安全加载、来源保留分块、中文友好的 BM25 检索、引用校验与 10 题检索基线
 - MCP：独立 stdio 计算器 Server、异步 Client、动态 Schema 校验、工具发现与 Agent 工具注册表桥接
 - 编排：默认手写 Agent Loop；`AGENT_ORCHESTRATOR=langgraph` 可切换到 `model → tools → finalize` StateGraph，保持相同响应、审批、SSE 和错误契约
+- 部署：非 root `python:3.12-slim` 镜像、只读根文件系统、SQLite 命名卷、localhost-only 端口绑定与 `app.deployment` 校验/冒烟命令
 - 错误映射：超时、限流/暂时不可用、非法模型输出和工具错误返回稳定 HTTP 状态码与错误码
 - 可观测性：`X-Request-ID` 贯穿 HTTP、Agent Loop 和错误日志，工具步骤、状态、耗时与结束原因写入结构化 JSON
 - 错误结构：HTTP 与 SSE 失败统一返回 `code`、`message`、`request_id`，内部异常细节只进服务端日志
 - 持久化：SQLite 保存会话、消息和任务；支持默认 `data/agent.db` 或 `AGENT_DATABASE_PATH`
-- 测试：226 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
+- 测试：234 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
 
 ## 目录结构
 
@@ -43,6 +44,7 @@ app/
   rag/                    Markdown 分块、BM25、可信回答、知识 API 与检索评估
   mcp/                    MCP stdio Server/Client、Schema 桥接与离线冒烟命令
   frameworks/             LangGraph 适配器与手写/框架离线对照基准
+  deployment/             容器配置校验、HTTP 冒烟与机器可读报告
   tools/                  内置工具、类型化注册表与 Schema
 evaluation/tasks.json     25 条固定评估任务
 evaluation/rag_*          RAG 固定问题集与多语言测试语料
@@ -53,6 +55,8 @@ docs/weekly/              每周任务、实现与验收记录
 docs/reports/             可复现的评估基线报告
 docs/learning/            学习资料（独立于工程进度）
 examples/                 自学示例，不属于应用实现
+Dockerfile                非 root 生产容器镜像
+compose.yaml              本地安全绑定、健康检查与持久化卷
 ```
 
 ## 环境与安装
@@ -106,6 +110,36 @@ AGENT_MODEL_MODE=real AGENT_MODEL_API_KEY="<your-key>" \
 
 打开 `http://127.0.0.1:8000/docs` 可查看交互式 API 文档。
 
+### Docker Compose
+
+需要 Docker Engine 与 Compose 插件。部署默认只绑定 `127.0.0.1:8000`，
+SQLite 数据保存在命名卷 `agent-data`：
+
+```bash
+docker compose build
+docker compose up -d
+docker compose ps
+curl -s http://127.0.0.1:8000/health
+```
+
+真实模型配置继续通过 operator shell 环境变量传入，不写入镜像或 Compose：
+
+```bash
+export AGENT_MODEL_MODE=real
+export AGENT_MODEL_API_KEY="<your-key>"
+docker compose up -d --force-recreate
+```
+
+运行源码部署校验，或对已启动容器做冒烟：
+
+```bash
+.venv/bin/python -m app.deployment --files-only --root .
+.venv/bin/python -m app.deployment --base-url http://127.0.0.1:8000
+```
+
+`docker compose down` 保留数据卷；只有显式使用 `--volumes` 才会删除 SQLite
+数据。未认证的 Agent API 不应直接暴露到公网。
+
 ```bash
 curl -s http://127.0.0.1:8000/health
 curl -s -X POST http://127.0.0.1:8000/agent \
@@ -145,7 +179,7 @@ curl -s -X POST http://127.0.0.1:8000/knowledge/query \
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`226 passed`。测试不会读取真实 Key，也不会访问模型供应商。
+当前预期：`234 passed`。测试不会读取真实 Key，也不会访问模型供应商。
 
 通过真实 MCP 协议启动本地 Server、发现工具并完成一次调用：
 
@@ -212,6 +246,7 @@ curl -s -X POST http://127.0.0.1:8000/knowledge/query \
 - 第 8 周：新增独立 MCP stdio Server、异步 Client、类型化错误、工具发现与 Agent 桥接。
 - 第 9 周：选择 LangGraph 作为可选编排框架，新增加载配置、API/SSE 集成、6 场景一致性测试与基准报告。
 - 第 10 周：新增有限模型重试、工具超时、持久化副作用幂等、任务轨迹与成本估算，强化 SSE 取消并重跑固定评估。
-- 第 11–12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 继续实现。
+- 第 11 周：新增非 root Dockerfile、安全 Compose 部署、SQLite 命名卷、部署校验与 HTTP 冒烟测试；当前环境无 Docker，实际构建需在有 Docker 的主机复验。
+- 第 12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 完成收尾。
 
 每周验收、实现说明和验证命令见 `docs/weekly/`；学习资料进度与工程进度保持分开。
