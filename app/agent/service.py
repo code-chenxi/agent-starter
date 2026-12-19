@@ -2,15 +2,22 @@
 
 from __future__ import annotations
 
+import logging
+from collections.abc import AsyncIterator
+
 from app.agent.loop import AgentLoop
-from app.agent.models import AgentRunResult
+from app.agent.models import AgentEvent, AgentRunResult
 from app.core.errors import (
     AGENT_MAX_STEPS_EXCEEDED,
     ErrorSpec,
     agent_step_error_spec,
+    model_error_spec,
 )
-from app.models.base import ModelClient
+from app.models.base import ModelClient, ModelClientError
+from app.observability.logging import log_event
 from app.tools.registry import ToolRegistry
+
+logger = logging.getLogger(__name__)
 
 
 class AgentService:
@@ -34,6 +41,65 @@ class AgentService:
         request_id: str | None = None,
     ) -> AgentRunResult:
         return await self.loop.run(text, request_id=request_id)
+
+    async def stream(
+        self,
+        text: str,
+        *,
+        request_id: str | None = None,
+    ) -> AsyncIterator[AgentEvent]:
+        try:
+            async for event in self.loop.stream(text, request_id=request_id):
+                if event.type != "done":
+                    yield event
+                    continue
+
+                run_result = AgentRunResult.model_validate(event.data["result"])
+                error = self.error_for(run_result)
+                if error is None:
+                    yield event
+                    return
+
+                yield AgentEvent(
+                    type="error",
+                    data={
+                        "error": error.to_detail(),
+                        "request_id": run_result.request_id,
+                    },
+                )
+                yield AgentEvent(
+                    type="done",
+                    data={
+                        "ok": False,
+                        "request_id": run_result.request_id,
+                        "reason": run_result.stopped_reason,
+                    },
+                )
+                return
+        except ModelClientError as exc:
+            error = model_error_spec(exc)
+            log_event(
+                logger,
+                logging.WARNING,
+                "agent.model.failed",
+                code=error.code,
+                request_id=request_id,
+            )
+            yield AgentEvent(
+                type="error",
+                data={
+                    "error": error.to_detail(),
+                    "request_id": request_id,
+                },
+            )
+            yield AgentEvent(
+                type="done",
+                data={
+                    "ok": False,
+                    "request_id": request_id,
+                    "reason": "model_error",
+                },
+            )
 
     @staticmethod
     def error_for(run: AgentRunResult) -> ErrorSpec | None:

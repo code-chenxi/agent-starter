@@ -4,17 +4,16 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Iterable
+from collections.abc import AsyncIterator, Iterable
 from time import perf_counter
 from uuid import uuid4
 
 from pydantic import ValidationError
 
-from app.agent.models import AgentRunResult, ToolExecutionStep
+from app.agent.models import AgentEvent, AgentRunResult, ToolExecutionStep
 from app.models.base import (
     Message,
     ModelClient,
-    ModelClientError,
     ModelResponse,
     ModelResponseError,
     ModelUsage,
@@ -60,6 +59,13 @@ def _log_event(event: str, **fields: object) -> None:
     )
 
 
+def _chunk_text(content: str, chunk_size: int = 16) -> list[str]:
+    return [
+        content[index : index + chunk_size]
+        for index in range(0, len(content), chunk_size)
+    ]
+
+
 class AgentLoop:
     def __init__(
         self,
@@ -84,7 +90,29 @@ class AgentLoop:
         *,
         request_id: str | None = None,
     ) -> AgentRunResult:
+        final_result: AgentRunResult | None = None
+        async for event in self.stream(text, request_id=request_id):
+            if event.type == "done":
+                final_result = AgentRunResult.model_validate(event.data["result"])
+        if final_result is None:
+            raise RuntimeError("Agent stream ended without a result")
+        return final_result
+
+    async def stream(
+        self,
+        text: str,
+        *,
+        request_id: str | None = None,
+    ) -> AsyncIterator[AgentEvent]:
         active_request_id = request_id or uuid4().hex
+        yield AgentEvent(
+            type="status",
+            data={
+                "stage": "started",
+                "request_id": active_request_id,
+                "max_steps": self.max_steps,
+            },
+        )
         messages = [
             Message(role="system", content=SYSTEM_PROMPT),
             Message(role="user", content=text),
@@ -125,7 +153,16 @@ class AgentLoop:
                     model_calls=model_calls,
                     tool_steps=len(steps),
                 )
-                return result
+                for chunk in _chunk_text(response.content or ""):
+                    yield AgentEvent(type="token", data={"text": chunk})
+                yield AgentEvent(
+                    type="done",
+                    data={
+                        "ok": True,
+                        "result": result.model_dump(mode="json"),
+                    },
+                )
+                return
 
             messages.append(
                 Message(
@@ -135,13 +172,27 @@ class AgentLoop:
                 )
             )
             for call in response.tool_calls:
+                next_step = len(steps) + 1
+                yield AgentEvent(
+                    type="tool_call",
+                    data={
+                        "step": next_step,
+                        "tool_call_id": call.id,
+                        "tool": call.name,
+                        "arguments": call.arguments,
+                    },
+                )
                 step, tool_message = self._execute_call(
                     call,
-                    len(steps) + 1,
+                    next_step,
                     active_request_id,
                 )
                 steps.append(step)
                 messages.append(tool_message)
+                yield AgentEvent(
+                    type="tool_result",
+                    data={"step": step.model_dump(mode="json")},
+                )
 
         result = AgentRunResult(
             request_id=active_request_id,
@@ -158,7 +209,14 @@ class AgentLoop:
             model_calls=model_calls,
             tool_steps=len(steps),
         )
-        return result
+        yield AgentEvent(
+            type="done",
+            data={
+                "ok": False,
+                "reason": "max_steps",
+                "result": result.model_dump(mode="json"),
+            },
+        )
 
     def _execute_call(
         self,
