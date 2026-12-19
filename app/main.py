@@ -102,7 +102,7 @@ def create_app(
 
     application = FastAPI(
         title="Agent Starter",
-        version="0.5.0",
+        version="0.7.0",
         lifespan=lifespan,
     )
     application.add_middleware(RequestContextMiddleware)
