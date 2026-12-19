@@ -1,119 +1,155 @@
 # Agent Starter
 
-一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 11 周：在 Agent Loop、SSE、SQLite、审批、评估、RAG、MCP、可选 LangGraph 编排和可靠性能力之上，补齐非 root 容器镜像、持久化 Compose 部署与部署冒烟工具；默认模式完全离线，测试不需要 API Key。
+一个按 12 周实战路线构建的 FastAPI 单 Agent 服务：从 Mock/真实模型切换、多步
+Tool Calling、SSE、SQLite 和人工审批，逐步迭代到评估、RAG、MCP、可选
+LangGraph、可靠性、可观测性与容器部署。默认完全离线，测试不需要 API Key。
+
+[架构](docs/architecture.md) · [五分钟演示](docs/demo.md) ·
+[每周记录](docs/weekly/README.md) ·
+[12 周计划](docs/roadmap/03-python_agent_12_week_execution_plan.md)
+
+当前状态：第 1–11 周已完成；第 12 周正在完成最终验收与静态计划工作台。
+
+## 项目范围
+
+这是一个可测试、可持久化、可评估、可部署的单 Agent 工程，重点展示：
+
+- provider-neutral 模型接口与 OpenAI 兼容实现；
+- 手写多步 Agent Loop 及可选 LangGraph 对照；
+- 类型化工具、人工审批、超时与副作用幂等；
+- SSE 流式响应、取消传播、统一错误与请求关联；
+- SQLite 会话、消息、任务、审批、幂等声明和任务轨迹；
+- 固定评估集、检索评估、框架一致性基准；
+- 本地 Markdown RAG 与 MCP stdio 工具调用；
+- 非 root 容器镜像、Compose、健康检查和部署冒烟。
+
+暂不包含多 Agent 编排平台、用户/组织权限系统、Redis/任务队列、向量数据库或
+托管监控。引入条件见
+[12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md)。
+
+## 技术栈
+
+Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK、
+可选 LangGraph 0.2、Docker/Compose。静态工作台使用仓库内 HTML/CSS/JS，
+无后端和外部 CDN。
 
 ## 当前能力
 
-- `GET /health`：返回健康状态、当前有效模型模式、编排器和已注册工具名，不泄露配置值
-- `POST /agent`：执行最多 `max_agent_steps` 轮模型/工具循环，返回最终回答、关联步骤、模型调用数和 Token 用量
-- `POST /agent/stream`：以 SSE 依次推送 `status`、`tool_call`、`tool_result`、`token`、`error`、`done` 事件
-- `POST /conversations`、`GET /conversations`、`GET /conversations/{id}`：创建、列出和查看会话及历史
-- `GET /tasks/{id}`：查询任务状态、输入输出、工具步骤、Token 用量和时间戳
-- `GET /tasks/{id}/trace`：从持久化任务生成生命周期、模型/工具事件、失败分类与成本轨迹，重启后仍可查询
-- `GET /approvals/{id}`、`POST /approvals/{id}/approve`、`POST /approvals/{id}/reject`：查看、批准或拒绝高风险工具执行
-- `GET /knowledge/status`、`POST /knowledge/query`：查看 Markdown 知识库状态，并返回带来源引用的可信回答或明确拒答
-- 模型后端：`mock`、`real`、`auto` 三种模式，缺失 Key 时自动回退 `mock`
-- 可靠性：模型有限重试、模型/工具超时、持久化副作用幂等、双编排器取消清理与稳定失败分类
-- 可观测性与成本：`X-Request-ID` 贯穿链路；任务轨迹不返回密钥或上游原始响应，Token 成本可通过环境变量配置
-- 工具：`calculator`、`make_todo`、`word_count`、`convert_units` 与需要人工审批的 `delete_record`
-- 评估：25 条固定任务覆盖工具选择、多步调用、审批、异常和模型故障；自动生成功率、准确率、延迟和成本报告
-- RAG：Markdown 安全加载、来源保留分块、中文友好的 BM25 检索、引用校验与 10 题检索基线
-- MCP：独立 stdio 计算器 Server、异步 Client、动态 Schema 校验、工具发现与 Agent 工具注册表桥接
-- 编排：默认手写 Agent Loop；`AGENT_ORCHESTRATOR=langgraph` 可切换到 `model → tools → finalize` StateGraph，保持相同响应、审批、SSE 和错误契约
-- 部署：非 root `python:3.12-slim` 镜像、只读根文件系统、SQLite 命名卷、localhost-only 端口绑定与 `app.deployment` 校验/冒烟命令
-- 错误映射：超时、限流/暂时不可用、非法模型输出和工具错误返回稳定 HTTP 状态码与错误码
-- 可观测性：`X-Request-ID` 贯穿 HTTP、Agent Loop 和错误日志，工具步骤、状态、耗时与结束原因写入结构化 JSON
-- 错误结构：HTTP 与 SSE 失败统一返回 `code`、`message`、`request_id`，内部异常细节只进服务端日志
-- 持久化：SQLite 保存会话、消息和任务；支持默认 `data/agent.db` 或 `AGENT_DATABASE_PATH`
-- 测试：234 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
+- `GET /health`：返回有效模型模式、编排器和工具名，不泄露配置值。
+- `POST /agent`：执行有界多步工具循环，返回步骤关联、模型调用数与 Token 用量。
+- `POST /agent/stream`：以 SSE 推送 `status`、`tool_call`、`tool_result`、
+  `token`、`error`、`done`。
+- 会话与任务 API：创建、列出、查看会话，查询任务和重启安全的轨迹。
+- 审批 API：高风险工具在人工批准前暂停；重复批准不会重复执行副作用。
+- 知识 API：Markdown 加载、中文友好 BM25、引用校验与无证据拒答。
+- 评估：25 条固定任务、10 条 RAG 问题与 6 个手动/LangGraph 对照场景。
+- MCP：独立 stdio Server、异步 Client、动态 Schema 与工具注册表桥接。
+- 可靠性：有限模型重试、模型/工具超时、持久化幂等、取消清理、失败分类和
+  可配置 Token 成本估算。
+- 部署：非 root 镜像、只读根文件系统、SQLite 命名卷、localhost-only 绑定、
+  离线配置校验与 HTTP 冒烟。
+- 测试：234 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
 ```text
 app/
-  main.py                 FastAPI 接口与依赖装配
-  core/config.py          环境变量配置与模式回退
-  core/errors.py          稳定 API 错误映射
-  agent/                  多步循环、步骤契约与 API 服务映射
-  api/                    SSE 格式化与断开感知的流适配器
-  models/                 模型接口、Mock、OpenAI 兼容客户端与工厂
-  observability/          请求上下文、ASGI 中间件、结构化日志、任务轨迹与成本
-  persistence/            SQLite 仓库、Pydantic 记录与错误边界
-  approvals/              人工审批状态流转与服务
-  evaluation/             评估集校验、离线 Runner 与报告生成
-  rag/                    Markdown 分块、BM25、可信回答、知识 API 与检索评估
-  mcp/                    MCP stdio Server/Client、Schema 桥接与离线冒烟命令
-  frameworks/             LangGraph 适配器与手写/框架离线对照基准
-  deployment/             容器配置校验、HTTP 冒烟与机器可读报告
-  tools/                  内置工具、类型化注册表与 Schema
-evaluation/tasks.json     25 条固定评估任务
-evaluation/rag_*          RAG 固定问题集与多语言测试语料
-knowledge/                默认本地 Markdown 知识库
-tests/                    离线 pytest 测试
-docs/roadmap/             12 周执行计划
-docs/weekly/              每周任务、实现与验收记录
-docs/reports/             可复现的评估基线报告
-docs/learning/            学习资料（独立于工程进度）
-examples/                 自学示例，不属于应用实现
-Dockerfile                非 root 生产容器镜像
-compose.yaml              本地安全绑定、健康检查与持久化卷
+  main.py                  FastAPI 接口与依赖装配
+  core/                    环境配置、稳定错误与错误处理
+  agent/                   手写循环、共享执行原语、任务生命周期
+  api/                     SSE 格式与断开感知适配器
+  models/                  模型契约、Mock、OpenAI 兼容客户端与重试
+  tools/                   内置工具、类型化 Schema、超时与注册表
+  approvals/               人工审批与副作用幂等
+  persistence/             SQLite 迁移、仓库与记录
+  rag/                     Markdown、BM25、引用与检索评估
+  mcp/                     MCP Server/Client、Schema 桥接与冒烟
+  frameworks/              LangGraph 适配器与一致性基准
+  evaluation/              固定任务 Runner 与报告生成
+  observability/           请求上下文、日志、轨迹、失败分类与成本
+  deployment/              容器配置检查与 HTTP 冒烟
+knowledge/                 默认本地 Markdown 语料
+evaluation/                固定任务、RAG 语料与问题集
+tests/                     离线 pytest 测试
+docs/roadmap/              12 周计划与定稿依据
+docs/weekly/               每周任务、验收、运行与限制
+docs/reports/              可复现评估与基准报告
+docs/architecture.md       架构、请求流与信任边界
+docs/demo.md               3–5 分钟演示脚本
+examples/                  仅保留自学示例，不属于应用实现
+Dockerfile                 非 root 生产容器镜像
+compose.yaml               本地安全绑定、健康检查与持久化卷
 ```
 
 ## 环境与安装
 
-需要 Python 3.11+。
+需要 Python 3.11+；运行容器时需要 Docker Engine 与 Compose 插件。
 
 ```bash
 python -m venv .venv
 .venv/bin/python -m pip install -e ".[dev]"
 ```
 
-Windows 将解释器路径替换为 `.venv\Scripts\python.exe`。
+Windows 使用 `.venv\Scripts\python.exe`。
 
 ## 配置
 
-默认 `AGENT_MODEL_MODE=auto`，不配置 Key 时自动使用 Mock，适合本地开发和测试。
+默认 `AGENT_MODEL_MODE=auto`；未配置 Key 时自动回退 Mock。
 
 | 环境变量 | 默认值 | 说明 |
 |---|---|---|
 | `AGENT_MODEL_MODE` | `auto` | `auto`、`mock`、`real` |
-| `AGENT_MODEL_API_KEY` | 无 | 仅从运行环境读取，不写入仓库或响应 |
+| `AGENT_MODEL_API_KEY` | 无 | 仅从运行环境读取，不写入仓库、镜像或响应 |
 | `AGENT_MODEL_BASE_URL` | `https://open.cdn01.cn/v1` | OpenAI 兼容接口地址 |
 | `AGENT_MODEL_NAME` | `deepseek-v4.1-flash-1214` | 模型名称 |
-| `AGENT_MODEL_TIMEOUT_SECONDS` | `30` | 单次模型请求超时秒数 |
-| `AGENT_MODEL_MAX_ATTEMPTS` | `3` | 单次模型调用的最大尝试次数（1–5） |
-| `AGENT_MODEL_RETRY_BACKOFF_SECONDS` | `0.25` | 可重试模型错误的基础退避秒数 |
-| `AGENT_TOOL_TIMEOUT_SECONDS` | `10` | 单次工具执行超时秒数（最大 300） |
+| `AGENT_MODEL_TIMEOUT_SECONDS` | `30` | 单次模型请求超时 |
+| `AGENT_MODEL_MAX_ATTEMPTS` | `3` | 模型最大尝试次数（1–5） |
+| `AGENT_MODEL_RETRY_BACKOFF_SECONDS` | `0.25` | 可重试错误的基础退避 |
+| `AGENT_TOOL_TIMEOUT_SECONDS` | `10` | 工具执行超时（最大 300） |
 | `AGENT_PROMPT_COST_PER_MILLION` | `0.50` | 每百万提示 Token 的估算价格（USD） |
 | `AGENT_COMPLETION_COST_PER_MILLION` | `1.50` | 每百万完成 Token 的估算价格（USD） |
-| `AGENT_AGENT_MAX_STEPS` | `6` | 后续 Agent Loop 的最大步数 |
-| `AGENT_ORCHESTRATOR` | `manual` | `manual` 或 `langgraph`；默认保持手写循环 |
+| `AGENT_AGENT_MAX_STEPS` | `6` | Agent Loop 最大步数（1–20） |
+| `AGENT_ORCHESTRATOR` | `manual` | `manual` 或 `langgraph` |
 | `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径 |
-| `AGENT_KNOWLEDGE_DIR` | `knowledge` | 本地 Markdown 知识库目录 |
+| `AGENT_KNOWLEDGE_DIR` | `knowledge` | Markdown 知识库目录 |
 
-`auto` 在存在 Key 时选择真实模型；`real` 缺少 Key 时仍自动回退 Mock；`mock` 始终离线。`/health` 只返回最终生效的模式。
+`real` 模式缺少 Key 时仍回退 Mock；`mock` 始终离线。`/health` 只返回最终生效
+模式。真实模型 Key 只通过 operator shell 或部署平台的运行时环境注入。
 
-## 启动
-
-离线启动：
+## 本地启动
 
 ```bash
 .venv/bin/python -m uvicorn app:app --reload
+curl -s http://127.0.0.1:8000/health
 ```
 
-接入真实模型时在本地 shell 中设置环境变量：
+打开 `http://127.0.0.1:8000/docs` 查看 OpenAPI 文档。一次多步调用：
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/agent \
+  -H "content-type: application/json" \
+  -d '{"text":"multi 23*4 -> review plan"}'
+```
+
+流式调用：
+
+```bash
+curl -N -X POST http://127.0.0.1:8000/agent/stream \
+  -H "content-type: application/json" \
+  -d '{"text":"multi 7*6 -> stream plan"}'
+```
+
+使用真实 OpenAI 兼容模型：
 
 ```bash
 AGENT_MODEL_MODE=real AGENT_MODEL_API_KEY="<your-key>" \
 .venv/bin/python -m uvicorn app:app --reload
 ```
 
-打开 `http://127.0.0.1:8000/docs` 可查看交互式 API 文档。
+## Docker Compose
 
-### Docker Compose
-
-需要 Docker Engine 与 Compose 插件。部署默认只绑定 `127.0.0.1:8000`，
-SQLite 数据保存在命名卷 `agent-data`：
+Compose 默认只绑定 `127.0.0.1:8000`，SQLite 位于命名卷 `agent-data:/data`，
+根文件系统只读并移除全部 Linux capabilities。
 
 ```bash
 docker compose build
@@ -122,7 +158,7 @@ docker compose ps
 curl -s http://127.0.0.1:8000/health
 ```
 
-真实模型配置继续通过 operator shell 环境变量传入，不写入镜像或 Compose：
+真实模型配置从当前 shell 传入，不写入镜像或 Compose：
 
 ```bash
 export AGENT_MODEL_MODE=real
@@ -130,67 +166,44 @@ export AGENT_MODEL_API_KEY="<your-key>"
 docker compose up -d --force-recreate
 ```
 
-运行源码部署校验，或对已启动容器做冒烟：
-
 ```bash
 .venv/bin/python -m app.deployment --files-only --root .
 .venv/bin/python -m app.deployment --base-url http://127.0.0.1:8000
 ```
 
-`docker compose down` 保留数据卷；只有显式使用 `--volumes` 才会删除 SQLite
-数据。未认证的 Agent API 不应直接暴露到公网。
+`docker compose down` 保留数据卷；只有显式使用 `--volumes` 才会删除数据库。
+未认证 API 不应由该 Compose 文件直接暴露到公网。
 
-```bash
-curl -s http://127.0.0.1:8000/health
-curl -s -X POST http://127.0.0.1:8000/agent \
-  -H "content-type: application/json" \
-  -d '{"text":"calc 12*8+5"}'
+## API 速览
 
-curl -s -X POST http://127.0.0.1:8000/agent \
-  -H "content-type: application/json" \
-  -d '{"text":"multi 23*4 -> plan review"}'
+| 方法与路径 | 用途 |
+|---|---|
+| `GET /health` | 健康、模式、编排器与工具 |
+| `POST /agent` | 同步执行 Agent 任务 |
+| `POST /agent/stream` | SSE 流式执行与取消 |
+| `POST/GET /conversations` | 创建或列出会话 |
+| `GET /conversations/{id}` | 会话、消息与任务历史 |
+| `GET /tasks/{id}` | 任务状态、步骤、用量和时间戳 |
+| `GET /tasks/{id}/trace` | 生命周期、工具事件、失败分类与成本 |
+| `GET/POST /approvals/{id}` | 查看、批准或拒绝高风险工具 |
+| `GET /knowledge/status` | 知识库状态 |
+| `POST /knowledge/query` | 带引用回答或明确拒答 |
 
-curl -N -X POST http://127.0.0.1:8000/agent/stream \
-  -H "content-type: application/json" \
-  -d '{"text":"multi 23*4 -> stream plan"}'
+统一错误结构为
+`{"error":{"code":"...","message":"...","request_id":"..."}}`。SSE 失败先发送
+`error`，再发送 `done` (`ok=false`)。
 
-# 从 /agent 响应复制 conversation_id / task_id
-curl -s http://127.0.0.1:8000/conversations
-curl -s http://127.0.0.1:8000/conversations/<conversation_id>
-curl -s http://127.0.0.1:8000/tasks/<task_id>
-curl -s http://127.0.0.1:8000/tasks/<task_id>/trace
+## 测试与评估
 
-# 高风险工具返回 approval_required 和 approval_id
-curl -s -X POST http://127.0.0.1:8000/agent \
-  -H "content-type: application/json" \
-  -d '{"text":"delete record-42"}'
-curl -s -X POST http://127.0.0.1:8000/approvals/<approval_id>/approve
-
-# 本地知识库检索与带引用回答
-curl -s http://127.0.0.1:8000/knowledge/status
-curl -s -X POST http://127.0.0.1:8000/knowledge/query \
-  -H "content-type: application/json" \
-  -d '{"question":"How is evaluation cost calculated?","top_k":3}'
-```
-
-## 测试
+全量离线测试：
 
 ```bash
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`234 passed`。测试不会读取真实 Key，也不会访问模型供应商。
+当前预期：`234 passed`。
 
-通过真实 MCP 协议启动本地 Server、发现工具并完成一次调用：
-
-```bash
-.venv/bin/python -m app.mcp --list
-.venv/bin/python -m app.mcp '12*8+5'
-```
-
-离线冒烟命令会自动创建和关闭 stdio 子进程，不访问网络或模型 API。
-
-运行固定评估集并生成 JSON / Markdown 报告：
+固定 25 任务评估：
 
 ```bash
 .venv/bin/python -m app.evaluation \
@@ -198,11 +211,7 @@ curl -s -X POST http://127.0.0.1:8000/knowledge/query \
   --markdown-output docs/reports/week6-baseline.md
 ```
 
-默认使用每百万 Token `$0.50 / $1.50`（prompt / completion）的示例单价，可通过
-`--prompt-cost-per-million` 与 `--completion-cost-per-million` 覆盖。第 6 周基线见
-`docs/reports/week6-baseline.md`。
-
-运行固定 RAG 检索评估并生成报告：
+固定 10 题 RAG 评估：
 
 ```bash
 .venv/bin/python -m app.rag.evaluation \
@@ -210,9 +219,7 @@ curl -s -X POST http://127.0.0.1:8000/knowledge/query \
   --markdown-output docs/reports/week7-rag-baseline.md
 ```
 
-当前 10 题检索评估全部通过，基线见 `docs/reports/week7-rag-baseline.md`。
-
-运行手写循环与 LangGraph 的离线一致性基准：
+手写循环与 LangGraph 一致性基准：
 
 ```bash
 .venv/bin/python -m app.frameworks.benchmark \
@@ -221,32 +228,50 @@ curl -s -X POST http://127.0.0.1:8000/knowledge/query \
   --markdown-output docs/reports/week9-framework-comparison.md
 ```
 
-当前 6 个场景全部一致，报告见 `docs/reports/week9-framework-comparison.md`。
+真实 stdio MCP 冒烟：
 
-## 请求链路
+```bash
+.venv/bin/python -m app.mcp --list
+.venv/bin/python -m app.mcp '12*8+5'
+```
 
-1. ASGI 中间件校验或生成 `request_id`，并让响应头、日志和 Agent 运行共享该 ID。
-2. FastAPI 校验并规范化用户输入。
-3. `build_model_client` 根据配置创建 Mock 或 OpenAI 兼容客户端；注册表生成可用工具 Schema。
-4. 手写 Agent Loop 或可选 LangGraph 图调用模型，验证 `ModelResponse` 后执行白名单中的工具。
-5. 每个工具结果以原 `tool_call_id` 回传给模型，直到得到最终回答或达到最大步数。
-6. 普通接口聚合结果；流式接口边执行边发送 SSE 事件，并在客户端断开时取消生产任务。
-7. 模型或工具异常映射为统一错误；原始上游信息和异常细节不返回客户端。
-8. 请求开始前创建或复用会话，写入用户消息；完成时持久化助手回复、任务步骤、用量和时间戳。
+当前基线：固定任务 `25/25`、工具选择 `19/19`、参数 `19/19`、异常处理
+`10/10`；RAG 检索 `10/10`；手动/LangGraph 对照 `6/6`。第 10 周复跑与第 6 周
+没有行为回归，见 [评估报告](docs/reports/week10-evaluation.md)。
 
-## 进度
+## 执行流程
 
-- 第 1 周：修复输入/工具边界，迁移 pytest 基础。
-- 第 2 周：应用包化、模型抽象与真实接口、结构化校验、注册表、离线测试。
-- 第 3 周：手写多步 Agent Loop、工具白名单、调用关联、步数上限和结构化日志。
-- 第 4 周：SSE 流式响应、客户端断开取消、请求关联和统一错误格式。
-- 第 5 周：SQLite 会话、消息与任务持久化，重启可恢复。
-- 第 6 周：新增安全工具、持久化人工审批、25 条固定评估集、离线评估 Runner 与基线报告。
-- 第 7 周：新增 Markdown RAG、中文友好 BM25、引用校验、知识 API 与 10 题检索基线。
-- 第 8 周：新增独立 MCP stdio Server、异步 Client、类型化错误、工具发现与 Agent 桥接。
-- 第 9 周：选择 LangGraph 作为可选编排框架，新增加载配置、API/SSE 集成、6 场景一致性测试与基准报告。
-- 第 10 周：新增有限模型重试、工具超时、持久化副作用幂等、任务轨迹与成本估算，强化 SSE 取消并重跑固定评估。
-- 第 11 周：新增非 root Dockerfile、安全 Compose 部署、SQLite 命名卷、部署校验与 HTTP 冒烟测试；当前环境无 Docker，实际构建需在有 Docker 的主机复验。
-- 第 12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 完成收尾。
+1. 请求中间件关联 `request_id`，FastAPI 校验输入并在 SQLite 创建或复用会话。
+2. `AgentService` 选择手写循环或 LangGraph，通过统一 `ModelClient` 请求模型。
+3. 响应经 Pydantic 校验后，工具调用进入白名单、参数、超时和审批检查；副作用
+   工具还经过持久化幂等声明。
+4. 工具结果以原 `tool_call_id` 回传模型，直到完成、等待审批或达到步数上限。
+5. 输出、步骤、用量和错误状态持久化；普通响应或 SSE 返回统一契约。
 
-每周验收、实现说明和验证命令见 `docs/weekly/`；学习资料进度与工程进度保持分开。
+完整组件、模块职责和信任边界见 [架构文档](docs/architecture.md)。
+
+## 已知限制
+
+- 当前执行环境没有 Docker CLI，镜像构建与实际容器重启需在 Docker 主机复验。
+- Compose 仅面向本机演示；公网部署仍需认证、TLS、限流和外部密钥管理。
+- RAG 是小型语料的 BM25；同义改写召回有限，不支持文档上传或向量检索。
+- 服务使用单进程 SQLite 设计，没有任务队列、分布式锁或多租户隔离。
+- 模型成本是按 Token 和配置单价计算的估算，不是供应商账单。
+- 同一次副作用仍在 `in_progress` 时，后续冲突请求会明确失败而不是等待。
+
+## 12 周进度
+
+- 第 1 周：修复输入与工具边界，建立 pytest 基础。
+- 第 2 周：应用包化、模型抽象、真实接口、结构化校验。
+- 第 3 周：手写多步 Agent Loop、白名单、步数上限和日志。
+- 第 4 周：SSE、断开取消、请求关联和统一错误。
+- 第 5 周：SQLite 会话、消息、任务与重启持久化。
+- 第 6 周：工具扩展、人工审批、25 条评估集与基线。
+- 第 7 周：Markdown RAG、中文友好 BM25、引用与检索评估。
+- 第 8 周：MCP Server/Client、工具发现与 Bridge。
+- 第 9 周：选择 LangGraph 可选编排并验证手动一致性。
+- 第 10 周：有限重试、超时、幂等、取消、轨迹和成本。
+- 第 11 周：Docker/Compose、SQLite 卷、校验与冒烟。
+- 第 12 周：文档、最终验证、静态计划工作台与 Pages。
+
+每日任务、验收原文、运行命令和限制见 [每周记录](docs/weekly/README.md)。
