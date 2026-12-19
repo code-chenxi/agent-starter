@@ -51,7 +51,7 @@ Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK�
   离线配置校验与 HTTP 冒烟。
 - 计划工作台：从结构化进度数据生成的静态页面，展示 12 周里程碑、62 个任务、
   Issue/PR、测试状态与筛选，不需要后端或外部 CDN。
-- 测试：264 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：268 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -216,8 +216,8 @@ docker compose up -d --force-recreate
 
 统一错误结构为
 `{"error":{"code":"...","message":"...","request_id":"..."}}`。SSE 失败先发送
-`error`，再发送 `done` (`ok=false`)；领域失败会保留 `result`，使已产生的步骤、
-模型调用与 Token 用量仍可用于持久化任务和轨迹。
+`error`，再发送 `done` (`ok=false`)；执行中途失败会保留 `result`，使已产生的
+步骤、模型调用与 Token 用量仍可用于持久化任务和轨迹。
 
 ## 测试与评估
 
@@ -227,7 +227,7 @@ docker compose up -d --force-recreate
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`264 passed`。
+当前预期：`268 passed`。
 
 固定 25 任务评估：
 

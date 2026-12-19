@@ -91,6 +91,9 @@ persistence, step limit, and internal errors.
 Streamed domain failures retain their validated run result when they reach the
 execution store, so failed tasks keep the model call count, token usage, and
 steps that produced the error instead of collapsing to empty metrics.
+The same continuity now applies when a later model call fails: the streamed
+result preserves the successful earlier calls, accumulated usage, and completed
+tool steps for persisted task traces in both orchestrators.
 
 Cost is calculated from accumulated prompt and completion tokens using:
 
