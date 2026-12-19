@@ -684,6 +684,87 @@ class SQLiteRepository:
         )
         return self.get_approval(approval_id)
 
+    def cancel_approval_execution(
+        self,
+        approval_id: str,
+        *,
+        operation_key: str | None = None,
+        error_code: str,
+        error_message: str,
+    ) -> None:
+        now = _as_text(_utcnow())
+
+        def operation(connection: sqlite3.Connection) -> None:
+            approval_row = connection.execute(
+                """
+                SELECT task_id, conversation_id
+                FROM tool_approvals
+                WHERE id = ?
+                """,
+                (approval_id,),
+            ).fetchone()
+            if approval_row is None:
+                return
+
+            changed = connection.execute(
+                """
+                UPDATE tool_approvals
+                SET status = 'failed', result = NULL, error_code = ?,
+                    error_message = ?, updated_at = ?, decided_at = ?
+                WHERE id = ? AND status = 'executing'
+                """,
+                (
+                    error_code,
+                    error_message,
+                    now,
+                    now,
+                    approval_id,
+                ),
+            )
+            if changed.rowcount == 1:
+                task_changed = connection.execute(
+                    """
+                    UPDATE agent_tasks
+                    SET status = 'failed', error_code = ?, error_message = ?,
+                        updated_at = ?, finished_at = ?
+                    WHERE id = ? AND status = 'awaiting_approval'
+                    """,
+                    (
+                        error_code,
+                        error_message,
+                        now,
+                        now,
+                        approval_row["task_id"],
+                    ),
+                )
+                if task_changed.rowcount == 1:
+                    connection.execute(
+                        """
+                        UPDATE conversations
+                        SET updated_at = ?
+                        WHERE id = ?
+                        """,
+                        (now, approval_row["conversation_id"]),
+                    )
+
+            if operation_key is not None:
+                connection.execute(
+                    """
+                    UPDATE tool_idempotency
+                    SET status = 'failed', result = NULL, error_code = ?,
+                        error_message = ?, updated_at = ?
+                    WHERE operation_key = ? AND status = 'in_progress'
+                    """,
+                    (
+                        error_code,
+                        error_message,
+                        now,
+                        operation_key,
+                    ),
+                )
+
+        self._transaction(operation)
+
     def reject_approval(
         self,
         approval_id: str,

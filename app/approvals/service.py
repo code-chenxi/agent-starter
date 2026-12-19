@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
+import logging
 from time import perf_counter
 
 from app.core.errors import agent_step_error_spec
+from app.observability.logging import log_event
 from app.persistence import (
     AgentTaskRecord,
+    PersistenceError,
     SQLiteRepository,
     ToolApprovalRecord,
 )
@@ -18,9 +22,25 @@ from app.tools.registry import (
     ToolTimeoutError,
 )
 
+logger = logging.getLogger(__name__)
+
 
 class ApprovalNotFoundError(Exception):
     pass
+
+
+def _canonical_arguments(arguments: dict[str, object]) -> str:
+    return json.dumps(
+        arguments,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+
+
+def _operation_key(tool_name: str, arguments_json: str) -> str:
+    digest = hashlib.sha256(arguments_json.encode("utf-8")).hexdigest()
+    return f"{tool_name}:{digest}"
 
 
 def _execution_failure(exc: Exception) -> tuple[str, str]:
@@ -70,11 +90,19 @@ class ApprovalService:
         result: str | None = None
         error_code: str | None = None
         error_message: str | None = None
+        operation_key: str | None = None
         try:
             spec = self.registry.get(approval.tool_name)
             if spec.side_effect:
+                arguments_json = _canonical_arguments(approval.arguments)
+                operation_key = _operation_key(
+                    approval.tool_name,
+                    arguments_json,
+                )
                 result, error_code, error_message = await self._execute_once(
                     approval,
+                    operation_key=operation_key,
+                    arguments_json=arguments_json,
                 )
                 if error_code is not None:
                     status = "failed"
@@ -83,6 +111,9 @@ class ApprovalService:
                     approval.tool_name,
                     approval.arguments,
                 )
+        except asyncio.CancelledError:
+            self._cancel_quietly(approval, operation_key)
+            raise
         except Exception as exc:
             status = "failed"
             error_code, error_message = _execution_failure(exc)
@@ -143,15 +174,10 @@ class ApprovalService:
     async def _execute_once(
         self,
         approval: ToolApprovalRecord,
+        *,
+        operation_key: str,
+        arguments_json: str,
     ) -> tuple[str | None, str | None, str | None]:
-        arguments_json = json.dumps(
-            approval.arguments,
-            ensure_ascii=False,
-            sort_keys=True,
-            separators=(",", ":"),
-        )
-        digest = hashlib.sha256(arguments_json.encode("utf-8")).hexdigest()
-        operation_key = f"{approval.tool_name}:{digest}"
         record, claimed = self.repository.claim_tool_operation(
             operation_key,
             approval.tool_name,
@@ -193,6 +219,36 @@ class ApprovalService:
             result=result,
         )
         return result, None, None
+
+    def _cancel_quietly(
+        self,
+        approval: ToolApprovalRecord,
+        operation_key: str | None,
+    ) -> None:
+        try:
+            self.repository.cancel_approval_execution(
+                approval.id,
+                operation_key=operation_key,
+                error_code="CLIENT_DISCONNECTED",
+                error_message="Client disconnected before completion",
+            )
+        except PersistenceError:
+            log_event(
+                logger,
+                logging.ERROR,
+                "persistence.failed",
+                operation="cancel_approval_execution",
+                approval_id=approval.id,
+                error_code="CLIENT_DISCONNECTED",
+            )
+            return
+        log_event(
+            logger,
+            logging.INFO,
+            "approval.execution.cancelled",
+            approval_id=approval.id,
+            task_id=approval.task_id,
+        )
 
     def reject(
         self,
