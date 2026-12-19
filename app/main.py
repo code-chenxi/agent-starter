@@ -34,6 +34,7 @@ from app.models.base import ModelClient, ModelClientError
 from app.models.factory import build_model_client
 from app.observability.context import get_request_id
 from app.observability.middleware import RequestContextMiddleware
+from app.observability.tracing import CostPolicy, build_task_trace
 from app.persistence import PersistenceError, SQLiteRepository
 from app.rag import (
     KnowledgeBaseEmptyError,
@@ -114,6 +115,11 @@ def create_app(
     application.state.tool_registry = active_tool_registry
     application.state.repository = active_repository
     application.state.rag_service = active_rag_service
+    cost_policy = CostPolicy(
+        prompt_per_million=active_settings.prompt_cost_per_million,
+        completion_per_million=active_settings.completion_cost_per_million,
+    )
+    application.state.cost_policy = cost_policy
 
     def log_persistence_failure(
         operation: str,
@@ -334,6 +340,16 @@ def create_app(
         if task is None:
             raise TASK_NOT_FOUND.to_http_exception()
         return task.model_dump(mode="json")
+
+    @application.get("/tasks/{task_id}/trace")
+    def get_task_trace(task_id: str) -> dict:
+        task = repository_call(
+            "get_task_trace",
+            lambda: active_repository.get_task(task_id),
+        )
+        if task is None:
+            raise TASK_NOT_FOUND.to_http_exception()
+        return build_task_trace(task, cost_policy).model_dump(mode="json")
 
     @application.get("/approvals/{approval_id}")
     def get_approval(approval_id: str) -> dict:
