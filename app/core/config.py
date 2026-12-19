@@ -1,0 +1,107 @@
+"""Typed environment configuration with an offline-first fallback."""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+VALID_MODEL_MODES = frozenset({"auto", "mock", "real"})
+DEFAULT_MODEL_BASE_URL = "https://open.cdn01.cn/v1"
+DEFAULT_MODEL_NAME = "deepseek-v4.1-flash-1214"
+
+
+def _read_positive_float(
+    source: Mapping[str, str], key: str, default: float
+) -> float:
+    raw = source.get(key)
+    if raw is None or not raw.strip():
+        return default
+    value = float(raw)
+    if value <= 0:
+        raise ValueError(f"{key} must be greater than zero")
+    return value
+
+
+def _read_bounded_int(
+    source: Mapping[str, str], key: str, default: int, minimum: int, maximum: int
+) -> int:
+    raw = source.get(key)
+    if raw is None or not raw.strip():
+        return default
+    value = int(raw)
+    if not minimum <= value <= maximum:
+        raise ValueError(f"{key} must be between {minimum} and {maximum}")
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class Settings:
+    model_mode: str = "auto"
+    model_api_key: str | None = None
+    model_base_url: str = DEFAULT_MODEL_BASE_URL
+    model_name: str = DEFAULT_MODEL_NAME
+    model_timeout_seconds: float = 30.0
+    max_agent_steps: int = 6
+    database_path: str = "data/agent.db"
+    knowledge_dir: str = "knowledge"
+
+    def __post_init__(self) -> None:
+        normalized_mode = self.model_mode.strip().lower()
+        if normalized_mode not in VALID_MODEL_MODES:
+            raise ValueError(
+                f"model_mode must be one of {sorted(VALID_MODEL_MODES)}"
+            )
+        if self.model_timeout_seconds <= 0:
+            raise ValueError("model_timeout_seconds must be greater than zero")
+        if not 1 <= self.max_agent_steps <= 20:
+            raise ValueError("max_agent_steps must be between 1 and 20")
+        object.__setattr__(self, "model_mode", normalized_mode)
+        object.__setattr__(
+            self,
+            "model_api_key",
+            self.model_api_key.strip() if self.model_api_key else None,
+        )
+        object.__setattr__(self, "model_base_url", self.model_base_url.rstrip("/"))
+
+    @classmethod
+    def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
+        source = os.environ if env is None else env
+        mode = source.get("AGENT_MODEL_MODE", "auto").strip().lower() or "auto"
+        api_key = source.get("AGENT_MODEL_API_KEY") or None
+        return cls(
+            model_mode=mode,
+            model_api_key=api_key,
+            model_base_url=source.get("AGENT_MODEL_BASE_URL")
+            or DEFAULT_MODEL_BASE_URL,
+            model_name=source.get("AGENT_MODEL_NAME") or DEFAULT_MODEL_NAME,
+            model_timeout_seconds=_read_positive_float(
+                source, "AGENT_MODEL_TIMEOUT_SECONDS", 30.0
+            ),
+            max_agent_steps=_read_bounded_int(
+                source, "AGENT_AGENT_MAX_STEPS", 6, 1, 20
+            ),
+            database_path=source.get("AGENT_DATABASE_PATH") or "data/agent.db",
+            knowledge_dir=source.get("AGENT_KNOWLEDGE_DIR") or "knowledge",
+        )
+
+    @property
+    def effective_model_mode(self) -> str:
+        if self.model_mode == "mock":
+            return "mock"
+        if self.model_api_key:
+            return "real"
+        return "mock"
+
+    @property
+    def fell_back_to_mock(self) -> bool:
+        return self.model_mode in {"auto", "real"} and not self.model_api_key
+
+    @property
+    def database_file(self) -> Path:
+        return Path(self.database_path)
+
+    @property
+    def knowledge_path(self) -> Path:
+        return Path(self.knowledge_dir)

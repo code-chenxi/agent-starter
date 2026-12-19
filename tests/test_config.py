@@ -1,0 +1,79 @@
+import pytest
+
+from app.core.config import Settings
+
+
+def test_default_settings_are_offline():
+    settings = Settings.from_env({})
+
+    assert settings.model_mode == "auto"
+    assert settings.effective_model_mode == "mock"
+    assert settings.fell_back_to_mock is True
+
+
+def test_real_mode_uses_key_and_normalizes_provider_settings():
+    settings = Settings.from_env(
+        {
+            "AGENT_MODEL_MODE": "REAL",
+            "AGENT_MODEL_API_KEY": "  test-placeholder  ",
+            "AGENT_MODEL_BASE_URL": "https://provider.example/v1/",
+            "AGENT_MODEL_NAME": "example-model",
+        }
+    )
+
+    assert settings.effective_model_mode == "real"
+    assert settings.fell_back_to_mock is False
+    assert settings.model_base_url == "https://provider.example/v1"
+    assert settings.model_name == "example-model"
+
+
+def test_real_mode_without_key_falls_back_to_mock():
+    settings = Settings.from_env({"AGENT_MODEL_MODE": "real"})
+
+    assert settings.effective_model_mode == "mock"
+    assert settings.fell_back_to_mock is True
+
+
+def test_auto_mode_with_key_selects_real():
+    settings = Settings.from_env(
+        {"AGENT_MODEL_MODE": "auto", "AGENT_MODEL_API_KEY": "test-placeholder"}
+    )
+
+    assert settings.effective_model_mode == "real"
+
+
+@pytest.mark.parametrize(
+    ("env", "message"),
+    [
+        ({"AGENT_MODEL_MODE": "invalid"}, "model_mode"),
+        ({"AGENT_MODEL_TIMEOUT_SECONDS": "0"}, "greater than zero"),
+        ({"AGENT_AGENT_MAX_STEPS": "0"}, "between 1 and 20"),
+        ({"AGENT_AGENT_MAX_STEPS": "21"}, "between 1 and 20"),
+    ],
+)
+def test_invalid_environment_values_fail_fast(env, message):
+    with pytest.raises(ValueError, match=message):
+        Settings.from_env(env)
+
+
+def test_health_reports_effective_mode_without_configuration_values():
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    client = TestClient(
+        create_app(
+            Settings(
+                model_mode="real",
+                model_api_key="do-not-expose",
+                model_base_url="https://provider.example/v1",
+            )
+        )
+    )
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json()["mode"] == "real"
+    assert "do-not-expose" not in response.text
+    assert "provider.example" not in response.text
