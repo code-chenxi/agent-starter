@@ -46,10 +46,20 @@ TOOL_ARGUMENTS_INVALID = ErrorSpec(
     code="TOOL_ARGUMENTS_INVALID",
     message="工具参数不合法",
 )
+TOOL_NOT_ALLOWED = ErrorSpec(
+    status_code=422,
+    code="TOOL_NOT_ALLOWED",
+    message="当前任务不允许调用该工具",
+)
 TOOL_EXECUTION_FAILED = ErrorSpec(
     status_code=422,
     code="TOOL_EXECUTION_FAILED",
     message="工具执行失败，请检查输入后重试",
+)
+AGENT_MAX_STEPS_EXCEEDED = ErrorSpec(
+    status_code=422,
+    code="AGENT_MAX_STEPS_EXCEEDED",
+    message="Agent 达到最大执行步数",
 )
 MODEL_OUTPUT_INVALID = ErrorSpec(
     status_code=502,
@@ -98,3 +108,12 @@ def tool_error_spec(error: Exception) -> ErrorSpec | None:
     if isinstance(error, ToolArgumentsError):
         return TOOL_ARGUMENTS_INVALID
     return None
+
+
+def agent_step_error_spec(error_code: str) -> ErrorSpec:
+    return {
+        "TOOL_NOT_FOUND": TOOL_NOT_FOUND,
+        "TOOL_NOT_ALLOWED": TOOL_NOT_ALLOWED,
+        "TOOL_ARGUMENTS_INVALID": TOOL_ARGUMENTS_INVALID,
+        "TOOL_EXECUTION_FAILED": TOOL_EXECUTION_FAILED,
+    }.get(error_code, TOOL_EXECUTION_FAILED)
