@@ -119,7 +119,7 @@ def test_release_manifest_records_completed_plan_and_live_pages():
     assert all(week["status"] == "completed" for week in progress["weeks"])
     assert len(tasks) == 62
     assert all(task["status"] == "completed" for task in tasks)
-    assert progress["weeks"][-1]["tests_passed"] == 268
-    assert report["pytest"]["tests_passed"] == 268
+    assert progress["weeks"][-1]["tests_passed"] == 271
+    assert report["pytest"]["tests_passed"] == 271
     assert report["pages"]["http_status"] == 200
     assert "https://code-chenxi.github.io/agent-starter/" in readme
