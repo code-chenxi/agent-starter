@@ -340,3 +340,24 @@ def test_service_stream_maps_model_timeout_to_error_and_done():
     assert events[-2].data["error"]["code"] == "MODEL_TIMEOUT"
     assert events[-2].data["error"]["request_id"] == "timeout-request"
     assert events[-1].data["ok"] is False
+
+
+def test_service_run_preserves_original_model_error_after_partial_work():
+    model = ScriptedModel(
+        [
+            ModelResponse(
+                tool_calls=[
+                    ToolCall(
+                        id="service-calc-before-error",
+                        name="calculator",
+                        arguments={"expr": "6*7"},
+                    )
+                ]
+            ),
+            ModelTimeoutError("late timeout"),
+        ]
+    )
+    service = AgentService(model, build_default_registry())
+
+    with pytest.raises(ModelTimeoutError):
+        run(service.run("calculate then fail"))
