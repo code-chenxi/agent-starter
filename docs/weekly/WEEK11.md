@@ -23,7 +23,8 @@ build and container restart could not be performed here.
 - [x] W11-T04（[Issue #160](https://github.com/code-chenxi/agent-starter/issues/160) /
   [PR #165](https://github.com/code-chenxi/agent-starter/pull/165)）Add
   deterministic tests for deployment security invariants and smoke behavior.
-- [x] W11-T05（[Issue #161](https://github.com/code-chenxi/agent-starter/issues/161)）
+- [x] W11-T05（[Issue #161](https://github.com/code-chenxi/agent-starter/issues/161) /
+  [PR #166](https://github.com/code-chenxi/agent-starter/pull/166)）
   Document deployment, persistence, verification, security boundaries, and the
   Docker-daemon limitation.
 
