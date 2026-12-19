@@ -8,7 +8,20 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 MessageRole = Literal["system", "user", "assistant", "tool"]
-TaskStatus = Literal["pending", "running", "completed", "failed"]
+TaskStatus = Literal[
+    "pending",
+    "running",
+    "awaiting_approval",
+    "completed",
+    "failed",
+]
+ApprovalStatus = Literal[
+    "pending",
+    "executing",
+    "approved",
+    "rejected",
+    "failed",
+]
 
 
 class ConversationRecord(BaseModel):
@@ -48,3 +61,21 @@ class AgentTaskRecord(BaseModel):
     updated_at: datetime
     started_at: datetime | None = None
     finished_at: datetime | None = None
+
+
+class ToolApprovalRecord(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    task_id: str
+    conversation_id: str
+    tool_call_id: str
+    tool_name: str
+    arguments: dict[str, Any] = Field(default_factory=dict)
+    status: ApprovalStatus
+    result: str | None = None
+    error_code: str | None = None
+    error_message: str | None = None
+    created_at: datetime
+    updated_at: datetime
+    decided_at: datetime | None = None
