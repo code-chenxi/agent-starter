@@ -88,6 +88,10 @@ restart. Stable classes distinguish model timeout, provider failure, invalid
 model output, tool timeout, tool failure, approval rejection, disconnect,
 persistence, step limit, and internal errors.
 
+Streamed domain failures retain their validated run result when they reach the
+execution store, so failed tasks keep the model call count, token usage, and
+steps that produced the error instead of collapsing to empty metrics.
+
 Cost is calculated from accumulated prompt and completion tokens using:
 
 - `AGENT_PROMPT_COST_PER_MILLION` (default `0.50`);
