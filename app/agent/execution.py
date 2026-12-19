@@ -70,6 +70,13 @@ class AgentExecutionStore:
     ) -> AgentRunResult:
         try:
             result = await self.service.run(text, request_id=request_id)
+        except asyncio.CancelledError:
+            self._fail_quietly(
+                context.task_id,
+                "CLIENT_DISCONNECTED",
+                "Client disconnected before completion",
+            )
+            raise
         except ModelClientError as exc:
             error = model_error_spec(exc)
             self.repository.fail_task(
