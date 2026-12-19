@@ -46,6 +46,10 @@ class ToolExecutionError(ToolError):
     code = "TOOL_EXECUTION_FAILED"
 
 
+class ToolTimeoutError(ToolExecutionError):
+    code = "TOOL_TIMEOUT"
+
+
 class CalculatorArguments(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -132,6 +136,7 @@ class ToolSpec:
     arguments_model: type[BaseModel]
     handler: Callable[..., str] | Callable[..., Awaitable[str]]
     requires_approval: bool = False
+    side_effect: bool = False
     timeout_seconds: float | None = None
 
     def to_schema(self) -> ToolSchema:
@@ -180,7 +185,7 @@ class ToolSpec:
             async with asyncio.timeout(timeout):
                 return await invoke()
         except TimeoutError as exc:
-            raise ToolExecutionError(
+            raise ToolTimeoutError(
                 f"tool execution timed out: {self.name}"
             ) from exc
 
@@ -192,8 +197,14 @@ class ToolSpec:
 
 
 class ToolRegistry:
-    def __init__(self) -> None:
+    def __init__(self, *, default_timeout_seconds: float | None = 10.0) -> None:
+        if (
+            default_timeout_seconds is not None
+            and default_timeout_seconds <= 0
+        ):
+            raise ValueError("default_timeout_seconds must be greater than zero")
         self._tools: dict[str, ToolSpec] = {}
+        self.default_timeout_seconds = default_timeout_seconds
 
     def register(self, spec: ToolSpec) -> None:
         if spec.name in self._tools:
@@ -222,14 +233,25 @@ class ToolRegistry:
         *,
         timeout_seconds: float | None = None,
     ) -> str:
-        return await self.get(name).execute_async(
+        spec = self.get(name)
+        effective_timeout = timeout_seconds
+        if effective_timeout is None:
+            effective_timeout = (
+                spec.timeout_seconds
+                if spec.timeout_seconds is not None
+                else self.default_timeout_seconds
+            )
+        return await spec.execute_async(
             arguments,
-            timeout_seconds=timeout_seconds,
+            timeout_seconds=effective_timeout,
         )
 
 
-def build_default_registry() -> ToolRegistry:
-    registry = ToolRegistry()
+def build_default_registry(
+    *,
+    default_timeout_seconds: float | None = 10.0,
+) -> ToolRegistry:
+    registry = ToolRegistry(default_timeout_seconds=default_timeout_seconds)
     registry.register(
         ToolSpec(
             name="calculator",
@@ -274,6 +296,7 @@ def build_default_registry() -> ToolRegistry:
             arguments_model=DeleteRecordArguments,
             handler=delete_record,
             requires_approval=True,
+            side_effect=True,
         )
     )
     return registry
