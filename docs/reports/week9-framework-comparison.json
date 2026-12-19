@@ -1,0 +1,398 @@
+{
+  "parity_passed": true,
+  "parity_matched": 6,
+  "parity_total": 6,
+  "scenarios": [
+    {
+      "name": "multi_step",
+      "description": "Two correlated tool calls and a final response.",
+      "matched": true,
+      "manual": {
+        "content": "{\"task\": \"parity review: 92\", \"status\": \"pending\"}",
+        "stopped_reason": "completed",
+        "public_error": null,
+        "model_calls": 3,
+        "tools": [
+          "calculator",
+          "make_todo"
+        ],
+        "arguments": [
+          {
+            "expr": "23*4"
+          },
+          {
+            "text": "parity review: 92"
+          }
+        ],
+        "step_statuses": [
+          "completed",
+          "completed"
+        ],
+        "step_error_codes": [
+          null,
+          null
+        ]
+      },
+      "langgraph": {
+        "content": "{\"task\": \"parity review: 92\", \"status\": \"pending\"}",
+        "stopped_reason": "completed",
+        "public_error": null,
+        "model_calls": 3,
+        "tools": [
+          "calculator",
+          "make_todo"
+        ],
+        "arguments": [
+          {
+            "expr": "23*4"
+          },
+          {
+            "text": "parity review: 92"
+          }
+        ],
+        "step_statuses": [
+          "completed",
+          "completed"
+        ],
+        "step_error_codes": [
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "disallowed_tool",
+      "description": "A tool outside the allow-list is rejected.",
+      "matched": true,
+      "manual": {
+        "content": "Recovered without the blocked tool.",
+        "stopped_reason": "completed",
+        "public_error": "TOOL_NOT_ALLOWED",
+        "model_calls": 2,
+        "tools": [
+          "make_todo"
+        ],
+        "arguments": [
+          {
+            "text": "must not run"
+          }
+        ],
+        "step_statuses": [
+          "rejected"
+        ],
+        "step_error_codes": [
+          "TOOL_NOT_ALLOWED"
+        ]
+      },
+      "langgraph": {
+        "content": "Recovered without the blocked tool.",
+        "stopped_reason": "completed",
+        "public_error": "TOOL_NOT_ALLOWED",
+        "model_calls": 2,
+        "tools": [
+          "make_todo"
+        ],
+        "arguments": [
+          {
+            "text": "must not run"
+          }
+        ],
+        "step_statuses": [
+          "rejected"
+        ],
+        "step_error_codes": [
+          "TOOL_NOT_ALLOWED"
+        ]
+      }
+    },
+    {
+      "name": "unknown_tool",
+      "description": "An unregistered tool is recorded as an error.",
+      "matched": true,
+      "manual": {
+        "content": "Recovered after the unknown tool.",
+        "stopped_reason": "completed",
+        "public_error": "TOOL_NOT_FOUND",
+        "model_calls": 2,
+        "tools": [
+          "missing_tool"
+        ],
+        "arguments": [
+          {}
+        ],
+        "step_statuses": [
+          "rejected"
+        ],
+        "step_error_codes": [
+          "TOOL_NOT_FOUND"
+        ]
+      },
+      "langgraph": {
+        "content": "Recovered after the unknown tool.",
+        "stopped_reason": "completed",
+        "public_error": "TOOL_NOT_FOUND",
+        "model_calls": 2,
+        "tools": [
+          "missing_tool"
+        ],
+        "arguments": [
+          {}
+        ],
+        "step_statuses": [
+          "rejected"
+        ],
+        "step_error_codes": [
+          "TOOL_NOT_FOUND"
+        ]
+      }
+    },
+    {
+      "name": "tool_failure",
+      "description": "A failing tool is contained and the model recovers.",
+      "matched": true,
+      "manual": {
+        "content": "Recovered after the failed tool.",
+        "stopped_reason": "completed",
+        "public_error": "TOOL_EXECUTION_FAILED",
+        "model_calls": 2,
+        "tools": [
+          "calculator"
+        ],
+        "arguments": [
+          {
+            "expr": "1/0"
+          }
+        ],
+        "step_statuses": [
+          "failed"
+        ],
+        "step_error_codes": [
+          "TOOL_EXECUTION_FAILED"
+        ]
+      },
+      "langgraph": {
+        "content": "Recovered after the failed tool.",
+        "stopped_reason": "completed",
+        "public_error": "TOOL_EXECUTION_FAILED",
+        "model_calls": 2,
+        "tools": [
+          "calculator"
+        ],
+        "arguments": [
+          {
+            "expr": "1/0"
+          }
+        ],
+        "step_statuses": [
+          "failed"
+        ],
+        "step_error_codes": [
+          "TOOL_EXECUTION_FAILED"
+        ]
+      }
+    },
+    {
+      "name": "approval_pause",
+      "description": "A high-risk tool pauses before execution.",
+      "matched": true,
+      "manual": {
+        "content": null,
+        "stopped_reason": "approval_required",
+        "public_error": null,
+        "model_calls": 1,
+        "tools": [
+          "delete_record"
+        ],
+        "arguments": [
+          {
+            "record_id": "record-parity"
+          }
+        ],
+        "step_statuses": [
+          "pending_approval"
+        ],
+        "step_error_codes": [
+          "APPROVAL_REQUIRED"
+        ]
+      },
+      "langgraph": {
+        "content": null,
+        "stopped_reason": "approval_required",
+        "public_error": null,
+        "model_calls": 1,
+        "tools": [
+          "delete_record"
+        ],
+        "arguments": [
+          {
+            "record_id": "record-parity"
+          }
+        ],
+        "step_statuses": [
+          "pending_approval"
+        ],
+        "step_error_codes": [
+          "APPROVAL_REQUIRED"
+        ]
+      }
+    },
+    {
+      "name": "step_limit",
+      "description": "Repeated tool calls stop at max_steps.",
+      "matched": true,
+      "manual": {
+        "content": null,
+        "stopped_reason": "max_steps",
+        "public_error": "AGENT_MAX_STEPS_EXCEEDED",
+        "model_calls": 2,
+        "tools": [
+          "calculator",
+          "calculator"
+        ],
+        "arguments": [
+          {
+            "expr": "1+1"
+          },
+          {
+            "expr": "2+1"
+          }
+        ],
+        "step_statuses": [
+          "completed",
+          "completed"
+        ],
+        "step_error_codes": [
+          null,
+          null
+        ]
+      },
+      "langgraph": {
+        "content": null,
+        "stopped_reason": "max_steps",
+        "public_error": "AGENT_MAX_STEPS_EXCEEDED",
+        "model_calls": 2,
+        "tools": [
+          "calculator",
+          "calculator"
+        ],
+        "arguments": [
+          {
+            "expr": "1+1"
+          },
+          {
+            "expr": "2+1"
+          }
+        ],
+        "step_statuses": [
+          "completed",
+          "completed"
+        ],
+        "step_error_codes": [
+          null,
+          null
+        ]
+      }
+    }
+  ],
+  "code_surface": {
+    "files": {
+      "app/agent/loop.py": {
+        "lines": 241,
+        "nonblank_lines": 223
+      },
+      "app/agent/runtime.py": {
+        "lines": 143,
+        "nonblank_lines": 129
+      },
+      "app/frameworks/langgraph_adapter.py": {
+        "lines": 320,
+        "nonblank_lines": 296
+      }
+    },
+    "manual": {
+      "files": [
+        "app/agent/loop.py",
+        "app/agent/runtime.py"
+      ],
+      "lines": 384,
+      "nonblank_lines": 352
+    },
+    "langgraph": {
+      "files": [
+        "app/frameworks/langgraph_adapter.py",
+        "app/agent/runtime.py"
+      ],
+      "lines": 463,
+      "nonblank_lines": 425
+    },
+    "note": "Physical line counts include comments and formatting. Both paths share app/agent/runtime.py."
+  },
+  "latency_iterations": 15,
+  "latency": {
+    "manual": {
+      "multi_step": {
+        "mean_ms": 4.715,
+        "median_ms": 1.586,
+        "max_ms": 47.811
+      },
+      "disallowed_tool": {
+        "mean_ms": 1.022,
+        "median_ms": 1.012,
+        "max_ms": 1.228
+      },
+      "unknown_tool": {
+        "mean_ms": 0.96,
+        "median_ms": 0.988,
+        "max_ms": 1.076
+      },
+      "tool_failure": {
+        "mean_ms": 1.233,
+        "median_ms": 1.259,
+        "max_ms": 1.442
+      },
+      "approval_pause": {
+        "mean_ms": 0.972,
+        "median_ms": 0.989,
+        "max_ms": 1.208
+      },
+      "step_limit": {
+        "mean_ms": 1.301,
+        "median_ms": 1.285,
+        "max_ms": 1.572
+      }
+    },
+    "langgraph": {
+      "multi_step": {
+        "mean_ms": 11.295,
+        "median_ms": 11.419,
+        "max_ms": 13.931
+      },
+      "disallowed_tool": {
+        "mean_ms": 7.408,
+        "median_ms": 7.278,
+        "max_ms": 8.632
+      },
+      "unknown_tool": {
+        "mean_ms": 7.474,
+        "median_ms": 7.305,
+        "max_ms": 8.253
+      },
+      "tool_failure": {
+        "mean_ms": 7.637,
+        "median_ms": 7.412,
+        "max_ms": 9.389
+      },
+      "approval_pause": {
+        "mean_ms": 5.184,
+        "median_ms": 5.088,
+        "max_ms": 5.993
+      },
+      "step_limit": {
+        "mean_ms": 12.576,
+        "median_ms": 8.515,
+        "max_ms": 64.913
+      }
+    }
+  },
+  "latency_note": "Timings include runner construction, are offline, and vary by host."
+}
