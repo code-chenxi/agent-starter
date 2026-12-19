@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 VALID_MODEL_MODES = frozenset({"auto", "mock", "real"})
+VALID_ORCHESTRATORS = frozenset({"manual", "langgraph"})
 DEFAULT_MODEL_BASE_URL = "https://open.cdn01.cn/v1"
 DEFAULT_MODEL_NAME = "deepseek-v4.1-flash-1214"
 
@@ -46,6 +47,7 @@ class Settings:
     max_agent_steps: int = 6
     database_path: str = "data/agent.db"
     knowledge_dir: str = "knowledge"
+    orchestrator: str = "manual"
 
     def __post_init__(self) -> None:
         normalized_mode = self.model_mode.strip().lower()
@@ -57,6 +59,12 @@ class Settings:
             raise ValueError("model_timeout_seconds must be greater than zero")
         if not 1 <= self.max_agent_steps <= 20:
             raise ValueError("max_agent_steps must be between 1 and 20")
+        normalized_orchestrator = self.orchestrator.strip().lower()
+        if normalized_orchestrator not in VALID_ORCHESTRATORS:
+            raise ValueError(
+                "orchestrator must be one of "
+                f"{sorted(VALID_ORCHESTRATORS)}"
+            )
         object.__setattr__(self, "model_mode", normalized_mode)
         object.__setattr__(
             self,
@@ -64,6 +72,7 @@ class Settings:
             self.model_api_key.strip() if self.model_api_key else None,
         )
         object.__setattr__(self, "model_base_url", self.model_base_url.rstrip("/"))
+        object.__setattr__(self, "orchestrator", normalized_orchestrator)
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -84,6 +93,7 @@ class Settings:
             ),
             database_path=source.get("AGENT_DATABASE_PATH") or "data/agent.db",
             knowledge_dir=source.get("AGENT_KNOWLEDGE_DIR") or "knowledge",
+            orchestrator=source.get("AGENT_ORCHESTRATOR") or "manual",
         )
 
     @property
