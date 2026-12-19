@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A testable FastAPI Agent built across twelve focused engineering weeks.">
+  <title>Agent Starter · 12-week workbench</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#weeks">Skip to weekly milestones</a>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Agent Starter home">
+        <span class="brand-mark" aria-hidden="true">AS</span>
+        <span>Agent Starter</span>
+      </a>
+      <nav class="top-nav" aria-label="Project links">
+        <a href="https://github.com/code-chenxi/agent-starter/">Repository</a>
+        <a href="https://github.com/code-chenxi/agent-starter//blob/main/docs/architecture.md">Architecture</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="workbench-title">
+        <div class="hero-copy">
+          <p class="eyebrow">12-week delivery workbench</p>
+          <h1 id="workbench-title">Build, verify, and ship a dependable Agent.</h1>
+          <p class="hero-summary">A testable FastAPI Agent built across twelve focused engineering weeks.</p>
+        </div>
+        <div class="summary-grid" aria-label="Plan summary">
+          <div class="summary-card summary-card--primary">
+            <span class="summary-value">98%</span>
+            <span class="summary-label">61/62 tasks complete</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-value">11/12</span>
+            <span class="summary-label">weeks complete</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-value">248</span>
+            <span class="summary-label">latest tests passing</span>
+          </div>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="98">
+          <span style="width: 98%"></span>
+        </div>
+      </section>
+
+      <section class="toolbar" aria-label="Filter milestones">
+        <label class="search-field">
+          <span>Search</span>
+          <input id="workbench-search" type="search" placeholder="Week, task, topic…" autocomplete="off">
+        </label>
+        <label class="filter-field">
+          <span>Status</span>
+          <select id="workbench-status">
+            <option value="all">All weeks</option>
+            <option value="completed">Completed</option>
+            <option value="in_progress">In progress</option>
+            <option value="pending">Pending</option>
+          </select>
+        </label>
+        <p id="filter-count" class="filter-count" aria-live="polite">Showing 12 weeks</p>
+      </section>
+
+      <section id="weeks" class="week-list" aria-label="Weekly milestones">
+      <article class="week-card" data-week-status="completed" data-search="week 1 fix starter and establish pytest repair input and tool boundaries, then make the starter trustworthy with pytest. w01-t01 discover pytest tests automatically w01-t02 keep all baseline tests passing w01-t03 stop disguising tool failures as success w01-t04 return clear errors for invalid input w01-t05 preserve working health and agent endpoints w01-t06 select the model api and validate it w01-t07 separate progress tracks and contain tool exceptions">
+        <header class="week-head">
+          <div class="week-number" aria-hidden="true">01</div>
+          <div class="week-heading">
+            <div class="week-kicker">
+              <span>Week 1</span>
+              <span class="status-pill status-pill--completed">Completed</span>
+            </div>
+            <h2>Fix starter and establish pytest</h2>
+          </div>
+          <div class="week-links">
+            <a class="week-doc-link" href="https://github.com/code-chenxi/agent-starter/blob/main/docs/weekly/WEEK1.md" target="_blank" rel="noreferrer">Weekly notes</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/1" target="_blank" rel="noreferrer">Milestone 1</a>
+          </div>
+        </header>
+        <p class="week-summary">Repair input and tool boundaries, then make the starter trustworthy with pytest.</p>
+        <div class="week-meta">
+          <span><strong>7/7</strong> tasks</span>
+          <span><strong>13</strong> tests passed</span>
+          <span>2026-12-15 to 2026-12-21</span>
+        </div>
+        
+        <ul class="task-list" aria-label="Week 1 tasks">
+        <li class="task-row" data-task-status="completed" data-search="w01-t01 discover pytest tests automatically completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W01-T01</span>
+            <span class="task-title">Discover pytest tests automatically</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/1" target="_blank" rel="noreferrer">Issue #1</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w01-t02 keep all baseline tests passing completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W01-T02</span>
+            <span class="task-title">Keep all baseline tests passing</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/2" target="_blank" rel="noreferrer">Issue #2</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w01-t03 stop disguising tool failures as success completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W01-T03</span>
+            <span class="task-title">Stop disguising tool failures as success</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/3" target="_blank" rel="noreferrer">Issue #3</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w01-t04 return clear errors for invalid input completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W01-T04</span>
+            <span class="task-title">Return clear errors for invalid input</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/4" target="_blank" rel="noreferrer">Issue #4</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w01-t05 preserve working health and agent endpoints completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W01-T05</span>
+            <span class="task-title">Preserve working health and Agent endpoints</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/5" target="_blank" rel="noreferrer">Issue #5</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w01-t06 select the model api and validate it completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W01-T06</span>
+            <span class="task-title">Select the model API and validate it</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/6" target="_blank" rel="noreferrer">Issue #6</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w01-t07 separate progress tracks and contain tool exceptions completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W01-T07</span>
+            <span class="task-title">Separate progress tracks and contain tool exceptions</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/64" target="_blank" rel="noreferrer">Issue #64</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        </ul>
+      </article>
+      <article class="week-card" data-week-status="completed" data-search="week 2 real model api and structured output add a provider-neutral model boundary, validated responses, and offline fallback. w02-t01 create the app package and environment-driven config w02-t02 implement the async model client and openai-compatible provider w02-t03 validate model responses and expose tool schemas w02-t04 integrate configurable model clients into the api w02-t05 add offline tests and implementation documentation">
+        <header class="week-head">
+          <div class="week-number" aria-hidden="true">02</div>
+          <div class="week-heading">
+            <div class="week-kicker">
+              <span>Week 2</span>
+              <span class="status-pill status-pill--completed">Completed</span>
+            </div>
+            <h2>Real model API and structured output</h2>
+          </div>
+          <div class="week-links">
+            <a class="week-doc-link" href="https://github.com/code-chenxi/agent-starter/blob/main/docs/weekly/WEEK2.md" target="_blank" rel="noreferrer">Weekly notes</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/2" target="_blank" rel="noreferrer">Milestone 2</a>
+          </div>
+        </header>
+        <p class="week-summary">Add a provider-neutral model boundary, validated responses, and offline fallback.</p>
+        <div class="week-meta">
+          <span><strong>5/5</strong> tasks</span>
+          <span><strong>53</strong> tests passed</span>
+          <span>2026-12-19</span>
+        </div>
+        
+        <ul class="task-list" aria-label="Week 2 tasks">
+        <li class="task-row" data-task-status="completed" data-search="w02-t01 create the app package and environment-driven config completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W02-T01</span>
+            <span class="task-title">Create the app package and environment-driven config</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/67" target="_blank" rel="noreferrer">Issue #67</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/72" target="_blank" rel="noreferrer">PR #72</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w02-t02 implement the async model client and openai-compatible provider completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W02-T02</span>
+            <span class="task-title">Implement the async model client and OpenAI-compatible provider</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/68" target="_blank" rel="noreferrer">Issue #68</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/73" target="_blank" rel="noreferrer">PR #73</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w02-t03 validate model responses and expose tool schemas completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W02-T03</span>
+            <span class="task-title">Validate model responses and expose tool schemas</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/69" target="_blank" rel="noreferrer">Issue #69</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/74" target="_blank" rel="noreferrer">PR #74</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w02-t04 integrate configurable model clients into the api completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W02-T04</span>
+            <span class="task-title">Integrate configurable model clients into the API</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/70" target="_blank" rel="noreferrer">Issue #70</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/75" target="_blank" rel="noreferrer">PR #75</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w02-t05 add offline tests and implementation documentation completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W02-T05</span>
+            <span class="task-title">Add offline tests and implementation documentation</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/71" target="_blank" rel="noreferrer">Issue #71</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/76" target="_blank" rel="noreferrer">PR #76</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        </ul>
+      </article>
+      <article class="week-card" data-week-status="completed" data-search="week 3 build an agent loop from scratch execute bounded multi-step tool tasks with correlation, allow-listing, and logs. w03-t01 define serializable run, step, and result contracts w03-t02 implement the bounded multi-step agent loop w03-t03 integrate multi-step execution into the api w03-t04 bound failures, log execution, and block unsafe tools w03-t05 verify and document the week 3 agent loop">
+        <header class="week-head">
+          <div class="week-number" aria-hidden="true">03</div>
+          <div class="week-heading">
+            <div class="week-kicker">
+              <span>Week 3</span>
+              <span class="status-pill status-pill--completed">Completed</span>
+            </div>
+            <h2>Build an Agent Loop from scratch</h2>
+          </div>
+          <div class="week-links">
+            <a class="week-doc-link" href="https://github.com/code-chenxi/agent-starter/blob/main/docs/weekly/WEEK3.md" target="_blank" rel="noreferrer">Weekly notes</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/3" target="_blank" rel="noreferrer">Milestone 3</a>
+          </div>
+        </header>
+        <p class="week-summary">Execute bounded multi-step tool tasks with correlation, allow-listing, and logs.</p>
+        <div class="week-meta">
+          <span><strong>5/5</strong> tasks</span>
+          <span><strong>70</strong> tests passed</span>
+          <span>2026-12-19</span>
+        </div>
+        
+        <ul class="task-list" aria-label="Week 3 tasks">
+        <li class="task-row" data-task-status="completed" data-search="w03-t01 define serializable run, step, and result contracts completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W03-T01</span>
+            <span class="task-title">Define serializable run, step, and result contracts</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/77" target="_blank" rel="noreferrer">Issue #77</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/82" target="_blank" rel="noreferrer">PR #82</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w03-t02 implement the bounded multi-step agent loop completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W03-T02</span>
+            <span class="task-title">Implement the bounded multi-step Agent Loop</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/78" target="_blank" rel="noreferrer">Issue #78</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/83" target="_blank" rel="noreferrer">PR #83</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w03-t03 integrate multi-step execution into the api completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W03-T03</span>
+            <span class="task-title">Integrate multi-step execution into the API</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/79" target="_blank" rel="noreferrer">Issue #79</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/84" target="_blank" rel="noreferrer">PR #84</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w03-t04 bound failures, log execution, and block unsafe tools completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W03-T04</span>
+            <span class="task-title">Bound failures, log execution, and block unsafe tools</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/80" target="_blank" rel="noreferrer">Issue #80</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/85" target="_blank" rel="noreferrer">PR #85</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w03-t05 verify and document the week 3 agent loop completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W03-T05</span>
+            <span class="task-title">Verify and document the Week 3 Agent Loop</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/81" target="_blank" rel="noreferrer">Issue #81</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/86" target="_blank" rel="noreferrer">PR #86</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        </ul>
+      </article>
+      <article class="week-card" data-week-status="completed" data-search="week 4 streaming responses and error handling stream typed sse events, cancel disconnected work, and unify public errors. w04-t01 add request ids and correlated structured logs w04-t02 add typed streaming events w04-t03 serve the agent stream as server-sent events w04-t04 standardize http and stream error responses w04-t05 verify and document streaming and errors">
+        <header class="week-head">
+          <div class="week-number" aria-hidden="true">04</div>
+          <div class="week-heading">
+            <div class="week-kicker">
+              <span>Week 4</span>
+              <span class="status-pill status-pill--completed">Completed</span>
+            </div>
+            <h2>Streaming responses and error handling</h2>
+          </div>
+          <div class="week-links">
+            <a class="week-doc-link" href="https://github.com/code-chenxi/agent-starter/blob/main/docs/weekly/WEEK4.md" target="_blank" rel="noreferrer">Weekly notes</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/4" target="_blank" rel="noreferrer">Milestone 4</a>
+          </div>
+        </header>
+        <p class="week-summary">Stream typed SSE events, cancel disconnected work, and unify public errors.</p>
+        <div class="week-meta">
+          <span><strong>5/5</strong> tasks</span>
+          <span><strong>80</strong> tests passed</span>
+          <span>2026-12-19</span>
+        </div>
+        
+        <ul class="task-list" aria-label="Week 4 tasks">
+        <li class="task-row" data-task-status="completed" data-search="w04-t01 add request ids and correlated structured logs completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W04-T01</span>
+            <span class="task-title">Add request IDs and correlated structured logs</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/87" target="_blank" rel="noreferrer">Issue #87</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/92" target="_blank" rel="noreferrer">PR #92</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w04-t02 add typed streaming events completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W04-T02</span>
+            <span class="task-title">Add typed streaming events</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/88" target="_blank" rel="noreferrer">Issue #88</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/93" target="_blank" rel="noreferrer">PR #93</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w04-t03 serve the agent stream as server-sent events completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W04-T03</span>
+            <span class="task-title">Serve the Agent stream as Server-Sent Events</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/89" target="_blank" rel="noreferrer">Issue #89</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/94" target="_blank" rel="noreferrer">PR #94</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w04-t04 standardize http and stream error responses completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W04-T04</span>
+            <span class="task-title">Standardize HTTP and stream error responses</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/90" target="_blank" rel="noreferrer">Issue #90</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/95" target="_blank" rel="noreferrer">PR #95</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w04-t05 verify and document streaming and errors completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W04-T05</span>
+            <span class="task-title">Verify and document streaming and errors</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/91" target="_blank" rel="noreferrer">Issue #91</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/96" target="_blank" rel="noreferrer">PR #96</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        </ul>
+      </article>
+      <article class="week-card" data-week-status="completed" data-search="week 5 sqlite persistence persist conversations, messages, and task state across process restarts. w05-t01 add the sqlite schema and repository layer w05-t02 expose conversation and message history apis w05-t03 persist agent messages and task lifecycle w05-t04 add task queries and persistence error handling w05-t05 verify and document sqlite persistence">
+        <header class="week-head">
+          <div class="week-number" aria-hidden="true">05</div>
+          <div class="week-heading">
+            <div class="week-kicker">
+              <span>Week 5</span>
+              <span class="status-pill status-pill--completed">Completed</span>
+            </div>
+            <h2>SQLite persistence</h2>
+          </div>
+          <div class="week-links">
+            <a class="week-doc-link" href="https://github.com/code-chenxi/agent-starter/blob/main/docs/weekly/WEEK5.md" target="_blank" rel="noreferrer">Weekly notes</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/5" target="_blank" rel="noreferrer">Milestone 5</a>
+          </div>
+        </header>
+        <p class="week-summary">Persist conversations, messages, and task state across process restarts.</p>
+        <div class="week-meta">
+          <span><strong>5/5</strong> tasks</span>
+          <span><strong>97</strong> tests passed</span>
+          <span>2026-12-19</span>
+        </div>
+        
+        <ul class="task-list" aria-label="Week 5 tasks">
+        <li class="task-row" data-task-status="completed" data-search="w05-t01 add the sqlite schema and repository layer completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W05-T01</span>
+            <span class="task-title">Add the SQLite schema and repository layer</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/97" target="_blank" rel="noreferrer">Issue #97</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/102" target="_blank" rel="noreferrer">PR #102</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w05-t02 expose conversation and message history apis completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W05-T02</span>
+            <span class="task-title">Expose conversation and message history APIs</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/98" target="_blank" rel="noreferrer">Issue #98</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/103" target="_blank" rel="noreferrer">PR #103</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w05-t03 persist agent messages and task lifecycle completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W05-T03</span>
+            <span class="task-title">Persist Agent messages and task lifecycle</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/99" target="_blank" rel="noreferrer">Issue #99</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/104" target="_blank" rel="noreferrer">PR #104</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w05-t04 add task queries and persistence error handling completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W05-T04</span>
+            <span class="task-title">Add task queries and persistence error handling</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/100" target="_blank" rel="noreferrer">Issue #100</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/105" target="_blank" rel="noreferrer">PR #105</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w05-t05 verify and document sqlite persistence completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W05-T05</span>
+            <span class="task-title">Verify and document SQLite persistence</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/101" target="_blank" rel="noreferrer">Issue #101</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/106" target="_blank" rel="noreferrer">PR #106</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        </ul>
+      </article>
+      <article class="week-card" data-week-status="completed" data-search="week 6 tools, approvals, and evaluation expand safe tools, gate destructive actions, and establish a fixed quality baseline. w06-t01 add safe word-count and unit-conversion tools w06-t02 add persisted human approval for high-risk tools w06-t03 create a fixed 25-task evaluation dataset w06-t04 build the evaluation runner and week 6 baseline w06-t05 verify and document tools, approvals, and evaluation">
+        <header class="week-head">
+          <div class="week-number" aria-hidden="true">06</div>
+          <div class="week-heading">
+            <div class="week-kicker">
+              <span>Week 6</span>
+              <span class="status-pill status-pill--completed">Completed</span>
+            </div>
+            <h2>Tools, approvals, and evaluation</h2>
+          </div>
+          <div class="week-links">
+            <a class="week-doc-link" href="https://github.com/code-chenxi/agent-starter/blob/main/docs/weekly/WEEK6.md" target="_blank" rel="noreferrer">Weekly notes</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/6" target="_blank" rel="noreferrer">Milestone 6</a>
+          </div>
+        </header>
+        <p class="week-summary">Expand safe tools, gate destructive actions, and establish a fixed quality baseline.</p>
+        <div class="week-meta">
+          <span><strong>5/5</strong> tasks</span>
+          <span><strong>124</strong> tests passed</span>
+          <span>2026-12-19</span>
+        </div>
+        
+        <ul class="task-list" aria-label="Week 6 tasks">
+        <li class="task-row" data-task-status="completed" data-search="w06-t01 add safe word-count and unit-conversion tools completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W06-T01</span>
+            <span class="task-title">Add safe word-count and unit-conversion tools</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/107" target="_blank" rel="noreferrer">Issue #107</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/112" target="_blank" rel="noreferrer">PR #112</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w06-t02 add persisted human approval for high-risk tools completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W06-T02</span>
+            <span class="task-title">Add persisted human approval for high-risk tools</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/108" target="_blank" rel="noreferrer">Issue #108</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/113" target="_blank" rel="noreferrer">PR #113</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w06-t03 create a fixed 25-task evaluation dataset completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W06-T03</span>
+            <span class="task-title">Create a fixed 25-task evaluation dataset</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/109" target="_blank" rel="noreferrer">Issue #109</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/114" target="_blank" rel="noreferrer">PR #114</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w06-t04 build the evaluation runner and week 6 baseline completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W06-T04</span>
+            <span class="task-title">Build the evaluation runner and Week 6 baseline</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/110" target="_blank" rel="noreferrer">Issue #110</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/115" target="_blank" rel="noreferrer">PR #115</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w06-t05 verify and document tools, approvals, and evaluation completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W06-T05</span>
+            <span class="task-title">Verify and document tools, approvals, and evaluation</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/111" target="_blank" rel="noreferrer">Issue #111</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/116" target="_blank" rel="noreferrer">PR #116</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        </ul>
+      </article>
+      <article class="week-card" data-week-status="completed" data-search="week 7 minimal rag retrieve local markdown with bm25, preserve citations, and abstain without evidence. w07-t01 load markdown and build source-aware chunks w07-t02 build a chinese-aware bm25 retriever and citations w07-t03 add grounded rag answers and the knowledge api w07-t04 add a fixed ten-question rag evaluation w07-t05 verify and document the rag workflow">
+        <header class="week-head">
+          <div class="week-number" aria-hidden="true">07</div>
+          <div class="week-heading">
+            <div class="week-kicker">
+              <span>Week 7</span>
+              <span class="status-pill status-pill--completed">Completed</span>
+            </div>
+            <h2>Minimal RAG</h2>
+          </div>
+          <div class="week-links">
+            <a class="week-doc-link" href="https://github.com/code-chenxi/agent-starter/blob/main/docs/weekly/WEEK7.md" target="_blank" rel="noreferrer">Weekly notes</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/7" target="_blank" rel="noreferrer">Milestone 7</a>
+          </div>
+        </header>
+        <p class="week-summary">Retrieve local Markdown with BM25, preserve citations, and abstain without evidence.</p>
+        <div class="week-meta">
+          <span><strong>5/5</strong> tasks</span>
+          <span><strong>161</strong> tests passed</span>
+          <span>2026-12-19</span>
+        </div>
+        
+        <ul class="task-list" aria-label="Week 7 tasks">
+        <li class="task-row" data-task-status="completed" data-search="w07-t01 load markdown and build source-aware chunks completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W07-T01</span>
+            <span class="task-title">Load Markdown and build source-aware chunks</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/117" target="_blank" rel="noreferrer">Issue #117</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/122" target="_blank" rel="noreferrer">PR #122</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w07-t02 build a chinese-aware bm25 retriever and citations completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W07-T02</span>
+            <span class="task-title">Build a Chinese-aware BM25 retriever and citations</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/118" target="_blank" rel="noreferrer">Issue #118</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/123" target="_blank" rel="noreferrer">PR #123</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w07-t03 add grounded rag answers and the knowledge api completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W07-T03</span>
+            <span class="task-title">Add grounded RAG answers and the knowledge API</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/119" target="_blank" rel="noreferrer">Issue #119</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/124" target="_blank" rel="noreferrer">PR #124</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w07-t04 add a fixed ten-question rag evaluation completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W07-T04</span>
+            <span class="task-title">Add a fixed ten-question RAG evaluation</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/120" target="_blank" rel="noreferrer">Issue #120</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/125" target="_blank" rel="noreferrer">PR #125</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w07-t05 verify and document the rag workflow completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W07-T05</span>
+            <span class="task-title">Verify and document the RAG workflow</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/121" target="_blank" rel="noreferrer">Issue #121</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/126" target="_blank" rel="noreferrer">PR #126</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        </ul>
+      </article>
+      <article class="week-card" data-week-status="completed" data-search="week 8 model context protocol expose a tool through mcp and consume it through the agent registry boundary. w08-t01 add the mcp sdk and calculator server w08-t02 implement the async stdio client and error mapping w08-t03 bridge discovered mcp tools into the registry w08-t04 verify mcp lifecycle, errors, and offline behavior w08-t05 document mcp server, client, bridge, and verification">
+        <header class="week-head">
+          <div class="week-number" aria-hidden="true">08</div>
+          <div class="week-heading">
+            <div class="week-kicker">
+              <span>Week 8</span>
+              <span class="status-pill status-pill--completed">Completed</span>
+            </div>
+            <h2>Model Context Protocol</h2>
+          </div>
+          <div class="week-links">
+            <a class="week-doc-link" href="https://github.com/code-chenxi/agent-starter/blob/main/docs/weekly/WEEK8.md" target="_blank" rel="noreferrer">Weekly notes</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/8" target="_blank" rel="noreferrer">Milestone 8</a>
+          </div>
+        </header>
+        <p class="week-summary">Expose a tool through MCP and consume it through the Agent registry boundary.</p>
+        <div class="week-meta">
+          <span><strong>5/5</strong> tasks</span>
+          <span><strong>177</strong> tests passed</span>
+          <span>2026-12-19</span>
+        </div>
+        
+        <ul class="task-list" aria-label="Week 8 tasks">
+        <li class="task-row" data-task-status="completed" data-search="w08-t01 add the mcp sdk and calculator server completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W08-T01</span>
+            <span class="task-title">Add the MCP SDK and calculator server</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/127" target="_blank" rel="noreferrer">Issue #127</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/132" target="_blank" rel="noreferrer">PR #132</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w08-t02 implement the async stdio client and error mapping completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W08-T02</span>
+            <span class="task-title">Implement the async stdio client and error mapping</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/128" target="_blank" rel="noreferrer">Issue #128</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/133" target="_blank" rel="noreferrer">PR #133</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w08-t03 bridge discovered mcp tools into the registry completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W08-T03</span>
+            <span class="task-title">Bridge discovered MCP tools into the registry</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/129" target="_blank" rel="noreferrer">Issue #129</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/134" target="_blank" rel="noreferrer">PR #134</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w08-t04 verify mcp lifecycle, errors, and offline behavior completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W08-T04</span>
+            <span class="task-title">Verify MCP lifecycle, errors, and offline behavior</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/130" target="_blank" rel="noreferrer">Issue #130</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/135" target="_blank" rel="noreferrer">PR #135</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w08-t05 document mcp server, client, bridge, and verification completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W08-T05</span>
+            <span class="task-title">Document MCP server, client, bridge, and verification</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/131" target="_blank" rel="noreferrer">Issue #131</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/136" target="_blank" rel="noreferrer">PR #136</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        </ul>
+      </article>
+      <article class="week-card" data-week-status="completed" data-search="week 9 optional langgraph orchestration select one framework, keep the manual loop as baseline, and prove observable parity. w09-t01 select langgraph and record the decision w09-t02 implement the langgraph agent workflow adapter w09-t03 integrate configurable orchestration into the service w09-t04 verify manual and langgraph parity w09-t05 document framework integration and limitations">
+        <header class="week-head">
+          <div class="week-number" aria-hidden="true">09</div>
+          <div class="week-heading">
+            <div class="week-kicker">
+              <span>Week 9</span>
+              <span class="status-pill status-pill--completed">Completed</span>
+            </div>
+            <h2>Optional LangGraph orchestration</h2>
+          </div>
+          <div class="week-links">
+            <a class="week-doc-link" href="https://github.com/code-chenxi/agent-starter/blob/main/docs/weekly/WEEK9.md" target="_blank" rel="noreferrer">Weekly notes</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/9" target="_blank" rel="noreferrer">Milestone 9</a>
+          </div>
+        </header>
+        <p class="week-summary">Select one framework, keep the manual loop as baseline, and prove observable parity.</p>
+        <div class="week-meta">
+          <span><strong>5/5</strong> tasks</span>
+          <span><strong>195</strong> tests passed</span>
+          <span>2026-12-19</span>
+        </div>
+        
+        <ul class="task-list" aria-label="Week 9 tasks">
+        <li class="task-row" data-task-status="completed" data-search="w09-t01 select langgraph and record the decision completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W09-T01</span>
+            <span class="task-title">Select LangGraph and record the decision</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/137" target="_blank" rel="noreferrer">Issue #137</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/142" target="_blank" rel="noreferrer">PR #142</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w09-t02 implement the langgraph agent workflow adapter completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W09-T02</span>
+            <span class="task-title">Implement the LangGraph Agent workflow adapter</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/138" target="_blank" rel="noreferrer">Issue #138</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/143" target="_blank" rel="noreferrer">PR #143</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w09-t03 integrate configurable orchestration into the service completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W09-T03</span>
+            <span class="task-title">Integrate configurable orchestration into the service</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/139" target="_blank" rel="noreferrer">Issue #139</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/144" target="_blank" rel="noreferrer">PR #144</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w09-t04 verify manual and langgraph parity completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W09-T04</span>
+            <span class="task-title">Verify manual and LangGraph parity</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/140" target="_blank" rel="noreferrer">Issue #140</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/145" target="_blank" rel="noreferrer">PR #145</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w09-t05 document framework integration and limitations completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W09-T05</span>
+            <span class="task-title">Document framework integration and limitations</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/141" target="_blank" rel="noreferrer">Issue #141</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/146" target="_blank" rel="noreferrer">PR #146</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        </ul>
+      </article>
+      <article class="week-card" data-week-status="completed" data-search="week 10 reliability and observability make retries, timeouts, idempotency, cancellation, traces, and cost predictable. w10-t01 add model timeout and bounded retries w10-t02 enforce tool timeouts and side-effect idempotency w10-t03 add task traces, failure classes, and cost accounting w10-t04 harden cancellation across both orchestrators w10-t05 rerun evaluation and document reliability">
+        <header class="week-head">
+          <div class="week-number" aria-hidden="true">10</div>
+          <div class="week-heading">
+            <div class="week-kicker">
+              <span>Week 10</span>
+              <span class="status-pill status-pill--completed">Completed</span>
+            </div>
+            <h2>Reliability and observability</h2>
+          </div>
+          <div class="week-links">
+            <a class="week-doc-link" href="https://github.com/code-chenxi/agent-starter/blob/main/docs/weekly/WEEK10.md" target="_blank" rel="noreferrer">Weekly notes</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/10" target="_blank" rel="noreferrer">Milestone 10</a>
+          </div>
+        </header>
+        <p class="week-summary">Make retries, timeouts, idempotency, cancellation, traces, and cost predictable.</p>
+        <div class="week-meta">
+          <span><strong>5/5</strong> tasks</span>
+          <span><strong>226</strong> tests passed</span>
+          <span>2026-12-19</span>
+        </div>
+        
+        <ul class="task-list" aria-label="Week 10 tasks">
+        <li class="task-row" data-task-status="completed" data-search="w10-t01 add model timeout and bounded retries completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W10-T01</span>
+            <span class="task-title">Add model timeout and bounded retries</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/147" target="_blank" rel="noreferrer">Issue #147</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/152" target="_blank" rel="noreferrer">PR #152</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w10-t02 enforce tool timeouts and side-effect idempotency completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W10-T02</span>
+            <span class="task-title">Enforce tool timeouts and side-effect idempotency</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/148" target="_blank" rel="noreferrer">Issue #148</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/153" target="_blank" rel="noreferrer">PR #153</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w10-t03 add task traces, failure classes, and cost accounting completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W10-T03</span>
+            <span class="task-title">Add task traces, failure classes, and cost accounting</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/149" target="_blank" rel="noreferrer">Issue #149</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/154" target="_blank" rel="noreferrer">PR #154</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w10-t04 harden cancellation across both orchestrators completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W10-T04</span>
+            <span class="task-title">Harden cancellation across both orchestrators</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/150" target="_blank" rel="noreferrer">Issue #150</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/155" target="_blank" rel="noreferrer">PR #155</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w10-t05 rerun evaluation and document reliability completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W10-T05</span>
+            <span class="task-title">Rerun evaluation and document reliability</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/151" target="_blank" rel="noreferrer">Issue #151</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/156" target="_blank" rel="noreferrer">PR #156</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        </ul>
+      </article>
+      <article class="week-card" data-week-status="completed" data-search="week 11 docker deployment package a safe, persistent, health-checked deployment and reusable verification tooling. w11-t01 add a reproducible production docker image w11-t02 add compose deployment with a sqlite volume w11-t03 add deployment validation and smoke tooling w11-t04 test deployment configuration and security w11-t05 document docker deployment and verification">
+        <header class="week-head">
+          <div class="week-number" aria-hidden="true">11</div>
+          <div class="week-heading">
+            <div class="week-kicker">
+              <span>Week 11</span>
+              <span class="status-pill status-pill--completed">Completed</span>
+            </div>
+            <h2>Docker deployment</h2>
+          </div>
+          <div class="week-links">
+            <a class="week-doc-link" href="https://github.com/code-chenxi/agent-starter/blob/main/docs/weekly/WEEK11.md" target="_blank" rel="noreferrer">Weekly notes</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/11" target="_blank" rel="noreferrer">Milestone 11</a>
+          </div>
+        </header>
+        <p class="week-summary">Package a safe, persistent, health-checked deployment and reusable verification tooling.</p>
+        <div class="week-meta">
+          <span><strong>5/5</strong> tasks</span>
+          <span><strong>234</strong> tests passed</span>
+          <span>2026-12-19</span>
+        </div>
+        <p class="week-note">Docker build and restart remain pending on a Docker-capable host.</p>
+        <ul class="task-list" aria-label="Week 11 tasks">
+        <li class="task-row" data-task-status="completed" data-search="w11-t01 add a reproducible production docker image completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W11-T01</span>
+            <span class="task-title">Add a reproducible production Docker image</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/157" target="_blank" rel="noreferrer">Issue #157</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/162" target="_blank" rel="noreferrer">PR #162</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w11-t02 add compose deployment with a sqlite volume completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W11-T02</span>
+            <span class="task-title">Add Compose deployment with a SQLite volume</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/158" target="_blank" rel="noreferrer">Issue #158</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/163" target="_blank" rel="noreferrer">PR #163</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w11-t03 add deployment validation and smoke tooling completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W11-T03</span>
+            <span class="task-title">Add deployment validation and smoke tooling</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/159" target="_blank" rel="noreferrer">Issue #159</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/164" target="_blank" rel="noreferrer">PR #164</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w11-t04 test deployment configuration and security completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W11-T04</span>
+            <span class="task-title">Test deployment configuration and security</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/160" target="_blank" rel="noreferrer">Issue #160</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/165" target="_blank" rel="noreferrer">PR #165</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w11-t05 document docker deployment and verification completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W11-T05</span>
+            <span class="task-title">Document Docker deployment and verification</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/161" target="_blank" rel="noreferrer">Issue #161</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/166" target="_blank" rel="noreferrer">PR #166</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        </ul>
+      </article>
+      <article class="week-card" data-week-status="in_progress" data-search="week 12 project wrap-up and release consolidate documentation, final verification, and a static plan workbench. w12-t01 finalize readme, architecture, and demo guide w12-t02 rerun final evaluations and save regression report w12-t03 add structured workbench data and static generator w12-t04 build the static workbench and deploy github pages w12-t05 complete final acceptance and release handoff">
+        <header class="week-head">
+          <div class="week-number" aria-hidden="true">12</div>
+          <div class="week-heading">
+            <div class="week-kicker">
+              <span>Week 12</span>
+              <span class="status-pill status-pill--in_progress">In progress</span>
+            </div>
+            <h2>Project wrap-up and release</h2>
+          </div>
+          <div class="week-links">
+            <a class="week-doc-link" href="https://github.com/code-chenxi/agent-starter/blob/main/docs/weekly/WEEK12.md" target="_blank" rel="noreferrer">Weekly notes</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/12" target="_blank" rel="noreferrer">Milestone 12</a>
+          </div>
+        </header>
+        <p class="week-summary">Consolidate documentation, final verification, and a static plan workbench.</p>
+        <div class="week-meta">
+          <span><strong>4/5</strong> tasks</span>
+          <span><strong>248</strong> tests passed</span>
+          <span>2026-12-19</span>
+        </div>
+        
+        <ul class="task-list" aria-label="Week 12 tasks">
+        <li class="task-row" data-task-status="completed" data-search="w12-t01 finalize readme, architecture, and demo guide completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W12-T01</span>
+            <span class="task-title">Finalize README, architecture, and demo guide</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/167" target="_blank" rel="noreferrer">Issue #167</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/172" target="_blank" rel="noreferrer">PR #172</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w12-t02 rerun final evaluations and save regression report completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W12-T02</span>
+            <span class="task-title">Rerun final evaluations and save regression report</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/168" target="_blank" rel="noreferrer">Issue #168</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/173" target="_blank" rel="noreferrer">PR #173</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w12-t03 add structured workbench data and static generator completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W12-T03</span>
+            <span class="task-title">Add structured workbench data and static generator</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/169" target="_blank" rel="noreferrer">Issue #169</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/174" target="_blank" rel="noreferrer">PR #174</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="completed" data-search="w12-t04 build the static workbench and deploy github pages completed">
+          <span class="task-state task-state--completed" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W12-T04</span>
+            <span class="task-title">Build the static workbench and deploy GitHub Pages</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/170" target="_blank" rel="noreferrer">Issue #170</a></span>
+          <span class="sr-only">Completed</span>
+        </li>
+        <li class="task-row" data-task-status="pending" data-search="w12-t05 complete final acceptance and release handoff pending">
+          <span class="task-state task-state--pending" aria-hidden="true"></span>
+          <span class="task-copy">
+            <span class="task-id">W12-T05</span>
+            <span class="task-title">Complete final acceptance and release handoff</span>
+          </span>
+          <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/171" target="_blank" rel="noreferrer">Issue #171</a></span>
+          <span class="sr-only">Pending</span>
+        </li>
+        </ul>
+      </article>
+      </section>
+      <p id="empty-state" class="empty-state" hidden>No milestones match this filter.</p>
+      <noscript>
+        <p class="noscript-note">All milestone content is visible without JavaScript. Search and filters require it.</p>
+      </noscript>
+    </main>
+
+    <footer class="site-footer">
+      <p>Updated 2026-12-19 · Static page generated from <code>docs/workbench/progress.json</code>.</p>
+      <a href="https://github.com/code-chenxi/agent-starter/">code-chenxi/agent-starter</a>
+    </footer>
+  </div>
+</body>
+</html>

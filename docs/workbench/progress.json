@@ -213,15 +213,15 @@
       "period": "2026-12-19",
       "status": "in_progress",
       "summary": "Consolidate documentation, final verification, and a static plan workbench.",
-      "tests_passed": 244,
+      "tests_passed": 248,
       "test_note": null,
       "doc": "docs/weekly/WEEK12.md",
       "milestone": 12,
       "tasks": [
         {"id": "W12-T01", "title": "Finalize README, architecture, and demo guide", "status": "completed", "issue": 167, "pr": 172},
         {"id": "W12-T02", "title": "Rerun final evaluations and save regression report", "status": "completed", "issue": 168, "pr": 173},
-        {"id": "W12-T03", "title": "Add structured workbench data and static generator", "status": "completed", "issue": 169, "pr": null},
-        {"id": "W12-T04", "title": "Build the static workbench and deploy GitHub Pages", "status": "pending", "issue": 170, "pr": null},
+        {"id": "W12-T03", "title": "Add structured workbench data and static generator", "status": "completed", "issue": 169, "pr": 174},
+        {"id": "W12-T04", "title": "Build the static workbench and deploy GitHub Pages", "status": "completed", "issue": 170, "pr": null},
         {"id": "W12-T05", "title": "Complete final acceptance and release handoff", "status": "pending", "issue": 171, "pr": null}
       ]
     }
