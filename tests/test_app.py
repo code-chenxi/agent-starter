@@ -75,7 +75,13 @@ def test_health_reports_active_mode_and_registered_tools():
     assert response.json() == {
         "status": "ok",
         "mode": "mock",
-        "tools": ["calculator", "convert_units", "make_todo", "word_count"],
+        "tools": [
+            "calculator",
+            "convert_units",
+            "delete_record",
+            "make_todo",
+            "word_count",
+        ],
     }
 
 
@@ -151,6 +157,7 @@ def test_plain_text_returns_model_content():
     assert [schema.name for schema in schemas] == [
         "calculator",
         "convert_units",
+        "delete_record",
         "make_todo",
         "word_count",
     ]

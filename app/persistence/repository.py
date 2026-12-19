@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -14,9 +15,34 @@ from app.persistence.models import (
     AgentTaskRecord,
     ConversationRecord,
     StoredMessage,
+    ToolApprovalRecord,
 )
 
-SCHEMA = """
+AGENT_TASKS_DEFINITION = """
+CREATE TABLE IF NOT EXISTS agent_tasks (
+    id TEXT PRIMARY KEY,
+    conversation_id TEXT NOT NULL
+        REFERENCES conversations(id) ON DELETE CASCADE,
+    request_id TEXT NOT NULL,
+    status TEXT NOT NULL
+        CHECK (status IN (
+            'pending', 'running', 'awaiting_approval', 'completed', 'failed'
+        )),
+    input_text TEXT NOT NULL,
+    output_text TEXT,
+    error_code TEXT,
+    error_message TEXT,
+    steps_json TEXT NOT NULL DEFAULT '[]',
+    usage_json TEXT NOT NULL DEFAULT '{}',
+    model_calls INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    started_at TEXT,
+    finished_at TEXT
+);
+"""
+
+SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS conversations (
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL,
@@ -36,28 +62,33 @@ CREATE TABLE IF NOT EXISTS messages (
 CREATE INDEX IF NOT EXISTS idx_messages_conversation
     ON messages(conversation_id, created_at);
 
-CREATE TABLE IF NOT EXISTS agent_tasks (
-    id TEXT PRIMARY KEY,
-    conversation_id TEXT NOT NULL
-        REFERENCES conversations(id) ON DELETE CASCADE,
-    request_id TEXT NOT NULL,
-    status TEXT NOT NULL
-        CHECK (status IN ('pending', 'running', 'completed', 'failed')),
-    input_text TEXT NOT NULL,
-    output_text TEXT,
-    error_code TEXT,
-    error_message TEXT,
-    steps_json TEXT NOT NULL DEFAULT '[]',
-    usage_json TEXT NOT NULL DEFAULT '{}',
-    model_calls INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL,
-    started_at TEXT,
-    finished_at TEXT
-);
+{AGENT_TASKS_DEFINITION}
 
 CREATE INDEX IF NOT EXISTS idx_tasks_conversation
     ON agent_tasks(conversation_id, created_at);
+
+CREATE TABLE IF NOT EXISTS tool_approvals (
+    id TEXT PRIMARY KEY,
+    task_id TEXT NOT NULL REFERENCES agent_tasks(id) ON DELETE CASCADE,
+    conversation_id TEXT NOT NULL
+        REFERENCES conversations(id) ON DELETE CASCADE,
+    tool_call_id TEXT NOT NULL,
+    tool_name TEXT NOT NULL,
+    arguments_json TEXT NOT NULL,
+    status TEXT NOT NULL
+        CHECK (status IN (
+            'pending', 'executing', 'approved', 'rejected', 'failed'
+        )),
+    result TEXT,
+    error_code TEXT,
+    error_message TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    decided_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_approvals_task
+    ON tool_approvals(task_id, created_at);
 """
 
 
@@ -71,6 +102,38 @@ def _utcnow() -> datetime:
 
 def _as_text(value: datetime) -> str:
     return value.isoformat()
+
+
+def _migrate_agent_tasks(connection: sqlite3.Connection) -> None:
+    row = connection.execute(
+        """
+        SELECT sql FROM sqlite_master
+        WHERE type = 'table' AND name = 'agent_tasks'
+        """
+    ).fetchone()
+    if row is None or "'awaiting_approval'" in (row["sql"] or ""):
+        return
+    table_definition = AGENT_TASKS_DEFINITION.replace(
+        "CREATE TABLE IF NOT EXISTS",
+        "CREATE TABLE",
+    )
+    connection.executescript(
+        f"""
+        ALTER TABLE agent_tasks RENAME TO agent_tasks_legacy;
+        {table_definition}
+        INSERT INTO agent_tasks (
+            id, conversation_id, request_id, status, input_text, output_text,
+            error_code, error_message, steps_json, usage_json, model_calls,
+            created_at, updated_at, started_at, finished_at
+        )
+        SELECT
+            id, conversation_id, request_id, status, input_text, output_text,
+            error_code, error_message, steps_json, usage_json, model_calls,
+            created_at, updated_at, started_at, finished_at
+        FROM agent_tasks_legacy;
+        DROP TABLE agent_tasks_legacy;
+        """
+    )
 
 
 class SQLiteRepository:
@@ -99,10 +162,12 @@ class SQLiteRepository:
                 )
                 connection.execute("PRAGMA journal_mode=WAL")
             connection.row_factory = sqlite3.Row
-            connection.execute("PRAGMA foreign_keys=ON")
             connection.execute("PRAGMA busy_timeout=5000")
+            connection.execute("PRAGMA foreign_keys=OFF")
+            _migrate_agent_tasks(connection)
             connection.executescript(SCHEMA)
             connection.commit()
+            connection.execute("PRAGMA foreign_keys=ON")
         except (OSError, sqlite3.Error) as exc:
             raise PersistenceError("database initialization failed") from exc
         self._connection = connection
@@ -124,6 +189,18 @@ class SQLiteRepository:
             try:
                 with connection:
                     return connection.execute(statement, parameters)
+            except sqlite3.Error as exc:
+                raise PersistenceError("database operation failed") from exc
+
+    def _transaction(
+        self,
+        operation: Callable[[sqlite3.Connection], Any],
+    ) -> Any:
+        with self._lock:
+            connection = self._connect()
+            try:
+                with connection:
+                    return operation(connection)
             except sqlite3.Error as exc:
                 raise PersistenceError("database operation failed") from exc
 
@@ -363,6 +440,159 @@ class SQLiteRepository:
         )
         return [self._task_from_row(row) for row in cursor.fetchall()]
 
+    def create_approval_for_task(
+        self,
+        task_id: str,
+        conversation_id: str,
+        *,
+        tool_call_id: str,
+        tool_name: str,
+        arguments: dict[str, Any],
+        steps: list[dict[str, Any]],
+        usage: dict[str, int],
+        model_calls: int,
+    ) -> ToolApprovalRecord:
+        approval_id = uuid4().hex
+        now = _as_text(_utcnow())
+
+        def operation(connection: sqlite3.Connection) -> None:
+            task_row = connection.execute(
+                "SELECT id FROM agent_tasks WHERE id = ?",
+                (task_id,),
+            ).fetchone()
+            if task_row is None:
+                raise PersistenceError("task does not exist")
+            connection.execute(
+                """
+                INSERT INTO tool_approvals (
+                    id, task_id, conversation_id, tool_call_id, tool_name,
+                    arguments_json, status, created_at, updated_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)
+                """,
+                (
+                    approval_id,
+                    task_id,
+                    conversation_id,
+                    tool_call_id,
+                    tool_name,
+                    json.dumps(arguments, ensure_ascii=False),
+                    now,
+                    now,
+                ),
+            )
+            connection.execute(
+                """
+                UPDATE agent_tasks
+                SET status = 'awaiting_approval', steps_json = ?, usage_json = ?,
+                    model_calls = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (
+                    json.dumps(steps, ensure_ascii=False),
+                    json.dumps(usage, ensure_ascii=False),
+                    model_calls,
+                    now,
+                    task_id,
+                ),
+            )
+
+        self._transaction(operation)
+        approval = self.get_approval(approval_id)
+        assert approval is not None
+        return approval
+
+    def get_approval(self, approval_id: str) -> ToolApprovalRecord | None:
+        cursor = self._execute(
+            "SELECT * FROM tool_approvals WHERE id = ?",
+            (approval_id,),
+        )
+        row = cursor.fetchone()
+        return self._approval_from_row(row) if row else None
+
+    def list_approvals(self, task_id: str) -> list[ToolApprovalRecord]:
+        cursor = self._execute(
+            """
+            SELECT * FROM tool_approvals
+            WHERE task_id = ?
+            ORDER BY created_at ASC, rowid ASC
+            """,
+            (task_id,),
+        )
+        return [self._approval_from_row(row) for row in cursor.fetchall()]
+
+    def claim_approval(
+        self,
+        approval_id: str,
+    ) -> tuple[ToolApprovalRecord | None, bool]:
+        now = _as_text(_utcnow())
+
+        def operation(connection: sqlite3.Connection) -> bool:
+            row = connection.execute(
+                "SELECT status FROM tool_approvals WHERE id = ?",
+                (approval_id,),
+            ).fetchone()
+            if row is None or row["status"] != "pending":
+                return False
+            connection.execute(
+                """
+                UPDATE tool_approvals
+                SET status = 'executing', updated_at = ?
+                WHERE id = ? AND status = 'pending'
+                """,
+                (now, approval_id),
+            )
+            return True
+
+        claimed = self._transaction(operation)
+        return self.get_approval(approval_id), claimed
+
+    def finish_approval(
+        self,
+        approval_id: str,
+        *,
+        status: str,
+        result: str | None = None,
+        error_code: str | None = None,
+        error_message: str | None = None,
+    ) -> ToolApprovalRecord | None:
+        if status not in {"approved", "failed"}:
+            raise ValueError("approval can only finish as approved or failed")
+        now = _as_text(_utcnow())
+        self._execute(
+            """
+            UPDATE tool_approvals
+            SET status = ?, result = ?, error_code = ?, error_message = ?,
+                updated_at = ?, decided_at = ?
+            WHERE id = ? AND status = 'executing'
+            """,
+            (
+                status,
+                result,
+                error_code,
+                error_message,
+                now,
+                now,
+                approval_id,
+            ),
+        )
+        return self.get_approval(approval_id)
+
+    def reject_approval(
+        self,
+        approval_id: str,
+    ) -> tuple[ToolApprovalRecord | None, bool]:
+        now = _as_text(_utcnow())
+        cursor = self._execute(
+            """
+            UPDATE tool_approvals
+            SET status = 'rejected', updated_at = ?, decided_at = ?
+            WHERE id = ? AND status = 'pending'
+            """,
+            (now, now, approval_id),
+        )
+        return self.get_approval(approval_id), cursor.rowcount == 1
+
     @staticmethod
     def _conversation_from_row(row: sqlite3.Row) -> ConversationRecord:
         return ConversationRecord(
@@ -406,6 +636,28 @@ class SQLiteRepository:
             finished_at=(
                 datetime.fromisoformat(row["finished_at"])
                 if row["finished_at"]
+                else None
+            ),
+        )
+
+    @staticmethod
+    def _approval_from_row(row: sqlite3.Row) -> ToolApprovalRecord:
+        return ToolApprovalRecord(
+            id=row["id"],
+            task_id=row["task_id"],
+            conversation_id=row["conversation_id"],
+            tool_call_id=row["tool_call_id"],
+            tool_name=row["tool_name"],
+            arguments=json.loads(row["arguments_json"] or "{}"),
+            status=row["status"],
+            result=row["result"],
+            error_code=row["error_code"],
+            error_message=row["error_message"],
+            created_at=datetime.fromisoformat(row["created_at"]),
+            updated_at=datetime.fromisoformat(row["updated_at"]),
+            decided_at=(
+                datetime.fromisoformat(row["decided_at"])
+                if row["decided_at"]
                 else None
             ),
         )

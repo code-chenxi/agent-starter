@@ -21,10 +21,11 @@ class ConversationNotFoundError(Exception):
     pass
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(slots=True)
 class ExecutionContext:
     conversation_id: str
     task_id: str
+    approval_id: str | None = None
 
 
 class AgentExecutionStore:
@@ -85,6 +86,25 @@ class AgentExecutionStore:
             )
             raise
 
+        if result.stopped_reason == "approval_required":
+            approval_step = next(
+                step
+                for step in result.steps
+                if step.status == "pending_approval"
+            )
+            approval = self.repository.create_approval_for_task(
+                context.task_id,
+                context.conversation_id,
+                tool_call_id=approval_step.tool_call_id,
+                tool_name=approval_step.tool,
+                arguments=approval_step.arguments,
+                steps=[step.model_dump(mode="json") for step in result.steps],
+                usage=result.usage.model_dump(),
+                model_calls=result.model_calls,
+            )
+            context.approval_id = approval.id
+            return result
+
         error = self.service.error_for(result)
         if error is not None:
             self.repository.fail_task(
@@ -135,18 +155,44 @@ class AgentExecutionStore:
                         result = AgentRunResult.model_validate(
                             event.data["result"]
                         )
-                        self.repository.add_message(
-                            context.conversation_id,
-                            "assistant",
-                            result.content or "",
-                        )
-                        self.repository.complete_task(
-                            context.task_id,
-                            output_text=result.content or "",
-                            steps=[step.model_dump(mode="json") for step in result.steps],
-                            usage=result.usage.model_dump(),
-                            model_calls=result.model_calls,
-                        )
+                        if result.stopped_reason == "approval_required":
+                            approval_step = next(
+                                step
+                                for step in result.steps
+                                if step.status == "pending_approval"
+                            )
+                            approval = self.repository.create_approval_for_task(
+                                context.task_id,
+                                context.conversation_id,
+                                tool_call_id=approval_step.tool_call_id,
+                                tool_name=approval_step.tool,
+                                arguments=approval_step.arguments,
+                                steps=[
+                                    step.model_dump(mode="json")
+                                    for step in result.steps
+                                ],
+                                usage=result.usage.model_dump(),
+                                model_calls=result.model_calls,
+                            )
+                            context.approval_id = approval.id
+                            event.data["approval_id"] = approval.id
+                            event.data["status"] = "approval_required"
+                        else:
+                            self.repository.add_message(
+                                context.conversation_id,
+                                "assistant",
+                                result.content or "",
+                            )
+                            self.repository.complete_task(
+                                context.task_id,
+                                output_text=result.content or "",
+                                steps=[
+                                    step.model_dump(mode="json")
+                                    for step in result.steps
+                                ],
+                                usage=result.usage.model_dump(),
+                                model_calls=result.model_calls,
+                            )
                     else:
                         result_data = event.data.get("result")
                         result = (

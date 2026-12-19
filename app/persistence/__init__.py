@@ -4,6 +4,7 @@ from app.persistence.models import (
     AgentTaskRecord,
     ConversationRecord,
     StoredMessage,
+    ToolApprovalRecord,
 )
 from app.persistence.repository import PersistenceError, SQLiteRepository
 
@@ -13,4 +14,5 @@ __all__ = [
     "PersistenceError",
     "SQLiteRepository",
     "StoredMessage",
+    "ToolApprovalRecord",
 ]
