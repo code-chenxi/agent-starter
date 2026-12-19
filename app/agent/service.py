@@ -90,6 +90,7 @@ class AgentService:
                         "ok": False,
                         "request_id": run_result.request_id,
                         "reason": run_result.stopped_reason,
+                        "result": run_result.model_dump(mode="json"),
                     },
                 )
                 return
