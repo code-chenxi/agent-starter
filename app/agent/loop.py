@@ -6,6 +6,7 @@ import json
 import logging
 from collections.abc import Iterable
 from time import perf_counter
+from uuid import uuid4
 
 from pydantic import ValidationError
 
@@ -49,6 +50,16 @@ def _add_usage(total: ModelUsage, current: ModelUsage) -> ModelUsage:
     )
 
 
+def _log_event(event: str, **fields: object) -> None:
+    logger.info(
+        json.dumps(
+            {"event": event, **fields},
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+    )
+
+
 class AgentLoop:
     def __init__(
         self,
@@ -67,7 +78,13 @@ class AgentLoop:
             registry.names() if allowed_tools is None else allowed_tools
         )
 
-    async def run(self, text: str) -> AgentRunResult:
+    async def run(
+        self,
+        text: str,
+        *,
+        request_id: str | None = None,
+    ) -> AgentRunResult:
+        active_request_id = request_id or uuid4().hex
         messages = [
             Message(role="system", content=SYSTEM_PROMPT),
             Message(role="user", content=text),
@@ -93,13 +110,22 @@ class AgentLoop:
             total_usage = _add_usage(total_usage, response.usage)
 
             if not response.tool_calls:
-                return AgentRunResult(
+                result = AgentRunResult(
+                    request_id=active_request_id,
                     content=response.content,
                     steps=steps,
                     model_calls=model_calls,
                     usage=total_usage,
                     stopped_reason="completed",
                 )
+                _log_event(
+                    "agent.run.finished",
+                    request_id=active_request_id,
+                    stopped_reason=result.stopped_reason,
+                    model_calls=model_calls,
+                    tool_steps=len(steps),
+                )
+                return result
 
             messages.append(
                 Message(
@@ -109,22 +135,36 @@ class AgentLoop:
                 )
             )
             for call in response.tool_calls:
-                step, tool_message = self._execute_call(call, len(steps) + 1)
+                step, tool_message = self._execute_call(
+                    call,
+                    len(steps) + 1,
+                    active_request_id,
+                )
                 steps.append(step)
                 messages.append(tool_message)
 
-        return AgentRunResult(
+        result = AgentRunResult(
+            request_id=active_request_id,
             content=None,
             steps=steps,
             model_calls=model_calls,
             usage=total_usage,
             stopped_reason="max_steps",
         )
+        _log_event(
+            "agent.run.finished",
+            request_id=active_request_id,
+            stopped_reason=result.stopped_reason,
+            model_calls=model_calls,
+            tool_steps=len(steps),
+        )
+        return result
 
     def _execute_call(
         self,
         call: ToolCall,
         step_number: int,
+        request_id: str,
     ) -> tuple[ToolExecutionStep, Message]:
         started = perf_counter()
         status = "completed"
@@ -168,6 +208,18 @@ class AgentLoop:
             error_code=error_code,
             error_message=error_message,
             duration_ms=duration_ms,
+        )
+        _log_event(
+            "agent.tool.executed",
+            request_id=request_id,
+            step=step.step,
+            tool_call_id=step.tool_call_id,
+            tool=step.tool,
+            status=step.status,
+            error_code=step.error_code,
+            duration_ms=step.duration_ms,
+            argument_keys=sorted(step.arguments),
+            argument_count=len(step.arguments),
         )
         if status == "completed":
             content = result or ""

@@ -104,6 +104,9 @@ class ModelResponse(BaseModel):
         blank_content = self.content is not None and not self.content.strip()
         if (self.content is None or blank_content) and not self.tool_calls:
             raise ValueError("model response must contain content or tool calls")
+        call_ids = [call.id for call in self.tool_calls]
+        if len(call_ids) != len(set(call_ids)):
+            raise ValueError("tool call IDs must be unique within a response")
         return self
 
 

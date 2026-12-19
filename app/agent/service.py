@@ -27,8 +27,13 @@ class AgentService:
             max_steps=max_steps,
         )
 
-    async def run(self, text: str) -> AgentRunResult:
-        return await self.loop.run(text)
+    async def run(
+        self,
+        text: str,
+        *,
+        request_id: str | None = None,
+    ) -> AgentRunResult:
+        return await self.loop.run(text, request_id=request_id)
 
     @staticmethod
     def error_for(run: AgentRunResult) -> ErrorSpec | None:
@@ -43,6 +48,7 @@ class AgentService:
     def to_response(run: AgentRunResult) -> dict:
         last_step = run.steps[-1] if run.steps else None
         return {
+            "request_id": run.request_id,
             "tool": last_step.tool if last_step and last_step.status == "completed" else None,
             "args": (
                 last_step.arguments

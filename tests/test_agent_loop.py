@@ -1,7 +1,10 @@
 import asyncio
+import json
+import logging
 from dataclasses import dataclass, field
 
-from pydantic import BaseModel
+import pytest
+from pydantic import BaseModel, ValidationError
 
 from app.agent.loop import AgentLoop
 from app.models.base import (
@@ -179,3 +182,39 @@ def test_loop_stops_at_maximum_model_steps():
     assert result.content is None
     assert result.model_calls == 2
     assert len(result.steps) == 2
+
+
+def test_loop_writes_structured_tool_and_run_logs(caplog):
+    caplog.set_level(logging.INFO, logger="app.agent.loop")
+    loop = AgentLoop(MockModelClient(), build_default_registry(), max_steps=4)
+
+    result = run(loop.run("multi 6*7 -> log review", request_id="request-123"))
+
+    events = [
+        json.loads(record.getMessage())
+        for record in caplog.records
+        if record.name == "app.agent.loop"
+    ]
+    tool_events = [event for event in events if event["event"] == "agent.tool.executed"]
+    finish_event = next(
+        event for event in events if event["event"] == "agent.run.finished"
+    )
+
+    assert [event["step"] for event in tool_events] == [1, 2]
+    assert [event["tool"] for event in tool_events] == ["calculator", "make_todo"]
+    assert all(event["request_id"] == "request-123" for event in tool_events)
+    assert all(event["status"] == "completed" for event in tool_events)
+    assert all(event["duration_ms"] >= 0 for event in tool_events)
+    assert tool_events[0]["argument_keys"] == ["expr"]
+    assert finish_event["tool_steps"] == 2
+    assert finish_event["request_id"] == result.request_id
+
+
+def test_duplicate_tool_call_ids_are_rejected():
+    with pytest.raises(ValidationError, match="unique"):
+        ModelResponse(
+            tool_calls=[
+                ToolCall(id="same", name="calculator", arguments={"expr": "1+1"}),
+                ToolCall(id="same", name="calculator", arguments={"expr": "2+2"}),
+            ]
+        )
