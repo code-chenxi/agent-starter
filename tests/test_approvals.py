@@ -1,0 +1,255 @@
+import asyncio
+import json
+import sqlite3
+
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+from app.agent.loop import AgentLoop
+from app.core.config import Settings
+from app.main import create_app
+from app.models.base import ModelResponse, ToolCall
+from app.models.mock import MockModelClient
+from app.persistence import SQLiteRepository
+from app.tools.registry import ToolRegistry, ToolSpec
+
+
+class DeleteArguments(BaseModel):
+    record_id: str
+
+
+class ScriptedToolModel(MockModelClient):
+    pass
+
+
+def approval_registry(calls: list[str]) -> ToolRegistry:
+    registry = ToolRegistry()
+
+    def delete(record_id: str) -> str:
+        calls.append(record_id)
+        return json.dumps(
+            {"record_id": record_id, "deleted": True},
+            separators=(",", ":"),
+        )
+
+    registry.register(
+        ToolSpec(
+            name="delete_record",
+            description="Delete a record after approval.",
+            arguments_model=DeleteArguments,
+            handler=delete,
+            requires_approval=True,
+        )
+    )
+    return registry
+
+
+def make_client(tmp_path, calls, database=None):
+    database = database or str(tmp_path / "agent.db")
+    application = create_app(
+        Settings(model_mode="mock", database_path=database),
+        model_client=MockModelClient(),
+        tool_registry=approval_registry(calls),
+    )
+    return application
+
+
+def test_agent_loop_stops_before_executing_approval_tool():
+    calls: list[str] = []
+    model = ScriptedToolModel()
+    loop = AgentLoop(
+        model,
+        approval_registry(calls),
+        max_steps=3,
+    )
+
+    result = asyncio.run(loop.run("delete record-9"))
+
+    assert result.stopped_reason == "approval_required"
+    assert calls == []
+    assert result.steps[0].status == "pending_approval"
+    assert result.steps[0].error_code == "APPROVAL_REQUIRED"
+    assert result.model_calls == 1
+
+
+def test_approve_executes_once_and_completes_task_and_conversation(tmp_path):
+    calls: list[str] = []
+    application = make_client(tmp_path, calls)
+
+    with TestClient(application) as client:
+        run = client.post(
+            "/agent",
+            json={"text": "delete record-42"},
+        )
+        assert run.status_code == 200
+        body = run.json()
+        assert body["status"] == "approval_required"
+        assert body["pending_action"] == {
+            "tool": "delete_record",
+            "arguments": {"record_id": "record-42"},
+        }
+        approval_id = body["approval_id"]
+        task_id = body["task_id"]
+        conversation_id = body["conversation_id"]
+        assert calls == []
+
+        pending = client.get(f"/approvals/{approval_id}").json()
+        assert pending["status"] == "pending"
+        assert client.get(f"/tasks/{task_id}").json()["status"] == "awaiting_approval"
+
+        approved = client.post(f"/approvals/{approval_id}/approve")
+        repeated = client.post(f"/approvals/{approval_id}/approve")
+        task = client.get(f"/tasks/{task_id}").json()
+        conversation = client.get(
+            f"/conversations/{conversation_id}"
+        ).json()
+
+    assert approved.status_code == 200
+    assert approved.json()["approval"]["status"] == "approved"
+    assert "deleted" in approved.json()["approval"]["result"]
+    assert repeated.status_code == 200
+    assert repeated.json()["approval"]["status"] == "approved"
+    assert calls == ["record-42"]
+    assert task["status"] == "completed"
+    assert [step["status"] for step in task["steps"]] == [
+        "pending_approval",
+        "completed",
+    ]
+    assert [message["role"] for message in conversation["messages"]] == [
+        "user",
+        "assistant",
+    ]
+
+
+def test_reject_prevents_execution_and_later_approve_is_ignored(tmp_path):
+    calls: list[str] = []
+    with TestClient(make_client(tmp_path, calls)) as client:
+        run = client.post(
+            "/agent",
+            json={"text": "delete record-7"},
+        ).json()
+        approval_id = run["approval_id"]
+        rejected = client.post(f"/approvals/{approval_id}/reject")
+        late_approve = client.post(f"/approvals/{approval_id}/approve")
+        task = client.get(f"/tasks/{run['task_id']}").json()
+
+    assert rejected.status_code == 200
+    assert rejected.json()["approval"]["status"] == "rejected"
+    assert late_approve.json()["approval"]["status"] == "rejected"
+    assert calls == []
+    assert task["status"] == "failed"
+    assert task["error_code"] == "TOOL_APPROVAL_REJECTED"
+
+
+def test_pending_approval_survives_restart_and_can_then_execute(tmp_path):
+    calls: list[str] = []
+    database = str(tmp_path / "restart-approval.db")
+    with TestClient(make_client(tmp_path, calls, database)) as first:
+        run = first.post(
+            "/agent",
+            json={"text": "delete record-restart"},
+        ).json()
+        assert calls == []
+
+    with TestClient(make_client(tmp_path, calls, database)) as restarted:
+        approved = restarted.post(
+            f"/approvals/{run['approval_id']}/approve"
+        )
+
+    assert approved.status_code == 200
+    assert approved.json()["approval"]["status"] == "approved"
+    assert calls == ["record-restart"]
+
+
+def test_missing_approval_returns_uniform_404(tmp_path):
+    with TestClient(make_client(tmp_path, [])) as client:
+        response = client.get(
+            "/approvals/missing",
+            headers={"X-Request-ID": "missing-approval"},
+        )
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "APPROVAL_NOT_FOUND"
+    assert response.json()["error"]["request_id"] == "missing-approval"
+
+
+def test_stream_stops_at_approval_and_persists_pending_action(tmp_path):
+    calls: list[str] = []
+    with TestClient(make_client(tmp_path, calls)) as client:
+        response = client.post(
+            "/agent/stream",
+            json={"text": "delete record-stream"},
+        )
+        done = json.loads(response.text.strip().split("\n\n")[-1].split("data: ", 1)[1])
+        task = client.get(f"/tasks/{done['task_id']}").json()
+        assert calls == []
+        approved = client.post(
+            f"/approvals/{done['approval_id']}/approve"
+        )
+
+    assert done["ok"] is True
+    assert done["status"] == "approval_required"
+    assert task["status"] == "awaiting_approval"
+    assert approved.json()["approval"]["status"] == "approved"
+    assert calls == ["record-stream"]
+
+
+def test_week5_database_is_migrated_without_losing_tasks(tmp_path):
+    database = tmp_path / "legacy.db"
+    connection = sqlite3.connect(database)
+    connection.executescript(
+        """
+        CREATE TABLE conversations (
+            id TEXT PRIMARY KEY,
+            title TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+        CREATE TABLE agent_tasks (
+            id TEXT PRIMARY KEY,
+            conversation_id TEXT NOT NULL,
+            request_id TEXT NOT NULL,
+            status TEXT NOT NULL
+                CHECK (status IN ('pending', 'running', 'completed', 'failed')),
+            input_text TEXT NOT NULL,
+            output_text TEXT,
+            error_code TEXT,
+            error_message TEXT,
+            steps_json TEXT NOT NULL DEFAULT '[]',
+            usage_json TEXT NOT NULL DEFAULT '{}',
+            model_calls INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            started_at TEXT,
+            finished_at TEXT
+        );
+        INSERT INTO conversations
+        VALUES ('conv-1', 'Legacy', '2026-12-19T00:00:00+00:00',
+                '2026-12-19T00:00:00+00:00');
+        INSERT INTO agent_tasks
+        VALUES ('task-1', 'conv-1', 'req-1', 'completed', 'hello', 'world',
+                NULL, NULL, '[]', '{}', 1, '2026-12-19T00:00:00+00:00',
+                '2026-12-19T00:00:01+00:00', '2026-12-19T00:00:00+00:00',
+                '2026-12-19T00:00:01+00:00');
+        """
+    )
+    connection.commit()
+    connection.close()
+
+    repository = SQLiteRepository(database)
+    restored = repository.get_task("task-1")
+    approval = repository.create_approval_for_task(
+        restored.id,
+        restored.conversation_id,
+        tool_call_id="call-1",
+        tool_name="delete_record",
+        arguments={"record_id": "legacy"},
+        steps=[],
+        usage={},
+        model_calls=1,
+    )
+
+    assert restored.status == "completed"
+    assert approval.status == "pending"
+    assert repository.get_task("task-1").status == "awaiting_approval"
+    repository.close()

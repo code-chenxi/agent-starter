@@ -83,6 +83,15 @@ def convert_units(value: float, from_unit: str, to_unit: str) -> str:
     return f"{value:g} {from_unit} = {converted:g} {to_unit}"
 
 
+def delete_record(record_id: str) -> str:
+    """Simulated destructive action used to exercise approval safety."""
+    return json.dumps(
+        {"record_id": record_id, "deleted": True},
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+
+
 TOOLS = {"calculator": calculator, "make_todo": make_todo}
 
 
