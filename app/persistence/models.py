@@ -22,6 +22,7 @@ ApprovalStatus = Literal[
     "rejected",
     "failed",
 ]
+ToolOperationStatus = Literal["in_progress", "completed", "failed"]
 
 
 class ConversationRecord(BaseModel):
@@ -79,3 +80,17 @@ class ToolApprovalRecord(BaseModel):
     created_at: datetime
     updated_at: datetime
     decided_at: datetime | None = None
+
+
+class ToolIdempotencyRecord(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    operation_key: str
+    tool_name: str
+    arguments_json: str
+    status: ToolOperationStatus
+    result: str | None = None
+    error_code: str | None = None
+    error_message: str | None = None
+    created_at: datetime
+    updated_at: datetime

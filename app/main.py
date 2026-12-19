@@ -85,7 +85,9 @@ def create_app(
 ) -> FastAPI:
     active_settings = settings or Settings.from_env()
     active_model_client = model_client or build_model_client(active_settings)
-    active_tool_registry = tool_registry or build_default_registry()
+    active_tool_registry = tool_registry or build_default_registry(
+        default_timeout_seconds=active_settings.tool_timeout_seconds,
+    )
     owns_repository = repository is None
     active_repository = repository or SQLiteRepository(active_settings.database_path)
     active_rag_service = rag_service or RagService(

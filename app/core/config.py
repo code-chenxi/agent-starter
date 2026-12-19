@@ -64,6 +64,7 @@ class Settings:
     model_timeout_seconds: float = 30.0
     model_max_attempts: int = 3
     model_retry_backoff_seconds: float = 0.25
+    tool_timeout_seconds: float = 10.0
     max_agent_steps: int = 6
     database_path: str = "data/agent.db"
     knowledge_dir: str = "knowledge"
@@ -83,6 +84,8 @@ class Settings:
             raise ValueError(
                 "model_retry_backoff_seconds must be between 0 and 10"
             )
+        if not 0 < self.tool_timeout_seconds <= 300:
+            raise ValueError("tool_timeout_seconds must be between 0 and 300")
         if not 1 <= self.max_agent_steps <= 20:
             raise ValueError("max_agent_steps must be between 1 and 20")
         normalized_orchestrator = self.orchestrator.strip().lower()
@@ -123,6 +126,11 @@ class Settings:
                 0.25,
                 0,
                 10,
+            ),
+            tool_timeout_seconds=_read_positive_float(
+                source,
+                "AGENT_TOOL_TIMEOUT_SECONDS",
+                10.0,
             ),
             max_agent_steps=_read_bounded_int(
                 source, "AGENT_AGENT_MAX_STEPS", 6, 1, 20

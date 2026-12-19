@@ -16,6 +16,7 @@ from app.persistence.models import (
     ConversationRecord,
     StoredMessage,
     ToolApprovalRecord,
+    ToolIdempotencyRecord,
 )
 
 AGENT_TASKS_DEFINITION = """
@@ -89,6 +90,19 @@ CREATE TABLE IF NOT EXISTS tool_approvals (
 
 CREATE INDEX IF NOT EXISTS idx_approvals_task
     ON tool_approvals(task_id, created_at);
+
+CREATE TABLE IF NOT EXISTS tool_idempotency (
+    operation_key TEXT PRIMARY KEY,
+    tool_name TEXT NOT NULL,
+    arguments_json TEXT NOT NULL,
+    status TEXT NOT NULL
+        CHECK (status IN ('in_progress', 'completed', 'failed')),
+    result TEXT,
+    error_code TEXT,
+    error_message TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
 """
 
 
@@ -593,6 +607,73 @@ class SQLiteRepository:
         )
         return self.get_approval(approval_id), cursor.rowcount == 1
 
+    def get_tool_operation(
+        self,
+        operation_key: str,
+    ) -> ToolIdempotencyRecord | None:
+        cursor = self._execute(
+            "SELECT * FROM tool_idempotency WHERE operation_key = ?",
+            (operation_key,),
+        )
+        row = cursor.fetchone()
+        return self._tool_operation_from_row(row) if row else None
+
+    def claim_tool_operation(
+        self,
+        operation_key: str,
+        tool_name: str,
+        arguments_json: str,
+    ) -> tuple[ToolIdempotencyRecord, bool]:
+        now = _as_text(_utcnow())
+
+        def operation(connection: sqlite3.Connection) -> bool:
+            cursor = connection.execute(
+                """
+                INSERT OR IGNORE INTO tool_idempotency (
+                    operation_key, tool_name, arguments_json, status,
+                    created_at, updated_at
+                )
+                VALUES (?, ?, ?, 'in_progress', ?, ?)
+                """,
+                (operation_key, tool_name, arguments_json, now, now),
+            )
+            return cursor.rowcount == 1
+
+        claimed = self._transaction(operation)
+        record = self.get_tool_operation(operation_key)
+        assert record is not None
+        return record, claimed
+
+    def finish_tool_operation(
+        self,
+        operation_key: str,
+        *,
+        status: str,
+        result: str | None = None,
+        error_code: str | None = None,
+        error_message: str | None = None,
+    ) -> ToolIdempotencyRecord | None:
+        if status not in {"completed", "failed"}:
+            raise ValueError("tool operation can only finish as completed or failed")
+        now = _as_text(_utcnow())
+        self._execute(
+            """
+            UPDATE tool_idempotency
+            SET status = ?, result = ?, error_code = ?, error_message = ?,
+                updated_at = ?
+            WHERE operation_key = ? AND status = 'in_progress'
+            """,
+            (
+                status,
+                result,
+                error_code,
+                error_message,
+                now,
+                operation_key,
+            ),
+        )
+        return self.get_tool_operation(operation_key)
+
     @staticmethod
     def _conversation_from_row(row: sqlite3.Row) -> ConversationRecord:
         return ConversationRecord(
@@ -660,4 +741,20 @@ class SQLiteRepository:
                 if row["decided_at"]
                 else None
             ),
+        )
+
+    @staticmethod
+    def _tool_operation_from_row(
+        row: sqlite3.Row,
+    ) -> ToolIdempotencyRecord:
+        return ToolIdempotencyRecord(
+            operation_key=row["operation_key"],
+            tool_name=row["tool_name"],
+            arguments_json=row["arguments_json"],
+            status=row["status"],
+            result=row["result"],
+            error_code=row["error_code"],
+            error_message=row["error_message"],
+            created_at=datetime.fromisoformat(row["created_at"]),
+            updated_at=datetime.fromisoformat(row["updated_at"]),
         )
