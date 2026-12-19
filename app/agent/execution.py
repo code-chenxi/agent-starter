@@ -8,6 +8,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
 from app.agent.models import AgentEvent, AgentRunResult
+from app.agent.runtime import AgentModelCallError
 from app.agent.service import AgentService
 from app.core.errors import ErrorSpec, model_error_spec
 from app.models.base import ModelClientError
@@ -69,7 +70,24 @@ class AgentExecutionStore:
         request_id: str,
     ) -> AgentRunResult:
         try:
-            result = await self.service.run(text, request_id=request_id)
+            result = await self.service.run_for_execution(
+                text,
+                request_id=request_id,
+            )
+        except AgentModelCallError as exc:
+            error = model_error_spec(exc.error)
+            self.repository.fail_task(
+                context.task_id,
+                error_code=error.code,
+                error_message=error.message,
+                steps=[
+                    step.model_dump(mode="json")
+                    for step in exc.result.steps
+                ],
+                usage=exc.result.usage.model_dump(),
+                model_calls=exc.result.model_calls,
+            )
+            raise exc.error from exc
         except asyncio.CancelledError:
             self._fail_quietly(
                 context.task_id,
