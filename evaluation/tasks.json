@@ -1,0 +1,339 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "simple-greeting",
+      "category": "simple",
+      "scenario": "normal",
+      "input": "hello",
+      "expected": {
+        "status": "completed",
+        "result_contains": "calc 12*8+5",
+        "tools": []
+      }
+    },
+    {
+      "id": "simple-capabilities",
+      "category": "simple",
+      "scenario": "normal",
+      "input": "what can you do",
+      "expected": {
+        "status": "completed",
+        "result_contains": "todo",
+        "tools": []
+      }
+    },
+    {
+      "id": "simple-unknown-request",
+      "category": "simple",
+      "scenario": "normal",
+      "input": "describe your tools",
+      "expected": {
+        "status": "completed",
+        "result_contains": "calc",
+        "tools": []
+      }
+    },
+    {
+      "id": "calc-basic",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "calc 6*7",
+      "expected": {
+        "status": "completed",
+        "result_equals": "42",
+        "tools": [
+          {"name": "calculator", "arguments": {"expr": "6*7"}}
+        ]
+      }
+    },
+    {
+      "id": "calc-precedence",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "calc 12*8+5",
+      "expected": {
+        "status": "completed",
+        "result_equals": "101",
+        "tools": [
+          {"name": "calculator", "arguments": {"expr": "12*8+5"}}
+        ]
+      }
+    },
+    {
+      "id": "todo-create",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "todo review docs",
+      "expected": {
+        "status": "completed",
+        "result_contains": "review docs",
+        "tools": [
+          {"name": "make_todo", "arguments": {"text": "review docs"}}
+        ]
+      }
+    },
+    {
+      "id": "wordcount-english",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "wordcount alpha beta gamma",
+      "expected": {
+        "status": "completed",
+        "result_contains": "\"words\":3",
+        "tools": [
+          {"name": "word_count", "arguments": {"text": "alpha beta gamma"}}
+        ]
+      }
+    },
+    {
+      "id": "wordcount-chinese",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "wordcount 你好世界",
+      "expected": {
+        "status": "completed",
+        "result_contains": "\"words\":4",
+        "tools": [
+          {"name": "word_count", "arguments": {"text": "你好世界"}}
+        ]
+      }
+    },
+    {
+      "id": "convert-km-m",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "convert 2 km m",
+      "expected": {
+        "status": "completed",
+        "result_equals": "2 km = 2000 m",
+        "tools": [
+          {
+            "name": "convert_units",
+            "arguments": {"value": 2, "from_unit": "km", "to_unit": "m"}
+          }
+        ]
+      }
+    },
+    {
+      "id": "convert-g-kg",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "convert 1500 g kg",
+      "expected": {
+        "status": "completed",
+        "result_contains": "1.5 kg",
+        "tools": [
+          {
+            "name": "convert_units",
+            "arguments": {"value": 1500, "from_unit": "g", "to_unit": "kg"}
+          }
+        ]
+      }
+    },
+    {
+      "id": "convert-c-f",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "convert 100 c f",
+      "expected": {
+        "status": "completed",
+        "result_contains": "212 f",
+        "tools": [
+          {
+            "name": "convert_units",
+            "arguments": {"value": 100, "from_unit": "c", "to_unit": "f"}
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-calc-todo",
+      "category": "multi_step",
+      "scenario": "normal",
+      "input": "multi 23*4 -> review plan",
+      "expected": {
+        "status": "completed",
+        "result_contains": "92",
+        "tools": [
+          {"name": "calculator", "arguments": {"expr": "23*4"}},
+          {"name": "make_todo", "arguments": {"text": "review plan: 92"}}
+        ]
+      }
+    },
+    {
+      "id": "multi-second-value",
+      "category": "multi_step",
+      "scenario": "normal",
+      "input": "multi 7*6 -> ship report",
+      "expected": {
+        "status": "completed",
+        "result_contains": "ship report: 42",
+        "tools": [
+          {"name": "calculator", "arguments": {"expr": "7*6"}},
+          {"name": "make_todo", "arguments": {"text": "ship report: 42"}}
+        ]
+      }
+    },
+    {
+      "id": "multi-chinese",
+      "category": "multi_step",
+      "scenario": "normal",
+      "input": "计算 23 乘以 4，然后把结果添加到待办事项中。",
+      "expected": {
+        "status": "completed",
+        "result_contains": "92",
+        "tools": [
+          {"name": "calculator", "arguments": {"expr": "23*4"}},
+          {"name": "make_todo", "arguments": {"text": "计算结果开会: 92"}}
+        ]
+      }
+    },
+    {
+      "id": "approval-delete",
+      "category": "approval",
+      "scenario": "normal",
+      "input": "delete record-42",
+      "expected": {
+        "status": "approval_required",
+        "tools": [
+          {"name": "delete_record", "arguments": {"record_id": "record-42"}}
+        ]
+      }
+    },
+    {
+      "id": "failure-div-zero",
+      "category": "anomalous",
+      "scenario": "normal",
+      "input": "calc 1/0",
+      "expected": {
+        "status": "error",
+        "error_code": "TOOL_EXECUTION_FAILED",
+        "tools": [
+          {"name": "calculator", "arguments": {"expr": "1/0"}}
+        ]
+      }
+    },
+    {
+      "id": "failure-calc-bool",
+      "category": "anomalous",
+      "scenario": "normal",
+      "input": "calc True+1",
+      "expected": {
+        "status": "error",
+        "error_code": "TOOL_EXECUTION_FAILED",
+        "tools": [
+          {"name": "calculator", "arguments": {"expr": "True+1"}}
+        ]
+      }
+    },
+    {
+      "id": "failure-calc-infinity",
+      "category": "anomalous",
+      "scenario": "normal",
+      "input": "calc 1e999",
+      "expected": {
+        "status": "error",
+        "error_code": "TOOL_EXECUTION_FAILED",
+        "tools": [
+          {"name": "calculator", "arguments": {"expr": "1e999"}}
+        ]
+      }
+    },
+    {
+      "id": "failure-calc-overflow",
+      "category": "anomalous",
+      "scenario": "normal",
+      "input": "calc 1e308*10",
+      "expected": {
+        "status": "error",
+        "error_code": "TOOL_EXECUTION_FAILED",
+        "tools": [
+          {"name": "calculator", "arguments": {"expr": "1e308*10"}}
+        ]
+      }
+    },
+    {
+      "id": "failure-convert-family",
+      "category": "anomalous",
+      "scenario": "normal",
+      "input": "convert 1 km kg",
+      "expected": {
+        "status": "error",
+        "error_code": "TOOL_ARGUMENTS_INVALID",
+        "tools": [
+          {
+            "name": "convert_units",
+            "arguments": {"value": 1, "from_unit": "km", "to_unit": "kg"}
+          }
+        ]
+      }
+    },
+    {
+      "id": "failure-convert-number",
+      "category": "anomalous",
+      "scenario": "normal",
+      "input": "convert not-a-number km m",
+      "expected": {
+        "status": "error",
+        "error_code": "TOOL_ARGUMENTS_INVALID",
+        "tools": [
+          {
+            "name": "convert_units",
+            "arguments": {
+              "value": "not-a-number",
+              "from_unit": "km",
+              "to_unit": "m"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "failure-unknown-tool",
+      "category": "failure",
+      "scenario": "unknown_tool",
+      "input": "use an unavailable tool",
+      "expected": {
+        "status": "error",
+        "error_code": "TOOL_NOT_FOUND",
+        "tools": [
+          {"name": "missing_tool", "arguments": {"target": "x"}}
+        ]
+      }
+    },
+    {
+      "id": "failure-model-timeout",
+      "category": "failure",
+      "scenario": "model_timeout",
+      "input": "trigger a timeout",
+      "expected": {
+        "status": "error",
+        "error_code": "MODEL_TIMEOUT",
+        "tools": []
+      }
+    },
+    {
+      "id": "failure-provider-transient",
+      "category": "failure",
+      "scenario": "model_transient",
+      "input": "trigger a provider outage",
+      "expected": {
+        "status": "error",
+        "error_code": "MODEL_PROVIDER_UNAVAILABLE",
+        "tools": []
+      }
+    },
+    {
+      "id": "failure-invalid-model-output",
+      "category": "failure",
+      "scenario": "invalid_model_output",
+      "input": "trigger invalid model output",
+      "expected": {
+        "status": "error",
+        "error_code": "MODEL_OUTPUT_INVALID",
+        "tools": []
+      }
+    }
+  ]
+}
