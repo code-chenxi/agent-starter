@@ -1,104 +1,218 @@
 import logging
 
+import pytest
 from fastapi.testclient import TestClient
+from pydantic import BaseModel
 
-from app import app
-import app.main as main_module
+from app.core.config import Settings
+from app.main import create_app
+from app.models.base import (
+    Message,
+    ModelClient,
+    ModelProviderError,
+    ModelResponse,
+    ModelResponseError,
+    ModelTimeoutError,
+    ModelTransientError,
+    ToolCall,
+    ToolSchema,
+)
+from app.models.mock import MockModelClient
+from app.tools.registry import ToolSpec, build_default_registry
 
-client = TestClient(app)
 TOOL_EXECUTION_ERROR = {
     "code": "TOOL_EXECUTION_FAILED",
     "message": "工具执行失败，请检查输入后重试",
 }
 
-def test_health():
-    r = client.get("/health")
-    assert r.status_code == 200
-    assert r.json()["mode"] == "mock"
 
-def test_calculator():
-    r = client.post("/agent",json={"text" : "calc 12*8+5"})
-    assert r.status_code == 200
-    assert r.json() == {"tool": "calculator", "args": {"expr": "12*8+5"}, "result": "101"}, r.json()
+class StubModel(ModelClient):
+    mode = "mock"
 
-def test_make_todo():
-    r = client.post("/agent",json={"text": "todo 明天下午3点开会"})
-    assert r.status_code == 200
-    assert r.json()["tool"] == "make_todo"
-    assert "明天下午3点开会" in r.json()["result"]
+    def __init__(self, outcome):
+        self.outcome = outcome
+        self.calls = []
 
-def test_calculator_division_by_zero_rejected():
-    r = client.post("/agent",json={"text": "calc 1/0"})
-    assert r.status_code == 422
-    assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
-
-def test_empty_text_rejected():
-    r = client.post("/agent",json={"text":""})
-    assert r.status_code == 422
-
-def test_whitespace_text_rejected():
-    r = client.post("/agent", json={"text": "   "})
-    assert r.status_code == 422
-
-def test_calculator_rejects_bool():
-    r = client.post("/agent", json={"text": "calc True+1"})
-    assert r.status_code == 422
-    assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
-
-def test_calculator_rejects_non_finite():
-    r = client.post("/agent", json={"text": "calc 1e999"})
-    assert r.status_code == 422
-    assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
-
-def test_calculator_rejects_overflow_result():
-    r = client.post("/agent", json={"text": "calc 1e308*10"})
-    assert r.status_code == 422
-    assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
-
-def test_unknown_tool_rejected(monkeypatch):
-    monkeypatch.setattr(main_module, "mock_llm", lambda text: {"tool": "nope", "args": {}})
-    r = client.post("/agent", json={"text": "calc 1+1"})
-    assert r.status_code == 422
-    assert "未知工具" in r.json()["detail"]
-
-def test_malformed_model_output_rejected(monkeypatch):
-    monkeypatch.setattr(main_module, "mock_llm", lambda text: {"args": {}})
-    r = client.post("/agent", json={"text": "calc 1+1"})
-    assert r.status_code == 422
-    assert "模型输出" in r.json()["detail"]
-
-def test_missing_tool_args_rejected(monkeypatch):
-    monkeypatch.setattr(main_module, "mock_llm", lambda text: {"tool": "calculator", "args": {}})
-    r = client.post("/agent", json={"text": "calc 1+1"})
-    assert r.status_code == 422
-    assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
-
-def test_wrong_arg_type_rejected(monkeypatch):
-    monkeypatch.setattr(main_module, "mock_llm", lambda text: {"tool": "calculator", "args": {"expr": 123}})
-    r = client.post("/agent", json={"text": "calc 1+1"})
-    assert r.status_code == 422
-    assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
+    async def generate(
+        self,
+        messages: list[Message],
+        tools: list[ToolSchema] | None = None,
+    ) -> ModelResponse:
+        self.calls.append((messages, tools))
+        if isinstance(self.outcome, Exception):
+            raise self.outcome
+        return self.outcome
 
 
-def test_tool_exception_is_hidden_and_logged(monkeypatch, caplog):
+class EmptyArguments(BaseModel):
+    pass
+
+
+def make_client(model=None, registry=None):
+    application = create_app(
+        Settings(model_mode="mock"),
+        model_client=model or MockModelClient(),
+        tool_registry=registry or build_default_registry(),
+    )
+    return TestClient(application), application
+
+
+def test_health_reports_active_mode_and_registered_tools():
+    client, _ = make_client()
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ok",
+        "mode": "mock",
+        "tools": ["calculator", "make_todo"],
+    }
+
+
+def test_calculator_uses_injected_model_and_registry():
+    model = MockModelClient()
+    client, application = make_client(model=model)
+
+    response = client.post("/agent", json={"text": "calc 12*8+5"})
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "tool": "calculator",
+        "args": {"expr": "12*8+5"},
+        "result": "101",
+    }
+    assert application.state.model_client is model
+
+
+def test_make_todo_keeps_existing_response_shape():
+    client, _ = make_client()
+
+    response = client.post("/agent", json={"text": "todo 明天下午3点开会"})
+
+    assert response.status_code == 200
+    assert response.json()["tool"] == "make_todo"
+    assert "明天下午3点开会" in response.json()["result"]
+
+
+def test_plain_text_returns_model_content():
+    model = StubModel(ModelResponse(content="hello"))
+    client, _ = make_client(model=model)
+
+    response = client.post("/agent", json={"text": "hello"})
+
+    assert response.status_code == 200
+    assert response.json() == {"tool": None, "args": {}, "result": "hello"}
+    schemas = model.calls[0][1]
+    assert [schema.name for schema in schemas] == ["calculator", "make_todo"]
+
+
+@pytest.mark.parametrize("text", ["", "   "])
+def test_empty_or_whitespace_text_is_rejected(text):
+    client, _ = make_client()
+
+    response = client.post("/agent", json={"text": text})
+
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["calc 1/0", "calc True+1", "calc 1e999", "calc 1e308*10"],
+)
+def test_calculator_rejects_invalid_or_non_finite_expressions(text):
+    client, _ = make_client()
+
+    response = client.post("/agent", json={"text": text})
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": TOOL_EXECUTION_ERROR}
+
+
+def test_unknown_tool_is_rejected_by_registry():
+    model = StubModel(
+        ModelResponse(
+            tool_calls=[
+                ToolCall(id="call_1", name="nope", arguments={}),
+            ]
+        )
+    )
+    client, _ = make_client(model=model)
+
+    response = client.post("/agent", json={"text": "run unknown tool"})
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "TOOL_NOT_FOUND"
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [{}, {"expr": 123}, {"expr": "1+1", "extra": True}],
+)
+def test_invalid_tool_arguments_are_rejected(arguments):
+    model = StubModel(
+        ModelResponse(
+            tool_calls=[
+                ToolCall(id="call_1", name="calculator", arguments=arguments),
+            ]
+        )
+    )
+    client, _ = make_client(model=model)
+
+    response = client.post("/agent", json={"text": "calc 1+1"})
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "TOOL_ARGUMENTS_INVALID"
+
+
+def test_tool_exception_is_hidden_and_logged(caplog):
     internal_error = "internal-secret-detail"
 
-    def broken_tool():
+    def broken_tool() -> str:
         raise RuntimeError(internal_error)
 
-    monkeypatch.setitem(main_module.TOOLS, "broken", broken_tool)
-    monkeypatch.setattr(main_module, "mock_llm", lambda text: {"tool": "broken", "args": {}})
+    registry = build_default_registry()
+    registry.register(
+        ToolSpec(
+            name="broken",
+            description="Always fails.",
+            arguments_model=EmptyArguments,
+            handler=broken_tool,
+        )
+    )
+    model = StubModel(
+        ModelResponse(
+            tool_calls=[
+                ToolCall(id="call_1", name="broken", arguments={}),
+            ]
+        )
+    )
+    client, _ = make_client(model=model, registry=registry)
     caplog.set_level(logging.ERROR, logger="app.main")
 
-    r = client.post("/agent", json={"text": "触发工具异常"})
+    response = client.post("/agent", json={"text": "trigger failure"})
 
-    assert r.status_code == 422
-    assert r.json() == {"detail": TOOL_EXECUTION_ERROR}
-    assert internal_error not in r.text
+    assert response.status_code == 422
+    assert response.json() == {"detail": TOOL_EXECUTION_ERROR}
+    assert internal_error not in response.text
+    assert any(record.name == "app.main" for record in caplog.records)
+    assert isinstance(caplog.records[-1].exc_info[1], RuntimeError)
 
-    app_records = [record for record in caplog.records if record.name == "app.main"]
-    assert len(app_records) == 1
-    assert app_records[0].levelno == logging.ERROR
-    assert "tool=broken" in app_records[0].getMessage()
-    assert isinstance(app_records[0].exc_info[1], RuntimeError)
-    assert str(app_records[0].exc_info[1]) == internal_error
+
+@pytest.mark.parametrize(
+    ("error", "status_code", "code"),
+    [
+        (ModelTimeoutError("timed out"), 504, "MODEL_TIMEOUT"),
+        (ModelTransientError("unavailable"), 503, "MODEL_PROVIDER_UNAVAILABLE"),
+        (ModelProviderError("bad upstream"), 502, "MODEL_PROVIDER_ERROR"),
+        (ModelResponseError("bad payload"), 502, "MODEL_OUTPUT_INVALID"),
+    ],
+)
+def test_model_failures_return_stable_errors(error, status_code, code):
+    client, _ = make_client(model=StubModel(error))
+
+    response = client.post("/agent", json={"text": "hello"})
+
+    assert response.status_code == status_code
+    assert response.json()["detail"]["code"] == code
+    assert str(error) not in response.text

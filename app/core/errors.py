@@ -1,0 +1,100 @@
+"""Stable public error descriptions for API boundaries."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from fastapi import HTTPException
+
+from app.models.base import (
+    ModelClientError,
+    ModelConfigurationError,
+    ModelProviderError,
+    ModelResponseError,
+    ModelTimeoutError,
+    ModelTransientError,
+)
+from app.tools.registry import (
+    ToolArgumentsError,
+    ToolNotFoundError,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class ErrorSpec:
+    status_code: int
+    code: str
+    message: str
+
+    def to_detail(self) -> dict[str, str]:
+        return {"code": self.code, "message": self.message}
+
+    def to_http_exception(self) -> HTTPException:
+        return HTTPException(
+            status_code=self.status_code,
+            detail=self.to_detail(),
+        )
+
+
+TOOL_NOT_FOUND = ErrorSpec(
+    status_code=422,
+    code="TOOL_NOT_FOUND",
+    message="未知工具",
+)
+TOOL_ARGUMENTS_INVALID = ErrorSpec(
+    status_code=422,
+    code="TOOL_ARGUMENTS_INVALID",
+    message="工具参数不合法",
+)
+TOOL_EXECUTION_FAILED = ErrorSpec(
+    status_code=422,
+    code="TOOL_EXECUTION_FAILED",
+    message="工具执行失败，请检查输入后重试",
+)
+MODEL_OUTPUT_INVALID = ErrorSpec(
+    status_code=502,
+    code="MODEL_OUTPUT_INVALID",
+    message="模型输出结构不合法",
+)
+MODEL_TIMEOUT = ErrorSpec(
+    status_code=504,
+    code="MODEL_TIMEOUT",
+    message="模型请求超时，请稍后重试",
+)
+MODEL_TRANSIENT = ErrorSpec(
+    status_code=503,
+    code="MODEL_PROVIDER_UNAVAILABLE",
+    message="模型服务暂时不可用，请稍后重试",
+)
+MODEL_PROVIDER = ErrorSpec(
+    status_code=502,
+    code="MODEL_PROVIDER_ERROR",
+    message="模型服务调用失败",
+)
+MODEL_CONFIGURATION = ErrorSpec(
+    status_code=500,
+    code="MODEL_CONFIGURATION_ERROR",
+    message="模型配置无效",
+)
+
+
+def model_error_spec(error: ModelClientError) -> ErrorSpec:
+    if isinstance(error, ModelTimeoutError):
+        return MODEL_TIMEOUT
+    if isinstance(error, ModelTransientError):
+        return MODEL_TRANSIENT
+    if isinstance(error, ModelResponseError):
+        return MODEL_OUTPUT_INVALID
+    if isinstance(error, ModelConfigurationError):
+        return MODEL_CONFIGURATION
+    if isinstance(error, ModelProviderError):
+        return MODEL_PROVIDER
+    return MODEL_PROVIDER
+
+
+def tool_error_spec(error: Exception) -> ErrorSpec | None:
+    if isinstance(error, ToolNotFoundError):
+        return TOOL_NOT_FOUND
+    if isinstance(error, ToolArgumentsError):
+        return TOOL_ARGUMENTS_INVALID
+    return None
