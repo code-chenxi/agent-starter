@@ -24,6 +24,8 @@ from app.core.error_handlers import register_error_handlers
 from app.core.errors import (
     APPROVAL_NOT_FOUND,
     CONVERSATION_NOT_FOUND,
+    KNOWLEDGE_BASE_EMPTY,
+    KNOWLEDGE_UNAVAILABLE,
     PERSISTENCE_UNAVAILABLE,
     TASK_NOT_FOUND,
     model_error_spec,
@@ -33,6 +35,12 @@ from app.models.factory import build_model_client
 from app.observability.context import get_request_id
 from app.observability.middleware import RequestContextMiddleware
 from app.persistence import PersistenceError, SQLiteRepository
+from app.rag import (
+    KnowledgeBaseEmptyError,
+    KnowledgeQueryRequest,
+    KnowledgeUnavailableError,
+    RagService,
+)
 from app.tools.registry import ToolRegistry, build_default_registry
 
 logger = logging.getLogger(__name__)
@@ -73,12 +81,17 @@ def create_app(
     model_client: ModelClient | None = None,
     tool_registry: ToolRegistry | None = None,
     repository: SQLiteRepository | None = None,
+    rag_service: RagService | None = None,
 ) -> FastAPI:
     active_settings = settings or Settings.from_env()
     active_model_client = model_client or build_model_client(active_settings)
     active_tool_registry = tool_registry or build_default_registry()
     owns_repository = repository is None
     active_repository = repository or SQLiteRepository(active_settings.database_path)
+    active_rag_service = rag_service or RagService(
+        active_settings.knowledge_path,
+        active_model_client,
+    )
 
     @asynccontextmanager
     async def lifespan(application: FastAPI):
@@ -98,6 +111,7 @@ def create_app(
     application.state.model_client = active_model_client
     application.state.tool_registry = active_tool_registry
     application.state.repository = active_repository
+    application.state.rag_service = active_rag_service
 
     def log_persistence_failure(
         operation: str,
@@ -281,6 +295,30 @@ def create_app(
                 "X-Accel-Buffering": "no",
             },
         )
+
+    @application.get("/knowledge/status")
+    def knowledge_status() -> dict:
+        return active_rag_service.status().model_dump(mode="json")
+
+    @application.post("/knowledge/query")
+    async def knowledge_query(body: KnowledgeQueryRequest) -> dict:
+        try:
+            result = await active_rag_service.query(
+                body.question,
+                top_k=body.top_k,
+            )
+        except KnowledgeBaseEmptyError:
+            raise KNOWLEDGE_BASE_EMPTY.to_http_exception() from None
+        except KnowledgeUnavailableError:
+            raise KNOWLEDGE_UNAVAILABLE.to_http_exception() from None
+        except ModelClientError as exc:
+            logger.warning(
+                "Knowledge model call failed: mode=%s code=%s",
+                active_settings.effective_model_mode,
+                exc.code,
+            )
+            raise model_error_spec(exc).to_http_exception() from None
+        return result.model_dump(mode="json")
 
     @application.get("/tasks/{task_id}")
     def get_task(task_id: str) -> dict:
