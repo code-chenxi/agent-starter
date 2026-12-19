@@ -4,11 +4,12 @@
 Tool Calling、SSE、SQLite 和人工审批，逐步迭代到评估、RAG、MCP、可选
 LangGraph、可靠性、可观测性与容器部署。默认完全离线，测试不需要 API Key。
 
+[计划工作台](https://code-chenxi.github.io/agent-starter/) ·
 [架构](docs/architecture.md) · [五分钟演示](docs/demo.md) ·
 [每周记录](docs/weekly/README.md) ·
 [12 周计划](docs/roadmap/03-python_agent_12_week_execution_plan.md)
 
-当前状态：第 1–11 周已完成；第 12 周正在完成最终验收与静态计划工作台。
+当前状态：12 周计划已完成，最终验收、回归报告与 GitHub Pages 工作台均已交付。
 
 ## 项目范围
 
@@ -48,7 +49,9 @@ Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK�
   可配置 Token 成本估算。
 - 部署：非 root 镜像、只读根文件系统、SQLite 命名卷、localhost-only 绑定、
   离线配置校验与 HTTP 冒烟。
-- 测试：234 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 计划工作台：从结构化进度数据生成的静态页面，展示 12 周里程碑、62 个任务、
+  Issue/PR、测试状态与筛选，不需要后端或外部 CDN。
+- 测试：249 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -68,6 +71,7 @@ app/
   evaluation/              固定任务 Runner 与报告生成
   observability/           请求上下文、日志、轨迹、失败分类与成本
   deployment/              容器配置检查与 HTTP 冒烟
+  workbench/               12 周进度 Schema、HTML 生成器与 CLI
 knowledge/                 默认本地 Markdown 语料
 evaluation/                固定任务、RAG 语料与问题集
 tests/                     离线 pytest 测试
@@ -76,6 +80,8 @@ docs/weekly/               每周任务、验收、运行与限制
 docs/reports/              可复现评估与基准报告
 docs/architecture.md       架构、请求流与信任边界
 docs/demo.md               3–5 分钟演示脚本
+docs/workbench/            结构化进度数据、静态页面、样式与筛选脚本
+.github/workflows/pages.yml  Pages 测试、构建、校验与部署
 examples/                  仅保留自学示例，不属于应用实现
 Dockerfile                 非 root 生产容器镜像
 compose.yaml               本地安全绑定、健康检查与持久化卷
@@ -174,6 +180,25 @@ docker compose up -d --force-recreate
 `docker compose down` 保留数据卷；只有显式使用 `--volumes` 才会删除数据库。
 未认证 API 不应由该 Compose 文件直接暴露到公网。
 
+## 计划工作台
+
+在线地址：<https://code-chenxi.github.io/agent-starter/>
+
+页面由 `docs/workbench/progress.json` 生成，包含 12 个里程碑、62 个任务的
+状态、Issue/PR 链接和每周测试数；支持标题搜索与状态筛选，无后端、无 CDN。
+
+本地重新生成并预览：
+
+```bash
+.venv/bin/python -m app.workbench \
+  --data docs/workbench/progress.json \
+  --output docs/workbench/index.html
+.venv/bin/python -m http.server 8080 --directory docs/workbench
+```
+
+打开 `http://127.0.0.1:8080/`。GitHub Actions 在 `main` 变更后运行全量测试、
+重新生成并校验页面，再部署 `docs/workbench`。
+
 ## API 速览
 
 | 方法与路径 | 用途 |
@@ -201,7 +226,7 @@ docker compose up -d --force-recreate
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`234 passed`。
+当前预期：`249 passed`。
 
 固定 25 任务评估：
 
@@ -253,6 +278,8 @@ docker compose up -d --force-recreate
 ## 已知限制
 
 - 当前执行环境没有 Docker CLI，镜像构建与实际容器重启需在 Docker 主机复验。
+- 没有在本环境发起真实模型供应商请求；兼容客户端由 MockTransport 和注入客户端
+  覆盖，运行密钥由部署者提供。
 - Compose 仅面向本机演示；公网部署仍需认证、TLS、限流和外部密钥管理。
 - RAG 是小型语料的 BM25；同义改写召回有限，不支持文档上传或向量检索。
 - 服务使用单进程 SQLite 设计，没有任务队列、分布式锁或多租户隔离。
@@ -272,6 +299,6 @@ docker compose up -d --force-recreate
 - 第 9 周：选择 LangGraph 可选编排并验证手动一致性。
 - 第 10 周：有限重试、超时、幂等、取消、轨迹和成本。
 - 第 11 周：Docker/Compose、SQLite 卷、校验与冒烟。
-- 第 12 周：文档、最终验证、静态计划工作台与 Pages。
+- 第 12 周：最终文档与演示、回归报告、静态计划工作台和 GitHub Pages。
 
 每日任务、验收原文、运行命令和限制见 [每周记录](docs/weekly/README.md)。

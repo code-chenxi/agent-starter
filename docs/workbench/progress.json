@@ -211,10 +211,10 @@
       "number": 12,
       "title": "Project wrap-up and release",
       "period": "2026-12-19",
-      "status": "in_progress",
+      "status": "completed",
       "summary": "Consolidate documentation, final verification, and a static plan workbench.",
-      "tests_passed": 248,
-      "test_note": null,
+      "tests_passed": 249,
+      "test_note": "Static workbench is live; live provider and Docker runtime checks remain environment-dependent.",
       "doc": "docs/weekly/WEEK12.md",
       "milestone": 12,
       "tasks": [
@@ -222,7 +222,7 @@
         {"id": "W12-T02", "title": "Rerun final evaluations and save regression report", "status": "completed", "issue": 168, "pr": 173},
         {"id": "W12-T03", "title": "Add structured workbench data and static generator", "status": "completed", "issue": 169, "pr": 174},
         {"id": "W12-T04", "title": "Build the static workbench and deploy GitHub Pages", "status": "completed", "issue": 170, "pr": 175},
-        {"id": "W12-T05", "title": "Complete final acceptance and release handoff", "status": "pending", "issue": 171, "pr": null}
+        {"id": "W12-T05", "title": "Complete final acceptance and release handoff", "status": "completed", "issue": 171, "pr": null}
       ]
     }
   ]
