@@ -1,0 +1,952 @@
+{
+  "schema_version": 1,
+  "dataset_version": 1,
+  "pricing": {
+    "prompt_per_million": 0.5,
+    "completion_per_million": 1.5
+  },
+  "metrics": {
+    "total_tasks": 25,
+    "passed_tasks": 25,
+    "failed_tasks": 0,
+    "task_success_rate": 1.0,
+    "tool_tasks": 19,
+    "tool_selection_passed": 19,
+    "tool_selection_accuracy": 1.0,
+    "argument_tasks": 19,
+    "argument_passed": 19,
+    "argument_accuracy": 1.0,
+    "exception_tasks": 10,
+    "exception_passed": 10,
+    "exception_pass_rate": 1.0,
+    "average_latency_ms": 2.213,
+    "total_prompt_tokens": 1199,
+    "total_completion_tokens": 341,
+    "total_tokens": 1540,
+    "total_cost_usd": 0.001111,
+    "average_cost_usd": 4.444e-05
+  },
+  "results": [
+    {
+      "id": "simple-greeting",
+      "category": "simple",
+      "scenario": "normal",
+      "input": "hello",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "completed",
+      "actual_status": "completed",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [],
+      "actual_tools": [],
+      "result": "试试 calc 12*8+5、todo 明天下午3点开会，或 multi 23*4 -> 开会",
+      "failure_reasons": [],
+      "latency_ms": 4.267,
+      "usage": {
+        "prompt_tokens": 34,
+        "completion_tokens": 3,
+        "total_tokens": 37
+      },
+      "cost_usd": 2.15e-05
+    },
+    {
+      "id": "simple-capabilities",
+      "category": "simple",
+      "scenario": "normal",
+      "input": "what can you do",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "completed",
+      "actual_status": "completed",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [],
+      "actual_tools": [],
+      "result": "试试 calc 12*8+5、todo 明天下午3点开会，或 multi 23*4 -> 开会",
+      "failure_reasons": [],
+      "latency_ms": 1.289,
+      "usage": {
+        "prompt_tokens": 36,
+        "completion_tokens": 3,
+        "total_tokens": 39
+      },
+      "cost_usd": 2.25e-05
+    },
+    {
+      "id": "simple-unknown-request",
+      "category": "simple",
+      "scenario": "normal",
+      "input": "describe your tools",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "completed",
+      "actual_status": "completed",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [],
+      "actual_tools": [],
+      "result": "试试 calc 12*8+5、todo 明天下午3点开会，或 multi 23*4 -> 开会",
+      "failure_reasons": [],
+      "latency_ms": 0.978,
+      "usage": {
+        "prompt_tokens": 37,
+        "completion_tokens": 3,
+        "total_tokens": 40
+      },
+      "cost_usd": 2.3e-05
+    },
+    {
+      "id": "calc-basic",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "calc 6*7",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "completed",
+      "actual_status": "completed",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [
+        "calculator"
+      ],
+      "actual_tools": [
+        {
+          "name": "calculator",
+          "arguments": {
+            "expr": "6*7"
+          },
+          "status": "completed",
+          "error_code": null
+        }
+      ],
+      "result": "42",
+      "failure_reasons": [],
+      "latency_ms": 1.375,
+      "usage": {
+        "prompt_tokens": 47,
+        "completion_tokens": 7,
+        "total_tokens": 54
+      },
+      "cost_usd": 3.4e-05
+    },
+    {
+      "id": "calc-precedence",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "calc 12*8+5",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "completed",
+      "actual_status": "completed",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [
+        "calculator"
+      ],
+      "actual_tools": [
+        {
+          "name": "calculator",
+          "arguments": {
+            "expr": "12*8+5"
+          },
+          "status": "completed",
+          "error_code": null
+        }
+      ],
+      "result": "101",
+      "failure_reasons": [],
+      "latency_ms": 1.077,
+      "usage": {
+        "prompt_tokens": 48,
+        "completion_tokens": 7,
+        "total_tokens": 55
+      },
+      "cost_usd": 3.45e-05
+    },
+    {
+      "id": "todo-create",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "todo review docs",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "completed",
+      "actual_status": "completed",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [
+        "make_todo"
+      ],
+      "actual_tools": [
+        {
+          "name": "make_todo",
+          "arguments": {
+            "text": "review docs"
+          },
+          "status": "completed",
+          "error_code": null
+        }
+      ],
+      "result": "{\"task\": \"review docs\", \"status\": \"pending\"}",
+      "failure_reasons": [],
+      "latency_ms": 1.219,
+      "usage": {
+        "prompt_tokens": 59,
+        "completion_tokens": 17,
+        "total_tokens": 76
+      },
+      "cost_usd": 5.5e-05
+    },
+    {
+      "id": "wordcount-english",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "wordcount alpha beta gamma",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "completed",
+      "actual_status": "completed",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [
+        "word_count"
+      ],
+      "actual_tools": [
+        {
+          "name": "word_count",
+          "arguments": {
+            "text": "alpha beta gamma"
+          },
+          "status": "completed",
+          "error_code": null
+        }
+      ],
+      "result": "{\"words\":3,\"characters\":16}",
+      "failure_reasons": [],
+      "latency_ms": 2.124,
+      "usage": {
+        "prompt_tokens": 58,
+        "completion_tokens": 12,
+        "total_tokens": 70
+      },
+      "cost_usd": 4.7e-05
+    },
+    {
+      "id": "wordcount-chinese",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "wordcount 你好世界",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "completed",
+      "actual_status": "completed",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [
+        "word_count"
+      ],
+      "actual_tools": [
+        {
+          "name": "word_count",
+          "arguments": {
+            "text": "你好世界"
+          },
+          "status": "completed",
+          "error_code": null
+        }
+      ],
+      "result": "{\"words\":4,\"characters\":4}",
+      "failure_reasons": [],
+      "latency_ms": 1.223,
+      "usage": {
+        "prompt_tokens": 54,
+        "completion_tokens": 12,
+        "total_tokens": 66
+      },
+      "cost_usd": 4.5e-05
+    },
+    {
+      "id": "convert-km-m",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "convert 2 km m",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "completed",
+      "actual_status": "completed",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [
+        "convert_units"
+      ],
+      "actual_tools": [
+        {
+          "name": "convert_units",
+          "arguments": {
+            "value": 2.0,
+            "from_unit": "km",
+            "to_unit": "m"
+          },
+          "status": "completed",
+          "error_code": null
+        }
+      ],
+      "result": "2 km = 2000 m",
+      "failure_reasons": [],
+      "latency_ms": 1.28,
+      "usage": {
+        "prompt_tokens": 51,
+        "completion_tokens": 9,
+        "total_tokens": 60
+      },
+      "cost_usd": 3.9e-05
+    },
+    {
+      "id": "convert-g-kg",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "convert 1500 g kg",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "completed",
+      "actual_status": "completed",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [
+        "convert_units"
+      ],
+      "actual_tools": [
+        {
+          "name": "convert_units",
+          "arguments": {
+            "value": 1500.0,
+            "from_unit": "g",
+            "to_unit": "kg"
+          },
+          "status": "completed",
+          "error_code": null
+        }
+      ],
+      "result": "1500 g = 1.5 kg",
+      "failure_reasons": [],
+      "latency_ms": 1.028,
+      "usage": {
+        "prompt_tokens": 52,
+        "completion_tokens": 9,
+        "total_tokens": 61
+      },
+      "cost_usd": 3.95e-05
+    },
+    {
+      "id": "convert-c-f",
+      "category": "tool_selection",
+      "scenario": "normal",
+      "input": "convert 100 c f",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "completed",
+      "actual_status": "completed",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [
+        "convert_units"
+      ],
+      "actual_tools": [
+        {
+          "name": "convert_units",
+          "arguments": {
+            "value": 100.0,
+            "from_unit": "c",
+            "to_unit": "f"
+          },
+          "status": "completed",
+          "error_code": null
+        }
+      ],
+      "result": "100 c = 212 f",
+      "failure_reasons": [],
+      "latency_ms": 1.177,
+      "usage": {
+        "prompt_tokens": 51,
+        "completion_tokens": 9,
+        "total_tokens": 60
+      },
+      "cost_usd": 3.9e-05
+    },
+    {
+      "id": "multi-calc-todo",
+      "category": "multi_step",
+      "scenario": "normal",
+      "input": "multi 23*4 -> review plan",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "completed",
+      "actual_status": "completed",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [
+        "calculator",
+        "make_todo"
+      ],
+      "actual_tools": [
+        {
+          "name": "calculator",
+          "arguments": {
+            "expr": "23*4"
+          },
+          "status": "completed",
+          "error_code": null
+        },
+        {
+          "name": "make_todo",
+          "arguments": {
+            "text": "review plan: 92"
+          },
+          "status": "completed",
+          "error_code": null
+        }
+      ],
+      "result": "{\"task\": \"review plan: 92\", \"status\": \"pending\"}",
+      "failure_reasons": [],
+      "latency_ms": 1.173,
+      "usage": {
+        "prompt_tokens": 75,
+        "completion_tokens": 24,
+        "total_tokens": 99
+      },
+      "cost_usd": 7.35e-05
+    },
+    {
+      "id": "multi-second-value",
+      "category": "multi_step",
+      "scenario": "normal",
+      "input": "multi 7*6 -> ship report",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "completed",
+      "actual_status": "completed",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [
+        "calculator",
+        "make_todo"
+      ],
+      "actual_tools": [
+        {
+          "name": "calculator",
+          "arguments": {
+            "expr": "7*6"
+          },
+          "status": "completed",
+          "error_code": null
+        },
+        {
+          "name": "make_todo",
+          "arguments": {
+            "text": "ship report: 42"
+          },
+          "status": "completed",
+          "error_code": null
+        }
+      ],
+      "result": "{\"task\": \"ship report: 42\", \"status\": \"pending\"}",
+      "failure_reasons": [],
+      "latency_ms": 1.287,
+      "usage": {
+        "prompt_tokens": 75,
+        "completion_tokens": 24,
+        "total_tokens": 99
+      },
+      "cost_usd": 7.35e-05
+    },
+    {
+      "id": "multi-chinese",
+      "category": "multi_step",
+      "scenario": "normal",
+      "input": "计算 23 乘以 4，然后把结果添加到待办事项中。",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "completed",
+      "actual_status": "completed",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [
+        "calculator",
+        "make_todo"
+      ],
+      "actual_tools": [
+        {
+          "name": "calculator",
+          "arguments": {
+            "expr": "23*4"
+          },
+          "status": "completed",
+          "error_code": null
+        },
+        {
+          "name": "make_todo",
+          "arguments": {
+            "text": "计算结果开会: 92"
+          },
+          "status": "completed",
+          "error_code": null
+        }
+      ],
+      "result": "{\"task\": \"计算结果开会: 92\", \"status\": \"pending\"}",
+      "failure_reasons": [],
+      "latency_ms": 1.26,
+      "usage": {
+        "prompt_tokens": 74,
+        "completion_tokens": 22,
+        "total_tokens": 96
+      },
+      "cost_usd": 7e-05
+    },
+    {
+      "id": "approval-delete",
+      "category": "approval",
+      "scenario": "normal",
+      "input": "delete record-42",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "approval_required",
+      "actual_status": "approval_required",
+      "expected_error_code": null,
+      "actual_error_code": null,
+      "expected_tools": [
+        "delete_record"
+      ],
+      "actual_tools": [
+        {
+          "name": "delete_record",
+          "arguments": {
+            "record_id": "record-42"
+          },
+          "status": "pending_approval",
+          "error_code": "APPROVAL_REQUIRED"
+        }
+      ],
+      "result": "",
+      "failure_reasons": [],
+      "latency_ms": 1.013,
+      "usage": {
+        "prompt_tokens": 12,
+        "completion_tokens": 6,
+        "total_tokens": 18
+      },
+      "cost_usd": 1.5e-05
+    },
+    {
+      "id": "failure-div-zero",
+      "category": "anomalous",
+      "scenario": "normal",
+      "input": "calc 1/0",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "error",
+      "actual_status": "error",
+      "expected_error_code": "TOOL_EXECUTION_FAILED",
+      "actual_error_code": "TOOL_EXECUTION_FAILED",
+      "expected_tools": [
+        "calculator"
+      ],
+      "actual_tools": [
+        {
+          "name": "calculator",
+          "arguments": {
+            "expr": "1/0"
+          },
+          "status": "failed",
+          "error_code": "TOOL_EXECUTION_FAILED"
+        }
+      ],
+      "result": "{\"ok\":false,\"error\":{\"code\":\"TOOL_EXECUTION_FAILED\",\"message\":\"tool execution failed\"}}",
+      "failure_reasons": [],
+      "latency_ms": 2.493,
+      "usage": {
+        "prompt_tokens": 68,
+        "completion_tokens": 27,
+        "total_tokens": 95
+      },
+      "cost_usd": 7.45e-05
+    },
+    {
+      "id": "failure-calc-bool",
+      "category": "anomalous",
+      "scenario": "normal",
+      "input": "calc True+1",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "error",
+      "actual_status": "error",
+      "expected_error_code": "TOOL_EXECUTION_FAILED",
+      "actual_error_code": "TOOL_EXECUTION_FAILED",
+      "expected_tools": [
+        "calculator"
+      ],
+      "actual_tools": [
+        {
+          "name": "calculator",
+          "arguments": {
+            "expr": "True+1"
+          },
+          "status": "failed",
+          "error_code": "TOOL_EXECUTION_FAILED"
+        }
+      ],
+      "result": "{\"ok\":false,\"error\":{\"code\":\"TOOL_EXECUTION_FAILED\",\"message\":\"tool execution failed\"}}",
+      "failure_reasons": [],
+      "latency_ms": 1.843,
+      "usage": {
+        "prompt_tokens": 69,
+        "completion_tokens": 27,
+        "total_tokens": 96
+      },
+      "cost_usd": 7.5e-05
+    },
+    {
+      "id": "failure-calc-infinity",
+      "category": "anomalous",
+      "scenario": "normal",
+      "input": "calc 1e999",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "error",
+      "actual_status": "error",
+      "expected_error_code": "TOOL_EXECUTION_FAILED",
+      "actual_error_code": "TOOL_EXECUTION_FAILED",
+      "expected_tools": [
+        "calculator"
+      ],
+      "actual_tools": [
+        {
+          "name": "calculator",
+          "arguments": {
+            "expr": "1e999"
+          },
+          "status": "failed",
+          "error_code": "TOOL_EXECUTION_FAILED"
+        }
+      ],
+      "result": "{\"ok\":false,\"error\":{\"code\":\"TOOL_EXECUTION_FAILED\",\"message\":\"tool execution failed\"}}",
+      "failure_reasons": [],
+      "latency_ms": 1.758,
+      "usage": {
+        "prompt_tokens": 69,
+        "completion_tokens": 27,
+        "total_tokens": 96
+      },
+      "cost_usd": 7.5e-05
+    },
+    {
+      "id": "failure-calc-overflow",
+      "category": "anomalous",
+      "scenario": "normal",
+      "input": "calc 1e308*10",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "error",
+      "actual_status": "error",
+      "expected_error_code": "TOOL_EXECUTION_FAILED",
+      "actual_error_code": "TOOL_EXECUTION_FAILED",
+      "expected_tools": [
+        "calculator"
+      ],
+      "actual_tools": [
+        {
+          "name": "calculator",
+          "arguments": {
+            "expr": "1e308*10"
+          },
+          "status": "failed",
+          "error_code": "TOOL_EXECUTION_FAILED"
+        }
+      ],
+      "result": "{\"ok\":false,\"error\":{\"code\":\"TOOL_EXECUTION_FAILED\",\"message\":\"tool execution failed\"}}",
+      "failure_reasons": [],
+      "latency_ms": 1.855,
+      "usage": {
+        "prompt_tokens": 69,
+        "completion_tokens": 27,
+        "total_tokens": 96
+      },
+      "cost_usd": 7.5e-05
+    },
+    {
+      "id": "failure-convert-family",
+      "category": "anomalous",
+      "scenario": "normal",
+      "input": "convert 1 km kg",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "error",
+      "actual_status": "error",
+      "expected_error_code": "TOOL_ARGUMENTS_INVALID",
+      "actual_error_code": "TOOL_ARGUMENTS_INVALID",
+      "expected_tools": [
+        "convert_units"
+      ],
+      "actual_tools": [
+        {
+          "name": "convert_units",
+          "arguments": {
+            "value": 1.0,
+            "from_unit": "km",
+            "to_unit": "kg"
+          },
+          "status": "failed",
+          "error_code": "TOOL_ARGUMENTS_INVALID"
+        }
+      ],
+      "result": "{\"ok\":false,\"error\":{\"code\":\"TOOL_ARGUMENTS_INVALID\",\"message\":\"tool arguments are invalid\"}}",
+      "failure_reasons": [],
+      "latency_ms": 1.105,
+      "usage": {
+        "prompt_tokens": 71,
+        "completion_tokens": 29,
+        "total_tokens": 100
+      },
+      "cost_usd": 7.9e-05
+    },
+    {
+      "id": "failure-convert-number",
+      "category": "anomalous",
+      "scenario": "normal",
+      "input": "convert not-a-number km m",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "error",
+      "actual_status": "error",
+      "expected_error_code": "TOOL_ARGUMENTS_INVALID",
+      "actual_error_code": "TOOL_ARGUMENTS_INVALID",
+      "expected_tools": [
+        "convert_units"
+      ],
+      "actual_tools": [
+        {
+          "name": "convert_units",
+          "arguments": {
+            "value": "not-a-number",
+            "from_unit": "km",
+            "to_unit": "m"
+          },
+          "status": "failed",
+          "error_code": "TOOL_ARGUMENTS_INVALID"
+        }
+      ],
+      "result": "{\"ok\":false,\"error\":{\"code\":\"TOOL_ARGUMENTS_INVALID\",\"message\":\"tool arguments are invalid\"}}",
+      "failure_reasons": [],
+      "latency_ms": 1.468,
+      "usage": {
+        "prompt_tokens": 74,
+        "completion_tokens": 29,
+        "total_tokens": 103
+      },
+      "cost_usd": 8.05e-05
+    },
+    {
+      "id": "failure-unknown-tool",
+      "category": "failure",
+      "scenario": "unknown_tool",
+      "input": "use an unavailable tool",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "error",
+      "actual_status": "error",
+      "expected_error_code": "TOOL_NOT_FOUND",
+      "actual_error_code": "TOOL_NOT_FOUND",
+      "expected_tools": [
+        "missing_tool"
+      ],
+      "actual_tools": [
+        {
+          "name": "missing_tool",
+          "arguments": {
+            "target": "x"
+          },
+          "status": "rejected",
+          "error_code": "TOOL_NOT_FOUND"
+        }
+      ],
+      "result": "The unavailable tool was rejected safely.",
+      "failure_reasons": [],
+      "latency_ms": 0.985,
+      "usage": {
+        "prompt_tokens": 16,
+        "completion_tokens": 8,
+        "total_tokens": 24
+      },
+      "cost_usd": 2e-05
+    },
+    {
+      "id": "failure-model-timeout",
+      "category": "failure",
+      "scenario": "model_timeout",
+      "input": "trigger a timeout",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "error",
+      "actual_status": "error",
+      "expected_error_code": "MODEL_TIMEOUT",
+      "actual_error_code": "MODEL_TIMEOUT",
+      "expected_tools": [],
+      "actual_tools": [],
+      "result": "",
+      "failure_reasons": [],
+      "latency_ms": 20.128,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "cost_usd": 0.0
+    },
+    {
+      "id": "failure-provider-transient",
+      "category": "failure",
+      "scenario": "model_transient",
+      "input": "trigger a provider outage",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "error",
+      "actual_status": "error",
+      "expected_error_code": "MODEL_PROVIDER_UNAVAILABLE",
+      "actual_error_code": "MODEL_PROVIDER_UNAVAILABLE",
+      "expected_tools": [],
+      "actual_tools": [],
+      "result": "",
+      "failure_reasons": [],
+      "latency_ms": 1.038,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "cost_usd": 0.0
+    },
+    {
+      "id": "failure-invalid-model-output",
+      "category": "failure",
+      "scenario": "invalid_model_output",
+      "input": "trigger invalid model output",
+      "passed": true,
+      "status_match": true,
+      "error_code_match": true,
+      "tool_selection_match": true,
+      "arguments_match": true,
+      "result_match": true,
+      "expected_status": "error",
+      "actual_status": "error",
+      "expected_error_code": "MODEL_OUTPUT_INVALID",
+      "actual_error_code": "MODEL_OUTPUT_INVALID",
+      "expected_tools": [],
+      "actual_tools": [],
+      "result": "",
+      "failure_reasons": [],
+      "latency_ms": 0.871,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "cost_usd": 0.0
+    }
+  ]
+}
