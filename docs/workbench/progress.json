@@ -213,7 +213,7 @@
       "period": "2026-12-19",
       "status": "completed",
       "summary": "Consolidate documentation, final verification, and a static plan workbench.",
-      "tests_passed": 252,
+      "tests_passed": 255,
       "test_note": "Static workbench is live; live provider and Docker runtime checks remain environment-dependent.",
       "doc": "docs/weekly/WEEK12.md",
       "milestone": 12,

@@ -49,6 +49,12 @@ functions. Tables use foreign keys and WAL mode:
 The default file is `data/agent.db` and can be changed with
 `AGENT_DATABASE_PATH`. Tests inject `:memory:` or a pytest temporary file.
 
+Post-plan hardening makes `completed` and `failed` task states immutable.
+Completion and failure now use atomic conditional updates, so only the first
+terminal transition wins even when late cancellation or duplicate handlers run
+concurrently. Repository reads materialize rows while holding the lock instead
+of returning live SQLite cursors.
+
 ## API Example
 
 ```bash
