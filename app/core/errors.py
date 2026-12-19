@@ -69,6 +69,21 @@ AGENT_MAX_STEPS_EXCEEDED = ErrorSpec(
     code="AGENT_MAX_STEPS_EXCEEDED",
     message="Agent 达到最大执行步数",
 )
+CONVERSATION_NOT_FOUND = ErrorSpec(
+    status_code=404,
+    code="CONVERSATION_NOT_FOUND",
+    message="会话不存在",
+)
+TASK_NOT_FOUND = ErrorSpec(
+    status_code=404,
+    code="TASK_NOT_FOUND",
+    message="任务不存在",
+)
+PERSISTENCE_UNAVAILABLE = ErrorSpec(
+    status_code=503,
+    code="PERSISTENCE_ERROR",
+    message="数据存储暂时不可用",
+)
 MODEL_OUTPUT_INVALID = ErrorSpec(
     status_code=502,
     code="MODEL_OUTPUT_INVALID",

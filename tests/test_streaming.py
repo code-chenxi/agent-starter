@@ -64,7 +64,7 @@ class TimeoutModel(ModelClient):
 
 def make_stream_client(model=None):
     application = create_app(
-        Settings(model_mode="mock"),
+        Settings(model_mode="mock", database_path=":memory:"),
         model_client=model or MockModelClient(),
     )
     return application

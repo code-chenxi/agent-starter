@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import logging
+from collections.abc import Callable
+from contextlib import asynccontextmanager
+from typing import Any
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
@@ -13,12 +17,15 @@ from app.api.streaming import stream_with_disconnect
 from app.core.config import Settings
 from app.core.error_handlers import register_error_handlers
 from app.core.errors import (
+    CONVERSATION_NOT_FOUND,
+    PERSISTENCE_UNAVAILABLE,
     model_error_spec,
 )
 from app.models.base import ModelClient, ModelClientError
 from app.models.factory import build_model_client
 from app.observability.context import get_request_id
 from app.observability.middleware import RequestContextMiddleware
+from app.persistence import PersistenceError, SQLiteRepository
 from app.tools.registry import ToolRegistry, build_default_registry
 
 logger = logging.getLogger(__name__)
@@ -35,21 +42,60 @@ class AgentRequest(BaseModel):
         return value
 
 
+class ConversationCreate(BaseModel):
+    title: str | None = Field(default=None, max_length=200)
+
+
 def create_app(
     settings: Settings | None = None,
     *,
     model_client: ModelClient | None = None,
     tool_registry: ToolRegistry | None = None,
+    repository: SQLiteRepository | None = None,
 ) -> FastAPI:
     active_settings = settings or Settings.from_env()
     active_model_client = model_client or build_model_client(active_settings)
     active_tool_registry = tool_registry or build_default_registry()
-    application = FastAPI(title="Agent Starter", version="0.2.0")
+    owns_repository = repository is None
+    active_repository = repository or SQLiteRepository(active_settings.database_path)
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI):
+        del application
+        yield
+        if owns_repository:
+            active_repository.close()
+
+    application = FastAPI(
+        title="Agent Starter",
+        version="0.5.0",
+        lifespan=lifespan,
+    )
     application.add_middleware(RequestContextMiddleware)
     register_error_handlers(application)
     application.state.settings = active_settings
     application.state.model_client = active_model_client
     application.state.tool_registry = active_tool_registry
+    application.state.repository = active_repository
+
+    def repository_call(operation: str, action: Callable[[], Any]) -> Any:
+        try:
+            return action()
+        except PersistenceError as exc:
+            logger.error(
+                json.dumps(
+                    {
+                        "event": "persistence.failed",
+                        "request_id": get_request_id(),
+                        "operation": operation,
+                        "exception_type": type(exc).__name__,
+                    },
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                ),
+                exc_info=True,
+            )
+            raise PERSISTENCE_UNAVAILABLE.to_http_exception() from None
 
     @application.get("/health")
     def health() -> dict:
@@ -57,6 +103,53 @@ def create_app(
             "status": "ok",
             "mode": active_settings.effective_model_mode,
             "tools": active_tool_registry.names(),
+        }
+
+    @application.post("/conversations", status_code=201)
+    def create_conversation(body: ConversationCreate) -> dict:
+        conversation = repository_call(
+            "create_conversation",
+            lambda: active_repository.create_conversation(body.title),
+        )
+        return conversation.model_dump(mode="json")
+
+    @application.get("/conversations")
+    def list_conversations(
+        limit: int = Query(default=50, ge=1, le=200),
+        offset: int = Query(default=0, ge=0),
+    ) -> list[dict]:
+        conversations = repository_call(
+            "list_conversations",
+            lambda: active_repository.list_conversations(
+                limit=limit,
+                offset=offset,
+            ),
+        )
+        return [
+            conversation.model_dump(mode="json")
+            for conversation in conversations
+        ]
+
+    @application.get("/conversations/{conversation_id}")
+    def get_conversation(conversation_id: str) -> dict:
+        conversation = repository_call(
+            "get_conversation",
+            lambda: active_repository.get_conversation(conversation_id),
+        )
+        if conversation is None:
+            raise CONVERSATION_NOT_FOUND.to_http_exception()
+        messages = repository_call(
+            "list_messages",
+            lambda: active_repository.list_messages(conversation_id),
+        )
+        tasks = repository_call(
+            "list_tasks",
+            lambda: active_repository.list_tasks(conversation_id),
+        )
+        return {
+            "conversation": conversation.model_dump(mode="json"),
+            "messages": [message.model_dump(mode="json") for message in messages],
+            "tasks": [task.model_dump(mode="json") for task in tasks],
         }
 
     @application.post("/agent")
