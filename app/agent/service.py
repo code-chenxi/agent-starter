@@ -56,7 +56,33 @@ class AgentService:
         *,
         request_id: str | None = None,
     ) -> AgentRunResult:
-        return await self.loop.run(text, request_id=request_id)
+        try:
+            return await self._collect_run(text, request_id=request_id)
+        except AgentModelCallError as exc:
+            raise exc.error from exc
+
+    async def run_for_execution(
+        self,
+        text: str,
+        *,
+        request_id: str | None = None,
+    ) -> AgentRunResult:
+        """Run while retaining partial state if a model call fails."""
+        return await self._collect_run(text, request_id=request_id)
+
+    async def _collect_run(
+        self,
+        text: str,
+        *,
+        request_id: str | None = None,
+    ) -> AgentRunResult:
+        final_result: AgentRunResult | None = None
+        async for event in self.loop.stream(text, request_id=request_id):
+            if event.type == "done":
+                final_result = AgentRunResult.model_validate(event.data["result"])
+        if final_result is None:
+            raise RuntimeError("Agent stream ended without a result")
+        return final_result
 
     async def stream(
         self,
