@@ -206,6 +206,57 @@ def test_concurrent_terminal_updates_preserve_the_first_final_state(tmp_path):
     repository.close()
 
 
+@pytest.mark.parametrize("terminal_status", ["completed", "failed"])
+def test_terminal_task_cannot_gain_a_pending_approval(
+    tmp_path,
+    terminal_status,
+):
+    repository = SQLiteRepository(tmp_path / "agent.db")
+    conversation = repository.create_conversation()
+    task = repository.create_task(
+        conversation.id,
+        "terminal task",
+        f"request-{terminal_status}",
+    )
+    repository.mark_task_running(task.id)
+    if terminal_status == "completed":
+        repository.complete_task(
+            task.id,
+            output_text="finished",
+            steps=[],
+            usage={},
+            model_calls=1,
+        )
+    else:
+        repository.fail_task(
+            task.id,
+            error_code="CLIENT_DISCONNECTED",
+            error_message="late cancellation",
+            model_calls=1,
+        )
+
+    with pytest.raises(
+        PersistenceError,
+        match="cannot transition to awaiting_approval",
+    ):
+        repository.create_approval_for_task(
+            task.id,
+            conversation.id,
+            tool_call_id="call-terminal",
+            tool_name="delete_record",
+            arguments={"record_id": "terminal"},
+            steps=[],
+            usage={},
+            model_calls=1,
+        )
+
+    final = repository.get_task(task.id)
+    assert final is not None
+    assert final.status == terminal_status
+    assert repository.list_approvals(task.id) == []
+    repository.close()
+
+
 def test_list_orders_recent_conversations_and_messages(tmp_path):
     repository = SQLiteRepository(tmp_path / "agent.db")
     first = repository.create_conversation("First")

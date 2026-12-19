@@ -168,6 +168,38 @@ def test_async_approval_tool_executes_after_review(tmp_path):
     assert task["status"] == "completed"
 
 
+def test_stale_pending_approval_does_not_execute_after_task_fails(tmp_path):
+    calls: list[str] = []
+    application = make_client(tmp_path, calls)
+
+    with TestClient(application) as client:
+        pending = client.post(
+            "/agent",
+            json={"text": "delete record-stale"},
+        ).json()
+        application.state.repository.fail_task(
+            pending["task_id"],
+            error_code="CLIENT_DISCONNECTED",
+            error_message="late cancellation",
+        )
+
+        approved = client.post(
+            f"/approvals/{pending['approval_id']}/approve"
+        )
+        repeated = client.post(
+            f"/approvals/{pending['approval_id']}/approve"
+        )
+        task = client.get(f"/tasks/{pending['task_id']}").json()
+
+    assert calls == []
+    assert approved.status_code == 200
+    assert approved.json()["approval"]["status"] == "failed"
+    assert approved.json()["approval"]["error_code"] == "TOOL_APPROVAL_STALE"
+    assert repeated.json()["approval"]["status"] == "failed"
+    assert task["status"] == "failed"
+    assert task["error_code"] == "CLIENT_DISCONNECTED"
+
+
 def test_approved_tool_timeout_fails_approval_and_task(tmp_path):
     calls: list[str] = []
 
@@ -396,18 +428,8 @@ def test_week5_database_is_migrated_without_losing_tasks(tmp_path):
 
     repository = SQLiteRepository(database)
     restored = repository.get_task("task-1")
-    approval = repository.create_approval_for_task(
-        restored.id,
-        restored.conversation_id,
-        tool_call_id="call-1",
-        tool_name="delete_record",
-        arguments={"record_id": "legacy"},
-        steps=[],
-        usage={},
-        model_calls=1,
-    )
 
+    assert restored is not None
     assert restored.status == "completed"
-    assert approval.status == "pending"
-    assert repository.get_task("task-1").status == "awaiting_approval"
+    assert repository.list_approvals("task-1") == []
     repository.close()
