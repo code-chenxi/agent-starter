@@ -1,0 +1,16 @@
+.git
+.github
+.pytest_cache
+.venv
+.venv-learning
+__pycache__
+*.pyc
+*.egg-info
+.env
+.env.*
+*.muse-github-snapshot-sync.json
+data
+docs
+evaluation
+examples
+tests
