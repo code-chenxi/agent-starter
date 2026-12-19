@@ -48,10 +48,16 @@ task traces predictable across both orchestration modes.
 and transient provider responses are retryable; authentication failures and
 invalid model output fail immediately.
 
-Every non-approval tool execution receives `AGENT_TOOL_TIMEOUT_SECONDS`, which
-defaults to 10 seconds. Manual and LangGraph runs share the same execution
-primitive, so a timeout becomes a failed `TOOL_TIMEOUT` step and HTTP 504
-without exposing raw exception text.
+Every tool execution, including actions resumed after human approval, receives
+`AGENT_TOOL_TIMEOUT_SECONDS`, which defaults to 10 seconds. Manual and LangGraph
+runs share the same execution primitive, so a timeout becomes a failed
+`TOOL_TIMEOUT` step and HTTP 504 without exposing raw exception text.
+
+Post-plan hardening moved approval execution onto the same async registry path.
+Approved synchronous and asynchronous handlers now honor the configured
+timeout, and timeout failures persist both the approval and task as failed with
+`TOOL_TIMEOUT`. Repeated requests for a timed-out side effect reuse the failed
+idempotency record instead of invoking the handler again.
 
 ### Side-effect Idempotency
 

@@ -23,6 +23,17 @@ class ApprovalNotFoundError(Exception):
     pass
 
 
+def _execution_failure(exc: Exception) -> tuple[str, str]:
+    spec = agent_step_error_spec(
+        "TOOL_ARGUMENTS_INVALID"
+        if isinstance(exc, ToolArgumentsError)
+        else "TOOL_EXECUTION_FAILED"
+    )
+    if isinstance(exc, ToolTimeoutError):
+        spec = agent_step_error_spec("TOOL_TIMEOUT")
+    return spec.code, spec.message
+
+
 class ApprovalService:
     def __init__(
         self,
@@ -32,7 +43,7 @@ class ApprovalService:
         self.repository = repository
         self.registry = registry
 
-    def approve(
+    async def approve(
         self,
         approval_id: str,
     ) -> tuple[ToolApprovalRecord, AgentTaskRecord | None]:
@@ -49,27 +60,19 @@ class ApprovalService:
             try:
                 spec = self.registry.get(approval.tool_name)
                 if spec.side_effect:
-                    result, error_code, error_message = self._execute_once(
+                    result, error_code, error_message = await self._execute_once(
                         approval,
                     )
                     if error_code is not None:
                         status = "failed"
                 else:
-                    result = self.registry.execute(
+                    result = await self.registry.execute_async(
                         approval.tool_name,
                         approval.arguments,
                     )
             except Exception as exc:
                 status = "failed"
-                spec = agent_step_error_spec(
-                    "TOOL_ARGUMENTS_INVALID"
-                    if isinstance(exc, ToolArgumentsError)
-                    else "TOOL_EXECUTION_FAILED"
-                )
-                if isinstance(exc, ToolTimeoutError):
-                    spec = agent_step_error_spec("TOOL_TIMEOUT")
-                error_code = spec.code
-                error_message = spec.message
+                error_code, error_message = _execution_failure(exc)
 
             approval = self.repository.finish_approval(
                 approval_id,
@@ -124,7 +127,7 @@ class ApprovalService:
 
         return approval, self.repository.get_task(approval.task_id)
 
-    def _execute_once(
+    async def _execute_once(
         self,
         approval: ToolApprovalRecord,
     ) -> tuple[str | None, str | None, str | None]:
@@ -157,25 +160,19 @@ class ApprovalService:
             )
 
         try:
-            result = self.registry.execute(
+            result = await self.registry.execute_async(
                 approval.tool_name,
                 approval.arguments,
             )
         except Exception as exc:
-            spec = agent_step_error_spec(
-                "TOOL_ARGUMENTS_INVALID"
-                if isinstance(exc, ToolArgumentsError)
-                else "TOOL_EXECUTION_FAILED"
-            )
-            if isinstance(exc, ToolTimeoutError):
-                spec = agent_step_error_spec("TOOL_TIMEOUT")
+            error_code, error_message = _execution_failure(exc)
             self.repository.finish_tool_operation(
                 operation_key,
                 status="failed",
-                error_code=spec.code,
-                error_message=spec.message,
+                error_code=error_code,
+                error_message=error_message,
             )
-            return None, spec.code, spec.message
+            return None, error_code, error_message
 
         self.repository.finish_tool_operation(
             operation_key,
