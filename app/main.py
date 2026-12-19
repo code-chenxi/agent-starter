@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
 from app.agent.service import AgentService
+from app.api.streaming import stream_with_disconnect
 from app.core.config import Settings
 from app.core.errors import (
     model_error_spec,
@@ -79,5 +81,27 @@ def create_app(
         if error is not None:
             raise error.to_http_exception()
         return service.to_response(run_result)
+
+    @application.post("/agent/stream")
+    async def agent_stream(req: AgentRequest, request: Request) -> StreamingResponse:
+        service = AgentService(
+            active_model_client,
+            active_tool_registry,
+            max_steps=active_settings.max_agent_steps,
+        )
+        request_id = get_request_id() or ""
+        return StreamingResponse(
+            stream_with_disconnect(
+                service,
+                req.text,
+                request,
+                request_id=request_id,
+            ),
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",
+            },
+        )
 
     return application
