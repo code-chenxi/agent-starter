@@ -5,6 +5,7 @@ from app.persistence.models import (
     ConversationRecord,
     StoredMessage,
     ToolApprovalRecord,
+    ToolIdempotencyRecord,
 )
 from app.persistence.repository import PersistenceError, SQLiteRepository
 
@@ -15,4 +16,5 @@ __all__ = [
     "SQLiteRepository",
     "StoredMessage",
     "ToolApprovalRecord",
+    "ToolIdempotencyRecord",
 ]
