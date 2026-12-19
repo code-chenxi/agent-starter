@@ -1,18 +1,21 @@
 # Agent Starter
 
-一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 4 周：应用拥有手写多步 Agent Loop、SSE 流式接口、请求级追踪 ID 和统一错误结构；默认模式完全离线，测试不需要 API Key。
+一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 5 周：在 Agent Loop、SSE 与统一错误之上加入 SQLite 持久化，服务重启后仍可查询会话、消息和任务执行记录；默认模式完全离线，测试不需要 API Key。
 
 ## 当前能力
 
 - `GET /health`：返回健康状态、当前有效模型模式和已注册工具名，不泄露配置值
 - `POST /agent`：执行最多 `max_agent_steps` 轮模型/工具循环，返回最终回答、关联步骤、模型调用数和 Token 用量
 - `POST /agent/stream`：以 SSE 依次推送 `status`、`tool_call`、`tool_result`、`token`、`error`、`done` 事件
+- `POST /conversations`、`GET /conversations`、`GET /conversations/{id}`：创建、列出和查看会话及历史
+- `GET /tasks/{id}`：查询任务状态、输入输出、工具步骤、Token 用量和时间戳
 - 模型后端：`mock`、`real`、`auto` 三种模式，缺失 Key 时自动回退 `mock`
 - 可靠性：模型响应、工具调用、参数和未知工具均经过 Pydantic / 注册表校验；非白名单工具不会执行
 - 错误映射：超时、限流/暂时不可用、非法模型输出和工具错误返回稳定 HTTP 状态码与错误码
 - 可观测性：`X-Request-ID` 贯穿 HTTP、Agent Loop 和错误日志，工具步骤、状态、耗时与结束原因写入结构化 JSON
 - 错误结构：HTTP 与 SSE 失败统一返回 `code`、`message`、`request_id`，内部异常细节只进服务端日志
-- 测试：80 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
+- 持久化：SQLite 保存会话、消息和任务；支持默认 `data/agent.db` 或 `AGENT_DATABASE_PATH`
+- 测试：97 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
 
 ## 目录结构
 
@@ -25,6 +28,7 @@ app/
   api/                    SSE 格式化与断开感知的流适配器
   models/                 模型接口、Mock、OpenAI 兼容客户端与工厂
   observability/          请求上下文、ASGI 中间件与结构化日志
+  persistence/            SQLite 仓库、Pydantic 记录与错误边界
   tools/                  内置工具、类型化注册表与 Schema
 tests/                    离线 pytest 测试
 docs/roadmap/             12 周执行计划
@@ -56,6 +60,7 @@ Windows 将解释器路径替换为 `.venv\Scripts\python.exe`。
 | `AGENT_MODEL_NAME` | `deepseek-v4.1-flash-1214` | 模型名称 |
 | `AGENT_MODEL_TIMEOUT_SECONDS` | `30` | 单次模型请求超时秒数 |
 | `AGENT_AGENT_MAX_STEPS` | `6` | 后续 Agent Loop 的最大步数 |
+| `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径 |
 
 `auto` 在存在 Key 时选择真实模型；`real` 缺少 Key 时仍自动回退 Mock；`mock` 始终离线。`/health` 只返回最终生效的模式。
 
@@ -89,6 +94,11 @@ curl -s -X POST http://127.0.0.1:8000/agent \
 curl -N -X POST http://127.0.0.1:8000/agent/stream \
   -H "content-type: application/json" \
   -d '{"text":"multi 23*4 -> stream plan"}'
+
+# 从 /agent 响应复制 conversation_id / task_id
+curl -s http://127.0.0.1:8000/conversations
+curl -s http://127.0.0.1:8000/conversations/<conversation_id>
+curl -s http://127.0.0.1:8000/tasks/<task_id>
 ```
 
 ## 测试
@@ -97,7 +107,7 @@ curl -N -X POST http://127.0.0.1:8000/agent/stream \
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`80 passed`。测试不会读取真实 Key，也不会访问模型供应商。
+当前预期：`97 passed`。测试不会读取真实 Key，也不会访问模型供应商。
 
 ## 请求链路
 
@@ -108,6 +118,7 @@ curl -N -X POST http://127.0.0.1:8000/agent/stream \
 5. 每个工具结果以原 `tool_call_id` 回传给模型，直到得到最终回答或达到最大步数。
 6. 普通接口聚合结果；流式接口边执行边发送 SSE 事件，并在客户端断开时取消生产任务。
 7. 模型或工具异常映射为统一错误；原始上游信息和异常细节不返回客户端。
+8. 请求开始前创建或复用会话，写入用户消息；完成时持久化助手回复、任务步骤、用量和时间戳。
 
 ## 进度
 
@@ -115,6 +126,7 @@ curl -N -X POST http://127.0.0.1:8000/agent/stream \
 - 第 2 周：应用包化、模型抽象与真实接口、结构化校验、注册表、离线测试。
 - 第 3 周：手写多步 Agent Loop、工具白名单、调用关联、步数上限和结构化日志。
 - 第 4 周：SSE 流式响应、客户端断开取消、请求关联和统一错误格式。
-- 第 5–12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 继续实现。
+- 第 5 周：SQLite 会话、消息与任务持久化，重启可恢复。
+- 第 6–12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 继续实现。
 
 每周验收、实现说明和验证命令见 `docs/weekly/`；学习资料进度与工程进度保持分开。
