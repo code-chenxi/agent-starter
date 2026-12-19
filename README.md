@@ -1,78 +1,102 @@
 # Agent Starter
 
-一个用 FastAPI 写的单 Agent 应用骨架，按 12 周计划持续演进。当前工程代码处于第 1 周 mock 模型阶段：不需要 API Key，不需要 GPU，先把接口、工具调用和校验打牢，再接真实模型。
+一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 2 周：应用已经抽成正式 `app/` 包，支持 Mock / OpenAI 兼容模型切换、结构化模型输出校验和类型化工具 Schema；默认模式完全离线，测试不需要 API Key。
 
-## 进度怎么看
+## 当前能力
 
-工程实现与学习资料是两条独立进度线，材料生成量不代表工程进度，也不代表个人已经学会。
+- `GET /health`：返回健康状态、当前有效模型模式和已注册工具名，不泄露配置值
+- `POST /agent`：校验输入、调用模型、执行 `calculator` / `make_todo` 工具并返回结果
+- 模型后端：`mock`、`real`、`auto` 三种模式，缺失 Key 时自动回退 `mock`
+- 可靠性：模型响应、工具调用、参数和未知工具均经过 Pydantic / 注册表校验
+- 错误映射：超时、限流/暂时不可用、非法模型输出和工具错误返回稳定 HTTP 状态码与错误码
+- 测试：53 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
 
-### 工程代码进度（第 1 周：mock 阶段）
+## 目录结构
 
-- `GET /health` 健康检查，`POST /agent` 接收文本、调用工具、返回结果
-- mock 模型根据输入决定调哪个工具：`calc 12*8+5` 走计算器，`todo 明天下午3点开会` 生成待办
-- 请求输入、模型输出、工具参数三层校验，非法情况返回 HTTP 422 + `detail`，不伪装成功；工具执行异常只返回稳定错误码和面向用户的提示
-- 14 个 pytest 测试覆盖正常路径与边界情况，全部通过
-- 下一步（第 2 周）：接入真实模型 API，支持 Tool Calling 与流式输出
-
-### 学习材料进度
-
-- 阶段 1–4 的学习材料（提炼版、详细版与示例代码）已生成并合并到仓库
-- `docs/learning/fastapi-prerequisites.md` 总清单的勾选状态未改动，仍只代表个人实际学习进度
-- 材料已生成、已合并不等于已经学会；完成学习并通过验收后，才在总清单中打勾
-
-## 文件
-
-- `app.py`：FastAPI 接口层。请求校验、模型输出结构校验、工具分发、安全错误处理与服务端异常日志
-- `agent_tools.py`：mock 模型 + `calculator` / `make_todo` 两个工具（只用标准库）
-- `tests/test_app.py`：14 个接口测试，含 monkeypatch 模拟的坏模型输出与工具异常
-- `docs/weekly/`：每周任务清单；`docs/roadmap/`：12 周计划与评审文档
-- `docs/learning/`：学习总清单与分阶段笔记；`examples/`：配套自学示例代码（按阶段分子文件夹）
-
-## 环境安装（Windows）
-
-需要 Python 3.11+。在项目根目录：
-
-```powershell
-python -m venv .venv
-.venv\Scripts\python.exe -m pip install -e ".[dev]"
+```text
+app/
+  main.py                 FastAPI 接口与依赖装配
+  core/config.py          环境变量配置与模式回退
+  core/errors.py          稳定 API 错误映射
+  models/                 模型接口、Mock、OpenAI 兼容客户端与工厂
+  tools/                  内置工具、类型化注册表与 Schema
+tests/                    离线 pytest 测试
+docs/roadmap/             12 周执行计划
+docs/weekly/              每周任务、实现与验收记录
+docs/learning/            学习资料（独立于工程进度）
+examples/                 自学示例，不属于应用实现
 ```
 
-依赖声明在 `pyproject.toml`：运行时 `fastapi`、`uvicorn`、`pydantic>=2`，开发依赖 `pytest`、`httpx`。
+## 环境与安装
+
+需要 Python 3.11+。
+
+```bash
+python -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+```
+
+Windows 将解释器路径替换为 `.venv\Scripts\python.exe`。
+
+## 配置
+
+默认 `AGENT_MODEL_MODE=auto`，不配置 Key 时自动使用 Mock，适合本地开发和测试。
+
+| 环境变量 | 默认值 | 说明 |
+|---|---|---|
+| `AGENT_MODEL_MODE` | `auto` | `auto`、`mock`、`real` |
+| `AGENT_MODEL_API_KEY` | 无 | 仅从运行环境读取，不写入仓库或响应 |
+| `AGENT_MODEL_BASE_URL` | `https://open.cdn01.cn/v1` | OpenAI 兼容接口地址 |
+| `AGENT_MODEL_NAME` | `deepseek-v4.1-flash-1214` | 模型名称 |
+| `AGENT_MODEL_TIMEOUT_SECONDS` | `30` | 单次模型请求超时秒数 |
+| `AGENT_AGENT_MAX_STEPS` | `6` | 后续 Agent Loop 的最大步数 |
+
+`auto` 在存在 Key 时选择真实模型；`real` 缺少 Key 时仍自动回退 Mock；`mock` 始终离线。`/health` 只返回最终生效的模式。
 
 ## 启动
 
-```powershell
-.venv\Scripts\python.exe -m uvicorn app:app --reload
+离线启动：
+
+```bash
+.venv/bin/python -m uvicorn app:app --reload
 ```
 
-打开 `http://localhost:8000/docs` 可以在页面里直接试接口。也可以用命令行：
+接入真实模型时在本地 shell 中设置环境变量：
 
-```powershell
-curl -X POST localhost:8000/agent -H "content-type: application/json" -d "{\"text\": \"calc 12*8+5\"}"
-# {"tool":"calculator","args":{"expr":"12*8+5"},"result":"101"}
+```bash
+AGENT_MODEL_MODE=real AGENT_MODEL_API_KEY="<your-key>" \
+.venv/bin/python -m uvicorn app:app --reload
 ```
 
-## 运行测试
+打开 `http://127.0.0.1:8000/docs` 可查看交互式 API 文档。
 
-```powershell
-.venv\Scripts\python.exe -m pytest -v
+```bash
+curl -s http://127.0.0.1:8000/health
+curl -s -X POST http://127.0.0.1:8000/agent \
+  -H "content-type: application/json" \
+  -d '{"text":"calc 12*8+5"}'
 ```
 
-预期 `14 passed`。在 IDE 里也可以用全量 pytest 运行配置一键运行。
+## 测试
 
-## 工作原理
+```bash
+.venv/bin/python -m pytest -q
+```
 
-1. 模型（当前是 mock）只负责决定调哪个工具、传什么参数，返回结构化结果。第 2 周接真实模型时替换这一步，接口不用改。
-2. 模型输出先过结构校验（`ToolCall`），工具名再查白名单——模型输出永远不能盲信。
-3. 工具由应用代码执行。执行失败、参数错误、未知工具都返回 422 明确错误，不返回伪装成成功的 200；工具执行异常不会把原始异常文本暴露给客户端，而是记录到服务端日志。
+当前预期：`53 passed`。测试不会读取真实 Key，也不会访问模型供应商。
 
-## 第 1 周改动记录
+## 请求链路
 
-- 测试从顶层断言迁移到 pytest，统一放在 `tests/` 下
-- 纯空白输入被拒绝并返回 422
-- 计算器拒绝 bool、非有限值和溢出结果
-- 工具失败从 HTTP 200 兜底文案改为 422 + `detail`
-- 工具异常响应改为稳定错误码和面向用户的提示，原始异常由服务端 `logging` 记录
-- 新增模型输出结构校验，未知工具返回 422
-- 补齐缺参数、参数类型错误等边界测试
-- README 区分工程代码进度与学习材料进度
+1. FastAPI 校验并规范化用户输入。
+2. `build_model_client` 根据配置创建 Mock 或 OpenAI 兼容客户端。
+3. 客户端返回经过 Pydantic 校验的 `ModelResponse`；工具定义由注册表生成 JSON Schema。
+4. 应用只执行注册表中的工具，执行前再次校验工具参数。
+5. 模型或工具异常映射为稳定错误；原始上游信息和异常细节不返回客户端。
+
+## 进度
+
+- 第 1 周：修复输入/工具边界，迁移 pytest 基础。
+- 第 2 周：应用包化、模型抽象与真实接口、结构化校验、注册表、离线测试。
+- 第 3–12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 继续实现。
+
+每周验收、实现说明和验证命令见 `docs/weekly/`；学习资料进度与工程进度保持分开。

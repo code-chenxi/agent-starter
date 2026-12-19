@@ -70,6 +70,18 @@ def test_health_reports_active_mode_and_registered_tools():
     }
 
 
+def test_real_mode_without_credentials_falls_back_to_working_mock_api():
+    application = create_app(Settings(model_mode="real"))
+    client = TestClient(application)
+
+    health = client.get("/health")
+    response = client.post("/agent", json={"text": "calc 6*7"})
+
+    assert health.json()["mode"] == "mock"
+    assert response.status_code == 200
+    assert response.json()["result"] == "42"
+
+
 def test_calculator_uses_injected_model_and_registry():
     model = MockModelClient()
     client, application = make_client(model=model)
