@@ -64,6 +64,11 @@ TOOL_EXECUTION_FAILED = ErrorSpec(
     code="TOOL_EXECUTION_FAILED",
     message="工具执行失败，请检查输入后重试",
 )
+TOOL_TIMEOUT = ErrorSpec(
+    status_code=504,
+    code="TOOL_TIMEOUT",
+    message="工具执行超时，请稍后重试",
+)
 AGENT_MAX_STEPS_EXCEEDED = ErrorSpec(
     status_code=422,
     code="AGENT_MAX_STEPS_EXCEEDED",
@@ -154,4 +159,5 @@ def agent_step_error_spec(error_code: str) -> ErrorSpec:
         "TOOL_NOT_ALLOWED": TOOL_NOT_ALLOWED,
         "TOOL_ARGUMENTS_INVALID": TOOL_ARGUMENTS_INVALID,
         "TOOL_EXECUTION_FAILED": TOOL_EXECUTION_FAILED,
+        "TOOL_TIMEOUT": TOOL_TIMEOUT,
     }.get(error_code, TOOL_EXECUTION_FAILED)
