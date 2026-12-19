@@ -19,7 +19,7 @@
 
 入口见 `weekly/README.md`。
 
-- `WEEK1.md` —— 第 1 周（2026-12-15 至 12-21）：修复 starter，建立 pytest 基础
+- `WEEK1.md` 至 `WEEK12.md` —— 每周任务、实现说明与验收记录，按周次递增
 
 ## learning/ 学习笔记
 
