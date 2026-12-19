@@ -97,6 +97,7 @@ def test_calculator_uses_injected_model_and_registry():
     assert body["result"] == "101"
     assert body["steps"][0]["tool_call_id"] == "call_1"
     assert body["model_calls"] == 2
+    assert len(body["request_id"]) == 32
     assert application.state.model_client is model
 
 
@@ -239,7 +240,8 @@ def test_tool_exception_is_hidden_and_logged(caplog):
     assert response.json() == {"detail": TOOL_EXECUTION_ERROR}
     assert internal_error not in response.text
     assert any(record.name == "app.agent.loop" for record in caplog.records)
-    assert isinstance(caplog.records[-1].exc_info[1], RuntimeError)
+    error_records = [record for record in caplog.records if record.exc_info]
+    assert isinstance(error_records[0].exc_info[1], RuntimeError)
 
 
 def test_agent_step_limit_returns_stable_error():
