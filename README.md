@@ -1,6 +1,6 @@
 # Agent Starter
 
-一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 6 周：在 Agent Loop、SSE 与 SQLite 持久化之上加入安全工具、持久化人工审批和固定离线评估集；默认模式完全离线，测试不需要 API Key。
+一个按 12 周路线持续演进的 FastAPI 单 Agent 工程。当前完成第 7 周：在 Agent Loop、SSE、SQLite 持久化与人工审批之上加入本地 Markdown RAG、来源引用和检索评估；默认模式完全离线，测试不需要 API Key。
 
 ## 当前能力
 
@@ -10,15 +10,17 @@
 - `POST /conversations`、`GET /conversations`、`GET /conversations/{id}`：创建、列出和查看会话及历史
 - `GET /tasks/{id}`：查询任务状态、输入输出、工具步骤、Token 用量和时间戳
 - `GET /approvals/{id}`、`POST /approvals/{id}/approve`、`POST /approvals/{id}/reject`：查看、批准或拒绝高风险工具执行
+- `GET /knowledge/status`、`POST /knowledge/query`：查看 Markdown 知识库状态，并返回带来源引用的可信回答或明确拒答
 - 模型后端：`mock`、`real`、`auto` 三种模式，缺失 Key 时自动回退 `mock`
 - 可靠性：模型响应、工具调用、参数和未知工具均经过 Pydantic / 注册表校验；非白名单工具不会执行
 - 工具：`calculator`、`make_todo`、`word_count`、`convert_units` 与需要人工审批的 `delete_record`
 - 评估：25 条固定任务覆盖工具选择、多步调用、审批、异常和模型故障；自动生成功率、准确率、延迟和成本报告
+- RAG：Markdown 安全加载、来源保留分块、中文友好的 BM25 检索、引用校验与 10 题检索基线
 - 错误映射：超时、限流/暂时不可用、非法模型输出和工具错误返回稳定 HTTP 状态码与错误码
 - 可观测性：`X-Request-ID` 贯穿 HTTP、Agent Loop 和错误日志，工具步骤、状态、耗时与结束原因写入结构化 JSON
 - 错误结构：HTTP 与 SSE 失败统一返回 `code`、`message`、`request_id`，内部异常细节只进服务端日志
 - 持久化：SQLite 保存会话、消息和任务；支持默认 `data/agent.db` 或 `AGENT_DATABASE_PATH`
-- 测试：124 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
+- 测试：161 个 pytest 用例，使用注入的假客户端和 HTTP transport，不访问真实模型
 
 ## 目录结构
 
@@ -34,8 +36,11 @@ app/
   persistence/            SQLite 仓库、Pydantic 记录与错误边界
   approvals/              人工审批状态流转与服务
   evaluation/             评估集校验、离线 Runner 与报告生成
+  rag/                    Markdown 分块、BM25、可信回答、知识 API 与检索评估
   tools/                  内置工具、类型化注册表与 Schema
 evaluation/tasks.json     25 条固定评估任务
+evaluation/rag_*          RAG 固定问题集与多语言测试语料
+knowledge/                默认本地 Markdown 知识库
 tests/                    离线 pytest 测试
 docs/roadmap/             12 周执行计划
 docs/weekly/              每周任务、实现与验收记录
@@ -68,6 +73,7 @@ Windows 将解释器路径替换为 `.venv\Scripts\python.exe`。
 | `AGENT_MODEL_TIMEOUT_SECONDS` | `30` | 单次模型请求超时秒数 |
 | `AGENT_AGENT_MAX_STEPS` | `6` | 后续 Agent Loop 的最大步数 |
 | `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径 |
+| `AGENT_KNOWLEDGE_DIR` | `knowledge` | 本地 Markdown 知识库目录 |
 
 `auto` 在存在 Key 时选择真实模型；`real` 缺少 Key 时仍自动回退 Mock；`mock` 始终离线。`/health` 只返回最终生效的模式。
 
@@ -112,6 +118,12 @@ curl -s -X POST http://127.0.0.1:8000/agent \
   -H "content-type: application/json" \
   -d '{"text":"delete record-42"}'
 curl -s -X POST http://127.0.0.1:8000/approvals/<approval_id>/approve
+
+# 本地知识库检索与带引用回答
+curl -s http://127.0.0.1:8000/knowledge/status
+curl -s -X POST http://127.0.0.1:8000/knowledge/query \
+  -H "content-type: application/json" \
+  -d '{"question":"How is evaluation cost calculated?","top_k":3}'
 ```
 
 ## 测试
@@ -120,7 +132,7 @@ curl -s -X POST http://127.0.0.1:8000/approvals/<approval_id>/approve
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`124 passed`。测试不会读取真实 Key，也不会访问模型供应商。
+当前预期：`161 passed`。测试不会读取真实 Key，也不会访问模型供应商。
 
 运行固定评估集并生成 JSON / Markdown 报告：
 
@@ -133,6 +145,16 @@ curl -s -X POST http://127.0.0.1:8000/approvals/<approval_id>/approve
 默认使用每百万 Token `$0.50 / $1.50`（prompt / completion）的示例单价，可通过
 `--prompt-cost-per-million` 与 `--completion-cost-per-million` 覆盖。第 6 周基线见
 `docs/reports/week6-baseline.md`。
+
+运行固定 RAG 检索评估并生成报告：
+
+```bash
+.venv/bin/python -m app.rag.evaluation \
+  --json-output docs/reports/week7-rag-baseline.json \
+  --markdown-output docs/reports/week7-rag-baseline.md
+```
+
+当前 10 题检索评估全部通过，基线见 `docs/reports/week7-rag-baseline.md`。
 
 ## 请求链路
 
@@ -153,6 +175,7 @@ curl -s -X POST http://127.0.0.1:8000/approvals/<approval_id>/approve
 - 第 4 周：SSE 流式响应、客户端断开取消、请求关联和统一错误格式。
 - 第 5 周：SQLite 会话、消息与任务持久化，重启可恢复。
 - 第 6 周：新增安全工具、持久化人工审批、25 条固定评估集、离线评估 Runner 与基线报告。
-- 第 7–12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 继续实现。
+- 第 7 周：新增 Markdown RAG、中文友好 BM25、引用校验、知识 API 与 10 题检索基线。
+- 第 8–12 周：按 [12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md) 继续实现。
 
 每周验收、实现说明和验证命令见 `docs/weekly/`；学习资料进度与工程进度保持分开。
