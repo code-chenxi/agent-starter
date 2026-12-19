@@ -1,8 +1,20 @@
+import asyncio
+import logging
+
+import pytest
 from fastapi.testclient import TestClient
 
+from app.agent.execution import AgentExecutionStore
+from app.agent.service import AgentService
 from app.core.config import Settings
 from app.main import create_app
-from app.models.base import Message, ModelClient, ModelTimeoutError, ToolSchema
+from app.models.base import (
+    Message,
+    ModelClient,
+    ModelResponse,
+    ModelTimeoutError,
+    ToolSchema,
+)
 from app.models.mock import MockModelClient
 
 
@@ -15,6 +27,18 @@ class TimeoutModel(ModelClient):
         tools: list[ToolSchema] | None = None,
     ):
         raise ModelTimeoutError("timed out")
+
+
+class SlowModel(ModelClient):
+    mode = "mock"
+
+    async def generate(
+        self,
+        messages: list[Message],
+        tools: list[ToolSchema] | None = None,
+    ) -> ModelResponse:
+        await asyncio.sleep(5)
+        return ModelResponse(content="late")
 
 
 def make_app(tmp_path, model=None):
@@ -145,3 +169,106 @@ def test_stream_completion_persists_task_and_assistant_message(tmp_path):
         "user",
         "assistant",
     ]
+
+
+def test_missing_task_returns_uniform_404(tmp_path):
+    with TestClient(make_app(tmp_path)) as client:
+        response = client.get(
+            "/tasks/missing",
+            headers={"X-Request-ID": "missing-task-1"},
+        )
+
+    assert response.status_code == 404
+    assert response.json() == {
+        "error": {
+            "code": "TASK_NOT_FOUND",
+            "message": "任务不存在",
+            "request_id": "missing-task-1",
+        }
+    }
+
+
+def test_conversation_and_task_survive_application_restart(tmp_path):
+    database = str(tmp_path / "restart.db")
+    settings = Settings(model_mode="mock", database_path=database)
+
+    with TestClient(create_app(settings)) as first:
+        created = first.post(
+            "/agent",
+            headers={"X-Request-ID": "before-restart"},
+            json={"text": "todo survive restart"},
+        ).json()
+
+    with TestClient(create_app(settings)) as restarted:
+        task = restarted.get(f"/tasks/{created['task_id']}")
+        conversation = restarted.get(
+            f"/conversations/{created['conversation_id']}"
+        )
+
+    assert task.status_code == 200
+    assert task.json()["status"] == "completed"
+    assert task.json()["request_id"] == "before-restart"
+    assert conversation.status_code == 200
+    assert len(conversation.json()["messages"]) == 2
+    assert conversation.json()["tasks"][0]["id"] == created["task_id"]
+
+
+def test_database_failure_returns_503_with_request_id(tmp_path, caplog):
+    invalid_database = tmp_path / "directory-not-a-database"
+    invalid_database.mkdir()
+    application = create_app(
+        Settings(model_mode="mock", database_path=str(invalid_database))
+    )
+    caplog.set_level(logging.ERROR)
+
+    with TestClient(application) as client:
+        health = client.get("/health")
+        response = client.get(
+            "/conversations",
+            headers={"X-Request-ID": "database-down-1"},
+        )
+
+    assert health.status_code == 200
+    assert response.status_code == 503
+    assert response.json() == {
+        "error": {
+            "code": "PERSISTENCE_ERROR",
+            "message": "数据存储暂时不可用",
+            "request_id": "database-down-1",
+        }
+    }
+    assert any(
+        "persistence.failed" in record.getMessage()
+        and "database-down-1" in record.getMessage()
+        for record in caplog.records
+    )
+
+
+def test_cancelled_stream_marks_persisted_task_failed():
+    application = create_app(
+        Settings(model_mode="mock", database_path=":memory:"),
+        model_client=SlowModel(),
+    )
+    repository = application.state.repository
+    service = AgentService(SlowModel(), application.state.tool_registry)
+    store = AgentExecutionStore(service, repository)
+
+    async def exercise():
+        context = store.prepare("slow request", "cancel-request")
+        events = store.stream(context, "slow request", "cancel-request")
+        status = await events.__anext__()
+        assert status.type == "status"
+        pending = asyncio.create_task(events.__anext__())
+        await asyncio.sleep(0.02)
+        pending.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await pending
+        await events.aclose()
+        return context
+
+    context = asyncio.run(exercise())
+    task = repository.get_task(context.task_id)
+
+    assert task is not None
+    assert task.status == "failed"
+    assert task.error_code == "CLIENT_DISCONNECTED"
