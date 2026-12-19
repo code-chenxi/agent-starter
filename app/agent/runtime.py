@@ -13,6 +13,7 @@ from app.tools.registry import (
     ToolExecutionError,
     ToolNotFoundError,
     ToolRegistry,
+    ToolTimeoutError,
 )
 
 
@@ -77,6 +78,13 @@ async def execute_tool_call(
     except ToolArgumentsError:
         error_code = "TOOL_ARGUMENTS_INVALID"
         error_message = "tool arguments are invalid"
+    except ToolTimeoutError:
+        logger.warning(
+            "Agent tool execution timed out: tool=%s",
+            call.name,
+        )
+        error_code = "TOOL_TIMEOUT"
+        error_message = "tool execution timed out"
     except ToolExecutionError as exc:
         logger.warning(
             "Agent tool execution failed: tool=%s reason=%s",
