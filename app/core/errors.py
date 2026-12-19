@@ -89,6 +89,16 @@ PERSISTENCE_UNAVAILABLE = ErrorSpec(
     code="PERSISTENCE_ERROR",
     message="数据存储暂时不可用",
 )
+KNOWLEDGE_BASE_EMPTY = ErrorSpec(
+    status_code=409,
+    code="KNOWLEDGE_BASE_EMPTY",
+    message="知识库为空或未找到可检索文档",
+)
+KNOWLEDGE_UNAVAILABLE = ErrorSpec(
+    status_code=503,
+    code="KNOWLEDGE_UNAVAILABLE",
+    message="知识库文档暂时不可用",
+)
 MODEL_OUTPUT_INVALID = ErrorSpec(
     status_code=502,
     code="MODEL_OUTPUT_INVALID",
