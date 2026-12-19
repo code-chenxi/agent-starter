@@ -150,6 +150,7 @@ def create_app(
         return {
             "status": "ok",
             "mode": active_settings.effective_model_mode,
+            "orchestrator": active_settings.orchestrator,
             "tools": active_tool_registry.names(),
         }
 
@@ -206,6 +207,7 @@ def create_app(
             active_model_client,
             active_tool_registry,
             max_steps=active_settings.max_agent_steps,
+            orchestrator=active_settings.orchestrator,
         )
         execution = AgentExecutionStore(service, active_repository)
         try:
@@ -264,6 +266,7 @@ def create_app(
             active_model_client,
             active_tool_registry,
             max_steps=active_settings.max_agent_steps,
+            orchestrator=active_settings.orchestrator,
         )
         request_id = get_request_id() or ""
         execution = AgentExecutionStore(service, active_repository)
