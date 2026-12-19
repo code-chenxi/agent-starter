@@ -9,7 +9,6 @@ from collections.abc import AsyncIterator
 from typing import Protocol
 
 from app.agent.models import AgentEvent
-from app.agent.service import AgentService
 from app.api.sse import format_sse
 from app.observability.logging import log_event
 
@@ -21,8 +20,7 @@ class DisconnectAwareRequest(Protocol):
 
 
 async def stream_with_disconnect(
-    service: AgentService,
-    text: str,
+    event_stream: AsyncIterator[AgentEvent],
     request: DisconnectAwareRequest,
     *,
     request_id: str,
@@ -32,7 +30,7 @@ async def stream_with_disconnect(
 
     async def produce() -> None:
         try:
-            async for event in service.stream(text, request_id=request_id):
+            async for event in event_stream:
                 await queue.put(event)
         except asyncio.CancelledError:
             raise
