@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.agent.execution import AgentExecutionStore
 from app.agent.service import AgentService
+from app.api.sse import parse_sse
 from app.core.config import Settings
 from app.main import create_app
 from app.models.base import (
@@ -169,6 +170,99 @@ def test_stream_completion_persists_task_and_assistant_message(tmp_path):
         "user",
         "assistant",
     ]
+
+
+@pytest.mark.parametrize("orchestrator", ["manual", "langgraph"])
+@pytest.mark.parametrize(
+    (
+        "text",
+        "max_steps",
+        "expected_code",
+        "expected_failure_class",
+        "expected_step_status",
+        "expected_model_calls",
+    ),
+    [
+        (
+            "calc 1/0",
+            6,
+            "TOOL_EXECUTION_FAILED",
+            "tool_failure",
+            "failed",
+            2,
+        ),
+        (
+            "calc 2+2",
+            1,
+            "AGENT_MAX_STEPS_EXCEEDED",
+            "step_limit",
+            "completed",
+            1,
+        ),
+    ],
+)
+def test_stream_domain_failure_preserves_model_usage_and_trace(
+    tmp_path,
+    orchestrator,
+    text,
+    max_steps,
+    expected_code,
+    expected_failure_class,
+    expected_step_status,
+    expected_model_calls,
+):
+    application = create_app(
+        Settings(
+            model_mode="mock",
+            database_path=str(tmp_path / "stream-failure.db"),
+            orchestrator=orchestrator,
+            max_agent_steps=max_steps,
+        )
+    )
+
+    with TestClient(application) as client:
+        response = client.post(
+            "/agent/stream",
+            headers={"X-Request-ID": "stream-domain-failure"},
+            json={"text": text},
+        )
+        events = parse_sse(response.text)
+        task_id = events[-1][1]["task_id"]
+        task = client.get(f"/tasks/{task_id}").json()
+        trace = client.get(f"/tasks/{task_id}/trace").json()
+
+    assert response.status_code == 200
+    assert [name for name, _ in events][-2:] == ["error", "done"]
+    error = next(data for name, data in events if name == "error")
+    done = events[-1][1]
+    assert error["error"]["code"] == expected_code
+    assert done["ok"] is False
+    assert done["result"]["model_calls"] == expected_model_calls
+    assert done["result"]["usage"]["total_tokens"] > 0
+    assert done["result"]["steps"][0]["status"] == expected_step_status
+
+    assert task["status"] == "failed"
+    assert task["error_code"] == expected_code
+    assert task["model_calls"] == expected_model_calls
+    assert task["usage"]["total_tokens"] > 0
+    assert task["steps"] == done["result"]["steps"]
+
+    assert trace["status"] == "failed"
+    assert trace["failure_code"] == expected_code
+    assert trace["failure_class"] == expected_failure_class
+    assert trace["model_calls"] == expected_model_calls
+    assert trace["usage"] == task["usage"]
+    assert trace["events"][-1]["name"] == "task.failed"
+    assert (
+        len(
+            [
+                event
+                for event in trace["events"]
+                if event["name"] == "model.call"
+            ]
+        )
+        == expected_model_calls
+    )
 
 
 def test_missing_task_returns_uniform_404(tmp_path):
