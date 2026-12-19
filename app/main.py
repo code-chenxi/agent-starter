@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field, field_validator
 from app.agent.service import AgentService
 from app.api.streaming import stream_with_disconnect
 from app.core.config import Settings
+from app.core.error_handlers import register_error_handlers
 from app.core.errors import (
     model_error_spec,
 )
@@ -45,6 +46,7 @@ def create_app(
     active_tool_registry = tool_registry or build_default_registry()
     application = FastAPI(title="Agent Starter", version="0.2.0")
     application.add_middleware(RequestContextMiddleware)
+    register_error_handlers(application)
     application.state.settings = active_settings
     application.state.model_client = active_model_client
     application.state.tool_registry = active_tool_registry
