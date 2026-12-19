@@ -4,12 +4,25 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
+import math
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
 from app.models.base import ToolSchema
-from app.tools.builtin import calculator, make_todo
+from app.tools.builtin import (
+    calculator,
+    convert_units,
+    make_todo,
+    word_count,
+)
 
 
 class ToolError(Exception):
@@ -52,6 +65,51 @@ class TodoArguments(BaseModel):
         if not value:
             raise ValueError("text must not be blank")
         return value
+
+
+class WordCountArguments(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: str = Field(min_length=1, max_length=500)
+
+    @field_validator("text")
+    @classmethod
+    def text_must_not_be_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("text must not be blank")
+        return value
+
+
+class ConvertArguments(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    value: float
+    from_unit: Literal["km", "m", "cm", "kg", "g", "c", "f"]
+    to_unit: Literal["km", "m", "cm", "kg", "g", "c", "f"]
+
+    @field_validator("value", mode="before")
+    @classmethod
+    def reject_bool_value(cls, value: Any) -> Any:
+        if isinstance(value, bool):
+            raise ValueError("value must be a finite number")
+        return value
+
+    @model_validator(mode="after")
+    def validate_unit_family(self) -> "ConvertArguments":
+        length = {"km", "m", "cm"}
+        mass = {"kg", "g"}
+        temperature = {"c", "f"}
+        pairs = (
+            (self.from_unit in length, self.to_unit in length),
+            (self.from_unit in mass, self.to_unit in mass),
+            (self.from_unit in temperature, self.to_unit in temperature),
+        )
+        if not any(left and right for left, right in pairs):
+            raise ValueError("units must belong to the same measurement family")
+        if not math.isfinite(self.value):
+            raise ValueError("value must be finite")
+        return self
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,6 +176,24 @@ def build_default_registry() -> ToolRegistry:
             description="Create a pending todo item from text.",
             arguments_model=TodoArguments,
             handler=make_todo,
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="word_count",
+            description="Count words/characters in English or Chinese text.",
+            arguments_model=WordCountArguments,
+            handler=word_count,
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="convert_units",
+            description=(
+                "Convert length, mass, or temperature values between compatible units."
+            ),
+            arguments_model=ConvertArguments,
+            handler=convert_units,
         )
     )
     return registry
