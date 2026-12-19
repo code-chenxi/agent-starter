@@ -6,8 +6,8 @@ import json
 import logging
 from time import perf_counter
 
-from app.agent.models import ToolExecutionStep
-from app.models.base import Message, ModelUsage, ToolCall
+from app.agent.models import AgentRunResult, ToolExecutionStep
+from app.models.base import Message, ModelClientError, ModelUsage, ToolCall
 from app.tools.registry import (
     ToolArgumentsError,
     ToolExecutionError,
@@ -15,6 +15,29 @@ from app.tools.registry import (
     ToolRegistry,
     ToolTimeoutError,
 )
+
+
+class AgentModelCallError(Exception):
+    """Attach partial run state to a mid-run model client failure."""
+
+    def __init__(
+        self,
+        error: ModelClientError,
+        *,
+        request_id: str,
+        steps: list[ToolExecutionStep],
+        model_calls: int,
+        usage: ModelUsage,
+    ) -> None:
+        super().__init__(str(error))
+        self.error = error
+        self.result = AgentRunResult(
+            request_id=request_id,
+            steps=[step.model_copy(deep=True) for step in steps],
+            model_calls=model_calls,
+            usage=usage.model_copy(deep=True),
+            stopped_reason="model_error",
+        )
 
 
 def add_usage(total: ModelUsage, current: ModelUsage) -> ModelUsage:
