@@ -55,6 +55,10 @@ terminal transition wins even when late cancellation or duplicate handlers run
 concurrently. Repository reads materialize rows while holding the lock instead
 of returning live SQLite cursors.
 
+Approval creation is also an atomic task transition: only `pending` or
+`running` tasks can enter `awaiting_approval`, so a terminal task cannot
+acquire a new pending approval or be revived by a late handler.
+
 ## API Example
 
 ```bash
