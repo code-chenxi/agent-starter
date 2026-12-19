@@ -59,7 +59,7 @@ class EmptyArguments(BaseModel):
 
 def make_client(model=None, registry=None):
     application = create_app(
-        Settings(model_mode="mock"),
+        Settings(model_mode="mock", database_path=":memory:"),
         model_client=model or MockModelClient(),
         tool_registry=registry or build_default_registry(),
     )
@@ -80,7 +80,9 @@ def test_health_reports_active_mode_and_registered_tools():
 
 
 def test_real_mode_without_credentials_falls_back_to_working_mock_api():
-    application = create_app(Settings(model_mode="real"))
+    application = create_app(
+        Settings(model_mode="real", database_path=":memory:")
+    )
     client = TestClient(application)
 
     health = client.get("/health")
@@ -268,7 +270,11 @@ def test_agent_step_limit_returns_stable_error():
         ]
     )
     application = create_app(
-        Settings(model_mode="mock", max_agent_steps=2),
+        Settings(
+            model_mode="mock",
+            max_agent_steps=2,
+            database_path=":memory:",
+        ),
         model_client=model,
         tool_registry=registry,
     )
@@ -356,7 +362,7 @@ def test_unexpected_exception_returns_generic_500_and_keeps_log_context(caplog):
             raise RuntimeError("private failure detail")
 
     application = create_app(
-        Settings(model_mode="mock"),
+        Settings(model_mode="mock", database_path=":memory:"),
         model_client=ExplodingModel(ModelResponse(content="unused")),
     )
     client = TestClient(application, raise_server_exceptions=False)
