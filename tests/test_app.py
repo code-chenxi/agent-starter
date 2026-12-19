@@ -1,4 +1,5 @@
 import logging
+import json
 
 import pytest
 from fastapi.testclient import TestClient
@@ -285,3 +286,46 @@ def test_model_failures_return_stable_errors(error, status_code, code):
     assert response.status_code == status_code
     assert response.json()["detail"]["code"] == code
     assert str(error) not in response.text
+
+
+def test_request_id_header_and_logs_share_the_same_identifier(caplog):
+    caplog.set_level(logging.INFO)
+    client, _ = make_client(model=MockModelClient())
+
+    response = client.post(
+        "/agent",
+        headers={"X-Request-ID": "client-request-123"},
+        json={"text": "calc 2+2"},
+    )
+
+    assert response.status_code == 200
+    assert response.headers["X-Request-ID"] == "client-request-123"
+    assert response.json()["request_id"] == "client-request-123"
+    structured = [
+        json.loads(record.getMessage())
+        for record in caplog.records
+        if record.getMessage().startswith("{")
+    ]
+    correlated = [
+        event
+        for event in structured
+        if event.get("request_id") == "client-request-123"
+    ]
+    event_names = {event["event"] for event in correlated}
+    assert "http.request.started" in event_names
+    assert "agent.tool.executed" in event_names
+    assert "http.request.completed" in event_names
+
+
+def test_invalid_request_id_is_replaced_with_generated_identifier():
+    client, _ = make_client()
+
+    response = client.get(
+        "/health",
+        headers={"X-Request-ID": "bad value with spaces"},
+    )
+
+    assert response.status_code == 200
+    generated = response.headers["X-Request-ID"]
+    assert generated != "bad value with spaces"
+    assert len(generated) == 32
