@@ -13,12 +13,17 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
 from app.agent.service import AgentService
+from app.agent.execution import (
+    AgentExecutionStore,
+    ConversationNotFoundError,
+)
 from app.api.streaming import stream_with_disconnect
 from app.core.config import Settings
 from app.core.error_handlers import register_error_handlers
 from app.core.errors import (
     CONVERSATION_NOT_FOUND,
     PERSISTENCE_UNAVAILABLE,
+    TASK_NOT_FOUND,
     model_error_spec,
 )
 from app.models.base import ModelClient, ModelClientError
@@ -32,6 +37,7 @@ logger = logging.getLogger(__name__)
 
 class AgentRequest(BaseModel):
     text: str = Field(min_length=1, max_length=500)
+    conversation_id: str | None = Field(default=None, min_length=1, max_length=64)
 
     @field_validator("text")
     @classmethod
@@ -39,6 +45,19 @@ class AgentRequest(BaseModel):
         value = value.strip()
         if not value:
             raise ValueError("text must not be blank")
+        return value
+
+    @field_validator("conversation_id")
+    @classmethod
+    def conversation_id_must_not_be_blank(
+        cls,
+        value: str | None,
+    ) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        if not value:
+            raise ValueError("conversation_id must not be blank")
         return value
 
 
@@ -78,24 +97,37 @@ def create_app(
     application.state.tool_registry = active_tool_registry
     application.state.repository = active_repository
 
+    def log_persistence_failure(
+        operation: str,
+        exc: PersistenceError,
+    ) -> None:
+        logger.error(
+            json.dumps(
+                {
+                    "event": "persistence.failed",
+                    "request_id": get_request_id(),
+                    "operation": operation,
+                    "exception_type": type(exc).__name__,
+                },
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ),
+            exc_info=(type(exc), exc, exc.__traceback__),
+        )
+
     def repository_call(operation: str, action: Callable[[], Any]) -> Any:
         try:
             return action()
         except PersistenceError as exc:
-            logger.error(
-                json.dumps(
-                    {
-                        "event": "persistence.failed",
-                        "request_id": get_request_id(),
-                        "operation": operation,
-                        "exception_type": type(exc).__name__,
-                    },
-                    ensure_ascii=False,
-                    separators=(",", ":"),
-                ),
-                exc_info=True,
-            )
+            log_persistence_failure(operation, exc)
             raise PERSISTENCE_UNAVAILABLE.to_http_exception() from None
+
+    def raise_persistence_unavailable(
+        operation: str,
+        exc: PersistenceError,
+    ) -> None:
+        log_persistence_failure(operation, exc)
+        raise PERSISTENCE_UNAVAILABLE.to_http_exception() from None
 
     @application.get("/health")
     def health() -> dict:
@@ -159,10 +191,24 @@ def create_app(
             active_tool_registry,
             max_steps=active_settings.max_agent_steps,
         )
+        execution = AgentExecutionStore(service, active_repository)
         try:
-            run_result = await service.run(
+            context = execution.prepare(
                 req.text,
-                request_id=get_request_id(),
+                get_request_id() or "",
+                req.conversation_id,
+            )
+        except ConversationNotFoundError:
+            raise CONVERSATION_NOT_FOUND.to_http_exception() from None
+        except PersistenceError as exc:
+            raise_persistence_unavailable("prepare_agent_execution", exc)
+            raise AssertionError("unreachable")
+
+        try:
+            run_result = await execution.run(
+                context,
+                req.text,
+                get_request_id() or "",
             )
         except ModelClientError as exc:
             logger.warning(
@@ -171,11 +217,18 @@ def create_app(
                 exc.code,
             )
             raise model_error_spec(exc).to_http_exception() from None
+        except PersistenceError as exc:
+            raise_persistence_unavailable("run_agent_execution", exc)
+            raise AssertionError("unreachable")
 
         error = service.error_for(run_result)
         if error is not None:
             raise error.to_http_exception()
-        return service.to_response(run_result)
+        return {
+            **service.to_response(run_result),
+            "conversation_id": context.conversation_id,
+            "task_id": context.task_id,
+        }
 
     @application.post("/agent/stream")
     async def agent_stream(req: AgentRequest, request: Request) -> StreamingResponse:
@@ -185,10 +238,26 @@ def create_app(
             max_steps=active_settings.max_agent_steps,
         )
         request_id = get_request_id() or ""
+        execution = AgentExecutionStore(service, active_repository)
+        try:
+            context = execution.prepare(
+                req.text,
+                request_id,
+                req.conversation_id,
+            )
+        except ConversationNotFoundError:
+            raise CONVERSATION_NOT_FOUND.to_http_exception() from None
+        except PersistenceError as exc:
+            raise_persistence_unavailable("prepare_agent_stream", exc)
+            raise AssertionError("unreachable")
+
         return StreamingResponse(
             stream_with_disconnect(
-                service,
-                req.text,
+                execution.stream(
+                    context,
+                    req.text,
+                    request_id,
+                ),
                 request,
                 request_id=request_id,
             ),
@@ -198,5 +267,15 @@ def create_app(
                 "X-Accel-Buffering": "no",
             },
         )
+
+    @application.get("/tasks/{task_id}")
+    def get_task(task_id: str) -> dict:
+        task = repository_call(
+            "get_task",
+            lambda: active_repository.get_task(task_id),
+        )
+        if task is None:
+            raise TASK_NOT_FOUND.to_http_exception()
+        return task.model_dump(mode="json")
 
     return application
