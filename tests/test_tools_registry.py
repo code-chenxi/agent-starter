@@ -1,6 +1,10 @@
+import asyncio
+
 import pytest
 
+from app.agent.loop import AgentLoop
 from app.models.base import Message, ToolSchema
+from app.models.mock import MockModelClient
 from app.models.openai_compat import OpenAICompatibleClient
 from app.tools.registry import (
     ToolArgumentsError,
@@ -12,7 +16,12 @@ from app.tools.registry import (
 def test_registry_exposes_json_schema_compatible_tool_definitions():
     registry = build_default_registry()
 
-    assert registry.names() == ["calculator", "make_todo"]
+    assert registry.names() == [
+        "calculator",
+        "convert_units",
+        "make_todo",
+        "word_count",
+    ]
     schemas = {schema.name: schema for schema in registry.schemas()}
     assert all(isinstance(schema, ToolSchema) for schema in schemas.values())
     assert schemas["calculator"].parameters["required"] == ["expr"]
@@ -46,6 +55,66 @@ def test_registry_rejects_missing_or_invalid_arguments(name, arguments):
 def test_registry_rejects_unknown_tools():
     with pytest.raises(ToolNotFoundError, match="nope"):
         build_default_registry().execute("nope", {})
+
+
+def test_word_count_supports_english_and_chinese_text():
+    registry = build_default_registry()
+
+    english = registry.execute("word_count", {"text": "hello fast agent"})
+    chinese = registry.execute("word_count", {"text": "你好 agent"})
+
+    assert '"words":3' in english
+    assert '"characters":16' in english
+    assert '"words":3' in chinese
+    assert '"characters":8' in chinese
+
+
+@pytest.mark.parametrize(
+    ("arguments", "expected"),
+    [
+        (
+            {"value": 2, "from_unit": "km", "to_unit": "m"},
+            "2 km = 2000 m",
+        ),
+        (
+            {"value": 1500, "from_unit": "g", "to_unit": "kg"},
+            "1500 g = 1.5 kg",
+        ),
+        (
+            {"value": 100, "from_unit": "c", "to_unit": "f"},
+            "100 c = 212 f",
+        ),
+    ],
+)
+def test_convert_units_handles_supported_families(arguments, expected):
+    assert build_default_registry().execute("convert_units", arguments) == expected
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"value": True, "from_unit": "km", "to_unit": "m"},
+        {"value": 1, "from_unit": "km", "to_unit": "kg"},
+        {"value": 1, "from_unit": "m", "to_unit": "m", "extra": 1},
+        {"value": float("inf"), "from_unit": "m", "to_unit": "m"},
+    ],
+)
+def test_convert_units_rejects_invalid_values_and_families(arguments):
+    with pytest.raises(ToolArgumentsError, match="invalid arguments"):
+        build_default_registry().execute("convert_units", arguments)
+
+
+def test_expanded_mock_commands_execute_tools():
+    loop = AgentLoop(
+        MockModelClient(),
+        build_default_registry(),
+    )
+
+    counted = asyncio.run(loop.run("wordcount one two three"))
+    converted = asyncio.run(loop.run("convert 2 km m"))
+
+    assert '"words":3' in (counted.content or "")
+    assert converted.content == "2 km = 2000 m"
 
 
 def test_model_message_requires_content_or_tool_call():
