@@ -106,6 +106,16 @@ class MockModelClient(ModelClient):
                     call_id,
                 )
 
+        if user_text.startswith("delete "):
+            record_id = user_text[len("delete ") :].strip()
+            if results:
+                return self._final(next(iter(results.values())), messages)
+            return _tool_call(
+                "delete_record",
+                {"record_id": record_id},
+                call_id,
+            )
+
         match = MULTI_STEP.match(user_text)
         if match:
             expr, task = match.groups()
