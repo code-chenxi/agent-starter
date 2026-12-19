@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
 
@@ -92,6 +93,15 @@ class AgentService:
                     },
                 )
                 return
+        except asyncio.CancelledError:
+            log_event(
+                logger,
+                logging.INFO,
+                "agent.run.cancelled",
+                orchestrator=self.orchestrator,
+                request_id=request_id,
+            )
+            raise
         except ModelClientError as exc:
             error = model_error_spec(exc)
             log_event(
