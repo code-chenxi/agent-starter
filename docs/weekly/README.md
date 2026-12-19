@@ -15,6 +15,7 @@
 | 第 7 周 | [最小 RAG](WEEK7.md) | 2026-12-19 | 已完成（161 tests passed） |
 | 第 8 周 | [MCP](WEEK8.md) | 2026-12-19 | 已完成（177 tests passed） |
 | 第 9 周 | [可选 LangGraph 编排](WEEK9.md) | 2026-12-19 | 已完成（195 tests passed） |
+| 第 10 周 | [可靠性与可观测性](WEEK10.md) | 2026-12-19 | 已完成（226 tests passed） |
 
 ## 和其他目录的关系
 
