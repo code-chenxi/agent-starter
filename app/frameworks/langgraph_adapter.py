@@ -1,0 +1,320 @@
+"""LangGraph-backed implementation of the existing Agent execution contract."""
+
+from __future__ import annotations
+
+import json
+import logging
+from collections.abc import AsyncIterator, Iterable
+from typing import TypedDict
+from uuid import uuid4
+
+from langgraph.graph import END, START, StateGraph
+from pydantic import ValidationError
+
+from app.agent.loop import SYSTEM_PROMPT
+from app.agent.models import AgentEvent, AgentRunResult, ToolExecutionStep
+from app.agent.runtime import add_usage, chunk_text, execute_tool_call
+from app.models.base import (
+    Message,
+    ModelClient,
+    ModelResponse,
+    ModelResponseError,
+    ModelUsage,
+    ToolCall,
+)
+from app.tools.registry import ToolRegistry
+
+logger = logging.getLogger(__name__)
+
+
+class AgentGraphState(TypedDict):
+    request_id: str
+    messages: list[Message]
+    steps: list[ToolExecutionStep]
+    model_calls: int
+    usage: ModelUsage
+    pending_calls: list[ToolCall]
+    result: AgentRunResult | None
+    events: list[AgentEvent]
+
+
+class LangGraphAgent:
+    def __init__(
+        self,
+        model_client: ModelClient,
+        registry: ToolRegistry,
+        *,
+        max_steps: int = 6,
+        allowed_tools: Iterable[str] | None = None,
+    ) -> None:
+        if not 1 <= max_steps <= 20:
+            raise ValueError("max_steps must be between 1 and 20")
+        self.model_client = model_client
+        self.registry = registry
+        self.max_steps = max_steps
+        self.allowed_tools = frozenset(
+            registry.names() if allowed_tools is None else allowed_tools
+        )
+        self.graph = self._build_graph()
+
+    def _build_graph(self):
+        builder = StateGraph(AgentGraphState)
+        builder.add_node("model", self._model_node)
+        builder.add_node("tools", self._tools_node)
+        builder.add_node("finalize", self._finalize_node)
+        builder.add_edge(START, "model")
+        builder.add_conditional_edges(
+            "model",
+            self._route_after_model,
+            {"tools": "tools", "finalize": "finalize"},
+        )
+        builder.add_conditional_edges(
+            "tools",
+            self._route_after_tools,
+            {"model": "model", "finalize": "finalize"},
+        )
+        builder.add_edge("finalize", END)
+        return builder.compile()
+
+    async def _model_node(self, state: AgentGraphState) -> dict:
+        tool_schemas = [
+            schema
+            for schema in self.registry.schemas()
+            if schema.name in self.allowed_tools
+        ]
+        try:
+            response = await self.model_client.generate(
+                state["messages"],
+                tool_schemas,
+            )
+            response = ModelResponse.model_validate(response)
+        except ValidationError as exc:
+            raise ModelResponseError(
+                "model response validation failed"
+            ) from exc
+
+        model_calls = state["model_calls"] + 1
+        usage = add_usage(state["usage"], response.usage)
+        if not response.tool_calls:
+            result = AgentRunResult(
+                request_id=state["request_id"],
+                content=response.content,
+                steps=state["steps"],
+                model_calls=model_calls,
+                usage=usage,
+                stopped_reason="completed",
+            )
+            return {
+                "messages": state["messages"],
+                "steps": state["steps"],
+                "model_calls": model_calls,
+                "usage": usage,
+                "pending_calls": [],
+                "result": result,
+                "events": [],
+            }
+
+        assistant_message = Message(
+            role="assistant",
+            content=response.content,
+            tool_calls=response.tool_calls,
+        )
+        return {
+            "messages": [*state["messages"], assistant_message],
+            "steps": state["steps"],
+            "model_calls": model_calls,
+            "usage": usage,
+            "pending_calls": response.tool_calls,
+            "result": None,
+            "events": [],
+        }
+
+    async def _tools_node(self, state: AgentGraphState) -> dict:
+        messages = list(state["messages"])
+        steps = list(state["steps"])
+        events: list[AgentEvent] = []
+        approval_pause = False
+
+        for call in state["pending_calls"]:
+            next_step = len(steps) + 1
+            events.append(
+                AgentEvent(
+                    type="tool_call",
+                    data={
+                        "step": next_step,
+                        "tool_call_id": call.id,
+                        "tool": call.name,
+                        "arguments": call.arguments,
+                    },
+                )
+            )
+            step, tool_message = await execute_tool_call(
+                call,
+                next_step,
+                state["request_id"],
+                registry=self.registry,
+                allowed_tools=self.allowed_tools,
+                logger=logger,
+            )
+            steps.append(step)
+            events.append(
+                AgentEvent(
+                    type="tool_result",
+                    data={"step": step.model_dump(mode="json")},
+                )
+            )
+            if step.status == "pending_approval":
+                approval_pause = True
+                break
+            messages.append(tool_message)
+
+        result: AgentRunResult | None
+        if approval_pause:
+            result = AgentRunResult(
+                request_id=state["request_id"],
+                content=None,
+                steps=steps,
+                model_calls=state["model_calls"],
+                usage=state["usage"],
+                stopped_reason="approval_required",
+            )
+        elif state["model_calls"] >= self.max_steps:
+            result = AgentRunResult(
+                request_id=state["request_id"],
+                content=None,
+                steps=steps,
+                model_calls=state["model_calls"],
+                usage=state["usage"],
+                stopped_reason="max_steps",
+            )
+        else:
+            result = None
+
+        return {
+            "messages": messages,
+            "steps": steps,
+            "pending_calls": [],
+            "result": result,
+            "events": events,
+        }
+
+    async def _finalize_node(self, state: AgentGraphState) -> dict:
+        result = state["result"]
+        if result is None:
+            raise RuntimeError("LangGraph reached finalize without a result")
+        self._log_finished(result)
+        events: list[AgentEvent] = []
+
+        if result.stopped_reason == "completed":
+            for chunk in chunk_text(result.content or ""):
+                events.append(AgentEvent(type="token", data={"text": chunk}))
+            events.append(
+                AgentEvent(
+                    type="done",
+                    data={
+                        "ok": True,
+                        "result": result.model_dump(mode="json"),
+                    },
+                )
+            )
+        elif result.stopped_reason == "approval_required":
+            events.append(
+                AgentEvent(
+                    type="done",
+                    data={
+                        "ok": True,
+                        "status": "approval_required",
+                        "result": result.model_dump(mode="json"),
+                    },
+                )
+            )
+        else:
+            events.append(
+                AgentEvent(
+                    type="done",
+                    data={
+                        "ok": False,
+                        "reason": "max_steps",
+                        "result": result.model_dump(mode="json"),
+                    },
+                )
+            )
+        return {"events": events}
+
+    @staticmethod
+    def _route_after_model(state: AgentGraphState) -> str:
+        return "tools" if state["pending_calls"] else "finalize"
+
+    @staticmethod
+    def _route_after_tools(state: AgentGraphState) -> str:
+        return "finalize" if state["result"] is not None else "model"
+
+    def _log_finished(self, result: AgentRunResult) -> None:
+        logger.info(
+            json.dumps(
+                {
+                    "event": "agent.run.finished",
+                    "request_id": result.request_id,
+                    "stopped_reason": result.stopped_reason,
+                    "model_calls": result.model_calls,
+                    "tool_steps": len(result.steps),
+                },
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+        )
+
+    async def run(
+        self,
+        text: str,
+        *,
+        request_id: str | None = None,
+    ) -> AgentRunResult:
+        final_result: AgentRunResult | None = None
+        async for event in self.stream(text, request_id=request_id):
+            if event.type == "done":
+                final_result = AgentRunResult.model_validate(
+                    event.data["result"]
+                )
+        if final_result is None:
+            raise RuntimeError("LangGraph stream ended without a result")
+        return final_result
+
+    async def stream(
+        self,
+        text: str,
+        *,
+        request_id: str | None = None,
+    ) -> AsyncIterator[AgentEvent]:
+        active_request_id = request_id or uuid4().hex
+        yield AgentEvent(
+            type="status",
+            data={
+                "stage": "started",
+                "request_id": active_request_id,
+                "max_steps": self.max_steps,
+            },
+        )
+        initial_state: AgentGraphState = {
+            "request_id": active_request_id,
+            "messages": [
+                Message(role="system", content=SYSTEM_PROMPT),
+                Message(role="user", content=text),
+            ],
+            "steps": [],
+            "model_calls": 0,
+            "usage": ModelUsage(),
+            "pending_calls": [],
+            "result": None,
+            "events": [],
+        }
+        async for update in self.graph.astream(
+            initial_state,
+            stream_mode="updates",
+        ):
+            for patch in update.values():
+                if not isinstance(patch, dict):
+                    continue
+                for event in patch.get("events", []):
+                    if isinstance(event, AgentEvent):
+                        yield event
