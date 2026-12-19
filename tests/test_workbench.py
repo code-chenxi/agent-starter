@@ -48,11 +48,11 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
 def test_generated_summary_counts_tasks_completion_and_latest_tests():
     rendered = build_workbench_html(load_workbench_data(DATA_PATH))
 
-    assert "61/62 tasks complete" in rendered
-    assert "98%" in rendered
-    assert "11/12" in rendered
-    assert ">248<" in rendered
-    assert "Docker build and restart remain pending" in rendered
+    assert "62/62 tasks complete" in rendered
+    assert "100%" in rendered
+    assert "12/12" in rendered
+    assert ">249<" in rendered
+    assert "Static workbench is live" in rendered
 
 
 def test_generated_html_escapes_repository_text():
