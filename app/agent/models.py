@@ -15,7 +15,13 @@ StepStatus = Literal[
     "pending_approval",
     "cancelled",
 ]
-StopReason = Literal["completed", "max_steps", "approval_required", "cancelled"]
+StopReason = Literal[
+    "completed",
+    "max_steps",
+    "approval_required",
+    "cancelled",
+    "model_error",
+]
 EventType = Literal[
     "status",
     "tool_call",
