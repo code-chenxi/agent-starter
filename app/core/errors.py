@@ -127,6 +127,11 @@ PERSISTENCE_UNAVAILABLE = ErrorSpec(
     code="PERSISTENCE_ERROR",
     message="数据存储暂时不可用",
 )
+NOT_READY = ErrorSpec(
+    status_code=503,
+    code="NOT_READY",
+    message="服务尚未就绪",
+)
 KNOWLEDGE_BASE_EMPTY = ErrorSpec(
     status_code=409,
     code="KNOWLEDGE_BASE_EMPTY",

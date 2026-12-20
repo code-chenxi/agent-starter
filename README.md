@@ -36,7 +36,10 @@ Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK�
 
 ## 当前能力
 
-- `GET /health`：返回有效模型模式、编排器和工具名，不泄露配置值。
+- `GET /health`：存活（liveness）探针，返回有效模型模式、编排器和工具名，
+  不泄露配置值，保持开放供容器健康检查。
+- `GET /ready`：就绪（readiness）探针，检查数据库可写、模型模式与知识库
+  状态，任一失败返回 `503 NOT_READY`，见下「健康与就绪」。
 - `GET /metrics`：进程内运行指标 JSON（请求数/状态码、平均延迟、Agent
   运行成败、模型/工具调用、审批计数），重启清零，见下「运行指标」。
 - `POST /agent`：执行有界多步工具循环，返回步骤关联、模型调用数与 Token 用量。
@@ -127,7 +130,7 @@ Windows 使用 `.venv\Scripts\python.exe`。
 | `AGENT_APPROVAL_TTL_SECONDS` | `86400` | 待审批工具动作的有效期（1–2592000 秒，默认 24 小时）；创建时落盘 `expires_at`，过期后 approve/reject 不执行工具、审批与任务以 `TOOL_APPROVAL_EXPIRED` 终态失败；启动对账清扫过期 pending，长驻进程中读取审批/任务时也会惰性过期，无需等重启或决策尝试 |
 | `AGENT_IDEMPOTENCY_RETENTION_SECONDS` | `2592000` | 副作用工具幂等记录（终态 `completed`/`failed`）的保留期（1–31536000 秒，默认 30 天）；启动对账时清扫超期终态记录，`in_progress` 记录永不被清扫。**安全边界：保留期就是去重窗口**——记录被清扫后，相同工具+相同参数的审批不再被识别为重放、会再次执行；不要把保留期调到短于你的重试/重放周期 |
 | `AGENT_ORCHESTRATOR` | `manual` | `manual` 或 `langgraph` |
-| `AGENT_API_TOKEN` | 无 | 可选的单个共享 API Token（见下「API 鉴权与审批审计」）；未配置/空白=不鉴权，配置后除 `/health` 外所有端点要求 `Authorization: Bearer <token>` |
+| `AGENT_API_TOKEN` | 无 | 可选的单个共享 API Token（见下「API 鉴权与审批审计」）；未配置/空白=不鉴权，配置后除 `/health` 外所有端点（含 `/ready`、`/metrics`）要求 `Authorization: Bearer <token>` |
 | `AGENT_RATE_LIMIT_PER_MINUTE` | `0` | 可选的单客户端请求限流（见下「请求限流」）；`0`/未配置=不启用，正整数（1–100000）为每客户端每 60 秒滑动窗口的请求上限，超限返回 `429 RATE_LIMITED` + `Retry-After` |
 | `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径 |
 | `AGENT_KNOWLEDGE_DIR` | `knowledge` | Markdown 知识库目录 |
@@ -138,10 +141,13 @@ Windows 使用 `.venv\Scripts\python.exe`。
 ### API 鉴权与审批审计
 
 默认不鉴权（零配置本地流程不变）。设置 `AGENT_API_TOKEN` 后开启单个共享
-Token 鉴权：除 `GET /health` 外所有端点（包括 `/docs`、`/openapi.json`）都
-要求请求头 `Authorization: Bearer <token>`，缺失/错误/格式不对统一返回
-`401 UNAUTHORIZED` 信封（不回显任何凭据）；`/health` 保持开放供容器健康
-检查，且不返回 Token 或鉴权配置。Token 只能是无空白的可见 ASCII，建议用
+Token 鉴权：除 `GET /health` 外所有端点（包括 `/ready`、`/metrics`、
+`/docs`、`/openapi.json`）都要求请求头 `Authorization: Bearer <token>`，
+缺失/错误/格式不对统一返回 `401 UNAUTHORIZED` 信封（不回显任何凭据）；
+`/health` 是唯一保持开放的路径，供容器健康检查，且不返回 Token 或鉴权
+配置。就绪探针 `/ready` 报告依赖状态且会加载知识库索引，因此与普通端点
+同级鉴权：编排系统探针需带上 Token 请求头（见下「健康与就绪」）；未配置
+Token 时它与本地零配置流程一致、保持开放。Token 只能是无空白的可见 ASCII，建议用
 长随机串生成（例如 `openssl rand -hex 32`），只通过运行时环境注入，不要
 写入仓库或镜像；轮换即改环境变量并重启。
 
@@ -167,8 +173,10 @@ curl -s http://127.0.0.1:8000/conversations \
 为正整数后开启限流：每个客户端在 60 秒滑动窗口内最多发出该数量的请求，
 超限统一返回 `429 RATE_LIMITED` 信封并带 `Retry-After`（距窗口内最旧
 请求过期的秒数）；被拒绝的请求不计入窗口，提前重试不会延长等待。
-精确路径 `/health` 豁免，容器健康检查不受影响；其余路径（含未知路径、
-`/docs`）都计数，被放行后无论最终成功还是报错都占额度。
+精确路径 `/health` 豁免，容器健康检查不受影响；其余路径（含 `/ready`、
+未知路径、`/docs`）都计数，被放行后无论最终成功还是报错都占额度——
+就绪探针的频率需计入限流额度（例如每 15 秒探一次即每分钟 4 次），
+额度设得过低会让探针自己收到 `429` 而误报未就绪。
 
 客户端身份 = 连接的客户端地址 + 已配置 API Token 的指纹（未启用鉴权时
 为匿名标记），哈希后存储；日志与响应不记录 IP 或 Token 明文。未配置
@@ -233,6 +241,56 @@ worker/副本之间不共享，有效上限会随进程数倍增；需要全局�
 全集群数字时在外部聚合各进程快照（或结构化日志），不要把单进程
 快照当作全局总量。
 
+### 健康与就绪
+
+两个探针分工不同，不要混用：
+
+- `GET /health`（liveness）：进程活着且能路由就返回 `200`，不查依赖。
+  它是唯一开放路径，Dockerfile/Compose 的容器健康检查打它——依赖坏了
+  重启容器也修不好，不该让存活检查把容器打进重启循环。
+- `GET /ready`（readiness）：实例现在能不能接流量。全部检查通过返回
+  `200`，任一失败返回 `503`，编排系统/负载均衡据此摘流量而不重启。
+
+```json
+{"status": "ready", "mode": "mock",
+ "checks": {"database": "ok", "model": "ok", "knowledge": "ready"}}
+```
+
+失败时是统一错误信封加逐项检查状态（探针只看状态码，运维看 `checks`）：
+
+```json
+{"status": "not_ready", "mode": "mock",
+ "checks": {"database": "error", "model": "ok", "knowledge": "ready"},
+ "error": {"code": "NOT_READY", "message": "服务尚未就绪",
+           "request_id": "..."}}
+```
+
+三项检查的口径：
+
+- **database**：在必然回滚的事务里插入一行探针记录，验证真实写路径
+  （写锁、Schema、页分配），成功不落任何数据、列表里永远看不到探针行；
+  数据库只读、损坏、Schema 缺失或写锁被占用超过忙等待超时（5 秒，
+  探针超时建议设得比这长）都会失败。
+- **model**：只验配置、不联系供应商（无费用，供应商故障不会让就绪状态
+  抖动，它以逐请求的模型错误呈现）。显式 `AGENT_MODEL_MODE=real` 却因
+  缺 Key 实际在跑 Mock 时判未就绪——运维要的是真模型；刻意 `mock` 与
+  `auto` 回退 Mock 都是就绪。
+- **knowledge**：复用知识库状态。`ready` 与 `empty` 都算通过（空库时聊天
+  仍可服务，也可能是刻意清空，`checks` 里如实报 `empty` 供单独告警）；
+  `unavailable`（文档存在但加载不了）判未就绪。
+
+响应只含检查名与状态词：不含数据库/知识库路径、模型名、供应商地址、
+Key、Token 或文档计数，检查异常的内部细节只进日志、不进响应。
+
+**鉴权策略**：`/ready` 与 `/metrics` 同级——开启 `AGENT_API_TOKEN` 后
+探针必须带 Token，开启限流后探针频率计入额度；未配置 Token 时开放，
+与本地零配置流程一致。编排探针示例：
+
+```bash
+curl -s http://127.0.0.1:8000/ready \
+  -H "Authorization: Bearer $AGENT_API_TOKEN"
+```
+
 ## 本地启动
 
 ```bash
@@ -266,7 +324,10 @@ AGENT_MODEL_MODE=real AGENT_MODEL_API_KEY="<your-key>" \
 ## Docker Compose
 
 Compose 默认只绑定 `127.0.0.1:8000`，SQLite 位于命名卷 `agent-data:/data`，
-根文件系统只读并移除全部 Linux capabilities。
+根文件系统只读并移除全部 Linux capabilities。镜像与 Compose 的容器健康
+检查打开放的存活探针 `/health`；就绪判断用 `/ready`（开启鉴权时带 Token，
+见上「健康与就绪」），不要把容器健康检查改到 `/ready`，否则依赖故障会
+把容器打进重启循环而不是摘流量。
 
 ```bash
 docker compose build
@@ -314,8 +375,9 @@ docker compose up -d --force-recreate
 
 | 方法与路径 | 用途 |
 |---|---|
-| `GET /health` | 健康、模式、编排器与工具 |
-| `GET /metrics` | 进程内运行指标快照（见下「运行指标」） |
+| `GET /health` | 存活探针：模式、编排器与工具（开放） |
+| `GET /ready` | 就绪探针：数据库可写/模型模式/知识库状态，失败 `503 NOT_READY`（见上「健康与就绪」） |
+| `GET /metrics` | 进程内运行指标快照（见上「运行指标」） |
 | `POST /agent` | 同步执行 Agent 任务 |
 | `POST /agent/stream` | SSE 流式执行与取消 |
 | `POST/GET /conversations` | 创建或列出会话（`GET` 支持 `q` 按标题子串搜索，见下） |
@@ -418,7 +480,7 @@ curl -s -X DELETE http://127.0.0.1:8000/conversations/<conversation-id>
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`955 passed`。
+当前预期：`970 passed`。
 
 固定 25 任务评估：
 
