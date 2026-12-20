@@ -498,6 +498,101 @@ def test_reject_after_task_is_terminal_resolves_approval_as_stale(tmp_path):
     assert task["error_code"] == "CLIENT_DISCONNECTED"
 
 
+@pytest.mark.parametrize("stream", [False, True])
+def test_tool_failure_before_approval_still_returns_pending_action(
+    tmp_path,
+    stream,
+):
+    calls: list[str] = []
+    registry = approval_registry(calls)
+
+    class EmptyArguments(BaseModel):
+        pass
+
+    def broken_tool() -> str:
+        raise RuntimeError("internal")
+
+    registry.register(
+        ToolSpec(
+            name="broken",
+            description="Fails before the approval tool is chosen.",
+            arguments_model=EmptyArguments,
+            handler=broken_tool,
+        )
+    )
+
+    class FailureThenApprovalModel(MockModelClient):
+        def __init__(self):
+            self.responses = [
+                ModelResponse(
+                    tool_calls=[
+                        ToolCall(id="bad-1", name="broken", arguments={})
+                    ]
+                ),
+                ModelResponse(
+                    tool_calls=[
+                        ToolCall(
+                            id="delete-1",
+                            name="delete_record",
+                            arguments={"record_id": "record-after-failure"},
+                        )
+                    ]
+                ),
+            ]
+
+        async def generate(self, messages, tools=None):
+            return self.responses.pop(0)
+
+    application = create_app(
+        Settings(
+            model_mode="mock",
+            database_path=str(tmp_path / f"approval-after-failure-{stream}.db"),
+        ),
+        model_client=FailureThenApprovalModel(),
+        tool_registry=registry,
+    )
+
+    with TestClient(application) as client:
+        if stream:
+            response = client.post(
+                "/agent/stream",
+                json={"text": "try, then delete"},
+            )
+            done = json.loads(
+                response.text.strip().split("\n\n")[-1].split("data: ", 1)[1]
+            )
+            assert response.status_code == 200
+            assert done["ok"] is True
+            assert done["status"] == "approval_required"
+            approval_id = done["approval_id"]
+            task_id = done["task_id"]
+        else:
+            response = client.post(
+                "/agent",
+                json={"text": "try, then delete"},
+            )
+            assert response.status_code == 200
+            body = response.json()
+            assert body["status"] == "approval_required"
+            assert body["pending_action"] == {
+                "tool": "delete_record",
+                "arguments": {"record_id": "record-after-failure"},
+            }
+            approval_id = body["approval_id"]
+            task_id = body["task_id"]
+
+        approval = client.get(f"/approvals/{approval_id}").json()
+        task = client.get(f"/tasks/{task_id}").json()
+
+    assert calls == []
+    assert approval["status"] == "pending"
+    assert task["status"] == "awaiting_approval"
+    assert [step["status"] for step in task["steps"]] == [
+        "failed",
+        "pending_approval",
+    ]
+
+
 def test_pending_approval_survives_restart_and_can_then_execute(tmp_path):
     calls: list[str] = []
     database = str(tmp_path / "restart-approval.db")
