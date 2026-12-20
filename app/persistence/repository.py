@@ -684,6 +684,145 @@ class SQLiteRepository:
         )
         return self.get_approval(approval_id)
 
+    def finalize_approval_task(
+        self,
+        approval_id: str,
+        *,
+        duration_ms: float | None = None,
+    ) -> tuple[ToolApprovalRecord | None, AgentTaskRecord | None, bool]:
+        """Apply a decided approval to its task in one transaction.
+
+        For an approved approval this inserts the assistant message,
+        completes the task, and updates the conversation timestamp
+        atomically; for a failed approval it fails the task with the
+        recorded error.  It is a no-op unless the approval is
+        ``approved``/``failed`` and the task is still
+        ``awaiting_approval``, so retrying approve after a persistence
+        failure reconciles the task without re-executing the tool, and
+        repeating it after finalization changes nothing.
+        """
+        now = _as_text(_utcnow())
+
+        def operation(
+            connection: sqlite3.Connection,
+        ) -> tuple[str, bool] | None:
+            row = connection.execute(
+                """
+                SELECT tool_approvals.task_id,
+                       tool_approvals.conversation_id,
+                       tool_approvals.tool_call_id,
+                       tool_approvals.tool_name,
+                       tool_approvals.arguments_json,
+                       tool_approvals.status AS approval_status,
+                       tool_approvals.result,
+                       tool_approvals.error_code,
+                       tool_approvals.error_message,
+                       agent_tasks.status AS task_status,
+                       agent_tasks.steps_json
+                FROM tool_approvals
+                LEFT JOIN agent_tasks
+                  ON agent_tasks.id = tool_approvals.task_id
+                WHERE tool_approvals.id = ?
+                """,
+                (approval_id,),
+            ).fetchone()
+            if row is None:
+                return None
+            task_id = row["task_id"]
+            if row["approval_status"] not in {"approved", "failed"}:
+                return task_id, False
+            if row["task_status"] != "awaiting_approval":
+                return task_id, False
+
+            if row["approval_status"] == "approved":
+                steps = json.loads(row["steps_json"] or "[]")
+                steps = [
+                    *steps,
+                    {
+                        "step": len(steps) + 1,
+                        "tool_call_id": row["tool_call_id"],
+                        "tool": row["tool_name"],
+                        "arguments": json.loads(
+                            row["arguments_json"] or "{}"
+                        ),
+                        "status": "completed",
+                        "result": row["result"],
+                        "error_code": None,
+                        "error_message": None,
+                        "duration_ms": duration_ms or 0,
+                    },
+                ]
+                connection.execute(
+                    """
+                    INSERT INTO messages (
+                        id, conversation_id, role, content, created_at
+                    )
+                    VALUES (?, ?, 'assistant', ?, ?)
+                    """,
+                    (
+                        uuid4().hex,
+                        row["conversation_id"],
+                        row["result"] or "",
+                        now,
+                    ),
+                )
+                changed = connection.execute(
+                    """
+                    UPDATE agent_tasks
+                    SET status = 'completed', output_text = ?,
+                        error_code = NULL, error_message = NULL,
+                        steps_json = ?, updated_at = ?, finished_at = ?
+                    WHERE id = ? AND status = 'awaiting_approval'
+                    """,
+                    (
+                        row["result"] or "",
+                        json.dumps(steps, ensure_ascii=False),
+                        now,
+                        now,
+                        task_id,
+                    ),
+                )
+            else:
+                changed = connection.execute(
+                    """
+                    UPDATE agent_tasks
+                    SET status = 'failed', error_code = ?,
+                        error_message = ?, updated_at = ?,
+                        finished_at = ?
+                    WHERE id = ? AND status = 'awaiting_approval'
+                    """,
+                    (
+                        row["error_code"] or "TOOL_EXECUTION_FAILED",
+                        row["error_message"] or "approved tool failed",
+                        now,
+                        now,
+                        task_id,
+                    ),
+                )
+            if changed.rowcount != 1:
+                raise PersistenceError(
+                    "approval finalization lost a concurrent update"
+                )
+            connection.execute(
+                """
+                UPDATE conversations
+                SET updated_at = ?
+                WHERE id = ?
+                """,
+                (now, row["conversation_id"]),
+            )
+            return task_id, True
+
+        resolved = self._transaction(operation)
+        if resolved is None:
+            return None, None, False
+        task_id, changed = resolved
+        return (
+            self.get_approval(approval_id),
+            self.get_task(task_id),
+            changed,
+        )
+
     def cancel_approval_execution(
         self,
         approval_id: str,
