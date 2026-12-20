@@ -15,9 +15,12 @@ from pydantic import ValidationError
 
 from app.core.config import validate_model_base_url
 from app.models.base import (
+    COMPLETE_FINISH_REASONS,
     Message,
     ModelClient,
     ModelConfigurationError,
+    ModelContentFilteredError,
+    ModelOutputTruncatedError,
     ModelProviderError,
     ModelResponse,
     ModelResponseError,
@@ -239,16 +242,74 @@ class OpenAICompatibleClient(ModelClient):
         )
 
     @staticmethod
-    def _parse_response(body: Any) -> ModelResponse:
+    def _parse_usage(body: dict[str, Any]) -> ModelUsage:
+        usage_data = body.get("usage") or {}
+        if not isinstance(usage_data, dict):
+            raise ModelResponseError("model usage must be an object")
+        try:
+            return ModelUsage(
+                prompt_tokens=usage_data.get("prompt_tokens", 0),
+                completion_tokens=usage_data.get("completion_tokens", 0),
+                total_tokens=usage_data.get("total_tokens", 0),
+            )
+        except ValidationError as exc:
+            raise ModelResponseError(
+                "model response validation failed"
+            ) from exc
+
+    @classmethod
+    def _best_effort_usage(cls, body: dict[str, Any]) -> ModelUsage | None:
+        try:
+            return cls._parse_usage(body)
+        except ModelResponseError:
+            # Malformed usage must never mask the real failure
+            # (truncation/filtering) being reported.
+            return None
+
+    @classmethod
+    def _parse_response(cls, body: Any) -> ModelResponse:
         if not isinstance(body, dict):
             raise ModelResponseError("model response must be an object")
         choices = body.get("choices")
         if not isinstance(choices, list) or not choices:
             raise ModelResponseError("model response has no choices")
         first = choices[0]
-        if not isinstance(first, dict) or not isinstance(
-            first.get("message"), dict
+        if not isinstance(first, dict):
+            raise ModelResponseError("model response has no message")
+        # finish_reason decides whether the payload may be treated
+        # as complete at all, so it is checked before content and
+        # tool calls: a filtered empty message or truncated
+        # tool-call arguments must report the real cause, and
+        # partial output must never pass as a final answer.
+        finish_reason = first.get("finish_reason")
+        if finish_reason is not None and not isinstance(finish_reason, str):
+            raise ModelResponseError(
+                "model finish_reason must be a string"
+            )
+        if finish_reason == "length":
+            raise ModelOutputTruncatedError(
+                "model output was truncated (finish_reason=length)",
+                usage=cls._best_effort_usage(body),
+                finish_reason=finish_reason,
+            )
+        if finish_reason == "content_filter":
+            raise ModelContentFilteredError(
+                "model output was withheld by the provider "
+                "content filter (finish_reason=content_filter)",
+                usage=cls._best_effort_usage(body),
+                finish_reason=finish_reason,
+            )
+        if (
+            finish_reason is not None
+            and finish_reason not in COMPLETE_FINISH_REASONS
         ):
+            raise ModelResponseError(
+                "model response ended with an unrecognized "
+                "finish_reason",
+                usage=cls._best_effort_usage(body),
+                finish_reason=finish_reason,
+            )
+        if not isinstance(first.get("message"), dict):
             raise ModelResponseError("model response has no message")
 
         message = first["message"]
@@ -292,19 +353,13 @@ class OpenAICompatibleClient(ModelClient):
             except ValidationError as exc:
                 raise ModelResponseError("tool call validation failed") from exc
 
-        usage_data = body.get("usage") or {}
-        if not isinstance(usage_data, dict):
-            raise ModelResponseError("model usage must be an object")
+        usage = cls._parse_usage(body)
         try:
-            usage = ModelUsage(
-                prompt_tokens=usage_data.get("prompt_tokens", 0),
-                completion_tokens=usage_data.get("completion_tokens", 0),
-                total_tokens=usage_data.get("total_tokens", 0),
-            )
             return ModelResponse(
                 content=content,
                 tool_calls=tool_calls,
                 usage=usage,
+                finish_reason=finish_reason,
             )
         except ValidationError as exc:
             raise ModelResponseError("model response validation failed") from exc
