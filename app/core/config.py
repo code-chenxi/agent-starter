@@ -6,6 +6,7 @@ import ipaddress
 import math
 from numbers import Integral, Real
 import os
+import re
 import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -17,6 +18,9 @@ VALID_ORCHESTRATORS = frozenset({"manual", "langgraph"})
 DEFAULT_MODEL_BASE_URL = "https://open.cdn01.cn/v1"
 DEFAULT_MODEL_NAME = "deepseek-v4.1-flash-1214"
 MAX_RATE_LIMIT_PER_MINUTE = 100_000
+# Sanity cap for AGENT_CORS_ORIGINS: a browser frontend allowlist
+# names a handful of exact origins, never hundreds.
+MAX_CORS_ORIGINS = 32
 # Sanity cap for AGENT_RETENTION_DAYS; mirrors
 # app.persistence.repository.MAX_RETENTION_DAYS (config does not
 # import the persistence layer, and a test pins the two equal).
@@ -155,6 +159,203 @@ def validate_rate_limit_per_minute(value: int) -> int:
             f"and {MAX_RATE_LIMIT_PER_MINUTE}"
         )
     return int(value)
+
+
+_CORS_HOST_LABEL = re.compile(r"[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?\Z")
+
+
+def _validate_cors_origin(entry: str) -> str:
+    """Return one normalized exact origin or raise ``ValueError``.
+
+    An origin is ``scheme://host[:port]`` and nothing else: no
+    userinfo, path (a lone ``/`` is normalized away), query, or
+    fragment, because none of those can appear in the serialized
+    ``Origin`` header a browser sends, so an entry carrying them
+    would silently never match.  Scheme and host are lowercased,
+    internationalized labels are punycoded, IP literals are
+    canonicalized, and a default port (80/443) is dropped, all so
+    the stored entry byte-matches what browsers send.
+
+    Wildcards are rejected outright: CORS responses here are
+    credentialed (see app.core.cors), and ``*`` -- or a wildcard
+    subdomain -- can never be combined with credentialed
+    responses.  The serialized ``null`` origin (sandboxed frames,
+    ``file://`` pages) is rejected for the same reason: allowing
+    it would credential any opaque-origin document.  Error
+    messages never echo the configured value: a mistaken entry
+    could contain embedded credentials.
+    """
+    candidate = entry.strip()
+    if not candidate:
+        raise ValueError("cors_origins must not contain empty entries")
+    if any(
+        char.isspace() or unicodedata.category(char) == "Cc"
+        for char in candidate
+    ) or "\\" in candidate:
+        raise ValueError(
+            "cors_origins entries must be exact origins without "
+            "whitespace or control characters"
+        )
+    if "*" in candidate:
+        raise ValueError(
+            "cors_origins must list exact origins; wildcards "
+            "cannot be combined with credentialed CORS responses"
+        )
+    if candidate.lower() == "null":
+        raise ValueError(
+            "cors_origins must list exact origins; the opaque "
+            "'null' origin cannot be allowlisted"
+        )
+    try:
+        parts = urlsplit(candidate)
+        # Accessing .port raises for an out-of-range/invalid port.
+        port = parts.port
+        hostname = parts.hostname
+    except ValueError:
+        raise ValueError(
+            "cors_origins entries must be exact http(s) origins "
+            "with a host and a valid port"
+        ) from None
+    scheme = parts.scheme.lower()
+    if scheme not in {"http", "https"}:
+        raise ValueError(
+            "cors_origins entries must use http or https"
+        )
+    if not hostname:
+        raise ValueError("cors_origins entries must include a host")
+    if parts.username is not None or parts.password is not None:
+        raise ValueError(
+            "cors_origins entries must not contain embedded "
+            "credentials"
+        )
+    if parts.path not in {"", "/"} or parts.query or parts.fragment:
+        raise ValueError(
+            "cors_origins entries must be origins only, without "
+            "a path, query string, or fragment"
+        )
+    if port is not None and not 1 <= port <= 65_535:
+        raise ValueError(
+            "cors_origins entries must use a port between 1 "
+            "and 65535"
+        )
+    host = hostname.lower()
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        address = None
+    if address is not None:
+        if "%" in host:
+            # A zone id (fe80::1%25eth0) is interface-local and
+            # never appears in a serialized Origin.
+            raise ValueError(
+                "cors_origins entries must include a valid host"
+            )
+        # IPv6 literals must be bracketed in the entry, exactly
+        # as in a serialized Origin; urlsplit also accepts some
+        # unbracketed forms that would never match a browser.
+        if isinstance(address, ipaddress.IPv6Address) and not (
+            parts.netloc.startswith("[")
+        ):
+            raise ValueError(
+                "cors_origins IPv6 origins must use [address] "
+                "bracket notation"
+            )
+        normalized_host = (
+            f"[{address.compressed}]"
+            if isinstance(address, ipaddress.IPv6Address)
+            else str(address)
+        )
+    elif ":" in host or len(host) > 253:
+        raise ValueError(
+            "cors_origins entries must include a valid host"
+        )
+    else:
+        trailing_dot = host.endswith(".")
+        labels = (host[:-1] if trailing_dot else host).split(".")
+        if any(
+            re.fullmatch(r"0x[0-9a-f]+", label) for label in labels
+        ):
+            # Hexadecimal IP forms (0x7f.1) are normalized by
+            # browsers to dotted decimal, so this spelling would
+            # never match a serialized Origin.
+            raise ValueError(
+                "cors_origins entries must include a valid host"
+            )
+        if all(label.isdigit() for label in labels):
+            # Dotted all-numeric but not a valid IPv4 address:
+            # a typo'd IP, not a hostname browsers would send.
+            raise ValueError(
+                "cors_origins entries must include a valid host"
+            )
+        normalized_labels = []
+        for label in labels:
+            try:
+                ascii_label = label.encode("idna").decode("ascii")
+            except (UnicodeError, ValueError):
+                raise ValueError(
+                    "cors_origins entries must include a valid host"
+                ) from None
+            if not _CORS_HOST_LABEL.match(ascii_label) or (
+                len(ascii_label) > 63
+            ):
+                raise ValueError(
+                    "cors_origins entries must include a valid host"
+                )
+            normalized_labels.append(ascii_label)
+        normalized_host = ".".join(normalized_labels)
+        if trailing_dot:
+            normalized_host += "."
+    if (scheme, port) in {("http", 80), ("https", 443)}:
+        # Browsers omit the default port from Origin, so an
+        # entry spelling it out would never match.
+        port = None
+    origin = f"{scheme}://{normalized_host}"
+    if port is not None:
+        origin += f":{port}"
+    return origin
+
+
+def validate_cors_origins(
+    value: str | tuple[str, ...] | list[str] | None,
+) -> tuple[str, ...]:
+    """Return the normalized CORS allowlist or raise ``ValueError``.
+
+    Shared by ``Settings`` and direct middleware construction so
+    both paths accept exactly the same values.  ``None``, a blank
+    string, and an empty collection all mean CORS is disabled.
+    A string is the comma-separated ``AGENT_CORS_ORIGINS`` form;
+    a tuple/list carries one exact origin per item.  Entries are
+    normalized by :func:`_validate_cors_origin`, deduplicated in
+    first-seen order, and capped at ``MAX_CORS_ORIGINS``.
+    """
+    if value is None:
+        return ()
+    if isinstance(value, str):
+        if not value.strip():
+            return ()
+        entries: list[object] = list(value.split(","))
+    elif isinstance(value, (tuple, list)):
+        entries = list(value)
+    else:
+        raise ValueError(
+            "cors_origins must be a comma-separated string or a "
+            "list of exact origins"
+        )
+    if len(entries) > MAX_CORS_ORIGINS:
+        raise ValueError(
+            f"cors_origins must list at most {MAX_CORS_ORIGINS} "
+            "origins"
+        )
+    origins: list[str] = []
+    for entry in entries:
+        if not isinstance(entry, str):
+            raise ValueError(
+                "cors_origins entries must be exact origin strings"
+            )
+        origin = _validate_cors_origin(entry)
+        if origin not in origins:
+            origins.append(origin)
+    return tuple(origins)
 
 
 def _finite_float(value: float) -> float | None:
@@ -321,6 +522,14 @@ class Settings:
     # the in-memory limiter (see app.core.rate_limit for the
     # single-process boundary).
     rate_limit_per_minute: int = 0
+    # Optional CORS allowlist for browser clients.  Empty (the
+    # default) installs no CORS middleware at all, preserving
+    # the zero-config local workflow; a non-empty value is a
+    # comma-separated string or a tuple/list of exact origins,
+    # normalized to a tuple of exact origins in __post_init__
+    # (wildcards rejected: responses are credentialed, see
+    # app.core.cors).
+    cors_origins: tuple[str, ...] | list[str] | str = ()
 
     def __post_init__(self) -> None:
         normalized_mode = self.model_mode.strip().lower()
@@ -373,6 +582,11 @@ class Settings:
             self,
             "rate_limit_per_minute",
             validate_rate_limit_per_minute(self.rate_limit_per_minute),
+        )
+        object.__setattr__(
+            self,
+            "cors_origins",
+            validate_cors_origins(self.cors_origins),
         )
         if not 0 < self.tool_timeout_seconds <= 300:
             raise ValueError("tool_timeout_seconds must be between 0 and 300")
@@ -565,6 +779,7 @@ class Settings:
                 0,
                 MAX_RATE_LIMIT_PER_MINUTE,
             ),
+            cors_origins=source.get("AGENT_CORS_ORIGINS") or "",
         )
 
     @property
