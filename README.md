@@ -124,11 +124,37 @@ Windows 使用 `.venv\Scripts\python.exe`。
 | `AGENT_APPROVAL_TTL_SECONDS` | `86400` | 待审批工具动作的有效期（1–2592000 秒，默认 24 小时）；创建时落盘 `expires_at`，过期后 approve/reject 不执行工具、审批与任务以 `TOOL_APPROVAL_EXPIRED` 终态失败；启动对账清扫过期 pending，长驻进程中读取审批/任务时也会惰性过期，无需等重启或决策尝试 |
 | `AGENT_IDEMPOTENCY_RETENTION_SECONDS` | `2592000` | 副作用工具幂等记录（终态 `completed`/`failed`）的保留期（1–31536000 秒，默认 30 天）；启动对账时清扫超期终态记录，`in_progress` 记录永不被清扫。**安全边界：保留期就是去重窗口**——记录被清扫后，相同工具+相同参数的审批不再被识别为重放、会再次执行；不要把保留期调到短于你的重试/重放周期 |
 | `AGENT_ORCHESTRATOR` | `manual` | `manual` 或 `langgraph` |
+| `AGENT_API_TOKEN` | 无 | 可选的单个共享 API Token（见下「API 鉴权与审批审计」）；未配置/空白=不鉴权，配置后除 `/health` 外所有端点要求 `Authorization: Bearer <token>` |
 | `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径 |
 | `AGENT_KNOWLEDGE_DIR` | `knowledge` | Markdown 知识库目录 |
 
 `real` 模式缺少 Key 时仍回退 Mock；`mock` 始终离线。`/health` 只返回最终生效
 模式。真实模型 Key 只通过 operator shell 或部署平台的运行时环境注入。
+
+### API 鉴权与审批审计
+
+默认不鉴权（零配置本地流程不变）。设置 `AGENT_API_TOKEN` 后开启单个共享
+Token 鉴权：除 `GET /health` 外所有端点（包括 `/docs`、`/openapi.json`）都
+要求请求头 `Authorization: Bearer <token>`，缺失/错误/格式不对统一返回
+`401 UNAUTHORIZED` 信封（不回显任何凭据）；`/health` 保持开放供容器健康
+检查，且不返回 Token 或鉴权配置。Token 只能是无空白的可见 ASCII，建议用
+长随机串生成（例如 `openssl rand -hex 32`），只通过运行时环境注入，不要
+写入仓库或镜像；轮换即改环境变量并重启。
+
+```bash
+export AGENT_API_TOKEN="<redacted>"
+curl -s http://127.0.0.1:8000/conversations \
+  -H "Authorization: Bearer $AGENT_API_TOKEN"
+```
+
+**边界：这是单个共享 Token，不是多用户系统**——没有 per-user 凭据、角色
+或权限范围，拿到 Token 的人拥有全部 API 权限（包括审批高风险工具调用）；
+对外暴露时仍应放在 HTTPS / 反向代理之后，不要明文传输 Token。审批决策
+会记录审计字段 `decided_by` + `decided_at`（`GET /approvals/{id}` 可见）：
+鉴权开启时 `decided_by` 是 Token 的 SHA-256 指纹前缀
+（`api-token:<12 位十六进制>`，轮换后随之变化，绝不存明文 Token），未开启
+时记 `anonymous`；待审批、过期/中断等系统终态、以及升级前已决策的历史
+审批 `decided_by` 为 `null`。
 
 ## 本地启动
 

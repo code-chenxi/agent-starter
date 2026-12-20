@@ -20,6 +20,7 @@ from app.agent.execution import (
 )
 from app.approvals import ApprovalNotFoundError, ApprovalService
 from app.api.streaming import stream_with_disconnect
+from app.core.auth import ApiTokenAuthMiddleware, decision_principal
 from app.core.config import Settings
 from app.core.error_handlers import register_error_handlers
 from app.core.errors import (
@@ -148,6 +149,17 @@ def create_app(
         lifespan=lifespan,
     )
     application.add_middleware(RequestContextMiddleware)
+    if active_settings.api_token:
+        # Added last, so it runs outermost: unauthenticated
+        # requests are rejected before their body is buffered.
+        # Unset token (the default) installs no gate at all.
+        application.add_middleware(
+            ApiTokenAuthMiddleware,
+            api_token=active_settings.api_token,
+        )
+    # Audit principal for approval decisions: the token
+    # fingerprint when authentication is enabled, else anonymous.
+    approval_decided_by = decision_principal(active_settings.api_token)
     register_error_handlers(application)
     application.state.settings = active_settings
     application.state.model_client = active_model_client
@@ -485,7 +497,10 @@ def create_app(
             if existing is None:
                 raise ApprovalNotFoundError(approval_id)
             async with turn_locks.hold(existing.conversation_id):
-                approval, task = await service.approve(approval_id)
+                approval, task = await service.approve(
+                    approval_id,
+                    decided_by=approval_decided_by,
+                )
         except ApprovalNotFoundError:
             raise APPROVAL_NOT_FOUND.to_http_exception() from None
         except PersistenceError as exc:
@@ -502,7 +517,7 @@ def create_app(
             approval, task = ApprovalService(
                 active_repository,
                 active_tool_registry,
-            ).reject(approval_id)
+            ).reject(approval_id, decided_by=approval_decided_by)
         except ApprovalNotFoundError:
             raise APPROVAL_NOT_FOUND.to_http_exception() from None
         except PersistenceError as exc:
