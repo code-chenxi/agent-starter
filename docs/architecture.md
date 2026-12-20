@@ -103,8 +103,9 @@ token.
    shutdown-owned, so an app instance is single-lifecycle.
 9. Probes are split by purpose: `GET /health` is liveness only (open, no
    dependency checks, used by the container health check), `GET /ready`
-   reports database writability, model-mode sanity, and knowledge-base
-   state with `503 NOT_READY` on any failure, and `GET /metrics` returns
+   reports database writability, model-mode sanity, knowledge-base
+   state, and shutdown state (not ready once graceful shutdown begins,
+   while liveness stays up) with `503 NOT_READY` on any failure, and `GET /metrics` returns
    in-process request/run/model/tool/approval counters.
 
 ## Module Ownership

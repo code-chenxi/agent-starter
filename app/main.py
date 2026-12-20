@@ -534,7 +534,10 @@ def create_app(
             "never contacted; explicit real mode serving the "
             "mock fallback is not ready), and knowledge-base "
             "state (`ready`/`empty` pass, `unavailable` "
-            "fails). Unlike `/health`, token and rate-limit "
+            "fails), and shutdown state (once graceful "
+            "shutdown begins the instance refuses new agent "
+            "work, so readiness fails while liveness stays "
+            "up). Unlike `/health`, token and rate-limit "
             "middleware cover this route when configured. "
             "Only check names and status words are reported."
         ),
@@ -628,10 +631,22 @@ def create_app(
             else "unavailable"
         )
 
+        # Once graceful shutdown begins, new agent work is
+        # refused with 503 SERVICE_SHUTTING_DOWN, so the
+        # instance must stop advertising readiness even though
+        # its dependencies still look healthy during the drain
+        # window -- otherwise an orchestrator keeps routing
+        # traffic to a draining instance.  Liveness (/health)
+        # stays up so the container is not restart-looped.
+        checks["shutdown"] = (
+            "error" if in_flight.shutting_down else "ok"
+        )
+
         is_ready = (
             checks["database"] == "ok"
             and checks["model"] == "ok"
             and checks["knowledge"] in {"ready", "empty"}
+            and checks["shutdown"] == "ok"
         )
         payload: dict[str, Any] = {
             "status": "ready" if is_ready else "not_ready",
