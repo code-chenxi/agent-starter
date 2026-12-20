@@ -59,8 +59,11 @@ def test_repository_round_trip_survives_reconnect(tmp_path):
 def test_repository_enforces_foreign_keys_and_wraps_errors(tmp_path):
     repository = SQLiteRepository(tmp_path / "agent.db")
 
-    with pytest.raises(PersistenceError, match="database operation failed"):
+    # A missing conversation is classified explicitly instead of
+    # surfacing as a generic foreign-key storage failure.
+    with pytest.raises(PersistenceError, match="conversation does not exist"):
         repository.add_message("missing-conversation", "user", "hello")
+    assert repository.count_messages("missing-conversation") == 0
 
     repository.close()
 
