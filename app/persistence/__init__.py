@@ -7,9 +7,14 @@ from app.persistence.models import (
     ToolApprovalRecord,
     ToolIdempotencyRecord,
 )
-from app.persistence.repository import PersistenceError, SQLiteRepository
+from app.persistence.repository import (
+    MAX_PAGINATION_OFFSET,
+    PersistenceError,
+    SQLiteRepository,
+)
 
 __all__ = [
+    "MAX_PAGINATION_OFFSET",
     "AgentTaskRecord",
     "ConversationRecord",
     "PersistenceError",

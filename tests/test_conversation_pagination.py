@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 from app.core.config import Settings
 from app.main import create_app
-from app.persistence import SQLiteRepository
+from app.persistence import MAX_PAGINATION_OFFSET, SQLiteRepository
 
 
 def _seeded_client(message_count: int, task_count: int):
@@ -136,4 +136,56 @@ def test_conversation_detail_rejects_invalid_pagination():
             f"/conversations/{conversation_id}", params=params
         )
         assert response.status_code == 422, params
+    repository.close()
+
+
+def test_pagination_offsets_above_cap_return_422_not_500():
+    client, repository, conversation_id = _seeded_client(1, 1)
+
+    for huge in (MAX_PAGINATION_OFFSET + 1, 2**63, 10**30):
+        response = client.get("/conversations", params={"offset": huge})
+        assert response.status_code == 422, huge
+        for param in ("messages_offset", "tasks_offset"):
+            response = client.get(
+                f"/conversations/{conversation_id}", params={param: huge}
+            )
+            assert response.status_code == 422, (param, huge)
+    repository.close()
+
+
+def test_pagination_offset_at_cap_is_accepted():
+    client, repository, conversation_id = _seeded_client(1, 1)
+
+    response = client.get(
+        "/conversations", params={"offset": MAX_PAGINATION_OFFSET}
+    )
+    assert response.status_code == 200
+    assert response.json() == []
+
+    detail = client.get(
+        f"/conversations/{conversation_id}",
+        params={
+            "messages_offset": MAX_PAGINATION_OFFSET,
+            "tasks_offset": MAX_PAGINATION_OFFSET,
+        },
+    )
+    assert detail.status_code == 200
+    payload = detail.json()
+    assert payload["messages"] == []
+    assert payload["messages_truncated"] is False
+    assert payload["tasks"] == []
+    assert payload["tasks_truncated"] is False
+    repository.close()
+
+
+def test_repository_huge_offset_clamps_instead_of_overflowing():
+    repository = SQLiteRepository(":memory:")
+    conversation = repository.create_conversation("big")
+    repository.add_message(conversation.id, "user", "m0")
+    repository.create_task(conversation.id, "t0", "request-0")
+
+    huge = 10**30
+    assert repository.list_conversations(offset=huge) == []
+    assert repository.list_messages(conversation.id, offset=huge) == []
+    assert repository.list_tasks(conversation.id, offset=huge) == []
     repository.close()
