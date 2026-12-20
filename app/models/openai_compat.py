@@ -14,7 +14,11 @@ from typing import Any
 import httpx
 from pydantic import ValidationError
 
-from app.core.config import validate_model_base_url
+from app.core.config import (
+    validate_model_api_key,
+    validate_model_base_url,
+    validate_model_name,
+)
 from app.models.base import (
     COMPLETE_FINISH_REASONS,
     Message,
@@ -98,20 +102,19 @@ class OpenAICompatibleClient(ModelClient):
         max_response_bytes: int = MAX_PROVIDER_RESPONSE_BYTES,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
-        if not api_key.strip():
-            raise ModelConfigurationError("model API key is required")
-        if not base_url.strip():
-            raise ModelConfigurationError("model base URL is required")
         try:
-            # Same gate as Settings, for direct construction: the
-            # key must never be sent over plaintext http to a
-            # remote host or to a malformed/credential-bearing URL.
-            # The validator's messages never echo the URL or key.
+            # Same gates as Settings, for direct construction:
+            # no control characters in the key (it becomes an
+            # Authorization header) or model name, and the key
+            # must never be sent over plaintext http to a remote
+            # host or to a malformed/credential-bearing URL.  The
+            # validators strip surrounding whitespace and their
+            # messages never echo the configured values.
+            normalized_api_key = validate_model_api_key(api_key)
             normalized_base_url = validate_model_base_url(base_url)
+            normalized_model_name = validate_model_name(model_name)
         except ValueError as exc:
             raise ModelConfigurationError(str(exc)) from None
-        if not model_name.strip():
-            raise ModelConfigurationError("model name is required")
         if not 1 <= max_attempts <= 5:
             raise ModelConfigurationError("max_attempts must be between 1 and 5")
         if not 0 <= retry_backoff_seconds <= 10:
@@ -126,9 +129,9 @@ class OpenAICompatibleClient(ModelClient):
             raise ModelConfigurationError(
                 "max_response_bytes must be between 1024 and 67108864"
             )
-        self._api_key = api_key.strip()
+        self._api_key = normalized_api_key
         self._base_url = normalized_base_url
-        self._model_name = model_name
+        self._model_name = normalized_model_name
         self._timeout_seconds = timeout_seconds
         self._max_attempts = max_attempts
         self._retry_backoff_seconds = retry_backoff_seconds

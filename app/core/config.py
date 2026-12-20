@@ -5,6 +5,7 @@ from __future__ import annotations
 import ipaddress
 import math
 import os
+import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -77,6 +78,37 @@ def validate_model_base_url(value: str) -> str:
             "plaintext http would expose the API key"
         )
     return candidate.rstrip("/")
+
+
+def _validate_model_text(value: str, field: str) -> str:
+    """Strip surrounding whitespace and reject control characters.
+
+    Shared by ``Settings`` and direct client construction so both
+    paths accept exactly the same values.  Surrounding whitespace
+    (e.g. a trailing newline from an env file) is stripped first;
+    any control character left inside the value (C0, DEL, or C1,
+    including CR/LF/NUL/tab) is rejected: the API key ends up in
+    an ``Authorization`` header and the model name in request
+    payloads and logs, where embedded controls can break header
+    framing or corrupt output.  Error messages never echo the
+    configured value.
+    """
+    candidate = value.strip()
+    if not candidate:
+        raise ValueError(f"{field} must not be blank")
+    if any(unicodedata.category(char) == "Cc" for char in candidate):
+        raise ValueError(f"{field} must not contain control characters")
+    return candidate
+
+
+def validate_model_api_key(value: str) -> str:
+    """Return the normalized model API key or raise ``ValueError``."""
+    return _validate_model_text(value, "model_api_key")
+
+
+def validate_model_name(value: str) -> str:
+    """Return the normalized model name or raise ``ValueError``."""
+    return _validate_model_text(value, "model_name")
 
 
 def _read_positive_float(
@@ -237,10 +269,17 @@ class Settings:
                 f"{sorted(VALID_ORCHESTRATORS)}"
             )
         object.__setattr__(self, "model_mode", normalized_mode)
+        # A blank key means "no key configured" (mock fallback);
+        # a present key must pass the same control-character gate
+        # as direct client construction, in every mode, so a bad
+        # value fails at configuration time instead of later in
+        # header framing.
         object.__setattr__(
             self,
             "model_api_key",
-            self.model_api_key.strip() if self.model_api_key else None,
+            validate_model_api_key(self.model_api_key)
+            if self.model_api_key and self.model_api_key.strip()
+            else None,
         )
         for name in (
             "model_base_url",
@@ -252,6 +291,9 @@ class Settings:
             if not value:
                 raise ValueError(f"{name} must not be blank")
             object.__setattr__(self, name, value)
+        object.__setattr__(
+            self, "model_name", validate_model_name(self.model_name)
+        )
         object.__setattr__(
             self, "model_base_url", self.model_base_url.rstrip("/")
         )
