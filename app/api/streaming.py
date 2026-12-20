@@ -10,9 +10,9 @@ from typing import Protocol
 
 from app.agent.models import AgentEvent
 from app.api.sse import format_sse
-from app.core.errors import CONVERSATION_BUSY
+from app.core.errors import CONVERSATION_BUSY, PERSISTENCE_UNAVAILABLE
 from app.observability.logging import log_event
-from app.persistence import ConversationBusyError
+from app.persistence import ConversationBusyError, PersistenceError
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +30,30 @@ async def stream_with_disconnect(
 ) -> AsyncIterator[str]:
     queue: asyncio.Queue[AgentEvent | None] = asyncio.Queue()
 
+    async def emit_error(code: str, message: str, reason: str) -> None:
+        await queue.put(
+            AgentEvent(
+                type="error",
+                data={
+                    "error": {
+                        "code": code,
+                        "message": message,
+                        "request_id": request_id,
+                    },
+                },
+            )
+        )
+        await queue.put(
+            AgentEvent(
+                type="done",
+                data={
+                    "ok": False,
+                    "request_id": request_id,
+                    "reason": reason,
+                },
+            )
+        )
+
     async def produce() -> None:
         try:
             async for event in event_stream:
@@ -42,53 +66,40 @@ async def stream_with_disconnect(
             # response has already begun, so this is the SSE
             # counterpart of the non-streaming 409: same code and
             # message, and nothing was persisted for this turn.
-            await queue.put(
-                AgentEvent(
-                    type="error",
-                    data={
-                        "error": {
-                            **CONVERSATION_BUSY.to_detail(),
-                            "request_id": request_id,
-                        },
-                    },
-                )
+            await emit_error(
+                CONVERSATION_BUSY.code,
+                CONVERSATION_BUSY.message,
+                "conversation_busy",
             )
-            await queue.put(
-                AgentEvent(
-                    type="done",
-                    data={
-                        "ok": False,
-                        "request_id": request_id,
-                        "reason": "conversation_busy",
-                    },
-                )
+        except PersistenceError as exc:
+            # Storage failed at prepare, completion, or approval
+            # parking.  Classify exactly as the non-streaming 503
+            # envelope (same code and message) so clients can tell
+            # a transient storage outage from an internal bug;
+            # internal storage detail stays in the server log and
+            # is never echoed into the SSE payload.
+            log_event(
+                logger,
+                logging.ERROR,
+                "persistence.failed",
+                request_id=request_id,
+                operation="agent_stream",
+                exception_type=type(exc).__name__,
+            )
+            await emit_error(
+                PERSISTENCE_UNAVAILABLE.code,
+                PERSISTENCE_UNAVAILABLE.message,
+                "persistence_error",
             )
         except Exception:
             logger.exception(
                 "Unhandled streaming failure: request_id=%s",
                 request_id,
             )
-            await queue.put(
-                AgentEvent(
-                    type="error",
-                    data={
-                        "error": {
-                            "code": "INTERNAL_ERROR",
-                            "message": "流式执行失败",
-                            "request_id": request_id,
-                        },
-                    },
-                )
-            )
-            await queue.put(
-                AgentEvent(
-                    type="done",
-                    data={
-                        "ok": False,
-                        "request_id": request_id,
-                        "reason": "internal_error",
-                    },
-                )
+            await emit_error(
+                "INTERNAL_ERROR",
+                "流式执行失败",
+                "internal_error",
             )
         finally:
             await queue.put(None)
