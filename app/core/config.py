@@ -87,6 +87,7 @@ class Settings:
     max_tool_result_chars: int = 20_000
     max_tool_argument_chars: int = 20_000
     approval_ttl_seconds: int = 86_400
+    idempotency_retention_seconds: int = 2_592_000
     database_path: str = "data/agent.db"
     knowledge_dir: str = "knowledge"
     orchestrator: str = "manual"
@@ -114,6 +115,7 @@ class Settings:
             "max_tool_result_chars",
             "max_tool_argument_chars",
             "approval_ttl_seconds",
+            "idempotency_retention_seconds",
         ):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int):
@@ -157,6 +159,11 @@ class Settings:
         if not 1 <= self.approval_ttl_seconds <= 2_592_000:
             raise ValueError(
                 "approval_ttl_seconds must be between 1 and 2592000"
+            )
+        if not 1 <= self.idempotency_retention_seconds <= 31_536_000:
+            raise ValueError(
+                "idempotency_retention_seconds must be between 1 "
+                "and 31536000"
             )
         normalized_orchestrator = self.orchestrator.strip().lower()
         if normalized_orchestrator not in VALID_ORCHESTRATORS:
@@ -252,6 +259,13 @@ class Settings:
                 86_400,
                 1,
                 2_592_000,
+            ),
+            idempotency_retention_seconds=_read_bounded_int(
+                source,
+                "AGENT_IDEMPOTENCY_RETENTION_SECONDS",
+                2_592_000,
+                1,
+                31_536_000,
             ),
             database_path=source.get("AGENT_DATABASE_PATH") or "data/agent.db",
             knowledge_dir=source.get("AGENT_KNOWLEDGE_DIR") or "knowledge",
