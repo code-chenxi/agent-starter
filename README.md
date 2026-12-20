@@ -46,7 +46,8 @@ Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK�
 - `POST /agent/stream`：以 SSE 推送 `status`、`tool_call`、`tool_result`、
   `token`、`error`、`done`。
 - 会话与任务 API：创建、列出、按标题搜索、重命名、查看与删除会话，
-  查询任务和重启安全的轨迹。
+  查询任务和重启安全的轨迹；`GET /tasks` 可跨会话按状态列出任务摘要
+  （见下「任务列表」）。
 - 审批 API：高风险工具在人工批准前暂停；重复批准不会重复执行副作用；
   `GET /approvals` 可按状态列出审批摘要（见下「审批列表」）。
 - 知识 API：Markdown 加载、中文友好 BM25、引用校验与无证据拒答。
@@ -391,6 +392,7 @@ docker compose up -d --force-recreate
 | `PATCH /conversations/{id}` | 重命名会话（见下） |
 | `GET /conversations/{id}/export` | 导出会话 JSON 归档（脱敏摘要，见下） |
 | `DELETE /conversations/{id}` | 删除会话及其消息、任务与审批（不可恢复，见下） |
+| `GET /tasks` | 跨会话按状态列出任务摘要（分页，见下「任务列表」） |
 | `GET /tasks/{id}` | 任务状态、步骤、用量和时间戳 |
 | `GET /tasks/{id}/trace` | 生命周期、工具事件、失败分类与成本 |
 | `GET /approvals` | 按状态列出审批摘要（分页，见下「审批列表」） |
@@ -476,6 +478,38 @@ curl -s -OJ http://127.0.0.1:8000/conversations/<conversation-id>/export
 curl -s -X DELETE http://127.0.0.1:8000/conversations/<conversation-id>
 ```
 
+### 任务列表
+
+`GET /tasks` 跨会话列出任务摘要（最新在前），不用先知道会话或任务 id
+就能发现进行中、待审批或失败的任务：
+
+```bash
+curl -s 'http://127.0.0.1:8000/tasks?status=failed&limit=20&offset=0'
+```
+
+`status` 可选，只接受 `pending`、`running`、`awaiting_approval`、
+`completed`、`failed` 五个值，其他值返回 `422 VALIDATION_ERROR`，
+不会静默退化成不过滤的列表。`limit`/`offset` 分页与审批列表一致
+（`limit` 默认 50、最大 200，偏移有统一上限），响应为
+`{"tasks": [...], "tasks_total": n, "tasks_truncated": bool}`，
+分页与总数来自同一次快照读，偏移越界返回空页且总数不变。
+
+摘要含任务/会话 id、请求 id、状态、错误码 `error_code`、Token 用量
+`usage`、模型调用数 `model_calls` 与创建/更新/开始/结束时间戳。
+步骤 `steps`（原始工具参数与结果）、输入/输出全文 `input_text`/
+`output_text` 与错误消息 `error_message` 一律不出现在摘要里，仓储查询
+也根本不读这几列——它们损坏不会挡住列表（任务详情仍对损坏 fail
+closed）；`usage` 是摘要要读的列，其损坏与详情一样 fail closed 返回
+`503 PERSISTENCE_ERROR` 且不回显内容。要看步骤与全文走
+`GET /tasks/{id}`。
+
+列表在过滤与计数前会先全局惰性清扫过期审批：待审批超过
+`AGENT_APPROVAL_TTL_SECONDS` 的任务不会再出现在
+`status=awaiting_approval` 里，而是同一次响应就以 `failed` +
+`TOOL_APPROVAL_EXPIRED` 出现在 `status=failed`，无需等重启、决策尝试
+或先读详情。鉴权与限流对列表同样生效（与除 `/health` 外的所有端点
+一致）。
+
 ### 审批列表
 
 `GET /approvals` 跨会话列出审批摘要（最新在前），不用先知道审批 id
@@ -521,7 +555,7 @@ curl -s 'http://127.0.0.1:8000/approvals?status=pending&limit=20&offset=0'
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`998 passed`。
+当前预期：`1022 passed`。
 
 固定 25 任务评估：
 
