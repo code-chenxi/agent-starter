@@ -1,3 +1,5 @@
+import math
+
 import pytest
 
 from app.core.config import Settings
@@ -67,6 +69,37 @@ def test_orchestrator_is_case_insensitive_and_manual_by_default():
 def test_invalid_environment_values_fail_fast(env, message):
     with pytest.raises(ValueError, match=message):
         Settings.from_env(env)
+
+
+def test_settings_repr_never_contains_api_key():
+    settings = Settings(model_api_key="do-not-expose")
+
+    assert "do-not-expose" not in repr(settings)
+    assert "model_api_key" not in repr(settings)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"model_timeout_seconds": math.inf},
+        {"model_timeout_seconds": math.nan},
+        {"tool_timeout_seconds": math.nan},
+        {"model_max_attempts": 2.5},
+        {"max_agent_steps": True},
+        {"model_base_url": "   "},
+        {"model_name": "  "},
+        {"database_path": " "},
+    ],
+)
+def test_invalid_constructor_values_fail_fast(kwargs):
+    with pytest.raises(ValueError):
+        Settings(**kwargs)
+
+
+@pytest.mark.parametrize("raw", ["inf", "-inf", "nan"])
+def test_non_finite_timeout_environment_values_fail_fast(raw):
+    with pytest.raises(ValueError, match="finite"):
+        Settings.from_env({"AGENT_MODEL_TIMEOUT_SECONDS": raw})
 
 
 def test_health_reports_effective_mode_without_configuration_values():
