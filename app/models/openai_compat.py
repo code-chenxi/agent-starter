@@ -13,6 +13,7 @@ from typing import Any
 import httpx
 from pydantic import ValidationError
 
+from app.core.config import validate_model_base_url
 from app.models.base import (
     Message,
     ModelClient,
@@ -86,6 +87,14 @@ class OpenAICompatibleClient(ModelClient):
             raise ModelConfigurationError("model API key is required")
         if not base_url.strip():
             raise ModelConfigurationError("model base URL is required")
+        try:
+            # Same gate as Settings, for direct construction: the
+            # key must never be sent over plaintext http to a
+            # remote host or to a malformed/credential-bearing URL.
+            # The validator's messages never echo the URL or key.
+            normalized_base_url = validate_model_base_url(base_url)
+        except ValueError as exc:
+            raise ModelConfigurationError(str(exc)) from None
         if not model_name.strip():
             raise ModelConfigurationError("model name is required")
         if not 1 <= max_attempts <= 5:
@@ -95,7 +104,7 @@ class OpenAICompatibleClient(ModelClient):
                 "retry_backoff_seconds must be between 0 and 10"
             )
         self._api_key = api_key.strip()
-        self._base_url = base_url.rstrip("/")
+        self._base_url = normalized_base_url
         self._model_name = model_name
         self._timeout_seconds = timeout_seconds
         self._max_attempts = max_attempts
