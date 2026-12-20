@@ -37,6 +37,8 @@ Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK�
 ## 当前能力
 
 - `GET /health`：返回有效模型模式、编排器和工具名，不泄露配置值。
+- `GET /metrics`：进程内运行指标 JSON（请求数/状态码、平均延迟、Agent
+  运行成败、模型/工具调用、审批计数），重启清零，见下「运行指标」。
 - `POST /agent`：执行有界多步工具循环，返回步骤关联、模型调用数与 Token 用量。
 - `POST /agent/stream`：以 SSE 推送 `status`、`tool_call`、`tool_result`、
   `token`、`error`、`done`。
@@ -182,6 +184,54 @@ worker/副本之间不共享，有效上限会随进程数倍增；需要全局�
 反向代理或共享存储层实现。被追踪的客户端数量有上限（淘汰最久未
 活跃者），地址轮换不会让内存无界增长。
 
+### 运行指标
+
+`GET /metrics` 返回当前进程的聚合计数快照：
+
+```json
+{
+  "requests": {"total": 12, "by_status": {"200": 10, "404": 2},
+               "average_latency_ms": 3.21},
+  "agent_runs": {"total": 3, "succeeded": 2, "failed": 0,
+                 "awaiting_approval": 1},
+  "model_calls": {"total": 5},
+  "tool_calls": {"total": 3},
+  "approvals": {"created": 1, "approved": 0, "rejected": 0}
+}
+```
+
+计数口径：
+
+- **请求**：每个产生响应的 HTTP 请求都计数，包括 `401`/`429`/`413`
+  拒绝和 `/health`；`by_status` 按状态码分桶，`average_latency_ms`
+  是已计数请求的平均延迟（流式响应计到流结束或断开）。本次
+  `/metrics` 请求在快照生成后才计数，出现在下一次快照里；未产生
+  响应就断开的请求不计数。
+- **Agent 运行**：每轮已准备（落盘任务）的同步/流式运行恰好计数
+  一次：正常完成为 `succeeded`，工具失败、超步数、模型错误、取消
+  为 `failed`，停车待审批为 `awaiting_approval`。未通过准备的请求
+  （会话不存在、会话忙、排队中取消）不算运行。
+- **模型/工具调用**：与任务记录一致，取运行结果的 `model_calls`
+  与记录的工具步骤数（失败且未报告 usage 的模型尝试不计入
+  `model_calls`；待审批、被拒的工具步骤是已记录的调用、计入
+  `tool_calls`，批准执行不重复计数）。取消且无结果的运行只计
+  `failed`，其模型调用数未知、不计数。知识查询的模型调用不属于
+  Agent 运行、不计入。
+- **审批**：`created` 为停车创建的审批数；`approved`/`rejected`
+  只在决策真正生效的那一次计数，重复批准/拒绝不重复计数；过期
+  审批只计入 `created`。
+
+存储有界：只有标量计数、状态码分桶（至多 100–599）和延迟的
+总和/计数，不保存逐请求样本，也没有按客户端、路径或工具的
+分项；请求参数、工具参数、Token 和客户端 IP 从不记录、也不会
+出现在响应里。鉴权开启时 `/metrics` 与除 `/health` 外的端点一样
+要求 Token（`/health` 保持开放），限流开启时同样受限流覆盖。
+
+**边界：单进程内存计数**——计数只在当前进程内累积，重启后清零，
+多个 worker/副本之间不共享，每个进程只报告自己的流量；需要
+全集群数字时在外部聚合各进程快照（或结构化日志），不要把单进程
+快照当作全局总量。
+
 ## 本地启动
 
 ```bash
@@ -264,6 +314,7 @@ docker compose up -d --force-recreate
 | 方法与路径 | 用途 |
 |---|---|
 | `GET /health` | 健康、模式、编排器与工具 |
+| `GET /metrics` | 进程内运行指标快照（见下「运行指标」） |
 | `POST /agent` | 同步执行 Agent 任务 |
 | `POST /agent/stream` | SSE 流式执行与取消 |
 | `POST/GET /conversations` | 创建或列出会话 |
@@ -313,7 +364,7 @@ curl -s -X DELETE http://127.0.0.1:8000/conversations/<conversation-id>
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`886 passed`。
+当前预期：`917 passed`。
 
 固定 25 任务评估：
 
