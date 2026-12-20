@@ -122,6 +122,7 @@ Windows 使用 `.venv\Scripts\python.exe`。
 | `AGENT_MAX_TOOL_RESULT_CHARS` | `20000` | 工具结果与模型 content 的字符上限（512–1000000）；超出截断并附原始长度标记，落盘与回喂模型一致 |
 | `AGENT_MAX_TOOL_ARGUMENT_CHARS` | `20000` | 记录的工具参数序列化字符上限（512–1000000）；超出的记录副本（步骤、流事件、历史、幂等记录）只存摘要标记。合法的非审批工具仍以完整参数执行；审批工具参数超限不停车、报 `TOOL_ARGUMENTS_TOO_LARGE` 让模型缩减，停车的审批参数完整保存并按批准内容原样执行 |
 | `AGENT_APPROVAL_TTL_SECONDS` | `86400` | 待审批工具动作的有效期（1–2592000 秒，默认 24 小时）；创建时落盘 `expires_at`，过期后 approve/reject 不执行工具、审批与任务以 `TOOL_APPROVAL_EXPIRED` 终态失败；启动对账清扫过期 pending，长驻进程中读取审批/任务时也会惰性过期，无需等重启或决策尝试 |
+| `AGENT_IDEMPOTENCY_RETENTION_SECONDS` | `2592000` | 副作用工具幂等记录（终态 `completed`/`failed`）的保留期（1–31536000 秒，默认 30 天）；启动对账时清扫超期终态记录，`in_progress` 记录永不被清扫。**安全边界：保留期就是去重窗口**——记录被清扫后，相同工具+相同参数的审批不再被识别为重放、会再次执行；不要把保留期调到短于你的重试/重放周期 |
 | `AGENT_ORCHESTRATOR` | `manual` | `manual` 或 `langgraph` |
 | `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径 |
 | `AGENT_KNOWLEDGE_DIR` | `knowledge` | Markdown 知识库目录 |
