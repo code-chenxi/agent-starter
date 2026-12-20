@@ -205,6 +205,17 @@ class ModelContentFilteredError(ModelResponseError):
     code = "MODEL_CONTENT_FILTERED"
 
 
+class ModelResponseTooLargeError(ModelResponseError):
+    """Provider body exceeded the configured size limit.
+
+    Raised while streaming the body in, before the oversized
+    payload is fully materialized or parsed; not retryable,
+    since re-asking would download the same oversized body.
+    """
+
+    code = "MODEL_RESPONSE_TOO_LARGE"
+
+
 class ModelClient(ABC):
     mode: str
 
