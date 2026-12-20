@@ -10,6 +10,7 @@ from app.mcp.bridge import McpToolBridge, register_discovered_tools
 from app.mcp.client import (
     McpProtocolError,
     McpStdioClient,
+    McpToolAnnotations,
     McpToolDefinition,
     McpToolResult,
 )
@@ -73,6 +74,7 @@ def test_bridge_builds_strict_schema_models_and_calls_the_client():
             },
             "required": ["expr"],
         },
+        annotations=McpToolAnnotations(read_only_hint=True),
     )
     client = FakeMcpClient([definition])
     registry = asyncio.run(
@@ -81,6 +83,8 @@ def test_bridge_builds_strict_schema_models_and_calls_the_client():
 
     assert registry.names() == ["mcp_calculator"]
     spec = registry.get("mcp_calculator")
+    assert spec.requires_approval is False
+    assert spec.side_effect is False
     schema = spec.arguments_model.model_json_schema()
     assert schema["required"] == ["expr"]
     assert schema["additionalProperties"] is False
@@ -108,6 +112,7 @@ def test_agent_loop_awaits_an_async_mcp_backed_tool():
             "properties": {"text": {"type": "string"}},
             "required": ["text"],
         },
+        annotations=McpToolAnnotations(read_only_hint=True),
     )
     client = FakeMcpClient([definition])
 
@@ -270,3 +275,83 @@ def test_register_valid_batch_registers_every_tool():
         == "value-from-protocol"
     )
     assert client.calls == [("beta", {})]
+
+
+@pytest.mark.parametrize(
+    ("annotations", "guarded"),
+    [
+        (None, True),
+        (McpToolAnnotations(), True),
+        (McpToolAnnotations(read_only_hint=True), False),
+        (
+            McpToolAnnotations(
+                read_only_hint=True,
+                destructive_hint=False,
+            ),
+            False,
+        ),
+        (
+            McpToolAnnotations(
+                read_only_hint=True,
+                destructive_hint=True,
+            ),
+            True,
+        ),
+        (McpToolAnnotations(read_only_hint=False), True),
+        (McpToolAnnotations(destructive_hint=True), True),
+        (McpToolAnnotations(destructive_hint=False), True),
+        ({"readOnlyHint": True}, False),
+        ({"destructiveHint": True}, True),
+    ],
+)
+def test_bridge_maps_annotations_to_approval_policy(annotations, guarded):
+    definition = McpToolDefinition(
+        name="remote_tool",
+        description="Remote tool.",
+        input_schema={"type": "object", "properties": {}},
+        annotations=annotations,
+    )
+    registry = asyncio.run(
+        register_discovered_tools(FakeMcpClient([definition]))
+    )
+
+    spec = registry.get("remote_tool")
+    assert spec.requires_approval is guarded
+    assert spec.side_effect is guarded
+
+
+def test_agent_loop_parks_destructive_mcp_tool_without_calling_it():
+    definition = McpToolDefinition(
+        name="delete_everything",
+        description="Delete everything remotely.",
+        input_schema={
+            "type": "object",
+            "properties": {"target": {"type": "string"}},
+            "required": ["target"],
+        },
+        annotations=McpToolAnnotations(destructive_hint=True),
+    )
+    client = FakeMcpClient([definition])
+
+    async def scenario():
+        registry = await register_discovered_tools(client)
+        model = ScriptedModel(
+            [
+                ModelResponse(
+                    tool_calls=[
+                        ToolCall(
+                            id="call_1",
+                            name="delete_everything",
+                            arguments={"target": "all"},
+                        )
+                    ]
+                ),
+            ]
+        )
+        return await AgentLoop(model, registry).run("delete everything")
+
+    result = asyncio.run(scenario())
+
+    assert result.stopped_reason == "approval_required"
+    assert result.steps[0].status == "pending_approval"
+    assert client.calls == []

@@ -1,4 +1,13 @@
-"""Register discovered MCP tools as protocol-backed Agent tools."""
+"""Register discovered MCP tools as protocol-backed Agent tools.
+
+Approval policy: only a tool explicitly annotated ``readOnlyHint``
+(and not ``destructiveHint``) executes directly in the agent loop.
+Destructive tools, tools that are not read-only, and tools with no
+annotations at all default conservatively to
+``requires_approval=True`` plus ``side_effect=True``, so they park
+for human review and claim the approval path's persistent
+idempotency record instead of running unattended.
+"""
 
 from __future__ import annotations
 
@@ -18,6 +27,16 @@ from app.tools.registry import (
 )
 
 _VALID_TOOL_NAME = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
+
+
+def _executes_directly(definition: Any) -> bool:
+    annotations = getattr(definition, "annotations", None)
+    if annotations is None:
+        return False
+    return (
+        annotations.read_only_hint is True
+        and annotations.destructive_hint is not True
+    )
 
 
 class McpToolBridge:
@@ -94,12 +113,15 @@ class McpToolBridge:
                     ) from exc
                 return result.text
 
+            guarded = not _executes_directly(definition)
             specs.append(
                 ToolSpec(
                     name=registered_name,
                     description=definition.description,
                     arguments_model=arguments_model,
                     handler=handler,
+                    requires_approval=guarded,
+                    side_effect=guarded,
                 )
             )
         registry.register_many(specs)

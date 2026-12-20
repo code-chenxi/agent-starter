@@ -41,6 +41,9 @@ def test_server_exposes_schema_and_calculates_through_stdio():
     assert calculator.inputSchema["properties"]["expr"]["type"] == "string"
     assert calculator.inputSchema["properties"]["expr"]["maxLength"] == 200
     assert calculator.inputSchema["required"] == ["expr"]
+    assert calculator.annotations is not None
+    assert calculator.annotations.readOnlyHint is True
+    assert calculator.annotations.destructiveHint is False
 
 
 def test_server_returns_result_and_protocol_tool_errors():
