@@ -333,6 +333,81 @@ class SQLiteRepository:
         )
         return [self._message_from_row(row) for row in rows]
 
+    def prepare_execution(
+        self,
+        text: str,
+        request_id: str,
+        conversation_id: str | None = None,
+    ) -> tuple[ConversationRecord, AgentTaskRecord] | None:
+        """Create a running task and its user message atomically.
+
+        When ``conversation_id`` is omitted a new conversation is
+        created in the same transaction; when it is given but does
+        not exist, ``None`` is returned and nothing is written.  Any
+        failure rolls the whole preparation back, so a failed prepare
+        never leaves an orphan ``running``/``pending`` task, an empty
+        new conversation, or a user message without its task.
+        """
+        now = _as_text(_utcnow())
+        new_conversation_id = uuid4().hex
+        task_id = uuid4().hex
+        message_id = uuid4().hex
+        title = (text[:80].strip() or "新会话")[:200]
+
+        def operation(connection: sqlite3.Connection) -> str | None:
+            if conversation_id:
+                row = connection.execute(
+                    "SELECT id FROM conversations WHERE id = ?",
+                    (conversation_id,),
+                ).fetchone()
+                if row is None:
+                    return None
+                resolved_id = conversation_id
+            else:
+                resolved_id = new_conversation_id
+                connection.execute(
+                    """
+                    INSERT INTO conversations (
+                        id, title, created_at, updated_at
+                    )
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    (resolved_id, title, now, now),
+                )
+            connection.execute(
+                """
+                INSERT INTO agent_tasks (
+                    id, conversation_id, request_id, status, input_text,
+                    created_at, updated_at, started_at
+                )
+                VALUES (?, ?, ?, 'running', ?, ?, ?, ?)
+                """,
+                (task_id, resolved_id, request_id, text, now, now, now),
+            )
+            connection.execute(
+                """
+                INSERT INTO messages (
+                    id, conversation_id, role, content, created_at
+                )
+                VALUES (?, ?, 'user', ?, ?)
+                """,
+                (message_id, resolved_id, text, now),
+            )
+            connection.execute(
+                "UPDATE conversations SET updated_at = ? WHERE id = ?",
+                (now, resolved_id),
+            )
+            return resolved_id
+
+        resolved_id = self._transaction(operation)
+        if resolved_id is None:
+            return None
+        conversation = self.get_conversation(resolved_id)
+        task = self.get_task(task_id)
+        assert conversation is not None
+        assert task is not None
+        return conversation, task
+
     def create_task(
         self,
         conversation_id: str,
