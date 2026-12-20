@@ -204,3 +204,65 @@ def test_status_reports_documents_and_chunks(tmp_path):
     assert status.documents == 2
     assert status.chunks >= 2
     assert status.retriever == "bm25"
+
+
+def write_overlong_heading_corpus(root: Path) -> str:
+    heading = "x" * 6000
+    (root / "long.md").write_text(
+        f"# {heading}\n\npytest verification detail for the offline suite.",
+        encoding="utf-8",
+    )
+    return heading
+
+
+def test_overlong_heading_does_not_starve_mock_query(tmp_path):
+    heading = write_overlong_heading_corpus(tmp_path)
+    service = RagService(tmp_path, MockModelClient())
+
+    result = asyncio.run(service.query("pytest verification"))
+
+    assert result.status == "answered"
+    assert "[S1]" in result.answer
+    assert len(result.citations) == 1
+    # Citation metadata stays exact; only the prompt label is capped.
+    assert result.citations[0].heading == heading
+
+
+def test_overlong_heading_header_is_truncated_within_budget(tmp_path):
+    write_overlong_heading_corpus(tmp_path)
+    model = RecordingModel()
+    service = RagService(tmp_path, model)
+
+    result = asyncio.run(service.query("pytest verification"))
+
+    assert result.status == "answered"
+    prompt = model.calls[0][0][1].content
+    assert "x" * 300 not in prompt
+    context = prompt.split("\n\nQuestion:\n")[0].removeprefix("Sources:\n")
+    assert len(context) <= 5000
+
+
+def test_empty_context_selection_abstains_without_model_call(
+    tmp_path,
+    monkeypatch,
+):
+    write_corpus(tmp_path)
+    monkeypatch.setattr(
+        RagService,
+        "_select_context",
+        staticmethod(lambda hits: ([], "")),
+    )
+    mock_result = asyncio.run(
+        RagService(tmp_path, MockModelClient()).query("offline pytest suite")
+    )
+    model = RecordingModel()
+    real_result = asyncio.run(
+        RagService(tmp_path, model).query("offline pytest suite")
+    )
+
+    for result in (mock_result, real_result):
+        assert result.status == "insufficient_evidence"
+        assert result.citations == []
+        assert result.retrieved_count >= 1
+        assert result.model_calls == 0
+    assert model.calls == []
