@@ -157,6 +157,11 @@ async def execute_tool_call(
         else:
             spec = registry.get(call.name)
             if spec.requires_approval:
+                # Validate before parking: an approval for missing,
+                # invalid, or extra arguments could only fail after a
+                # human reviewed it.  Raising here yields a failed
+                # step fed back to the model, with no approval created.
+                spec.validated_values(call.arguments)
                 error_code = "APPROVAL_REQUIRED"
                 error_message = "human approval is required before execution"
             else:

@@ -17,7 +17,7 @@
 | 第 9 周 | [可选 LangGraph 编排](WEEK9.md) | 2026-12-19 | 已完成（195 tests passed） |
 | 第 10 周 | [可靠性与可观测性](WEEK10.md) | 2026-12-19 | 已完成（226 tests passed） |
 | 第 11 周 | [Docker 部署](WEEK11.md) | 2026-12-19 | 配置与离线验证完成；当前环境无 Docker，实际构建待有 Docker 主机复验（234 tests passed） |
-| 第 12 周 | [项目收尾与发布](WEEK12.md) | 2026-12-19 | 已完成（350 tests passed；Pages 已部署并返回 200） |
+| 第 12 周 | [项目收尾与发布](WEEK12.md) | 2026-12-19 | 已完成（359 tests passed；Pages 已部署并返回 200） |
 
 ## 和其他目录的关系
 
