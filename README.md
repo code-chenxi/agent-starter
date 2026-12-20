@@ -77,7 +77,7 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
 - OpenAPI 文档：`/docs`（Swagger UI）、`/redoc` 与 `/openapi.json` 完整描述
   全部端点（分组、摘要、参数与错误响应模型）；配置 Token 时声明 Bearer
   安全方案，Swagger UI 的 Authorize 可直接带 Token 调试（见下「本地启动」）。
-- 测试：1173 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：1175 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -387,19 +387,21 @@ Agent 运行链路的日志是单行 JSON（`event` + 字段），用两个关�
 
 ```json
 {"status": "ready", "mode": "mock",
- "checks": {"database": "ok", "model": "ok", "knowledge": "ready"}}
+ "checks": {"database": "ok", "model": "ok", "knowledge": "ready",
+            "shutdown": "ok"}}
 ```
 
 失败时是统一错误信封加逐项检查状态（探针只看状态码，运维看 `checks`）：
 
 ```json
 {"status": "not_ready", "mode": "mock",
- "checks": {"database": "error", "model": "ok", "knowledge": "ready"},
+ "checks": {"database": "error", "model": "ok", "knowledge": "ready",
+            "shutdown": "ok"},
  "error": {"code": "NOT_READY", "message": "服务尚未就绪",
            "request_id": "..."}}
 ```
 
-三项检查的口径：
+四项检查的口径：
 
 - **database**：在必然回滚的事务里插入一行探针记录，验证真实写路径
   （写锁、Schema、页分配），成功不落任何数据、列表里永远看不到探针行；
@@ -415,6 +417,11 @@ Agent 运行链路的日志是单行 JSON（`event` + 字段），用两个关�
   每次状态/查询先按文件签名（相对路径、inode、大小、mtime/ctime）核对
   语料，未变则复用已建索引、不重读文档，编辑/增删/改名后下一次调用
   自动重建；加载失败不缓存，修好后无需重启即可恢复。
+
+- **shutdown**：优雅停机一旦开始（排空在途运行期间），新 Agent 工作已被
+  `503 SERVICE_SHUTTING_DOWN` 拒绝，就绪立即失败（`shutdown: "error"`），
+  编排系统据此摘流量；`/health` 存活探针仍返回 `200`，不会把正在排空的
+  容器打进重启循环。
 
 响应只含检查名与状态词：不含数据库/知识库路径、模型名、供应商地址、
 Key、Token 或文档计数，检查异常的内部细节只进日志、不进响应。
@@ -824,7 +831,7 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1173 passed`。
+当前预期：`1175 passed`。
 
 固定 25 任务评估：
 
