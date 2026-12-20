@@ -321,6 +321,7 @@ docker compose up -d --force-recreate
 | `POST/GET /conversations` | 创建或列出会话（`GET` 支持 `q` 按标题子串搜索，见下） |
 | `GET /conversations/{id}` | 会话、消息与任务历史（`messages_limit/offset`、`tasks_limit/offset` 分页，默认各 500，响应含 `*_total` 与 `*_truncated` 标记） |
 | `PATCH /conversations/{id}` | 重命名会话（见下） |
+| `GET /conversations/{id}/export` | 导出会话 JSON 归档（脱敏摘要，见下） |
 | `DELETE /conversations/{id}` | 删除会话及其消息、任务与审批（不可恢复，见下） |
 | `GET /tasks/{id}` | 任务状态、步骤、用量和时间戳 |
 | `GET /tasks/{id}/trace` | 生命周期、工具事件、失败分类与成本 |
@@ -353,6 +354,31 @@ curl -s 'http://127.0.0.1:8000/conversations?q=标题&limit=20&offset=0'
 ```
 
 鉴权与限流对重命名和搜索同样生效（与除 `/health` 外的所有端点一致）。
+
+### 会话导出
+
+`GET /conversations/{id}/export` 返回版本化的 JSON 归档
+（`export_version: 1`、`exported_at`、会话元数据、完整消息、任务摘要与
+审批摘要），并以附件形式下载（`conversation-<id>.json`）；会话不存在返回
+统一的 `404 CONVERSATION_NOT_FOUND` 信封。
+
+```bash
+curl -s -OJ http://127.0.0.1:8000/conversations/<conversation-id>/export
+```
+
+消息、任务、审批三组集合都可分页：`messages_limit/offset`、
+`tasks_limit/offset`、`approvals_limit/offset`（默认各 500、最大 2000，
+偏移上限与详情端点一致），响应含对应的 `*_total` 与 `*_truncated`
+标记，分页结果不会被误认为完整导出；单个任务的步骤最多导出 500 条，
+同样有 `steps_total`/`steps_truncated` 标记。
+
+**脱敏策略：**消息与任务的输入/输出全文导出（那就是会话本身），但工具
+原始参数、超限参数摘要里的预览、工具结果、步骤与审批的错误消息、审批
+参数与结果、以及审批决策人 `decided_by` 一律不导出——步骤与审批只以
+结果摘要出现（工具、状态、耗时、错误码、参数个数、时间戳等），响应里的
+`redaction` 字段逐项标明。需要看原始参数时走任务/审批详情端点，不要把
+导出文件当作完整审计记录。鉴权与限流对导出同样生效（与除 `/health`
+外的所有端点一致）。
 
 ### 会话删除
 
@@ -392,7 +418,7 @@ curl -s -X DELETE http://127.0.0.1:8000/conversations/<conversation-id>
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`934 passed`。
+当前预期：`955 passed`。
 
 固定 25 任务评估：
 

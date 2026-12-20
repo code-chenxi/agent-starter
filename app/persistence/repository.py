@@ -14,6 +14,7 @@ from uuid import uuid4
 
 from app.persistence.models import (
     AgentTaskRecord,
+    ApprovalSummaryRecord,
     ConversationRecord,
     StoredMessage,
     ToolApprovalRecord,
@@ -1486,6 +1487,53 @@ class SQLiteRepository:
         )
         return [self._approval_from_row(row) for row in rows]
 
+    def list_conversation_approval_summaries(
+        self,
+        conversation_id: str,
+        *,
+        limit: int = 500,
+        offset: int = 0,
+    ) -> list[ApprovalSummaryRecord]:
+        """Approval summaries for export, oldest first.
+
+        The SELECT names only summary columns: ``arguments_json``,
+        ``result``, ``error_message``, and ``decided_by`` are never
+        read, so export cannot leak approval parameters, tool
+        output, or the decision audit principal (and corruption in
+        those unread columns cannot block a summary export; the
+        approval detail endpoints still fail closed on it).
+        """
+        self._expire_due_pending_approvals(
+            conversation_id=conversation_id
+        )
+        safe_limit = min(max(limit, 1), 2000)
+        safe_offset = min(max(offset, 0), MAX_PAGINATION_OFFSET)
+        rows = self._fetch_all(
+            """
+            SELECT id, task_id, conversation_id, tool_name, status,
+                   error_code, created_at, updated_at, expires_at,
+                   decided_at
+            FROM tool_approvals
+            WHERE conversation_id = ?
+            ORDER BY created_at ASC, rowid ASC
+            LIMIT ? OFFSET ?
+            """,
+            (conversation_id, safe_limit, safe_offset),
+        )
+        return [
+            self._approval_summary_from_row(row) for row in rows
+        ]
+
+    def count_conversation_approvals(
+        self, conversation_id: str
+    ) -> int:
+        row = self._fetch_one(
+            "SELECT COUNT(*) AS total FROM tool_approvals "
+            "WHERE conversation_id = ?",
+            (conversation_id,),
+        )
+        return int(row["total"]) if row else 0
+
     @staticmethod
     def _expire_pending_approval(
         connection: sqlite3.Connection,
@@ -2806,6 +2854,36 @@ class SQLiteRepository:
                 decided_by=(
                     row["decided_by"]
                     if "decided_by" in row.keys()
+                    else None
+                ),
+            )
+        except ValueError:
+            raise PersistenceError(
+                "stored tool_approvals row is corrupt"
+            ) from None
+
+    @staticmethod
+    def _approval_summary_from_row(
+        row: sqlite3.Row,
+    ) -> ApprovalSummaryRecord:
+        try:
+            return ApprovalSummaryRecord(
+                id=row["id"],
+                task_id=row["task_id"],
+                conversation_id=row["conversation_id"],
+                tool_name=row["tool_name"],
+                status=row["status"],
+                error_code=row["error_code"],
+                created_at=datetime.fromisoformat(row["created_at"]),
+                updated_at=datetime.fromisoformat(row["updated_at"]),
+                expires_at=(
+                    datetime.fromisoformat(row["expires_at"])
+                    if row["expires_at"]
+                    else None
+                ),
+                decided_at=(
+                    datetime.fromisoformat(row["decided_at"])
+                    if row["decided_at"]
                     else None
                 ),
             )
