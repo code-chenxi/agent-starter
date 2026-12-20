@@ -131,12 +131,19 @@ class LangGraphAgent:
                     "model response validation failed"
                 ) from exc
         except ModelClientError as exc:
+            # Same accounting as the manual loop: a truncated/
+            # filtered call that reported usage still counts.
+            model_calls = state["model_calls"]
+            usage = state["usage"]
+            if exc.usage is not None:
+                model_calls += 1
+                usage = add_usage(usage, exc.usage)
             raise AgentModelCallError(
                 exc,
                 request_id=state["request_id"],
                 steps=state["steps"],
-                model_calls=state["model_calls"],
-                usage=state["usage"],
+                model_calls=model_calls,
+                usage=usage,
                 truncated_tool_calls=state["truncated_tool_calls"],
                 dropped_tool_calls=state["dropped_tool_calls"],
             ) from exc
