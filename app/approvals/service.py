@@ -83,6 +83,15 @@ class ApprovalService:
                     )
                     or approval
                 )
+            if approval.status in {"approved", "failed"}:
+                # A previous approve may have recorded the decision but
+                # failed while finalizing the task.  Reconcile from the
+                # recorded result/error without re-executing the tool.
+                approval, task, _changed = (
+                    self.repository.finalize_approval_task(approval_id)
+                )
+                assert approval is not None
+                return approval, task
             return approval, self.repository.get_task(approval.task_id)
 
         started = perf_counter()
@@ -126,50 +135,13 @@ class ApprovalService:
             error_message=error_message,
         )
         assert approval is not None
-        task = self.repository.get_task(approval.task_id)
-        assert task is not None
-
-        if status == "approved":
-            duration_ms = round((perf_counter() - started) * 1000, 3)
-            steps = [
-                *task.steps,
-                {
-                    "step": len(task.steps) + 1,
-                    "tool_call_id": approval.tool_call_id,
-                    "tool": approval.tool_name,
-                    "arguments": approval.arguments,
-                    "status": "completed",
-                    "result": result,
-                    "error_code": None,
-                    "error_message": None,
-                    "duration_ms": duration_ms,
-                },
-            ]
-            self.repository.add_message(
-                task.conversation_id,
-                "assistant",
-                result or "",
-            )
-            self.repository.complete_task(
-                task.id,
-                output_text=result or "",
-                steps=steps,
-                usage=task.usage,
-                model_calls=task.model_calls,
-            )
-        else:
-            self.repository.fail_task(
-                task.id,
-                error_code=error_code or "TOOL_EXECUTION_FAILED",
-                error_message=error_message or "approved tool failed",
-                steps=task.steps,
-                usage=task.usage,
-                model_calls=task.model_calls,
-            )
-        approval = self.repository.get_approval(approval_id)
+        duration_ms = round((perf_counter() - started) * 1000, 3)
+        approval, task, _changed = self.repository.finalize_approval_task(
+            approval_id,
+            duration_ms=duration_ms,
+        )
         assert approval is not None
-
-        return approval, self.repository.get_task(approval.task_id)
+        return approval, task
 
     async def _execute_once(
         self,
