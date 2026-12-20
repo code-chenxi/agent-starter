@@ -25,6 +25,7 @@ from app.agent.runtime import (
     validate_max_tool_argument_chars,
     validate_max_tool_result_chars,
 )
+from app.core.auth import ANONYMOUS_PRINCIPAL
 from app.core.errors import agent_step_error_spec
 from app.observability.logging import log_event
 from app.persistence import (
@@ -188,8 +189,16 @@ class ApprovalService:
     async def approve(
         self,
         approval_id: str,
+        *,
+        decided_by: str = ANONYMOUS_PRINCIPAL,
     ) -> tuple[ToolApprovalRecord, AgentTaskRecord | None]:
-        approval, claimed = self.repository.claim_approval(approval_id)
+        # decided_by is the audit principal (token fingerprint when
+        # API authentication is enabled, "anonymous" otherwise); it
+        # is recorded at claim time so it survives execution crashes.
+        approval, claimed = self.repository.claim_approval(
+            approval_id,
+            decided_by=decided_by,
+        )
         if approval is None:
             raise ApprovalNotFoundError(approval_id)
 
@@ -202,6 +211,7 @@ class ApprovalService:
                         error_message=(
                             "task is no longer awaiting approval"
                         ),
+                        decided_by=decided_by,
                     )
                     or approval
                 )
@@ -308,6 +318,7 @@ class ApprovalService:
                 error_message=error_message,
                 duration_ms=duration_ms,
                 max_argument_chars=self.max_tool_argument_chars,
+                decided_by=decided_by,
             )
         )
         assert approval is not None
@@ -412,6 +423,8 @@ class ApprovalService:
     def reject(
         self,
         approval_id: str,
+        *,
+        decided_by: str = ANONYMOUS_PRINCIPAL,
     ) -> tuple[ToolApprovalRecord, AgentTaskRecord | None]:
         approval, task, _changed = self.repository.reject_approval(
             approval_id,
@@ -419,6 +432,7 @@ class ApprovalService:
             error_message="User rejected the pending tool action",
             stale_error_code="TOOL_APPROVAL_STALE",
             stale_error_message="task is no longer awaiting approval",
+            decided_by=decided_by,
         )
         if approval is None:
             raise ApprovalNotFoundError(approval_id)
