@@ -3,7 +3,7 @@
   "pytest": {
     "command": ".venv/bin/python -m pytest -q",
     "passed": true,
-    "tests_passed": 343,
+    "tests_passed": 347,
     "network_required": false
   },
   "fixed_evaluation": {
