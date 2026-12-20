@@ -37,6 +37,7 @@ from app.core.rate_limit import RateLimitMiddleware
 from app.models.base import ModelClient, ModelClientError
 from app.models.factory import build_model_client
 from app.observability.context import get_request_id
+from app.observability.metrics import MetricsMiddleware, MetricsRegistry
 from app.observability.middleware import RequestContextMiddleware
 from app.observability.tracing import CostPolicy, build_task_trace
 from app.persistence import (
@@ -149,6 +150,9 @@ def create_app(
         version="0.12.0",
         lifespan=lifespan,
     )
+    # One registry per process: counters reset on restart and
+    # are not shared across workers (see app.observability.metrics).
+    metrics = MetricsRegistry()
     application.add_middleware(RequestContextMiddleware)
     if active_settings.rate_limit_per_minute:
         # Added before the auth gate, so it runs inside it:
@@ -169,6 +173,10 @@ def create_app(
             ApiTokenAuthMiddleware,
             api_token=active_settings.api_token,
         )
+    # Added last, so it runs outermost: 401/429 rejections are
+    # counted alongside routed responses, and /health is counted
+    # like any other path.  Only status + latency are recorded.
+    application.add_middleware(MetricsMiddleware, registry=metrics)
     # Audit principal for approval decisions: the token
     # fingerprint when authentication is enabled, else anonymous.
     approval_decided_by = decision_principal(active_settings.api_token)
@@ -189,6 +197,7 @@ def create_app(
         completion_per_million=active_settings.completion_cost_per_million,
     )
     application.state.cost_policy = cost_policy
+    application.state.metrics = metrics
 
     def log_persistence_failure(
         operation: str,
@@ -230,6 +239,15 @@ def create_app(
             "orchestrator": active_settings.orchestrator,
             "tools": active_tool_registry.names(),
         }
+
+    @application.get("/metrics")
+    def runtime_metrics() -> dict:
+        # Aggregate counters only: no parameters, arguments,
+        # tokens, or client addresses are ever recorded.  Auth
+        # and rate-limit middleware cover this route like every
+        # non-health route; this in-flight request is counted
+        # after the snapshot, so it appears in the next one.
+        return metrics.snapshot()
 
     @application.post("/conversations", status_code=201)
     def create_conversation(body: ConversationCreate) -> dict:
@@ -352,6 +370,7 @@ def create_app(
             service,
             active_repository,
             turn_locks=turn_locks,
+            metrics=metrics,
         )
         try:
             # run_turn holds the conversation lock from prepare
@@ -422,6 +441,7 @@ def create_app(
             service,
             active_repository,
             turn_locks=turn_locks,
+            metrics=metrics,
         )
         if req.conversation_id is not None:
             # stream_turn prepares inside the conversation lock
@@ -523,6 +543,7 @@ def create_app(
                 max_tool_argument_chars=(
                     active_settings.max_tool_argument_chars
                 ),
+                metrics=metrics,
             )
             # Approval execution appends its assistant message to
             # the conversation, so it takes the same turn lock as
@@ -555,6 +576,7 @@ def create_app(
             approval, task = ApprovalService(
                 active_repository,
                 active_tool_registry,
+                metrics=metrics,
             ).reject(approval_id, decided_by=approval_decided_by)
         except ApprovalNotFoundError:
             raise APPROVAL_NOT_FOUND.to_http_exception() from None
