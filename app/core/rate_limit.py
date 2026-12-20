@@ -59,9 +59,10 @@ MAX_TRACKED_CLIENTS = 10_000
 class RateLimitMiddleware:
     """Pure ASGI sliding-window limiter checked before the body.
 
-    Installed inside ``ApiTokenAuthMiddleware`` (authentication
-    runs outermost), so an unauthenticated request is rejected
-    with 401 before it can consume any quota, and outside
+    Installed inside ``ApiTokenAuthMiddleware`` (and inside
+    CORS when configured, so preflights consume no quota), so
+    an unauthenticated request is rejected with 401 before it
+    can consume any quota, and outside
     ``RequestContextMiddleware``, so an over-limit request is
     rejected before its body is buffered.  For the 429 it
     establishes the request id itself (the inner middleware never
