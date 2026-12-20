@@ -67,7 +67,7 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
   Issue/PR、测试状态与筛选，不需要后端或外部 CDN。
 - 鉴权与限流：可选单个共享 API Token（除 `/health` 外全覆盖）与单客户端
   滑动窗口限流，默认均关闭，见下「API 鉴权与审批审计」与「请求限流」。
-- 测试：1062 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：1073 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -290,7 +290,10 @@ worker/副本之间不共享，有效上限会随进程数倍增；需要全局�
   `auto` 回退 Mock 都是就绪。
 - **knowledge**：复用知识库状态。`ready` 与 `empty` 都算通过（空库时聊天
   仍可服务，也可能是刻意清空，`checks` 里如实报 `empty` 供单独告警）；
-  `unavailable`（文档存在但加载不了）判未就绪。
+  `unavailable`（文档存在但加载不了）判未就绪。知识索引在进程内缓存：
+  每次状态/查询先按文件签名（相对路径、inode、大小、mtime/ctime）核对
+  语料，未变则复用已建索引、不重读文档，编辑/增删/改名后下一次调用
+  自动重建；加载失败不缓存，修好后无需重启即可恢复。
 
 响应只含检查名与状态词：不含数据库/知识库路径、模型名、供应商地址、
 Key、Token 或文档计数，检查异常的内部细节只进日志、不进响应。
@@ -663,7 +666,7 @@ curl -s 'http://127.0.0.1:8000/approvals?status=pending&limit=20&offset=0'
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1062 passed`。
+当前预期：`1073 passed`。
 
 固定 25 任务评估：
 

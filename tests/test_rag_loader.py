@@ -200,3 +200,31 @@ def test_loader_preserves_universal_newline_translation(tmp_path):
     documents = load_markdown_documents(tmp_path)
 
     assert documents[0].content == "# Title\n\nBody line.\n"
+
+
+def test_loader_does_not_descend_symlinked_directories(tmp_path, tmp_path_factory):
+    (tmp_path / "a.md").write_text("# A\n\ninside", encoding="utf-8")
+    inner = tmp_path / "inner"
+    inner.mkdir()
+    (inner / "c.md").write_text("# C\n\ninner", encoding="utf-8")
+    # An alias to a directory inside the root is not descended,
+    # so its documents are not double-counted.
+    (tmp_path / "alias").symlink_to(inner, target_is_directory=True)
+    # A link to a directory outside the root is likewise not
+    # descended and does not make the corpus unavailable.
+    outside = tmp_path_factory.mktemp("outside")
+    (outside / "b.md").write_text("# B\n\noutside", encoding="utf-8")
+    (tmp_path / "linkdir").symlink_to(outside, target_is_directory=True)
+
+    documents = load_markdown_documents(tmp_path)
+
+    assert [document.source for document in documents] == ["a.md", "inner/c.md"]
+
+
+def test_loader_rejects_broken_symlink_escaping_root(tmp_path, tmp_path_factory):
+    (tmp_path / "a.md").write_text("# A\n\ninside", encoding="utf-8")
+    outside = tmp_path_factory.mktemp("outside")
+    (tmp_path / "broken.md").symlink_to(outside / "missing.md")
+
+    with pytest.raises(KnowledgeSourceError, match="escapes the knowledge root"):
+        load_markdown_documents(tmp_path)
