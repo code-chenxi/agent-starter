@@ -48,8 +48,13 @@ class ConversationTurnLocks:
     not grow with every conversation ever seen.  Counting is
     synchronous between awaits on a single event loop, so no
     extra guard lock is needed.  This serializes turns within
-    one process; the repository's state-machine transitions
-    remain the guard for approval decisions themselves.
+    one process; across processes the repository's prepare-time
+    active-task guard (``ConversationBusyError``) is what keeps
+    two turns from interleaving, and its state-machine
+    transitions remain the guard for approval decisions
+    themselves.  A queued turn behind one that parks in
+    ``awaiting_approval`` therefore gets the busy conflict from
+    prepare instead of running ahead of the approval outcome.
     """
 
     def __init__(self) -> None:

@@ -24,6 +24,7 @@ from app.core.config import Settings
 from app.core.error_handlers import register_error_handlers
 from app.core.errors import (
     APPROVAL_NOT_FOUND,
+    CONVERSATION_BUSY,
     CONVERSATION_NOT_FOUND,
     KNOWLEDGE_BASE_EMPTY,
     KNOWLEDGE_UNAVAILABLE,
@@ -37,6 +38,7 @@ from app.observability.context import get_request_id
 from app.observability.middleware import RequestContextMiddleware
 from app.observability.tracing import CostPolicy, build_task_trace
 from app.persistence import (
+    ConversationBusyError,
     MAX_PAGINATION_OFFSET,
     PersistenceError,
     SQLiteRepository,
@@ -314,6 +316,11 @@ def create_app(
             )
         except ConversationNotFoundError:
             raise CONVERSATION_NOT_FOUND.to_http_exception() from None
+        except ConversationBusyError:
+            # Another process (or a parked approval) already has
+            # an active task in this conversation; nothing was
+            # persisted for this request.
+            raise CONVERSATION_BUSY.to_http_exception() from None
         except ModelClientError as exc:
             logger.warning(
                 "Model call failed: mode=%s code=%s",
