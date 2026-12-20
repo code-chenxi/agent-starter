@@ -7,7 +7,7 @@ notation that Docker runtime verification was unavailable.
 
 | Check | Result | Comparison |
 | --- | ---: | --- |
-| Full pytest | 274 passed | No failures |
+| Full pytest | 276 passed | No failures |
 | Fixed 25-task evaluation | 25/25 | No regression from Week 6 or Week 10 |
 | Tool selection | 19/19 | No change |
 | Argument accuracy | 19/19 | No change |
