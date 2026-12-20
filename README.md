@@ -67,7 +67,7 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
   Issue/PR、测试状态与筛选，不需要后端或外部 CDN。
 - 鉴权与限流：可选单个共享 API Token（除 `/health` 外全覆盖）与单客户端
   滑动窗口限流，默认均关闭，见下「API 鉴权与审批审计」与「请求限流」。
-- 测试：1049 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：1062 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -136,10 +136,11 @@ Windows 使用 `.venv\Scripts\python.exe`。
 | `AGENT_MAX_TOOL_ARGUMENT_CHARS` | `20000` | 记录的工具参数序列化字符上限（512–1000000）；超出的记录副本（步骤、流事件、历史、幂等记录）只存摘要标记。合法的非审批工具仍以完整参数执行；审批工具参数超限不停车、报 `TOOL_ARGUMENTS_TOO_LARGE` 让模型缩减，停车的审批参数完整保存并按批准内容原样执行 |
 | `AGENT_APPROVAL_TTL_SECONDS` | `86400` | 待审批工具动作的有效期（1–2592000 秒，默认 24 小时）；创建时落盘 `expires_at`，过期后 approve/reject 不执行工具、审批与任务以 `TOOL_APPROVAL_EXPIRED` 终态失败；启动对账清扫过期 pending，长驻进程中读取审批/任务时也会惰性过期，无需等重启或决策尝试 |
 | `AGENT_IDEMPOTENCY_RETENTION_SECONDS` | `2592000` | 副作用工具幂等记录（终态 `completed`/`failed`）的保留期（1–31536000 秒，默认 30 天）；启动对账时清扫超期终态记录，`in_progress` 记录永不被清扫。**安全边界：保留期就是去重窗口**——记录被清扫后，相同工具+相同参数的审批不再被识别为重放、会再次执行；不要把保留期调到短于你的重试/重放周期 |
+| `AGENT_RETENTION_DAYS` | `0` | 可选的终态历史保留期（天，0–3650，见下「数据保留清扫」）；`0`/未配置=不启用、历史永不自动删除，正整数时启动对账后清扫严格超期的终态任务/审批与空闲会话消息；活跃/待审批工作、会话本身与幂等记录永不被清扫 |
 | `AGENT_ORCHESTRATOR` | `manual` | `manual` 或 `langgraph` |
 | `AGENT_API_TOKEN` | 无 | 可选的单个共享 API Token（见下「API 鉴权与审批审计」）；未配置/空白=不鉴权，配置后除 `/health` 外所有端点（含 `/ready`、`/metrics`）要求 `Authorization: Bearer <token>` |
 | `AGENT_RATE_LIMIT_PER_MINUTE` | `0` | 可选的单客户端请求限流（见下「请求限流」）；`0`/未配置=不启用，正整数（1–100000）为每客户端每 60 秒滑动窗口的请求上限，超限返回 `429 RATE_LIMITED` + `Retry-After` |
-| `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径（备份/恢复 CLI 的默认数据库，见下「数据库备份与恢复」） |
+| `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径（备份/恢复/清扫 CLI 的默认数据库，见下「数据库备份与恢复」与「数据保留清扫」） |
 | `AGENT_KNOWLEDGE_DIR` | `knowledge` | Markdown 知识库目录 |
 
 `real` 模式缺少 Key 时仍回退 Mock；`mock` 始终离线。`/health` 只返回最终生效
@@ -414,6 +415,54 @@ Compose 部署时数据库在命名卷里，在容器内执行同样的命令并
 挂载出去的目录，或先停容器再对卷内文件操作；不要在容器运行时从宿主机
 直接拷贝卷内文件。
 
+## 数据保留清扫
+
+终态任务、已决策审批与消息会长期增长。保留清扫是**默认不启用**的
+可选策略：不配置 `AGENT_RETENTION_DAYS`（或为 `0`）时历史永不自动
+删除；设为正整数（1–3650 天）后，每次启动在中断工作对账之后清扫一次
+严格超期（早于 `now - 天数`）的终态历史。也可以随时用 CLI 手动清扫，
+`--days` 必须显式给出、不会读 `AGENT_RETENTION_DAYS`：
+
+```bash
+# 先看计数：dry-run 报告此刻真实清扫会删的精确计数，什么都不删
+.venv/bin/python -m app.persistence prune --days 90 --dry-run
+
+# 确认后真实清扫（服务运行中也可执行）
+.venv/bin/python -m app.persistence prune --days 90
+```
+
+`--database` 默认为 `$AGENT_DATABASE_PATH` 或 `data/agent.db`。成功时
+输出一行 JSON：`action`、`database`、`retention_days`、`cutoff`、
+`dry_run` 与 `counts`（`approvals`/`tasks`/`messages` 三类计数；dry-run
+时是「将要删除」的计数）。参数错误退出码为 2，数据库不可用退出码为 1
+并在 stderr 说明原因。
+
+清扫范围（全部严格超期才删）：
+
+- **终态任务**（`completed`/`failed`，按 `finished_at`，旧行缺失时按
+  `updated_at`），连同其全部审批一并删除并计数；
+- **终态审批**（`approved`/`rejected`/`failed`，按 `updated_at`），仅当
+  其任务也已终态或不存在时——任务还在 `awaiting_approval` 的审批保存着
+  待落地的执行结果，再旧也不删；
+- **消息**（按 `created_at`），仅限没有活跃任务、也没有待审批/执行中
+  审批的会话，活轮次不会被抽走历史。
+
+安全边界：
+
+- `pending`/`running`/`awaiting_approval` 任务与 `pending`/`executing`
+  审批**永不删除**；终态任务若还挂着这类审批，整行保留。
+- **会话本身永不删除**：清扫只清空超期历史，会话标题与保留期内的
+  消息/任务仍在；删整个会话走 `DELETE /conversations/{id}`。
+- **幂等记录不归清扫管**：它们是副作用工具的去重窗口，只按
+  `AGENT_IDEMPOTENCY_RETENTION_SECONDS` 在启动对账时清扫。
+- 时间戳无法解析、无时区或在未来的行一律保留（fail closed），不会按
+  猜测的日期删历史。
+- 选择与删除在单个事务内完成：服务运行中执行 CLI 也安全，失败整体
+  回滚、不会删一半。`:memory:`、目录、不存在的文件、非 SQLite 文件、
+  缺必需表的数据库一律拒绝且不创建/不改动任何文件。
+- **删除不可恢复**，也没有回收站；已执行的工具副作用不会因此撤销。
+  清扫前先跑 `--dry-run` 核对计数，历史可能还要用时先按上一节备份。
+
 ## 计划工作台
 
 在线地址：<https://code-chenxi.github.io/agent-starter/>
@@ -614,7 +663,7 @@ curl -s 'http://127.0.0.1:8000/approvals?status=pending&limit=20&offset=0'
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1049 passed`。
+当前预期：`1062 passed`。
 
 固定 25 任务评估：
 
