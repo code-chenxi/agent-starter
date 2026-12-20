@@ -252,6 +252,15 @@ class OpenAICompatibleClient(ModelClient):
 
         try:
             body = json.loads(raw_body)
+        except RecursionError:
+            # A body under the size limit can still nest deeply
+            # enough to exhaust the parser stack.  That is invalid
+            # provider output, not a crash: classify it like any
+            # other malformed JSON (non-retryable) and drop the
+            # huge recursion traceback instead of chaining it.
+            raise ModelResponseError(
+                "model provider returned JSON nested too deeply"
+            ) from None
         except ValueError as exc:
             raise ModelResponseError("model provider returned invalid JSON") from exc
         return self._parse_response(body)
@@ -403,6 +412,15 @@ class OpenAICompatibleClient(ModelClient):
             if isinstance(raw_arguments, str):
                 try:
                     arguments = json.loads(raw_arguments or "{}")
+                except RecursionError:
+                    # Same parser-stack exhaustion as the body
+                    # parse, one level down: classify as invalid
+                    # model output instead of leaking a bare
+                    # RecursionError, and do not chain its
+                    # traceback.
+                    raise ModelResponseError(
+                        "tool call arguments are nested too deeply"
+                    ) from None
                 except json.JSONDecodeError as exc:
                     raise ModelResponseError(
                         "tool call arguments are not valid JSON"
