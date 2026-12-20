@@ -446,3 +446,122 @@ def test_metrics_are_per_process_and_reset_for_a_new_app(tmp_path):
     second = make_app(tmp_path)
     with TestClient(second) as client:
         assert client.get("/metrics").json() == ZERO
+
+
+def _install_trigger(tmp_path, statement):
+    import sqlite3
+
+    connection = sqlite3.connect(tmp_path / "agent.db")
+    try:
+        with connection:
+            connection.execute(statement)
+    finally:
+        connection.close()
+
+
+def test_metrics_completion_persistence_failure_counts_failed(
+    tmp_path,
+):
+    # Regression: the run was counted succeeded before the
+    # completion transaction, so a 503 PERSISTENCE_ERROR with the
+    # task still running reported succeeded=1, failed=0.
+    application = make_app(tmp_path)
+    with TestClient(
+        application, raise_server_exceptions=False
+    ) as client:
+        _install_trigger(
+            tmp_path,
+            "CREATE TRIGGER fail_assistant_insert "
+            "BEFORE INSERT ON messages "
+            "WHEN NEW.role = 'assistant' "
+            "BEGIN SELECT RAISE(ABORT, 'boom'); END",
+        )
+        response = client.post(
+            "/agent", json={"text": "calc 2+3"}
+        )
+        assert response.status_code == 503
+        assert (
+            response.json()["error"]["code"]
+            == "PERSISTENCE_ERROR"
+        )
+        snapshot = client.get("/metrics").json()
+
+    assert snapshot["agent_runs"] == {
+        "total": 1,
+        "succeeded": 0,
+        "failed": 1,
+        "awaiting_approval": 0,
+    }
+    # The model/tool work still counts; only the outcome is
+    # reclassified.
+    assert snapshot["model_calls"]["total"] == 2
+    assert snapshot["tool_calls"]["total"] == 1
+
+
+def test_metrics_parking_persistence_failure_counts_failed(
+    tmp_path,
+):
+    # Regression: a failed approval parking counted
+    # awaiting_approval=1 while approvals.created stayed 0 and
+    # no approval existed.
+    application = make_app(tmp_path)
+    with TestClient(
+        application, raise_server_exceptions=False
+    ) as client:
+        _install_trigger(
+            tmp_path,
+            "CREATE TRIGGER fail_approval_insert "
+            "BEFORE INSERT ON tool_approvals "
+            "BEGIN SELECT RAISE(ABORT, 'boom'); END",
+        )
+        response = client.post(
+            "/agent", json={"text": "delete record-42"}
+        )
+        assert response.status_code == 503
+        snapshot = client.get("/metrics").json()
+
+    assert snapshot["agent_runs"] == {
+        "total": 1,
+        "succeeded": 0,
+        "failed": 1,
+        "awaiting_approval": 0,
+    }
+    assert snapshot["approvals"] == {
+        "created": 0,
+        "approved": 0,
+        "rejected": 0,
+    }
+
+
+def test_metrics_stream_completion_failure_counts_failed(
+    tmp_path,
+):
+    # The streaming done path had the same ordering: counted
+    # succeeded before complete_task_with_message, and the
+    # persistence-error handler could not correct it.
+    application = make_app(tmp_path)
+    with TestClient(
+        application, raise_server_exceptions=False
+    ) as client:
+        _install_trigger(
+            tmp_path,
+            "CREATE TRIGGER fail_assistant_insert "
+            "BEFORE INSERT ON messages "
+            "WHEN NEW.role = 'assistant' "
+            "BEGIN SELECT RAISE(ABORT, 'boom'); END",
+        )
+        streamed = client.post(
+            "/agent/stream", json={"text": "calc 2+3"}
+        )
+        assert streamed.status_code == 200
+        assert "PERSISTENCE_ERROR" in streamed.text
+        snapshot = client.get("/metrics").json()
+
+    assert snapshot["agent_runs"] == {
+        "total": 1,
+        "succeeded": 0,
+        "failed": 1,
+        "awaiting_approval": 0,
+    }
+    assert snapshot["model_calls"]["total"] == 2
+    assert snapshot["tool_calls"]["total"] == 1
