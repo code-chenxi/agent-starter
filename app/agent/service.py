@@ -10,6 +10,7 @@ from app.agent.loop import AgentLoop
 from app.agent.models import AgentEvent, AgentRunResult
 from app.agent.runtime import (
     DEFAULT_MAX_TOOL_CALLS_PER_TURN,
+    DEFAULT_MAX_TOOL_RESULT_CHARS,
     AgentModelCallError,
 )
 from app.core.errors import (
@@ -34,6 +35,7 @@ class AgentService:
         *,
         max_steps: int = 6,
         max_tool_calls_per_turn: int = DEFAULT_MAX_TOOL_CALLS_PER_TURN,
+        max_tool_result_chars: int = DEFAULT_MAX_TOOL_RESULT_CHARS,
         orchestrator: str = "manual",
     ) -> None:
         normalized = orchestrator.strip().lower()
@@ -43,6 +45,7 @@ class AgentService:
                 registry,
                 max_steps=max_steps,
                 max_tool_calls_per_turn=max_tool_calls_per_turn,
+                max_tool_result_chars=max_tool_result_chars,
             )
         elif normalized == "langgraph":
             runner = LangGraphAgent(
@@ -50,6 +53,7 @@ class AgentService:
                 registry,
                 max_steps=max_steps,
                 max_tool_calls_per_turn=max_tool_calls_per_turn,
+                max_tool_result_chars=max_tool_result_chars,
             )
         else:
             raise ValueError(f"unsupported orchestrator: {orchestrator}")

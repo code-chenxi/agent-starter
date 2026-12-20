@@ -15,6 +15,12 @@ from time import perf_counter
 import unicodedata
 from uuid import UUID
 
+from app.agent.runtime import (
+    DEFAULT_MAX_TOOL_RESULT_CHARS,
+    log_text_truncated,
+    truncate_text,
+    validate_max_tool_result_chars,
+)
 from app.core.errors import agent_step_error_spec
 from app.observability.logging import log_event
 from app.persistence import (
@@ -141,9 +147,35 @@ class ApprovalService:
         self,
         repository: SQLiteRepository,
         registry: ToolRegistry,
+        *,
+        max_tool_result_chars: int = DEFAULT_MAX_TOOL_RESULT_CHARS,
     ) -> None:
         self.repository = repository
         self.registry = registry
+        self.max_tool_result_chars = validate_max_tool_result_chars(
+            max_tool_result_chars
+        )
+
+    def _bound_result(self, tool_name: str, result: str) -> str:
+        """Truncate before any record persists the result.
+
+        The approval record, the idempotency operation record, the
+        task steps/output, and the assistant message all derive from
+        this one bounded string, so they stay identical.
+        """
+        bounded = truncate_text(
+            result, self.max_tool_result_chars, label="tool result"
+        )
+        if len(bounded) != len(result):
+            log_text_truncated(
+                logger,
+                event="agent.tool_result.truncated",
+                request_id=None,
+                original_chars=len(result),
+                limit=self.max_tool_result_chars,
+                tool=tool_name,
+            )
+        return bounded
 
     async def approve(
         self,
@@ -209,9 +241,12 @@ class ApprovalService:
                 if error_code is not None:
                     status = "failed"
             else:
-                result = await self.registry.execute_async(
+                result = self._bound_result(
                     approval.tool_name,
-                    approval.arguments,
+                    await self.registry.execute_async(
+                        approval.tool_name,
+                        approval.arguments,
+                    ),
                 )
         except asyncio.CancelledError:
             self._cancel_quietly(approval, operation_key)
@@ -264,9 +299,12 @@ class ApprovalService:
             )
 
         try:
-            result = await self.registry.execute_async(
+            result = self._bound_result(
                 approval.tool_name,
-                approval.arguments,
+                await self.registry.execute_async(
+                    approval.tool_name,
+                    approval.arguments,
+                ),
             )
         except Exception as exc:
             if isinstance(exc, ToolTimeoutError):

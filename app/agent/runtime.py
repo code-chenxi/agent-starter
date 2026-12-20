@@ -19,6 +19,9 @@ from app.tools.registry import (
 
 DEFAULT_MAX_TOOL_CALLS_PER_TURN = 8
 MAX_TOOL_CALLS_PER_TURN_CEILING = 32
+DEFAULT_MAX_TOOL_RESULT_CHARS = 20_000
+MIN_MAX_TOOL_RESULT_CHARS = 512
+MAX_TOOL_RESULT_CHARS_CEILING = 1_000_000
 
 
 def validate_max_tool_calls_per_turn(value: int) -> int:
@@ -30,6 +33,56 @@ def validate_max_tool_calls_per_turn(value: int) -> int:
             f"{MAX_TOOL_CALLS_PER_TURN_CEILING}"
         )
     return value
+
+
+def validate_max_tool_result_chars(value: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("max_tool_result_chars must be an integer")
+    if not MIN_MAX_TOOL_RESULT_CHARS <= value <= MAX_TOOL_RESULT_CHARS_CEILING:
+        raise ValueError(
+            "max_tool_result_chars must be between "
+            f"{MIN_MAX_TOOL_RESULT_CHARS} and "
+            f"{MAX_TOOL_RESULT_CHARS_CEILING}"
+        )
+    return value
+
+
+def truncate_text(text: str, limit: int, *, label: str) -> str:
+    """Bound ``text`` to ``limit`` chars with an explicit marker.
+
+    The marker states the original length so a truncated tool result
+    or model answer is never mistaken for the complete output.  The
+    returned string is at most ``limit`` chars, marker included.
+    """
+    if len(text) <= limit:
+        return text
+    marker = (
+        f"\n[{label} truncated: original {len(text)} chars, "
+        f"limit {limit} chars]"
+    )
+    return text[: limit - len(marker)] + marker
+
+
+def log_text_truncated(
+    logger: logging.Logger,
+    *,
+    event: str,
+    request_id: str | None,
+    original_chars: int,
+    limit: int,
+    tool: str | None = None,
+) -> None:
+    fields: dict[str, object] = {
+        "event": event,
+        "request_id": request_id,
+        "original_chars": original_chars,
+        "limit": limit,
+    }
+    if tool is not None:
+        fields["tool"] = tool
+    logger.info(
+        json.dumps(fields, ensure_ascii=False, separators=(",", ":"))
+    )
 
 
 def cap_tool_calls(
@@ -196,6 +249,7 @@ async def execute_tool_call(
     registry: ToolRegistry,
     allowed_tools: frozenset[str],
     logger: logging.Logger,
+    max_result_chars: int = DEFAULT_MAX_TOOL_RESULT_CHARS,
 ) -> tuple[ToolExecutionStep, Message]:
     started = perf_counter()
     status = "completed"
@@ -221,10 +275,24 @@ async def execute_tool_call(
                 error_code = "APPROVAL_REQUIRED"
                 error_message = "human approval is required before execution"
             else:
-                result = await registry.execute_async(
+                raw_result = await registry.execute_async(
                     call.name,
                     call.arguments,
                 )
+                # Bound once, here, so the persisted step and the
+                # message fed back to the model are identical.
+                result = truncate_text(
+                    raw_result, max_result_chars, label="tool result"
+                )
+                if len(result) != len(raw_result):
+                    log_text_truncated(
+                        logger,
+                        event="agent.tool_result.truncated",
+                        request_id=request_id,
+                        original_chars=len(raw_result),
+                        limit=max_result_chars,
+                        tool=call.name,
+                    )
     except ToolNotFoundError:
         error_code = "TOOL_NOT_FOUND"
         error_message = "tool is not registered"
