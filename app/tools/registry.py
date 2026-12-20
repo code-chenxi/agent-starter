@@ -21,6 +21,8 @@ from pydantic import (
 )
 
 from app.models.base import ToolSchema
+from app.observability.context import get_request_id, get_task_id
+from app.observability.logging import log_event
 from app.tools.builtin import (
     calculator,
     convert_units,
@@ -362,7 +364,20 @@ class ToolSpec:
                 )
         except (ToolTimeoutError, asyncio.CancelledError):
             if not thread_task.done():
-                thread_task.add_done_callback(self._log_late_completion)
+                # Capture the correlation ids now: by the time
+                # the abandoned thread finishes, the request
+                # context that bound them has been restored, and
+                # the late completion would otherwise log with
+                # no link back to the run that timed out.
+                request_id = get_request_id()
+                task_id = get_task_id()
+                thread_task.add_done_callback(
+                    lambda done: self._log_late_completion(
+                        done,
+                        request_id=request_id,
+                        task_id=task_id,
+                    )
+                )
             raise
         if inspect.isawaitable(result):
             remaining = (
@@ -373,22 +388,33 @@ class ToolSpec:
             result = await self._await_with_timeout(result, remaining)
         return result
 
-    def _log_late_completion(self, task: "asyncio.Task[Any]") -> None:
+    def _log_late_completion(
+        self,
+        task: "asyncio.Task[Any]",
+        *,
+        request_id: str | None = None,
+        task_id: str | None = None,
+    ) -> None:
+        exception_type: str | None = None
         if task.cancelled():
             outcome = "cancelled"
         elif task.exception() is not None:
             # Retrieve the exception so it is not reported as never
             # retrieved; log only its type, never its message or the
             # handler result, which may carry sensitive content.
-            outcome = f"failed ({type(task.exception()).__name__})"
+            outcome = "failed"
+            exception_type = type(task.exception()).__name__
         else:
             outcome = "completed"
-        logger.warning(
-            "tool handler finished after timeout/cancellation: "
-            "tool=%s outcome=%s; any side effect may have landed "
-            "after the failure was reported",
-            self.name,
-            outcome,
+        log_event(
+            logger,
+            logging.WARNING,
+            "tool.handler.late_completion",
+            request_id=request_id,
+            task_id=task_id,
+            tool=self.name,
+            outcome=outcome,
+            exception_type=exception_type,
         )
 
     def validated_values(self, arguments: dict[str, Any]) -> dict[str, Any]:
