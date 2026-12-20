@@ -214,7 +214,13 @@ def create_app(
         ]
 
     @application.get("/conversations/{conversation_id}")
-    def get_conversation(conversation_id: str) -> dict:
+    def get_conversation(
+        conversation_id: str,
+        messages_limit: int = Query(default=500, ge=1, le=2000),
+        messages_offset: int = Query(default=0, ge=0),
+        tasks_limit: int = Query(default=500, ge=1, le=2000),
+        tasks_offset: int = Query(default=0, ge=0),
+    ) -> dict:
         conversation = repository_call(
             "get_conversation",
             lambda: active_repository.get_conversation(conversation_id),
@@ -223,16 +229,40 @@ def create_app(
             raise CONVERSATION_NOT_FOUND.to_http_exception()
         messages = repository_call(
             "list_messages",
-            lambda: active_repository.list_messages(conversation_id),
+            lambda: active_repository.list_messages(
+                conversation_id,
+                limit=messages_limit,
+                offset=messages_offset,
+            ),
+        )
+        messages_total = repository_call(
+            "count_messages",
+            lambda: active_repository.count_messages(conversation_id),
         )
         tasks = repository_call(
             "list_tasks",
-            lambda: active_repository.list_tasks(conversation_id),
+            lambda: active_repository.list_tasks(
+                conversation_id,
+                limit=tasks_limit,
+                offset=tasks_offset,
+            ),
+        )
+        tasks_total = repository_call(
+            "count_tasks",
+            lambda: active_repository.count_tasks(conversation_id),
         )
         return {
             "conversation": conversation.model_dump(mode="json"),
             "messages": [message.model_dump(mode="json") for message in messages],
+            # Explicit markers so a bounded page is never mistaken
+            # for the complete history; page with limit/offset.
+            "messages_total": messages_total,
+            "messages_truncated": (
+                messages_offset + len(messages) < messages_total
+            ),
             "tasks": [task.model_dump(mode="json") for task in tasks],
+            "tasks_total": tasks_total,
+            "tasks_truncated": tasks_offset + len(tasks) < tasks_total,
         }
 
     @application.post("/agent")

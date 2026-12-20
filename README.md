@@ -212,7 +212,7 @@ docker compose up -d --force-recreate
 | `POST /agent` | 同步执行 Agent 任务 |
 | `POST /agent/stream` | SSE 流式执行与取消 |
 | `POST/GET /conversations` | 创建或列出会话 |
-| `GET /conversations/{id}` | 会话、消息与任务历史 |
+| `GET /conversations/{id}` | 会话、消息与任务历史（`messages_limit/offset`、`tasks_limit/offset` 分页，默认各 500，响应含 `*_total` 与 `*_truncated` 标记） |
 | `GET /tasks/{id}` | 任务状态、步骤、用量和时间戳 |
 | `GET /tasks/{id}/trace` | 生命周期、工具事件、失败分类与成本 |
 | `GET/POST /approvals/{id}` | 查看、批准或拒绝高风险工具 |
