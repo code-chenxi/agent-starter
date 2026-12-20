@@ -32,6 +32,7 @@ from app.core.errors import (
     CONVERSATION_NOT_FOUND,
     KNOWLEDGE_BASE_EMPTY,
     KNOWLEDGE_UNAVAILABLE,
+    NOT_READY,
     PERSISTENCE_UNAVAILABLE,
     TASK_NOT_FOUND,
     model_error_spec,
@@ -39,7 +40,7 @@ from app.core.errors import (
 from app.core.rate_limit import RateLimitMiddleware
 from app.models.base import ModelClient, ModelClientError
 from app.models.factory import build_model_client
-from app.observability.context import get_request_id
+from app.observability.context import get_request_id, normalize_request_id
 from app.observability.metrics import MetricsMiddleware, MetricsRegistry
 from app.observability.middleware import RequestContextMiddleware
 from app.observability.tracing import CostPolicy, build_task_trace
@@ -346,12 +347,130 @@ def create_app(
 
     @application.get("/health")
     def health() -> dict:
+        # Liveness only: the process is up and routing.  This
+        # stays the one public path so container health checks
+        # keep working without a token; dependency state is
+        # reported by /ready instead, so a broken dependency
+        # stops traffic without restart-looping the container.
         return {
             "status": "ok",
             "mode": active_settings.effective_model_mode,
             "orchestrator": active_settings.orchestrator,
             "tools": active_tool_registry.names(),
         }
+
+    @application.get("/ready")
+    def ready() -> JSONResponse:
+        # Readiness: can this instance serve traffic right now?
+        # Unlike /health, auth and rate-limit middleware cover
+        # this route like every non-health route (see
+        # app.core.auth): it reports dependency state and the
+        # knowledge check loads the index, so probes present the
+        # Bearer token when one is configured; with no token
+        # configured it is open like the rest of the local
+        # workflow.  Only check names and status words are
+        # reported -- never paths, URLs, the model name, keys,
+        # or document counts.
+        checks: dict[str, str] = {}
+
+        try:
+            # Rolled-back probe insert: proves the write path,
+            # persists nothing (see SQLiteRepository).
+            active_repository.check_writable()
+        except Exception as exc:
+            checks["database"] = "error"
+            logger.error(
+                json.dumps(
+                    {
+                        "event": "readiness.check_failed",
+                        "request_id": get_request_id(),
+                        "check": "database",
+                        "exception_type": type(exc).__name__,
+                    },
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                ),
+                exc_info=(type(exc), exc, exc.__traceback__),
+            )
+        else:
+            checks["database"] = "ok"
+
+        # Configuration-only: the provider is never contacted,
+        # so a provider outage cannot flap readiness (it
+        # surfaces as per-request model errors instead).  An
+        # explicit real mode actually serving the mock client
+        # (missing-key fallback) is not ready -- the operator
+        # asked for the real model; deliberate mock and auto
+        # fallback are ready, as is an injected client whose
+        # mode is a known one.
+        client_mode = getattr(active_model_client, "mode", None)
+        model_ok = client_mode in {"mock", "real"} and not (
+            active_settings.model_mode == "real"
+            and client_mode == "mock"
+        )
+        checks["model"] = "ok" if model_ok else "error"
+
+        try:
+            knowledge_status = active_rag_service.status().status
+        except Exception as exc:
+            knowledge_status = "unavailable"
+            logger.error(
+                json.dumps(
+                    {
+                        "event": "readiness.check_failed",
+                        "request_id": get_request_id(),
+                        "check": "knowledge",
+                        "exception_type": type(exc).__name__,
+                    },
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                ),
+                exc_info=(type(exc), exc, exc.__traceback__),
+            )
+        # "empty" still serves chat and may be deliberate, so
+        # only "unavailable" (documents exist but cannot be
+        # loaded) fails readiness; the status word lets
+        # operators alert on empty separately if they care.
+        # Anything outside the known status words is reported
+        # as unavailable rather than echoed.
+        checks["knowledge"] = (
+            knowledge_status
+            if knowledge_status in {"ready", "empty", "unavailable"}
+            else "unavailable"
+        )
+
+        is_ready = (
+            checks["database"] == "ok"
+            and checks["model"] == "ok"
+            and checks["knowledge"] in {"ready", "empty"}
+        )
+        payload: dict[str, Any] = {
+            "status": "ready" if is_ready else "not_ready",
+            "mode": active_settings.effective_model_mode,
+            "checks": checks,
+        }
+        if is_ready:
+            return JSONResponse(payload)
+        logger.warning(
+            json.dumps(
+                {
+                    "event": "readiness.failed",
+                    "request_id": get_request_id(),
+                    "checks": checks,
+                },
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+        )
+        # Uniform error envelope, plus the check statuses an
+        # operator needs to act on; probes only read the 503.
+        payload["error"] = NOT_READY.to_envelope(
+            get_request_id() or normalize_request_id(None)
+        )["error"]
+        return JSONResponse(
+            payload,
+            status_code=NOT_READY.status_code,
+        )
 
     @application.get("/metrics")
     def runtime_metrics() -> dict:
