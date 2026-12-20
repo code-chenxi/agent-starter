@@ -520,48 +520,45 @@ def create_app(
         tasks_limit: int = Query(default=500, ge=1, le=2000),
         tasks_offset: int = Query(default=0, ge=0, le=MAX_PAGINATION_OFFSET),
     ) -> dict:
-        conversation = repository_call(
-            "get_conversation",
-            lambda: active_repository.get_conversation(conversation_id),
+        # One snapshot read: metadata, pages, and totals describe
+        # the same database state even if a rename, append, or
+        # deletion lands concurrently (see the repository).
+        snapshot = repository_call(
+            "get_conversation_snapshot",
+            lambda: active_repository.get_conversation_snapshot(
+                conversation_id,
+                messages_limit=messages_limit,
+                messages_offset=messages_offset,
+                tasks_limit=tasks_limit,
+                tasks_offset=tasks_offset,
+            ),
         )
-        if conversation is None:
+        if snapshot is None:
             raise CONVERSATION_NOT_FOUND.to_http_exception()
-        messages = repository_call(
-            "list_messages",
-            lambda: active_repository.list_messages(
-                conversation_id,
-                limit=messages_limit,
-                offset=messages_offset,
-            ),
-        )
-        messages_total = repository_call(
-            "count_messages",
-            lambda: active_repository.count_messages(conversation_id),
-        )
-        tasks = repository_call(
-            "list_tasks",
-            lambda: active_repository.list_tasks(
-                conversation_id,
-                limit=tasks_limit,
-                offset=tasks_offset,
-            ),
-        )
-        tasks_total = repository_call(
-            "count_tasks",
-            lambda: active_repository.count_tasks(conversation_id),
-        )
         return {
-            "conversation": conversation.model_dump(mode="json"),
-            "messages": [message.model_dump(mode="json") for message in messages],
+            "conversation": snapshot.conversation.model_dump(
+                mode="json"
+            ),
+            "messages": [
+                message.model_dump(mode="json")
+                for message in snapshot.messages
+            ],
             # Explicit markers so a bounded page is never mistaken
             # for the complete history; page with limit/offset.
-            "messages_total": messages_total,
+            "messages_total": snapshot.messages_total,
             "messages_truncated": (
-                messages_offset + len(messages) < messages_total
+                messages_offset + len(snapshot.messages)
+                < snapshot.messages_total
             ),
-            "tasks": [task.model_dump(mode="json") for task in tasks],
-            "tasks_total": tasks_total,
-            "tasks_truncated": tasks_offset + len(tasks) < tasks_total,
+            "tasks": [
+                task.model_dump(mode="json")
+                for task in snapshot.tasks
+            ],
+            "tasks_total": snapshot.tasks_total,
+            "tasks_truncated": (
+                tasks_offset + len(snapshot.tasks)
+                < snapshot.tasks_total
+            ),
         }
 
     @application.get("/conversations/{conversation_id}/export")
@@ -591,56 +588,32 @@ def create_app(
         # so a page is never mistaken for a complete export.
         # Auth and rate-limit middleware cover this route like
         # every non-health route.
-        conversation = repository_call(
-            "get_conversation",
-            lambda: active_repository.get_conversation(
-                conversation_id
+        # One snapshot read: metadata, pages, and totals describe
+        # the same database state.  A concurrent deletion yields
+        # either the complete pre-delete archive or the uniform
+        # 404 below, never a partial mix, and lazy approval
+        # expiry is applied before the metadata is read.
+        snapshot = repository_call(
+            "get_conversation_snapshot",
+            lambda: active_repository.get_conversation_snapshot(
+                conversation_id,
+                messages_limit=messages_limit,
+                messages_offset=messages_offset,
+                tasks_limit=tasks_limit,
+                tasks_offset=tasks_offset,
+                approvals_limit=approvals_limit,
+                approvals_offset=approvals_offset,
             ),
         )
-        if conversation is None:
+        if snapshot is None:
             raise CONVERSATION_NOT_FOUND.to_http_exception()
-        messages = repository_call(
-            "list_messages",
-            lambda: active_repository.list_messages(
-                conversation_id,
-                limit=messages_limit,
-                offset=messages_offset,
-            ),
-        )
-        messages_total = repository_call(
-            "count_messages",
-            lambda: active_repository.count_messages(
-                conversation_id
-            ),
-        )
-        tasks = repository_call(
-            "list_tasks",
-            lambda: active_repository.list_tasks(
-                conversation_id,
-                limit=tasks_limit,
-                offset=tasks_offset,
-            ),
-        )
-        tasks_total = repository_call(
-            "count_tasks",
-            lambda: active_repository.count_tasks(conversation_id),
-        )
-        approvals = repository_call(
-            "list_conversation_approval_summaries",
-            lambda: (
-                active_repository.list_conversation_approval_summaries(
-                    conversation_id,
-                    limit=approvals_limit,
-                    offset=approvals_offset,
-                )
-            ),
-        )
-        approvals_total = repository_call(
-            "count_conversation_approvals",
-            lambda: active_repository.count_conversation_approvals(
-                conversation_id
-            ),
-        )
+        conversation = snapshot.conversation
+        messages = snapshot.messages
+        messages_total = snapshot.messages_total
+        tasks = snapshot.tasks
+        tasks_total = snapshot.tasks_total
+        approvals = snapshot.approvals
+        approvals_total = snapshot.approvals_total
         payload = {
             "export_version": 1,
             "exported_at": datetime.now(timezone.utc).isoformat(),

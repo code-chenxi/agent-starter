@@ -16,6 +16,7 @@ from app.persistence.models import (
     AgentTaskRecord,
     ApprovalSummaryRecord,
     ConversationRecord,
+    ConversationSnapshot,
     StoredMessage,
     ToolApprovalRecord,
     ToolIdempotencyRecord,
@@ -1569,6 +1570,165 @@ class SQLiteRepository:
             (conversation_id,),
         )
         return int(row["total"]) if row else 0
+
+    def get_conversation_snapshot(
+        self,
+        conversation_id: str,
+        *,
+        messages_limit: int = 500,
+        messages_offset: int = 0,
+        tasks_limit: int = 500,
+        tasks_offset: int = 0,
+        approvals_limit: int | None = None,
+        approvals_offset: int = 0,
+    ) -> ConversationSnapshot | None:
+        """Read metadata, pages, and totals from one snapshot.
+
+        The detail and export endpoints used to assemble their
+        payloads from separate calls (conversation, page, count,
+        page, count, ...), each in its own transaction.  A write
+        landing between them -- a rename, an append, a completion,
+        a deletion -- produced a payload describing no state that
+        ever existed: totals disagreeing with their page, or a
+        partial archive of a just-deleted conversation.  Even
+        without concurrency, ``list_tasks`` lazily expired a due
+        approval after the metadata was read, so an export showed
+        the expired task/approval beside a pre-expiry
+        ``conversation.updated_at``.
+
+        Lazy expiry therefore runs first, in its own transaction,
+        and every read after it runs inside one deferred read
+        transaction under the repository lock.  In WAL mode the
+        first SELECT pins a read snapshot: writers in other
+        processes commit freely but stay invisible until the
+        snapshot ends, so a concurrent deletion yields either the
+        complete pre-delete state or (when it commits first)
+        ``None`` -- never a mix.  The transaction is read-only and
+        always rolled back, persisting nothing.  Approval
+        summaries are included only when ``approvals_limit`` is
+        given, and that query still never reads the sensitive
+        approval columns (see
+        :meth:`list_conversation_approval_summaries`).
+        """
+        self._expire_due_pending_approvals(
+            conversation_id=conversation_id
+        )
+
+        def clamp_limit(limit: int) -> int:
+            return min(max(limit, 1), 2000)
+
+        def clamp_offset(offset: int) -> int:
+            return min(max(offset, 0), MAX_PAGINATION_OFFSET)
+
+        with self._lock:
+            connection = self._connect()
+            # A caller-held transaction already provides the
+            # snapshot; only open (and roll back) our own when
+            # the connection is idle.
+            own_transaction = not connection.in_transaction
+            try:
+                if own_transaction:
+                    connection.execute("BEGIN")
+                row = connection.execute(
+                    "SELECT * FROM conversations WHERE id = ?",
+                    (conversation_id,),
+                ).fetchone()
+                if row is None:
+                    return None
+                conversation = self._conversation_from_row(row)
+                message_rows = connection.execute(
+                    """
+                    SELECT * FROM messages
+                    WHERE conversation_id = ?
+                    ORDER BY created_at ASC, rowid ASC
+                    LIMIT ? OFFSET ?
+                    """,
+                    (
+                        conversation_id,
+                        clamp_limit(messages_limit),
+                        clamp_offset(messages_offset),
+                    ),
+                ).fetchall()
+                messages_total = int(
+                    connection.execute(
+                        "SELECT COUNT(*) AS total FROM messages "
+                        "WHERE conversation_id = ?",
+                        (conversation_id,),
+                    ).fetchone()["total"]
+                )
+                task_rows = connection.execute(
+                    """
+                    SELECT * FROM agent_tasks
+                    WHERE conversation_id = ?
+                    ORDER BY created_at ASC, rowid ASC
+                    LIMIT ? OFFSET ?
+                    """,
+                    (
+                        conversation_id,
+                        clamp_limit(tasks_limit),
+                        clamp_offset(tasks_offset),
+                    ),
+                ).fetchall()
+                tasks_total = int(
+                    connection.execute(
+                        "SELECT COUNT(*) AS total FROM agent_tasks "
+                        "WHERE conversation_id = ?",
+                        (conversation_id,),
+                    ).fetchone()["total"]
+                )
+                approval_rows: list[sqlite3.Row] = []
+                approvals_total = 0
+                if approvals_limit is not None:
+                    approval_rows = connection.execute(
+                        """
+                        SELECT id, task_id, conversation_id,
+                               tool_name, status, error_code,
+                               created_at, updated_at, expires_at,
+                               decided_at
+                        FROM tool_approvals
+                        WHERE conversation_id = ?
+                        ORDER BY created_at ASC, rowid ASC
+                        LIMIT ? OFFSET ?
+                        """,
+                        (
+                            conversation_id,
+                            clamp_limit(approvals_limit),
+                            clamp_offset(approvals_offset),
+                        ),
+                    ).fetchall()
+                    approvals_total = int(
+                        connection.execute(
+                            "SELECT COUNT(*) AS total "
+                            "FROM tool_approvals "
+                            "WHERE conversation_id = ?",
+                            (conversation_id,),
+                        ).fetchone()["total"]
+                    )
+                return ConversationSnapshot(
+                    conversation=conversation,
+                    messages=[
+                        self._message_from_row(item)
+                        for item in message_rows
+                    ],
+                    messages_total=messages_total,
+                    tasks=[
+                        self._task_from_row(item)
+                        for item in task_rows
+                    ],
+                    tasks_total=tasks_total,
+                    approvals=[
+                        self._approval_summary_from_row(item)
+                        for item in approval_rows
+                    ],
+                    approvals_total=approvals_total,
+                )
+            except sqlite3.Error as exc:
+                raise PersistenceError(
+                    "database operation failed"
+                ) from exc
+            finally:
+                if own_transaction and connection.in_transaction:
+                    connection.rollback()
 
     @staticmethod
     def _expire_pending_approval(

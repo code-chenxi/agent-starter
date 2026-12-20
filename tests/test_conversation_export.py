@@ -492,3 +492,122 @@ def test_repository_approval_summaries_never_read_secrets(tmp_path):
     ) == []
     with pytest.raises(PersistenceError):
         repository.get_approval(approval.id)
+
+
+def test_export_expiry_metadata_is_consistent(tmp_path):
+    # Regression: list_tasks used to lazily expire a due approval
+    # after the conversation metadata was read, so the export
+    # showed the expired task/approval beside a pre-expiry
+    # conversation.updated_at that no longer existed.
+    application = make_app(tmp_path)
+    repository = application.state.repository
+    with TestClient(application) as client:
+        conversation, _task, approval = seed_conversation(
+            repository
+        )
+        connection = sqlite3.connect(tmp_path / "agent.db")
+        try:
+            with connection:
+                connection.execute(
+                    "UPDATE conversations SET updated_at = ? "
+                    "WHERE id = ?",
+                    (
+                        "2020-01-01T00:00:00+00:00",
+                        conversation.id,
+                    ),
+                )
+                connection.execute(
+                    "UPDATE tool_approvals SET expires_at = ? "
+                    "WHERE id = ?",
+                    ("2020-01-02T00:00:00+00:00", approval.id),
+                )
+        finally:
+            connection.close()
+
+        payload = client.get(
+            f"/conversations/{conversation.id}/export"
+        ).json()
+
+    (summary,) = payload["approvals"]
+    assert summary["status"] == "failed"
+    assert summary["error_code"] == "TOOL_APPROVAL_EXPIRED"
+    parked = next(
+        item
+        for item in payload["tasks"]
+        if item["status"] == "failed"
+    )
+    # Metadata, task, and approval all describe the post-expiry
+    # state the export itself produced.
+    assert payload["conversation"]["updated_at"].startswith(
+        summary["updated_at"][:19]
+    )
+    assert parked["updated_at"].startswith(
+        summary["updated_at"][:19]
+    )
+    assert not payload["conversation"]["updated_at"].startswith(
+        "2020-"
+    )
+
+
+def test_export_snapshot_survives_concurrent_deletion(
+    tmp_path, monkeypatch
+):
+    # Regression: the export assembled pages and totals from
+    # separate transactions, so a deletion landing mid-export
+    # produced a partial archive (pages present, totals zero).
+    # Deleting from a second repository instance while the
+    # snapshot is being read must yield the complete pre-delete
+    # archive; the deletion itself still lands.
+    application = make_app(tmp_path)
+    repository = application.state.repository
+    with TestClient(application) as client:
+        conversation = repository.create_conversation("Race")
+        repository.add_message(conversation.id, "user", "one")
+        repository.add_message(
+            conversation.id, "assistant", "two"
+        )
+        task = repository.create_task(
+            conversation.id, "one", "req-race"
+        )
+        repository.complete_task(
+            task.id, output_text="two", steps=[], usage={},
+            model_calls=1,
+        )
+
+        other = SQLiteRepository(str(tmp_path / "agent.db"))
+        original = SQLiteRepository._message_from_row
+        deleted = []
+
+        def delete_mid_read(row):
+            if not deleted:
+                deleted.append(
+                    other.delete_conversation(conversation.id)
+                )
+            return original(row)
+
+        monkeypatch.setattr(
+            SQLiteRepository,
+            "_message_from_row",
+            staticmethod(delete_mid_read),
+        )
+        response = client.get(
+            f"/conversations/{conversation.id}/export"
+        )
+        monkeypatch.undo()
+        after = client.get(f"/conversations/{conversation.id}")
+
+    assert deleted and deleted[0] is not None
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["conversation"]["id"] == conversation.id
+    assert [m["content"] for m in payload["messages"]] == [
+        "one",
+        "two",
+    ]
+    assert payload["messages_total"] == 2
+    assert payload["messages_truncated"] is False
+    assert len(payload["tasks"]) == 1
+    assert payload["tasks_total"] == 1
+    assert payload["tasks_truncated"] is False
+    # The concurrent deletion really happened afterwards.
+    assert after.status_code == 404
