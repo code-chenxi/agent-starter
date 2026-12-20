@@ -89,6 +89,29 @@ class ToolApprovalRecord(BaseModel):
     decided_by: str | None = None
 
 
+class ApprovalSummaryRecord(BaseModel):
+    """Approval metadata safe for conversation export.
+
+    Deliberately has no ``arguments``, ``result``,
+    ``error_message``, or ``decided_by`` field: the export query
+    never reads those columns, so an exported conversation cannot
+    leak approval parameters or the decision audit principal.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    task_id: str
+    conversation_id: str
+    tool_name: str
+    status: ApprovalStatus
+    error_code: str | None = None
+    created_at: datetime
+    updated_at: datetime
+    expires_at: datetime | None = None
+    decided_at: datetime | None = None
+
+
 class ToolIdempotencyRecord(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
