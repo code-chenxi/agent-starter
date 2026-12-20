@@ -112,6 +112,26 @@ def validate_model_name(value: str) -> str:
     return _validate_model_text(value, "model_name")
 
 
+def validate_api_token(value: str) -> str:
+    """Return the normalized API token or raise ``ValueError``.
+
+    The token travels in an ``Authorization: Bearer`` header, so it
+    must be visible ASCII (0x21-0x7E) with no whitespace or control
+    characters: anything else cannot be presented back byte-for-byte
+    by a client and would silently lock every caller out.  Error
+    messages never echo the configured value.
+    """
+    candidate = value.strip()
+    if not candidate:
+        raise ValueError("api_token must not be blank")
+    if any(not 0x21 <= ord(char) <= 0x7E for char in candidate):
+        raise ValueError(
+            "api_token must contain only visible ASCII characters "
+            "without whitespace"
+        )
+    return candidate
+
+
 def _finite_float(value: float) -> float | None:
     """Return ``value`` as a finite float, or None if it is not one.
 
@@ -256,6 +276,11 @@ class Settings:
     database_path: str = "data/agent.db"
     knowledge_dir: str = "knowledge"
     orchestrator: str = "manual"
+    # Optional single shared API token.  Unset (the default) means
+    # no authentication, preserving the zero-config local workflow;
+    # when set, every endpoint except /health requires it as a
+    # Bearer token.  Never repr'd, logged, or returned.
+    api_token: str | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         normalized_mode = self.model_mode.strip().lower()
@@ -357,6 +382,15 @@ class Settings:
             "model_api_key",
             validate_model_api_key(self.model_api_key)
             if self.model_api_key and self.model_api_key.strip()
+            else None,
+        )
+        # A blank token means "authentication disabled"; a present
+        # one must be header-safe or every request would fail.
+        object.__setattr__(
+            self,
+            "api_token",
+            validate_api_token(self.api_token)
+            if self.api_token and self.api_token.strip()
             else None,
         )
         for name in (
@@ -465,6 +499,7 @@ class Settings:
             database_path=source.get("AGENT_DATABASE_PATH") or "data/agent.db",
             knowledge_dir=source.get("AGENT_KNOWLEDGE_DIR") or "knowledge",
             orchestrator=source.get("AGENT_ORCHESTRATOR") or "manual",
+            api_token=source.get("AGENT_API_TOKEN") or None,
         )
 
     @property
