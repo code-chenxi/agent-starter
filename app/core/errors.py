@@ -127,6 +127,11 @@ PERSISTENCE_UNAVAILABLE = ErrorSpec(
     code="PERSISTENCE_ERROR",
     message="数据存储暂时不可用",
 )
+SERVICE_SHUTTING_DOWN = ErrorSpec(
+    status_code=503,
+    code="SERVICE_SHUTTING_DOWN",
+    message="服务正在关闭，请稍后重试",
+)
 NOT_READY = ErrorSpec(
     status_code=503,
     code="NOT_READY",

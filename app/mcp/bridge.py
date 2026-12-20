@@ -64,6 +64,12 @@ class McpToolBridge:
             seen.add(definition.name)
         return cls(client, definitions)
 
+    async def aclose(self) -> None:
+        """Close the underlying MCP client connection."""
+        close = getattr(self._client, "close", None)
+        if callable(close):
+            await close()
+
     @property
     def tool_names(self) -> list[str]:
         return [definition.name for definition in self._definitions]
@@ -125,6 +131,18 @@ class McpToolBridge:
                 )
             )
         registry.register_many(specs)
+        # The handlers above hold the MCP client (a subprocess
+        # connection); hand its close to the registry so app
+        # shutdown closes it after in-flight runs drain.  The
+        # registry deduplicates by the client key below, so the
+        # same client bridged twice still closes once.  A
+        # client without close() (a test double) registers no
+        # hook.
+        close = getattr(self._client, "close", None)
+        if callable(close):
+            registry.add_shutdown_hook(
+                close, key=("mcp-client", id(self._client))
+            )
         return registry
 
 

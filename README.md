@@ -64,6 +64,9 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
   默认需要人工审批并按副作用走幂等记录。
 - 可靠性：有限模型重试、模型/工具超时、持久化幂等、取消清理、失败分类和
   可配置 Token 成本估算。
+- 优雅停机：lifespan 关闭时先拒绝新 Agent 工作，再等在途运行在宽限期内
+  完成、超时取消并终态落盘，随后依次关闭 MCP 连接、模型客户端连接池与
+  自有数据库，见下「优雅停机」。
 - 部署：非 root 镜像、只读根文件系统、SQLite 命名卷、localhost-only 绑定、
   离线配置校验与 HTTP 冒烟。
 - 计划工作台：从结构化进度数据生成的静态页面，展示 12 周里程碑、62 个任务、
@@ -74,7 +77,7 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
 - OpenAPI 文档：`/docs`（Swagger UI）、`/redoc` 与 `/openapi.json` 完整描述
   全部端点（分组、摘要、参数与错误响应模型）；配置 Token 时声明 Bearer
   安全方案，Swagger UI 的 Authorize 可直接带 Token 调试（见下「本地启动」）。
-- 测试：1148 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：1173 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -148,6 +151,7 @@ Windows 使用 `.venv\Scripts\python.exe`。
 | `AGENT_API_TOKEN` | 无 | 可选的单个共享 API Token（见下「API 鉴权与审批审计」）；未配置/空白=不鉴权，配置后除 `/health` 外所有端点（含 `/ready`、`/metrics`）要求 `Authorization: Bearer <token>` |
 | `AGENT_RATE_LIMIT_PER_MINUTE` | `0` | 可选的单客户端请求限流（见下「请求限流」）；`0`/未配置=不启用，正整数（1–100000）为每客户端每 60 秒滑动窗口的请求上限，超限返回 `429 RATE_LIMITED` + `Retry-After` |
 | `AGENT_CORS_ORIGINS` | 无 | 可选的浏览器跨源访问白名单（见下「CORS」）；未配置/空白=不启用、不返回任何 `Access-Control-*` 头，配置为逗号分隔的精确 Origin（如 `https://app.example.com,http://localhost:5173`，至多 32 个），通配符 `*` 一律拒绝 |
+| `AGENT_SHUTDOWN_TIMEOUT_SECONDS` | `30` | 优雅停机宽限期（秒，0–300，见下「优雅停机」）；关闭时在途 Agent 运行先等这么久自行完成、超时取消，`0`=立即取消 |
 | `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径（备份/恢复/清扫 CLI 的默认数据库，见下「数据库备份与恢复」与「数据保留清扫」） |
 | `AGENT_KNOWLEDGE_DIR` | `knowledge` | Markdown 知识库目录 |
 
@@ -255,6 +259,38 @@ export AGENT_CORS_ORIGINS="https://app.example.com,http://localhost:5173"
 非浏览器客户端不受 CORS 影响。访问控制仍靠 `AGENT_API_TOKEN`
 与网络边界。反过来，白名单内的 Origin 一旦拿到 Token，其页面
 JS 就能读全部 API 响应（包括审批接口），所以只填你信任的前端。
+
+### 优雅停机
+
+进程收到终止信号（或 ASGI lifespan 关闭）时按固定顺序收尾，不再把数据库
+关在正在运行的回合底下：
+
+1. **拒绝新工作**：`POST /agent`、`POST /agent/stream`、审批批准/拒绝与
+   `POST /knowledge/query` 一旦停机开始就返回统一信封
+   `503 SERVICE_SHUTTING_DOWN`（流式若已开始则以 SSE `error` 事件报告
+   同一代码），且不落盘任何新任务。只读端点不受影响。
+2. **等待在途运行**：已开始的回合/流/审批执行/知识查询最多等
+   `AGENT_SHUTDOWN_TIMEOUT_SECONDS`（默认 30 秒，0–300）自行完成；
+   `0` 表示立即取消。超时仍未结束的运行被取消，任务以
+   `SERVICE_SHUTTING_DOWN` 终态落盘（与客户端断开的
+   `CLIENT_DISCONNECTED` 区分，轨迹失败分类为 `service_shutdown`），
+   不留 `running` 任务等下次启动对账。忽略取消的工作只再等数秒即
+   放弃并记 `shutdown.abandoned` 日志，不会挂住停机；同步工具的
+   工作线程无法强制终止，其副作用结果未知，语义同工具超时。
+3. **依次关闭资源**：工具注册表关闭钩子（MCP 桥接工具背后的 MCP
+   子进程连接，同一客户端桥接多次只关一次）→ 模型客户端
+   （OpenAI 兼容客户端自有共享连接池；注入的 `httpx` 客户端归
+   调用方所有、不代关）→ 内部自有 SQLite 仓库（注入的仓库仍归
+   调用方所有，不代关）。每一步失败只记
+   `shutdown.resource_close_failed`（资源名+异常类型）并继续，
+   不跳过后续关闭。
+
+停机全程有结构化日志：`shutdown.started` / `shutdown.cancelling` /
+`shutdown.drained` / `shutdown.complete`，只带在途/取消/放弃计数与
+宽限期，不带内容。注意所有权边界：传给 `create_app` 的模型客户端与
+工具注册表关闭钩子归应用停机所有，一个应用实例只经历一次生命周期，
+停机后不要复用同一实例继续服务。容器编排的终止宽限期应大于
+`AGENT_SHUTDOWN_TIMEOUT_SECONDS`，否则进程会在收尾完成前被强杀。
 
 ### 运行指标
 
@@ -788,7 +824,7 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1148 passed`。
+当前预期：`1173 passed`。
 
 固定 25 任务评估：
 
