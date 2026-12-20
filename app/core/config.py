@@ -84,6 +84,7 @@ class Settings:
     completion_cost_per_million: float = 1.50
     max_agent_steps: int = 6
     max_tool_calls_per_turn: int = 8
+    max_tool_result_chars: int = 20_000
     database_path: str = "data/agent.db"
     knowledge_dir: str = "knowledge"
     orchestrator: str = "manual"
@@ -108,6 +109,7 @@ class Settings:
             "model_max_attempts",
             "max_agent_steps",
             "max_tool_calls_per_turn",
+            "max_tool_result_chars",
         ):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int):
@@ -139,6 +141,10 @@ class Settings:
         if not 1 <= self.max_tool_calls_per_turn <= 32:
             raise ValueError(
                 "max_tool_calls_per_turn must be between 1 and 32"
+            )
+        if not 512 <= self.max_tool_result_chars <= 1_000_000:
+            raise ValueError(
+                "max_tool_result_chars must be between 512 and 1000000"
             )
         normalized_orchestrator = self.orchestrator.strip().lower()
         if normalized_orchestrator not in VALID_ORCHESTRATORS:
@@ -213,6 +219,13 @@ class Settings:
             ),
             max_tool_calls_per_turn=_read_bounded_int(
                 source, "AGENT_MAX_TOOL_CALLS_PER_TURN", 8, 1, 32
+            ),
+            max_tool_result_chars=_read_bounded_int(
+                source,
+                "AGENT_MAX_TOOL_RESULT_CHARS",
+                20_000,
+                512,
+                1_000_000,
             ),
             database_path=source.get("AGENT_DATABASE_PATH") or "data/agent.db",
             knowledge_dir=source.get("AGENT_KNOWLEDGE_DIR") or "knowledge",

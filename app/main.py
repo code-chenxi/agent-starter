@@ -244,6 +244,7 @@ def create_app(
             max_tool_calls_per_turn=(
                 active_settings.max_tool_calls_per_turn
             ),
+            max_tool_result_chars=active_settings.max_tool_result_chars,
             orchestrator=active_settings.orchestrator,
         )
         execution = AgentExecutionStore(service, active_repository)
@@ -306,6 +307,7 @@ def create_app(
             max_tool_calls_per_turn=(
                 active_settings.max_tool_calls_per_turn
             ),
+            max_tool_result_chars=active_settings.max_tool_result_chars,
             orchestrator=active_settings.orchestrator,
         )
         request_id = get_request_id() or ""
@@ -399,6 +401,9 @@ def create_app(
             service = ApprovalService(
                 active_repository,
                 active_tool_registry,
+                max_tool_result_chars=(
+                    active_settings.max_tool_result_chars
+                ),
             )
             approval, task = await service.approve(approval_id)
         except ApprovalNotFoundError:
