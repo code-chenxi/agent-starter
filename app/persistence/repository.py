@@ -1093,7 +1093,14 @@ class SQLiteRepository:
         approval instead of a storage failure.  A different tool
         call (or tool/arguments/conversation) for an already
         parked task, and parking a terminal task, still raise
-        and write nothing.
+        and write nothing.  The task must belong to
+        ``conversation_id`` (checked before any write, including
+        the duplicate path, mirroring
+        :meth:`complete_task_with_message`): naming another
+        conversation — or a nonexistent one — raises and writes
+        nothing instead of attaching the approval, and every
+        later expiry/finalize timestamp update, to a conversation
+        the task never belonged to.
         """
         approval_id = uuid4().hex
         now_datetime = _utcnow()
@@ -1104,11 +1111,15 @@ class SQLiteRepository:
 
         def operation(connection: sqlite3.Connection) -> str:
             task_row = connection.execute(
-                "SELECT status FROM agent_tasks WHERE id = ?",
+                "SELECT conversation_id, status FROM agent_tasks WHERE id = ?",
                 (task_id,),
             ).fetchone()
             if task_row is None:
                 raise PersistenceError("task does not exist")
+            if task_row["conversation_id"] != conversation_id:
+                raise PersistenceError(
+                    "task does not belong to the conversation"
+                )
             if task_row["status"] == "awaiting_approval":
                 existing = connection.execute(
                     """
