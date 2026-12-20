@@ -255,6 +255,47 @@ def create_app(
                         separators=(",", ":"),
                     )
                 )
+        if active_settings.retention_days:
+            # Opt-in retention sweep, after reconciliation so
+            # work a previous process left interrupted is first
+            # terminalized with a fresh timestamp and cannot be
+            # pruned by this same startup.  Disabled by default
+            # (AGENT_RETENTION_DAYS unset/0 installs no sweep).
+            # A failure is logged and serving continues, like
+            # reconciliation: history pruning must not take the
+            # service down, and the transaction rolled back, so
+            # nothing was half-deleted.
+            try:
+                pruned = active_repository.prune_terminal_history(
+                    active_settings.retention_days
+                )
+            except PersistenceError:
+                logger.error(
+                    json.dumps(
+                        {
+                            "event": "persistence.failed",
+                            "operation": "prune_terminal_history",
+                        },
+                        ensure_ascii=False,
+                        separators=(",", ":"),
+                    ),
+                    exc_info=True,
+                )
+            else:
+                if any(pruned.values()):
+                    logger.info(
+                        json.dumps(
+                            {
+                                "event": "persistence.pruned",
+                                "retention_days": (
+                                    active_settings.retention_days
+                                ),
+                                **pruned,
+                            },
+                            ensure_ascii=False,
+                            separators=(",", ":"),
+                        )
+                    )
         yield
         if owns_repository:
             active_repository.close()

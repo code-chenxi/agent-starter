@@ -73,7 +73,11 @@ token.
    `AGENT_APPROVAL_TTL_SECONDS` (lazily on read and by startup sweep), and
    terminal idempotency records are swept after
    `AGENT_IDEMPOTENCY_RETENTION_SECONDS`, which is therefore the dedup
-   window.
+   window. Terminal tasks/approvals and idle-conversation messages are
+   kept forever unless the operator opts into retention pruning
+   (`AGENT_RETENTION_DAYS` startup sweep or the `prune` CLI, disabled by
+   default; active/pending work, conversations, and idempotency records
+   are never pruned).
 6. Successful output, failed status, steps, usage, and request correlation
    are persisted. `GET /tasks/{id}/trace` reconstructs a restart-safe
    execution trail and cost estimate; `GET /tasks` and `GET /approvals`
@@ -101,7 +105,7 @@ token.
 | Models | `app/models/` | Mock/provider contract, structured output, retries |
 | Tools | `app/tools/` | Typed schemas, validation, timeouts, registered handlers |
 | Approvals | `app/approvals/` | Human decision and at-most-once side-effect claims |
-| Persistence | `app/persistence/` | SQLite schema, migrations, repository, records |
+| Persistence | `app/persistence/` | SQLite schema, migrations, repository, records, backup/restore/prune CLI |
 | RAG | `app/rag/` | Markdown loading, chunking, BM25, citations, abstention, retrieval evaluation |
 | MCP | `app/mcp/` | stdio server/client, schema conversion, registry bridge |
 | Evaluation | `app/evaluation/`, `evaluation/` | Fixed offline task suite and report generation |
