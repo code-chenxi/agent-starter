@@ -27,6 +27,7 @@ from app.agent.runtime import (
 )
 from app.core.auth import ANONYMOUS_PRINCIPAL
 from app.core.errors import agent_step_error_spec
+from app.core.shutdown import is_shutdown_cancelled
 from app.observability.context import bind_task_id
 from app.observability.logging import log_event
 from app.observability.metrics import MetricsRegistry
@@ -461,12 +462,20 @@ class ApprovalService:
             if operation_key is not None
             else (None, None)
         )
+        # A shutdown cancellation is not a client disconnect;
+        # record which one actually ended the execution.
+        if is_shutdown_cancelled():
+            error_code = "SERVICE_SHUTTING_DOWN"
+            error_message = "Service shut down before completion"
+        else:
+            error_code = "CLIENT_DISCONNECTED"
+            error_message = "Client disconnected before completion"
         try:
             self.repository.cancel_approval_execution(
                 approval.id,
                 operation_key=operation_key,
-                error_code="CLIENT_DISCONNECTED",
-                error_message="Client disconnected before completion",
+                error_code=error_code,
+                error_message=error_message,
                 operation_error_code=operation_error_code,
                 operation_error_message=operation_error_message,
             )
@@ -479,7 +488,7 @@ class ApprovalService:
                 approval_id=approval.id,
                 task_id=approval.task_id,
                 tool=approval.tool_name,
-                error_code="CLIENT_DISCONNECTED",
+                error_code=error_code,
             )
             return
         log_event(
