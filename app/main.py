@@ -99,6 +99,32 @@ def create_app(
     @asynccontextmanager
     async def lifespan(application: FastAPI):
         del application
+        try:
+            reconciled = active_repository.reconcile_interrupted_work()
+        except PersistenceError:
+            logger.error(
+                json.dumps(
+                    {
+                        "event": "persistence.failed",
+                        "operation": "reconcile_interrupted_work",
+                    },
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                ),
+                exc_info=True,
+            )
+        else:
+            if any(reconciled.values()):
+                logger.info(
+                    json.dumps(
+                        {
+                            "event": "persistence.reconciled",
+                            **reconciled,
+                        },
+                        ensure_ascii=False,
+                        separators=(",", ":"),
+                    )
+                )
         yield
         if owns_repository:
             active_repository.close()
