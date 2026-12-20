@@ -77,7 +77,7 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
 - OpenAPI 文档：`/docs`（Swagger UI）、`/redoc` 与 `/openapi.json` 完整描述
   全部端点（分组、摘要、参数与错误响应模型）；配置 Token 时声明 Bearer
   安全方案，Swagger UI 的 Authorize 可直接带 Token 调试（见下「本地启动」）。
-- 测试：1175 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：1176 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -271,8 +271,10 @@ JS 就能读全部 API 响应（包括审批接口），所以只填你信任的
    同一代码），且不落盘任何新任务。只读端点不受影响。
 2. **等待在途运行**：已开始的回合/流/审批执行/知识查询最多等
    `AGENT_SHUTDOWN_TIMEOUT_SECONDS`（默认 30 秒，0–300）自行完成；
-   `0` 表示立即取消。超时仍未结束的运行被取消，任务以
-   `SERVICE_SHUTTING_DOWN` 终态落盘（与客户端断开的
+   `0` 表示立即取消。超时仍未结束的运行被取消，流式响应以 SSE
+   `error`（`SERVICE_SHUTTING_DOWN`）+ `done`
+   （`reason: service_shutting_down`）终局事件收尾而不是直接断流，
+   任务以 `SERVICE_SHUTTING_DOWN` 终态落盘（与客户端断开的
    `CLIENT_DISCONNECTED` 区分，轨迹失败分类为 `service_shutdown`），
    不留 `running` 任务等下次启动对账。忽略取消的工作只再等数秒即
    放弃并记 `shutdown.abandoned` 日志，不会挂住停机；同步工具的
@@ -831,7 +833,7 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1175 passed`。
+当前预期：`1176 passed`。
 
 固定 25 任务评估：
 
