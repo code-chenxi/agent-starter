@@ -147,6 +147,13 @@ class AgentLoop:
                         "model response validation failed"
                     ) from exc
             except ModelClientError as exc:
+                # A truncated/filtered call still consumed tokens:
+                # when the provider reported usage on the error,
+                # count the call and its usage in the run totals
+                # even though no answer was produced.
+                if exc.usage is not None:
+                    model_calls += 1
+                    total_usage = add_usage(total_usage, exc.usage)
                 raise AgentModelCallError(
                     exc,
                     request_id=active_request_id,
