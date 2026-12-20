@@ -210,6 +210,34 @@ class PersistenceError(Exception):
     """Stable application error for storage failures."""
 
 
+class ConversationBusyError(Exception):
+    """The conversation already has an active task.
+
+    Raised by ``prepare_execution`` when another task in the same
+    conversation is still ``pending``/``running`` or parked in
+    ``awaiting_approval``.  This is a classified conflict (HTTP
+    409), not a storage failure, so it deliberately does not
+    subclass :class:`PersistenceError`: callers must not map it to
+    503 or retry it as a transient persistence problem.  Nothing
+    was written when this is raised.
+    """
+
+    def __init__(
+        self,
+        conversation_id: str,
+        *,
+        active_task_id: str,
+        active_status: str,
+    ) -> None:
+        super().__init__(
+            "conversation already has an active task "
+            f"({active_status})"
+        )
+        self.conversation_id = conversation_id
+        self.active_task_id = active_task_id
+        self.active_status = active_status
+
+
 # Stored JSON columns (steps/usage/arguments) are written by this
 # process, so a row that does not parse back under the same rules the
 # writer enforces is corruption, not user input to degrade around.
@@ -485,10 +513,24 @@ class SQLiteRepository:
     def _transaction(
         self,
         operation: Callable[[sqlite3.Connection], Any],
+        *,
+        immediate: bool = False,
     ) -> Any:
         with self._lock:
             connection = self._connect()
             try:
+                if immediate:
+                    # Take the write lock before the operation's
+                    # first read, so a check-then-insert sequence
+                    # is atomic against other processes sharing
+                    # this database file.  A deferred transaction
+                    # would let two processes both pass the check
+                    # before either writes.  ``with connection``
+                    # below still commits on success and rolls
+                    # back on any exception (including classified
+                    # non-sqlite errors such as
+                    # ConversationBusyError).
+                    connection.execute("BEGIN IMMEDIATE")
                 with connection:
                     return operation(connection)
             except sqlite3.Error as exc:
@@ -605,8 +647,32 @@ class SQLiteRepository:
         failure rolls the whole preparation back, so a failed prepare
         never leaves an orphan ``running``/``pending`` task, an empty
         new conversation, or a user message without its task.
+
+        Cross-process guard: when the conversation already has an
+        active task (``pending``/``running``, or parked in
+        ``awaiting_approval``), :class:`ConversationBusyError` is
+        raised and nothing is written.  The in-process turn lock
+        serializes turns inside one process, but two processes
+        sharing this database have no shared lock; without this
+        check both would persist their user message up front and
+        interleave history in completion order.  The check runs in
+        an immediate write transaction so check-and-insert is
+        atomic against other processes, not a race both can pass.
+        A due pending approval is lazily expired first (same
+        transaction), so an awaiting task whose TTL passed does not
+        block the conversation forever; a still-pending approval
+        blocks new turns until it is approved, rejected, or
+        expires, which keeps the approval's assistant message from
+        landing after a later turn.  Approval decisions themselves
+        never call prepare, so they are not blocked by their own
+        awaiting task.  A ``running`` task left by a crashed process
+        blocks until startup reconciliation fails it before serving
+        (see ``reconcile_interrupted_work``), which is the intended
+        fail-closed outcome rather than interleaving with work whose
+        outcome is unknown.
         """
-        now = _as_text(_utcnow())
+        now_datetime = _utcnow()
+        now = _as_text(now_datetime)
         new_conversation_id = uuid4().hex
         task_id = uuid4().hex
         message_id = uuid4().hex
@@ -621,6 +687,43 @@ class SQLiteRepository:
                 if row is None:
                     return None
                 resolved_id = conversation_id
+                # Expire due pending approvals in this conversation
+                # before the busy check (see docstring).
+                pending_ids = [
+                    approval_row["id"]
+                    for approval_row in connection.execute(
+                        """
+                        SELECT id FROM tool_approvals
+                        WHERE conversation_id = ?
+                          AND status = 'pending'
+                          AND expires_at IS NOT NULL
+                        ORDER BY created_at ASC, rowid ASC
+                        """,
+                        (resolved_id,),
+                    ).fetchall()
+                ]
+                for pending_id in pending_ids:
+                    self._expire_pending_approval(
+                        connection, pending_id, now_datetime
+                    )
+                active = connection.execute(
+                    """
+                    SELECT id, status FROM agent_tasks
+                    WHERE conversation_id = ?
+                      AND status IN (
+                          'pending', 'running', 'awaiting_approval'
+                      )
+                    ORDER BY created_at ASC, rowid ASC
+                    LIMIT 1
+                    """,
+                    (resolved_id,),
+                ).fetchone()
+                if active is not None:
+                    raise ConversationBusyError(
+                        resolved_id,
+                        active_task_id=active["id"],
+                        active_status=active["status"],
+                    )
             else:
                 resolved_id = new_conversation_id
                 connection.execute(
@@ -657,7 +760,7 @@ class SQLiteRepository:
             )
             return resolved_id
 
-        resolved_id = self._transaction(operation)
+        resolved_id = self._transaction(operation, immediate=True)
         if resolved_id is None:
             return None
         conversation = self.get_conversation(resolved_id)
