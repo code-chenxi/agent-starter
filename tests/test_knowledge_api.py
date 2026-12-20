@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 
 from app.core.config import Settings
 from app.main import create_app
+from app.rag import MAX_KNOWLEDGE_DOCUMENT_BYTES
 from app.models.base import (
     Message,
     ModelClient,
@@ -146,3 +147,31 @@ def test_model_failure_and_invalid_query_use_uniform_errors(tmp_path):
     assert failed.json()["error"]["request_id"] == failed.headers["X-Request-ID"]
     assert invalid.status_code == 422
     assert invalid.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_oversized_knowledge_document_returns_unavailable(tmp_path):
+    knowledge = tmp_path / "knowledge"
+    knowledge.mkdir()
+    (knowledge / "big.md").write_text(
+        "# Big\n\n" + "x" * MAX_KNOWLEDGE_DOCUMENT_BYTES,
+        encoding="utf-8",
+    )
+    application = create_app(
+        Settings(
+            model_mode="mock",
+            database_path=":memory:",
+            knowledge_dir=str(knowledge),
+        ),
+        model_client=ApiModel(),
+    )
+    client = TestClient(application)
+
+    status = client.get("/knowledge/status")
+    response = client.post(
+        "/knowledge/query",
+        json={"question": "anything"},
+    )
+
+    assert status.json()["status"] == "unavailable"
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "KNOWLEDGE_UNAVAILABLE"
