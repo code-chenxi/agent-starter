@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.base import ModelUsage
 from app.persistence import AgentTaskRecord
@@ -47,6 +47,12 @@ class CostPolicy:
 
 
 class CostEstimate(BaseModel):
+    # ge=0 alone accepts +inf, which model_dump(mode="json")
+    # renders as the non-standard JSON literal Infinity in the
+    # trace response.  Match the evaluation report rule from
+    # #269: rates and costs must be finite numbers.
+    model_config = ConfigDict(allow_inf_nan=False)
+
     prompt_tokens: int = Field(ge=0)
     completion_tokens: int = Field(ge=0)
     total_tokens: int = Field(ge=0)
@@ -56,6 +62,8 @@ class CostEstimate(BaseModel):
 
 
 class TraceEvent(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     kind: Literal["lifecycle", "model", "tool"]
     name: str
     status: str
@@ -69,6 +77,8 @@ class TraceEvent(BaseModel):
 
 
 class TaskTrace(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     task_id: str
     conversation_id: str
     request_id: str
@@ -86,14 +96,38 @@ class TaskTrace(BaseModel):
     events: list[TraceEvent]
 
 
+def _cost_term(tokens: int, per_million: float) -> float:
+    if tokens == 0 or per_million == 0:
+        return 0.0
+    # Scale to millions before multiplying: tokens * per_million
+    # can overflow to inf even when the true cost is finite
+    # (10 tokens at 1e308 per million costs a finite 1e303).
+    return (tokens / 1_000_000) * per_million
+
+
 def calculate_estimated_cost(
     usage: ModelUsage,
     policy: CostPolicy,
 ) -> float:
-    total = (
-        usage.prompt_tokens * policy.prompt_per_million
-        + usage.completion_tokens * policy.completion_per_million
-    ) / 1_000_000
+    try:
+        total = _cost_term(
+            usage.prompt_tokens, policy.prompt_per_million
+        ) + _cost_term(
+            usage.completion_tokens, policy.completion_per_million
+        )
+    except OverflowError:
+        # A huge stored token count overflows int-to-float
+        # conversion; classify it like any other out-of-range
+        # cost instead of leaking a bare OverflowError.
+        total = math.inf
+    if not math.isfinite(total):
+        # Finite but absurd pricing can still overflow the float
+        # range; fail loudly instead of reporting an inf cost
+        # (same rule as evaluation calculate_cost, #269).
+        raise ValueError(
+            "estimated cost is outside the finite float range; "
+            "check the per-million pricing"
+        )
     return round(total, 12)
 
 
