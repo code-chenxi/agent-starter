@@ -13,6 +13,7 @@ from app.models.base import (
     ModelOutputTruncatedError,
     ModelProviderError,
     ModelResponseError,
+    ModelResponseTooLargeError,
     ModelTimeoutError,
     ModelTransientError,
 )
@@ -136,6 +137,11 @@ MODEL_CONTENT_FILTERED = ErrorSpec(
     code="MODEL_CONTENT_FILTERED",
     message="模型输出被内容过滤拦截，未生成完整回答",
 )
+MODEL_RESPONSE_TOO_LARGE = ErrorSpec(
+    status_code=502,
+    code="MODEL_RESPONSE_TOO_LARGE",
+    message="模型服务返回内容过大，已拒绝处理",
+)
 MODEL_TIMEOUT = ErrorSpec(
     status_code=504,
     code="MODEL_TIMEOUT",
@@ -169,6 +175,8 @@ def model_error_spec(error: ModelClientError) -> ErrorSpec:
         return MODEL_OUTPUT_TRUNCATED
     if isinstance(error, ModelContentFilteredError):
         return MODEL_CONTENT_FILTERED
+    if isinstance(error, ModelResponseTooLargeError):
+        return MODEL_RESPONSE_TOO_LARGE
     if isinstance(error, ModelResponseError):
         return MODEL_OUTPUT_INVALID
     if isinstance(error, ModelConfigurationError):
