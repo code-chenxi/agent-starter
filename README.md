@@ -20,7 +20,8 @@ LangGraph 编排器、可靠性、可观测性与容器部署。未配置 Key �
 - 手写多步 Agent Loop 及可选 LangGraph 编排器对照（依赖随包安装）；
 - 类型化工具、人工审批、超时与副作用幂等；
 - SSE 流式响应、取消传播、统一错误与请求关联；
-- 可选共享 Token 鉴权、单进程请求限流、运行指标与就绪探针；
+- 可选共享 Token 鉴权、单进程请求限流、CORS 精确 Origin 白名单、
+  运行指标与就绪探针；
 - SQLite 会话、消息、任务、审批、幂等声明和任务轨迹，带经校验的
   备份/恢复 CLI（见下「数据库备份与恢复」）；
 - 固定评估集、检索评估、框架一致性基准；
@@ -67,19 +68,20 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
   离线配置校验与 HTTP 冒烟。
 - 计划工作台：从结构化进度数据生成的静态页面，展示 12 周里程碑、62 个任务、
   Issue/PR、测试状态与筛选，不需要后端或外部 CDN。
-- 鉴权与限流：可选单个共享 API Token（除 `/health` 外全覆盖）与单客户端
-  滑动窗口限流，默认均关闭，见下「API 鉴权与审批审计」与「请求限流」。
+- 鉴权、限流与 CORS：可选单个共享 API Token（除 `/health` 外全覆盖）、
+  单客户端滑动窗口限流与浏览器跨源访问的精确 Origin 白名单，默认均
+  关闭，见下「API 鉴权与审批审计」「请求限流」与「CORS」。
 - OpenAPI 文档：`/docs`（Swagger UI）、`/redoc` 与 `/openapi.json` 完整描述
   全部端点（分组、摘要、参数与错误响应模型）；配置 Token 时声明 Bearer
   安全方案，Swagger UI 的 Authorize 可直接带 Token 调试（见下「本地启动」）。
-- 测试：1088 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：1139 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
 ```text
 app/
   main.py                  FastAPI 接口与依赖装配
-  core/                    环境配置、鉴权/限流、稳定错误、错误处理与 OpenAPI 元数据
+  core/                    环境配置、鉴权/限流/CORS、稳定错误、错误处理与 OpenAPI 元数据
   agent/                   手写循环、共享执行原语、任务生命周期
   api/                     SSE 格式与断开感知适配器
   models/                  模型契约、Mock、OpenAI 兼容客户端与重试
@@ -145,6 +147,7 @@ Windows 使用 `.venv\Scripts\python.exe`。
 | `AGENT_ORCHESTRATOR` | `manual` | `manual` 或 `langgraph` |
 | `AGENT_API_TOKEN` | 无 | 可选的单个共享 API Token（见下「API 鉴权与审批审计」）；未配置/空白=不鉴权，配置后除 `/health` 外所有端点（含 `/ready`、`/metrics`）要求 `Authorization: Bearer <token>` |
 | `AGENT_RATE_LIMIT_PER_MINUTE` | `0` | 可选的单客户端请求限流（见下「请求限流」）；`0`/未配置=不启用，正整数（1–100000）为每客户端每 60 秒滑动窗口的请求上限，超限返回 `429 RATE_LIMITED` + `Retry-After` |
+| `AGENT_CORS_ORIGINS` | 无 | 可选的浏览器跨源访问白名单（见下「CORS」）；未配置/空白=不启用、不返回任何 `Access-Control-*` 头，配置为逗号分隔的精确 Origin（如 `https://app.example.com,http://localhost:5173`，至多 32 个），通配符 `*` 一律拒绝 |
 | `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径（备份/恢复/清扫 CLI 的默认数据库，见下「数据库备份与恢复」与「数据保留清扫」） |
 | `AGENT_KNOWLEDGE_DIR` | `knowledge` | Markdown 知识库目录 |
 
@@ -199,13 +202,59 @@ curl -s http://127.0.0.1:8000/conversations \
 之后时所有调用方共享代理地址、共用一份额度，需要按真实来源限流时应
 在代理层做。
 
-中间件顺序：鉴权在最外层，未授权请求返回 `401` 且不消耗限流额度；
-限流在请求体读取之前执行，超限请求不缓冲 body。
+中间件顺序：指标 → CORS（如启用）→ 鉴权 → 限流 → 请求体读取 →
+路由。未授权请求返回 `401` 且不消耗限流额度；限流在请求体读取
+之前执行，超限请求不缓冲 body；CORS 预检在鉴权与限流之前应答、
+不消耗额度（见下「CORS」）。
 
 **边界：内存实现、单进程计数**——计数在进程重启后清零，多个
 worker/副本之间不共享，有效上限会随进程数倍增；需要全局限流时在
 反向代理或共享存储层实现。被追踪的客户端数量有上限（淘汰最久未
 活跃者），地址轮换不会让内存无界增长。
+
+### CORS（浏览器跨源访问）
+
+默认不启用（零配置本地流程不变，响应不带任何 `Access-Control-*`
+头）。前端与 API 不同源时（如开发服务器 `http://localhost:5173`
+调 `http://127.0.0.1:8000`），设置逗号分隔的精确 Origin 白名单：
+
+```bash
+export AGENT_CORS_ORIGINS="https://app.example.com,http://localhost:5173"
+```
+
+每项必须是精确 Origin `scheme://host[:port]`：仅 `http`/`https`，
+必须有 host，不接受内嵌凭据、路径（单独的 `/` 会被去掉）、query
+或 fragment，端口须合法，空项（如尾随逗号）报错，至多 32 个；
+大小写、默认端口（80/443）与国际化域名会归一化为浏览器实际发送
+的序列化 Origin，重复项去重。配置错误在启动时报错且不回显配置值。
+
+**通配符一律拒绝**：`*`、`https://*.example.com` 与不透明来源
+`null` 都不能配置。原因是响应带凭据
+（`Access-Control-Allow-Credentials: true`，且精确回显请求 Origin、
+永不回 `*`），通配符与带凭据响应不能组合——这里没有可误配的
+通配模式，要放行哪个前端就逐个写明。非本机的 `http` Origin 意味
+着页面本身明文传输，除本地开发外应使用 `https` 前端。
+
+预检（`OPTIONS` + `Origin` + `Access-Control-Request-Method`）
+放行的方法是 API 实际提供的方法（`GET`/`HEAD`/`POST`/`PATCH`/
+`DELETE`），请求头放行 `Authorization`、`Content-Type`、
+`X-Request-ID`，预检结果缓存 600 秒；响应头中浏览器 JS 可读
+`X-Request-ID`、`Retry-After` 与导出下载的 `Content-Disposition`。
+不在白名单的 Origin 预检失败且不带
+`Access-Control-Allow-Origin`；方法/请求头不在放行清单内同样
+预检失败、浏览器拦截。
+
+中间件顺序为指标 → CORS → 鉴权 → 限流 → 请求体读取 → 路由，
+由此：预检不需要 Token（浏览器预检本就不带 `Authorization`）、
+不消耗限流额度，但仍被运行指标计数；实际请求照常过鉴权与限流，
+其 `401`/`429` 响应也带 CORS 头，浏览器客户端能读到统一错误
+信封而不是不透明的网络失败。
+
+**边界：CORS 不是鉴权。** 不在白名单的 Origin 发出的实际请求仍
+会在服务端执行（包括副作用），只是浏览器不把响应暴露给页面；
+非浏览器客户端不受 CORS 影响。访问控制仍靠 `AGENT_API_TOKEN`
+与网络边界。反过来，白名单内的 Origin 一旦拿到 Token，其页面
+JS 就能读全部 API 响应（包括审批接口），所以只填你信任的前端。
 
 ### 运行指标
 
@@ -385,7 +434,8 @@ docker compose up -d --force-recreate
 
 `docker compose down` 保留数据卷；只有显式使用 `--volumes` 才会删除数据库。
 默认未开启鉴权时 API 不应由该 Compose 文件直接暴露到公网；对外暴露前先
-设置 `AGENT_API_TOKEN`（与按需的限流），并在反向代理层终止 TLS。
+设置 `AGENT_API_TOKEN`（与按需的限流；CORS 白名单只填可信前端），
+并在反向代理层终止 TLS。
 
 ## 数据库备份与恢复
 
@@ -707,7 +757,7 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1088 passed`。
+当前预期：`1139 passed`。
 
 固定 25 任务评估：
 
