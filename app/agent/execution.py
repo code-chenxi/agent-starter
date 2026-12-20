@@ -44,20 +44,17 @@ class AgentExecutionStore:
         request_id: str,
         conversation_id: str | None = None,
     ) -> ExecutionContext:
-        if conversation_id:
-            conversation = self.repository.get_conversation(conversation_id)
-            if conversation is None:
-                raise ConversationNotFoundError(conversation_id)
-        else:
-            conversation = self.repository.create_conversation(text[:80])
-
-        task = self.repository.create_task(
-            conversation.id,
+        # Single transaction: conversation (when new), running task,
+        # and user message land together or not at all, so a
+        # persistence failure cannot leave an orphan running task.
+        prepared = self.repository.prepare_execution(
             text,
             request_id,
+            conversation_id,
         )
-        self.repository.mark_task_running(task.id)
-        self.repository.add_message(conversation.id, "user", text)
+        if prepared is None:
+            raise ConversationNotFoundError(conversation_id)
+        conversation, task = prepared
         return ExecutionContext(
             conversation_id=conversation.id,
             task_id=task.id,
