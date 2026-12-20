@@ -49,9 +49,13 @@ CANCEL_SETTLE_SECONDS = 5.0
 
 # Tasks drain has cancelled for shutdown.  A WeakSet would drop
 # the mark if the task object were collected before its
-# cancellation handler ran; a plain set keyed by id(task) with
-# cleanup in track() is exact.  Entries are removed when the
-# tracked section exits, so the set cannot grow unboundedly.
+# cancellation handler ran; a plain set keyed by id(task) is
+# exact.  Entries are removed by a done callback when the task
+# actually finishes -- not when the tracked section exits,
+# because cancellation keeps unwinding through outer handlers
+# (e.g. the SSE adapter around a tracked stream) that still
+# need to tell a shutdown cancellation from a disconnect, and
+# the id cannot be reused while the task object is alive.
 _shutdown_cancelled: set[int] = set()
 
 
@@ -125,7 +129,12 @@ class InFlightTracker:
                 self._counts[task] = remaining
             else:
                 self._counts.pop(task, None)
-                _shutdown_cancelled.discard(id(task))
+                if id(task) in _shutdown_cancelled:
+                    task.add_done_callback(
+                        lambda done: _shutdown_cancelled.discard(
+                            id(done)
+                        )
+                    )
 
     async def drain(
         self,
