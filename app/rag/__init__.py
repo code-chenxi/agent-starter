@@ -6,6 +6,7 @@ from app.rag.chunker import (
     KnowledgeSourceError,
     chunk_document,
     index_markdown_directory,
+    knowledge_corpus_signature,
     load_markdown_documents,
 )
 from app.rag.models import (
@@ -55,6 +56,7 @@ __all__ = [
     "RetrievalHit",
     "chunk_document",
     "index_markdown_directory",
+    "knowledge_corpus_signature",
     "load_markdown_documents",
     "load_rag_evaluation_dataset",
     "make_snippet",
