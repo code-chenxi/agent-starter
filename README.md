@@ -222,7 +222,8 @@ docker compose up -d --force-recreate
 | `GET /knowledge/status` | 知识库状态 |
 | `POST /knowledge/query` | 带引用回答或明确拒答 |
 
-统一错误结构为
+请求体上限为 64 KiB（声明长度或分块传输均计数），超限在进入处理逻辑前返回
+`413 REQUEST_BODY_TOO_LARGE`。统一错误结构为
 `{"error":{"code":"...","message":"...","request_id":"..."}}`。SSE 失败先发送
 `error`，再发送 `done` (`ok=false`)；执行中途失败会保留 `result`，使已产生的
 步骤、模型调用与 Token 用量仍可用于持久化任务和轨迹。
@@ -235,7 +236,7 @@ docker compose up -d --force-recreate
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`370 passed`。
+当前预期：`468 passed`。
 
 固定 25 任务评估：
 

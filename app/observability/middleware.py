@@ -20,10 +20,27 @@ from app.observability.logging import log_event
 
 logger = logging.getLogger(__name__)
 
+# Largest legitimate payload is a 1000-char knowledge question
+# (~6 KiB even fully \uXXXX-escaped); 64 KiB leaves generous
+# headroom while bounding per-request memory before validation.
+MAX_REQUEST_BODY_BYTES = 64 * 1024
+
 
 class RequestContextMiddleware:
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        *,
+        max_body_bytes: int = MAX_REQUEST_BODY_BYTES,
+    ) -> None:
+        if (
+            isinstance(max_body_bytes, bool)
+            or not isinstance(max_body_bytes, int)
+            or max_body_bytes < 1
+        ):
+            raise ValueError("max_body_bytes must be a positive integer")
         self.app = app
+        self.max_body_bytes = max_body_bytes
 
     async def __call__(
         self,
@@ -62,6 +79,36 @@ class RequestContextMiddleware:
                 message = {**message, "headers": headers}
             await send(message)
 
+        async def send_error(
+            status: int,
+            code: str,
+            message_text: str,
+        ) -> None:
+            body = json.dumps(
+                {
+                    "error": {
+                        "code": code,
+                        "message": message_text,
+                        "request_id": request_id,
+                    }
+                },
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ).encode("utf-8")
+            await send_with_request_id(
+                {
+                    "type": "http.response.start",
+                    "status": status,
+                    "headers": [
+                        (b"content-type", b"application/json; charset=utf-8"),
+                        (b"content-length", str(len(body)).encode("ascii")),
+                    ],
+                }
+            )
+            await send_with_request_id(
+                {"type": "http.response.body", "body": body}
+            )
+
         log_event(
             logger,
             logging.INFO,
@@ -71,7 +118,88 @@ class RequestContextMiddleware:
             request_id=request_id,
         )
         try:
-            await self.app(scope, receive, send_with_request_id)
+            # Read and bound the body before the application runs:
+            # field-level limits only apply after the whole body is
+            # already in memory, and unknown fields are ignored, so
+            # an unbounded body is a memory-exhaustion vector.  The
+            # buffered body is replayed to the application; later
+            # receive() calls pass through so disconnect detection
+            # during streaming responses keeps working.
+            declared_length = Headers(scope=scope).get("content-length")
+            try:
+                declared_bytes = (
+                    int(declared_length)
+                    if declared_length is not None
+                    else None
+                )
+            except ValueError:
+                # A malformed length is rejected by the server
+                # before ASGI in practice; the counting read below
+                # still bounds memory if it reaches here.
+                declared_bytes = None
+            body_chunks: list[bytes] = []
+            received_bytes = 0
+            body_too_large = (
+                declared_bytes is not None
+                and declared_bytes > self.max_body_bytes
+            )
+            disconnected = False
+            while not body_too_large:
+                message = await receive()
+                if message["type"] == "http.disconnect":
+                    disconnected = True
+                    break
+                if message["type"] != "http.request":
+                    continue
+                chunk = message.get("body", b"")
+                received_bytes += len(chunk)
+                if received_bytes > self.max_body_bytes:
+                    body_too_large = True
+                    break
+                body_chunks.append(chunk)
+                if not message.get("more_body", False):
+                    break
+            if disconnected:
+                cancelled = True
+                return
+            if body_too_large:
+                log_event(
+                    logger,
+                    logging.WARNING,
+                    "http.request.body_too_large",
+                    method=method,
+                    path=path,
+                    limit_bytes=self.max_body_bytes,
+                    declared_bytes=declared_bytes,
+                    received_bytes=received_bytes,
+                    request_id=request_id,
+                )
+                await send_error(
+                    413,
+                    "REQUEST_BODY_TOO_LARGE",
+                    "请求体过大，请缩减后重试",
+                )
+                return
+
+            buffered_body = b"".join(body_chunks)
+            replayed = False
+
+            async def receive_with_buffered_body() -> Message:
+                nonlocal replayed
+                if not replayed:
+                    replayed = True
+                    return {
+                        "type": "http.request",
+                        "body": buffered_body,
+                        "more_body": False,
+                    }
+                return await receive()
+
+            await self.app(
+                scope,
+                receive_with_buffered_body,
+                send_with_request_id,
+            )
         except asyncio.CancelledError:
             cancelled = True
             raise
@@ -93,29 +221,10 @@ class RequestContextMiddleware:
                 ),
                 exc_info=(type(exc), exc, exc.__traceback__),
             )
-            body = json.dumps(
-                {
-                    "error": {
-                        "code": "INTERNAL_ERROR",
-                        "message": "服务内部错误，请稍后重试",
-                        "request_id": request_id,
-                    }
-                },
-                ensure_ascii=False,
-                separators=(",", ":"),
-            ).encode("utf-8")
-            await send_with_request_id(
-                {
-                    "type": "http.response.start",
-                    "status": 500,
-                    "headers": [
-                        (b"content-type", b"application/json; charset=utf-8"),
-                        (b"content-length", str(len(body)).encode("ascii")),
-                    ],
-                }
-            )
-            await send_with_request_id(
-                {"type": "http.response.body", "body": body}
+            await send_error(
+                500,
+                "INTERNAL_ERROR",
+                "服务内部错误，请稍后重试",
             )
         finally:
             log_event(
