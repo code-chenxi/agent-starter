@@ -35,7 +35,11 @@ from app.models.factory import build_model_client
 from app.observability.context import get_request_id
 from app.observability.middleware import RequestContextMiddleware
 from app.observability.tracing import CostPolicy, build_task_trace
-from app.persistence import PersistenceError, SQLiteRepository
+from app.persistence import (
+    MAX_PAGINATION_OFFSET,
+    PersistenceError,
+    SQLiteRepository,
+)
 from app.rag import (
     KnowledgeBaseEmptyError,
     KnowledgeQueryRequest,
@@ -205,7 +209,7 @@ def create_app(
     @application.get("/conversations")
     def list_conversations(
         limit: int = Query(default=50, ge=1, le=200),
-        offset: int = Query(default=0, ge=0),
+        offset: int = Query(default=0, ge=0, le=MAX_PAGINATION_OFFSET),
     ) -> list[dict]:
         conversations = repository_call(
             "list_conversations",
@@ -223,9 +227,9 @@ def create_app(
     def get_conversation(
         conversation_id: str,
         messages_limit: int = Query(default=500, ge=1, le=2000),
-        messages_offset: int = Query(default=0, ge=0),
+        messages_offset: int = Query(default=0, ge=0, le=MAX_PAGINATION_OFFSET),
         tasks_limit: int = Query(default=500, ge=1, le=2000),
-        tasks_offset: int = Query(default=0, ge=0),
+        tasks_offset: int = Query(default=0, ge=0, le=MAX_PAGINATION_OFFSET),
     ) -> dict:
         conversation = repository_call(
             "get_conversation",
