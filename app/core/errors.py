@@ -87,6 +87,11 @@ AGENT_MAX_STEPS_EXCEEDED = ErrorSpec(
     code="AGENT_MAX_STEPS_EXCEEDED",
     message="Agent 达到最大执行步数",
 )
+UNAUTHORIZED = ErrorSpec(
+    status_code=401,
+    code="UNAUTHORIZED",
+    message="未授权：需要有效的 API Token",
+)
 CONVERSATION_BUSY = ErrorSpec(
     status_code=409,
     code="CONVERSATION_BUSY",
