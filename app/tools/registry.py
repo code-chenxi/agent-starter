@@ -442,6 +442,12 @@ class ToolRegistry:
             raise ValueError("default_timeout_seconds must be greater than zero")
         self._tools: dict[str, ToolSpec] = {}
         self.default_timeout_seconds = default_timeout_seconds
+        # Shutdown hooks for resources behind tool handlers
+        # (e.g. an MCP client's subprocess connection), keyed
+        # for deduplication: registering the same resource twice
+        # -- one MCP client bridged under two prefixes -- still
+        # closes it exactly once.
+        self._shutdown_hooks: dict[Any, Callable[[], Any]] = {}
 
     def register(self, spec: ToolSpec) -> None:
         if spec.name in self._tools:
@@ -463,6 +469,52 @@ class ToolRegistry:
             seen.add(spec.name)
         for spec in specs:
             self._tools[spec.name] = spec
+
+    def add_shutdown_hook(
+        self,
+        hook: Callable[[], Any],
+        *,
+        key: Any = None,
+    ) -> None:
+        """Register ``hook`` to run once at registry shutdown.
+
+        The hook may be sync or async.  ``key`` deduplicates:
+        registering again under the same key is a no-op (the
+        default key is the callable's identity, which does not
+        deduplicate bound methods -- each attribute access
+        creates a new object -- so resource owners pass a key
+        naming the resource).  Hooks run in reverse
+        registration order from :meth:`aclose`, after in-flight
+        agent runs have drained or been cancelled.
+        """
+        self._shutdown_hooks.setdefault(
+            id(hook) if key is None else key, hook
+        )
+
+    async def aclose(self) -> None:
+        """Run shutdown hooks once, isolating each failure.
+
+        A hook that raises (or hangs the close of one MCP
+        subprocess) must not skip the remaining hooks or the
+        caller's later resource closing, so failures are logged
+        by exception type only and closing continues.  The hook
+        list is cleared first, making aclose idempotent and
+        re-entrant-safe.
+        """
+        hooks = list(self._shutdown_hooks.values())
+        self._shutdown_hooks.clear()
+        for hook in reversed(hooks):
+            try:
+                result = hook()
+                if inspect.isawaitable(result):
+                    await result
+            except Exception as exc:
+                log_event(
+                    logger,
+                    logging.WARNING,
+                    "tool_registry.shutdown_hook.failed",
+                    exception_type=type(exc).__name__,
+                )
 
     def get(self, name: str) -> ToolSpec:
         try:

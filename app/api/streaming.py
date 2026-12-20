@@ -15,7 +15,9 @@ from app.core.errors import (
     CONVERSATION_BUSY,
     CONVERSATION_NOT_FOUND,
     PERSISTENCE_UNAVAILABLE,
+    SERVICE_SHUTTING_DOWN,
 )
+from app.core.shutdown import ServiceShuttingDownError
 from app.observability.logging import log_event
 from app.persistence import ConversationBusyError, PersistenceError
 
@@ -75,6 +77,16 @@ async def stream_with_disconnect(
                 CONVERSATION_NOT_FOUND.code,
                 CONVERSATION_NOT_FOUND.message,
                 "conversation_not_found",
+            )
+        except ServiceShuttingDownError:
+            # Shutdown began between the endpoint's pre-check
+            # and the stream starting; nothing was persisted
+            # for this turn.  Same code as the non-streaming
+            # 503 envelope.
+            await emit_error(
+                SERVICE_SHUTTING_DOWN.code,
+                SERVICE_SHUTTING_DOWN.message,
+                "service_shutting_down",
             )
         except ConversationBusyError:
             # Prepare found an active task in this conversation

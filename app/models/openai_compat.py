@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-from contextlib import AsyncExitStack
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import json
@@ -195,7 +194,47 @@ class OpenAICompatibleClient(ModelClient):
         self._max_attempts = normalized_max_attempts
         self._retry_backoff_seconds = normalized_backoff
         self._max_response_bytes = max_response_bytes
-        self._http_client = http_client
+        # An injected client stays caller-owned: aclose() never
+        # closes it.  Without one, a shared client is created
+        # lazily on first use (connection reuse across calls,
+        # instead of a throwaway pool per request) and owned by
+        # this instance until aclose().
+        self._injected_http_client = http_client
+        self._owned_http_client: httpx.AsyncClient | None = None
+        self._closed = False
+
+    @property
+    def closed(self) -> bool:
+        return self._closed
+
+    async def aclose(self) -> None:
+        """Close the owned HTTP client, if one was created.
+
+        Idempotent.  An injected ``http_client`` is caller-owned
+        and is left open.  After close, ``generate`` fails with
+        a classified configuration error instead of silently
+        reopening a pool during shutdown.
+        """
+        self._closed = True
+        client = self._owned_http_client
+        self._owned_http_client = None
+        if client is not None:
+            await client.aclose()
+
+    def _client(self) -> httpx.AsyncClient:
+        if self._closed:
+            raise ModelConfigurationError(
+                "model client is closed (application shutdown)"
+            )
+        if self._injected_http_client is not None:
+            return self._injected_http_client
+        if self._owned_http_client is None:
+            # No await between check and set, so concurrent
+            # generate() calls on one loop share one pool.
+            self._owned_http_client = httpx.AsyncClient(
+                timeout=self._timeout_seconds
+            )
+        return self._owned_http_client
 
     @property
     def max_attempts(self) -> int:
@@ -210,6 +249,10 @@ class OpenAICompatibleClient(ModelClient):
         messages: list[Message],
         tools: list[ToolSchema] | None = None,
     ) -> ModelResponse:
+        if self._closed:
+            raise ModelConfigurationError(
+                "model client is closed (application shutdown)"
+            )
         for attempt in range(1, self._max_attempts + 1):
             try:
                 return await self._generate_once(messages, tools)
@@ -274,26 +317,18 @@ class OpenAICompatibleClient(ModelClient):
         url = f"{self._base_url}/chat/completions"
 
         try:
-            async with AsyncExitStack() as stack:
-                if self._http_client is not None:
-                    client = self._http_client
-                else:
-                    client = await stack.enter_async_context(
-                        httpx.AsyncClient(timeout=self._timeout_seconds)
-                    )
-                # Stream instead of post(): the body is counted
-                # as it arrives and reading stops the moment the
-                # limit is exceeded, so an oversized reply is
-                # never fully loaded into memory.
-                response = await stack.enter_async_context(
-                    client.stream(
-                        "POST",
-                        url,
-                        json=payload,
-                        headers=headers,
-                        timeout=self._timeout_seconds,
-                    )
-                )
+            client = self._client()
+            # Stream instead of post(): the body is counted
+            # as it arrives and reading stops the moment the
+            # limit is exceeded, so an oversized reply is
+            # never fully loaded into memory.
+            async with client.stream(
+                "POST",
+                url,
+                json=payload,
+                headers=headers,
+                timeout=self._timeout_seconds,
+            ) as response:
                 if response.status_code >= 400:
                     # Error bodies are never read: classification
                     # needs only the status and Retry-After, and
