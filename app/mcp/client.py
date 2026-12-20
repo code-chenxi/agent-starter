@@ -45,12 +45,42 @@ class McpToolError(McpClientError):
         super().__init__(f"MCP tool {tool_name!r} {message}")
 
 
+class McpToolAnnotations(BaseModel):
+    """MCP tool annotation hints, carried through discovery.
+
+    Hints are advisory and may be absent (``None``).  The bridge
+    treats anything that is not explicitly read-only as needing
+    human approval, so a missing hint never grants direct execution.
+    """
+
+    model_config = ConfigDict(frozen=True, populate_by_name=True)
+
+    title: str | None = None
+    read_only_hint: bool | None = Field(
+        default=None,
+        alias="readOnlyHint",
+    )
+    destructive_hint: bool | None = Field(
+        default=None,
+        alias="destructiveHint",
+    )
+    idempotent_hint: bool | None = Field(
+        default=None,
+        alias="idempotentHint",
+    )
+    open_world_hint: bool | None = Field(
+        default=None,
+        alias="openWorldHint",
+    )
+
+
 class McpToolDefinition(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     name: str = Field(min_length=1, max_length=128)
     description: str = ""
     input_schema: dict[str, Any] = Field(default_factory=dict)
+    annotations: McpToolAnnotations | None = None
 
 
 class McpToolResult(BaseModel):
@@ -209,11 +239,19 @@ class McpStdioClient:
             schema = tool.inputSchema
             if not isinstance(schema, dict):
                 raise McpProtocolError("MCP tool schema is invalid")
+            annotations = getattr(tool, "annotations", None)
             definitions.append(
                 McpToolDefinition(
                     name=tool.name,
                     description=tool.description or "",
                     input_schema=schema,
+                    annotations=(
+                        McpToolAnnotations.model_validate(
+                            annotations.model_dump(by_alias=True)
+                        )
+                        if annotations is not None
+                        else None
+                    ),
                 )
             )
         return definitions
