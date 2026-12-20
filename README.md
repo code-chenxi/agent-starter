@@ -120,6 +120,7 @@ Windows 使用 `.venv\Scripts\python.exe`。
 | `AGENT_AGENT_MAX_STEPS` | `6` | Agent Loop 最大步数（1–20） |
 | `AGENT_MAX_TOOL_CALLS_PER_TURN` | `8` | 单轮模型回复最多执行的 tool_calls 数（1–32）；超出的丢弃不执行、回告模型并记入 `truncated_tool_calls` |
 | `AGENT_MAX_TOOL_RESULT_CHARS` | `20000` | 工具结果与模型 content 的字符上限（512–1000000）；超出截断并附原始长度标记，落盘与回喂模型一致 |
+| `AGENT_MAX_TOOL_ARGUMENT_CHARS` | `20000` | 记录的工具参数序列化字符上限（512–1000000）；超出的记录副本（步骤、流事件、历史、幂等记录）只存摘要标记。合法的非审批工具仍以完整参数执行；审批工具参数超限不停车、报 `TOOL_ARGUMENTS_TOO_LARGE` 让模型缩减，停车的审批参数完整保存并按批准内容原样执行 |
 | `AGENT_ORCHESTRATOR` | `manual` | `manual` 或 `langgraph` |
 | `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径 |
 | `AGENT_KNOWLEDGE_DIR` | `knowledge` | Markdown 知识库目录 |
