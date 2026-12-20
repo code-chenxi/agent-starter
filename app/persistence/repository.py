@@ -1093,6 +1093,153 @@ class SQLiteRepository:
         )
         return self.get_tool_operation(operation_key)
 
+    def reconcile_interrupted_work(self) -> dict[str, int]:
+        """Fail work a previous process left in an intermediate state.
+
+        Call once at startup, before serving requests.  The deployment
+        is single-process (one repository owns the SQLite database), so
+        at startup nothing from a previous process can still be
+        running: ``pending``/``running`` tasks, ``executing``
+        approvals, and ``in_progress`` tool operations are all
+        interrupted work whose outcome is unknown.  They are marked
+        ``failed`` with an interrupted error code and are never
+        re-executed, preserving at-most-once side effects; a later
+        identical side-effect approval replays the recorded failure
+        instead of being blocked as in progress forever.  Decided
+        (``approved``/``failed``) approvals whose tasks are still
+        ``awaiting_approval`` are finalized from the recorded
+        result/error, again without re-executing the tool.  A
+        ``pending`` approval awaiting a human decision is legitimate
+        waiting state and is left untouched.  Reconciliation is
+        idempotent: a second call changes nothing.
+        """
+        now = _as_text(_utcnow())
+
+        def operation(connection: sqlite3.Connection) -> dict[str, int]:
+            counts = {
+                "tasks_failed": 0,
+                "approvals_failed": 0,
+                "operations_failed": 0,
+            }
+            counts["operations_failed"] = connection.execute(
+                """
+                UPDATE tool_idempotency
+                SET status = 'failed', result = NULL,
+                    error_code = 'TOOL_OPERATION_INTERRUPTED',
+                    error_message = 'process restarted while the side '
+                        || 'effect was in progress; outcome unknown and '
+                        || 'not retried',
+                    updated_at = ?
+                WHERE status = 'in_progress'
+                """,
+                (now,),
+            ).rowcount
+            counts["tasks_failed"] += connection.execute(
+                """
+                UPDATE agent_tasks
+                SET status = 'failed',
+                    error_code = 'TOOL_APPROVAL_INTERRUPTED',
+                    error_message = 'process restarted while the '
+                        || 'approved tool was executing; outcome '
+                        || 'unknown and not retried',
+                    updated_at = ?, finished_at = ?
+                WHERE status = 'awaiting_approval'
+                  AND EXISTS (
+                      SELECT 1 FROM tool_approvals
+                      WHERE tool_approvals.task_id = agent_tasks.id
+                        AND tool_approvals.status = 'executing'
+                  )
+                """,
+                (now, now),
+            ).rowcount
+            counts["approvals_failed"] = connection.execute(
+                """
+                UPDATE tool_approvals
+                SET status = 'failed', result = NULL,
+                    error_code = 'TOOL_APPROVAL_INTERRUPTED',
+                    error_message = 'process restarted while the '
+                        || 'approved tool was executing; outcome '
+                        || 'unknown and not retried',
+                    updated_at = ?, decided_at = ?
+                WHERE status = 'executing'
+                """,
+                (now, now),
+            ).rowcount
+            counts["tasks_failed"] += connection.execute(
+                """
+                UPDATE agent_tasks
+                SET status = 'failed', error_code = 'TASK_INTERRUPTED',
+                    error_message = 'process restarted before the '
+                        || 'task finished',
+                    updated_at = ?, finished_at = ?
+                WHERE status IN ('pending', 'running')
+                   OR (
+                       status = 'awaiting_approval'
+                       AND NOT EXISTS (
+                           SELECT 1 FROM tool_approvals
+                           WHERE tool_approvals.task_id = agent_tasks.id
+                       )
+                   )
+                """,
+                (now, now),
+            ).rowcount
+            counts["tasks_failed"] += connection.execute(
+                """
+                UPDATE agent_tasks
+                SET status = 'failed',
+                    error_code = 'TOOL_APPROVAL_REJECTED',
+                    error_message = 'User rejected the pending tool '
+                        || 'action',
+                    updated_at = ?, finished_at = ?
+                WHERE status = 'awaiting_approval'
+                  AND EXISTS (
+                      SELECT 1 FROM tool_approvals
+                      WHERE tool_approvals.task_id = agent_tasks.id
+                        AND tool_approvals.status = 'rejected'
+                  )
+                  AND NOT EXISTS (
+                      SELECT 1 FROM tool_approvals
+                      WHERE tool_approvals.task_id = agent_tasks.id
+                        AND tool_approvals.status IN (
+                            'pending', 'executing', 'approved', 'failed'
+                        )
+                  )
+                """,
+                (now, now),
+            ).rowcount
+            connection.execute(
+                """
+                UPDATE conversations
+                SET updated_at = ?
+                WHERE id IN (
+                    SELECT conversation_id FROM agent_tasks
+                    WHERE status = 'failed' AND finished_at = ?
+                )
+                """,
+                (now, now),
+            )
+            return counts
+
+        counts = self._transaction(operation)
+        rows = self._fetch_all(
+            """
+            SELECT tool_approvals.id AS approval_id
+            FROM tool_approvals
+            JOIN agent_tasks ON agent_tasks.id = tool_approvals.task_id
+            WHERE tool_approvals.status IN ('approved', 'failed')
+              AND agent_tasks.status = 'awaiting_approval'
+            ORDER BY tool_approvals.created_at ASC, tool_approvals.rowid ASC
+            """
+        )
+        finalized = 0
+        for row in rows:
+            _approval, _task, changed = self.finalize_approval_task(
+                row["approval_id"]
+            )
+            finalized += 1 if changed else 0
+        counts["approvals_finalized"] = finalized
+        return counts
+
     @staticmethod
     def _conversation_from_row(row: sqlite3.Row) -> ConversationRecord:
         return ConversationRecord(
