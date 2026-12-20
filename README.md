@@ -432,7 +432,10 @@ curl -s -OJ http://127.0.0.1:8000/conversations/<conversation-id>/export
 `tasks_limit/offset`、`approvals_limit/offset`（默认各 500、最大 2000，
 偏移上限与详情端点一致），响应含对应的 `*_total` 与 `*_truncated`
 标记，分页结果不会被误认为完整导出；单个任务的步骤最多导出 500 条，
-同样有 `steps_total`/`steps_truncated` 标记。
+同样有 `steps_total`/`steps_truncated` 标记。元数据、三组分页与总数来自
+同一次快照读（会话详情端点同样如此）：并发改名、追加或删除不会让分页与
+总数对不上，删除并发发生时要么导出删除前的完整归档、要么返回 404，
+不会导出删了一半的混合结果；导出触发的审批惰性过期也会反映在元数据里。
 
 **脱敏策略：**消息与任务的输入/输出全文导出（那就是会话本身），但工具
 原始参数、超限参数摘要里的预览、工具结果、步骤与审批的错误消息、审批
@@ -480,7 +483,7 @@ curl -s -X DELETE http://127.0.0.1:8000/conversations/<conversation-id>
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`970 passed`。
+当前预期：`972 passed`。
 
 固定 25 任务评估：
 
