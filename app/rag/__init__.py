@@ -1,6 +1,8 @@
 """Minimal local Markdown retrieval for grounded answers."""
 
 from app.rag.chunker import (
+    MAX_KNOWLEDGE_DOCUMENTS,
+    MAX_KNOWLEDGE_DOCUMENT_BYTES,
     KnowledgeSourceError,
     chunk_document,
     index_markdown_directory,
@@ -34,6 +36,8 @@ from app.rag.evaluation import (
 )
 
 __all__ = [
+    "MAX_KNOWLEDGE_DOCUMENTS",
+    "MAX_KNOWLEDGE_DOCUMENT_BYTES",
     "BM25Retriever",
     "Citation",
     "KnowledgeBaseEmptyError",

@@ -1,6 +1,8 @@
 import pytest
 
 from app.rag import (
+    MAX_KNOWLEDGE_DOCUMENTS,
+    MAX_KNOWLEDGE_DOCUMENT_BYTES,
     KnowledgeSourceError,
     chunk_document,
     index_markdown_directory,
@@ -142,3 +144,59 @@ def test_invalid_chunk_parameters_are_rejected(chunk_size, overlap):
     document = MarkdownDocument(source="a.md", title="A", content="# A\n\nBody")
     with pytest.raises(ValueError):
         chunk_document(document, chunk_size=chunk_size, overlap=overlap)
+
+
+def test_loader_rejects_oversized_document_without_echoing_content(tmp_path):
+    secret = "oversized-secret-marker"
+    (tmp_path / "big.md").write_text(
+        "# Big\n\n" + secret + "x" * MAX_KNOWLEDGE_DOCUMENT_BYTES,
+        encoding="utf-8",
+    )
+
+    with pytest.raises(KnowledgeSourceError) as raised:
+        load_markdown_documents(tmp_path)
+
+    message = str(raised.value)
+    assert "big.md" in message
+    assert str(MAX_KNOWLEDGE_DOCUMENT_BYTES) in message
+    assert secret not in message
+
+
+def test_loader_accepts_document_exactly_at_size_limit(tmp_path):
+    header = "# Exact\n\n"
+    content = header + "x" * (MAX_KNOWLEDGE_DOCUMENT_BYTES - len(header))
+    (tmp_path / "exact.md").write_text(content, encoding="utf-8")
+
+    documents = load_markdown_documents(tmp_path)
+
+    assert len(documents) == 1
+    assert documents[0].content == content
+
+
+def test_loader_rejects_corpus_over_document_count_limit(tmp_path):
+    for index in range(MAX_KNOWLEDGE_DOCUMENTS):
+        (tmp_path / f"doc-{index:04d}.md").write_text(
+            f"# Doc {index}\n\nBody {index}.",
+            encoding="utf-8",
+        )
+    # Hidden files are skipped and do not count toward the cap.
+    (tmp_path / ".hidden.md").write_text("# Hidden", encoding="utf-8")
+    assert len(load_markdown_documents(tmp_path)) == MAX_KNOWLEDGE_DOCUMENTS
+
+    (tmp_path / "one-too-many.md").write_text(
+        "# Extra\n\nBody.",
+        encoding="utf-8",
+    )
+    with pytest.raises(
+        KnowledgeSourceError,
+        match=f"{MAX_KNOWLEDGE_DOCUMENTS}-document limit",
+    ):
+        load_markdown_documents(tmp_path)
+
+
+def test_loader_preserves_universal_newline_translation(tmp_path):
+    (tmp_path / "windows.md").write_bytes(b"# Title\r\n\r\nBody line.\r\n")
+
+    documents = load_markdown_documents(tmp_path)
+
+    assert documents[0].content == "# Title\n\nBody line.\n"
