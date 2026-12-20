@@ -109,7 +109,7 @@ Windows 使用 `.venv\Scripts\python.exe`。
 |---|---|---|
 | `AGENT_MODEL_MODE` | `auto` | `auto`、`mock`、`real` |
 | `AGENT_MODEL_API_KEY` | 无 | 仅从运行环境读取，不写入仓库、镜像或响应 |
-| `AGENT_MODEL_BASE_URL` | `https://open.cdn01.cn/v1` | OpenAI 兼容接口地址 |
+| `AGENT_MODEL_BASE_URL` | `https://open.cdn01.cn/v1` | OpenAI 兼容接口地址；配 Key 进 real 模式前校验：远程必须 `https`（明文 `http` 仅限 localhost/回环地址），拒绝内嵌凭据、无 host、query/fragment |
 | `AGENT_MODEL_NAME` | `deepseek-v4.1-flash-1214` | 模型名称 |
 | `AGENT_MODEL_TIMEOUT_SECONDS` | `30` | 单次模型请求超时 |
 | `AGENT_MODEL_MAX_ATTEMPTS` | `3` | 模型最大尝试次数（1–5） |
