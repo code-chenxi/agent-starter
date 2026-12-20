@@ -2,16 +2,81 @@
 
 from __future__ import annotations
 
+import ipaddress
 import math
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
 VALID_MODEL_MODES = frozenset({"auto", "mock", "real"})
 VALID_ORCHESTRATORS = frozenset({"manual", "langgraph"})
 DEFAULT_MODEL_BASE_URL = "https://open.cdn01.cn/v1"
 DEFAULT_MODEL_NAME = "deepseek-v4.1-flash-1214"
+
+
+def _is_loopback_host(hostname: str) -> bool:
+    host = hostname.rstrip(".").lower()
+    if host == "localhost" or host.endswith(".localhost"):
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def validate_model_base_url(value: str) -> str:
+    """Return the normalized model base URL or raise ``ValueError``.
+
+    The API key is sent to this URL as a Bearer token, so anything
+    that would leak it or misdirect the request is rejected:
+    non-HTTP(S) schemes, a missing host, embedded userinfo, a
+    query/fragment (the client appends ``/chat/completions``), an
+    invalid port, whitespace/control characters, and plaintext
+    ``http`` to a non-loopback host.  ``http`` stays allowed for
+    loopback hosts so local model servers keep working.
+
+    Error messages never echo the configured value: userinfo or a
+    query string could contain secrets.
+    """
+    candidate = value.strip()
+    if not candidate:
+        raise ValueError("model_base_url must not be blank")
+    if any(char.isspace() or ord(char) < 0x20 or ord(char) == 0x7F
+           for char in candidate) or "\\" in candidate:
+        raise ValueError(
+            "model_base_url must be a valid http(s) URL without "
+            "whitespace or control characters"
+        )
+    try:
+        parts = urlsplit(candidate)
+        # Accessing .port raises for an out-of-range/invalid port.
+        _ = parts.port
+        hostname = parts.hostname
+    except ValueError:
+        raise ValueError(
+            "model_base_url must be a valid http(s) URL with a host "
+            "and a valid port"
+        ) from None
+    if parts.scheme.lower() not in {"http", "https"}:
+        raise ValueError("model_base_url must use http or https")
+    if not hostname:
+        raise ValueError("model_base_url must include a host")
+    if parts.username is not None or parts.password is not None:
+        raise ValueError(
+            "model_base_url must not contain embedded credentials"
+        )
+    if parts.query or parts.fragment:
+        raise ValueError(
+            "model_base_url must not contain a query string or fragment"
+        )
+    if parts.scheme.lower() == "http" and not _is_loopback_host(hostname):
+        raise ValueError(
+            "model_base_url must use https for non-localhost hosts; "
+            "plaintext http would expose the API key"
+        )
+    return candidate.rstrip("/")
 
 
 def _read_positive_float(
@@ -192,6 +257,16 @@ class Settings:
         )
         if not self.model_base_url:
             raise ValueError("model_base_url must not be blank")
+        if self.effective_model_mode == "real":
+            # A key is configured and will be sent to this URL:
+            # reject anything that would leak or misdirect it
+            # before real mode starts.  Mock mode and the no-key
+            # fallback never send the key, so they stay permissive.
+            object.__setattr__(
+                self,
+                "model_base_url",
+                validate_model_base_url(self.model_base_url),
+            )
         object.__setattr__(self, "orchestrator", normalized_orchestrator)
 
     @classmethod
