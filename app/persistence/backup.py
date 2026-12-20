@@ -1,4 +1,9 @@
-"""Verified SQLite backup, restore, and verification CLI.
+"""Verified SQLite backup, restore, and verification.
+
+The command-line entry point (``python -m app.persistence``,
+including the retention ``prune`` subcommand) lives in
+:mod:`app.persistence.cli`; this module is the backup/restore
+implementation it dispatches to.
 
 The service keeps everything in one SQLite file, so operators need
 a supported way to copy it that a plain ``cp`` cannot provide:
@@ -49,13 +54,10 @@ is produced, rather than blessing a damaged copy as a backup.
 
 from __future__ import annotations
 
-import argparse
-import json
 import os
 import sqlite3
-import sys
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import quote
@@ -564,112 +566,24 @@ def _default_database_path(env: Mapping[str, str]) -> str:
     return configured
 
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        prog="python -m app.persistence",
-        description=(
-            "Back up, verify, and restore the agent SQLite "
-            "database. Backup is safe while the service runs "
-            "(online backup API); restore over the service "
-            "database requires stopping the service first."
-        ),
-    )
-    subparsers = parser.add_subparsers(
-        dest="command", required=True
-    )
+def build_parser():
+    """Compatibility shim: the CLI lives in ``app.persistence.cli``.
 
-    backup = subparsers.add_parser(
-        "backup",
-        help="write a verified standalone backup file",
-        description=(
-            "Snapshot the database with the SQLite online "
-            "backup API (safe while the service runs), verify "
-            "the snapshot, and atomically place it at the "
-            "destination with owner-only permissions."
-        ),
-    )
-    backup.add_argument(
-        "destination", help="path of the backup file to create"
-    )
-    backup.add_argument(
-        "--database",
-        help=(
-            "source database path "
-            "(default: $AGENT_DATABASE_PATH or data/agent.db)"
-        ),
-    )
-    backup.add_argument(
-        "--force",
-        action="store_true",
-        help="overwrite an existing destination file",
-    )
+    Kept so existing imports of the backup CLI entry points keep
+    working and always see the full subcommand set (including
+    ``prune``) instead of a drifting subset.  The import is
+    deferred because ``cli`` imports this module.
+    """
+    from app.persistence.cli import build_parser as _build_parser
 
-    verify = subparsers.add_parser(
-        "verify",
-        help="verify a standalone backup file without modifying it",
-        description=(
-            "Run integrity_check and foreign_key_check and "
-            "confirm the required tables are present."
-        ),
-    )
-    verify.add_argument("backup", help="path of the backup file")
-
-    restore = subparsers.add_parser(
-        "restore",
-        help="restore a verified backup over the database",
-        description=(
-            "Verify the backup, then atomically replace the "
-            "target database with it. Stop the service first: "
-            "a target with -wal/-shm/-journal sidecars or a "
-            "held write lock is refused even with --force."
-        ),
-    )
-    restore.add_argument("backup", help="path of the backup file")
-    restore.add_argument(
-        "--database",
-        help=(
-            "target database path "
-            "(default: $AGENT_DATABASE_PATH or data/agent.db)"
-        ),
-    )
-    restore.add_argument(
-        "--force",
-        action="store_true",
-        help="overwrite an existing target database",
-    )
-    return parser
+    return _build_parser()
 
 
-def main(
-    argv: Sequence[str] | None = None,
-    *,
-    env: Mapping[str, str] | None = None,
-) -> int:
-    args = build_parser().parse_args(argv)
-    source_env = os.environ if env is None else env
-    try:
-        if args.command == "backup":
-            report = backup_database(
-                args.database or _default_database_path(source_env),
-                args.destination,
-                force=args.force,
-            )
-        elif args.command == "verify":
-            report = verify_database(args.backup)
-        else:
-            report = restore_database(
-                args.backup,
-                args.database or _default_database_path(source_env),
-                force=args.force,
-            )
-    except BackupError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 1
-    except OSError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 1
-    print(json.dumps(report.as_dict(), ensure_ascii=False))
-    return 0
+def main(argv=None, *, env=None) -> int:
+    """Compatibility shim for ``app.persistence.cli.main``."""
+    from app.persistence.cli import main as _main
+
+    return _main(argv, env=env)
 
 
 if __name__ == "__main__":
