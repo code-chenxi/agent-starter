@@ -79,6 +79,7 @@ class ToolApprovalRecord(BaseModel):
     error_message: str | None = None
     created_at: datetime
     updated_at: datetime
+    expires_at: datetime | None = None
     decided_at: datetime | None = None
 
 
