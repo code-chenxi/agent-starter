@@ -6,7 +6,11 @@ import argparse
 from collections.abc import Sequence
 from pathlib import Path
 
-from app.workbench.build import build_workbench_html, load_workbench_data
+from app.workbench.build import (
+    WorkbenchDataError,
+    build_workbench_html,
+    load_workbench_data,
+)
 
 DEFAULT_DATA = Path("docs/workbench/progress.json")
 DEFAULT_OUTPUT = Path("docs/workbench/index.html")
@@ -28,7 +32,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    rendered = build_workbench_html(load_workbench_data(args.data))
+    try:
+        rendered = build_workbench_html(load_workbench_data(args.data))
+    except WorkbenchDataError as exc:
+        print(exc)
+        return 1
     if args.check:
         try:
             current = args.output.read_text(encoding="utf-8")
