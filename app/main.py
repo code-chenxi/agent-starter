@@ -9,7 +9,7 @@ import re
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -873,6 +873,56 @@ def create_app(
         if task is None:
             raise TASK_NOT_FOUND.to_http_exception()
         return build_task_trace(task, cost_policy).model_dump(mode="json")
+
+    @application.get("/approvals")
+    def list_approvals(
+        status: Literal[
+            "pending",
+            "executing",
+            "approved",
+            "rejected",
+            "failed",
+        ]
+        | None = Query(default=None),
+        limit: int = Query(default=50, ge=1, le=200),
+        offset: int = Query(
+            default=0, ge=0, le=MAX_PAGINATION_OFFSET
+        ),
+    ) -> dict:
+        # Operator/audit list across conversations, newest
+        # first, so pending approvals are discoverable without
+        # knowing an id from the turn that parked them.  An
+        # unknown status is a 422, never a silent unfiltered
+        # list.  Summaries exclude raw tool arguments, the tool
+        # result, and the error message (the repository query
+        # never reads those columns); the decided_by audit
+        # principal is included because it is only a token
+        # fingerprint or "anonymous".  Due pending approvals
+        # are lazily expired before filtering/counting in the
+        # repository, so status=pending never shows an approval
+        # whose TTL has passed.  Auth and rate-limit middleware
+        # cover this route like every non-health route.
+        approvals, approvals_total = repository_call(
+            "list_approval_summaries",
+            lambda: active_repository.list_approval_summaries(
+                status=status,
+                limit=limit,
+                offset=offset,
+            ),
+        )
+        return {
+            "approvals": [
+                approval.model_dump(mode="json")
+                for approval in approvals
+            ],
+            # Explicit markers so a bounded page is never
+            # mistaken for the complete list; page with
+            # limit/offset.
+            "approvals_total": approvals_total,
+            "approvals_truncated": (
+                offset + len(approvals) < approvals_total
+            ),
+        }
 
     @application.get("/approvals/{approval_id}")
     def get_approval(approval_id: str) -> dict:

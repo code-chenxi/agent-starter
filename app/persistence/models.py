@@ -112,6 +112,37 @@ class ApprovalSummaryRecord(BaseModel):
     decided_at: datetime | None = None
 
 
+class ApprovalListSummaryRecord(BaseModel):
+    """Approval summary for the operator approval list.
+
+    Like :class:`ApprovalSummaryRecord` this never carries raw
+    tool ``arguments``, the tool ``result``, or ``error_message``:
+    the list query does not read those columns.  Unlike the
+    export summary it does carry ``tool_call_id`` and the
+    ``decided_by`` audit principal, because the list is an
+    operator/audit view rather than a portable archive.
+    ``decided_by`` is a token fingerprint (or ``"anonymous"``),
+    never a plaintext credential; it is None while pending, for
+    system-terminalized approvals, and for rows decided before
+    the column existed.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    task_id: str
+    conversation_id: str
+    tool_call_id: str
+    tool_name: str
+    status: ApprovalStatus
+    error_code: str | None = None
+    created_at: datetime
+    updated_at: datetime
+    expires_at: datetime | None = None
+    decided_at: datetime | None = None
+    decided_by: str | None = None
+
+
 class ConversationSnapshot(BaseModel):
     """One consistent read of a conversation and its collections.
 
