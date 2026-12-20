@@ -51,7 +51,7 @@ def test_generated_summary_counts_tasks_completion_and_latest_tests():
     assert "62/62 tasks complete" in rendered
     assert "100%" in rendered
     assert "12/12" in rendered
-    assert ">304<" in rendered
+    assert ">329<" in rendered
     assert "Static workbench is live" in rendered
 
 

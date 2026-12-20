@@ -15,10 +15,15 @@ from pydantic import ValidationError
 from app.agent.loop import SYSTEM_PROMPT
 from app.agent.models import AgentEvent, AgentRunResult, ToolExecutionStep
 from app.agent.runtime import (
+    DEFAULT_MAX_TOOL_CALLS_PER_TURN,
     AgentModelCallError,
     add_usage,
+    cap_tool_calls,
     chunk_text,
     execute_tool_call,
+    log_tool_calls_truncated,
+    tool_call_truncation_notice,
+    validate_max_tool_calls_per_turn,
 )
 from app.models.base import (
     Message,
@@ -41,6 +46,9 @@ class AgentGraphState(TypedDict):
     model_calls: int
     usage: ModelUsage
     pending_calls: list[ToolCall]
+    pending_requested_calls: int
+    pending_dropped_calls: int
+    truncated_tool_calls: int
     result: AgentRunResult | None
     events: list[AgentEvent]
 
@@ -52,6 +60,7 @@ class LangGraphAgent:
         registry: ToolRegistry,
         *,
         max_steps: int = 6,
+        max_tool_calls_per_turn: int = DEFAULT_MAX_TOOL_CALLS_PER_TURN,
         allowed_tools: Iterable[str] | None = None,
     ) -> None:
         if not 1 <= max_steps <= 20:
@@ -59,6 +68,9 @@ class LangGraphAgent:
         self.model_client = model_client
         self.registry = registry
         self.max_steps = max_steps
+        self.max_tool_calls_per_turn = validate_max_tool_calls_per_turn(
+            max_tool_calls_per_turn
+        )
         self.allowed_tools = frozenset(
             registry.names() if allowed_tools is None else allowed_tools
         )
@@ -107,6 +119,7 @@ class LangGraphAgent:
                 steps=state["steps"],
                 model_calls=state["model_calls"],
                 usage=state["usage"],
+                truncated_tool_calls=state["truncated_tool_calls"],
             ) from exc
 
         model_calls = state["model_calls"] + 1
@@ -117,6 +130,7 @@ class LangGraphAgent:
                 content=response.content,
                 steps=state["steps"],
                 model_calls=model_calls,
+                truncated_tool_calls=state["truncated_tool_calls"],
                 usage=usage,
                 stopped_reason="completed",
             )
@@ -130,17 +144,33 @@ class LangGraphAgent:
                 "events": [],
             }
 
+        kept_calls, dropped_calls = cap_tool_calls(
+            response.tool_calls, self.max_tool_calls_per_turn
+        )
+        if dropped_calls:
+            log_tool_calls_truncated(
+                logger,
+                request_id=state["request_id"],
+                requested=len(response.tool_calls),
+                limit=self.max_tool_calls_per_turn,
+                dropped=dropped_calls,
+            )
         assistant_message = Message(
             role="assistant",
             content=response.content,
-            tool_calls=response.tool_calls,
+            tool_calls=kept_calls,
         )
         return {
             "messages": [*state["messages"], assistant_message],
             "steps": state["steps"],
             "model_calls": model_calls,
             "usage": usage,
-            "pending_calls": response.tool_calls,
+            "pending_calls": kept_calls,
+            "pending_requested_calls": len(response.tool_calls),
+            "pending_dropped_calls": dropped_calls,
+            "truncated_tool_calls": (
+                state["truncated_tool_calls"] + dropped_calls
+            ),
             "result": None,
             "events": [],
         }
@@ -184,6 +214,15 @@ class LangGraphAgent:
                 break
             messages.append(tool_message)
 
+        if state["pending_dropped_calls"] and not approval_pause:
+            messages.append(
+                tool_call_truncation_notice(
+                    requested=state["pending_requested_calls"],
+                    limit=self.max_tool_calls_per_turn,
+                    dropped=state["pending_dropped_calls"],
+                )
+            )
+
         result: AgentRunResult | None
         if approval_pause:
             result = AgentRunResult(
@@ -191,6 +230,7 @@ class LangGraphAgent:
                 content=None,
                 steps=steps,
                 model_calls=state["model_calls"],
+                truncated_tool_calls=state["truncated_tool_calls"],
                 usage=state["usage"],
                 stopped_reason="approval_required",
             )
@@ -200,6 +240,7 @@ class LangGraphAgent:
                 content=None,
                 steps=steps,
                 model_calls=state["model_calls"],
+                truncated_tool_calls=state["truncated_tool_calls"],
                 usage=state["usage"],
                 stopped_reason="max_steps",
             )
@@ -210,6 +251,8 @@ class LangGraphAgent:
             "messages": messages,
             "steps": steps,
             "pending_calls": [],
+            "pending_requested_calls": 0,
+            "pending_dropped_calls": 0,
             "result": result,
             "events": events,
         }
@@ -312,6 +355,7 @@ class LangGraphAgent:
                 "stage": "started",
                 "request_id": active_request_id,
                 "max_steps": self.max_steps,
+                "max_tool_calls_per_turn": self.max_tool_calls_per_turn,
             },
         )
         initial_state: AgentGraphState = {
@@ -324,6 +368,9 @@ class LangGraphAgent:
             "model_calls": 0,
             "usage": ModelUsage(),
             "pending_calls": [],
+            "pending_requested_calls": 0,
+            "pending_dropped_calls": 0,
+            "truncated_tool_calls": 0,
             "result": None,
             "events": [],
         }

@@ -11,10 +11,15 @@ from pydantic import ValidationError
 
 from app.agent.models import AgentEvent, AgentRunResult, ToolExecutionStep
 from app.agent.runtime import (
+    DEFAULT_MAX_TOOL_CALLS_PER_TURN,
     AgentModelCallError,
     add_usage,
+    cap_tool_calls,
     chunk_text,
     execute_tool_call,
+    log_tool_calls_truncated,
+    tool_call_truncation_notice,
+    validate_max_tool_calls_per_turn,
 )
 from app.models.base import (
     Message,
@@ -52,6 +57,7 @@ class AgentLoop:
         registry: ToolRegistry,
         *,
         max_steps: int = 6,
+        max_tool_calls_per_turn: int = DEFAULT_MAX_TOOL_CALLS_PER_TURN,
         allowed_tools: Iterable[str] | None = None,
     ) -> None:
         if not 1 <= max_steps <= 20:
@@ -59,6 +65,9 @@ class AgentLoop:
         self.model_client = model_client
         self.registry = registry
         self.max_steps = max_steps
+        self.max_tool_calls_per_turn = validate_max_tool_calls_per_turn(
+            max_tool_calls_per_turn
+        )
         self.allowed_tools = frozenset(
             registry.names() if allowed_tools is None else allowed_tools
         )
@@ -93,6 +102,7 @@ class AgentLoop:
                 "stage": "started",
                 "request_id": active_request_id,
                 "max_steps": self.max_steps,
+                "max_tool_calls_per_turn": self.max_tool_calls_per_turn,
             },
         )
         messages = [
@@ -107,6 +117,7 @@ class AgentLoop:
         steps: list[ToolExecutionStep] = []
         total_usage = ModelUsage()
         model_calls = 0
+        truncated_tool_calls = 0
 
         while model_calls < self.max_steps:
             try:
@@ -124,6 +135,7 @@ class AgentLoop:
                     steps=steps,
                     model_calls=model_calls,
                     usage=total_usage,
+                    truncated_tool_calls=truncated_tool_calls,
                 ) from exc
             model_calls += 1
             total_usage = add_usage(total_usage, response.usage)
@@ -134,6 +146,7 @@ class AgentLoop:
                     content=response.content,
                     steps=steps,
                     model_calls=model_calls,
+                    truncated_tool_calls=truncated_tool_calls,
                     usage=total_usage,
                     stopped_reason="completed",
                 )
@@ -155,15 +168,27 @@ class AgentLoop:
                 )
                 return
 
+            kept_calls, dropped_calls = cap_tool_calls(
+                response.tool_calls, self.max_tool_calls_per_turn
+            )
+            if dropped_calls:
+                truncated_tool_calls += dropped_calls
+                log_tool_calls_truncated(
+                    logger,
+                    request_id=active_request_id,
+                    requested=len(response.tool_calls),
+                    limit=self.max_tool_calls_per_turn,
+                    dropped=dropped_calls,
+                )
             messages.append(
                 Message(
                     role="assistant",
                     content=response.content,
-                    tool_calls=response.tool_calls,
+                    tool_calls=kept_calls,
                 )
             )
             approval_step: ToolExecutionStep | None = None
-            for call in response.tool_calls:
+            for call in kept_calls:
                 next_step = len(steps) + 1
                 yield AgentEvent(
                     type="tool_call",
@@ -189,12 +214,22 @@ class AgentLoop:
                     break
                 messages.append(tool_message)
 
+            if dropped_calls and approval_step is None:
+                messages.append(
+                    tool_call_truncation_notice(
+                        requested=len(response.tool_calls),
+                        limit=self.max_tool_calls_per_turn,
+                        dropped=dropped_calls,
+                    )
+                )
+
             if approval_step is not None:
                 result = AgentRunResult(
                     request_id=active_request_id,
                     content=None,
                     steps=steps,
                     model_calls=model_calls,
+                    truncated_tool_calls=truncated_tool_calls,
                     usage=total_usage,
                     stopped_reason="approval_required",
                 )
@@ -220,6 +255,7 @@ class AgentLoop:
             content=None,
             steps=steps,
             model_calls=model_calls,
+            truncated_tool_calls=truncated_tool_calls,
             usage=total_usage,
             stopped_reason="max_steps",
         )
