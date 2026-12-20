@@ -90,7 +90,10 @@ def create_app(
         default_timeout_seconds=active_settings.tool_timeout_seconds,
     )
     owns_repository = repository is None
-    active_repository = repository or SQLiteRepository(active_settings.database_path)
+    active_repository = repository or SQLiteRepository(
+        active_settings.database_path,
+        approval_ttl_seconds=active_settings.approval_ttl_seconds,
+    )
     active_rag_service = rag_service or RagService(
         active_settings.knowledge_path,
         active_model_client,

@@ -6,7 +6,7 @@ import json
 import sqlite3
 import threading
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -85,6 +85,7 @@ CREATE TABLE IF NOT EXISTS tool_approvals (
     error_message TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
+    expires_at TEXT,
     decided_at TEXT
 );
 
@@ -152,6 +153,24 @@ def _summarize_recorded_arguments(
     return summary
 
 
+DEFAULT_APPROVAL_TTL_SECONDS = 86_400
+APPROVAL_EXPIRED_ERROR_CODE = "TOOL_APPROVAL_EXPIRED"
+APPROVAL_EXPIRED_ERROR_MESSAGE = (
+    "approval expired before a decision was made; "
+    "the tool was not executed"
+)
+
+
+def validate_approval_ttl_seconds(value: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("approval_ttl_seconds must be an integer")
+    if not 1 <= value <= 2_592_000:
+        raise ValueError(
+            "approval_ttl_seconds must be between 1 and 2592000"
+        )
+    return value
+
+
 class PersistenceError(Exception):
     """Stable application error for storage failures."""
 
@@ -196,9 +215,58 @@ def _migrate_agent_tasks(connection: sqlite3.Connection) -> None:
     )
 
 
+def _migrate_tool_approvals(
+    connection: sqlite3.Connection,
+    approval_ttl_seconds: int,
+) -> None:
+    """Add ``expires_at`` to pre-TTL databases and backfill it.
+
+    Legacy rows get ``created_at + TTL`` so a pending approval parked
+    before the upgrade expires on the same schedule as a new one
+    instead of hanging forever; already-decided rows only gain the
+    informational timestamp.
+    """
+    columns = {
+        row["name"]
+        for row in connection.execute("PRAGMA table_info(tool_approvals)")
+    }
+    if not columns:
+        return
+    if "expires_at" not in columns:
+        connection.execute(
+            "ALTER TABLE tool_approvals ADD COLUMN expires_at TEXT"
+        )
+    rows = connection.execute(
+        """
+        SELECT id, created_at FROM tool_approvals
+        WHERE expires_at IS NULL
+        """
+    ).fetchall()
+    for row in rows:
+        try:
+            created_at = datetime.fromisoformat(row["created_at"])
+        except (TypeError, ValueError):
+            continue
+        if created_at.tzinfo is None:
+            created_at = created_at.replace(tzinfo=timezone.utc)
+        expires_at = created_at + timedelta(seconds=approval_ttl_seconds)
+        connection.execute(
+            "UPDATE tool_approvals SET expires_at = ? WHERE id = ?",
+            (_as_text(expires_at), row["id"]),
+        )
+
+
 class SQLiteRepository:
-    def __init__(self, database_path: str | Path) -> None:
+    def __init__(
+        self,
+        database_path: str | Path,
+        *,
+        approval_ttl_seconds: int = DEFAULT_APPROVAL_TTL_SECONDS,
+    ) -> None:
         self.database_path = str(database_path)
+        self.approval_ttl_seconds = validate_approval_ttl_seconds(
+            approval_ttl_seconds
+        )
         self._connection: sqlite3.Connection | None = None
         self._lock = threading.RLock()
 
@@ -226,6 +294,7 @@ class SQLiteRepository:
             connection.execute("PRAGMA foreign_keys=OFF")
             _migrate_agent_tasks(connection)
             connection.executescript(SCHEMA)
+            _migrate_tool_approvals(connection, self.approval_ttl_seconds)
             connection.commit()
             connection.execute("PRAGMA foreign_keys=ON")
         except (OSError, sqlite3.Error) as exc:
@@ -765,7 +834,11 @@ class SQLiteRepository:
         model_calls: int,
     ) -> ToolApprovalRecord:
         approval_id = uuid4().hex
-        now = _as_text(_utcnow())
+        now_datetime = _utcnow()
+        now = _as_text(now_datetime)
+        expires_at = _as_text(
+            now_datetime + timedelta(seconds=self.approval_ttl_seconds)
+        )
 
         def operation(connection: sqlite3.Connection) -> None:
             task_row = connection.execute(
@@ -801,9 +874,9 @@ class SQLiteRepository:
                 """
                 INSERT INTO tool_approvals (
                     id, task_id, conversation_id, tool_call_id, tool_name,
-                    arguments_json, status, created_at, updated_at
+                    arguments_json, status, created_at, updated_at, expires_at
                 )
-                VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)
                 """,
                 (
                     approval_id,
@@ -814,6 +887,7 @@ class SQLiteRepository:
                     json.dumps(arguments, ensure_ascii=False),
                     now,
                     now,
+                    expires_at,
                 ),
             )
 
@@ -840,13 +914,104 @@ class SQLiteRepository:
         )
         return [self._approval_from_row(row) for row in rows]
 
+    @staticmethod
+    def _expire_pending_approval(
+        connection: sqlite3.Connection,
+        approval_id: str,
+        now_datetime: datetime,
+    ) -> bool:
+        """Expire one due pending approval inside the caller's transaction.
+
+        The approval reaches its terminal ``failed`` state with
+        ``TOOL_APPROVAL_EXPIRED`` and, when its task is still awaiting
+        approval, the task is failed with the same code and the
+        conversation timestamp moves — all in the caller's single
+        transaction, so an expired approval can never be half-decided
+        or execute afterwards.  A pending approval whose task already
+        reached another state expires without touching that task.
+        Returns whether the approval expired.
+        """
+        row = connection.execute(
+            """
+            SELECT task_id, conversation_id, status, expires_at
+            FROM tool_approvals
+            WHERE id = ?
+            """,
+            (approval_id,),
+        ).fetchone()
+        if row is None or row["status"] != "pending":
+            return False
+        if not row["expires_at"]:
+            return False
+        try:
+            expires_at = datetime.fromisoformat(row["expires_at"])
+        except ValueError:
+            return False
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if expires_at > now_datetime:
+            return False
+        now = _as_text(now_datetime)
+        changed = connection.execute(
+            """
+            UPDATE tool_approvals
+            SET status = 'failed', result = NULL, error_code = ?,
+                error_message = ?, updated_at = ?, decided_at = ?
+            WHERE id = ? AND status = 'pending'
+            """,
+            (
+                APPROVAL_EXPIRED_ERROR_CODE,
+                APPROVAL_EXPIRED_ERROR_MESSAGE,
+                now,
+                now,
+                approval_id,
+            ),
+        )
+        if changed.rowcount != 1:
+            raise PersistenceError(
+                "approval expiry lost a concurrent update"
+            )
+        task_changed = connection.execute(
+            """
+            UPDATE agent_tasks
+            SET status = 'failed', error_code = ?, error_message = ?,
+                updated_at = ?, finished_at = ?
+            WHERE id = ? AND status = 'awaiting_approval'
+            """,
+            (
+                APPROVAL_EXPIRED_ERROR_CODE,
+                APPROVAL_EXPIRED_ERROR_MESSAGE,
+                now,
+                now,
+                row["task_id"],
+            ),
+        )
+        if task_changed.rowcount == 1:
+            connection.execute(
+                """
+                UPDATE conversations
+                SET updated_at = ?
+                WHERE id = ?
+                """,
+                (now, row["conversation_id"]),
+            )
+        return True
+
     def claim_approval(
         self,
         approval_id: str,
     ) -> tuple[ToolApprovalRecord | None, bool]:
-        now = _as_text(_utcnow())
+        now_datetime = _utcnow()
+        now = _as_text(now_datetime)
 
         def operation(connection: sqlite3.Connection) -> bool:
+            # An expired pending approval is terminally failed (with
+            # its task) in this same transaction instead of being
+            # claimed for execution.
+            if self._expire_pending_approval(
+                connection, approval_id, now_datetime
+            ):
+                return False
             row = connection.execute(
                 "SELECT status FROM tool_approvals WHERE id = ?",
                 (approval_id,),
@@ -1183,11 +1348,15 @@ class SQLiteRepository:
         its task is failed with ``error_code``; the conversation timestamp
         is updated in the same transaction.  A pending approval whose task
         has already reached another state is stale: it is failed with
-        ``stale_error_code`` and the task is left untouched.  Already
-        decided approvals are returned unchanged, so repeated or racing
-        decisions are idempotent.
+        ``stale_error_code`` and the task is left untouched.  An expired
+        pending approval is terminally failed with
+        ``TOOL_APPROVAL_EXPIRED`` (and its awaiting task with it)
+        instead of being rejected.  Already decided approvals are
+        returned unchanged, so repeated or racing decisions are
+        idempotent.
         """
-        now = _as_text(_utcnow())
+        now_datetime = _utcnow()
+        now = _as_text(now_datetime)
 
         def operation(connection: sqlite3.Connection) -> tuple[str, bool] | None:
             row = connection.execute(
@@ -1208,6 +1377,10 @@ class SQLiteRepository:
             task_id = row["task_id"]
             if row["approval_status"] != "pending":
                 return task_id, False
+            if self._expire_pending_approval(
+                connection, approval_id, now_datetime
+            ):
+                return task_id, True
 
             if row["task_status"] == "awaiting_approval":
                 changed = connection.execute(
@@ -1374,17 +1547,37 @@ class SQLiteRepository:
         ``awaiting_approval`` are finalized from the recorded
         result/error, again without re-executing the tool.  A
         ``pending`` approval awaiting a human decision is legitimate
-        waiting state and is left untouched.  Reconciliation is
+        waiting state and is left untouched while it is inside its
+        TTL; one whose ``expires_at`` has passed is swept to its
+        terminal ``TOOL_APPROVAL_EXPIRED`` failure together with its
+        awaiting task, in the same transaction.  Reconciliation is
         idempotent: a second call changes nothing.
         """
-        now = _as_text(_utcnow())
+        now_datetime = _utcnow()
+        now = _as_text(now_datetime)
 
         def operation(connection: sqlite3.Connection) -> dict[str, int]:
             counts = {
                 "tasks_failed": 0,
                 "approvals_failed": 0,
                 "operations_failed": 0,
+                "approvals_expired": 0,
             }
+            pending_ids = [
+                row["id"]
+                for row in connection.execute(
+                    """
+                    SELECT id FROM tool_approvals
+                    WHERE status = 'pending' AND expires_at IS NOT NULL
+                    ORDER BY created_at ASC, rowid ASC
+                    """
+                ).fetchall()
+            ]
+            for pending_id in pending_ids:
+                if self._expire_pending_approval(
+                    connection, pending_id, now_datetime
+                ):
+                    counts["approvals_expired"] += 1
             counts["operations_failed"] = connection.execute(
                 """
                 UPDATE tool_idempotency
@@ -1566,6 +1759,11 @@ class SQLiteRepository:
             error_message=row["error_message"],
             created_at=datetime.fromisoformat(row["created_at"]),
             updated_at=datetime.fromisoformat(row["updated_at"]),
+            expires_at=(
+                datetime.fromisoformat(row["expires_at"])
+                if "expires_at" in row.keys() and row["expires_at"]
+                else None
+            ),
             decided_at=(
                 datetime.fromisoformat(row["decided_at"])
                 if row["decided_at"]
