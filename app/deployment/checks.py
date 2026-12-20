@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import re
 import shlex
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlparse
 
 import httpx
@@ -49,6 +51,50 @@ _COMPOSE_ENV_PASS_THROUGH = re.compile(
     re.MULTILINE,
 )
 _LOCALHOST_IPS = {"127.0.0.1", "::1"}
+
+# Hard ceiling on one smoke-probe response body.  The probe target
+# is operator-supplied and may be misconfigured or hostile, so the
+# body is streamed and counted as it arrives instead of being
+# materialized whole by response.json().  64 KiB is far above the
+# real health/agent payloads (a status, a tool list, "42").
+MAX_SMOKE_RESPONSE_BYTES = 64 * 1024
+
+
+class _SmokeResponseTooLarge(Exception):
+    """A probe body exceeded MAX_SMOKE_RESPONSE_BYTES."""
+
+
+async def _read_bounded_json(response: httpx.Response) -> Any:
+    """Read and parse a probe body under the size limit.
+
+    Decoded bytes are counted chunk by chunk (``aiter_bytes``
+    undoes content-encoding), so compressed bodies are bounded by
+    their expanded size and reading stops the moment the limit is
+    exceeded.  Raises _SmokeResponseTooLarge past the limit;
+    ValueError/RecursionError from parsing propagate to the caller
+    for structured reporting.
+    """
+    declared = response.headers.get("content-length")
+    if declared is not None and not response.headers.get(
+        "content-encoding"
+    ):
+        try:
+            declared_bytes = int(declared)
+        except ValueError:
+            declared_bytes = None
+        if (
+            declared_bytes is not None
+            and declared_bytes > MAX_SMOKE_RESPONSE_BYTES
+        ):
+            raise _SmokeResponseTooLarge
+    chunks: list[bytes] = []
+    received = 0
+    async for chunk in response.aiter_bytes():
+        received += len(chunk)
+        if received > MAX_SMOKE_RESPONSE_BYTES:
+            raise _SmokeResponseTooLarge
+        chunks.append(chunk)
+    return json.loads(b"".join(chunks))
 
 
 class CheckResult(BaseModel):
@@ -537,11 +583,24 @@ async def smoke_deployment(
     mode: str | None = None
     result: str | None = None
     try:
+        health: Any = None
+        health_too_large = False
         try:
-            health_response = await client.get(
+            # Stream instead of get(): the body is counted as it
+            # arrives under MAX_SMOKE_RESPONSE_BYTES, and a
+            # non-200 body is never read at all.
+            async with client.stream(
+                "GET",
                 f"{normalized}/health",
                 timeout=timeout_seconds,
-            )
+            ) as health_response:
+                if health_response.status_code == 200:
+                    try:
+                        health = await _read_bounded_json(health_response)
+                    except _SmokeResponseTooLarge:
+                        health_too_large = True
+                    except (ValueError, RecursionError):
+                        health = None
         except httpx.HTTPError as exc:
             checks.append(
                 CheckResult(
@@ -560,57 +619,70 @@ async def smoke_deployment(
             return _failed_smoke(normalized, checks)
 
         health_ok = False
-        if health_response.status_code == 200:
-            try:
-                health = health_response.json()
-            except ValueError:
-                health = None
-            if isinstance(health, dict):
-                raw_mode = health.get("mode")
-                mode = raw_mode if isinstance(raw_mode, str) else None
-                tools = health.get("tools")
-                health_ok = (
-                    health.get("status") == "ok"
-                    and isinstance(tools, list)
-                    and "calculator" in tools
-                )
+        if isinstance(health, dict):
+            raw_mode = health.get("mode")
+            mode = raw_mode if isinstance(raw_mode, str) else None
+            tools = health.get("tools")
+            health_ok = (
+                health.get("status") == "ok"
+                and isinstance(tools, list)
+                and "calculator" in tools
+            )
+        if health_ok:
+            health_detail = "health endpoint reports ok with calculator"
+        elif health_too_large:
+            health_detail = (
+                "health endpoint response exceeded the "
+                f"{MAX_SMOKE_RESPONSE_BYTES}-byte limit"
+            )
+        else:
+            health_detail = "health endpoint returned an invalid response"
         checks.append(
             CheckResult(
                 name="health",
                 passed=health_ok,
-                detail=(
-                    "health endpoint reports ok with calculator"
-                    if health_ok
-                    else "health endpoint returned an invalid response"
-                ),
+                detail=health_detail,
             )
         )
 
         agent_ok = False
         agent_detail = "Agent probe skipped after health failure"
         if health_ok:
+            payload: Any = None
+            agent_too_large = False
             try:
-                agent_response = await client.post(
+                async with client.stream(
+                    "POST",
                     f"{normalized}/agent",
                     json={"text": "calc 6*7"},
                     timeout=timeout_seconds,
-                )
+                ) as agent_response:
+                    if agent_response.status_code == 200:
+                        try:
+                            payload = await _read_bounded_json(
+                                agent_response
+                            )
+                        except _SmokeResponseTooLarge:
+                            agent_too_large = True
+                        except (ValueError, RecursionError):
+                            payload = None
             except httpx.HTTPError as exc:
                 agent_detail = f"agent request failed: {type(exc).__name__}"
             else:
-                if agent_response.status_code == 200:
-                    try:
-                        payload = agent_response.json()
-                    except ValueError:
-                        payload = None
-                    if isinstance(payload, dict) and payload.get("result") == "42":
-                        agent_ok = True
-                        result = "42"
-                agent_detail = (
-                    "Agent completed calc 6*7"
-                    if agent_ok
-                    else "agent endpoint did not return the expected result"
-                )
+                if isinstance(payload, dict) and payload.get("result") == "42":
+                    agent_ok = True
+                    result = "42"
+                if agent_ok:
+                    agent_detail = "Agent completed calc 6*7"
+                elif agent_too_large:
+                    agent_detail = (
+                        "agent endpoint response exceeded the "
+                        f"{MAX_SMOKE_RESPONSE_BYTES}-byte limit"
+                    )
+                else:
+                    agent_detail = (
+                        "agent endpoint did not return the expected result"
+                    )
         checks.append(
             CheckResult(
                 name="agent",
