@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Annotated
 
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from app.tools.builtin import calculator
@@ -30,6 +31,12 @@ def create_server() -> FastMCP:
     @server.tool(
         name="calculator",
         description="Safely evaluate a finite arithmetic expression (+, -, *, /).",
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
     )
     def calculator_tool(
         expr: Annotated[
