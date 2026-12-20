@@ -434,15 +434,68 @@ def test_reject_prevents_execution_and_later_approve_is_ignored(tmp_path):
         ).json()
         approval_id = run["approval_id"]
         rejected = client.post(f"/approvals/{approval_id}/reject")
+        repeated_reject = client.post(f"/approvals/{approval_id}/reject")
         late_approve = client.post(f"/approvals/{approval_id}/approve")
         task = client.get(f"/tasks/{run['task_id']}").json()
 
     assert rejected.status_code == 200
     assert rejected.json()["approval"]["status"] == "rejected"
+    assert rejected.json()["approval"]["error_code"] is None
+    assert rejected.json()["task"]["status"] == "failed"
+    assert rejected.json()["task"]["error_code"] == "TOOL_APPROVAL_REJECTED"
+    assert repeated_reject.status_code == 200
+    assert repeated_reject.json()["approval"]["status"] == "rejected"
+    assert repeated_reject.json()["task"]["error_code"] == (
+        "TOOL_APPROVAL_REJECTED"
+    )
     assert late_approve.json()["approval"]["status"] == "rejected"
     assert calls == []
     assert task["status"] == "failed"
     assert task["error_code"] == "TOOL_APPROVAL_REJECTED"
+
+
+def test_reject_after_task_is_terminal_resolves_approval_as_stale(tmp_path):
+    calls: list[str] = []
+    application = make_client(tmp_path, calls)
+
+    with TestClient(application) as client:
+        pending = client.post(
+            "/agent",
+            json={"text": "delete record-stale-reject"},
+        ).json()
+        application.state.repository.fail_task(
+            pending["task_id"],
+            error_code="CLIENT_DISCONNECTED",
+            error_message="late cancellation",
+        )
+
+        rejected = client.post(
+            f"/approvals/{pending['approval_id']}/reject"
+        )
+        repeated_reject = client.post(
+            f"/approvals/{pending['approval_id']}/reject"
+        )
+        late_approve = client.post(
+            f"/approvals/{pending['approval_id']}/approve"
+        )
+        task = client.get(f"/tasks/{pending['task_id']}").json()
+
+    assert calls == []
+    assert rejected.status_code == 200
+    assert rejected.json()["approval"]["status"] == "failed"
+    assert rejected.json()["approval"]["error_code"] == "TOOL_APPROVAL_STALE"
+    assert rejected.json()["task"]["status"] == "failed"
+    assert rejected.json()["task"]["error_code"] == "CLIENT_DISCONNECTED"
+    assert repeated_reject.json()["approval"]["status"] == "failed"
+    assert repeated_reject.json()["approval"]["error_code"] == (
+        "TOOL_APPROVAL_STALE"
+    )
+    assert late_approve.json()["approval"]["status"] == "failed"
+    assert late_approve.json()["approval"]["error_code"] == (
+        "TOOL_APPROVAL_STALE"
+    )
+    assert task["status"] == "failed"
+    assert task["error_code"] == "CLIENT_DISCONNECTED"
 
 
 def test_pending_approval_survives_restart_and_can_then_execute(tmp_path):
