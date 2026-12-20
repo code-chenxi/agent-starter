@@ -241,6 +241,9 @@ def create_app(
             active_model_client,
             active_tool_registry,
             max_steps=active_settings.max_agent_steps,
+            max_tool_calls_per_turn=(
+                active_settings.max_tool_calls_per_turn
+            ),
             orchestrator=active_settings.orchestrator,
         )
         execution = AgentExecutionStore(service, active_repository)
@@ -300,6 +303,9 @@ def create_app(
             active_model_client,
             active_tool_registry,
             max_steps=active_settings.max_agent_steps,
+            max_tool_calls_per_turn=(
+                active_settings.max_tool_calls_per_turn
+            ),
             orchestrator=active_settings.orchestrator,
         )
         request_id = get_request_id() or ""

@@ -63,6 +63,8 @@ def test_orchestrator_is_case_insensitive_and_manual_by_default():
         ({"AGENT_MODEL_RETRY_BACKOFF_SECONDS": "-1"}, "between 0 and 10"),
         ({"AGENT_AGENT_MAX_STEPS": "0"}, "between 1 and 20"),
         ({"AGENT_AGENT_MAX_STEPS": "21"}, "between 1 and 20"),
+        ({"AGENT_MAX_TOOL_CALLS_PER_TURN": "0"}, "between 1 and 32"),
+        ({"AGENT_MAX_TOOL_CALLS_PER_TURN": "33"}, "between 1 and 32"),
         ({"AGENT_ORCHESTRATOR": "other"}, "orchestrator"),
     ],
 )
@@ -86,6 +88,8 @@ def test_settings_repr_never_contains_api_key():
         {"tool_timeout_seconds": math.nan},
         {"model_max_attempts": 2.5},
         {"max_agent_steps": True},
+        {"max_tool_calls_per_turn": True},
+        {"max_tool_calls_per_turn": 2.5},
         {"model_base_url": "   "},
         {"model_name": "  "},
         {"database_path": " "},
