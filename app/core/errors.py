@@ -99,6 +99,11 @@ APPROVAL_NOT_FOUND = ErrorSpec(
     code="APPROVAL_NOT_FOUND",
     message="审批请求不存在",
 )
+TOOL_APPROVAL_EXPIRED = ErrorSpec(
+    status_code=409,
+    code="TOOL_APPROVAL_EXPIRED",
+    message="审批已过期，工具未执行，请重新发起",
+)
 PERSISTENCE_UNAVAILABLE = ErrorSpec(
     status_code=503,
     code="PERSISTENCE_ERROR",
@@ -172,4 +177,5 @@ def agent_step_error_spec(error_code: str) -> ErrorSpec:
         "TOOL_EXECUTION_FAILED": TOOL_EXECUTION_FAILED,
         "TOOL_TIMEOUT": TOOL_TIMEOUT,
         "TOOL_OPERATION_OUTCOME_UNKNOWN": TOOL_OPERATION_OUTCOME_UNKNOWN,
+        "TOOL_APPROVAL_EXPIRED": TOOL_APPROVAL_EXPIRED,
     }.get(error_code, TOOL_EXECUTION_FAILED)
