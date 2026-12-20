@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
 from app.agent.models import AgentEvent, AgentRunResult
@@ -29,14 +30,75 @@ class ExecutionContext:
     approval_id: str | None = None
 
 
+class ConversationTurnLocks:
+    """One FIFO lock per conversation, created on demand.
+
+    A turn spans prepare (user message persisted), model/tool
+    execution, and completion (assistant message persisted).
+    Without serialization, two concurrent turns on one
+    conversation persist both user messages first and then
+    complete in model-latency order, so the stored history no
+    longer pairs each answer with its question.  Holding the
+    conversation's lock for the whole turn keeps user/assistant
+    pairs in request order; different conversations use
+    different locks and stay parallel.
+
+    Entries are reference-counted (holder plus waiters) and
+    dropped when the count reaches zero, so the registry does
+    not grow with every conversation ever seen.  Counting is
+    synchronous between awaits on a single event loop, so no
+    extra guard lock is needed.  This serializes turns within
+    one process; the repository's state-machine transitions
+    remain the guard for approval decisions themselves.
+    """
+
+    def __init__(self) -> None:
+        self._locks: dict[str, asyncio.Lock] = {}
+        self._references: dict[str, int] = {}
+
+    @asynccontextmanager
+    async def hold(
+        self,
+        conversation_id: str | None,
+    ) -> AsyncIterator[None]:
+        if conversation_id is None:
+            # A request without a conversation creates a brand
+            # new one in prepare; it cannot contend with anyone.
+            yield
+            return
+        lock = self._locks.get(conversation_id)
+        if lock is None:
+            lock = asyncio.Lock()
+            self._locks[conversation_id] = lock
+            self._references[conversation_id] = 0
+        self._references[conversation_id] += 1
+        try:
+            # Cancellation while queued lands here before
+            # anything was prepared or persisted; the finally
+            # below only drops this waiter's reference.
+            async with lock:
+                yield
+        finally:
+            self._references[conversation_id] -= 1
+            if self._references[conversation_id] == 0:
+                del self._references[conversation_id]
+                del self._locks[conversation_id]
+
+
 class AgentExecutionStore:
     def __init__(
         self,
         service: AgentService,
         repository: SQLiteRepository,
+        *,
+        turn_locks: ConversationTurnLocks | None = None,
     ) -> None:
         self.service = service
         self.repository = repository
+        # The API layer passes one registry shared by every
+        # request (and by approval execution); a standalone
+        # store serializes its own turns with a private one.
+        self.turn_locks = turn_locks or ConversationTurnLocks()
 
     def prepare(
         self,
@@ -59,6 +121,42 @@ class AgentExecutionStore:
             conversation_id=conversation.id,
             task_id=task.id,
         )
+
+    async def run_turn(
+        self,
+        text: str,
+        request_id: str,
+        conversation_id: str | None = None,
+    ) -> tuple[ExecutionContext, AgentRunResult]:
+        """Prepare and run one turn under the conversation lock.
+
+        Prepare is inside the lock: a queued turn's user message
+        is persisted only when its turn starts, after the
+        previous turn's assistant message.
+        """
+        async with self.turn_locks.hold(conversation_id):
+            context = self.prepare(text, request_id, conversation_id)
+            result = await self.run(context, text, request_id)
+            return context, result
+
+    async def stream_turn(
+        self,
+        text: str,
+        request_id: str,
+        conversation_id: str | None = None,
+    ) -> AsyncIterator[AgentEvent]:
+        """Stream one turn under the conversation lock.
+
+        The lock is acquired when iteration starts, not when
+        this generator is created, so a stream that is never
+        consumed (or is cancelled while queued) persists
+        nothing and holds nothing.  The lock is released when
+        the stream finishes, fails, or is closed/disconnected.
+        """
+        async with self.turn_locks.hold(conversation_id):
+            context = self.prepare(text, request_id, conversation_id)
+            async for event in self.stream(context, text, request_id):
+                yield event
 
     async def run(
         self,
