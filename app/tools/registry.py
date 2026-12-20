@@ -189,6 +189,15 @@ class ToolSpec:
                 f"tool execution timed out: {self.name}"
             ) from exc
 
+    def validated_values(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        """Return the values the handler would receive for ``arguments``.
+
+        Defaults are filled and validators applied, so two raw argument
+        dicts that execute identically produce the same values.  Raises
+        :class:`ToolArgumentsError` for invalid arguments.
+        """
+        return self._validate(arguments).model_dump()
+
     def _validate(self, arguments: dict[str, Any]) -> BaseModel:
         try:
             return self.arguments_model.model_validate(arguments)

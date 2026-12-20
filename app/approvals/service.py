@@ -3,10 +3,17 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import date, datetime, time, timezone
+from decimal import Decimal
+from enum import Enum
 import hashlib
 import json
 import logging
+import math
+from pathlib import Path
 from time import perf_counter
+import unicodedata
+from uuid import UUID
 
 from app.core.errors import agent_step_error_spec
 from app.observability.logging import log_event
@@ -29,13 +36,74 @@ class ApprovalNotFoundError(Exception):
     pass
 
 
-def _canonical_arguments(arguments: dict[str, object]) -> str:
+def _normalize(value: object) -> object:
+    """Return a JSON-ready form where equal executions compare equal.
+
+    Strings are NFC-normalized, integral floats unify with ints
+    (``1.0`` -> ``1``, ``-0.0`` -> ``0``), and sets become lists sorted
+    by their canonical form.  Semantically different values stay
+    distinct: ``"1"`` vs ``1`` and ``True`` vs ``1`` never merge.
+    """
+    if value is None or isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        if math.isfinite(value) and value.is_integer():
+            # int() of an integral float is exact, so this only ever
+            # merges numerically equal values.
+            return int(value)
+        # Non-integral floats serialize with a stable shortest
+        # round-trip repr; non-finite values keep their distinct
+        # Infinity/-Infinity/NaN tokens.
+        return value
+    if isinstance(value, Decimal):
+        if value.is_finite() and value == value.to_integral_value():
+            return int(value)
+        # Keep full precision instead of rounding through float.
+        return ["__decimal__", format(value.normalize(), "f")]
+    if isinstance(value, str):
+        return unicodedata.normalize("NFC", value)
+    if isinstance(value, Enum):
+        return _normalize(value.value)
+    if isinstance(value, dict):
+        normalized: dict[str, object] = {}
+        for key in sorted(value, key=repr):
+            normalized[unicodedata.normalize("NFC", str(key))] = _normalize(
+                value[key]
+            )
+        return normalized
+    if isinstance(value, (list, tuple)):
+        return [_normalize(item) for item in value]
+    if isinstance(value, (set, frozenset)):
+        items = [_normalize(item) for item in value]
+        return sorted(items, key=_canonical_json)
+    if isinstance(value, datetime):
+        if value.tzinfo is not None:
+            value = value.astimezone(timezone.utc)
+        return value.isoformat()
+    if isinstance(value, (date, time)):
+        return value.isoformat()
+    if isinstance(value, UUID):
+        return str(value)
+    if isinstance(value, (bytes, bytearray)):
+        return ["__bytes__", bytes(value).hex()]
+    if isinstance(value, Path):
+        return unicodedata.normalize("NFC", str(value))
+    raise TypeError(f"cannot canonicalize {type(value).__name__}")
+
+
+def _canonical_json(value: object) -> str:
     return json.dumps(
-        arguments,
+        value,
         ensure_ascii=False,
         sort_keys=True,
         separators=(",", ":"),
     )
+
+
+def _canonical_arguments(arguments: dict[str, object]) -> str:
+    return _canonical_json(_normalize(arguments))
 
 
 def _operation_key(tool_name: str, arguments_json: str) -> str:
@@ -103,7 +171,18 @@ class ApprovalService:
         try:
             spec = self.registry.get(approval.tool_name)
             if spec.side_effect:
-                arguments_json = _canonical_arguments(approval.arguments)
+                # Key on the validated values (defaults filled,
+                # validators applied) so arguments that execute
+                # identically deduplicate even when the model
+                # serialized them differently.  Invalid arguments
+                # fall back to the raw dict; execution then fails
+                # validation and the failure is recorded as before.
+                try:
+                    arguments_json = _canonical_arguments(
+                        spec.validated_values(approval.arguments)
+                    )
+                except (ToolArgumentsError, TypeError, ValueError):
+                    arguments_json = _canonical_arguments(approval.arguments)
                 operation_key = _operation_key(
                     approval.tool_name,
                     arguments_json,

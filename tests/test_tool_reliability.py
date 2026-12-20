@@ -1,10 +1,15 @@
 import asyncio
+import hashlib
 import json
+from typing import Any
+import unicodedata
 
 from fastapi.testclient import TestClient
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from app.agent.loop import AgentLoop
+from app.approvals import ApprovalService
+from app.approvals.service import _canonical_arguments
 from app.core.config import Settings
 from app.frameworks.langgraph_adapter import LangGraphAgent
 from app.main import create_app
@@ -233,3 +238,164 @@ def test_duplicate_requests_execute_an_approved_side_effect_once(tmp_path):
         second_result.json()["approval"]["result"]
         == first_result.json()["approval"]["result"]
     )
+
+
+class ChargeOptions(BaseModel):
+    retries: int = 2
+    urgent: bool = False
+
+
+class ChargeArguments(BaseModel):
+    amount: float
+    label: str
+    mode: str = "fast"
+    options: ChargeOptions = ChargeOptions()
+    tags: set[str] = set()
+
+    @field_validator("label")
+    @classmethod
+    def strip_label(cls, value: str) -> str:
+        return value.strip()
+
+
+class PayloadArguments(BaseModel):
+    payload: Any
+
+
+def approval_service(tmp_path, calls, arguments_model=ChargeArguments):
+    def handler(**values):
+        calls.append(values)
+        return json.dumps({"charged": True}, separators=(",", ":"))
+
+    registry = ToolRegistry()
+    registry.register(
+        ToolSpec(
+            name="charge",
+            description="Charge after approval.",
+            arguments_model=arguments_model,
+            handler=handler,
+            requires_approval=True,
+            side_effect=True,
+        )
+    )
+    repository = SQLiteRepository(tmp_path / "idempotency-normalization.db")
+    return ApprovalService(repository, registry), repository
+
+
+def approve_arguments(service, repository, arguments, request_id):
+    conversation = repository.create_conversation("Idempotency")
+    task = repository.create_task(conversation.id, "charge", request_id)
+    repository.mark_task_running(task.id)
+    approval = repository.create_approval_for_task(
+        task.id,
+        conversation.id,
+        tool_call_id=f"call-{request_id}",
+        tool_name="charge",
+        arguments=arguments,
+        steps=[],
+        usage={},
+        model_calls=1,
+    )
+    return asyncio.run(service.approve(approval.id))[0]
+
+
+def test_equivalent_side_effect_arguments_execute_once(tmp_path):
+    calls: list[dict] = []
+    service, repository = approval_service(tmp_path, calls)
+    composed = unicodedata.normalize("NFC", "café")
+    decomposed = unicodedata.normalize("NFD", "café")
+
+    first = approve_arguments(
+        service,
+        repository,
+        {"amount": 1, "label": f" {composed} ", "tags": ["b", "a"]},
+        "request-equivalent-1",
+    )
+    second = approve_arguments(
+        service,
+        repository,
+        {
+            "tags": ["a", "b"],
+            "options": {"urgent": False, "retries": 2},
+            "mode": "fast",
+            "label": decomposed,
+            "amount": 1.0,
+        },
+        "request-equivalent-2",
+    )
+
+    assert len(calls) == 1
+    assert first.status == second.status == "approved"
+    assert second.result == first.result
+    repository.close()
+
+
+def test_nested_numeric_spellings_share_idempotency_key(tmp_path):
+    calls: list[dict] = []
+    service, repository = approval_service(tmp_path, calls, PayloadArguments)
+
+    approve_arguments(
+        service,
+        repository,
+        {"payload": {"b": 1, "a": [1.0, -0.0, {"x": 100}]}},
+        "request-nested-1",
+    )
+    approve_arguments(
+        service,
+        repository,
+        {"payload": {"a": [1, 0, {"x": 1e2}], "b": 1.0}},
+        "request-nested-2",
+    )
+
+    assert len(calls) == 1
+    repository.close()
+
+
+def test_semantically_distinct_arguments_execute_separately(tmp_path):
+    calls: list[dict] = []
+    service, repository = approval_service(tmp_path, calls, PayloadArguments)
+
+    for index, payload in enumerate(["1", 1, True, 1.5]):
+        approve_arguments(
+            service,
+            repository,
+            {"payload": payload},
+            f"request-distinct-{index}",
+        )
+
+    assert [call["payload"] for call in calls] == ["1", 1, True, 1.5]
+    repository.close()
+
+
+def test_canonical_arguments_normalize_unicode_keys_and_keep_legacy_form():
+    composed = unicodedata.normalize("NFC", "café")
+    decomposed = unicodedata.normalize("NFD", "café")
+
+    assert _canonical_arguments({composed: 1}) == _canonical_arguments(
+        {decomposed: 1.0}
+    )
+    # Plain arguments must hash exactly as before normalization was
+    # added, so previously recorded operations stay reachable.
+    canonical = _canonical_arguments({"record_id": "cancel-once"})
+    assert canonical == '{"record_id":"cancel-once"}'
+    assert hashlib.sha256(canonical.encode("utf-8")).hexdigest() == (
+        hashlib.sha256(b'{"record_id":"cancel-once"}').hexdigest()
+    )
+
+
+def test_invalid_side_effect_arguments_still_record_failure(tmp_path):
+    calls: list[dict] = []
+    service, repository = approval_service(tmp_path, calls)
+    arguments = {"amount": "not-a-number", "label": "café"}
+
+    first = approve_arguments(
+        service, repository, arguments, "request-invalid-1"
+    )
+    second = approve_arguments(
+        service, repository, arguments, "request-invalid-2"
+    )
+
+    assert calls == []
+    assert first.status == second.status == "failed"
+    assert first.error_code == second.error_code == "TOOL_ARGUMENTS_INVALID"
+    repository.close()
