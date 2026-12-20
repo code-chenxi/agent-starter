@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from app.agent.models import AgentEvent, AgentRunResult, ToolExecutionStep
 from app.agent.runtime import (
+    DEFAULT_MAX_TOOL_ARGUMENT_CHARS,
     DEFAULT_MAX_TOOL_CALLS_PER_TURN,
     DEFAULT_MAX_TOOL_RESULT_CHARS,
     AgentModelCallError,
@@ -22,8 +23,10 @@ from app.agent.runtime import (
     log_text_truncated,
     log_tool_calls_dropped_approval_pause,
     log_tool_calls_truncated,
+    summarize_arguments,
     tool_call_truncation_notice,
     truncate_text,
+    validate_max_tool_argument_chars,
     validate_max_tool_calls_per_turn,
     validate_max_tool_result_chars,
 )
@@ -65,6 +68,7 @@ class AgentLoop:
         max_steps: int = 6,
         max_tool_calls_per_turn: int = DEFAULT_MAX_TOOL_CALLS_PER_TURN,
         max_tool_result_chars: int = DEFAULT_MAX_TOOL_RESULT_CHARS,
+        max_tool_argument_chars: int = DEFAULT_MAX_TOOL_ARGUMENT_CHARS,
         allowed_tools: Iterable[str] | None = None,
     ) -> None:
         if not 1 <= max_steps <= 20:
@@ -77,6 +81,9 @@ class AgentLoop:
         )
         self.max_tool_result_chars = validate_max_tool_result_chars(
             max_tool_result_chars
+        )
+        self.max_tool_argument_chars = validate_max_tool_argument_chars(
+            max_tool_argument_chars
         )
         self.allowed_tools = frozenset(
             registry.names() if allowed_tools is None else allowed_tools
@@ -214,7 +221,20 @@ class AgentLoop:
                 Message(
                     role="assistant",
                     content=response.content,
-                    tool_calls=kept_calls,
+                    # History copies are bounded so oversized
+                    # arguments are not replayed to the model;
+                    # execution below uses the complete originals.
+                    tool_calls=[
+                        call.model_copy(
+                            update={
+                                "arguments": summarize_arguments(
+                                    call.arguments,
+                                    self.max_tool_argument_chars,
+                                )[0]
+                            }
+                        )
+                        for call in kept_calls
+                    ],
                 )
             )
             approval_step: ToolExecutionStep | None = None
@@ -226,7 +246,10 @@ class AgentLoop:
                         "step": next_step,
                         "tool_call_id": call.id,
                         "tool": call.name,
-                        "arguments": call.arguments,
+                        "arguments": summarize_arguments(
+                                call.arguments,
+                                self.max_tool_argument_chars,
+                            )[0],
                     },
                 )
                 step, tool_message = await self._execute_call(
@@ -250,7 +273,11 @@ class AgentLoop:
                             calls=leftover_calls,
                         )
                         dropped_steps = approval_pause_dropped_steps(
-                            leftover_calls, len(steps) + 1
+                            leftover_calls,
+                            len(steps) + 1,
+                            max_argument_chars=(
+                                self.max_tool_argument_chars
+                            ),
                         )
                         for dropped_call, dropped_step in zip(
                             leftover_calls, dropped_steps, strict=True
@@ -261,7 +288,10 @@ class AgentLoop:
                                     "step": dropped_step.step,
                                     "tool_call_id": dropped_call.id,
                                     "tool": dropped_call.name,
-                                    "arguments": dropped_call.arguments,
+                                    "arguments": summarize_arguments(
+                                        dropped_call.arguments,
+                                        self.max_tool_argument_chars,
+                                    )[0],
                                 },
                             )
                             steps.append(dropped_step)
@@ -353,4 +383,5 @@ class AgentLoop:
             allowed_tools=self.allowed_tools,
             logger=logger,
             max_result_chars=self.max_tool_result_chars,
+            max_argument_chars=self.max_tool_argument_chars,
         )

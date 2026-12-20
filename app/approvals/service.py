@@ -16,9 +16,13 @@ import unicodedata
 from uuid import UUID
 
 from app.agent.runtime import (
+    DEFAULT_MAX_TOOL_ARGUMENT_CHARS,
     DEFAULT_MAX_TOOL_RESULT_CHARS,
     log_text_truncated,
+    serialize_arguments,
+    summarize_arguments,
     truncate_text,
+    validate_max_tool_argument_chars,
     validate_max_tool_result_chars,
 )
 from app.core.errors import agent_step_error_spec
@@ -149,11 +153,15 @@ class ApprovalService:
         registry: ToolRegistry,
         *,
         max_tool_result_chars: int = DEFAULT_MAX_TOOL_RESULT_CHARS,
+        max_tool_argument_chars: int = DEFAULT_MAX_TOOL_ARGUMENT_CHARS,
     ) -> None:
         self.repository = repository
         self.registry = registry
         self.max_tool_result_chars = validate_max_tool_result_chars(
             max_tool_result_chars
+        )
+        self.max_tool_argument_chars = validate_max_tool_argument_chars(
+            max_tool_argument_chars
         )
 
     def _bound_result(self, tool_name: str, result: str) -> str:
@@ -202,7 +210,10 @@ class ApprovalService:
                 # failed while finalizing the task.  Reconcile from the
                 # recorded result/error without re-executing the tool.
                 approval, task, _changed = (
-                    self.repository.finalize_approval_task(approval_id)
+                    self.repository.finalize_approval_task(
+                        approval_id,
+                        max_argument_chars=self.max_tool_argument_chars,
+                    )
                 )
                 assert approval is not None
                 return approval, task
@@ -233,10 +244,22 @@ class ApprovalService:
                     approval.tool_name,
                     arguments_json,
                 )
+                # The operation key hashes the complete canonical
+                # arguments, but the stored copy is bounded: a
+                # legacy oversized approval still executes its
+                # exact arguments while its idempotency record
+                # keeps only a summary marker.
+                stored_arguments = arguments_json
+                if len(arguments_json) > self.max_tool_argument_chars:
+                    summary, _original = summarize_arguments(
+                        approval.arguments,
+                        self.max_tool_argument_chars,
+                    )
+                    stored_arguments = serialize_arguments(summary)
                 result, error_code, error_message = await self._execute_once(
                     approval,
                     operation_key=operation_key,
-                    arguments_json=arguments_json,
+                    arguments_json=stored_arguments,
                 )
                 if error_code is not None:
                     status = "failed"
@@ -267,6 +290,7 @@ class ApprovalService:
         approval, task, _changed = self.repository.finalize_approval_task(
             approval_id,
             duration_ms=duration_ms,
+            max_argument_chars=self.max_tool_argument_chars,
         )
         assert approval is not None
         return approval, task

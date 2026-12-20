@@ -115,6 +115,7 @@ def classify_failure(status: str, error_code: str | None) -> FailureClass:
         "TOOL_NOT_FOUND": "tool_failure",
         "TOOL_NOT_ALLOWED": "tool_failure",
         "TOOL_ARGUMENTS_INVALID": "tool_failure",
+        "TOOL_ARGUMENTS_TOO_LARGE": "tool_failure",
         "TOOL_EXECUTION_FAILED": "tool_failure",
         "TOOL_APPROVAL_REJECTED": "approval_rejected",
         "CLIENT_DISCONNECTED": "client_disconnected",

@@ -54,6 +54,11 @@ TOOL_ARGUMENTS_INVALID = ErrorSpec(
     code="TOOL_ARGUMENTS_INVALID",
     message="工具参数不合法",
 )
+TOOL_ARGUMENTS_TOO_LARGE = ErrorSpec(
+    status_code=422,
+    code="TOOL_ARGUMENTS_TOO_LARGE",
+    message="工具参数过大，请缩减后重试",
+)
 TOOL_NOT_ALLOWED = ErrorSpec(
     status_code=422,
     code="TOOL_NOT_ALLOWED",
@@ -163,6 +168,7 @@ def agent_step_error_spec(error_code: str) -> ErrorSpec:
         "TOOL_NOT_FOUND": TOOL_NOT_FOUND,
         "TOOL_NOT_ALLOWED": TOOL_NOT_ALLOWED,
         "TOOL_ARGUMENTS_INVALID": TOOL_ARGUMENTS_INVALID,
+        "TOOL_ARGUMENTS_TOO_LARGE": TOOL_ARGUMENTS_TOO_LARGE,
         "TOOL_EXECUTION_FAILED": TOOL_EXECUTION_FAILED,
         "TOOL_TIMEOUT": TOOL_TIMEOUT,
         "TOOL_OPERATION_OUTCOME_UNKNOWN": TOOL_OPERATION_OUTCOME_UNKNOWN,
