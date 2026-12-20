@@ -508,6 +508,42 @@ class SQLiteRepository:
                 self._connection.close()
                 self._connection = None
 
+    def check_writable(self) -> None:
+        """Prove the database accepts writes, persisting nothing.
+
+        A probe row is inserted into ``conversations`` inside a
+        ``BEGIN IMMEDIATE`` transaction that is always rolled
+        back, so the check exercises the real write path (write
+        lock, schema, page allocation) without leaving a row
+        behind or ever becoming visible to other connections.
+        A read-only file, a write lock held past the busy
+        timeout, a corrupt database, or a missing schema raises
+        :class:`PersistenceError` instead of returning.  The
+        repository lock is held throughout, so no other thread
+        can observe the uncommitted probe through this
+        connection either.
+        """
+        with self._lock:
+            connection = self._connect()
+            now = _as_text(_utcnow())
+            try:
+                connection.execute("BEGIN IMMEDIATE")
+                try:
+                    connection.execute(
+                        """
+                        INSERT INTO conversations
+                            (id, title, created_at, updated_at)
+                        VALUES (?, ?, ?, ?)
+                        """,
+                        (uuid4().hex, "readiness-probe", now, now),
+                    )
+                finally:
+                    connection.rollback()
+            except sqlite3.Error as exc:
+                raise PersistenceError(
+                    "database writability check failed"
+                ) from exc
+
     def _execute(
         self,
         statement: str,
