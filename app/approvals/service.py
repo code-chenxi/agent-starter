@@ -217,6 +217,20 @@ class ApprovalService:
                 )
                 assert approval is not None
                 return approval, task
+            if approval.status == "executing":
+                # A previous approve may have finished the idempotency
+                # operation but crashed before finishing the approval.
+                # Repair from the recorded operation outcome instead of
+                # leaving the task awaiting a decision that already
+                # happened; an in-progress operation is left alone.
+                approval, task, _changed = (
+                    self.repository.repair_executing_approval_from_operation(
+                        approval_id,
+                        max_argument_chars=self.max_tool_argument_chars,
+                    )
+                )
+                assert approval is not None
+                return approval, task
             return approval, self.repository.get_task(approval.task_id)
 
         started = perf_counter()
@@ -278,19 +292,23 @@ class ApprovalService:
             status = "failed"
             error_code, error_message = _execution_failure(exc)
 
-        approval = self.repository.finish_approval(
-            approval_id,
-            status=status,
-            result=result,
-            error_code=error_code,
-            error_message=error_message,
-        )
-        assert approval is not None
+        # One transaction: the approval decision and the task
+        # finalization (assistant message, task transition,
+        # conversation timestamp) land together or not at all.  If
+        # this fails after the idempotency operation was finished,
+        # a retry repairs the executing approval from that recorded
+        # operation outcome without re-executing the tool.
         duration_ms = round((perf_counter() - started) * 1000, 3)
-        approval, task, _changed = self.repository.finalize_approval_task(
-            approval_id,
-            duration_ms=duration_ms,
-            max_argument_chars=self.max_tool_argument_chars,
+        approval, task, _changed = (
+            self.repository.finish_approval_and_finalize(
+                approval_id,
+                status=status,
+                result=result,
+                error_code=error_code,
+                error_message=error_message,
+                duration_ms=duration_ms,
+                max_argument_chars=self.max_tool_argument_chars,
+            )
         )
         assert approval is not None
         return approval, task
@@ -306,6 +324,7 @@ class ApprovalService:
             operation_key,
             approval.tool_name,
             arguments_json,
+            approval_id=approval.id,
         )
         if not claimed:
             if record.status == "completed":

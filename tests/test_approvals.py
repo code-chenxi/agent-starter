@@ -743,16 +743,21 @@ def test_approve_retry_reconciles_task_after_finalization_failure(
         tool_registry=registry,
     )
     repository = application.state.repository
-    original_finalize = repository.finalize_approval_task
+    # The approval decision and task finalization now land in one
+    # transaction; inject the failure there.  The idempotency
+    # operation is already finished at that point, so the retry must
+    # repair the executing approval from the recorded operation
+    # outcome without re-executing the tool.
+    original_finish = repository.finish_approval_and_finalize
     attempts = {"count": 0}
 
-    def flaky_finalize(approval_id, **kwargs):
+    def flaky_finish(approval_id, **kwargs):
         attempts["count"] += 1
         if attempts["count"] == 1:
             raise PersistenceError("injected finalization failure")
-        return original_finalize(approval_id, **kwargs)
+        return original_finish(approval_id, **kwargs)
 
-    repository.finalize_approval_task = flaky_finalize
+    repository.finish_approval_and_finalize = flaky_finish
 
     with TestClient(application) as client:
         pending = client.post(
