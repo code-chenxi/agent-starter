@@ -2,6 +2,7 @@ import asyncio
 import json
 
 from app.evaluation.__main__ import main
+from app.evaluation.dataset import EvaluationDataset
 from app.evaluation.runner import (
     EvaluationPricing,
     TaskEvaluationResult,
@@ -12,7 +13,14 @@ from app.evaluation.runner import (
     summarize_results,
     write_report,
 )
-from app.models.base import ModelUsage
+from app.models.base import (
+    ModelClient,
+    ModelResponse,
+    ModelTimeoutError,
+    ModelUsage,
+    ToolCall,
+)
+from app.models.mock import MockModelClient
 
 
 def test_fixed_suite_passes_all_expected_outcomes():
@@ -183,3 +191,107 @@ def test_cli_writes_reports_and_returns_success(tmp_path, capfd):
     assert payload["metrics"]["total_cost_usd"] == 0
     assert markdown_path.exists()
     assert "25/25" in captured.out
+
+
+def _dataset(tasks):
+    return EvaluationDataset.model_validate({"version": 1, "tasks": tasks})
+
+
+def test_model_failure_after_tool_keeps_steps_and_usage():
+    class ToolThenTimeout(ModelClient):
+        mode = "mock"
+
+        async def generate(self, messages, tools=None):
+            if any(message.role == "tool" for message in messages):
+                raise ModelTimeoutError("follow-up timed out")
+            return ModelResponse(
+                tool_calls=[
+                    ToolCall(
+                        id="call-1",
+                        name="calculator",
+                        arguments={"expr": "6*7"},
+                    )
+                ],
+                usage=ModelUsage(prompt_tokens=10, completion_tokens=5),
+            )
+
+    task = {
+        "category": "failure",
+        "scenario": "normal",
+        "input": "calc 6*7",
+        "expected": {
+            "status": "error",
+            "error_code": "MODEL_TIMEOUT",
+            "tools": [{"name": "calculator", "arguments": {"expr": "6*7"}}],
+        },
+    }
+    dataset = _dataset(
+        [{**task, "id": f"tool-timeout-{index:02d}"} for index in range(20)]
+    )
+
+    report = asyncio.run(
+        run_evaluation(dataset, normal_client_factory=ToolThenTimeout)
+    )
+
+    assert report.metrics.passed_tasks == 20
+    assert report.metrics.tool_selection_accuracy == 1.0
+    assert report.metrics.argument_accuracy == 1.0
+    assert report.metrics.total_prompt_tokens == 200
+    assert report.metrics.total_completion_tokens == 100
+    assert report.metrics.total_tokens == 300
+    first = report.results[0]
+    assert [tool.name for tool in first.actual_tools] == ["calculator"]
+    assert first.actual_tools[0].arguments == {"expr": "6*7"}
+    assert first.actual_tools[0].status == "completed"
+    assert first.usage.total_tokens == 15
+
+
+def test_unexpected_task_exception_is_isolated_per_task():
+    class ExplodingClient(ModelClient):
+        mode = "mock"
+
+        def __init__(self):
+            self.delegate = MockModelClient()
+
+        async def generate(self, messages, tools=None):
+            if any(
+                message.content and "explode-marker" in message.content
+                for message in messages
+            ):
+                raise RuntimeError("private-explosion-detail")
+            return await self.delegate.generate(messages, tools)
+
+    greeting = {
+        "category": "simple",
+        "scenario": "normal",
+        "input": "hello",
+        "expected": {
+            "status": "completed",
+            "result_contains": "calc",
+            "tools": [],
+        },
+    }
+    tasks = [
+        {**greeting, "id": f"greeting-{index:02d}"} for index in range(19)
+    ]
+    tasks.append(
+        {
+            **greeting,
+            "id": "exploding-task",
+            "input": "explode-marker",
+        }
+    )
+
+    report = asyncio.run(
+        run_evaluation(_dataset(tasks), normal_client_factory=ExplodingClient)
+    )
+
+    assert report.metrics.total_tasks == 20
+    assert report.metrics.passed_tasks == 19
+    assert report.metrics.failed_tasks == 1
+    exploded = report.results[-1]
+    assert exploded.passed is False
+    assert exploded.actual_status == "error"
+    assert exploded.actual_error_code == "INTERNAL_ERROR"
+    assert "private-explosion-detail" not in render_json(report)
+    assert "private-explosion-detail" not in render_markdown(report)
