@@ -178,14 +178,17 @@ class ScenarioModelClient(ModelClient):
         raise RuntimeError(f"unsupported evaluation scenario: {scenario}")
 
 
-def calculate_cost(
-    usage: ModelUsage,
-    pricing: EvaluationPricing,
-) -> float:
-    cost = (
-        usage.prompt_tokens * pricing.prompt_per_million
-        + usage.completion_tokens * pricing.completion_per_million
-    ) / 1_000_000
+def _cost_term(tokens: int, per_million: float) -> float:
+    if tokens == 0 or per_million == 0:
+        return 0.0
+    # Scale to millions before multiplying: tokens * per_million
+    # can overflow to inf even when the true cost is finite
+    # (10 tokens at 1e308 per million costs a finite 1e303).
+    # Same rule as tracing calculate_estimated_cost (#273).
+    return (tokens / 1_000_000) * per_million
+
+
+def _require_finite_cost(cost: float) -> float:
     if not math.isfinite(cost):
         # Finite but absurd pricing can still overflow the float
         # range; fail loudly instead of reporting an inf cost.
@@ -194,6 +197,24 @@ def calculate_cost(
             "check the per-million pricing"
         )
     return round(cost, 12)
+
+
+def calculate_cost(
+    usage: ModelUsage,
+    pricing: EvaluationPricing,
+) -> float:
+    try:
+        cost = _cost_term(
+            usage.prompt_tokens, pricing.prompt_per_million
+        ) + _cost_term(
+            usage.completion_tokens, pricing.completion_per_million
+        )
+    except OverflowError:
+        # A huge stored token count overflows int-to-float
+        # conversion; classify it like any other out-of-range
+        # cost instead of leaking a bare OverflowError.
+        cost = math.inf
+    return _require_finite_cost(cost)
 
 
 def _result_matches(task: EvaluationTask, status: ActualStatus, result: str) -> bool:
@@ -398,7 +419,13 @@ def summarize_results(
         result.usage.completion_tokens for result in results
     )
     total_tokens = sum(result.usage.total_tokens for result in results)
-    total_cost = round(sum(result.cost_usd for result in results), 12)
+    # Per-task costs are finite and non-negative, so a non-finite
+    # sum is a true overflow of the total; classify it like a
+    # per-task cost overflow instead of letting EvaluationMetrics
+    # surface a raw ValidationError for the inf total/average.
+    total_cost = _require_finite_cost(
+        sum(result.cost_usd for result in results)
+    )
 
     return EvaluationMetrics(
         total_tasks=total_tasks,
