@@ -87,6 +87,11 @@ AGENT_MAX_STEPS_EXCEEDED = ErrorSpec(
     code="AGENT_MAX_STEPS_EXCEEDED",
     message="Agent 达到最大执行步数",
 )
+CONVERSATION_BUSY = ErrorSpec(
+    status_code=409,
+    code="CONVERSATION_BUSY",
+    message="该会话已有未完成的任务，请先处理待审批操作或稍后再试",
+)
 CONVERSATION_NOT_FOUND = ErrorSpec(
     status_code=404,
     code="CONVERSATION_NOT_FOUND",
