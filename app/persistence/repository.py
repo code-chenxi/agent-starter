@@ -241,7 +241,8 @@ class ConversationBusyError(Exception):
 
     Raised by ``prepare_execution`` when another task in the same
     conversation is still ``pending``/``running`` or parked in
-    ``awaiting_approval``.  This is a classified conflict (HTTP
+    ``awaiting_approval``, and by ``delete_conversation`` when an
+    active task forbids deletion.  This is a classified conflict (HTTP
     409), not a storage failure, so it deliberately does not
     subclass :class:`PersistenceError`: callers must not map it to
     503 or retry it as a transient persistence problem.  Nothing
@@ -611,6 +612,127 @@ class SQLiteRepository:
             (safe_limit, safe_offset),
         )
         return [self._conversation_from_row(row) for row in rows]
+
+    def delete_conversation(
+        self,
+        conversation_id: str,
+    ) -> dict[str, int] | None:
+        """Delete a conversation and everything it owns, atomically.
+
+        The conversation row, its messages, its tasks, and its
+        approvals are removed in one immediate transaction, so a
+        failure midway rolls every row back instead of leaving a
+        half-deleted history.  The cascade is explicit (approvals,
+        then tasks, then messages, then the conversation) rather
+        than relying on ``ON DELETE CASCADE`` alone, so the deleted
+        counts are exact and approvals linked through their task
+        are removed even if their stored conversation id disagrees.
+        Returns the per-table deleted counts, or ``None`` when the
+        conversation does not exist (nothing written).
+
+        Active-work guard: while any task in the conversation is
+        ``pending``/``running`` or parked in
+        ``awaiting_approval``, :class:`ConversationBusyError` is
+        raised and nothing is deleted — deleting under a running
+        turn or an undecided approval would orphan work whose
+        outcome is still landing.  The check runs inside the same
+        immediate transaction as the deletes, so it is atomic
+        against other processes: a concurrent prepare either lands
+        first (this delete then conflicts) or finds the
+        conversation gone.  A due pending approval is lazily
+        expired first, mirroring ``prepare_execution``, so an
+        approval whose TTL passed does not block deletion forever;
+        if another active task still blocks, the expiry rolls back
+        with the rest of the transaction.
+
+        Tool idempotency records are deliberately retained: they
+        are the global deduplication window for side-effect tools,
+        carry no conversation link, and deleting one would re-open
+        execution of an identical approved action.  They leave
+        only through the retention sweep.  Deletion is
+        irreversible and does not undo tool side effects that
+        already executed.
+        """
+        now_datetime = _utcnow()
+
+        def operation(
+            connection: sqlite3.Connection,
+        ) -> dict[str, int] | None:
+            row = connection.execute(
+                "SELECT id FROM conversations WHERE id = ?",
+                (conversation_id,),
+            ).fetchone()
+            if row is None:
+                return None
+            # Expire due pending approvals before the busy check,
+            # exactly as prepare does (see docstring).
+            pending_ids = [
+                approval_row["id"]
+                for approval_row in connection.execute(
+                    """
+                    SELECT id FROM tool_approvals
+                    WHERE conversation_id = ?
+                      AND status = 'pending'
+                      AND expires_at IS NOT NULL
+                    ORDER BY created_at ASC, rowid ASC
+                    """,
+                    (conversation_id,),
+                ).fetchall()
+            ]
+            for pending_id in pending_ids:
+                self._expire_pending_approval(
+                    connection, pending_id, now_datetime
+                )
+            active = connection.execute(
+                """
+                SELECT id, status FROM agent_tasks
+                WHERE conversation_id = ?
+                  AND status IN (
+                      'pending', 'running', 'awaiting_approval'
+                  )
+                ORDER BY created_at ASC, rowid ASC
+                LIMIT 1
+                """,
+                (conversation_id,),
+            ).fetchone()
+            if active is not None:
+                raise ConversationBusyError(
+                    conversation_id,
+                    active_task_id=active["id"],
+                    active_status=active["status"],
+                )
+            approvals = connection.execute(
+                """
+                DELETE FROM tool_approvals
+                WHERE conversation_id = ?
+                   OR task_id IN (
+                       SELECT id FROM agent_tasks
+                       WHERE conversation_id = ?
+                   )
+                """,
+                (conversation_id, conversation_id),
+            )
+            tasks = connection.execute(
+                "DELETE FROM agent_tasks WHERE conversation_id = ?",
+                (conversation_id,),
+            )
+            messages = connection.execute(
+                "DELETE FROM messages WHERE conversation_id = ?",
+                (conversation_id,),
+            )
+            deleted = connection.execute(
+                "DELETE FROM conversations WHERE id = ?",
+                (conversation_id,),
+            )
+            if deleted.rowcount != 1:
+                raise PersistenceError("conversation does not exist")
+            return {
+                "approvals": approvals.rowcount,
+                "tasks": tasks.rowcount,
+                "messages": messages.rowcount,
+            }
+
+        return self._transaction(operation, immediate=True)
 
     def add_message(
         self,
