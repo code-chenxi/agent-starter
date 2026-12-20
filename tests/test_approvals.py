@@ -13,7 +13,7 @@ from app.core.config import Settings
 from app.main import create_app
 from app.models.base import ModelResponse, ToolCall
 from app.models.mock import MockModelClient
-from app.persistence import SQLiteRepository
+from app.persistence import PersistenceError, SQLiteRepository
 from app.tools.registry import ToolRegistry, ToolSpec
 
 
@@ -591,6 +591,102 @@ def test_tool_failure_before_approval_still_returns_pending_action(
         "failed",
         "pending_approval",
     ]
+
+
+@pytest.mark.parametrize("tool_succeeds", [True, False])
+def test_approve_retry_reconciles_task_after_finalization_failure(
+    tmp_path,
+    tool_succeeds,
+):
+    calls: list[str] = []
+    registry = ToolRegistry()
+
+    def delete(record_id: str) -> str:
+        calls.append(record_id)
+        if not tool_succeeds:
+            raise RuntimeError("delete failed")
+        return json.dumps(
+            {"record_id": record_id, "deleted": True},
+            separators=(",", ":"),
+        )
+
+    registry.register(
+        ToolSpec(
+            name="delete_record",
+            description="Delete a record after approval.",
+            arguments_model=DeleteArguments,
+            handler=delete,
+            requires_approval=True,
+            side_effect=True,
+        )
+    )
+    application = create_app(
+        Settings(
+            model_mode="mock",
+            database_path=str(
+                tmp_path / f"finalize-retry-{tool_succeeds}.db"
+            ),
+        ),
+        model_client=MockModelClient(),
+        tool_registry=registry,
+    )
+    repository = application.state.repository
+    original_finalize = repository.finalize_approval_task
+    attempts = {"count": 0}
+
+    def flaky_finalize(approval_id, **kwargs):
+        attempts["count"] += 1
+        if attempts["count"] == 1:
+            raise PersistenceError("injected finalization failure")
+        return original_finalize(approval_id, **kwargs)
+
+    repository.finalize_approval_task = flaky_finalize
+
+    with TestClient(application) as client:
+        pending = client.post(
+            "/agent",
+            json={"text": "delete record-finalize"},
+        ).json()
+        first = client.post(
+            f"/approvals/{pending['approval_id']}/approve"
+        )
+        stuck_task = client.get(f"/tasks/{pending['task_id']}").json()
+        retried = client.post(
+            f"/approvals/{pending['approval_id']}/approve"
+        )
+        repeated = client.post(
+            f"/approvals/{pending['approval_id']}/approve"
+        )
+        task = client.get(f"/tasks/{pending['task_id']}").json()
+        conversation = client.get(
+            f"/conversations/{pending['conversation_id']}"
+        ).json()
+
+    assert first.status_code == 503
+    assert stuck_task["status"] == "awaiting_approval"
+    assert calls == ["record-finalize"]
+    assert retried.status_code == 200
+    assert repeated.status_code == 200
+    if tool_succeeds:
+        assert retried.json()["approval"]["status"] == "approved"
+        assert task["status"] == "completed"
+        assert [step["status"] for step in task["steps"]] == [
+            "pending_approval",
+            "completed",
+        ]
+        assert [
+            message["role"] for message in conversation["messages"]
+        ] == ["user", "assistant"]
+    else:
+        assert retried.json()["approval"]["status"] == "failed"
+        assert retried.json()["approval"]["error_code"] == (
+            "TOOL_EXECUTION_FAILED"
+        )
+        assert task["status"] == "failed"
+        assert task["error_code"] == "TOOL_EXECUTION_FAILED"
+        assert [
+            message["role"] for message in conversation["messages"]
+        ] == ["user"]
 
 
 def test_pending_approval_survives_restart_and_can_then_execute(tmp_path):
