@@ -17,6 +17,10 @@ VALID_ORCHESTRATORS = frozenset({"manual", "langgraph"})
 DEFAULT_MODEL_BASE_URL = "https://open.cdn01.cn/v1"
 DEFAULT_MODEL_NAME = "deepseek-v4.1-flash-1214"
 MAX_RATE_LIMIT_PER_MINUTE = 100_000
+# Sanity cap for AGENT_RETENTION_DAYS; mirrors
+# app.persistence.repository.MAX_RETENTION_DAYS (config does not
+# import the persistence layer, and a test pins the two equal).
+MAX_RETENTION_DAYS = 3650
 
 
 def _is_loopback_host(hostname: str) -> bool:
@@ -294,6 +298,15 @@ class Settings:
     max_tool_argument_chars: int = 20_000
     approval_ttl_seconds: int = 86_400
     idempotency_retention_seconds: int = 2_592_000
+    # Optional retention for terminal history (tasks, approvals,
+    # messages).  0 (the default) disables the startup sweep
+    # entirely, preserving the keep-everything behavior; a
+    # positive value prunes terminal history strictly older
+    # than that many days once at startup (see
+    # SQLiteRepository.prune_terminal_history for the safety
+    # boundaries).  The prune CLI takes its own explicit --days
+    # and does not read this setting.
+    retention_days: int = 0
     database_path: str = "data/agent.db"
     knowledge_dir: str = "knowledge"
     orchestrator: str = "manual"
@@ -334,6 +347,7 @@ class Settings:
             "max_tool_argument_chars",
             "approval_ttl_seconds",
             "idempotency_retention_seconds",
+            "retention_days",
         ):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int):
@@ -396,6 +410,11 @@ class Settings:
             raise ValueError(
                 "idempotency_retention_seconds must be between 1 "
                 "and 31536000"
+            )
+        if not 0 <= self.retention_days <= MAX_RETENTION_DAYS:
+            raise ValueError(
+                "retention_days must be between 0 and "
+                f"{MAX_RETENTION_DAYS}"
             )
         normalized_orchestrator = self.orchestrator.strip().lower()
         if normalized_orchestrator not in VALID_ORCHESTRATORS:
@@ -527,6 +546,13 @@ class Settings:
                 2_592_000,
                 1,
                 31_536_000,
+            ),
+            retention_days=_read_bounded_int(
+                source,
+                "AGENT_RETENTION_DAYS",
+                0,
+                0,
+                MAX_RETENTION_DAYS,
             ),
             database_path=source.get("AGENT_DATABASE_PATH") or "data/agent.db",
             knowledge_dir=source.get("AGENT_KNOWLEDGE_DIR") or "knowledge",

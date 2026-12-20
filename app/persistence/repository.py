@@ -231,6 +231,27 @@ def validate_idempotency_retention_seconds(value: int) -> int:
     return value
 
 
+# Opt-in retention for terminal history (tasks, approvals,
+# messages), in days.  There is deliberately no default sweep:
+# the setting that enables it defaults to 0 (disabled) and the
+# CLI requires an explicit --days, so history is only ever
+# deleted when an operator asked for exactly that.  The cap is
+# a sanity bound against unit mistakes (seconds passed as days
+# would otherwise silently mean "keep everything" or, inverted,
+# a typo could mean "delete almost everything").
+MAX_RETENTION_DAYS = 3650
+
+
+def validate_retention_days(value: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("retention_days must be an integer")
+    if not 1 <= value <= MAX_RETENTION_DAYS:
+        raise ValueError(
+            f"retention_days must be between 1 and {MAX_RETENTION_DAYS}"
+        )
+    return value
+
+
 def validate_decided_by(value: str | None) -> str | None:
     """Return the normalized audit principal or raise ``ValueError``.
 
@@ -378,6 +399,26 @@ def _utcnow() -> datetime:
 
 def _as_text(value: datetime) -> str:
     return value.isoformat()
+
+
+def _is_older_than(raw: Any, cutoff: datetime) -> bool:
+    """True only for a parseable aware timestamp before ``cutoff``.
+
+    Retention pruning fails closed on timestamps it cannot
+    interpret: unparseable, naive (no offset to compare against
+    the UTC cutoff), non-text, and future values all keep the
+    row.  Deleting history on a guessed timestamp would be
+    irreversible, while keeping a row one sweep longer is not.
+    """
+    if not isinstance(raw, str):
+        return False
+    try:
+        parsed = datetime.fromisoformat(raw)
+    except ValueError:
+        return False
+    if parsed.tzinfo is None:
+        return False
+    return parsed < cutoff
 
 
 def _migrate_agent_tasks(connection: sqlite3.Connection) -> None:
@@ -3123,6 +3164,184 @@ class SQLiteRepository:
             finalized += 1 if changed else 0
         counts["approvals_finalized"] = finalized
         return counts
+
+    def prune_terminal_history(
+        self,
+        retention_days: int,
+        *,
+        dry_run: bool = False,
+        now: datetime | None = None,
+    ) -> dict[str, int]:
+        """Delete terminal history older than ``retention_days``.
+
+        This is the opt-in bound on long-term growth of tasks,
+        approvals, and messages; nothing calls it unless an
+        operator configured ``AGENT_RETENTION_DAYS`` or ran the
+        ``prune`` CLI with an explicit ``--days``.  A row is
+        prunable only when its terminal timestamp is strictly
+        older than ``now - retention_days``:
+
+        - terminal (``completed``/``failed``) tasks, by
+          ``finished_at`` (falling back to ``updated_at`` for
+          legacy rows), together with all of their approvals;
+        - terminal (``approved``/``rejected``/``failed``)
+          approvals by ``updated_at``, but only when their task
+          is also terminal or already gone — an approval whose
+          task is still ``awaiting_approval`` carries the
+          recorded outcome finalization reads, so it is kept
+          however old it is;
+        - messages by ``created_at``, but only in conversations
+          with no active task and no ``pending``/``executing``
+          approval, so a live turn never loses history from
+          under itself.
+
+        Safety boundaries: ``pending``/``running``/
+        ``awaiting_approval`` tasks and ``pending``/``executing``
+        approvals are never deleted, and a terminal task that
+        still carries such an approval is kept whole (deleting
+        the task would have to cascade into the live approval).
+        Conversation rows are always retained — pruning empties
+        old history, it does not remove the conversation — and
+        tool idempotency records are never touched here; they
+        keep their own deduplication-window retention (see
+        ``_prune_expired_tool_operations``).  Rows whose
+        timestamp is unparseable, naive, or in the future are
+        kept (see ``_is_older_than``).
+
+        Selection parses timestamps in Python rather than
+        comparing ISO text in SQL, so offsets and malformed
+        values are judged exactly; at this starter's scale the
+        candidate scan is a few id/timestamp columns.  A real
+        run selects and deletes in one immediate transaction,
+        so it is atomic against other processes (the CLI is
+        safe while the service runs) and a failure midway rolls
+        every delete back.  ``dry_run`` runs the identical
+        selection in a read snapshot and deletes nothing, so
+        its counts are exactly what a real run at that moment
+        would delete.  Returns per-table counts keyed
+        ``approvals``/``tasks``/``messages`` (deletion order).
+        Deletion is irreversible; take a backup first if the
+        history might still be needed.
+        """
+        days = validate_retention_days(retention_days)
+        now_datetime = _utcnow() if now is None else now
+        if now_datetime.tzinfo is None:
+            raise ValueError("now must be timezone-aware")
+        cutoff = now_datetime - timedelta(days=days)
+
+        def operation(connection: sqlite3.Connection) -> dict[str, int]:
+            active_approval_task_ids = {
+                row["task_id"]
+                for row in connection.execute(
+                    """
+                    SELECT DISTINCT task_id FROM tool_approvals
+                    WHERE status IN ('pending', 'executing')
+                    """
+                ).fetchall()
+            }
+            task_ids = [
+                row["id"]
+                for row in connection.execute(
+                    """
+                    SELECT id, finished_at, updated_at
+                    FROM agent_tasks
+                    WHERE status IN ('completed', 'failed')
+                    """
+                ).fetchall()
+                if row["id"] not in active_approval_task_ids
+                and _is_older_than(
+                    row["finished_at"] or row["updated_at"], cutoff
+                )
+            ]
+            prunable_task_ids = set(task_ids)
+            approval_ids = [
+                row["id"]
+                for row in connection.execute(
+                    """
+                    SELECT tool_approvals.id AS id,
+                           tool_approvals.task_id AS task_id,
+                           tool_approvals.updated_at AS updated_at,
+                           agent_tasks.status AS task_status
+                    FROM tool_approvals
+                    LEFT JOIN agent_tasks
+                      ON agent_tasks.id = tool_approvals.task_id
+                    WHERE tool_approvals.status IN (
+                        'approved', 'rejected', 'failed'
+                    )
+                    """
+                ).fetchall()
+                if row["task_id"] in prunable_task_ids
+                or (
+                    row["task_status"]
+                    in (None, "completed", "failed")
+                    and _is_older_than(row["updated_at"], cutoff)
+                )
+            ]
+            message_ids = [
+                row["id"]
+                for row in connection.execute(
+                    """
+                    SELECT messages.id AS id,
+                           messages.created_at AS created_at
+                    FROM messages
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM agent_tasks
+                        WHERE agent_tasks.conversation_id
+                              = messages.conversation_id
+                          AND agent_tasks.status IN (
+                              'pending', 'running',
+                              'awaiting_approval'
+                          )
+                    )
+                    AND NOT EXISTS (
+                        SELECT 1 FROM tool_approvals
+                        WHERE tool_approvals.conversation_id
+                              = messages.conversation_id
+                          AND tool_approvals.status IN (
+                              'pending', 'executing'
+                          )
+                    )
+                    """
+                ).fetchall()
+                if _is_older_than(row["created_at"], cutoff)
+            ]
+            counts = {
+                "approvals": len(approval_ids),
+                "tasks": len(task_ids),
+                "messages": len(message_ids),
+            }
+            if dry_run:
+                return counts
+            # Approvals before tasks (foreign key), chunked so
+            # the IN list stays far below SQLite's bound-variable
+            # limit however much history is being pruned.
+            for table, ids in (
+                ("tool_approvals", approval_ids),
+                ("agent_tasks", task_ids),
+                ("messages", message_ids),
+            ):
+                deleted = 0
+                for start in range(0, len(ids), 500):
+                    chunk = ids[start : start + 500]
+                    placeholders = ", ".join("?" for _ in chunk)
+                    deleted += connection.execute(
+                        f"DELETE FROM {table} "
+                        f"WHERE id IN ({placeholders})",
+                        tuple(chunk),
+                    ).rowcount
+                if deleted != len(ids):
+                    # The immediate transaction excludes other
+                    # writers, so a short delete means the
+                    # selection and the delete disagree; roll
+                    # everything back rather than report counts
+                    # that did not happen.
+                    raise PersistenceError(
+                        "retention prune deleted an unexpected "
+                        "number of rows"
+                    )
+            return counts
+
+        return self._transaction(operation, immediate=not dry_run)
 
     @staticmethod
     def _conversation_from_row(row: sqlite3.Row) -> ConversationRecord:
