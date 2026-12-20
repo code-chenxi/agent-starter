@@ -81,6 +81,12 @@ class ToolApprovalRecord(BaseModel):
     updated_at: datetime
     expires_at: datetime | None = None
     decided_at: datetime | None = None
+    # Audit principal of the approve/reject decision: a token
+    # fingerprint when API authentication is enabled, "anonymous"
+    # when it is not.  None while pending, for system-terminalized
+    # approvals (expiry/interruption), and for rows decided before
+    # this column existed.  Never a plaintext credential.
+    decided_by: str | None = None
 
 
 class ToolIdempotencyRecord(BaseModel):

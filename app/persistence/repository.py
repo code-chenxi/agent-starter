@@ -95,7 +95,8 @@ CREATE TABLE IF NOT EXISTS tool_approvals (
     updated_at TEXT NOT NULL,
     expires_at TEXT,
     operation_key TEXT,
-    decided_at TEXT
+    decided_at TEXT,
+    decided_by TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_approvals_task
@@ -204,6 +205,31 @@ def validate_idempotency_retention_seconds(value: int) -> int:
             f"{MAX_IDEMPOTENCY_RETENTION_SECONDS}"
         )
     return value
+
+
+def validate_decided_by(value: str | None) -> str | None:
+    """Return the normalized audit principal or raise ``ValueError``.
+
+    ``None`` means no human decision is being recorded (system
+    terminalization, legacy rows).  A recorded principal is a short
+    label — ``anonymous`` or a token fingerprint — never a
+    credential: bounded length and no control characters keep it
+    safe to store, return, and log.  The value is never echoed in
+    the error.
+    """
+    if value is None:
+        return None
+    if (
+        not isinstance(value, str)
+        or not value.strip()
+        or len(value) > 128
+        or any(ord(char) < 0x20 or ord(char) == 0x7F for char in value)
+    ):
+        raise ValueError(
+            "decided_by must be a non-blank label of at most 128 "
+            "characters without control characters"
+        )
+    return value.strip()
 
 
 class PersistenceError(Exception):
@@ -365,7 +391,10 @@ def _migrate_tool_approvals(
     connection: sqlite3.Connection,
     approval_ttl_seconds: int,
 ) -> None:
-    """Add ``expires_at`` to pre-TTL databases and backfill it.
+    """Add later ``tool_approvals`` columns to older databases.
+
+    ``expires_at`` is backfilled (see below); ``operation_key`` and
+    ``decided_by`` stay NULL on legacy rows.
 
     Legacy rows get ``created_at + TTL`` so a pending approval parked
     before the upgrade expires on the same schedule as a new one
@@ -389,6 +418,13 @@ def _migrate_tool_approvals(
         # the interrupted/unknown-outcome reconciliation semantics.
         connection.execute(
             "ALTER TABLE tool_approvals ADD COLUMN operation_key TEXT"
+        )
+    if "decided_by" not in columns:
+        # Audit principal for the approve/reject decision.  Legacy
+        # rows stay NULL: who decided them was never recorded and
+        # must not be fabricated after the fact.
+        connection.execute(
+            "ALTER TABLE tool_approvals ADD COLUMN decided_by TEXT"
         )
     rows = connection.execute(
         """
@@ -1394,6 +1430,8 @@ class SQLiteRepository:
     def claim_approval(
         self,
         approval_id: str,
+        *,
+        decided_by: str | None = None,
     ) -> tuple[ToolApprovalRecord | None, bool]:
         """Claim a pending approval for execution, atomically.
 
@@ -1403,7 +1441,14 @@ class SQLiteRepository:
         side wins and the loser re-reads the winner's outcome:
         ``claimed=False`` with the decided approval, never a
         persistence failure for a race that resolved cleanly.
+
+        The claim is the approve decision point, so ``decided_by``
+        is recorded here: it survives a crash during execution and
+        the interrupted-work reconciliation that follows.  An
+        approval that expires instead is system-terminalized and
+        keeps ``decided_by`` NULL.
         """
+        decided_by = validate_decided_by(decided_by)
         now_datetime = _utcnow()
         now = _as_text(now_datetime)
 
@@ -1424,7 +1469,8 @@ class SQLiteRepository:
             changed = connection.execute(
                 """
                 UPDATE tool_approvals
-                SET status = 'executing', updated_at = ?
+                SET status = 'executing', updated_at = ?,
+                    decided_by = COALESCE(decided_by, ?)
                 WHERE id = ? AND status = 'pending'
                   AND EXISTS (
                       SELECT 1
@@ -1433,7 +1479,7 @@ class SQLiteRepository:
                         AND agent_tasks.status = 'awaiting_approval'
                   )
                 """,
-                (now, approval_id),
+                (now, decided_by, approval_id),
             )
             return changed.rowcount == 1
 
@@ -1446,13 +1492,16 @@ class SQLiteRepository:
         *,
         error_code: str,
         error_message: str,
+        decided_by: str | None = None,
     ) -> ToolApprovalRecord | None:
+        decided_by = validate_decided_by(decided_by)
         now = _as_text(_utcnow())
         self._execute(
             """
             UPDATE tool_approvals
             SET status = 'failed', error_code = ?, error_message = ?,
-                updated_at = ?, decided_at = ?
+                updated_at = ?, decided_at = ?,
+                decided_by = COALESCE(decided_by, ?)
             WHERE id = ? AND status = 'pending'
               AND NOT EXISTS (
                   SELECT 1
@@ -1466,6 +1515,7 @@ class SQLiteRepository:
                 error_message,
                 now,
                 now,
+                decided_by,
                 approval_id,
             ),
         )
@@ -1479,15 +1529,18 @@ class SQLiteRepository:
         result: str | None = None,
         error_code: str | None = None,
         error_message: str | None = None,
+        decided_by: str | None = None,
     ) -> ToolApprovalRecord | None:
         if status not in {"approved", "failed"}:
             raise ValueError("approval can only finish as approved or failed")
+        decided_by = validate_decided_by(decided_by)
         now = _as_text(_utcnow())
         self._execute(
             """
             UPDATE tool_approvals
             SET status = ?, result = ?, error_code = ?, error_message = ?,
-                updated_at = ?, decided_at = ?
+                updated_at = ?, decided_at = ?,
+                decided_by = COALESCE(decided_by, ?)
             WHERE id = ? AND status = 'executing'
             """,
             (
@@ -1497,6 +1550,7 @@ class SQLiteRepository:
                 error_message,
                 now,
                 now,
+                decided_by,
                 approval_id,
             ),
         )
@@ -1693,6 +1747,7 @@ class SQLiteRepository:
         error_message: str | None = None,
         duration_ms: float | None = None,
         max_argument_chars: int = 20_000,
+        decided_by: str | None = None,
     ) -> tuple[ToolApprovalRecord | None, AgentTaskRecord | None, bool]:
         """Finish an executing approval and finalize its task atomically.
 
@@ -1709,6 +1764,7 @@ class SQLiteRepository:
         """
         if status not in {"approved", "failed"}:
             raise ValueError("approval can only finish as approved or failed")
+        decided_by = validate_decided_by(decided_by)
         now = _as_text(_utcnow())
 
         def operation(
@@ -1718,7 +1774,8 @@ class SQLiteRepository:
                 """
                 UPDATE tool_approvals
                 SET status = ?, result = ?, error_code = ?,
-                    error_message = ?, updated_at = ?, decided_at = ?
+                    error_message = ?, updated_at = ?, decided_at = ?,
+                    decided_by = COALESCE(decided_by, ?)
                 WHERE id = ? AND status = 'executing'
                 """,
                 (
@@ -1728,6 +1785,7 @@ class SQLiteRepository:
                     error_message,
                     now,
                     now,
+                    decided_by,
                     approval_id,
                 ),
             )
@@ -1954,6 +2012,7 @@ class SQLiteRepository:
         error_message: str = "User rejected the pending tool action",
         stale_error_code: str = "TOOL_APPROVAL_STALE",
         stale_error_message: str = "task is no longer awaiting approval",
+        decided_by: str | None = None,
     ) -> tuple[ToolApprovalRecord | None, AgentTaskRecord | None, bool]:
         """Resolve a pending approval rejection in one transaction.
 
@@ -1972,7 +2031,11 @@ class SQLiteRepository:
         observes ``executing``/decided and returns it unchanged)
         or waits and then observes the rejection.  Losing the race
         is a decision outcome, never a persistence failure.
+        ``decided_by`` is recorded on the rejection (and on the
+        stale failure a reject attempt causes); an approval that
+        expires instead keeps it NULL, as expiry is not a decision.
         """
+        decided_by = validate_decided_by(decided_by)
         now_datetime = _utcnow()
         now = _as_text(now_datetime)
 
@@ -2006,7 +2069,8 @@ class SQLiteRepository:
                     UPDATE tool_approvals
                     SET status = 'rejected', error_code = NULL,
                         error_message = NULL, updated_at = ?,
-                        decided_at = ?
+                        decided_at = ?,
+                        decided_by = COALESCE(decided_by, ?)
                     WHERE id = ? AND status = 'pending'
                       AND EXISTS (
                           SELECT 1
@@ -2015,7 +2079,7 @@ class SQLiteRepository:
                             AND agent_tasks.status = 'awaiting_approval'
                       )
                     """,
-                    (now, now, approval_id),
+                    (now, now, decided_by, approval_id),
                 )
                 if changed.rowcount != 1:
                     raise PersistenceError(
@@ -2049,7 +2113,8 @@ class SQLiteRepository:
                 """
                 UPDATE tool_approvals
                 SET status = 'failed', error_code = ?,
-                    error_message = ?, updated_at = ?, decided_at = ?
+                    error_message = ?, updated_at = ?, decided_at = ?,
+                    decided_by = COALESCE(decided_by, ?)
                 WHERE id = ? AND status = 'pending'
                   AND NOT EXISTS (
                       SELECT 1
@@ -2063,6 +2128,7 @@ class SQLiteRepository:
                     stale_error_message,
                     now,
                     now,
+                    decided_by,
                     approval_id,
                 ),
             )
@@ -2533,6 +2599,11 @@ class SQLiteRepository:
                 decided_at=(
                     datetime.fromisoformat(row["decided_at"])
                     if row["decided_at"]
+                    else None
+                ),
+                decided_by=(
+                    row["decided_by"]
+                    if "decided_by" in row.keys()
                     else None
                 ),
             )
