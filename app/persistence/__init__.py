@@ -7,6 +7,7 @@ from app.persistence.models import (
     ConversationRecord,
     ConversationSnapshot,
     StoredMessage,
+    TaskListSummaryRecord,
     ToolApprovalRecord,
     ToolIdempotencyRecord,
 )
@@ -28,6 +29,7 @@ __all__ = [
     "PersistenceError",
     "SQLiteRepository",
     "StoredMessage",
+    "TaskListSummaryRecord",
     "ToolApprovalRecord",
     "ToolIdempotencyRecord",
 ]
