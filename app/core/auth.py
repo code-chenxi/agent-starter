@@ -64,9 +64,12 @@ def decision_principal(api_token: str | None) -> str:
 class ApiTokenAuthMiddleware:
     """Pure ASGI gate checked before the body is read.
 
-    Added after ``RequestContextMiddleware`` so it runs outermost:
-    an unauthenticated request is rejected before its body is
-    buffered.  For the 401 it establishes the request id itself
+    Installed outside ``RateLimitMiddleware`` and
+    ``RequestContextMiddleware`` (inside metrics and, when
+    configured, CORS -- preflights are answered there and never
+    reach this gate): an unauthenticated actual request is
+    rejected before its body is buffered and consumes no
+    rate-limit quota.  For the 401 it establishes the request id itself
     (the inner middleware never runs) so the envelope, header, and
     log line correlate exactly like every other response.  Neither
     the presented nor the configured token is ever logged or
