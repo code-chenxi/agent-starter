@@ -27,6 +27,7 @@ from app.agent.runtime import (
 )
 from app.core.auth import ANONYMOUS_PRINCIPAL
 from app.core.errors import agent_step_error_spec
+from app.observability.context import bind_task_id
 from app.observability.logging import log_event
 from app.observability.metrics import MetricsRegistry
 from app.persistence import (
@@ -207,6 +208,28 @@ class ApprovalService:
         if approval is None:
             raise ApprovalNotFoundError(approval_id)
 
+        # Bind the parked task's id for execution and decision
+        # logging: request_id stays the decision request's id,
+        # task_id links back to the run that parked the call.
+        # Binding starts after the claim so no pre-read can
+        # lazy-expire the approval ahead of the claim's own
+        # expiry/decided_by handling.
+        with bind_task_id(approval.task_id):
+            return await self._approve_after_claim(
+                approval,
+                claimed,
+                approval_id=approval_id,
+                decided_by=decided_by,
+            )
+
+    async def _approve_after_claim(
+        self,
+        approval: ToolApprovalRecord,
+        claimed: bool,
+        *,
+        approval_id: str,
+        decided_by: str,
+    ) -> tuple[ToolApprovalRecord, AgentTaskRecord | None]:
         if not claimed:
             if approval.status == "pending":
                 approval = (
@@ -260,6 +283,7 @@ class ApprovalService:
         error_code: str | None = None
         error_message: str | None = None
         operation_key: str | None = None
+        exception_type: str | None = None
         try:
             spec = self.registry.get(approval.tool_name)
             if spec.side_effect:
@@ -310,6 +334,8 @@ class ApprovalService:
             self._cancel_quietly(approval, operation_key)
             raise
         except Exception as exc:
+            # Type only: the message may embed argument values.
+            exception_type = type(exc).__name__
             status = "failed"
             error_code, error_message = _execution_failure(exc)
 
@@ -333,6 +359,26 @@ class ApprovalService:
             )
         )
         assert approval is not None
+        # Exactly one decision log per claimed approve, after
+        # the decision transaction lands; idempotent repeats
+        # take the not-claimed path and do not re-log.  The
+        # argument count is logged, never the arguments or the
+        # decided_by principal.
+        log_event(
+            logger,
+            logging.INFO if status == "approved" else logging.WARNING,
+            "approval.decided",
+            approval_id=approval.id,
+            task_id=approval.task_id,
+            conversation_id=approval.conversation_id,
+            decision="approve",
+            tool=approval.tool_name,
+            status=approval.status,
+            error_code=error_code,
+            exception_type=exception_type,
+            duration_ms=duration_ms,
+            argument_count=len(approval.arguments),
+        )
         return approval, task
 
     async def _execute_once(
@@ -376,6 +422,17 @@ class ApprovalService:
                 error_code, error_message = _unknown_outcome_failure()
             else:
                 error_code, error_message = _execution_failure(exc)
+            log_event(
+                logger,
+                logging.WARNING,
+                "approval.tool.failed",
+                approval_id=approval.id,
+                task_id=approval.task_id,
+                tool=approval.tool_name,
+                error_code=error_code,
+                exception_type=type(exc).__name__,
+                argument_count=len(approval.arguments),
+            )
             self.repository.finish_tool_operation(
                 operation_key,
                 status="failed",
@@ -420,6 +477,8 @@ class ApprovalService:
                 "persistence.failed",
                 operation="cancel_approval_execution",
                 approval_id=approval.id,
+                task_id=approval.task_id,
+                tool=approval.tool_name,
                 error_code="CLIENT_DISCONNECTED",
             )
             return
@@ -429,6 +488,8 @@ class ApprovalService:
             "approval.execution.cancelled",
             approval_id=approval.id,
             task_id=approval.task_id,
+            tool=approval.tool_name,
+            argument_count=len(approval.arguments),
         )
 
     def reject(
@@ -455,4 +516,22 @@ class ApprovalService:
             and approval.status == "rejected"
         ):
             self.metrics.record_approval("rejected")
+        if _changed:
+            # One decision log per transitioned reject (a stale
+            # approval transitioned to failed included), with
+            # the argument count but never the arguments or the
+            # decided_by principal.
+            log_event(
+                logger,
+                logging.INFO,
+                "approval.decided",
+                approval_id=approval.id,
+                task_id=approval.task_id,
+                conversation_id=approval.conversation_id,
+                decision="reject",
+                tool=approval.tool_name,
+                status=approval.status,
+                error_code=approval.error_code,
+                argument_count=len(approval.arguments),
+            )
         return approval, task
