@@ -77,6 +77,18 @@ REFUSAL_MARKERS = (
 )
 CONTEXT_BUDGET_CHARS = 5000
 SOURCE_BUDGET_CHARS = 1200
+# Cap for the "[S<n>] source > heading" label charged against the
+# context budget.  Headings and source paths are author-controlled and
+# unbounded; without a cap one overlong heading can exceed the whole
+# budget and starve every source's content.  Only the prompt label is
+# truncated -- citation metadata stays exact.
+HEADER_BUDGET_CHARS = 240
+
+
+def _truncate_label(label: str, budget: int = HEADER_BUDGET_CHARS) -> str:
+    if len(label) <= budget:
+        return label
+    return label[: budget - 1].rstrip() + "…"
 
 
 def _ground_answer(
@@ -183,7 +195,8 @@ class RagService:
             ref = f"S{len(citations) + 1}"
             citation = _citation_from_hit(ref, hit)
             heading = f" > {citation.heading}" if citation.heading else ""
-            header = f"[{ref}] {citation.source}{heading}\n"
+            label = _truncate_label(f"{citation.source}{heading}")
+            header = f"[{ref}] {label}\n"
             separator = 2 if source_blocks else 0
             remaining = (
                 CONTEXT_BUDGET_CHARS - used - separator - len(header)
@@ -226,6 +239,19 @@ class RagService:
             )
 
         citations, context = self._select_context(hits)
+        if not citations:
+            # Retrieval matched but nothing fit the context budget.
+            # Abstain instead of indexing citations[0] in mock mode
+            # or prompting a real model with an empty context.
+            return RagQueryResult(
+                question=question,
+                status="insufficient_evidence",
+                answer=INSUFFICIENT_EVIDENCE_ANSWER,
+                citations=[],
+                retrieved_count=len(hits),
+                model_calls=0,
+                usage=ModelUsage(),
+            )
         if self.model_client.mode == "mock":
             top_hit, top_citation = hits[0], citations[0]
             answer = f"{top_hit.snippet} [{top_citation.ref}]"
