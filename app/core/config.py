@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ipaddress
 import math
+from numbers import Integral, Real
 import os
 import unicodedata
 from collections.abc import Mapping
@@ -111,6 +112,73 @@ def validate_model_name(value: str) -> str:
     return _validate_model_text(value, "model_name")
 
 
+def _finite_float(value: float) -> float | None:
+    """Return ``value`` as a finite float, or None if it is not one.
+
+    Booleans and non-numeric values are rejected even though some
+    would survive a bare comparison, and integers too large for a
+    float are rejected instead of overflowing during conversion.
+    """
+    if isinstance(value, bool) or not isinstance(value, Real):
+        return None
+    try:
+        normalized = float(value)
+    except (OverflowError, ValueError):
+        return None
+    return normalized if math.isfinite(normalized) else None
+
+
+def validate_model_timeout_seconds(value: float) -> float:
+    """Return the normalized model timeout or raise ``ValueError``.
+
+    Shared by ``Settings`` and direct client construction so both
+    paths accept exactly the same values: a finite, positive
+    number of seconds (never bool, NaN, or infinity, which httpx
+    would otherwise receive unchecked).
+    """
+    normalized = _finite_float(value)
+    if normalized is None or normalized <= 0:
+        raise ValueError(
+            "model_timeout_seconds must be a finite number "
+            "greater than zero"
+        )
+    return normalized
+
+
+def validate_model_max_attempts(value: int) -> int:
+    """Return the normalized attempt cap or raise ``ValueError``.
+
+    Shared by ``Settings`` and direct client construction: an
+    integer between 1 and 5, with bool and float values rejected
+    instead of slipping through a bare range comparison.
+    """
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, Integral)
+        or not 1 <= value <= 5
+    ):
+        raise ValueError(
+            "model_max_attempts must be an integer between 1 and 5"
+        )
+    return int(value)
+
+
+def validate_model_retry_backoff_seconds(value: float) -> float:
+    """Return the normalized retry backoff or raise ``ValueError``.
+
+    Shared by ``Settings`` and direct client construction: a
+    finite number of seconds between 0 and 10, never bool, NaN,
+    or infinity.
+    """
+    normalized = _finite_float(value)
+    if normalized is None or not 0 <= normalized <= 10:
+        raise ValueError(
+            "model_retry_backoff_seconds must be a finite number "
+            "between 0 and 10"
+        )
+    return normalized
+
+
 def _read_positive_float(
     source: Mapping[str, str], key: str, default: float
 ) -> float:
@@ -195,9 +263,11 @@ class Settings:
             raise ValueError(
                 f"model_mode must be one of {sorted(VALID_MODEL_MODES)}"
             )
+        # model_timeout_seconds, model_max_attempts, and
+        # model_retry_backoff_seconds are validated and normalized
+        # by the shared validate_model_* helpers below, the same
+        # gates direct client construction uses.
         for name in (
-            "model_timeout_seconds",
-            "model_retry_backoff_seconds",
             "tool_timeout_seconds",
             "prompt_cost_per_million",
             "completion_cost_per_million",
@@ -206,7 +276,6 @@ class Settings:
             if isinstance(value, bool) or not math.isfinite(value):
                 raise ValueError(f"{name} must be a finite number")
         for name in (
-            "model_max_attempts",
             "max_agent_steps",
             "max_tool_calls_per_turn",
             "max_tool_result_chars",
@@ -217,14 +286,23 @@ class Settings:
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int):
                 raise ValueError(f"{name} must be an integer")
-        if self.model_timeout_seconds <= 0:
-            raise ValueError("model_timeout_seconds must be greater than zero")
-        if not 1 <= self.model_max_attempts <= 5:
-            raise ValueError("model_max_attempts must be between 1 and 5")
-        if not 0 <= self.model_retry_backoff_seconds <= 10:
-            raise ValueError(
-                "model_retry_backoff_seconds must be between 0 and 10"
-            )
+        object.__setattr__(
+            self,
+            "model_timeout_seconds",
+            validate_model_timeout_seconds(self.model_timeout_seconds),
+        )
+        object.__setattr__(
+            self,
+            "model_max_attempts",
+            validate_model_max_attempts(self.model_max_attempts),
+        )
+        object.__setattr__(
+            self,
+            "model_retry_backoff_seconds",
+            validate_model_retry_backoff_seconds(
+                self.model_retry_backoff_seconds
+            ),
+        )
         if not 0 < self.tool_timeout_seconds <= 300:
             raise ValueError("tool_timeout_seconds must be between 0 and 300")
         if not math.isfinite(self.prompt_cost_per_million) or (
