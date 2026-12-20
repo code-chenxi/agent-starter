@@ -85,6 +85,7 @@ class Settings:
     max_agent_steps: int = 6
     max_tool_calls_per_turn: int = 8
     max_tool_result_chars: int = 20_000
+    max_tool_argument_chars: int = 20_000
     database_path: str = "data/agent.db"
     knowledge_dir: str = "knowledge"
     orchestrator: str = "manual"
@@ -110,6 +111,7 @@ class Settings:
             "max_agent_steps",
             "max_tool_calls_per_turn",
             "max_tool_result_chars",
+            "max_tool_argument_chars",
         ):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int):
@@ -145,6 +147,10 @@ class Settings:
         if not 512 <= self.max_tool_result_chars <= 1_000_000:
             raise ValueError(
                 "max_tool_result_chars must be between 512 and 1000000"
+            )
+        if not 512 <= self.max_tool_argument_chars <= 1_000_000:
+            raise ValueError(
+                "max_tool_argument_chars must be between 512 and 1000000"
             )
         normalized_orchestrator = self.orchestrator.strip().lower()
         if normalized_orchestrator not in VALID_ORCHESTRATORS:
@@ -223,6 +229,13 @@ class Settings:
             max_tool_result_chars=_read_bounded_int(
                 source,
                 "AGENT_MAX_TOOL_RESULT_CHARS",
+                20_000,
+                512,
+                1_000_000,
+            ),
+            max_tool_argument_chars=_read_bounded_int(
+                source,
+                "AGENT_MAX_TOOL_ARGUMENT_CHARS",
                 20_000,
                 512,
                 1_000_000,
