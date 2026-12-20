@@ -57,6 +57,50 @@ MAX_RETRY_AFTER_SECONDS = 30.0
 # by default) while still bounding worst-case memory per call.
 MAX_PROVIDER_RESPONSE_BYTES = 4 * 1024 * 1024
 
+# Longest integer literal accepted anywhere in a provider payload.
+# 1000 digits is far beyond any legitimate tool argument (64-bit
+# ids, timestamps, 256-bit hashes) while keeping conversion cost
+# and later re-serialization bounded.  The cap is enforced here
+# rather than relying on the interpreter's int-string conversion
+# limit, which is configurable and raises a plain ValueError that
+# is not a JSONDecodeError.
+MAX_JSON_INTEGER_DIGITS = 1000
+
+
+def _reject_json_constant(value: str) -> Any:
+    # Python's json accepts NaN/Infinity/-Infinity even though they
+    # are not JSON; a non-finite float must never reach tool
+    # arguments or usage accounting.
+    raise ValueError(f"non-finite JSON number: {value}")
+
+
+def _parse_json_float(text: str) -> float:
+    value = float(text)
+    if not math.isfinite(value):
+        # A legal literal such as 1e999 overflows to infinity.
+        raise ValueError("JSON number is outside the finite float range")
+    return value
+
+
+def _parse_json_int(text: str) -> int:
+    if len(text.lstrip("-")) > MAX_JSON_INTEGER_DIGITS:
+        raise ValueError("JSON integer literal is too large")
+    return int(text)
+
+
+def _loads_strict_json(raw: str | bytes) -> Any:
+    """Parse provider JSON, rejecting non-finite/oversized numbers.
+
+    Every rejection is a ValueError so callers classify it with the
+    rest of malformed provider output.
+    """
+    return json.loads(
+        raw,
+        parse_constant=_reject_json_constant,
+        parse_float=_parse_json_float,
+        parse_int=_parse_json_int,
+    )
+
 
 def parse_retry_after(value: str | None) -> float | None:
     """Parse a Retry-After header into seconds to wait, or None.
@@ -266,7 +310,7 @@ class OpenAICompatibleClient(ModelClient):
             raise ModelTransientError("model provider is unreachable") from exc
 
         try:
-            body = json.loads(raw_body)
+            body = _loads_strict_json(raw_body)
         except RecursionError:
             # A body under the size limit can still nest deeply
             # enough to exhaust the parser stack.  That is invalid
@@ -426,7 +470,7 @@ class OpenAICompatibleClient(ModelClient):
             raw_arguments = function.get("arguments", "{}")
             if isinstance(raw_arguments, str):
                 try:
-                    arguments = json.loads(raw_arguments or "{}")
+                    arguments = _loads_strict_json(raw_arguments or "{}")
                 except RecursionError:
                     # Same parser-stack exhaustion as the body
                     # parse, one level down: classify as invalid
@@ -436,7 +480,12 @@ class OpenAICompatibleClient(ModelClient):
                     raise ModelResponseError(
                         "tool call arguments are nested too deeply"
                     ) from None
-                except json.JSONDecodeError as exc:
+                except ValueError as exc:
+                    # ValueError, not just JSONDecodeError: strict
+                    # number rejection (non-finite literals,
+                    # oversized integers) raises plain ValueError
+                    # and must be classified the same way instead
+                    # of escaping as a bare crash.
                     raise ModelResponseError(
                         "tool call arguments are not valid JSON"
                     ) from exc
