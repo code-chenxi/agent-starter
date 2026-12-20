@@ -86,6 +86,21 @@ class ConversationCreate(BaseModel):
     title: str | None = Field(default=None, max_length=200)
 
 
+class ConversationRename(BaseModel):
+    # Same 200-character bound as creation, but a rename must name
+    # an actual title: blank input is rejected instead of falling
+    # back to the creation default.
+    title: str = Field(max_length=200)
+
+    @field_validator("title")
+    @classmethod
+    def title_must_not_be_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("title must not be blank")
+        return value
+
+
 def create_app(
     settings: Settings | None = None,
     *,
@@ -261,12 +276,18 @@ def create_app(
     def list_conversations(
         limit: int = Query(default=50, ge=1, le=200),
         offset: int = Query(default=0, ge=0, le=MAX_PAGINATION_OFFSET),
+        q: str | None = Query(default=None, max_length=200),
     ) -> list[dict]:
+        # q is a literal title-substring filter (wildcards escaped
+        # in the repository, term passed as a bound parameter);
+        # blank q lists everything.  Pagination and ordering are
+        # the same with or without the filter.
         conversations = repository_call(
             "list_conversations",
             lambda: active_repository.list_conversations(
                 limit=limit,
                 offset=offset,
+                query=q,
             ),
         )
         return [
@@ -325,6 +346,26 @@ def create_app(
             "tasks_total": tasks_total,
             "tasks_truncated": tasks_offset + len(tasks) < tasks_total,
         }
+
+    @application.patch("/conversations/{conversation_id}")
+    def rename_conversation(
+        conversation_id: str,
+        body: ConversationRename,
+    ) -> dict:
+        # Renaming bumps updated_at in the repository, so the
+        # conversation moves to the front of the listing.  Auth
+        # and rate-limit middleware cover this route like every
+        # non-health route.
+        conversation = repository_call(
+            "rename_conversation",
+            lambda: active_repository.rename_conversation(
+                conversation_id,
+                body.title,
+            ),
+        )
+        if conversation is None:
+            raise CONVERSATION_NOT_FOUND.to_http_exception()
+        return conversation.model_dump(mode="json")
 
     @application.delete("/conversations/{conversation_id}")
     def delete_conversation(conversation_id: str) -> dict:
