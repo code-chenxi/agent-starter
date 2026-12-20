@@ -139,6 +139,7 @@ def test_sse_disconnect_cancels_producer_for_both_orchestrators(orchestrator):
     [
         ("MODEL_PROVIDER_UNAVAILABLE", "model_provider"),
         ("TOOL_TIMEOUT", "tool_timeout"),
+        ("TOOL_OPERATION_OUTCOME_UNKNOWN", "tool_timeout"),
         ("CLIENT_DISCONNECTED", "client_disconnected"),
     ],
 )

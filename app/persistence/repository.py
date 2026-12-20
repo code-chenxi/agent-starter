@@ -830,7 +830,16 @@ class SQLiteRepository:
         operation_key: str | None = None,
         error_code: str,
         error_message: str,
+        operation_error_code: str | None = None,
+        operation_error_message: str | None = None,
     ) -> None:
+        """Fail an executing approval, its task, and its operation claim.
+
+        The operation claim may carry a different error than the
+        approval/task: cancellation is a known request outcome, while
+        a claimed side effect may still land afterwards, which the
+        caller records as an unknown outcome.
+        """
         now = _as_text(_utcnow())
 
         def operation(connection: sqlite3.Connection) -> None:
@@ -895,8 +904,8 @@ class SQLiteRepository:
                     WHERE operation_key = ? AND status = 'in_progress'
                     """,
                     (
-                        error_code,
-                        error_message,
+                        operation_error_code or error_code,
+                        operation_error_message or error_message,
                         now,
                         operation_key,
                     ),

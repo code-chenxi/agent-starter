@@ -122,6 +122,20 @@ def _execution_failure(exc: Exception) -> tuple[str, str]:
     return spec.code, spec.message
 
 
+def _unknown_outcome_failure() -> tuple[str, str]:
+    """Failure recorded when a side effect may still land.
+
+    A timed-out or cancelled synchronous handler keeps running in its
+    worker thread and may complete its side effect after the failure
+    is reported, and even an async handler may have acted before the
+    timeout.  The outcome is unknown, not a known failure: the claim
+    stays terminal so the effect is never re-executed, and the
+    recorded message tells the operator to verify instead of retry.
+    """
+    spec = agent_step_error_spec("TOOL_OPERATION_OUTCOME_UNKNOWN")
+    return spec.code, spec.message
+
+
 class ApprovalService:
     def __init__(
         self,
@@ -255,7 +269,10 @@ class ApprovalService:
                 approval.arguments,
             )
         except Exception as exc:
-            error_code, error_message = _execution_failure(exc)
+            if isinstance(exc, ToolTimeoutError):
+                error_code, error_message = _unknown_outcome_failure()
+            else:
+                error_code, error_message = _execution_failure(exc)
             self.repository.finish_tool_operation(
                 operation_key,
                 status="failed",
@@ -276,12 +293,22 @@ class ApprovalService:
         approval: ToolApprovalRecord,
         operation_key: str | None,
     ) -> None:
+        # The request outcome is known (the client went away), but a
+        # claimed side effect may still land from its worker thread,
+        # so its operation record gets the unknown-outcome failure.
+        operation_error_code, operation_error_message = (
+            _unknown_outcome_failure()
+            if operation_key is not None
+            else (None, None)
+        )
         try:
             self.repository.cancel_approval_execution(
                 approval.id,
                 operation_key=operation_key,
                 error_code="CLIENT_DISCONNECTED",
                 error_message="Client disconnected before completion",
+                operation_error_code=operation_error_code,
+                operation_error_message=operation_error_message,
             )
         except PersistenceError:
             log_event(

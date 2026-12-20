@@ -59,6 +59,22 @@ timeout, and timeout failures persist both the approval and task as failed with
 `TOOL_TIMEOUT`. Repeated requests for a timed-out side effect reuse the failed
 idempotency record instead of invoking the handler again.
 
+A timeout bounds how long the caller waits, not necessarily the work: a
+synchronous handler runs in a worker thread that neither timeout nor
+cancellation can terminate, so it may still land its side effect after the
+timeout is reported (an async handler may also have acted before the
+timeout). A timed-out side effect is therefore recorded as an unknown
+outcome, not a known failure: approval, task, and idempotency claim fail
+with `TOOL_OPERATION_OUTCOME_UNKNOWN` and a verify-before-retrying message,
+the claim stays terminal so the effect is never re-executed, and an
+identical retry replays the unknown outcome. Cancelling an approved
+side-effect execution records the same unknown outcome on the operation
+claim while the approval and task remain `CLIENT_DISCONNECTED`. The late
+completion or failure of an abandoned synchronous handler is logged (tool
+name and outcome only). Registering a `side_effect` tool without
+`requires_approval` fails fast, since only the approval path claims an
+idempotency record.
+
 ### Side-effect Idempotency
 
 Side-effect tools receive an operation key derived from the tool name and
@@ -142,6 +158,10 @@ Verification on 2026-12-19:
 
 - Idempotency covers registered side-effect tools and their human-approval
   path; it is not a general HTTP request replay cache.
+- A synchronous handler cannot be forcibly terminated by timeout or
+  cancellation; after a side-effect timeout the effect may still land, so
+  the recorded outcome is unknown and must be verified manually before any
+  retry with different arguments.
 - Concurrent identical side effects while the first claim is still
   `in_progress` fail explicitly instead of waiting for completion.
 - Cost uses configured token prices and does not include provider-specific

@@ -1,4 +1,6 @@
 import asyncio
+import logging
+import threading
 
 import pytest
 
@@ -12,6 +14,7 @@ from app.tools.registry import (
     ToolNotFoundError,
     ToolRegistry,
     ToolSpec,
+    ToolTimeoutError,
     TodoArguments,
     build_default_registry,
 )
@@ -41,6 +44,59 @@ def test_high_risk_tool_is_marked_for_approval():
 
     assert registry.get("delete_record").requires_approval is True
     assert registry.get("calculator").requires_approval is False
+
+
+def test_side_effect_tool_must_require_approval():
+    # Only the approval path claims an idempotency record, so a side
+    # effect without approval could execute repeatedly with no
+    # deduplication; registration must fail fast instead.
+    with pytest.raises(ValueError, match="must require approval"):
+        ToolSpec(
+            name="delete_record",
+            description="Ungated side effect.",
+            arguments_model=TodoArguments,
+            handler=lambda text: text,
+            side_effect=True,
+        )
+
+
+def test_sync_handler_late_failure_after_timeout_is_logged(caplog):
+    release = threading.Event()
+    finished = threading.Event()
+
+    def slow_failing(text: str) -> str:
+        release.wait(timeout=5)
+        finished.set()
+        raise RuntimeError("secret handler detail")
+
+    registry = ToolRegistry(default_timeout_seconds=0.01)
+    registry.register(
+        ToolSpec(
+            name="slow_failing",
+            description="Slow synchronous handler that fails late.",
+            arguments_model=TodoArguments,
+            handler=slow_failing,
+        )
+    )
+
+    async def scenario() -> None:
+        with pytest.raises(ToolTimeoutError):
+            await registry.execute_async(
+                "slow_failing",
+                {"text": "hello"},
+            )
+        release.set()
+        async with asyncio.timeout(5):
+            while not finished.is_set():
+                await asyncio.sleep(0.01)
+            await asyncio.sleep(0.05)
+
+    with caplog.at_level(logging.WARNING, logger="app.tools.registry"):
+        asyncio.run(scenario())
+
+    assert "finished after timeout/cancellation" in caplog.text
+    assert "outcome=failed (RuntimeError)" in caplog.text
+    assert "secret handler detail" not in caplog.text
 
 
 def test_registry_executes_valid_typed_arguments():
