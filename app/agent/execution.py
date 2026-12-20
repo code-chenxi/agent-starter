@@ -14,6 +14,7 @@ from app.agent.runtime import AgentModelCallError
 from app.agent.service import AgentService
 from app.core.errors import ErrorSpec, model_error_spec
 from app.models.base import ModelClientError
+from app.observability.context import bind_task_id
 from app.observability.logging import log_event
 from app.observability.metrics import AgentRunOutcome, MetricsRegistry
 from app.persistence import PersistenceError, SQLiteRepository
@@ -255,7 +256,44 @@ class AgentExecutionStore:
             async for event in self.stream(context, text, request_id):
                 yield event
 
+    def _log_approval_parked(
+        self,
+        context: ExecutionContext,
+        approval_id: str,
+        *,
+        request_id: str,
+        tool: str,
+        argument_count: int,
+    ) -> None:
+        # Logged only after the parking transaction lands, with
+        # the argument count but never the arguments themselves:
+        # the parked values are the human-review payload, not
+        # log material.
+        log_event(
+            logger,
+            logging.INFO,
+            "approval.parked",
+            request_id=request_id,
+            task_id=context.task_id,
+            approval_id=approval_id,
+            conversation_id=context.conversation_id,
+            tool=tool,
+            argument_count=argument_count,
+        )
+
     async def run(
+        self,
+        context: ExecutionContext,
+        text: str,
+        request_id: str,
+    ) -> AgentRunResult:
+        # Bind the task id for the whole turn so model, tool,
+        # and run logs correlate by task as well as by request;
+        # restored on completion, failure, or cancellation.
+        with bind_task_id(context.task_id):
+            return await self._run(context, text, request_id)
+
+    async def _run(
         self,
         context: ExecutionContext,
         text: str,
@@ -338,6 +376,13 @@ class AgentExecutionStore:
             context.approval_id = approval.id
             if self.metrics is not None:
                 self.metrics.record_approval("created")
+            self._log_approval_parked(
+                context,
+                approval.id,
+                request_id=request_id,
+                tool=approval_step.tool,
+                argument_count=len(approval_step.arguments),
+            )
             return result
 
         error = self.service.error_for(result)
@@ -379,6 +424,23 @@ class AgentExecutionStore:
         return result
 
     async def stream(
+        self,
+        context: ExecutionContext,
+        text: str,
+        request_id: str,
+    ) -> AsyncIterator[AgentEvent]:
+        with bind_task_id(context.task_id):
+            inner = self._stream(context, text, request_id)
+            try:
+                async for event in inner:
+                    yield event
+            finally:
+                # Closing this wrapper must run the inner
+                # stream's disconnect handling synchronously,
+                # not leave it to the async-generator finalizer.
+                await inner.aclose()
+
+    async def _stream(
         self,
         context: ExecutionContext,
         text: str,
@@ -460,6 +522,15 @@ class AgentExecutionStore:
                             context.approval_id = approval.id
                             if self.metrics is not None:
                                 self.metrics.record_approval("created")
+                            self._log_approval_parked(
+                                context,
+                                approval.id,
+                                request_id=request_id,
+                                tool=approval_step.tool,
+                                argument_count=len(
+                                    approval_step.arguments
+                                ),
+                            )
                             event.data["approval_id"] = approval.id
                             event.data["status"] = "approval_required"
                         else:

@@ -107,10 +107,15 @@ async def stream_with_disconnect(
                 PERSISTENCE_UNAVAILABLE.message,
                 "persistence_error",
             )
-        except Exception:
-            logger.exception(
-                "Unhandled streaming failure: request_id=%s",
-                request_id,
+        except Exception as exc:
+            # Type only: an unhandled failure's message may
+            # embed tool argument or model content.
+            log_event(
+                logger,
+                logging.ERROR,
+                "agent.stream.failed",
+                request_id=request_id,
+                exception_type=type(exc).__name__,
             )
             await emit_error(
                 "INTERNAL_ERROR",

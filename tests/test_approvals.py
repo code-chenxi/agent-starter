@@ -418,8 +418,8 @@ def test_sync_side_effect_landing_after_timeout_records_unknown_outcome(
     assert retried.error_code == "TOOL_OPERATION_OUTCOME_UNKNOWN"
     assert retried_task is not None
     assert retried_task.error_code == "TOOL_OPERATION_OUTCOME_UNKNOWN"
-    assert "finished after timeout/cancellation" in caplog.text
-    assert "outcome=completed" in caplog.text
+    assert "tool.handler.late_completion" in caplog.text
+    assert '"outcome":"completed"' in caplog.text
 
     repository.close()
 

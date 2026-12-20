@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import AsyncIterator
+from uuid import uuid4
 
 from app.agent.loop import AgentLoop
 from app.agent.models import AgentEvent, AgentRunResult
@@ -22,6 +23,7 @@ from app.core.errors import (
 )
 from app.frameworks.langgraph_adapter import LangGraphAgent
 from app.models.base import ModelClient, ModelClientError
+from app.observability.context import get_request_id
 from app.observability.logging import log_event
 from app.tools.registry import ToolRegistry
 
@@ -90,10 +92,47 @@ class AgentService:
         *,
         request_id: str | None = None,
     ) -> AgentRunResult:
+        # Resolve the id here, not only inside the loop, so the
+        # failure/cancellation logs below carry the same id the
+        # run itself used even when the caller passed none and
+        # no HTTP middleware bound one.
+        active_request_id = request_id or get_request_id() or uuid4().hex
         final_result: AgentRunResult | None = None
-        async for event in self.loop.stream(text, request_id=request_id):
-            if event.type == "done":
-                final_result = AgentRunResult.model_validate(event.data["result"])
+        try:
+            async for event in self.loop.stream(
+                text, request_id=active_request_id
+            ):
+                if event.type == "done":
+                    final_result = AgentRunResult.model_validate(
+                        event.data["result"]
+                    )
+        except AgentModelCallError as exc:
+            log_event(
+                logger,
+                logging.WARNING,
+                "agent.model.failed",
+                code=model_error_spec(exc.error).code,
+                request_id=exc.result.request_id,
+            )
+            raise
+        except asyncio.CancelledError:
+            log_event(
+                logger,
+                logging.INFO,
+                "agent.run.cancelled",
+                orchestrator=self.orchestrator,
+                request_id=active_request_id,
+            )
+            raise
+        except ModelClientError as exc:
+            log_event(
+                logger,
+                logging.WARNING,
+                "agent.model.failed",
+                code=model_error_spec(exc).code,
+                request_id=active_request_id,
+            )
+            raise
         if final_result is None:
             raise RuntimeError("Agent stream ended without a result")
         return final_result
@@ -104,8 +143,11 @@ class AgentService:
         *,
         request_id: str | None = None,
     ) -> AsyncIterator[AgentEvent]:
+        active_request_id = request_id or get_request_id() or uuid4().hex
         try:
-            async for event in self.loop.stream(text, request_id=request_id):
+            async for event in self.loop.stream(
+                text, request_id=active_request_id
+            ):
                 if event.type != "done":
                     yield event
                     continue
@@ -158,7 +200,7 @@ class AgentService:
                 logging.INFO,
                 "agent.run.cancelled",
                 orchestrator=self.orchestrator,
-                request_id=request_id,
+                request_id=active_request_id,
             )
             raise
         except ModelClientError as exc:
@@ -168,11 +210,11 @@ class AgentService:
                 logging.WARNING,
                 "agent.model.failed",
                 code=error.code,
-                request_id=request_id,
+                request_id=active_request_id,
             )
             error_event, done_event = self._model_failure_events(
                 exc,
-                request_id=request_id,
+                request_id=active_request_id,
             )
             yield error_event
             yield done_event

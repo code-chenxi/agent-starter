@@ -215,7 +215,10 @@ def test_loop_writes_structured_tool_and_run_logs(caplog):
     assert all(event["request_id"] == "request-123" for event in tool_events)
     assert all(event["status"] == "completed" for event in tool_events)
     assert all(event["duration_ms"] >= 0 for event in tool_events)
-    assert tool_events[0]["argument_keys"] == ["expr"]
+    # Parameter names are model-supplied content; only the
+    # count is logged.
+    assert tool_events[0]["argument_count"] == 1
+    assert all("argument_keys" not in event for event in tool_events)
     assert finish_event["tool_steps"] == 2
     assert finish_event["request_id"] == result.request_id
 

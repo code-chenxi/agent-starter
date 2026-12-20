@@ -1,4 +1,5 @@
 import asyncio
+import json
 import logging
 import threading
 
@@ -94,8 +95,15 @@ def test_sync_handler_late_failure_after_timeout_is_logged(caplog):
     with caplog.at_level(logging.WARNING, logger="app.tools.registry"):
         asyncio.run(scenario())
 
-    assert "finished after timeout/cancellation" in caplog.text
-    assert "outcome=failed (RuntimeError)" in caplog.text
+    events = [
+        json.loads(record.getMessage())
+        for record in caplog.records
+        if record.name == "app.tools.registry"
+    ]
+    assert events[-1]["event"] == "tool.handler.late_completion"
+    assert events[-1]["tool"] == "slow_failing"
+    assert events[-1]["outcome"] == "failed"
+    assert events[-1]["exception_type"] == "RuntimeError"
     assert "secret handler detail" not in caplog.text
 
 

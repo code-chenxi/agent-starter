@@ -260,14 +260,32 @@ def test_tool_exception_is_hidden_and_logged(caplog):
     client, _ = make_client(model=model, registry=registry)
     caplog.set_level(logging.ERROR, logger="app.agent.loop")
 
-    response = client.post("/agent", json={"text": "trigger failure"})
+    response = client.post(
+        "/agent",
+        headers={"X-Request-ID": "tool-failure-1"},
+        json={"text": "trigger failure"},
+    )
 
     assert response.status_code == 422
     assert error_payload(response)["code"] == TOOL_EXECUTION_ERROR["code"]
     assert internal_error not in response.text
-    assert any(record.name == "app.agent.loop" for record in caplog.records)
-    error_records = [record for record in caplog.records if record.exc_info]
-    assert isinstance(error_records[0].exc_info[1], RuntimeError)
+    # The failure is logged structured and correlated, with
+    # only the exception type: a handler message may embed
+    # argument values, so neither it nor a traceback is logged.
+    assert internal_error not in caplog.text
+    events = [
+        json.loads(record.getMessage())
+        for record in caplog.records
+        if record.name == "app.agent.loop"
+    ]
+    failed = next(
+        event for event in events if event["event"] == "agent.tool.failed"
+    )
+    assert failed["request_id"] == "tool-failure-1"
+    assert failed["task_id"]
+    assert failed["tool"] == "broken"
+    assert failed["exception_type"] == "RuntimeError"
+    assert not any(record.exc_info for record in caplog.records)
 
 
 def test_agent_step_limit_returns_stable_error():

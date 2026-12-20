@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 from collections.abc import AsyncIterator, Iterable
 from typing import TypedDict
@@ -43,6 +42,8 @@ from app.models.base import (
     ModelUsage,
     ToolCall,
 )
+from app.observability.context import bind_request_id, get_request_id
+from app.observability.logging import log_event
 from app.tools.registry import ToolRegistry
 
 logger = logging.getLogger(__name__)
@@ -417,18 +418,14 @@ class LangGraphAgent:
         return "finalize" if state["result"] is not None else "model"
 
     def _log_finished(self, result: AgentRunResult) -> None:
-        logger.info(
-            json.dumps(
-                {
-                    "event": "agent.run.finished",
-                    "request_id": result.request_id,
-                    "stopped_reason": result.stopped_reason,
-                    "model_calls": result.model_calls,
-                    "tool_steps": len(result.steps),
-                },
-                ensure_ascii=False,
-                separators=(",", ":"),
-            )
+        log_event(
+            logger,
+            logging.INFO,
+            "agent.run.finished",
+            request_id=result.request_id,
+            stopped_reason=result.stopped_reason,
+            model_calls=result.model_calls,
+            tool_steps=len(result.steps),
         )
 
     async def run(
@@ -456,7 +453,23 @@ class LangGraphAgent:
         *,
         request_id: str | None = None,
     ) -> AsyncIterator[AgentEvent]:
-        active_request_id = request_id or uuid4().hex
+        # Bind the run's request id around graph execution so
+        # model/tool logs inside graph nodes correlate, as in
+        # the manual loop; restored on finish/failure/close.
+        active_request_id = request_id or get_request_id() or uuid4().hex
+        with bind_request_id(active_request_id):
+            inner = self._stream(text, active_request_id)
+            try:
+                async for event in inner:
+                    yield event
+            finally:
+                await inner.aclose()
+
+    async def _stream(
+        self,
+        text: str,
+        active_request_id: str,
+    ) -> AsyncIterator[AgentEvent]:
         yield AgentEvent(
             type="status",
             data={
@@ -496,16 +509,12 @@ class LangGraphAgent:
                         if isinstance(event, AgentEvent):
                             yield event
         except asyncio.CancelledError:
-            logger.info(
-                json.dumps(
-                    {
-                        "event": "agent.run.cancelled",
-                        "request_id": active_request_id,
-                        "orchestrator": "langgraph",
-                    },
-                    ensure_ascii=False,
-                    separators=(",", ":"),
-                )
+            log_event(
+                logger,
+                logging.INFO,
+                "agent.run.cancelled",
+                request_id=active_request_id,
+                orchestrator="langgraph",
             )
             raise
         finally:
