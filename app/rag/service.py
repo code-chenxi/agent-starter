@@ -61,16 +61,38 @@ def _citation_from_hit(ref: str, hit: RetrievalHit) -> Citation:
     )
 
 
-def _citation_label(citation: Citation) -> str:
-    if citation.heading:
-        return f"{citation.source} — {citation.heading}"
-    return citation.source
+INSUFFICIENT_EVIDENCE_ANSWER = (
+    "The indexed knowledge does not provide enough evidence "
+    "to answer this question."
+)
+REFUSAL_MARKERS = (
+    "does not provide enough evidence",
+    "do not provide enough evidence",
+    "not enough evidence",
+    "insufficient evidence",
+    "do not contain the answer",
+    "does not contain the answer",
+    "没有足够证据",
+    "证据不足",
+)
+CONTEXT_BUDGET_CHARS = 5000
+SOURCE_BUDGET_CHARS = 1200
 
 
 def _ground_answer(
     answer: str,
     citations: list[Citation],
-) -> tuple[str, list[Citation]]:
+) -> tuple[str, list[Citation]] | None:
+    """Return the grounded answer, or None if it is not grounded.
+
+    Only citations to sources that were actually sent to the model are
+    valid.  An explicit insufficient-evidence refusal, or an answer
+    with no valid citation, is not grounded and must not be dressed up
+    with a forced citation.
+    """
+    lowered = answer.lower()
+    if any(marker in lowered for marker in REFUSAL_MARKERS):
+        return None
     by_ref = {citation.ref: citation for citation in citations}
     cleaned = CITATION_MARKER.sub(
         lambda match: match.group(0)
@@ -84,13 +106,7 @@ def _ground_answer(
         if ref in by_ref and ref not in referenced:
             referenced.append(ref)
     if not referenced:
-        top = citations[0]
-        referenced = [top.ref]
-        cleaned = (
-            f"{cleaned}\n\nSource: [{top.ref}] {_citation_label(top)}"
-            if cleaned
-            else f"Source: [{top.ref}] {_citation_label(top)}"
-        )
+        return None
     return cleaned, [by_ref[ref] for ref in referenced]
 
 
@@ -151,19 +167,39 @@ class RagService:
         )
 
     @staticmethod
-    def _messages(
-        question: str,
+    def _select_context(
         hits: list[RetrievalHit],
-        citations: list[Citation],
-    ) -> list[Message]:
-        source_blocks = []
-        for hit, citation in zip(hits, citations, strict=True):
+    ) -> tuple[list[Citation], str]:
+        """Number only the sources that fit the context budget.
+
+        Citations are built for exactly the sources placed in the
+        prompt, so the model can never validly cite a source it did
+        not see.
+        """
+        citations: list[Citation] = []
+        source_blocks: list[str] = []
+        used = 0
+        for hit in hits:
+            ref = f"S{len(citations) + 1}"
+            citation = _citation_from_hit(ref, hit)
             heading = f" > {citation.heading}" if citation.heading else ""
-            source_blocks.append(
-                f"[{citation.ref}] {citation.source}{heading}\n"
-                f"{hit.content[:1200]}"
+            header = f"[{ref}] {citation.source}{heading}\n"
+            separator = 2 if source_blocks else 0
+            remaining = (
+                CONTEXT_BUDGET_CHARS - used - separator - len(header)
             )
-        context = "\n\n".join(source_blocks)[:5000]
+            if remaining <= 0:
+                break
+            content = hit.content[: min(SOURCE_BUDGET_CHARS, remaining)]
+            if not content:
+                break
+            citations.append(citation)
+            source_blocks.append(f"{header}{content}")
+            used += separator + len(header) + len(content)
+        return citations, "\n\n".join(source_blocks)
+
+    @staticmethod
+    def _messages(question: str, context: str) -> list[Message]:
         return [
             Message(role="system", content=SYSTEM_PROMPT),
             Message(
@@ -182,20 +218,14 @@ class RagService:
             return RagQueryResult(
                 question=question,
                 status="insufficient_evidence",
-                answer=(
-                    "The indexed knowledge does not provide enough evidence "
-                    "to answer this question."
-                ),
+                answer=INSUFFICIENT_EVIDENCE_ANSWER,
                 citations=[],
                 retrieved_count=0,
                 model_calls=0,
                 usage=ModelUsage(),
             )
 
-        citations = [
-            _citation_from_hit(f"S{index}", hit)
-            for index, hit in enumerate(hits, start=1)
-        ]
+        citations, context = self._select_context(hits)
         if self.model_client.mode == "mock":
             top_hit, top_citation = hits[0], citations[0]
             answer = f"{top_hit.snippet} [{top_citation.ref}]"
@@ -212,7 +242,7 @@ class RagService:
         try:
             response = ModelResponse.model_validate(
                 await self.model_client.generate(
-                    self._messages(question, hits, citations),
+                    self._messages(question, context),
                     tools=[],
                 )
             )
@@ -220,7 +250,18 @@ class RagService:
             raise ModelResponseError("model response validation failed") from exc
         if response.content is None or not response.content.strip():
             raise ModelResponseError("RAG model response did not contain an answer")
-        answer, used_citations = _ground_answer(response.content, citations)
+        grounded = _ground_answer(response.content, citations)
+        if grounded is None:
+            return RagQueryResult(
+                question=question,
+                status="insufficient_evidence",
+                answer=INSUFFICIENT_EVIDENCE_ANSWER,
+                citations=[],
+                retrieved_count=len(hits),
+                model_calls=1,
+                usage=response.usage,
+            )
+        answer, used_citations = grounded
         return RagQueryResult(
             question=question,
             status="answered",
