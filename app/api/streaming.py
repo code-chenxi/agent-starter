@@ -10,7 +10,9 @@ from typing import Protocol
 
 from app.agent.models import AgentEvent
 from app.api.sse import format_sse
+from app.core.errors import CONVERSATION_BUSY
 from app.observability.logging import log_event
+from app.persistence import ConversationBusyError
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +36,33 @@ async def stream_with_disconnect(
                 await queue.put(event)
         except asyncio.CancelledError:
             raise
+        except ConversationBusyError:
+            # Prepare found an active task in this conversation
+            # (another process, or a parked approval).  The
+            # response has already begun, so this is the SSE
+            # counterpart of the non-streaming 409: same code and
+            # message, and nothing was persisted for this turn.
+            await queue.put(
+                AgentEvent(
+                    type="error",
+                    data={
+                        "error": {
+                            **CONVERSATION_BUSY.to_detail(),
+                            "request_id": request_id,
+                        },
+                    },
+                )
+            )
+            await queue.put(
+                AgentEvent(
+                    type="done",
+                    data={
+                        "ok": False,
+                        "request_id": request_id,
+                        "reason": "conversation_busy",
+                    },
+                )
+            )
         except Exception:
             logger.exception(
                 "Unhandled streaming failure: request_id=%s",
