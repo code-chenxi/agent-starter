@@ -28,6 +28,7 @@ from app.agent.runtime import (
 from app.core.auth import ANONYMOUS_PRINCIPAL
 from app.core.errors import agent_step_error_spec
 from app.observability.logging import log_event
+from app.observability.metrics import MetricsRegistry
 from app.persistence import (
     AgentTaskRecord,
     PersistenceError,
@@ -155,6 +156,7 @@ class ApprovalService:
         *,
         max_tool_result_chars: int = DEFAULT_MAX_TOOL_RESULT_CHARS,
         max_tool_argument_chars: int = DEFAULT_MAX_TOOL_ARGUMENT_CHARS,
+        metrics: MetricsRegistry | None = None,
     ) -> None:
         self.repository = repository
         self.registry = registry
@@ -164,6 +166,9 @@ class ApprovalService:
         self.max_tool_argument_chars = validate_max_tool_argument_chars(
             max_tool_argument_chars
         )
+        # Optional process-wide counters; standalone services
+        # simply do not record decisions.
+        self.metrics = metrics
 
     def _bound_result(self, tool_name: str, result: str) -> str:
         """Truncate before any record persists the result.
@@ -243,6 +248,12 @@ class ApprovalService:
                 return approval, task
             return approval, self.repository.get_task(approval.task_id)
 
+        # This call won the decision transition, so the approval
+        # counts exactly once here; idempotent repeats take the
+        # not-claimed path above and never double-count, even if
+        # execution or finalization later fails or is cancelled.
+        if self.metrics is not None:
+            self.metrics.record_approval("approved")
         started = perf_counter()
         status = "approved"
         result: str | None = None
@@ -436,4 +447,12 @@ class ApprovalService:
         )
         if approval is None:
             raise ApprovalNotFoundError(approval_id)
+        # Only the call that actually transitioned the approval
+        # counts; repeats and stale-approval failures do not.
+        if (
+            self.metrics is not None
+            and _changed
+            and approval.status == "rejected"
+        ):
+            self.metrics.record_approval("rejected")
         return approval, task

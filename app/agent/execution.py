@@ -14,6 +14,7 @@ from app.agent.service import AgentService
 from app.core.errors import ErrorSpec, model_error_spec
 from app.models.base import ModelClientError
 from app.observability.logging import log_event
+from app.observability.metrics import AgentRunOutcome, MetricsRegistry
 from app.persistence import PersistenceError, SQLiteRepository
 
 logger = logging.getLogger(__name__)
@@ -97,9 +98,13 @@ class AgentExecutionStore:
         repository: SQLiteRepository,
         *,
         turn_locks: ConversationTurnLocks | None = None,
+        metrics: MetricsRegistry | None = None,
     ) -> None:
         self.service = service
         self.repository = repository
+        # Optional process-wide counters; standalone stores (and
+        # tests that do not pass one) simply do not record.
+        self.metrics = metrics
         # The API layer passes one registry shared by every
         # request (and by approval execution); a standalone
         # store serializes its own turns with a private one.
@@ -126,6 +131,65 @@ class AgentExecutionStore:
             conversation_id=conversation.id,
             task_id=task.id,
         )
+
+    def _record_run(
+        self,
+        result: AgentRunResult,
+        recorded: list[bool],
+        *,
+        outcome: AgentRunOutcome | None = None,
+    ) -> None:
+        """Record one turn's outcome exactly once.
+
+        Classification mirrors the API surface: a parked run is
+        ``awaiting_approval``, a completed run with no step error
+        is ``succeeded``, and everything else (tool failure,
+        max steps, model error, cancellation) is ``failed``.
+        Model/tool counts come from the run result; only the
+        numbers reach the registry, never arguments or content.
+        The outcome is recorded when it is known, before the
+        persistence call that stores it, so a persistence failure
+        does not silently drop the run from the counters.
+        """
+        if recorded[0] or self.metrics is None:
+            recorded[0] = True
+            return
+        recorded[0] = True
+        if outcome is None:
+            if result.stopped_reason == "approval_required":
+                outcome = "awaiting_approval"
+            elif (
+                result.stopped_reason == "completed"
+                and self.service.error_for(result) is None
+            ):
+                outcome = "succeeded"
+            else:
+                outcome = "failed"
+        self.metrics.record_agent_run(
+            outcome,
+            model_calls=result.model_calls,
+            tool_calls=len(result.steps),
+        )
+
+    def _record_failed_run(
+        self,
+        recorded: list[bool],
+        *,
+        tool_calls: int = 0,
+    ) -> None:
+        """Record a turn that ended without a run result.
+
+        Cancellation and unexpected errors carry no result, so
+        their model calls are unknown and not counted; recorded
+        tool steps (streaming) still are.
+        """
+        if recorded[0]:
+            return
+        recorded[0] = True
+        if self.metrics is not None:
+            self.metrics.record_agent_run(
+                "failed", tool_calls=tool_calls
+            )
 
     async def run_turn(
         self,
@@ -169,12 +233,14 @@ class AgentExecutionStore:
         text: str,
         request_id: str,
     ) -> AgentRunResult:
+        recorded = [False]
         try:
             result = await self.service.run_for_execution(
                 text,
                 request_id=request_id,
             )
         except AgentModelCallError as exc:
+            self._record_run(exc.result, recorded, outcome="failed")
             error = model_error_spec(exc.error)
             self.repository.fail_task(
                 context.task_id,
@@ -189,6 +255,7 @@ class AgentExecutionStore:
             )
             raise exc.error from exc
         except asyncio.CancelledError:
+            self._record_failed_run(recorded)
             self._fail_quietly(
                 context.task_id,
                 "CLIENT_DISCONNECTED",
@@ -196,6 +263,7 @@ class AgentExecutionStore:
             )
             raise
         except ModelClientError as exc:
+            self._record_failed_run(recorded)
             error = model_error_spec(exc)
             self.repository.fail_task(
                 context.task_id,
@@ -204,6 +272,7 @@ class AgentExecutionStore:
             )
             raise
         except Exception:
+            self._record_failed_run(recorded)
             self._fail_quietly(
                 context.task_id,
                 "INTERNAL_ERROR",
@@ -211,6 +280,7 @@ class AgentExecutionStore:
             )
             raise
 
+        self._record_run(result, recorded)
         if result.stopped_reason == "approval_required":
             approval_step = next(
                 step
@@ -228,6 +298,8 @@ class AgentExecutionStore:
                 model_calls=result.model_calls,
             )
             context.approval_id = approval.id
+            if self.metrics is not None:
+                self.metrics.record_approval("created")
             return result
 
         error = self.service.error_for(result)
@@ -269,6 +341,7 @@ class AgentExecutionStore:
         # Closing the generator after that point is a normal
         # end-of-stream, not a disconnect.
         finished = False
+        recorded = [False]
         try:
             async for event in self.service.stream(text, request_id=request_id):
                 if event.type == "tool_result":
@@ -285,6 +358,7 @@ class AgentExecutionStore:
                         result = AgentRunResult.model_validate(
                             event.data["result"]
                         )
+                        self._record_run(result, recorded)
                         if result.stopped_reason == "approval_required":
                             approval_step = next(
                                 step
@@ -305,6 +379,8 @@ class AgentExecutionStore:
                                 model_calls=result.model_calls,
                             )
                             context.approval_id = approval.id
+                            if self.metrics is not None:
+                                self.metrics.record_approval("created")
                             event.data["approval_id"] = approval.id
                             event.data["status"] = "approval_required"
                         else:
@@ -329,6 +405,14 @@ class AgentExecutionStore:
                             if result_data
                             else None
                         )
+                        if result is not None:
+                            self._record_run(
+                                result, recorded, outcome="failed"
+                            )
+                        else:
+                            self._record_failed_run(
+                                recorded, tool_calls=len(steps)
+                            )
                         self.repository.fail_task(
                             context.task_id,
                             error_code=error.code if error else "INTERNAL_ERROR",
@@ -354,6 +438,9 @@ class AgentExecutionStore:
             # outcome unless the task already reached a terminal or
             # approval-parked state.  Nothing may be yielded here.
             if not finished:
+                self._record_failed_run(
+                    recorded, tool_calls=len(steps)
+                )
                 self._fail_quietly(
                     context.task_id,
                     "CLIENT_DISCONNECTED",
@@ -362,6 +449,7 @@ class AgentExecutionStore:
                 )
             raise
         except asyncio.CancelledError:
+            self._record_failed_run(recorded, tool_calls=len(steps))
             self._fail_quietly(
                 context.task_id,
                 "CLIENT_DISCONNECTED",
@@ -370,12 +458,16 @@ class AgentExecutionStore:
             )
             raise
         except PersistenceError:
+            # A done outcome was already recorded before its
+            # persistence call; anything earlier counts as failed.
+            self._record_failed_run(recorded, tool_calls=len(steps))
             # Persistence operations here are atomic, so a failure
             # left no partial write: the task stays in its prior
             # state for completion retry or restart reconciliation
             # instead of being marked failed with its answer lost.
             raise
         except Exception:
+            self._record_failed_run(recorded, tool_calls=len(steps))
             self._fail_quietly(
                 context.task_id,
                 "INTERNAL_ERROR",
