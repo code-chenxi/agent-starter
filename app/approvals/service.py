@@ -254,18 +254,13 @@ class ApprovalService:
         self,
         approval_id: str,
     ) -> tuple[ToolApprovalRecord, AgentTaskRecord | None]:
-        approval, changed = self.repository.reject_approval(approval_id)
+        approval, task, _changed = self.repository.reject_approval(
+            approval_id,
+            error_code="TOOL_APPROVAL_REJECTED",
+            error_message="User rejected the pending tool action",
+            stale_error_code="TOOL_APPROVAL_STALE",
+            stale_error_message="task is no longer awaiting approval",
+        )
         if approval is None:
             raise ApprovalNotFoundError(approval_id)
-
-        task = self.repository.get_task(approval.task_id)
-        if task is not None and changed:
-            task = self.repository.fail_task(
-                task.id,
-                error_code="TOOL_APPROVAL_REJECTED",
-                error_message="User rejected the pending tool action",
-                steps=task.steps,
-                usage=task.usage,
-                model_calls=task.model_calls,
-            )
         return approval, task
