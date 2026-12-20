@@ -9,6 +9,8 @@ from fastapi import HTTPException
 from app.models.base import (
     ModelClientError,
     ModelConfigurationError,
+    ModelContentFilteredError,
+    ModelOutputTruncatedError,
     ModelProviderError,
     ModelResponseError,
     ModelTimeoutError,
@@ -124,6 +126,16 @@ MODEL_OUTPUT_INVALID = ErrorSpec(
     code="MODEL_OUTPUT_INVALID",
     message="模型输出结构不合法",
 )
+MODEL_OUTPUT_TRUNCATED = ErrorSpec(
+    status_code=502,
+    code="MODEL_OUTPUT_TRUNCATED",
+    message="模型输出被截断，未生成完整回答，请重试或缩短输入",
+)
+MODEL_CONTENT_FILTERED = ErrorSpec(
+    status_code=502,
+    code="MODEL_CONTENT_FILTERED",
+    message="模型输出被内容过滤拦截，未生成完整回答",
+)
 MODEL_TIMEOUT = ErrorSpec(
     status_code=504,
     code="MODEL_TIMEOUT",
@@ -151,6 +163,12 @@ def model_error_spec(error: ModelClientError) -> ErrorSpec:
         return MODEL_TIMEOUT
     if isinstance(error, ModelTransientError):
         return MODEL_TRANSIENT
+    # Subclasses first: truncated/filtered keep their own codes
+    # in both the HTTP envelope and the SSE error event.
+    if isinstance(error, ModelOutputTruncatedError):
+        return MODEL_OUTPUT_TRUNCATED
+    if isinstance(error, ModelContentFilteredError):
+        return MODEL_CONTENT_FILTERED
     if isinstance(error, ModelResponseError):
         return MODEL_OUTPUT_INVALID
     if isinstance(error, ModelConfigurationError):
