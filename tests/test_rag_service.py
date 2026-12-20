@@ -75,9 +75,7 @@ def test_retrieval_is_passed_to_model_with_numbered_sources(tmp_path):
     assert result.citations[0].heading == "Offline checks"
 
 
-def test_invalid_model_citations_are_removed_and_grounded_citation_is_added(
-    tmp_path,
-):
+def test_invalid_only_citations_return_insufficient_evidence(tmp_path):
     write_corpus(tmp_path)
     model = RecordingModel(
         response=ModelResponse(
@@ -89,9 +87,58 @@ def test_invalid_model_citations_are_removed_and_grounded_citation_is_added(
 
     result = asyncio.run(service.query("offline pytest suite"))
 
+    assert result.status == "insufficient_evidence"
+    assert result.citations == []
     assert "[S99]" not in result.answer
-    assert "[S1]" in result.answer
-    assert [citation.ref for citation in result.citations] == ["S1"]
+    assert "[S1]" not in result.answer
+    assert result.model_calls == 1
+    assert result.usage.total_tokens == 14
+
+
+def test_explicit_refusal_is_not_force_grounded(tmp_path):
+    write_corpus(tmp_path)
+    model = RecordingModel(
+        response=ModelResponse(
+            content=(
+                "The sources do not contain the answer, "
+                "so there is not enough evidence [S1]."
+            ),
+            usage=ModelUsage(prompt_tokens=10, completion_tokens=4),
+        )
+    )
+    service = RagService(tmp_path, model)
+
+    result = asyncio.run(service.query("offline pytest suite"))
+
+    assert result.status == "insufficient_evidence"
+    assert result.citations == []
+    assert result.model_calls == 1
+
+
+def test_citations_stay_within_sources_sent_to_model(tmp_path):
+    for index in range(8):
+        (tmp_path / f"doc{index}.md").write_text(
+            f"# Doc {index}\n\npytest verification detail {index} "
+            + "filler " * 300,
+            encoding="utf-8",
+        )
+    model = RecordingModel(
+        response=ModelResponse(
+            content="Use pytest [S8].",
+            usage=ModelUsage(prompt_tokens=10, completion_tokens=4),
+        )
+    )
+    service = RagService(tmp_path, model)
+
+    result = asyncio.run(
+        service.query("pytest verification", top_k=8)
+    )
+
+    prompt = model.calls[0][0][1].content
+    assert "[S8]" not in prompt
+    assert result.retrieved_count == 8
+    assert result.status == "insufficient_evidence"
+    assert result.citations == []
 
 
 def test_mock_mode_generates_deterministic_extractive_answer(tmp_path):
