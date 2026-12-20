@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 from pathlib import Path
 
@@ -11,8 +12,10 @@ from app.rag.models import KnowledgeChunk, MarkdownDocument
 HEADING_PATTERN = re.compile(r"^(#{1,6})[ \t]+(.+?)\s*#*\s*$")
 FENCE_PATTERN = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})")
 
-# The corpus is reloaded and re-indexed on every knowledge
-# status/query call, so loading must be bounded like the other
+# The built index is cached between knowledge status/query
+# calls and rebuilt only when the corpus signature changes
+# (see knowledge_corpus_signature), but a rebuild still reads
+# the whole corpus, so loading must be bounded like the other
 # operator-supplied loaders (#267/#271).  The shipped corpora
 # are a few files of under 1 KiB each; 1 MiB is already roughly
 # a thousand 800-character chunks in one document, and 500
@@ -159,34 +162,105 @@ def chunk_document(
     return chunks
 
 
+def _document_paths(root_path: Path) -> list[tuple[str, Path]]:
+    """Return (relative POSIX path, path) for each document, sorted.
+
+    Shared by loading and by the cache signature so both apply
+    exactly the same rules: hidden path parts are skipped,
+    symlinked directories are not descended, a document
+    resolving outside the root is rejected, unreadable
+    directories are ignored, and the document cap fails during
+    traversal, before any content is read, instead of
+    materializing an unbounded corpus.
+
+    The walk uses os.scandir and string-relative paths rather
+    than Path.rglob/relative_to: the signature runs on every
+    status/query call, and pathlib's per-file path arithmetic
+    cost more than the stat calls themselves.
+    """
+    base = root_path.resolve()
+    documents: list[tuple[str, Path]] = []
+    stack: list[tuple[Path, str]] = [(root_path, "")]
+    while stack:
+        directory, prefix = stack.pop()
+        try:
+            with os.scandir(directory) as entries:
+                listing = list(entries)
+        except OSError:
+            continue
+        for entry in listing:
+            if entry.name.startswith("."):
+                continue
+            relative = prefix + entry.name
+            if entry.is_dir(follow_symlinks=False):
+                stack.append((Path(entry.path), relative + "/"))
+                continue
+            if not entry.name.endswith(".md"):
+                continue
+            candidate = Path(entry.path)
+            # The escape check comes before the is-file filter,
+            # as in the original loader: even a broken symlink
+            # pointing outside the root is rejected.
+            if entry.is_symlink() and not candidate.resolve().is_relative_to(
+                base
+            ):
+                raise KnowledgeSourceError(
+                    "document path escapes the knowledge root"
+                )
+            if not entry.is_file():
+                continue
+            documents.append((relative, candidate))
+            if len(documents) > MAX_KNOWLEDGE_DOCUMENTS:
+                raise KnowledgeSourceError(
+                    "knowledge base exceeds the "
+                    f"{MAX_KNOWLEDGE_DOCUMENTS}-document limit"
+                )
+    documents.sort(key=lambda item: item[0])
+    return documents
+
+
+def knowledge_corpus_signature(root: str | Path) -> tuple:
+    """Fingerprint the corpus without reading document content.
+
+    One entry per document the loader would read: relative
+    path, inode, size, and nanosecond mtime/ctime.  Any edit
+    changes size or mtime; a same-size edit with the mtime
+    restored via utime still changes ctime, which userspace
+    cannot set; replacement by rename changes the inode;
+    adding, removing, or renaming a document changes the path
+    set.  Hidden and non-Markdown files are excluded, matching
+    the loader, so touching them does not invalidate a cache.
+    """
+    root_path = Path(root)
+    if not root_path.exists() or not root_path.is_dir():
+        raise KnowledgeSourceError("knowledge root must be an existing directory")
+    entries = []
+    for source, path in _document_paths(root_path):
+        try:
+            stat = path.stat()
+        except OSError as exc:
+            raise KnowledgeSourceError(
+                f"cannot read Markdown document: {source}"
+            ) from exc
+        entries.append(
+            (
+                source,
+                stat.st_ino,
+                stat.st_size,
+                stat.st_mtime_ns,
+                stat.st_ctime_ns,
+            )
+        )
+    return tuple(entries)
+
+
 def load_markdown_documents(root: str | Path) -> list[MarkdownDocument]:
     root_path = Path(root)
     if not root_path.exists() or not root_path.is_dir():
         raise KnowledgeSourceError("knowledge root must be an existing directory")
 
-    base = root_path.resolve()
-    paths: list[Path] = []
-    for candidate in root_path.rglob("*.md"):
-        relative_parts = candidate.relative_to(root_path).parts
-        if any(part.startswith(".") for part in relative_parts):
-            continue
-        resolved = candidate.resolve()
-        if not resolved.is_relative_to(base):
-            raise KnowledgeSourceError("document path escapes the knowledge root")
-        if resolved.is_file():
-            paths.append(candidate)
-            if len(paths) > MAX_KNOWLEDGE_DOCUMENTS:
-                # Fail during traversal, before reading any
-                # content, instead of materializing an
-                # unbounded corpus on every request.
-                raise KnowledgeSourceError(
-                    "knowledge base exceeds the "
-                    f"{MAX_KNOWLEDGE_DOCUMENTS}-document limit"
-                )
-
     documents: list[MarkdownDocument] = []
-    for path in sorted(paths, key=lambda item: item.relative_to(root_path).as_posix()):
-        source = path.relative_to(root_path).as_posix()
+    for source, path in _document_paths(root_path):
         try:
             with path.open("rb") as handle:
                 # Read at most limit+1 bytes so an oversized
