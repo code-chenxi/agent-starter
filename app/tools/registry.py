@@ -6,6 +6,7 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 import inspect
+import logging
 import math
 from typing import Any, Literal
 
@@ -26,6 +27,8 @@ from app.tools.builtin import (
     make_todo,
     word_count,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class ToolError(Exception):
@@ -131,6 +134,14 @@ class DeleteRecordArguments(BaseModel):
 
 @dataclass(frozen=True, slots=True)
 class ToolSpec:
+    """One registered tool.
+
+    A ``side_effect`` tool must also require human approval: only the
+    approval path claims a persistent idempotency record, so a side
+    effect executed directly in the agent loop could be repeated by a
+    later step or retry with no deduplication.
+    """
+
     name: str
     description: str
     arguments_model: type[BaseModel]
@@ -138,6 +149,12 @@ class ToolSpec:
     requires_approval: bool = False
     side_effect: bool = False
     timeout_seconds: float | None = None
+
+    def __post_init__(self) -> None:
+        if self.side_effect and not self.requires_approval:
+            raise ValueError(
+                f"side-effect tool must require approval: {self.name}"
+            )
 
     def to_schema(self) -> ToolSchema:
         return ToolSchema(
@@ -160,34 +177,102 @@ class ToolSpec:
         *,
         timeout_seconds: float | None = None,
     ) -> str:
+        """Execute the handler, bounding how long the caller waits.
+
+        The timeout bounds the wait, not necessarily the work: an async
+        handler is cancelled cooperatively, but a synchronous handler
+        runs in a worker thread that neither timeout nor cancellation
+        can terminate.  It keeps running after
+        :class:`ToolTimeoutError` is raised and may still land its
+        side effect, so a timed-out side effect has an unknown
+        outcome rather than a known failure.  The late completion or
+        failure of an abandoned thread is logged.
+        """
         validated = self._validate(arguments)
         timeout = self.timeout_seconds if timeout_seconds is None else timeout_seconds
         if timeout is not None and timeout <= 0:
             raise ValueError("timeout_seconds must be greater than zero")
 
-        async def invoke() -> str:
-            values = validated.model_dump()
-            if inspect.iscoroutinefunction(self.handler):
-                result = await self.handler(**values)
-            else:
-                result = await asyncio.to_thread(self.handler, **values)
-                if inspect.isawaitable(result):
-                    result = await result
-            if not isinstance(result, str):
-                raise ToolExecutionError(
-                    f"tool did not return text: {self.name}"
-                )
-            return result
+        values = validated.model_dump()
+        if inspect.iscoroutinefunction(self.handler):
+            result = await self._await_with_timeout(
+                self.handler(**values),
+                timeout,
+            )
+        else:
+            result = await self._invoke_sync(values, timeout)
+        if not isinstance(result, str):
+            raise ToolExecutionError(
+                f"tool did not return text: {self.name}"
+            )
+        return result
 
+    async def _await_with_timeout(
+        self,
+        awaitable: Awaitable[Any],
+        timeout: float | None,
+    ) -> Any:
         if timeout is None:
-            return await invoke()
+            return await awaitable
         try:
             async with asyncio.timeout(timeout):
-                return await invoke()
+                return await awaitable
         except TimeoutError as exc:
             raise ToolTimeoutError(
                 f"tool execution timed out: {self.name}"
             ) from exc
+
+    async def _invoke_sync(
+        self,
+        values: dict[str, Any],
+        timeout: float | None,
+    ) -> Any:
+        loop = asyncio.get_running_loop()
+        deadline = None if timeout is None else loop.time() + timeout
+        # Shield the thread task so that timeout or caller
+        # cancellation abandons the wait explicitly instead of
+        # pretending to cancel work that cannot be cancelled.
+        thread_task = asyncio.ensure_future(
+            asyncio.to_thread(self.handler, **values)
+        )
+        try:
+            if deadline is None:
+                result = await asyncio.shield(thread_task)
+            else:
+                result = await self._await_with_timeout(
+                    asyncio.shield(thread_task),
+                    max(deadline - loop.time(), 0.0),
+                )
+        except (ToolTimeoutError, asyncio.CancelledError):
+            if not thread_task.done():
+                thread_task.add_done_callback(self._log_late_completion)
+            raise
+        if inspect.isawaitable(result):
+            remaining = (
+                None
+                if deadline is None
+                else max(deadline - loop.time(), 0.0)
+            )
+            result = await self._await_with_timeout(result, remaining)
+        return result
+
+    def _log_late_completion(self, task: "asyncio.Task[Any]") -> None:
+        if task.cancelled():
+            outcome = "cancelled"
+        elif task.exception() is not None:
+            # Retrieve the exception so it is not reported as never
+            # retrieved; log only its type, never its message or the
+            # handler result, which may carry sensitive content.
+            outcome = f"failed ({type(task.exception()).__name__})"
+        else:
+            outcome = "completed"
+        logger.warning(
+            "tool handler finished after timeout/cancellation: "
+            "tool=%s outcome=%s; any side effect may have landed "
+            "after the failure was reported",
+            self.name,
+            outcome,
+        )
 
     def validated_values(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Return the values the handler would receive for ``arguments``.
