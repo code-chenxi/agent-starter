@@ -65,6 +65,7 @@ class AgentRunResult(BaseModel):
     content: str | None = None
     steps: list[ToolExecutionStep] = Field(default_factory=list)
     model_calls: int = Field(default=0, ge=0)
+    truncated_tool_calls: int = Field(default=0, ge=0)
     usage: ModelUsage = Field(default_factory=ModelUsage)
     stopped_reason: StopReason = "completed"
 

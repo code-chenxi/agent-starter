@@ -8,7 +8,10 @@ from collections.abc import AsyncIterator
 
 from app.agent.loop import AgentLoop
 from app.agent.models import AgentEvent, AgentRunResult
-from app.agent.runtime import AgentModelCallError
+from app.agent.runtime import (
+    DEFAULT_MAX_TOOL_CALLS_PER_TURN,
+    AgentModelCallError,
+)
 from app.core.errors import (
     AGENT_MAX_STEPS_EXCEEDED,
     ErrorSpec,
@@ -30,6 +33,7 @@ class AgentService:
         registry: ToolRegistry,
         *,
         max_steps: int = 6,
+        max_tool_calls_per_turn: int = DEFAULT_MAX_TOOL_CALLS_PER_TURN,
         orchestrator: str = "manual",
     ) -> None:
         normalized = orchestrator.strip().lower()
@@ -38,12 +42,14 @@ class AgentService:
                 model_client,
                 registry,
                 max_steps=max_steps,
+                max_tool_calls_per_turn=max_tool_calls_per_turn,
             )
         elif normalized == "langgraph":
             runner = LangGraphAgent(
                 model_client,
                 registry,
                 max_steps=max_steps,
+                max_tool_calls_per_turn=max_tool_calls_per_turn,
             )
         else:
             raise ValueError(f"unsupported orchestrator: {orchestrator}")
@@ -224,5 +230,6 @@ class AgentService:
             "result": run.content or "",
             "steps": [step.model_dump() for step in run.steps],
             "model_calls": run.model_calls,
+            "truncated_tool_calls": run.truncated_tool_calls,
             "usage": run.usage.model_dump(),
         }

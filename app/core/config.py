@@ -83,6 +83,7 @@ class Settings:
     prompt_cost_per_million: float = 0.50
     completion_cost_per_million: float = 1.50
     max_agent_steps: int = 6
+    max_tool_calls_per_turn: int = 8
     database_path: str = "data/agent.db"
     knowledge_dir: str = "knowledge"
     orchestrator: str = "manual"
@@ -103,7 +104,11 @@ class Settings:
             value = getattr(self, name)
             if isinstance(value, bool) or not math.isfinite(value):
                 raise ValueError(f"{name} must be a finite number")
-        for name in ("model_max_attempts", "max_agent_steps"):
+        for name in (
+            "model_max_attempts",
+            "max_agent_steps",
+            "max_tool_calls_per_turn",
+        ):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int):
                 raise ValueError(f"{name} must be an integer")
@@ -131,6 +136,10 @@ class Settings:
             )
         if not 1 <= self.max_agent_steps <= 20:
             raise ValueError("max_agent_steps must be between 1 and 20")
+        if not 1 <= self.max_tool_calls_per_turn <= 32:
+            raise ValueError(
+                "max_tool_calls_per_turn must be between 1 and 32"
+            )
         normalized_orchestrator = self.orchestrator.strip().lower()
         if normalized_orchestrator not in VALID_ORCHESTRATORS:
             raise ValueError(
@@ -201,6 +210,9 @@ class Settings:
             ),
             max_agent_steps=_read_bounded_int(
                 source, "AGENT_AGENT_MAX_STEPS", 6, 1, 20
+            ),
+            max_tool_calls_per_turn=_read_bounded_int(
+                source, "AGENT_MAX_TOOL_CALLS_PER_TURN", 8, 1, 32
             ),
             database_path=source.get("AGENT_DATABASE_PATH") or "data/agent.db",
             knowledge_dir=source.get("AGENT_KNOWLEDGE_DIR") or "knowledge",
