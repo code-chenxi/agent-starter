@@ -25,6 +25,7 @@ from app.approvals import ApprovalNotFoundError, ApprovalService
 from app.api.streaming import stream_with_disconnect
 from app.core.auth import ApiTokenAuthMiddleware, decision_principal
 from app.core.config import Settings
+from app.core.cors import CorsMiddleware
 from app.core.error_handlers import register_error_handlers
 from app.core.errors import (
     APPROVAL_NOT_FOUND,
@@ -358,16 +359,30 @@ def create_app(
             api_token=active_settings.api_token,
         )
     if active_settings.api_token:
-        # Added last, so it runs outermost: unauthenticated
-        # requests are rejected before their body is buffered.
-        # Unset token (the default) installs no gate at all.
+        # Added after the limiter, so it runs outside it:
+        # unauthenticated requests are rejected before their
+        # body is buffered and never consume quota.  Unset
+        # token (the default) installs no gate at all.
         application.add_middleware(
             ApiTokenAuthMiddleware,
             api_token=active_settings.api_token,
         )
-    # Added last, so it runs outermost: 401/429 rejections are
-    # counted alongside routed responses, and /health is counted
-    # like any other path.  Only status + latency are recorded.
+    if active_settings.cors_origins:
+        # Added after auth, so it runs outside auth and the
+        # limiter: preflights are answered without a token
+        # (browsers never send Authorization on preflight)
+        # and consume no quota, while actual requests still
+        # pass both gates and their 401/429 rejections carry
+        # CORS headers a browser client can read.  An empty
+        # allowlist (the default) installs no CORS at all.
+        application.add_middleware(
+            CorsMiddleware,
+            allow_origins=active_settings.cors_origins,
+        )
+    # Added last, so it runs outermost: 401/429 rejections and
+    # CORS preflights are counted alongside routed responses,
+    # and /health is counted like any other path.  Only status
+    # + latency are recorded.
     application.add_middleware(MetricsMiddleware, registry=metrics)
     # Audit principal for approval decisions: the token
     # fingerprint when authentication is enabled, else anonymous.
