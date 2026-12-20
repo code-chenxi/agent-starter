@@ -74,7 +74,7 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
 - OpenAPI 文档：`/docs`（Swagger UI）、`/redoc` 与 `/openapi.json` 完整描述
   全部端点（分组、摘要、参数与错误响应模型）；配置 Token 时声明 Bearer
   安全方案，Swagger UI 的 Authorize 可直接带 Token 调试（见下「本地启动」）。
-- 测试：1139 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：1148 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -307,6 +307,37 @@ JS 就能读全部 API 响应（包括审批接口），所以只填你信任的
 多个 worker/副本之间不共享，每个进程只报告自己的流量；需要
 全集群数字时在外部聚合各进程快照（或结构化日志），不要把单进程
 快照当作全局总量。
+
+### 结构化日志
+
+Agent 运行链路的日志是单行 JSON（`event` + 字段），用两个关联 id
+串起整条链：`request_id` 标识一次 HTTP 请求（或一次编程式运行，
+与响应头 `X-Request-ID`、错误信封里的 `request_id` 相同），
+`task_id` 标识落盘的 Agent 任务。手写循环与 LangGraph 两种编排、
+同步与流式两种传输口径一致：
+
+- **运行/模型/工具**：`agent.run.finished`、`agent.run.cancelled`、
+  `agent.model.failed`、模型重试（`model.request.retrying` /
+  `model.request.retry_after_too_long`）、`agent.tool.executed`、
+  `agent.tool.failed` / `agent.tool.timeout`、截断与丢弃类事件都带
+  本轮的 `request_id` 与 `task_id`——编程式调用显式传 `request_id`
+  时同样成立，不依赖 HTTP 中间件。同步工具 handler 超时后在后台
+  线程迟到完成时，`tool.handler.late_completion` 仍带原运行的两个
+  id（超时那一刻捕获，请求上下文恢复后也不丢）。
+- **审批**：停车落盘后记 `approval.parked`（原运行的
+  `request_id`）；批准/拒绝真正生效的那一次记
+  `approval.decided`（决策请求的 `request_id`，`task_id` 指回停车
+  的任务，重复决策不重复记）；审批工具执行失败记
+  `approval.tool.failed`，取消记 `approval.execution.cancelled`。
+  三者都带 `approval_id`、工具名与结果状态。
+- **不记参数内容**：日志只记参数个数（`argument_count`），不记
+  参数名与参数值；handler 异常只记异常类型与错误码，不记异常
+  消息与堆栈（消息可能嵌着参数值）；`decided_by`、Token、API Key
+  等凭据字段即使被误传进日志字段也会被脱敏为 `[redacted]`，
+  无法 JSON 序列化的字段值替换为类型占位而不是让日志调用崩掉。
+
+按 `task_id` 过滤可还原一轮运行的模型重试、工具执行与审批全过程；
+按 `request_id` 过滤可还原一次请求（含审批决策请求）的全部日志。
 
 ### 健康与就绪
 
@@ -757,7 +788,7 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1139 passed`。
+当前预期：`1148 passed`。
 
 固定 25 任务评估：
 

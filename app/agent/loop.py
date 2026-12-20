@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import logging
 from collections.abc import AsyncIterator, Iterable
 from uuid import uuid4
@@ -39,6 +38,8 @@ from app.models.base import (
     ModelUsage,
     ToolCall,
 )
+from app.observability.context import bind_request_id, get_request_id
+from app.observability.logging import log_event
 from app.tools.registry import ToolRegistry
 
 logger = logging.getLogger(__name__)
@@ -50,13 +51,7 @@ SYSTEM_PROMPT = (
 
 
 def _log_event(event: str, **fields: object) -> None:
-    logger.info(
-        json.dumps(
-            {"event": event, **fields},
-            ensure_ascii=False,
-            separators=(",", ":"),
-        )
-    )
+    log_event(logger, logging.INFO, event, **fields)  # type: ignore[arg-type]
 
 
 class AgentLoop:
@@ -112,7 +107,28 @@ class AgentLoop:
         *,
         request_id: str | None = None,
     ) -> AsyncIterator[AgentEvent]:
-        active_request_id = request_id or uuid4().hex
+        # Bind the run's request id for the whole stream so
+        # downstream model/tool logs correlate even when the run
+        # is driven programmatically with an explicit id and no
+        # HTTP middleware bound one.  The binding is restored
+        # when the stream finishes, fails, or is closed.
+        active_request_id = request_id or get_request_id() or uuid4().hex
+        with bind_request_id(active_request_id):
+            inner = self._stream(text, active_request_id)
+            try:
+                async for event in inner:
+                    yield event
+            finally:
+                # Closing this wrapper must close the inner
+                # stream synchronously, not leave it to the
+                # async-generator finalizer.
+                await inner.aclose()
+
+    async def _stream(
+        self,
+        text: str,
+        active_request_id: str,
+    ) -> AsyncIterator[AgentEvent]:
         yield AgentEvent(
             type="status",
             data={

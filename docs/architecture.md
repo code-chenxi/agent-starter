@@ -54,7 +54,9 @@ token.
    is read, and the optional `RateLimitMiddleware` rejects over-limit
    clients before body buffering. `RequestContextMiddleware` validates or
    creates `X-Request-ID`, bounds the request body at 64 KiB, and attaches
-   the id to response headers and structured logs.
+   the id to response headers and structured logs. Agent run/model/tool
+   and approval logs additionally carry the persisted `task_id`, bound
+   for the turn or decision, so one task's whole chain correlates.
 2. FastAPI validates input and creates or reuses a conversation plus a
    pending task in SQLite. Turns on the same conversation are serialized
    (per-conversation lock, plus a database guard against a second process
@@ -109,7 +111,7 @@ token.
 | RAG | `app/rag/` | Markdown loading, chunking, BM25, citations, abstention, retrieval evaluation |
 | MCP | `app/mcp/` | stdio server/client, schema conversion, registry bridge |
 | Evaluation | `app/evaluation/`, `evaluation/` | Fixed offline task suite and report generation |
-| Observability | `app/observability/` | Request context, logs, metrics, traces, failure classes, cost |
+| Observability | `app/observability/` | Request/task correlation context, redacting structured logs, metrics, traces, failure classes, cost |
 | Deployment | `app/deployment/`, `Dockerfile`, `compose.yaml` | Image/Compose invariants and smoke probes |
 | Workbench | `app/workbench/`, `docs/workbench/` | 12-week progress schema, static page generation, Pages deploy |
 
@@ -133,7 +135,11 @@ token.
   high-risk tool call. MCP-bridged tools need approval unless explicitly
   annotated read-only and non-destructive.
 - Public errors contain `code`, `message`, and `request_id`; raw provider
-  responses and internal exceptions stay in logs. Metrics record only
+  responses never reach clients or logs. Agent/tool/approval/model logs
+  record ids, codes, counts, and exception types only — never tool
+  argument names or values, handler exception messages, or credentials
+  (sensitive log field names are redacted by the logging adapter).
+  Metrics record only
   aggregate counters — never request parameters, tool arguments, tokens,
   or client IPs.
 - Docker Compose binds to `127.0.0.1` by default and passes documented

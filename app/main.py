@@ -49,6 +49,7 @@ from app.core.rate_limit import RateLimitMiddleware
 from app.models.base import ModelClient, ModelClientError
 from app.models.factory import build_model_client
 from app.observability.context import get_request_id, normalize_request_id
+from app.observability.logging import log_event
 from app.observability.metrics import MetricsMiddleware, MetricsRegistry
 from app.observability.middleware import RequestContextMiddleware
 from app.observability.tracing import CostPolicy, build_task_trace
@@ -1190,11 +1191,9 @@ def create_app(
             # persisted for this request.
             raise CONVERSATION_BUSY.to_http_exception() from None
         except ModelClientError as exc:
-            logger.warning(
-                "Model call failed: mode=%s code=%s",
-                active_settings.effective_model_mode,
-                exc.code,
-            )
+            # AgentService already logged agent.model.failed
+            # with the run's request/task ids; logging again
+            # here would double-count the failure.
             raise model_error_spec(exc).to_http_exception() from None
         except PersistenceError as exc:
             raise_persistence_unavailable("run_agent_execution", exc)
@@ -1377,10 +1376,12 @@ def create_app(
         except KnowledgeUnavailableError:
             raise KNOWLEDGE_UNAVAILABLE.to_http_exception() from None
         except ModelClientError as exc:
-            logger.warning(
-                "Knowledge model call failed: mode=%s code=%s",
-                active_settings.effective_model_mode,
-                exc.code,
+            log_event(
+                logger,
+                logging.WARNING,
+                "knowledge.model.failed",
+                mode=active_settings.effective_model_mode,
+                code=exc.code,
             )
             raise model_error_spec(exc).to_http_exception() from None
         return result.model_dump(mode="json")
