@@ -885,7 +885,12 @@ class SQLiteRepository:
         retrying completion cannot duplicate the message.
         Repeating completion for an already-completed task is a
         no-op returning ``changed=False``; a failed task or a
-        conversation mismatch raises and writes nothing.
+        conversation mismatch raises and writes nothing.  The
+        transaction is immediate, so a concurrent duplicate
+        completion from another process serializes behind the
+        winner and then observes ``completed`` — the same no-op —
+        instead of losing its guarded update after inserting and
+        misreporting a storage failure.
         """
         now = _as_text(_utcnow())
         steps_json = json.dumps(steps, ensure_ascii=False)
@@ -961,7 +966,7 @@ class SQLiteRepository:
             )
             return True
 
-        changed = self._transaction(operation)
+        changed = self._transaction(operation, immediate=True)
         task = self.get_task(task_id)
         assert task is not None
         return task, changed
@@ -1075,6 +1080,21 @@ class SQLiteRepository:
         usage: dict[str, int],
         model_calls: int,
     ) -> ToolApprovalRecord:
+        """Park a task in ``awaiting_approval`` with its approval row.
+
+        The task transition and the approval insert land in one
+        immediate transaction, so a concurrent duplicate from
+        another process serializes behind the winner.  Repeating
+        the same parking — same task, tool call, tool, arguments,
+        and conversation — while that approval is still pending or
+        executing is an idempotent no-op returning the existing
+        approval, mirroring duplicate completion; the loser of a
+        concurrent duplicate therefore observes the winner's
+        approval instead of a storage failure.  A different tool
+        call (or tool/arguments/conversation) for an already
+        parked task, and parking a terminal task, still raise
+        and write nothing.
+        """
         approval_id = uuid4().hex
         now_datetime = _utcnow()
         now = _as_text(now_datetime)
@@ -1082,13 +1102,42 @@ class SQLiteRepository:
             now_datetime + timedelta(seconds=self.approval_ttl_seconds)
         )
 
-        def operation(connection: sqlite3.Connection) -> None:
+        def operation(connection: sqlite3.Connection) -> str:
             task_row = connection.execute(
                 "SELECT status FROM agent_tasks WHERE id = ?",
                 (task_id,),
             ).fetchone()
             if task_row is None:
                 raise PersistenceError("task does not exist")
+            if task_row["status"] == "awaiting_approval":
+                existing = connection.execute(
+                    """
+                    SELECT id, conversation_id, tool_name,
+                           arguments_json, status
+                    FROM tool_approvals
+                    WHERE task_id = ? AND tool_call_id = ?
+                    ORDER BY created_at ASC, rowid ASC
+                    LIMIT 1
+                    """,
+                    (task_id, tool_call_id),
+                ).fetchone()
+                if (
+                    existing is not None
+                    and existing["status"] in {"pending", "executing"}
+                    and existing["conversation_id"] == conversation_id
+                    and existing["tool_name"] == tool_name
+                    and _loads_stored_json(
+                        existing["arguments_json"],
+                        {},
+                        expected=dict,
+                        column="tool_approvals.arguments_json",
+                    )
+                    == arguments
+                ):
+                    return existing["id"]
+                raise PersistenceError(
+                    "task cannot transition to awaiting_approval"
+                )
             if task_row["status"] not in {"pending", "running"}:
                 raise PersistenceError(
                     "task cannot transition to awaiting_approval"
@@ -1132,9 +1181,10 @@ class SQLiteRepository:
                     expires_at,
                 ),
             )
+            return approval_id
 
-        self._transaction(operation)
-        approval = self.get_approval(approval_id)
+        resolved_id = self._transaction(operation, immediate=True)
+        approval = self.get_approval(resolved_id)
         assert approval is not None
         return approval
 
