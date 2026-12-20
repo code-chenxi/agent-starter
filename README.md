@@ -218,7 +218,11 @@ worker/副本之间不共享，有效上限会随进程数倍增；需要全局�
   响应就断开的请求不计数。
 - **Agent 运行**：每轮已准备（落盘任务）的同步/流式运行恰好计数
   一次：正常完成为 `succeeded`，工具失败、超步数、模型错误、取消
-  为 `failed`，停车待审批为 `awaiting_approval`。未通过准备的请求
+  为 `failed`，停车待审批为 `awaiting_approval`。`succeeded` 与
+  `awaiting_approval` 只在完成/停车落盘成功后计数；落盘失败（接口
+  返回 `503 PERSISTENCE_ERROR`）的运行计 `failed`（模型/工具计数
+  保留），不会出现接口报错而指标报成功、或 `awaiting_approval`
+  与审批 `created` 对不上的情况。未通过准备的请求
   （会话不存在、会话忙、排队中取消）不算运行。
 - **模型/工具调用**：与任务记录一致，取运行结果的 `model_calls`
   与记录的工具步骤数（失败且未报告 usage 的模型尝试不计入
@@ -483,7 +487,7 @@ curl -s -X DELETE http://127.0.0.1:8000/conversations/<conversation-id>
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`972 passed`。
+当前预期：`975 passed`。
 
 固定 25 任务评估：
 
