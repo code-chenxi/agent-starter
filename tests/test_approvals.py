@@ -1,7 +1,9 @@
 import asyncio
 import hashlib
 import json
+import logging
 import sqlite3
+import threading
 
 import pytest
 from fastapi.testclient import TestClient
@@ -304,14 +306,122 @@ def test_approved_side_effect_timeout_is_not_retried(tmp_path):
         ).json()
 
     assert calls == ["record-once"]
+    # A timed-out side effect may already have acted, so the outcome
+    # is recorded as unknown rather than a definite failure, and an
+    # identical retry replays that instead of re-executing.
     assert first.json()["approval"]["status"] == "failed"
-    assert first.json()["approval"]["error_code"] == "TOOL_TIMEOUT"
+    assert (
+        first.json()["approval"]["error_code"]
+        == "TOOL_OPERATION_OUTCOME_UNKNOWN"
+    )
     assert second.json()["approval"]["status"] == "failed"
-    assert second.json()["approval"]["error_code"] == "TOOL_TIMEOUT"
+    assert (
+        second.json()["approval"]["error_code"]
+        == "TOOL_OPERATION_OUTCOME_UNKNOWN"
+    )
     assert repeated.json()["approval"]["status"] == "failed"
     assert first_task["status"] == "failed"
     assert second_task["status"] == "failed"
-    assert second_task["error_code"] == "TOOL_TIMEOUT"
+    assert second_task["error_code"] == "TOOL_OPERATION_OUTCOME_UNKNOWN"
+
+
+def test_sync_side_effect_landing_after_timeout_records_unknown_outcome(
+    tmp_path,
+    caplog,
+):
+    calls: list[str] = []
+    effects: list[str] = []
+    release = threading.Event()
+    landed = threading.Event()
+
+    def slow_sync_delete(record_id: str) -> str:
+        calls.append(record_id)
+        # The worker thread cannot be terminated by the timeout; it
+        # lands the side effect only after the failure is reported.
+        release.wait(timeout=5)
+        effects.append(record_id)
+        landed.set()
+        return json.dumps({"record_id": record_id, "deleted": True})
+
+    registry = ToolRegistry(default_timeout_seconds=0.01)
+    registry.register(
+        ToolSpec(
+            name="delete_record",
+            description="Slow synchronous approved side effect.",
+            arguments_model=DeleteArguments,
+            handler=slow_sync_delete,
+            requires_approval=True,
+            side_effect=True,
+        )
+    )
+    repository = SQLiteRepository(tmp_path / "sync-timeout.db")
+    service = ApprovalService(repository, registry)
+
+    def make_approval(tag: str) -> str:
+        conversation = repository.create_conversation(tag)
+        task = repository.create_task(
+            conversation.id,
+            "delete sync-once",
+            f"request-{tag}",
+        )
+        repository.mark_task_running(task.id)
+        approval = repository.create_approval_for_task(
+            task.id,
+            conversation.id,
+            tool_call_id=f"call-{tag}",
+            tool_name="delete_record",
+            arguments={"record_id": "sync-once"},
+            steps=[],
+            usage={},
+            model_calls=1,
+        )
+        return approval.id
+
+    async def scenario():
+        approval, task = await service.approve(make_approval("first"))
+        assert effects == []
+        release.set()
+        async with asyncio.timeout(5):
+            while not landed.is_set():
+                await asyncio.sleep(0.01)
+            # Let the late-completion callback run.
+            await asyncio.sleep(0.05)
+        retried, retried_task = await service.approve(
+            make_approval("second")
+        )
+        return approval, task, retried, retried_task
+
+    with caplog.at_level(logging.WARNING, logger="app.tools.registry"):
+        approval, task, retried, retried_task = asyncio.run(scenario())
+
+    operation_key = (
+        "delete_record:"
+        + hashlib.sha256(b'{"record_id":"sync-once"}').hexdigest()
+    )
+    operation = repository.get_tool_operation(operation_key)
+
+    assert calls == ["sync-once"]
+    assert effects == ["sync-once"]
+    assert approval.status == "failed"
+    assert approval.error_code == "TOOL_OPERATION_OUTCOME_UNKNOWN"
+    assert approval.error_message is not None
+    assert "勿直接重试" in approval.error_message
+    assert task is not None
+    assert task.status == "failed"
+    assert task.error_code == "TOOL_OPERATION_OUTCOME_UNKNOWN"
+    assert operation is not None
+    assert operation.status == "failed"
+    assert operation.error_code == "TOOL_OPERATION_OUTCOME_UNKNOWN"
+    # The identical retry replays the unknown outcome; the handler
+    # is not executed a second time.
+    assert retried.status == "failed"
+    assert retried.error_code == "TOOL_OPERATION_OUTCOME_UNKNOWN"
+    assert retried_task is not None
+    assert retried_task.error_code == "TOOL_OPERATION_OUTCOME_UNKNOWN"
+    assert "finished after timeout/cancellation" in caplog.text
+    assert "outcome=completed" in caplog.text
+
+    repository.close()
 
 
 @pytest.mark.parametrize("side_effect", [False, True])
@@ -390,7 +500,9 @@ def test_cancelled_approval_terminalizes_execution_and_idempotency(
     if side_effect:
         assert operation is not None
         assert operation.status == "failed"
-        assert operation.error_code == "CLIENT_DISCONNECTED"
+        # The request outcome is known, but the claimed side effect
+        # may still land, so the operation records an unknown outcome.
+        assert operation.error_code == "TOOL_OPERATION_OUTCOME_UNKNOWN"
 
         retry_conversation = repository.create_conversation("Retry approval")
         retry_task = repository.create_task(
@@ -415,10 +527,10 @@ def test_cancelled_approval_terminalizes_execution_and_idempotency(
 
         assert calls == ["cancel-once"]
         assert retried.status == "failed"
-        assert retried.error_code == "CLIENT_DISCONNECTED"
+        assert retried.error_code == "TOOL_OPERATION_OUTCOME_UNKNOWN"
         assert retried_task is not None
         assert retried_task.status == "failed"
-        assert retried_task.error_code == "CLIENT_DISCONNECTED"
+        assert retried_task.error_code == "TOOL_OPERATION_OUTCOME_UNKNOWN"
     else:
         assert operation is None
 

@@ -111,6 +111,7 @@ def classify_failure(status: str, error_code: str | None) -> FailureClass:
         "MODEL_PROVIDER_ERROR": "model_provider",
         "MODEL_OUTPUT_INVALID": "model_output",
         "TOOL_TIMEOUT": "tool_timeout",
+        "TOOL_OPERATION_OUTCOME_UNKNOWN": "tool_timeout",
         "TOOL_NOT_FOUND": "tool_failure",
         "TOOL_NOT_ALLOWED": "tool_failure",
         "TOOL_ARGUMENTS_INVALID": "tool_failure",
