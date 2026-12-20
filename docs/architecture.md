@@ -90,7 +90,18 @@ token.
 7. SSE execution sends typed frames (`status`, `tool_call`, `tool_result`,
    `token`, `error`, `done`) and cancels the active manual or LangGraph
    work when the client disconnects.
-8. Probes are split by purpose: `GET /health` is liveness only (open, no
+8. Shutdown is graceful and ordered: lifespan shutdown refuses new
+   agent work (`503 SERVICE_SHUTTING_DOWN`), waits the configured grace
+   period (`AGENT_SHUTDOWN_TIMEOUT_SECONDS`, default 30s) for in-flight
+   turns/streams/approval executions/knowledge queries, cancels and
+   terminalizes whatever remains (`SERVICE_SHUTTING_DOWN`, distinct from
+   client disconnect), then closes the tool registry's shutdown hooks
+   (MCP subprocess connections), the model client's connection pool, and
+   the internally owned repository — each close failure-isolated and
+   logged by type only. An injected repository stays caller-owned; the
+   model client and registry closeables passed to `create_app` are
+   shutdown-owned, so an app instance is single-lifecycle.
+9. Probes are split by purpose: `GET /health` is liveness only (open, no
    dependency checks, used by the container health check), `GET /ready`
    reports database writability, model-mode sanity, and knowledge-base
    state with `503 NOT_READY` on any failure, and `GET /metrics` returns
@@ -101,7 +112,7 @@ token.
 | Area | Module | Responsibility |
 | --- | --- | --- |
 | API | `app/main.py`, `app/api/` | Validation, routes, SSE framing and disconnect handling |
-| Core | `app/core/` | Configuration, optional token auth, rate limiting, stable HTTP errors, bounded JSON |
+| Core | `app/core/` | Configuration, optional token auth, rate limiting, CORS, graceful-shutdown tracking, stable HTTP errors, bounded JSON |
 | Agent | `app/agent/` | Manual loop, shared runtime, task lifecycle, response shaping |
 | Framework adapter | `app/frameworks/` | Optional LangGraph graph and parity benchmark |
 | Models | `app/models/` | Mock/provider contract, structured output, retries |

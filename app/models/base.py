@@ -226,3 +226,15 @@ class ModelClient(ABC):
         tools: list[ToolSchema] | None = None,
     ) -> ModelResponse:
         """Generate one model response from the supplied conversation."""
+
+    async def aclose(self) -> None:
+        """Release any resources the client owns (connections).
+
+        Called once at application shutdown, after in-flight
+        runs have drained or been cancelled.  The default holds
+        nothing and does nothing; clients with connection pools
+        override it.  Implementations must be idempotent, and
+        generating after close must fail classified rather than
+        silently reopening resources during shutdown.
+        """
+        return None

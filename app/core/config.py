@@ -425,6 +425,30 @@ def validate_model_retry_backoff_seconds(value: float) -> float:
     return normalized
 
 
+# Sanity cap for AGENT_SHUTDOWN_TIMEOUT_SECONDS: a grace period
+# longer than any orchestrator's kill window (typically 30-120s)
+# would only delay the inevitable SIGKILL.
+MAX_SHUTDOWN_TIMEOUT_SECONDS = 300.0
+
+
+def validate_shutdown_timeout_seconds(value: float) -> float:
+    """Return the normalized shutdown grace period or raise.
+
+    A finite number of seconds between 0 and
+    ``MAX_SHUTDOWN_TIMEOUT_SECONDS``; 0 means in-flight agent
+    runs are cancelled immediately at shutdown instead of being
+    given time to finish.  Bool and non-numeric values are
+    rejected instead of slipping through a bare comparison.
+    """
+    normalized = _finite_float(value)
+    if normalized is None or not 0 <= normalized <= MAX_SHUTDOWN_TIMEOUT_SECONDS:
+        raise ValueError(
+            "shutdown_timeout_seconds must be a finite number "
+            f"between 0 and {MAX_SHUTDOWN_TIMEOUT_SECONDS:g}"
+        )
+    return normalized
+
+
 def _read_positive_float(
     source: Mapping[str, str], key: str, default: float
 ) -> float:
@@ -530,6 +554,12 @@ class Settings:
     # (wildcards rejected: responses are credentialed, see
     # app.core.cors).
     cors_origins: tuple[str, ...] | list[str] | str = ()
+    # Grace period for in-flight agent runs at lifespan
+    # shutdown: runs get this long to finish before they are
+    # cancelled and resources (MCP, model client, repository)
+    # close.  0 cancels immediately; the default 30s matches a
+    # typical orchestrator termination grace window.
+    shutdown_timeout_seconds: float = 30.0
 
     def __post_init__(self) -> None:
         normalized_mode = self.model_mode.strip().lower()
@@ -587,6 +617,13 @@ class Settings:
             self,
             "cors_origins",
             validate_cors_origins(self.cors_origins),
+        )
+        object.__setattr__(
+            self,
+            "shutdown_timeout_seconds",
+            validate_shutdown_timeout_seconds(
+                self.shutdown_timeout_seconds
+            ),
         )
         if not 0 < self.tool_timeout_seconds <= 300:
             raise ValueError("tool_timeout_seconds must be between 0 and 300")
@@ -780,6 +817,13 @@ class Settings:
                 MAX_RATE_LIMIT_PER_MINUTE,
             ),
             cors_origins=source.get("AGENT_CORS_ORIGINS") or "",
+            shutdown_timeout_seconds=_read_bounded_float(
+                source,
+                "AGENT_SHUTDOWN_TIMEOUT_SECONDS",
+                30.0,
+                0,
+                MAX_SHUTDOWN_TIMEOUT_SECONDS,
+            ),
         )
 
     @property
