@@ -61,6 +61,60 @@ def tool_call_truncation_notice(
     )
 
 
+APPROVAL_PAUSE_DROPPED_ERROR_CODE = "TOOL_CALL_DROPPED_APPROVAL_PAUSE"
+APPROVAL_PAUSE_DROPPED_MESSAGE = (
+    "not executed: the run paused for human approval of an earlier "
+    "tool call in the same turn; re-issue this call if it is still "
+    "needed"
+)
+
+
+def approval_pause_dropped_steps(
+    calls: list[ToolCall], first_step_number: int
+) -> list[ToolExecutionStep]:
+    """Record calls left over when a turn pauses for approval.
+
+    Only the first approval-required call parks; the rest of the turn
+    never executes, and approving the parked call completes the task
+    without resuming the model.  Recording each leftover call as a
+    cancelled step keeps it visible in the run result, the stream,
+    and the persisted task instead of silently discarding it.
+    """
+    return [
+        ToolExecutionStep(
+            step=first_step_number + index,
+            tool_call_id=call.id,
+            tool=call.name,
+            arguments=call.arguments,
+            status="cancelled",
+            error_code=APPROVAL_PAUSE_DROPPED_ERROR_CODE,
+            error_message=APPROVAL_PAUSE_DROPPED_MESSAGE,
+            duration_ms=0,
+        )
+        for index, call in enumerate(calls)
+    ]
+
+
+def log_tool_calls_dropped_approval_pause(
+    logger: logging.Logger,
+    *,
+    request_id: str,
+    calls: list[ToolCall],
+) -> None:
+    logger.info(
+        json.dumps(
+            {
+                "event": "agent.tool_calls.dropped_approval_pause",
+                "request_id": request_id,
+                "dropped": len(calls),
+                "tools": [call.name for call in calls],
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+    )
+
+
 def log_tool_calls_truncated(
     logger: logging.Logger,
     *,
@@ -96,6 +150,7 @@ class AgentModelCallError(Exception):
         model_calls: int,
         usage: ModelUsage,
         truncated_tool_calls: int = 0,
+        dropped_tool_calls: int = 0,
     ) -> None:
         super().__init__(str(error))
         self.error = error
@@ -104,6 +159,7 @@ class AgentModelCallError(Exception):
             steps=[step.model_copy(deep=True) for step in steps],
             model_calls=model_calls,
             truncated_tool_calls=truncated_tool_calls,
+            dropped_tool_calls=dropped_tool_calls,
             usage=usage.model_copy(deep=True),
             stopped_reason="model_error",
         )
