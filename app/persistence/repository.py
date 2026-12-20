@@ -105,6 +105,9 @@ CREATE TABLE IF NOT EXISTS tool_idempotency (
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
+
+CREATE INDEX IF NOT EXISTS idx_idempotency_status_updated
+    ON tool_idempotency(status, updated_at);
 """
 
 
@@ -168,6 +171,29 @@ def validate_approval_ttl_seconds(value: int) -> int:
     if not 1 <= value <= 2_592_000:
         raise ValueError(
             "approval_ttl_seconds must be between 1 and 2592000"
+        )
+    return value
+
+
+# Terminal idempotency records are the deduplication window for
+# side-effect tools: while a record lives, an identical approval
+# replays its recorded outcome instead of executing again.  The
+# 30-day default is deliberately conservative; pruning a record
+# re-opens execution for identical arguments (see
+# ``reconcile_interrupted_work``).
+DEFAULT_IDEMPOTENCY_RETENTION_SECONDS = 2_592_000
+MAX_IDEMPOTENCY_RETENTION_SECONDS = 31_536_000
+
+
+def validate_idempotency_retention_seconds(value: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(
+            "idempotency_retention_seconds must be an integer"
+        )
+    if not 1 <= value <= MAX_IDEMPOTENCY_RETENTION_SECONDS:
+        raise ValueError(
+            "idempotency_retention_seconds must be between 1 and "
+            f"{MAX_IDEMPOTENCY_RETENTION_SECONDS}"
         )
     return value
 
@@ -271,10 +297,18 @@ class SQLiteRepository:
         database_path: str | Path,
         *,
         approval_ttl_seconds: int = DEFAULT_APPROVAL_TTL_SECONDS,
+        idempotency_retention_seconds: int = (
+            DEFAULT_IDEMPOTENCY_RETENTION_SECONDS
+        ),
     ) -> None:
         self.database_path = str(database_path)
         self.approval_ttl_seconds = validate_approval_ttl_seconds(
             approval_ttl_seconds
+        )
+        self.idempotency_retention_seconds = (
+            validate_idempotency_retention_seconds(
+                idempotency_retention_seconds
+            )
         )
         self._connection: sqlite3.Connection | None = None
         self._lock = threading.RLock()
@@ -1804,6 +1838,45 @@ class SQLiteRepository:
         )
         return self.get_tool_operation(operation_key)
 
+    def _prune_expired_tool_operations(
+        self,
+        connection: sqlite3.Connection,
+        now_datetime: datetime,
+    ) -> int:
+        """Delete over-age terminal idempotency records in-transaction.
+
+        Only ``completed``/``failed`` records whose terminal
+        timestamp (``updated_at``, written when the record reached
+        its terminal state) is older than the configured retention
+        are deleted.  ``in_progress`` records are never pruned: at
+        startup they are first failed as interrupted with a fresh
+        timestamp, which starts their retention clock.  A record
+        still linked from an ``executing`` approval is also kept,
+        because its recorded outcome is what crash repair reads.
+        Safety boundary: retention is the deduplication window —
+        once a record is pruned, a later identical side-effect
+        approval (same tool, same canonical arguments) is no longer
+        recognized as a replay and executes again.
+        """
+        cutoff = _as_text(
+            now_datetime
+            - timedelta(seconds=self.idempotency_retention_seconds)
+        )
+        return connection.execute(
+            """
+            DELETE FROM tool_idempotency
+            WHERE status IN ('completed', 'failed')
+              AND updated_at < ?
+              AND NOT EXISTS (
+                  SELECT 1 FROM tool_approvals
+                  WHERE tool_approvals.operation_key
+                        = tool_idempotency.operation_key
+                    AND tool_approvals.status = 'executing'
+              )
+            """,
+            (cutoff,),
+        ).rowcount
+
     def reconcile_interrupted_work(self) -> dict[str, int]:
         """Fail work a previous process left in an intermediate state.
 
@@ -1829,8 +1902,16 @@ class SQLiteRepository:
         waiting state and is left untouched while it is inside its
         TTL; one whose ``expires_at`` has passed is swept to its
         terminal ``TOOL_APPROVAL_EXPIRED`` failure together with its
-        awaiting task, in the same transaction.  Reconciliation is
-        idempotent: a second call changes nothing.
+        awaiting task, in the same transaction.  Finally, terminal
+        idempotency records older than the configured retention
+        (default 30 days) are pruned in the same transaction and
+        counted as ``operations_pruned``; ``in_progress`` records and
+        records linked from an ``executing`` approval are never
+        pruned.  Retention is the deduplication window: after a
+        record is pruned, an identical side-effect approval executes
+        again instead of replaying the recorded outcome, so the
+        retention must stay above the operator's retry horizon.
+        Reconciliation is idempotent: a second call changes nothing.
         """
         now_datetime = _utcnow()
         now = _as_text(now_datetime)
@@ -1841,6 +1922,7 @@ class SQLiteRepository:
                 "approvals_failed": 0,
                 "operations_failed": 0,
                 "approvals_expired": 0,
+                "operations_pruned": 0,
             }
             pending_ids = [
                 row["id"]
@@ -1953,6 +2035,16 @@ class SQLiteRepository:
                 )
                 """,
                 (now, now),
+            )
+            # Prune last, inside the same transaction: interrupted
+            # in_progress records were just failed with a fresh
+            # timestamp above, so they cannot be pruned by this same
+            # sweep, and executing approvals were already repaired
+            # from their terminal records before this transaction.
+            counts["operations_pruned"] = (
+                self._prune_expired_tool_operations(
+                    connection, now_datetime
+                )
             )
             return counts
 
