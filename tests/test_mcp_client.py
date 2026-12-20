@@ -60,6 +60,9 @@ def test_client_discovers_and_calls_the_stdio_server():
 
         assert [item.name for item in definitions] == ["calculator"]
         assert definitions[0].input_schema["required"] == ["expr"]
+        assert definitions[0].annotations is not None
+        assert definitions[0].annotations.read_only_hint is True
+        assert definitions[0].annotations.destructive_hint is False
         assert result.text == "101"
         assert client.connected is False
 

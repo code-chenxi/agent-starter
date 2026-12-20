@@ -44,14 +44,17 @@ Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK�
 - 审批 API：高风险工具在人工批准前暂停；重复批准不会重复执行副作用。
 - 知识 API：Markdown 加载、中文友好 BM25、引用校验与无证据拒答。
 - 评估：25 条固定任务、10 条 RAG 问题与 6 个手动/LangGraph 对照场景。
-- MCP：独立 stdio Server、异步 Client、动态 Schema 与工具注册表桥接。
+- MCP：独立 stdio Server、异步 Client、动态 Schema 与工具注册表桥接。桥接时
+  透传工具 annotations：只有明确标注 `readOnlyHint`（且非 destructive）的
+  工具可直接执行；destructive、非 read-only 或无 annotations 的工具保守
+  默认需要人工审批并按副作用走幂等记录。
 - 可靠性：有限模型重试、模型/工具超时、持久化幂等、取消清理、失败分类和
   可配置 Token 成本估算。
 - 部署：非 root 镜像、只读根文件系统、SQLite 命名卷、localhost-only 绑定、
   离线配置校验与 HTTP 冒烟。
 - 计划工作台：从结构化进度数据生成的静态页面，展示 12 周里程碑、62 个任务、
   Issue/PR、测试状态与筛选，不需要后端或外部 CDN。
-- 测试：359 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：370 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -228,7 +231,7 @@ docker compose up -d --force-recreate
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`359 passed`。
+当前预期：`370 passed`。
 
 固定 25 任务评估：
 
