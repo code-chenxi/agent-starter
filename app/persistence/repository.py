@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 import threading
 from collections.abc import Callable
@@ -207,6 +208,89 @@ def validate_idempotency_retention_seconds(value: int) -> int:
 
 class PersistenceError(Exception):
     """Stable application error for storage failures."""
+
+
+# Stored JSON columns (steps/usage/arguments) are written by this
+# process, so a row that does not parse back under the same rules the
+# writer enforces is corruption, not user input to degrade around.
+# Policy is fail-closed: raise PersistenceError (mapped to
+# 503 PERSISTENCE_ERROR) instead of substituting empty steps/usage or
+# empty approval arguments, which would hide data loss or execute a
+# tool with arguments nobody approved.  The strictness mirrors the
+# provider JSON loader without importing the model layer here:
+# non-finite numbers are rejected, integer literals are capped at
+# 1000 digits, and nesting is capped well below the depth where
+# Python-level serialization (pydantic/FastAPI) would recurse out.
+# Errors name the column only; stored content is never echoed or
+# chained, since arguments may contain secrets.
+MAX_STORED_JSON_INTEGER_DIGITS = 1000
+MAX_STORED_JSON_DEPTH = 100
+
+
+def _reject_stored_json_constant(value: str) -> Any:
+    raise ValueError(f"non-finite JSON number: {value}")
+
+
+def _parse_stored_json_float(text: str) -> float:
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError("JSON number is outside the finite float range")
+    return value
+
+
+def _parse_stored_json_int(text: str) -> int:
+    if len(text.lstrip("-")) > MAX_STORED_JSON_INTEGER_DIGITS:
+        raise ValueError("JSON integer literal is too large")
+    return int(text)
+
+
+def _stored_json_depth(value: Any) -> int:
+    """Nesting depth of a parsed JSON value, computed iteratively."""
+    depth = 0
+    stack: list[tuple[Any, int]] = [(value, 1)]
+    while stack:
+        current, level = stack.pop()
+        if isinstance(current, dict):
+            depth = max(depth, level)
+            stack.extend((item, level + 1) for item in current.values())
+        elif isinstance(current, list):
+            depth = max(depth, level)
+            stack.extend((item, level + 1) for item in current)
+    return depth
+
+
+def _loads_stored_json(
+    raw: Any,
+    default: Any,
+    *,
+    expected: type,
+    column: str,
+) -> Any:
+    """Parse one stored JSON column or raise PersistenceError.
+
+    ``None``/empty text keeps the historical default.  Anything else
+    must be strict JSON of the expected top-level shape within the
+    depth bound; decode errors, deep nesting, oversized integers,
+    non-finite numbers, and wrong shapes are all corruption.
+    """
+    if raw is None or raw == "":
+        return default
+    try:
+        value = json.loads(
+            raw,
+            parse_constant=_reject_stored_json_constant,
+            parse_float=_parse_stored_json_float,
+            parse_int=_parse_stored_json_int,
+        )
+    except (TypeError, ValueError, RecursionError):
+        raise PersistenceError(
+            f"stored {column} is corrupt"
+        ) from None
+    if not isinstance(value, expected) or (
+        _stored_json_depth(value) > MAX_STORED_JSON_DEPTH
+    ):
+        raise PersistenceError(f"stored {column} is corrupt")
+    return value
 
 
 def _utcnow() -> datetime:
@@ -1252,7 +1336,20 @@ class SQLiteRepository:
             return task_id, False
 
         if row["approval_status"] == "approved":
-            steps = json.loads(row["steps_json"] or "[]")
+            # Corrupt stored JSON fails the whole transaction closed:
+            # the task stays awaiting approval and no message is
+            # inserted, rather than rewriting history from a
+            # wrong-shaped steps value.
+            steps = _loads_stored_json(
+                row["steps_json"],
+                [],
+                expected=list,
+                column="agent_tasks.steps_json",
+            )
+            if not all(isinstance(step, dict) for step in steps):
+                raise PersistenceError(
+                    "stored agent_tasks.steps_json is corrupt"
+                )
             steps = [
                 *steps,
                 {
@@ -1263,7 +1360,12 @@ class SQLiteRepository:
                     # arguments that executed; the step copy is
                     # summarized when oversized (legacy rows).
                     "arguments": _summarize_recorded_arguments(
-                        json.loads(row["arguments_json"] or "{}"),
+                        _loads_stored_json(
+                            row["arguments_json"],
+                            {},
+                            expected=dict,
+                            column="tool_approvals.arguments_json",
+                        ),
                         max_argument_chars,
                     ),
                     "status": "completed",
@@ -2121,58 +2223,103 @@ class SQLiteRepository:
 
     @staticmethod
     def _task_from_row(row: sqlite3.Row) -> AgentTaskRecord:
-        return AgentTaskRecord(
-            id=row["id"],
-            conversation_id=row["conversation_id"],
-            request_id=row["request_id"],
-            status=row["status"],
-            input_text=row["input_text"],
-            output_text=row["output_text"],
-            error_code=row["error_code"],
-            error_message=row["error_message"],
-            steps=json.loads(row["steps_json"] or "[]"),
-            usage=json.loads(row["usage_json"] or "{}"),
-            model_calls=row["model_calls"],
-            created_at=datetime.fromisoformat(row["created_at"]),
-            updated_at=datetime.fromisoformat(row["updated_at"]),
-            started_at=(
-                datetime.fromisoformat(row["started_at"])
-                if row["started_at"]
-                else None
-            ),
-            finished_at=(
-                datetime.fromisoformat(row["finished_at"])
-                if row["finished_at"]
-                else None
-            ),
+        steps = _loads_stored_json(
+            row["steps_json"],
+            [],
+            expected=list,
+            column="agent_tasks.steps_json",
         )
+        if not all(isinstance(step, dict) for step in steps):
+            raise PersistenceError(
+                "stored agent_tasks.steps_json is corrupt"
+            )
+        usage = _loads_stored_json(
+            row["usage_json"],
+            {},
+            expected=dict,
+            column="agent_tasks.usage_json",
+        )
+        # Usage is written as plain ints; bool/float/str values are
+        # corruption even where pydantic would silently coerce them.
+        if not all(
+            isinstance(value, int) and not isinstance(value, bool)
+            for value in usage.values()
+        ):
+            raise PersistenceError(
+                "stored agent_tasks.usage_json is corrupt"
+            )
+        try:
+            return AgentTaskRecord(
+                id=row["id"],
+                conversation_id=row["conversation_id"],
+                request_id=row["request_id"],
+                status=row["status"],
+                input_text=row["input_text"],
+                output_text=row["output_text"],
+                error_code=row["error_code"],
+                error_message=row["error_message"],
+                steps=steps,
+                usage=usage,
+                model_calls=row["model_calls"],
+                created_at=datetime.fromisoformat(row["created_at"]),
+                updated_at=datetime.fromisoformat(row["updated_at"]),
+                started_at=(
+                    datetime.fromisoformat(row["started_at"])
+                    if row["started_at"]
+                    else None
+                ),
+                finished_at=(
+                    datetime.fromisoformat(row["finished_at"])
+                    if row["finished_at"]
+                    else None
+                ),
+            )
+        except ValueError:
+            # Remaining row materialization failures (bad timestamps,
+            # unknown status, non-dict step items, ...) are the same
+            # corruption class.  ValidationError is a ValueError and
+            # its text echoes stored content, so never chain it.
+            raise PersistenceError(
+                "stored agent_tasks row is corrupt"
+            ) from None
 
     @staticmethod
     def _approval_from_row(row: sqlite3.Row) -> ToolApprovalRecord:
-        return ToolApprovalRecord(
-            id=row["id"],
-            task_id=row["task_id"],
-            conversation_id=row["conversation_id"],
-            tool_call_id=row["tool_call_id"],
-            tool_name=row["tool_name"],
-            arguments=json.loads(row["arguments_json"] or "{}"),
-            status=row["status"],
-            result=row["result"],
-            error_code=row["error_code"],
-            error_message=row["error_message"],
-            created_at=datetime.fromisoformat(row["created_at"]),
-            updated_at=datetime.fromisoformat(row["updated_at"]),
-            expires_at=(
-                datetime.fromisoformat(row["expires_at"])
-                if "expires_at" in row.keys() and row["expires_at"]
-                else None
-            ),
-            decided_at=(
-                datetime.fromisoformat(row["decided_at"])
-                if row["decided_at"]
-                else None
-            ),
+        arguments = _loads_stored_json(
+            row["arguments_json"],
+            {},
+            expected=dict,
+            column="tool_approvals.arguments_json",
         )
+        try:
+            return ToolApprovalRecord(
+                id=row["id"],
+                task_id=row["task_id"],
+                conversation_id=row["conversation_id"],
+                tool_call_id=row["tool_call_id"],
+                tool_name=row["tool_name"],
+                arguments=arguments,
+                status=row["status"],
+                result=row["result"],
+                error_code=row["error_code"],
+                error_message=row["error_message"],
+                created_at=datetime.fromisoformat(row["created_at"]),
+                updated_at=datetime.fromisoformat(row["updated_at"]),
+                expires_at=(
+                    datetime.fromisoformat(row["expires_at"])
+                    if "expires_at" in row.keys() and row["expires_at"]
+                    else None
+                ),
+                decided_at=(
+                    datetime.fromisoformat(row["decided_at"])
+                    if row["decided_at"]
+                    else None
+                ),
+            )
+        except ValueError:
+            raise PersistenceError(
+                "stored tool_approvals row is corrupt"
+            ) from None
 
     @staticmethod
     def _tool_operation_from_row(
