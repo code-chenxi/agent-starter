@@ -112,6 +112,31 @@ class ApprovalSummaryRecord(BaseModel):
     decided_at: datetime | None = None
 
 
+class ConversationSnapshot(BaseModel):
+    """One consistent read of a conversation and its collections.
+
+    Metadata, the message/task/approval pages, and their totals
+    all come from the same database snapshot (see
+    ``SQLiteRepository.get_conversation_snapshot``), so a page can
+    never disagree with its total and the metadata can never
+    predate a lazy approval expiry the read itself triggered.
+    ``approvals`` is empty (total 0) when the caller did not ask
+    for approval summaries.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    conversation: ConversationRecord
+    messages: list[StoredMessage] = Field(default_factory=list)
+    messages_total: int = Field(default=0, ge=0)
+    tasks: list[AgentTaskRecord] = Field(default_factory=list)
+    tasks_total: int = Field(default=0, ge=0)
+    approvals: list[ApprovalSummaryRecord] = Field(
+        default_factory=list
+    )
+    approvals_total: int = Field(default=0, ge=0)
+
+
 class ToolIdempotencyRecord(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
