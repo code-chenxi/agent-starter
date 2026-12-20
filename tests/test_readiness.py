@@ -106,6 +106,7 @@ def test_ready_reports_all_checks_and_health_is_unchanged(tmp_path):
             "database": "ok",
             "model": "ok",
             "knowledge": "ready",
+            "shutdown": "ok",
         },
     }
     assert health.status_code == 200
@@ -199,6 +200,7 @@ def test_unwritable_database_is_not_ready_but_health_stays_ok(tmp_path):
         "database": "error",
         "model": "ok",
         "knowledge": "ready",
+        "shutdown": "ok",
     }
     assert body["error"] == {
         "code": "NOT_READY",
@@ -266,6 +268,7 @@ def test_unavailable_knowledge_is_not_ready(tmp_path):
         "database": "ok",
         "model": "ok",
         "knowledge": "unavailable",
+        "shutdown": "ok",
     }
     assert ready.json()["error"]["code"] == "NOT_READY"
     assert str(tmp_path) not in ready.text
