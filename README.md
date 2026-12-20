@@ -125,6 +125,7 @@ Windows 使用 `.venv\Scripts\python.exe`。
 | `AGENT_IDEMPOTENCY_RETENTION_SECONDS` | `2592000` | 副作用工具幂等记录（终态 `completed`/`failed`）的保留期（1–31536000 秒，默认 30 天）；启动对账时清扫超期终态记录，`in_progress` 记录永不被清扫。**安全边界：保留期就是去重窗口**——记录被清扫后，相同工具+相同参数的审批不再被识别为重放、会再次执行；不要把保留期调到短于你的重试/重放周期 |
 | `AGENT_ORCHESTRATOR` | `manual` | `manual` 或 `langgraph` |
 | `AGENT_API_TOKEN` | 无 | 可选的单个共享 API Token（见下「API 鉴权与审批审计」）；未配置/空白=不鉴权，配置后除 `/health` 外所有端点要求 `Authorization: Bearer <token>` |
+| `AGENT_RATE_LIMIT_PER_MINUTE` | `0` | 可选的单客户端请求限流（见下「请求限流」）；`0`/未配置=不启用，正整数（1–100000）为每客户端每 60 秒滑动窗口的请求上限，超限返回 `429 RATE_LIMITED` + `Retry-After` |
 | `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径 |
 | `AGENT_KNOWLEDGE_DIR` | `knowledge` | Markdown 知识库目录 |
 
@@ -155,6 +156,31 @@ curl -s http://127.0.0.1:8000/conversations \
 （`api-token:<12 位十六进制>`，轮换后随之变化，绝不存明文 Token），未开启
 时记 `anonymous`；待审批、过期/中断等系统终态、以及升级前已决策的历史
 审批 `decided_by` 为 `null`。
+
+
+### 请求限流
+
+默认不启用（零配置本地流程不变）。设置 `AGENT_RATE_LIMIT_PER_MINUTE`
+为正整数后开启限流：每个客户端在 60 秒滑动窗口内最多发出该数量的请求，
+超限统一返回 `429 RATE_LIMITED` 信封并带 `Retry-After`（距窗口内最旧
+请求过期的秒数）；被拒绝的请求不计入窗口，提前重试不会延长等待。
+精确路径 `/health` 豁免，容器健康检查不受影响；其余路径（含未知路径、
+`/docs`）都计数，被放行后无论最终成功还是报错都占额度。
+
+客户端身份 = 连接的客户端地址 + 已配置 API Token 的指纹（未启用鉴权时
+为匿名标记），哈希后存储；日志与响应不记录 IP 或 Token 明文。未配置
+鉴权时请求自带的 `Authorization` 不参与身份，轮换它不能重置额度；
+`X-Forwarded-For` 不被信任（无可信代理链时可伪造），因此放在反向代理
+之后时所有调用方共享代理地址、共用一份额度，需要按真实来源限流时应
+在代理层做。
+
+中间件顺序：鉴权在最外层，未授权请求返回 `401` 且不消耗限流额度；
+限流在请求体读取之前执行，超限请求不缓冲 body。
+
+**边界：内存实现、单进程计数**——计数在进程重启后清零，多个
+worker/副本之间不共享，有效上限会随进程数倍增；需要全局限流时在
+反向代理或共享存储层实现。被追踪的客户端数量有上限（淘汰最久未
+活跃者），地址轮换不会让内存无界增长。
 
 ## 本地启动
 
@@ -262,7 +288,7 @@ docker compose up -d --force-recreate
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`468 passed`。
+当前预期：`875 passed`。
 
 固定 25 任务评估：
 
