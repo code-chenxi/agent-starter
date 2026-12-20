@@ -6,8 +6,9 @@ import pytest
 from mcp import StdioServerParameters
 
 from app.agent.loop import AgentLoop
-from app.mcp.bridge import register_discovered_tools
+from app.mcp.bridge import McpToolBridge, register_discovered_tools
 from app.mcp.client import (
+    McpProtocolError,
     McpStdioClient,
     McpToolDefinition,
     McpToolResult,
@@ -17,7 +18,11 @@ from app.models.base import (
     ModelResponse,
     ToolCall,
 )
-from app.tools.registry import ToolArgumentsError
+from app.tools.registry import (
+    ToolArgumentsError,
+    ToolRegistry,
+    build_default_registry,
+)
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 
@@ -164,3 +169,104 @@ def test_agent_calls_calculator_through_a_real_mcp_stdio_session():
     assert result.steps[0].tool == "calculator"
     assert result.steps[0].result == "101"
     assert model.seen_tools[0] == ["calculator"]
+
+
+def _definition(name, input_schema=None):
+    return McpToolDefinition(
+        name=name,
+        description=f"{name} tool.",
+        input_schema=input_schema
+        or {"type": "object", "properties": {}},
+    )
+
+
+def test_discover_rejects_duplicate_tool_names():
+    client = FakeMcpClient(
+        [_definition("echo"), _definition("echo")]
+    )
+
+    with pytest.raises(ValueError, match="duplicate MCP tool name"):
+        asyncio.run(McpToolBridge.discover(client))
+
+
+def test_register_duplicate_names_leaves_registry_unchanged():
+    bridge = McpToolBridge(
+        FakeMcpClient([]),
+        [
+            _definition("good_tool"),
+            _definition("good_tool"),
+            _definition("later_tool"),
+        ],
+    )
+    registry = ToolRegistry()
+
+    with pytest.raises(ValueError, match="tool already registered"):
+        bridge.register(registry)
+
+    assert registry.names() == []
+
+
+def test_register_unconvertible_schema_leaves_registry_unchanged():
+    bridge = McpToolBridge(
+        FakeMcpClient([]),
+        [
+            _definition("first_ok"),
+            _definition("bad_schema", {"type": "string"}),
+        ],
+    )
+    registry = ToolRegistry()
+
+    with pytest.raises(McpProtocolError):
+        bridge.register(registry)
+
+    assert registry.names() == []
+
+
+def test_register_conflict_with_existing_tool_is_atomic():
+    bridge = McpToolBridge(
+        FakeMcpClient([]),
+        [_definition("brand_new"), _definition("calculator")],
+    )
+    registry = build_default_registry()
+    before = registry.names()
+
+    with pytest.raises(ValueError, match="tool already registered"):
+        bridge.register(registry)
+
+    assert registry.names() == before
+    assert "brand_new" not in registry.names()
+
+
+def test_register_overlong_prefixed_name_is_rejected_atomically():
+    bridge = McpToolBridge(
+        FakeMcpClient([]),
+        [_definition("short"), _definition("a" * 100)],
+    )
+    registry = ToolRegistry()
+
+    with pytest.raises(
+        ValueError, match="registered MCP tool name is invalid"
+    ):
+        bridge.register(registry, prefix="p" * 40)
+
+    assert registry.names() == []
+
+
+def test_register_valid_batch_registers_every_tool():
+    client = FakeMcpClient([])
+    bridge = McpToolBridge(
+        client,
+        [_definition("alpha"), _definition("beta")],
+    )
+    registry = bridge.register(ToolRegistry(), prefix="mcp_")
+
+    assert registry.names() == ["mcp_alpha", "mcp_beta"]
+    assert [schema.name for schema in registry.schemas()] == [
+        "mcp_alpha",
+        "mcp_beta",
+    ]
+    assert (
+        asyncio.run(registry.execute_async("mcp_beta", {}))
+        == "value-from-protocol"
+    )
+    assert client.calls == [("beta", {})]
