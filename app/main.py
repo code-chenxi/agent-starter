@@ -93,6 +93,9 @@ def create_app(
     active_repository = repository or SQLiteRepository(
         active_settings.database_path,
         approval_ttl_seconds=active_settings.approval_ttl_seconds,
+        idempotency_retention_seconds=(
+            active_settings.idempotency_retention_seconds
+        ),
     )
     active_rag_service = rag_service or RagService(
         active_settings.knowledge_path,
