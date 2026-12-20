@@ -32,8 +32,19 @@ class KnowledgeChunk(BaseModel):
 
 
 class KnowledgeQueryRequest(BaseModel):
-    question: str = Field(min_length=1, max_length=1000)
-    top_k: int = Field(default=4, ge=1, le=8)
+    question: str = Field(
+        min_length=1,
+        max_length=1000,
+        description="Question to answer from the knowledge "
+        "base (1-1000 characters, must not be blank).",
+    )
+    top_k: int = Field(
+        default=4,
+        ge=1,
+        le=8,
+        description="Number of chunks to retrieve (1-8, "
+        "default 4).",
+    )
 
     @field_validator("question")
     @classmethod
