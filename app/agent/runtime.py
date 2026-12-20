@@ -8,6 +8,7 @@ from time import perf_counter
 
 from app.agent.models import AgentRunResult, ToolExecutionStep
 from app.models.base import Message, ModelClientError, ModelUsage, ToolCall
+from app.observability.logging import log_event
 from app.tools.registry import (
     ToolArgumentsError,
     ToolExecutionError,
@@ -143,15 +144,20 @@ def log_text_truncated(
     tool: str | None = None,
 ) -> None:
     fields: dict[str, object] = {
-        "event": event,
-        "request_id": request_id,
         "original_chars": original_chars,
         "limit": limit,
     }
     if tool is not None:
         fields["tool"] = tool
-    logger.info(
-        json.dumps(fields, ensure_ascii=False, separators=(",", ":"))
+    # request_id may be None (approval execution has no run
+    # request of its own); log_event then falls back to the bound
+    # decision request and task ids instead of logging null.
+    log_event(
+        logger,
+        logging.INFO,
+        event,
+        request_id=request_id,
+        **fields,
     )
 
 
@@ -229,17 +235,13 @@ def log_tool_calls_dropped_approval_pause(
     request_id: str,
     calls: list[ToolCall],
 ) -> None:
-    logger.info(
-        json.dumps(
-            {
-                "event": "agent.tool_calls.dropped_approval_pause",
-                "request_id": request_id,
-                "dropped": len(calls),
-                "tools": [call.name for call in calls],
-            },
-            ensure_ascii=False,
-            separators=(",", ":"),
-        )
+    log_event(
+        logger,
+        logging.INFO,
+        "agent.tool_calls.dropped_approval_pause",
+        request_id=request_id,
+        dropped=len(calls),
+        tools=[call.name for call in calls],
     )
 
 
@@ -251,18 +253,14 @@ def log_tool_calls_truncated(
     limit: int,
     dropped: int,
 ) -> None:
-    logger.info(
-        json.dumps(
-            {
-                "event": "agent.tool_calls.truncated",
-                "request_id": request_id,
-                "requested": requested,
-                "limit": limit,
-                "dropped": dropped,
-            },
-            ensure_ascii=False,
-            separators=(",", ":"),
-        )
+    log_event(
+        logger,
+        logging.INFO,
+        "agent.tool_calls.truncated",
+        request_id=request_id,
+        requested=requested,
+        limit=limit,
+        dropped=dropped,
     )
 
 
@@ -397,22 +395,48 @@ async def execute_tool_call(
         error_code = "TOOL_ARGUMENTS_INVALID"
         error_message = "tool arguments are invalid"
     except ToolTimeoutError:
-        logger.warning(
-            "Agent tool execution timed out: tool=%s",
-            call.name,
+        log_event(
+            logger,
+            logging.WARNING,
+            "agent.tool.timeout",
+            request_id=request_id,
+            step=step_number,
+            tool_call_id=call.id,
+            tool=call.name,
+            error_code="TOOL_TIMEOUT",
         )
         error_code = "TOOL_TIMEOUT"
         error_message = "tool execution timed out"
     except ToolExecutionError as exc:
-        logger.warning(
-            "Agent tool execution failed: tool=%s reason=%s",
-            call.name,
-            exc.code,
+        log_event(
+            logger,
+            logging.WARNING,
+            "agent.tool.failed",
+            request_id=request_id,
+            step=step_number,
+            tool_call_id=call.id,
+            tool=call.name,
+            error_code=exc.code,
+            exception_type=type(exc).__name__,
         )
         error_code = "TOOL_EXECUTION_FAILED"
         error_message = "tool execution failed"
-    except Exception:
-        logger.exception("Agent tool execution failed: tool=%s", call.name)
+    except Exception as exc:
+        # Only the exception type is logged: a handler error
+        # message may embed the argument values it was given,
+        # and parameter content must not reach the log.  The
+        # agent.tool.executed event below records the outcome.
+        log_event(
+            logger,
+            logging.ERROR,
+            "agent.tool.failed",
+            request_id=request_id,
+            step=step_number,
+            tool_call_id=call.id,
+            tool=call.name,
+            error_code="TOOL_EXECUTION_FAILED",
+            exception_type=type(exc).__name__,
+        )
         error_code = "TOOL_EXECUTION_FAILED"
         error_message = "tool execution failed"
 
@@ -450,25 +474,20 @@ async def execute_tool_call(
         error_message=error_message,
         duration_ms=duration_ms,
     )
-    logger.info(
-        json.dumps(
-            {
-                "event": "agent.tool.executed",
-                "request_id": request_id,
-                "step": step.step,
-                "tool_call_id": step.tool_call_id,
-                "tool": step.tool,
-                "status": step.status,
-                "error_code": step.error_code,
-                "duration_ms": step.duration_ms,
-                "argument_keys": [
-                    key[:64] for key in sorted(call.arguments)[:32]
-                ],
-                "argument_count": len(call.arguments),
-            },
-            ensure_ascii=False,
-            separators=(",", ":"),
-        )
+    # Argument names are model-supplied parameter content just
+    # like the values, so only the count is logged.
+    log_event(
+        logger,
+        logging.INFO,
+        "agent.tool.executed",
+        request_id=request_id,
+        step=step.step,
+        tool_call_id=step.tool_call_id,
+        tool=step.tool,
+        status=step.status,
+        error_code=step.error_code,
+        duration_ms=step.duration_ms,
+        argument_count=len(call.arguments),
     )
     content = (
         result or ""
