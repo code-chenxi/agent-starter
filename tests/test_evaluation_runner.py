@@ -1,5 +1,9 @@
 import asyncio
 import json
+import math
+
+import pytest
+from pydantic import ValidationError
 
 from app.evaluation.__main__ import main
 from app.evaluation.dataset import EvaluationDataset
@@ -295,3 +299,37 @@ def test_unexpected_task_exception_is_isolated_per_task():
     assert exploded.actual_error_code == "INTERNAL_ERROR"
     assert "private-explosion-detail" not in render_json(report)
     assert "private-explosion-detail" not in render_markdown(report)
+
+
+@pytest.mark.parametrize("field", ["prompt_per_million", "completion_per_million"])
+@pytest.mark.parametrize("value", [math.inf, -math.inf, math.nan])
+def test_pricing_rejects_non_finite_rates(field, value):
+    with pytest.raises(ValidationError):
+        EvaluationPricing(**{field: value})
+
+
+def test_calculate_cost_rejects_overflow_from_finite_pricing():
+    pricing = EvaluationPricing(prompt_per_million=1e308)
+    usage = ModelUsage(prompt_tokens=1_000_000)
+
+    with pytest.raises(ValueError, match="finite"):
+        calculate_cost(usage, pricing)
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["--prompt-cost-per-million", "inf"],
+        ["--prompt-cost-per-million", "1e999"],
+        ["--completion-cost-per-million", "nan"],
+        ["--completion-cost-per-million=-1"],
+        ["--prompt-cost-per-million", "not-a-number"],
+    ],
+)
+def test_cli_rejects_non_finite_or_negative_rates(argv, capsys):
+    with pytest.raises(SystemExit) as excinfo:
+        main(argv)
+
+    assert excinfo.value.code == 2
+    error = capsys.readouterr().err
+    assert "finite non-negative" in error or "invalid float" in error
