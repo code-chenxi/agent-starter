@@ -268,11 +268,36 @@ docker compose up -d --force-recreate
 | `POST /agent/stream` | SSE 流式执行与取消 |
 | `POST/GET /conversations` | 创建或列出会话 |
 | `GET /conversations/{id}` | 会话、消息与任务历史（`messages_limit/offset`、`tasks_limit/offset` 分页，默认各 500，响应含 `*_total` 与 `*_truncated` 标记） |
+| `DELETE /conversations/{id}` | 删除会话及其消息、任务与审批（不可恢复，见下） |
 | `GET /tasks/{id}` | 任务状态、步骤、用量和时间戳 |
 | `GET /tasks/{id}/trace` | 生命周期、工具事件、失败分类与成本 |
 | `GET/POST /approvals/{id}` | 查看、批准或拒绝高风险工具 |
 | `GET /knowledge/status` | 知识库状态 |
 | `POST /knowledge/query` | 带引用回答或明确拒答 |
+
+### 会话删除
+
+`DELETE /conversations/{id}` 在单个事务内删除该会话及其全部消息、任务与
+审批记录，成功返回 `{"deleted": true, "conversation_id": "...",
+"deleted_counts": {"approvals": n, "tasks": n, "messages": n}}`；删除后
+`GET /conversations/{id}` 返回 `404 CONVERSATION_NOT_FOUND`，重复删除同样
+返回该 404 信封。**删除不可恢复**，也没有回收站；已执行的工具副作用不会
+因删除会话而撤销。
+
+**活跃守卫：**会话内只要还有未完成的任务（`pending`/`running`/
+`awaiting_approval`，即正在执行或有待审批操作），删除一律返回
+`409 CONVERSATION_BUSY` 且什么都不删——先等任务结束、批准或拒绝待审批
+操作再删。待审批操作超过 `AGENT_APPROVAL_TTL_SECONDS` 后会在删除时被
+惰性过期，不会永久挡住删除。
+
+副作用工具的幂等记录**不随会话删除**：它们是全局去重窗口、不挂在某个
+会话下，删掉会让相同工具+相同参数的审批被当作新操作再次执行；它们只
+按 `AGENT_IDEMPOTENCY_RETENTION_SECONDS` 的保留期清扫。鉴权与限流对
+删除端点同样生效（与除 `/health` 外的所有端点一致）。
+
+```bash
+curl -s -X DELETE http://127.0.0.1:8000/conversations/<conversation-id>
+```
 
 请求体上限为 64 KiB（声明长度或分块传输均计数），超限在进入处理逻辑前返回
 `413 REQUEST_BODY_TOO_LARGE`。统一错误结构为
@@ -288,7 +313,7 @@ docker compose up -d --force-recreate
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`875 passed`。
+当前预期：`886 passed`。
 
 固定 25 任务评估：
 
