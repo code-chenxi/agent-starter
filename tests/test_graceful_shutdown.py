@@ -164,6 +164,38 @@ def test_tracker_drain_cancels_after_grace_and_marks_task():
     assert (outcome.in_flight, outcome.cancelled, outcome.abandoned) == (1, 1, 0)
 
 
+def test_shutdown_mark_survives_track_exit_until_task_done():
+    # Cancellation unwinds through handlers outside the tracked
+    # section (the SSE adapter around a tracked stream); the
+    # mark must still be visible there, then be cleaned up when
+    # the task finishes so a reused id cannot false-positive.
+    async def exercise():
+        tracker = InFlightTracker()
+        seen = {}
+
+        async def work():
+            try:
+                async with tracker.track():
+                    await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                seen["outside_track"] = is_shutdown_cancelled()
+                raise
+
+        task = asyncio.create_task(work())
+        await asyncio.sleep(0)
+        await tracker.drain(0)
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        await asyncio.sleep(0)
+        seen["after_done"] = is_shutdown_cancelled(task)
+        return seen
+
+    assert asyncio.run(exercise()) == {
+        "outside_track": True,
+        "after_done": False,
+    }
+
+
 def test_tracker_drain_abandons_cancellation_ignoring_work():
     async def exercise():
         tracker = InFlightTracker()
@@ -431,13 +463,38 @@ def test_streaming_run_is_tracked_and_cancelled(tmp_path):
         # Lifespan exit cancelled the stream producer; the
         # response then ends instead of hanging.
         await asyncio.wait_for(request, 2)
-        return repository, frames
+        return repository, frames, application
 
-    repository, frames = asyncio.run(exercise())
+    repository, frames, application = asyncio.run(exercise())
     tasks = repository.list_task_summaries(limit=10, offset=0)[0]
     assert len(tasks) == 1
     assert tasks[0].status == "failed"
     assert tasks[0].error_code == "SERVICE_SHUTTING_DOWN"
+    # The client gets a terminal shape, not a bare EOF: the
+    # same error/done pair as a refusal racing stream start.
+    payloads = [
+        json.loads(line[len("data: "):])
+        for line in frames
+        if line.startswith("data: ")
+    ]
+    errors = [
+        payload["error"]
+        for payload in payloads
+        if "error" in payload
+    ]
+    assert [error["code"] for error in errors] == [
+        "SERVICE_SHUTTING_DOWN"
+    ]
+    assert errors[0]["request_id"]
+    dones = [payload for payload in payloads if "ok" in payload]
+    assert len(dones) == 1
+    assert dones[0]["ok"] is False
+    assert dones[0]["reason"] == "service_shutting_down"
+    assert dones[0]["request_id"] == errors[0]["request_id"]
+    # The cancelled run counts exactly once as failed.
+    runs = application.state.metrics.snapshot()["agent_runs"]
+    assert runs["total"] == 1
+    assert runs["failed"] == 1
 
 
 class DeleteArguments(BaseModel):

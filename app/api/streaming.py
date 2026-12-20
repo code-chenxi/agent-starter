@@ -17,7 +17,10 @@ from app.core.errors import (
     PERSISTENCE_UNAVAILABLE,
     SERVICE_SHUTTING_DOWN,
 )
-from app.core.shutdown import ServiceShuttingDownError
+from app.core.shutdown import (
+    ServiceShuttingDownError,
+    is_shutdown_cancelled,
+)
 from app.observability.logging import log_event
 from app.persistence import ConversationBusyError, PersistenceError
 
@@ -66,6 +69,23 @@ async def stream_with_disconnect(
             async for event in event_stream:
                 await queue.put(event)
         except asyncio.CancelledError:
+            if is_shutdown_cancelled():
+                # Drain cancelled this producer past the grace
+                # period.  The response has already begun, so
+                # end it with the same terminal pair as the
+                # refusal race below instead of a bare EOF the
+                # client cannot tell from a truncated
+                # connection.  The queue is unbounded, so these
+                # puts never suspend and are safe to await from
+                # a cancelled task; the consumer drains them
+                # before the None sentinel.  A client-disconnect
+                # cancellation is unmarked and fabricates
+                # nothing for a vanished client.
+                await emit_error(
+                    SERVICE_SHUTTING_DOWN.code,
+                    SERVICE_SHUTTING_DOWN.message,
+                    "service_shutting_down",
+                )
             raise
         except ConversationNotFoundError:
             # The conversation was deleted between the endpoint's
