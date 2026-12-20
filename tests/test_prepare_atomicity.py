@@ -86,6 +86,17 @@ def test_prepare_success_creates_running_task_and_user_message(tmp_path):
     assert conversation is not None
     assert conversation.title == "first question"
 
+    # A follow-up prepares only once the first task is terminal:
+    # while it is still running, prepare is a busy conflict (see
+    # test_cross_process_conversation_guard.py).
+    repository.complete_task_with_message(
+        context.task_id,
+        context.conversation_id,
+        output_text="first answer",
+        steps=[],
+        usage={},
+        model_calls=1,
+    )
     second = store.prepare(
         "follow up", "request-5", context.conversation_id
     )
@@ -94,5 +105,5 @@ def test_prepare_success_creates_running_task_and_user_message(tmp_path):
     assert [
         m.content
         for m in repository.list_messages(context.conversation_id)
-    ] == ["first question", "follow up"]
+    ] == ["first question", "first answer", "follow up"]
     repository.close()

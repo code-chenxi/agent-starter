@@ -8,6 +8,7 @@ from app.persistence.models import (
     ToolIdempotencyRecord,
 )
 from app.persistence.repository import (
+    ConversationBusyError,
     MAX_PAGINATION_OFFSET,
     PersistenceError,
     SQLiteRepository,
@@ -16,6 +17,7 @@ from app.persistence.repository import (
 __all__ = [
     "MAX_PAGINATION_OFFSET",
     "AgentTaskRecord",
+    "ConversationBusyError",
     "ConversationRecord",
     "PersistenceError",
     "SQLiteRepository",
