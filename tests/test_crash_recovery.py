@@ -173,6 +173,7 @@ def test_reconcile_fails_pending_and_running_tasks_idempotently(tmp_path):
         "approvals_failed": 0,
         "operations_failed": 0,
         "approvals_expired": 0,
+        "operations_pruned": 0,
         "approvals_finalized": 0,
     }
     reopened.close()
