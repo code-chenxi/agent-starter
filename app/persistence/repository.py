@@ -768,17 +768,125 @@ class SQLiteRepository:
     def reject_approval(
         self,
         approval_id: str,
-    ) -> tuple[ToolApprovalRecord | None, bool]:
+        *,
+        error_code: str = "TOOL_APPROVAL_REJECTED",
+        error_message: str = "User rejected the pending tool action",
+        stale_error_code: str = "TOOL_APPROVAL_STALE",
+        stale_error_message: str = "task is no longer awaiting approval",
+    ) -> tuple[ToolApprovalRecord | None, AgentTaskRecord | None, bool]:
+        """Resolve a pending approval rejection in one transaction.
+
+        An approval whose task is still awaiting approval is rejected and
+        its task is failed with ``error_code``; the conversation timestamp
+        is updated in the same transaction.  A pending approval whose task
+        has already reached another state is stale: it is failed with
+        ``stale_error_code`` and the task is left untouched.  Already
+        decided approvals are returned unchanged, so repeated or racing
+        decisions are idempotent.
+        """
         now = _as_text(_utcnow())
-        changed = self._execute(
-            """
-            UPDATE tool_approvals
-            SET status = 'rejected', updated_at = ?, decided_at = ?
-            WHERE id = ? AND status = 'pending'
-            """,
-            (now, now, approval_id),
+
+        def operation(connection: sqlite3.Connection) -> tuple[str, bool] | None:
+            row = connection.execute(
+                """
+                SELECT tool_approvals.task_id,
+                       tool_approvals.conversation_id,
+                       tool_approvals.status AS approval_status,
+                       agent_tasks.status AS task_status
+                FROM tool_approvals
+                LEFT JOIN agent_tasks
+                  ON agent_tasks.id = tool_approvals.task_id
+                WHERE tool_approvals.id = ?
+                """,
+                (approval_id,),
+            ).fetchone()
+            if row is None:
+                return None
+            task_id = row["task_id"]
+            if row["approval_status"] != "pending":
+                return task_id, False
+
+            if row["task_status"] == "awaiting_approval":
+                changed = connection.execute(
+                    """
+                    UPDATE tool_approvals
+                    SET status = 'rejected', error_code = NULL,
+                        error_message = NULL, updated_at = ?,
+                        decided_at = ?
+                    WHERE id = ? AND status = 'pending'
+                      AND EXISTS (
+                          SELECT 1
+                          FROM agent_tasks
+                          WHERE agent_tasks.id = tool_approvals.task_id
+                            AND agent_tasks.status = 'awaiting_approval'
+                      )
+                    """,
+                    (now, now, approval_id),
+                )
+                if changed.rowcount != 1:
+                    raise PersistenceError(
+                        "approval rejection lost a concurrent update"
+                    )
+                task_changed = connection.execute(
+                    """
+                    UPDATE agent_tasks
+                    SET status = 'failed', error_code = ?,
+                        error_message = ?, updated_at = ?,
+                        finished_at = ?
+                    WHERE id = ? AND status = 'awaiting_approval'
+                    """,
+                    (error_code, error_message, now, now, task_id),
+                )
+                if task_changed.rowcount != 1:
+                    raise PersistenceError(
+                        "approval rejection lost a concurrent update"
+                    )
+                connection.execute(
+                    """
+                    UPDATE conversations
+                    SET updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (now, row["conversation_id"]),
+                )
+                return task_id, True
+
+            changed = connection.execute(
+                """
+                UPDATE tool_approvals
+                SET status = 'failed', error_code = ?,
+                    error_message = ?, updated_at = ?, decided_at = ?
+                WHERE id = ? AND status = 'pending'
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM agent_tasks
+                      WHERE agent_tasks.id = tool_approvals.task_id
+                        AND agent_tasks.status = 'awaiting_approval'
+                  )
+                """,
+                (
+                    stale_error_code,
+                    stale_error_message,
+                    now,
+                    now,
+                    approval_id,
+                ),
+            )
+            if changed.rowcount != 1:
+                raise PersistenceError(
+                    "approval rejection lost a concurrent update"
+                )
+            return task_id, True
+
+        resolved = self._transaction(operation)
+        if resolved is None:
+            return None, None, False
+        task_id, changed = resolved
+        return (
+            self.get_approval(approval_id),
+            self.get_task(task_id),
+            changed,
         )
-        return self.get_approval(approval_id), changed == 1
 
     def get_tool_operation(
         self,
