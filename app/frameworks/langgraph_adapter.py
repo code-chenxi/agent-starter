@@ -16,16 +16,20 @@ from app.agent.loop import SYSTEM_PROMPT
 from app.agent.models import AgentEvent, AgentRunResult, ToolExecutionStep
 from app.agent.runtime import (
     DEFAULT_MAX_TOOL_CALLS_PER_TURN,
+    DEFAULT_MAX_TOOL_RESULT_CHARS,
     AgentModelCallError,
     add_usage,
     approval_pause_dropped_steps,
     cap_tool_calls,
     chunk_text,
     execute_tool_call,
+    log_text_truncated,
     log_tool_calls_dropped_approval_pause,
     log_tool_calls_truncated,
     tool_call_truncation_notice,
+    truncate_text,
     validate_max_tool_calls_per_turn,
+    validate_max_tool_result_chars,
 )
 from app.models.base import (
     Message,
@@ -64,6 +68,7 @@ class LangGraphAgent:
         *,
         max_steps: int = 6,
         max_tool_calls_per_turn: int = DEFAULT_MAX_TOOL_CALLS_PER_TURN,
+        max_tool_result_chars: int = DEFAULT_MAX_TOOL_RESULT_CHARS,
         allowed_tools: Iterable[str] | None = None,
     ) -> None:
         if not 1 <= max_steps <= 20:
@@ -73,6 +78,9 @@ class LangGraphAgent:
         self.max_steps = max_steps
         self.max_tool_calls_per_turn = validate_max_tool_calls_per_turn(
             max_tool_calls_per_turn
+        )
+        self.max_tool_result_chars = validate_max_tool_result_chars(
+            max_tool_result_chars
         )
         self.allowed_tools = frozenset(
             registry.names() if allowed_tools is None else allowed_tools
@@ -128,6 +136,23 @@ class LangGraphAgent:
 
         model_calls = state["model_calls"] + 1
         usage = add_usage(state["usage"], response.usage)
+        if response.content is not None:
+            bounded_content = truncate_text(
+                response.content,
+                self.max_tool_result_chars,
+                label="model content",
+            )
+            if len(bounded_content) != len(response.content):
+                log_text_truncated(
+                    logger,
+                    event="agent.model_content.truncated",
+                    request_id=state["request_id"],
+                    original_chars=len(response.content),
+                    limit=self.max_tool_result_chars,
+                )
+                response = response.model_copy(
+                    update={"content": bounded_content}
+                )
         if not response.tool_calls:
             result = AgentRunResult(
                 request_id=state["request_id"],
@@ -207,6 +232,7 @@ class LangGraphAgent:
                 registry=self.registry,
                 allowed_tools=self.allowed_tools,
                 logger=logger,
+                max_result_chars=self.max_tool_result_chars,
             )
             steps.append(step)
             events.append(
