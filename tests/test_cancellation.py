@@ -9,6 +9,7 @@ from app.api.streaming import stream_with_disconnect
 from app.core.config import Settings
 from app.main import create_app
 from app.models.base import Message, ModelClient, ModelResponse, ToolSchema
+from app.models.mock import MockModelClient
 from app.observability.tracing import CostPolicy, build_task_trace
 
 
@@ -132,6 +133,64 @@ def test_sse_disconnect_cancels_producer_for_both_orchestrators(orchestrator):
     assert model.cancelled.is_set()
     assert task is not None
     assert task.error_code == "CLIENT_DISCONNECTED"
+
+
+@pytest.mark.parametrize("orchestrator", ["manual", "langgraph"])
+def test_stream_aclose_after_status_persists_disconnect(orchestrator):
+    """Closing the generator directly raises GeneratorExit, not
+    CancelledError; the task must not be left running."""
+
+    async def exercise():
+        model = BlockingModel()
+        store, repository = make_execution(orchestrator, model)
+        context = store.prepare("block forever", "aclose-stream")
+        events = store.stream(context, "block forever", "aclose-stream")
+
+        status = await events.__anext__()
+        assert status.type == "status"
+        await events.aclose()
+        await asyncio.sleep(0)
+        return repository.get_task(context.task_id)
+
+    task = asyncio.run(exercise())
+
+    assert task is not None
+    assert task.status == "failed"
+    assert task.error_code == "CLIENT_DISCONNECTED"
+
+
+@pytest.mark.parametrize("orchestrator", ["manual", "langgraph"])
+def test_stream_aclose_after_approval_done_keeps_awaiting_approval(
+    orchestrator,
+):
+    """Closing after the approval-required done event is a normal
+    end-of-stream and must not fail the parked task."""
+
+    async def exercise():
+        store, repository = make_execution(orchestrator, MockModelClient())
+        context = store.prepare("delete record-42", "aclose-approval")
+        events = store.stream(context, "delete record-42", "aclose-approval")
+
+        done = None
+        async for event in events:
+            if event.type == "done":
+                done = event
+                break
+        assert done is not None
+        assert done.data["status"] == "approval_required"
+        await events.aclose()
+        await asyncio.sleep(0)
+        return context, repository.get_task(context.task_id), repository
+
+    context, task, repository = asyncio.run(exercise())
+
+    assert task is not None
+    assert task.status == "awaiting_approval"
+    assert task.error_code is None
+    assert context.approval_id is not None
+    approval = repository.get_approval(context.approval_id)
+    assert approval is not None
+    assert approval.status == "pending"
 
 
 @pytest.mark.parametrize(

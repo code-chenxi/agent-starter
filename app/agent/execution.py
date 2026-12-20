@@ -164,6 +164,11 @@ class AgentExecutionStore:
     ) -> AsyncIterator[AgentEvent]:
         steps: list[dict] = []
         error: ErrorSpec | None = None
+        # Set once a terminal ``done`` event has been persisted
+        # (completed, failed, or parked in ``awaiting_approval``).
+        # Closing the generator after that point is a normal
+        # end-of-stream, not a disconnect.
+        finished = False
         try:
             async for event in self.service.stream(text, request_id=request_id):
                 if event.type == "tool_result":
@@ -241,7 +246,22 @@ class AgentExecutionStore:
                         )
                     event.data["conversation_id"] = context.conversation_id
                     event.data["task_id"] = context.task_id
+                    finished = True
                 yield event
+        except GeneratorExit:
+            # The consumer closed the generator directly (aclose())
+            # instead of cancelling the consuming task, so no
+            # CancelledError arrives.  Persist the same disconnect
+            # outcome unless the task already reached a terminal or
+            # approval-parked state.  Nothing may be yielded here.
+            if not finished:
+                self._fail_quietly(
+                    context.task_id,
+                    "CLIENT_DISCONNECTED",
+                    "Client disconnected before completion",
+                    steps,
+                )
+            raise
         except asyncio.CancelledError:
             self._fail_quietly(
                 context.task_id,
