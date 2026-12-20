@@ -53,6 +53,8 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
   （见下「任务列表」）。
 - 审批 API：高风险工具在人工批准前暂停；重复批准不会重复执行副作用；
   `GET /approvals` 可按状态列出审批摘要（见下「审批列表」）。
+- 工具 API：`GET /tools` 列出全部已注册工具（名称、描述、参数 Schema
+  摘要、是否需审批、是否副作用），MCP 桥接工具同样列出（见下「工具列表」）。
 - 知识 API：Markdown 加载、中文友好 BM25、引用校验与无证据拒答。
 - 评估：25 条固定任务、10 条 RAG 问题与 6 个手动/LangGraph 对照场景。
 - MCP：独立 stdio Server、异步 Client、动态 Schema 与工具注册表桥接。桥接时
@@ -67,7 +69,7 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
   Issue/PR、测试状态与筛选，不需要后端或外部 CDN。
 - 鉴权与限流：可选单个共享 API Token（除 `/health` 外全覆盖）与单客户端
   滑动窗口限流，默认均关闭，见下「API 鉴权与审批审计」与「请求限流」。
-- 测试：1073 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：1080 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -508,6 +510,7 @@ workflow 本身）变更时运行全量测试、重新生成并校验页面，�
 | `GET /approvals/{id}` | 查看高风险工具审批详情 |
 | `POST /approvals/{id}/approve` | 批准并执行高风险工具（重复批准不重复执行） |
 | `POST /approvals/{id}/reject` | 拒绝高风险工具 |
+| `GET /tools` | 列出已注册工具及审批/副作用标记（见下「工具列表」） |
 | `GET /knowledge/status` | 知识库状态 |
 | `POST /knowledge/query` | 带引用回答或明确拒答 |
 
@@ -652,6 +655,30 @@ curl -s 'http://127.0.0.1:8000/approvals?status=pending&limit=20&offset=0'
 或先读详情。鉴权与限流对列表同样生效（与除 `/health` 外的所有端点
 一致）。
 
+### 工具列表
+
+`GET /tools` 按名称排序列出全部已注册工具，不用读源码就能知道 Agent
+能调用什么、哪些调用会暂停等人工审批：
+
+```bash
+curl -s http://127.0.0.1:8000/tools
+```
+
+响应为 `{"tools": [...], "tools_total": n}`，每项含 `name`、
+`description`、`parameters`（参数 Schema 摘要：`type`、`properties`、
+`required`、`additionalProperties` 及长度/模式/数值/枚举等约束）、
+`requires_approval` 与 `side_effect`。内置工具里只有 `delete_record`
+需审批且为副作用，其余可直接执行。经 MCP 桥接注册的工具是普通注册表
+条目，同样列出并带注册时的标记：明确标注 `readOnlyHint`（且非
+destructive）的可直接执行，destructive、非 read-only 或无 annotations
+的保守标记为需审批 + 副作用。嵌套参数模型以改名后的 `$defs`
+（`definition_0` 等）+ `$ref` 呈现，引用仍可解析。
+
+摘要不泄露实现内部：handler 可调用对象、参数模型类名（Schema 的
+`title` 与 `$defs` 原名）、参数默认值与超时配置一律不出现。鉴权与限流
+对列表同样生效（与除 `/health` 外的所有端点一致），配置 Token 后工具
+清单不是公开的；`/health` 仍只返回工具名供容器健康检查。
+
 请求体上限为 64 KiB（声明长度或分块传输均计数），超限在进入处理逻辑前返回
 `413 REQUEST_BODY_TOO_LARGE`。统一错误结构为
 `{"error":{"code":"...","message":"...","request_id":"..."}}`。SSE 失败先发送
@@ -666,7 +693,7 @@ curl -s 'http://127.0.0.1:8000/approvals?status=pending&limit=20&offset=0'
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1073 passed`。
+当前预期：`1080 passed`。
 
 固定 25 任务评估：
 

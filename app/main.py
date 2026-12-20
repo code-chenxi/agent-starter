@@ -522,6 +522,23 @@ def create_app(
         # after the snapshot, so it appears in the next one.
         return metrics.snapshot()
 
+    @application.get("/tools")
+    def list_tools() -> dict:
+        # Discovery view of every registered tool, sorted by
+        # name: description, parameter-schema summary, and the
+        # approval/side-effect flags, so clients and operators
+        # can see what the agent may call and what will park for
+        # human approval without reading source.  MCP-bridged
+        # tools are ordinary registry entries and appear with
+        # the flags they were registered with.  Handler
+        # internals (callable, argument-model class, timeout)
+        # are never included; see ToolSpec.summary.  Auth and
+        # rate-limit middleware cover this route like every
+        # non-health route, so the tool inventory is not public
+        # when a token is configured.
+        tools = active_tool_registry.summaries()
+        return {"tools": tools, "tools_total": len(tools)}
+
     @application.post("/conversations", status_code=201)
     def create_conversation(body: ConversationCreate) -> dict:
         conversation = repository_call(
