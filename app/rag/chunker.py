@@ -11,6 +11,15 @@ from app.rag.models import KnowledgeChunk, MarkdownDocument
 HEADING_PATTERN = re.compile(r"^(#{1,6})[ \t]+(.+?)\s*#*\s*$")
 FENCE_PATTERN = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})")
 
+# The corpus is reloaded and re-indexed on every knowledge
+# status/query call, so loading must be bounded like the other
+# operator-supplied loaders (#267/#271).  The shipped corpora
+# are a few files of under 1 KiB each; 1 MiB is already roughly
+# a thousand 800-character chunks in one document, and 500
+# documents is far above a starter knowledge base.
+MAX_KNOWLEDGE_DOCUMENT_BYTES = 1024 * 1024
+MAX_KNOWLEDGE_DOCUMENTS = 500
+
 
 class KnowledgeSourceError(Exception):
     """Raised when a Markdown corpus cannot be safely loaded."""
@@ -166,13 +175,41 @@ def load_markdown_documents(root: str | Path) -> list[MarkdownDocument]:
             raise KnowledgeSourceError("document path escapes the knowledge root")
         if resolved.is_file():
             paths.append(candidate)
+            if len(paths) > MAX_KNOWLEDGE_DOCUMENTS:
+                # Fail during traversal, before reading any
+                # content, instead of materializing an
+                # unbounded corpus on every request.
+                raise KnowledgeSourceError(
+                    "knowledge base exceeds the "
+                    f"{MAX_KNOWLEDGE_DOCUMENTS}-document limit"
+                )
 
     documents: list[MarkdownDocument] = []
     for path in sorted(paths, key=lambda item: item.relative_to(root_path).as_posix()):
         source = path.relative_to(root_path).as_posix()
         try:
-            content = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError) as exc:
+            with path.open("rb") as handle:
+                # Read at most limit+1 bytes so an oversized
+                # document is rejected without being read whole.
+                raw = handle.read(MAX_KNOWLEDGE_DOCUMENT_BYTES + 1)
+        except OSError as exc:
+            raise KnowledgeSourceError(
+                f"cannot read Markdown document: {source}"
+            ) from exc
+        if len(raw) > MAX_KNOWLEDGE_DOCUMENT_BYTES:
+            raise KnowledgeSourceError(
+                f"Markdown document exceeds the "
+                f"{MAX_KNOWLEDGE_DOCUMENT_BYTES}-byte limit: {source}"
+            )
+        try:
+            # Preserve read_text's universal-newline translation
+            # so offsets and chunks match the unbounded loader.
+            content = (
+                raw.decode("utf-8")
+                .replace("\r\n", "\n")
+                .replace("\r", "\n")
+            )
+        except UnicodeError as exc:
             raise KnowledgeSourceError(
                 f"cannot read Markdown document: {source}"
             ) from exc
