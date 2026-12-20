@@ -582,19 +582,47 @@ class SQLiteRepository:
         role: str,
         content: str,
     ) -> StoredMessage:
+        """Append a message and bump the conversation timestamp atomically.
+
+        The existence check, the message insert, and the
+        ``updated_at`` update land in one immediate transaction.
+        Previously the insert and the update committed separately,
+        so a failure in the update left the message persisted
+        behind a raised error — retrying duplicated it and the
+        conversation ordering never moved — and a missing
+        conversation surfaced only as a generic foreign-key
+        storage failure.  Now a missing conversation raises
+        ``PersistenceError: conversation does not exist`` and any
+        mid-write failure rolls everything back, so a retry after
+        an error stores the message exactly once.
+        """
         now = _as_text(_utcnow())
         message_id = uuid4().hex
-        self._execute(
-            """
-            INSERT INTO messages (id, conversation_id, role, content, created_at)
-            VALUES (?, ?, ?, ?, ?)
-            """,
-            (message_id, conversation_id, role, content, now),
-        )
-        self._execute(
-            "UPDATE conversations SET updated_at = ? WHERE id = ?",
-            (now, conversation_id),
-        )
+
+        def operation(connection: sqlite3.Connection) -> None:
+            row = connection.execute(
+                "SELECT id FROM conversations WHERE id = ?",
+                (conversation_id,),
+            ).fetchone()
+            if row is None:
+                raise PersistenceError("conversation does not exist")
+            connection.execute(
+                """
+                INSERT INTO messages (
+                    id, conversation_id, role, content, created_at
+                )
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (message_id, conversation_id, role, content, now),
+            )
+            changed = connection.execute(
+                "UPDATE conversations SET updated_at = ? WHERE id = ?",
+                (now, conversation_id),
+            )
+            if changed.rowcount != 1:
+                raise PersistenceError("conversation does not exist")
+
+        self._transaction(operation, immediate=True)
         message = self.get_message(message_id)
         assert message is not None
         return message
