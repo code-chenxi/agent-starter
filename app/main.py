@@ -16,6 +16,7 @@ from app.agent.service import AgentService
 from app.agent.execution import (
     AgentExecutionStore,
     ConversationNotFoundError,
+    ConversationTurnLocks,
 )
 from app.approvals import ApprovalNotFoundError, ApprovalService
 from app.api.streaming import stream_with_disconnect
@@ -151,6 +152,12 @@ def create_app(
     application.state.tool_registry = active_tool_registry
     application.state.repository = active_repository
     application.state.rag_service = active_rag_service
+    # One registry for the whole app: agent turns (streaming or
+    # not) and approval execution on the same conversation are
+    # serialized against each other, while different
+    # conversations proceed in parallel.
+    turn_locks = ConversationTurnLocks()
+    application.state.turn_locks = turn_locks
     cost_policy = CostPolicy(
         prompt_per_million=active_settings.prompt_cost_per_million,
         completion_per_million=active_settings.completion_cost_per_million,
@@ -290,25 +297,23 @@ def create_app(
             ),
             orchestrator=active_settings.orchestrator,
         )
-        execution = AgentExecutionStore(service, active_repository)
+        execution = AgentExecutionStore(
+            service,
+            active_repository,
+            turn_locks=turn_locks,
+        )
         try:
-            context = execution.prepare(
+            # run_turn holds the conversation lock from prepare
+            # through completion, so a concurrent turn on the
+            # same conversation queues instead of interleaving
+            # its messages with this one.
+            context, run_result = await execution.run_turn(
                 req.text,
                 get_request_id() or "",
                 req.conversation_id,
             )
         except ConversationNotFoundError:
             raise CONVERSATION_NOT_FOUND.to_http_exception() from None
-        except PersistenceError as exc:
-            raise_persistence_unavailable("prepare_agent_execution", exc)
-            raise AssertionError("unreachable")
-
-        try:
-            run_result = await execution.run(
-                context,
-                req.text,
-                get_request_id() or "",
-            )
         except ModelClientError as exc:
             logger.warning(
                 "Model call failed: mode=%s code=%s",
@@ -357,25 +362,33 @@ def create_app(
             orchestrator=active_settings.orchestrator,
         )
         request_id = get_request_id() or ""
-        execution = AgentExecutionStore(service, active_repository)
-        try:
-            context = execution.prepare(
-                req.text,
-                request_id,
-                req.conversation_id,
+        execution = AgentExecutionStore(
+            service,
+            active_repository,
+            turn_locks=turn_locks,
+        )
+        if req.conversation_id is not None:
+            # stream_turn prepares inside the conversation lock
+            # once iteration starts, which is after the response
+            # has begun; validate existence up front so a missing
+            # conversation still gets the 404 envelope instead of
+            # an SSE error.  Conversations are never deleted, so
+            # the prepare inside the lock cannot then miss.
+            conversation = repository_call(
+                "get_conversation",
+                lambda: active_repository.get_conversation(
+                    req.conversation_id or ""
+                ),
             )
-        except ConversationNotFoundError:
-            raise CONVERSATION_NOT_FOUND.to_http_exception() from None
-        except PersistenceError as exc:
-            raise_persistence_unavailable("prepare_agent_stream", exc)
-            raise AssertionError("unreachable")
+            if conversation is None:
+                raise CONVERSATION_NOT_FOUND.to_http_exception()
 
         return StreamingResponse(
             stream_with_disconnect(
-                execution.stream(
-                    context,
+                execution.stream_turn(
                     req.text,
                     request_id,
+                    req.conversation_id,
                 ),
                 request,
                 request_id=request_id,
@@ -454,7 +467,18 @@ def create_app(
                     active_settings.max_tool_argument_chars
                 ),
             )
-            approval, task = await service.approve(approval_id)
+            # Approval execution appends its assistant message to
+            # the conversation, so it takes the same turn lock as
+            # agent turns: it cannot interleave with a running
+            # turn, and a concurrent approve queues and then
+            # observes the decided outcome instead of a stale
+            # executing snapshot.  The approval's conversation
+            # never changes, so reading it before locking is safe.
+            existing = active_repository.get_approval(approval_id)
+            if existing is None:
+                raise ApprovalNotFoundError(approval_id)
+            async with turn_locks.hold(existing.conversation_id):
+                approval, task = await service.approve(approval_id)
         except ApprovalNotFoundError:
             raise APPROVAL_NOT_FOUND.to_http_exception() from None
         except PersistenceError as exc:
