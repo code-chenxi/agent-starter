@@ -10,7 +10,13 @@ from app.models.base import (
     ModelUsage,
     ToolSchema,
 )
-from app.observability.tracing import CostPolicy, calculate_estimated_cost
+from app.observability.tracing import (
+    CostEstimate,
+    CostPolicy,
+    TaskTrace,
+    TraceEvent,
+    calculate_estimated_cost,
+)
 
 
 class SecretTimeoutModel(ModelClient):
@@ -168,3 +174,96 @@ def test_missing_task_trace_uses_uniform_404(tmp_path):
             "request_id": "missing-trace-request",
         }
     }
+
+
+def test_cost_estimate_overflow_raises_instead_of_returning_inf():
+    # Finite pricing can still overflow the float range; the
+    # estimate must fail loudly, not render as JSON Infinity.
+    with pytest.raises(ValueError, match="finite float range"):
+        calculate_estimated_cost(
+            ModelUsage(prompt_tokens=1_000_000_000),
+            CostPolicy(prompt_per_million=1e308, completion_per_million=0),
+        )
+    with pytest.raises(ValueError, match="finite float range"):
+        calculate_estimated_cost(
+            ModelUsage(completion_tokens=1_000_000_000),
+            CostPolicy(prompt_per_million=0, completion_per_million=1e308),
+        )
+
+
+def test_cost_estimate_huge_token_count_is_classified_not_overflow_error():
+    with pytest.raises(ValueError, match="finite float range"):
+        calculate_estimated_cost(
+            ModelUsage(prompt_tokens=10**400),
+            CostPolicy(prompt_per_million=1.0, completion_per_million=0),
+        )
+    # A zero rate makes the true cost exactly zero, however
+    # large the stored token count is.
+    assert (
+        calculate_estimated_cost(
+            ModelUsage(prompt_tokens=10**400, completion_tokens=10**400),
+            CostPolicy(prompt_per_million=0, completion_per_million=0),
+        )
+        == 0.0
+    )
+
+
+def test_cost_estimate_finite_huge_cost_survives_intermediate_scaling():
+    # 10 tokens at 1e308 per million costs a finite 1e303; the
+    # unscaled product 10 * 1e308 overflowed to inf first.
+    assert calculate_estimated_cost(
+        ModelUsage(prompt_tokens=10),
+        CostPolicy(prompt_per_million=1e308, completion_per_million=0),
+    ) == pytest.approx(1e303)
+
+
+@pytest.mark.parametrize("value", [float("inf"), float("-inf"), float("nan")])
+def test_trace_models_reject_non_finite_floats(value):
+    with pytest.raises(ValueError):
+        CostEstimate(
+            prompt_tokens=0,
+            completion_tokens=0,
+            total_tokens=0,
+            prompt_per_million=value,
+            completion_per_million=0,
+            estimated_cost_usd=0,
+        )
+    with pytest.raises(ValueError):
+        CostEstimate(
+            prompt_tokens=0,
+            completion_tokens=0,
+            total_tokens=0,
+            prompt_per_million=0,
+            completion_per_million=0,
+            estimated_cost_usd=value,
+        )
+    with pytest.raises(ValueError):
+        TraceEvent(
+            kind="tool",
+            name="tool.calculator",
+            status="completed",
+            duration_ms=value,
+        )
+    with pytest.raises(ValueError):
+        TaskTrace.model_validate(
+            {
+                "task_id": "task-1",
+                "conversation_id": "conversation-1",
+                "request_id": "request-1",
+                "status": "completed",
+                "failure_class": "none",
+                "created_at": "2026-12-20T00:00:00Z",
+                "total_duration_ms": value,
+                "model_calls": 0,
+                "usage": {},
+                "cost": {
+                    "prompt_tokens": 0,
+                    "completion_tokens": 0,
+                    "total_tokens": 0,
+                    "prompt_per_million": 0,
+                    "completion_per_million": 0,
+                    "estimated_cost_usd": 0,
+                },
+                "events": [],
+            }
+        )
