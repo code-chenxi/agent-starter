@@ -9,9 +9,9 @@ import re
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from fastapi import FastAPI, Query, Request
+from fastapi import FastAPI, Path, Query, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
@@ -37,6 +37,13 @@ from app.core.errors import (
     TASK_NOT_FOUND,
     model_error_spec,
 )
+from app.core.openapi import (
+    API_DESCRIPTION,
+    OPENAPI_TAGS,
+    NotReadyResponse,
+    error_responses,
+    install_openapi_security,
+)
 from app.core.rate_limit import RateLimitMiddleware
 from app.models.base import ModelClient, ModelClientError
 from app.models.factory import build_model_client
@@ -61,8 +68,20 @@ from app.tools.registry import ToolRegistry, build_default_registry
 logger = logging.getLogger(__name__)
 
 class AgentRequest(BaseModel):
-    text: str = Field(min_length=1, max_length=500)
-    conversation_id: str | None = Field(default=None, min_length=1, max_length=64)
+    text: str = Field(
+        min_length=1,
+        max_length=500,
+        description="User message for this turn (1-500 characters, "
+        "surrounding whitespace stripped, must not be blank).",
+        examples=["multi 23*4 -> review plan"],
+    )
+    conversation_id: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=64,
+        description="Existing conversation to continue; omit to "
+        "start a new conversation (its id is returned).",
+    )
 
     @field_validator("text")
     @classmethod
@@ -87,14 +106,23 @@ class AgentRequest(BaseModel):
 
 
 class ConversationCreate(BaseModel):
-    title: str | None = Field(default=None, max_length=200)
+    title: str | None = Field(
+        default=None,
+        max_length=200,
+        description="Optional conversation title (max 200 "
+        "characters); a default title is used when omitted.",
+    )
 
 
 class ConversationRename(BaseModel):
     # Same 200-character bound as creation, but a rename must name
     # an actual title: blank input is rejected instead of falling
     # back to the creation default.
-    title: str = Field(max_length=200)
+    title: str = Field(
+        max_length=200,
+        description="New conversation title (max 200 characters, "
+        "must not be blank).",
+    )
 
     @field_validator("title")
     @classmethod
@@ -303,7 +331,16 @@ def create_app(
     application = FastAPI(
         title="Agent Starter",
         version="0.12.0",
+        description=API_DESCRIPTION,
+        openapi_tags=OPENAPI_TAGS,
         lifespan=lifespan,
+    )
+    # Documentation only: declare the bearer scheme exactly
+    # when the middleware gate below is installed, so /docs
+    # Authorize and generated clients match runtime behavior.
+    install_openapi_security(
+        application,
+        api_token_configured=bool(active_settings.api_token),
     )
     # One registry per process: counters reset on restart and
     # are not shared across workers (see app.observability.metrics).
@@ -386,7 +423,20 @@ def create_app(
         log_persistence_failure(operation, exc)
         raise PERSISTENCE_UNAVAILABLE.to_http_exception() from None
 
-    @application.get("/health")
+    @application.get(
+        "/health",
+        tags=["operations"],
+        summary="Liveness probe",
+        description=(
+            "Process is up and routing. The one public path: "
+            "no token and no rate-limit quota even when both "
+            "are configured, so container health checks keep "
+            "working. Reports effective model mode, "
+            "orchestrator, and registered tool names only; "
+            "dependency state is `GET /ready`."
+        ),
+        responses=error_responses(protected=False),
+    )
     def health() -> dict:
         # Liveness only: the process is up and routing.  This
         # stays the one public path so container health checks
@@ -400,7 +450,32 @@ def create_app(
             "tools": active_tool_registry.names(),
         }
 
-    @application.get("/ready")
+    @application.get(
+        "/ready",
+        tags=["operations"],
+        summary="Readiness probe",
+        description=(
+            "Whether this instance can serve traffic now: "
+            "database writability (rolled-back probe, "
+            "persists nothing), model configuration (provider "
+            "never contacted; explicit real mode serving the "
+            "mock fallback is not ready), and knowledge-base "
+            "state (`ready`/`empty` pass, `unavailable` "
+            "fails). Unlike `/health`, token and rate-limit "
+            "middleware cover this route when configured. "
+            "Only check names and status words are reported."
+        ),
+        responses={
+            **error_responses(),
+            503: {
+                "model": NotReadyResponse,
+                "description": (
+                    "Not ready (`NOT_READY`); body also "
+                    "carries per-check statuses."
+                ),
+            },
+        },
+    )
     def ready() -> JSONResponse:
         # Readiness: can this instance serve traffic right now?
         # Unlike /health, auth and rate-limit middleware cover
@@ -513,7 +588,21 @@ def create_app(
             status_code=NOT_READY.status_code,
         )
 
-    @application.get("/metrics")
+    @application.get(
+        "/metrics",
+        tags=["operations"],
+        summary="Runtime metrics snapshot",
+        description=(
+            "Aggregate in-memory counters: HTTP requests by "
+            "status with average latency, agent runs by "
+            "outcome, model/tool call counts, and approval "
+            "transitions. No parameters, arguments, tokens, "
+            "or client addresses are recorded. Counters are "
+            "per-process and reset on restart; this in-flight "
+            "request appears in the next snapshot."
+        ),
+        responses=error_responses(),
+    )
     def runtime_metrics() -> dict:
         # Aggregate counters only: no parameters, arguments,
         # tokens, or client addresses are ever recorded.  Auth
@@ -522,7 +611,21 @@ def create_app(
         # after the snapshot, so it appears in the next one.
         return metrics.snapshot()
 
-    @application.get("/tools")
+    @application.get(
+        "/tools",
+        tags=["tools"],
+        summary="List registered tools",
+        description=(
+            "Every registered tool sorted by name: "
+            "description, parameter-schema summary, and "
+            "`requires_approval`/`side_effect` flags, plus "
+            "`tools_total`. MCP-bridged tools appear as "
+            "ordinary entries with their registered flags. "
+            "Handler internals, argument defaults, and "
+            "timeouts are never included."
+        ),
+        responses=error_responses(),
+    )
     def list_tools() -> dict:
         # Discovery view of every registered tool, sorted by
         # name: description, parameter-schema summary, and the
@@ -539,7 +642,22 @@ def create_app(
         tools = active_tool_registry.summaries()
         return {"tools": tools, "tools_total": len(tools)}
 
-    @application.post("/conversations", status_code=201)
+    @application.post(
+        "/conversations",
+        status_code=201,
+        tags=["conversations"],
+        summary="Create a conversation",
+        description=(
+            "Create an empty conversation, optionally titled. "
+            "Returns the conversation record including its id."
+        ),
+        responses=error_responses(
+            {503: "Data storage temporarily unavailable "
+                  "(`PERSISTENCE_ERROR`); retry later."},
+            validation=True,
+            body=True,
+        ),
+    )
     def create_conversation(body: ConversationCreate) -> dict:
         conversation = repository_call(
             "create_conversation",
@@ -547,11 +665,36 @@ def create_app(
         )
         return conversation.model_dump(mode="json")
 
-    @application.get("/conversations")
+    @application.get(
+        "/conversations",
+        tags=["conversations"],
+        summary="List conversations",
+        description=(
+            "Conversations newest-activity first, paged with "
+            "`limit`/`offset`. `q` filters by literal title "
+            "substring (wildcards match literally, ASCII "
+            "case-insensitive); blank `q` lists everything."
+        ),
+        responses=error_responses(
+            {503: "Data storage temporarily unavailable "
+                  "(`PERSISTENCE_ERROR`); retry later."},
+            validation=True,
+        ),
+    )
     def list_conversations(
-        limit: int = Query(default=50, ge=1, le=200),
-        offset: int = Query(default=0, ge=0, le=MAX_PAGINATION_OFFSET),
-        q: str | None = Query(default=None, max_length=200),
+        limit: int = Query(
+            default=50, ge=1, le=200,
+            description="Page size (1-200, default 50).",
+        ),
+        offset: int = Query(
+            default=0, ge=0, le=MAX_PAGINATION_OFFSET,
+            description="Items to skip before this page.",
+        ),
+        q: str | None = Query(
+            default=None, max_length=200,
+            description="Literal title substring filter; "
+            "blank lists everything.",
+        ),
     ) -> list[dict]:
         # q is a literal title-substring filter (wildcards escaped
         # in the repository, term passed as a bound parameter);
@@ -570,13 +713,56 @@ def create_app(
             for conversation in conversations
         ]
 
-    @application.get("/conversations/{conversation_id}")
+    @application.get(
+        "/conversations/{conversation_id}",
+        tags=["conversations"],
+        summary="Get a conversation with history pages",
+        description=(
+            "Conversation metadata plus bounded message and "
+            "task pages from one consistent snapshot, with "
+            "`messages_total`/`messages_truncated` and "
+            "`tasks_total`/`tasks_truncated` markers."
+        ),
+        responses=error_responses(
+            {
+                404: "Conversation does not exist "
+                     "(`CONVERSATION_NOT_FOUND`).",
+                503: "Data storage temporarily unavailable "
+                     "(`PERSISTENCE_ERROR`); retry later.",
+            },
+            validation=True,
+        ),
+    )
     def get_conversation(
-        conversation_id: str,
-        messages_limit: int = Query(default=500, ge=1, le=2000),
-        messages_offset: int = Query(default=0, ge=0, le=MAX_PAGINATION_OFFSET),
-        tasks_limit: int = Query(default=500, ge=1, le=2000),
-        tasks_offset: int = Query(default=0, ge=0, le=MAX_PAGINATION_OFFSET),
+        conversation_id: Annotated[
+            str,
+            Path(
+                description="Conversation id, as returned "
+                "when the conversation was created."
+            ),
+        ],
+        messages_limit: int = Query(
+            default=500, ge=1, le=2000,
+            description="Max messages in this page "
+            "(1-2000, default 500).",
+        ),
+        messages_offset: int = Query(
+            default=0, ge=0,
+            le=MAX_PAGINATION_OFFSET,
+            description="Messages to skip "
+            "before this page.",
+        ),
+        tasks_limit: int = Query(
+            default=500, ge=1, le=2000,
+            description="Max tasks in this page "
+            "(1-2000, default 500).",
+        ),
+        tasks_offset: int = Query(
+            default=0, ge=0,
+            le=MAX_PAGINATION_OFFSET,
+            description="Tasks to skip "
+            "before this page.",
+        ),
     ) -> dict:
         # One snapshot read: metadata, pages, and totals describe
         # the same database state even if a rename, append, or
@@ -619,20 +805,81 @@ def create_app(
             ),
         }
 
-    @application.get("/conversations/{conversation_id}/export")
+    @application.get(
+        "/conversations/{conversation_id}/export",
+        tags=["conversations"],
+        summary="Export a conversation as a JSON attachment",
+        description=(
+            "Versioned portable archive (`export_version: 1`) "
+            "downloaded as `conversation-<id>.json`: metadata, "
+            "full messages, task and approval outcome "
+            "summaries, each collection bounded with "
+            "`*_total`/`*_truncated` markers. Redaction: raw "
+            "tool arguments/results, approval "
+            "arguments/results, error messages, and the "
+            "`decided_by` principal are never exported (see "
+            "the payload `redaction` block)."
+        ),
+        responses={
+            200: {
+                "description": (
+                    "Conversation archive as a JSON file "
+                    "attachment (`Content-Disposition`)."
+                ),
+                "content": {
+                    "application/json": {
+                        "schema": {"type": "object"}
+                    }
+                },
+            },
+            **error_responses(
+                {
+                    404: "Conversation does not exist "
+                         "(`CONVERSATION_NOT_FOUND`).",
+                    503: "Data storage temporarily unavailable "
+                         "(`PERSISTENCE_ERROR`); retry later.",
+                },
+                validation=True,
+            ),
+        },
+    )
     def export_conversation(
-        conversation_id: str,
-        messages_limit: int = Query(default=500, ge=1, le=2000),
+        conversation_id: Annotated[
+            str,
+            Path(
+                description="Conversation id, as returned "
+                "when the conversation was created."
+            ),
+        ],
+        messages_limit: int = Query(
+            default=500, ge=1, le=2000,
+            description="Max messages in this page "
+            "(1-2000, default 500).",
+        ),
         messages_offset: int = Query(
-            default=0, ge=0, le=MAX_PAGINATION_OFFSET
+            default=0, ge=0, le=MAX_PAGINATION_OFFSET,
+            description="Messages to skip "
+            "before this page.",
         ),
-        tasks_limit: int = Query(default=500, ge=1, le=2000),
+        tasks_limit: int = Query(
+            default=500, ge=1, le=2000,
+            description="Max tasks in this page "
+            "(1-2000, default 500).",
+        ),
         tasks_offset: int = Query(
-            default=0, ge=0, le=MAX_PAGINATION_OFFSET
+            default=0, ge=0, le=MAX_PAGINATION_OFFSET,
+            description="Tasks to skip "
+            "before this page.",
         ),
-        approvals_limit: int = Query(default=500, ge=1, le=2000),
+        approvals_limit: int = Query(
+            default=500, ge=1, le=2000,
+            description="Max approvals in this page "
+            "(1-2000, default 500).",
+        ),
         approvals_offset: int = Query(
-            default=0, ge=0, le=MAX_PAGINATION_OFFSET
+            default=0, ge=0, le=MAX_PAGINATION_OFFSET,
+            description="Approvals to skip "
+            "before this page.",
         ),
     ) -> JSONResponse:
         # Portable JSON archive of one conversation.  Redaction
@@ -717,9 +964,34 @@ def create_app(
             },
         )
 
-    @application.patch("/conversations/{conversation_id}")
+    @application.patch(
+        "/conversations/{conversation_id}",
+        tags=["conversations"],
+        summary="Rename a conversation",
+        description=(
+            "Set a new non-blank title (max 200 characters). "
+            "Bumps `updated_at`, so the conversation moves to "
+            "the front of the listing."
+        ),
+        responses=error_responses(
+            {
+                404: "Conversation does not exist "
+                     "(`CONVERSATION_NOT_FOUND`).",
+                503: "Data storage temporarily unavailable "
+                     "(`PERSISTENCE_ERROR`); retry later.",
+            },
+            validation=True,
+            body=True,
+        ),
+    )
     def rename_conversation(
-        conversation_id: str,
+        conversation_id: Annotated[
+            str,
+            Path(
+                description="Conversation id, as returned "
+                "when the conversation was created."
+            ),
+        ],
         body: ConversationRename,
     ) -> dict:
         # Renaming bumps updated_at in the repository, so the
@@ -737,8 +1009,36 @@ def create_app(
             raise CONVERSATION_NOT_FOUND.to_http_exception()
         return conversation.model_dump(mode="json")
 
-    @application.delete("/conversations/{conversation_id}")
-    def delete_conversation(conversation_id: str) -> dict:
+    @application.delete(
+        "/conversations/{conversation_id}",
+        tags=["conversations"],
+        summary="Delete a conversation irreversibly",
+        description=(
+            "Deletes the conversation with its messages, "
+            "tasks, and approvals in one transaction and "
+            "returns per-collection `deleted_counts`. Refused "
+            "while a task is pending/running/awaiting "
+            "approval. Idempotency records are retained as a "
+            "global dedup window. There is no undo."
+        ),
+        responses=error_responses({
+            404: "Conversation does not exist "
+                 "(`CONVERSATION_NOT_FOUND`).",
+            409: "An active task blocks deletion "
+                 "(`CONVERSATION_BUSY`); nothing deleted.",
+            503: "Data storage temporarily unavailable "
+                 "(`PERSISTENCE_ERROR`); retry later.",
+        }),
+    )
+    def delete_conversation(
+        conversation_id: Annotated[
+            str,
+            Path(
+                description="Conversation id, as returned "
+                "when the conversation was created."
+            ),
+        ],
+    ) -> dict:
         # Irreversible: the conversation, its messages, tasks, and
         # approvals go in one transaction.  The repository refuses
         # with ConversationBusyError while a task is still active,
@@ -762,7 +1062,81 @@ def create_app(
             "deleted_counts": deleted,
         }
 
-    @application.post("/agent")
+    @application.post(
+        "/agent",
+        tags=["agent"],
+        summary="Run one agent turn",
+        description=(
+            "Run one synchronous turn: the model may call "
+            "tools over multiple steps. Returns the answer "
+            "with `conversation_id` and `task_id`. If a "
+            "side-effecting tool needs human approval, the "
+            "turn parks instead of executing it and the "
+            "response carries `approval_id` and "
+            "`pending_action`; decide it via the approvals "
+            "endpoints. Omit `conversation_id` to start a "
+            "new conversation."
+        ),
+        responses={
+            **error_responses(
+                {
+                    404: "Conversation does not exist "
+                         "(`CONVERSATION_NOT_FOUND`).",
+                    409: "Conversation already has an active "
+                         "task (`CONVERSATION_BUSY`), or a "
+                         "parked approval expired "
+                         "(`TOOL_APPROVAL_EXPIRED`).",
+                    502: "Model output/provider failure "
+                         "(`MODEL_OUTPUT_INVALID`, "
+                         "`MODEL_OUTPUT_TRUNCATED`, "
+                         "`MODEL_CONTENT_FILTERED`, "
+                         "`MODEL_RESPONSE_TOO_LARGE`, or "
+                         "`MODEL_PROVIDER_ERROR`).",
+                    503: "Model provider temporarily "
+                         "unavailable "
+                         "(`MODEL_PROVIDER_UNAVAILABLE`) or "
+                         "data storage unavailable "
+                         "(`PERSISTENCE_ERROR`).",
+                    504: "Model or tool timeout / unconfirmed "
+                         "tool outcome (`MODEL_TIMEOUT`, "
+                         "`TOOL_TIMEOUT`, or "
+                         "`TOOL_OPERATION_OUTCOME_UNKNOWN`); "
+                         "for an unknown outcome, verify "
+                         "before retrying.",
+                    500: "Model misconfiguration "
+                         "(`MODEL_CONFIGURATION_ERROR`) or "
+                         "unexpected internal error "
+                         "(`INTERNAL_ERROR`).",
+                },
+                body=True,
+            ),
+            422: {
+                "description": (
+                    "Request validation failed "
+                    "(`VALIDATION_ERROR`, with "
+                    "`error.details`), or the turn failed "
+                    "on tool/step limits (`TOOL_NOT_FOUND`, "
+                    "`TOOL_NOT_ALLOWED`, "
+                    "`TOOL_ARGUMENTS_INVALID`, "
+                    "`TOOL_ARGUMENTS_TOO_LARGE`, "
+                    "`TOOL_EXECUTION_FAILED`, or "
+                    "`AGENT_MAX_STEPS_EXCEEDED`)."
+                ),
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "oneOf": [
+                                {"$ref": "#/components/schemas/"
+                                         "ValidationErrorResponse"},
+                                {"$ref": "#/components/schemas/"
+                                         "ErrorResponse"},
+                            ]
+                        }
+                    }
+                },
+            },
+        },
+    )
     async def agent(req: AgentRequest) -> dict:
         service = AgentService(
             active_model_client,
@@ -832,7 +1206,47 @@ def create_app(
                 }
         return payload
 
-    @application.post("/agent/stream")
+    @application.post(
+        "/agent/stream",
+        tags=["agent"],
+        summary="Run one agent turn as an SSE stream",
+        description=(
+            "Same turn as `POST /agent`, streamed as "
+            "Server-Sent Events (`text/event-stream`): "
+            "progress/tool events, then a final `done` "
+            "event with the result (including "
+            "`approval_id`/`pending_action` when parked). "
+            "Failures after streaming starts arrive as an "
+            "`error` event carrying the same "
+            "`code`/`message`/`request_id` envelope fields, "
+            "not an HTTP error status; only pre-stream "
+            "failures (validation, unknown conversation, "
+            "auth/rate-limit/body-size) use HTTP statuses."
+        ),
+        responses={
+            200: {
+                "description": (
+                    "SSE event stream for this turn; see the "
+                    "operation description for event shapes."
+                ),
+                "content": {
+                    "text/event-stream": {
+                        "schema": {"type": "string"}
+                    }
+                },
+            },
+            **error_responses(
+                {
+                    404: "Conversation does not exist "
+                         "(`CONVERSATION_NOT_FOUND`).",
+                    503: "Data storage temporarily unavailable "
+                         "(`PERSISTENCE_ERROR`); retry later.",
+                },
+                validation=True,
+                body=True,
+            ),
+        },
+    )
     async def agent_stream(req: AgentRequest, request: Request) -> StreamingResponse:
         service = AgentService(
             active_model_client,
@@ -888,11 +1302,55 @@ def create_app(
             },
         )
 
-    @application.get("/knowledge/status")
+    @application.get(
+        "/knowledge/status",
+        tags=["knowledge"],
+        summary="Knowledge-base status",
+        description=(
+            "Whether the local Markdown knowledge base is "
+            "`ready`, `empty`, or `unavailable`, with "
+            "document/chunk counts when loaded."
+        ),
+        responses=error_responses(),
+    )
     def knowledge_status() -> dict:
         return active_rag_service.status().model_dump(mode="json")
 
-    @application.post("/knowledge/query")
+    @application.post(
+        "/knowledge/query",
+        tags=["knowledge"],
+        summary="Query the knowledge base (RAG)",
+        description=(
+            "Retrieve the top-k relevant chunks and answer "
+            "with citations. Fails rather than guessing when "
+            "the knowledge base is empty or its documents "
+            "cannot be loaded."
+        ),
+        responses=error_responses(
+            {
+                409: "Knowledge base is empty "
+                     "(`KNOWLEDGE_BASE_EMPTY`).",
+                502: "Model output/provider failure "
+                     "(`MODEL_OUTPUT_INVALID`, "
+                     "`MODEL_OUTPUT_TRUNCATED`, "
+                     "`MODEL_CONTENT_FILTERED`, "
+                     "`MODEL_RESPONSE_TOO_LARGE`, or "
+                     "`MODEL_PROVIDER_ERROR`).",
+                503: "Knowledge documents unavailable "
+                     "(`KNOWLEDGE_UNAVAILABLE`) or model "
+                     "provider temporarily unavailable "
+                     "(`MODEL_PROVIDER_UNAVAILABLE`).",
+                504: "Model request timed out "
+                     "(`MODEL_TIMEOUT`).",
+                500: "Model misconfiguration "
+                     "(`MODEL_CONFIGURATION_ERROR`) or "
+                     "unexpected internal error "
+                     "(`INTERNAL_ERROR`).",
+            },
+            validation=True,
+            body=True,
+        ),
+    )
     async def knowledge_query(body: KnowledgeQueryRequest) -> dict:
         try:
             result = await active_rag_service.query(
@@ -912,7 +1370,25 @@ def create_app(
             raise model_error_spec(exc).to_http_exception() from None
         return result.model_dump(mode="json")
 
-    @application.get("/tasks")
+    @application.get(
+        "/tasks",
+        tags=["tasks"],
+        summary="List tasks across conversations",
+        description=(
+            "Newest first, optionally filtered by exact "
+            "`status`, with `tasks_total`/`tasks_truncated` "
+            "markers. Summaries carry usage, model-call "
+            "count, error code, and lifecycle timestamps; "
+            "steps (raw tool arguments/results) and full "
+            "input/output text are excluded — use the task "
+            "detail for those."
+        ),
+        responses=error_responses(
+            {503: "Data storage temporarily unavailable "
+                  "(`PERSISTENCE_ERROR`); retry later."},
+            validation=True,
+        ),
+    )
     def list_tasks(
         status: Literal[
             "pending",
@@ -921,10 +1397,18 @@ def create_app(
             "completed",
             "failed",
         ]
-        | None = Query(default=None),
-        limit: int = Query(default=50, ge=1, le=200),
+        | None = Query(
+            default=None,
+            description="Exact task status filter; omit for "
+            "all statuses. Unknown values are a 422.",
+        ),
+        limit: int = Query(
+            default=50, ge=1, le=200,
+            description="Page size (1-200, default 50).",
+        ),
         offset: int = Query(
-            default=0, ge=0, le=MAX_PAGINATION_OFFSET
+            default=0, ge=0, le=MAX_PAGINATION_OFFSET,
+            description="Items to skip before this page.",
         ),
     ) -> dict:
         # Operator list across conversations, newest first, so
@@ -962,8 +1446,30 @@ def create_app(
             ),
         }
 
-    @application.get("/tasks/{task_id}")
-    def get_task(task_id: str) -> dict:
+    @application.get(
+        "/tasks/{task_id}",
+        tags=["tasks"],
+        summary="Get one task in full",
+        description=(
+            "Full task record: input/output, recorded steps "
+            "with tool arguments and results, usage, error "
+            "code/message, and lifecycle timestamps."
+        ),
+        responses=error_responses({
+            404: "Task does not exist (`TASK_NOT_FOUND`).",
+            503: "Data storage temporarily unavailable "
+                 "(`PERSISTENCE_ERROR`); retry later.",
+        }),
+    )
+    def get_task(
+        task_id: Annotated[
+            str,
+            Path(
+                description="Task id, as returned by the "
+                "agent turn that created it."
+            ),
+        ],
+    ) -> dict:
         task = repository_call(
             "get_task",
             lambda: active_repository.get_task(task_id),
@@ -972,8 +1478,30 @@ def create_app(
             raise TASK_NOT_FOUND.to_http_exception()
         return task.model_dump(mode="json")
 
-    @application.get("/tasks/{task_id}/trace")
-    def get_task_trace(task_id: str) -> dict:
+    @application.get(
+        "/tasks/{task_id}/trace",
+        tags=["tasks"],
+        summary="Get a task trace with cost estimate",
+        description=(
+            "Timeline view of one task (model/tool events "
+            "with durations) plus token usage and the "
+            "configured-price cost estimate."
+        ),
+        responses=error_responses({
+            404: "Task does not exist (`TASK_NOT_FOUND`).",
+            503: "Data storage temporarily unavailable "
+                 "(`PERSISTENCE_ERROR`); retry later.",
+        }),
+    )
+    def get_task_trace(
+        task_id: Annotated[
+            str,
+            Path(
+                description="Task id, as returned by the "
+                "agent turn that created it."
+            ),
+        ],
+    ) -> dict:
         task = repository_call(
             "get_task_trace",
             lambda: active_repository.get_task(task_id),
@@ -982,7 +1510,27 @@ def create_app(
             raise TASK_NOT_FOUND.to_http_exception()
         return build_task_trace(task, cost_policy).model_dump(mode="json")
 
-    @application.get("/approvals")
+    @application.get(
+        "/approvals",
+        tags=["approvals"],
+        summary="List approvals across conversations",
+        description=(
+            "Newest first, optionally filtered by exact "
+            "`status`, with "
+            "`approvals_total`/`approvals_truncated` "
+            "markers. Summaries exclude raw tool arguments, "
+            "the tool result, and the error message; the "
+            "`decided_by` audit principal (token fingerprint "
+            "or `anonymous`) is included. Due pending "
+            "approvals are expired before filtering, so "
+            "`status=pending` never shows a lapsed approval."
+        ),
+        responses=error_responses(
+            {503: "Data storage temporarily unavailable "
+                  "(`PERSISTENCE_ERROR`); retry later."},
+            validation=True,
+        ),
+    )
     def list_approvals(
         status: Literal[
             "pending",
@@ -991,10 +1539,18 @@ def create_app(
             "rejected",
             "failed",
         ]
-        | None = Query(default=None),
-        limit: int = Query(default=50, ge=1, le=200),
+        | None = Query(
+            default=None,
+            description="Exact approval status filter; omit "
+            "for all statuses. Unknown values are a 422.",
+        ),
+        limit: int = Query(
+            default=50, ge=1, le=200,
+            description="Page size (1-200, default 50).",
+        ),
         offset: int = Query(
-            default=0, ge=0, le=MAX_PAGINATION_OFFSET
+            default=0, ge=0, le=MAX_PAGINATION_OFFSET,
+            description="Items to skip before this page.",
         ),
     ) -> dict:
         # Operator/audit list across conversations, newest
@@ -1032,8 +1588,31 @@ def create_app(
             ),
         }
 
-    @application.get("/approvals/{approval_id}")
-    def get_approval(approval_id: str) -> dict:
+    @application.get(
+        "/approvals/{approval_id}",
+        tags=["approvals"],
+        summary="Get one approval in full",
+        description=(
+            "Full approval record including the parked tool "
+            "arguments, outcome/result, and audit fields — "
+            "review the arguments before approving."
+        ),
+        responses=error_responses({
+            404: "Approval does not exist "
+                 "(`APPROVAL_NOT_FOUND`).",
+            503: "Data storage temporarily unavailable "
+                 "(`PERSISTENCE_ERROR`); retry later.",
+        }),
+    )
+    def get_approval(
+        approval_id: Annotated[
+            str,
+            Path(
+                description="Approval id, as returned in "
+                "`approval_id` when a turn parks."
+            ),
+        ],
+    ) -> dict:
         approval = repository_call(
             "get_approval",
             lambda: active_repository.get_approval(approval_id),
@@ -1042,8 +1621,34 @@ def create_app(
             raise APPROVAL_NOT_FOUND.to_http_exception()
         return approval.model_dump(mode="json")
 
-    @application.post("/approvals/{approval_id}/approve")
-    async def approve_tool(approval_id: str) -> dict:
+    @application.post(
+        "/approvals/{approval_id}/approve",
+        tags=["approvals"],
+        summary="Approve and execute a parked tool call",
+        description=(
+            "Execute the parked side-effecting tool call "
+            "exactly once and append its outcome to the "
+            "conversation. Repeating the decision returns "
+            "the already-decided outcome instead of "
+            "executing again. Returns the approval and its "
+            "task."
+        ),
+        responses=error_responses({
+            404: "Approval does not exist "
+                 "(`APPROVAL_NOT_FOUND`).",
+            503: "Data storage temporarily unavailable "
+                 "(`PERSISTENCE_ERROR`); retry later.",
+        }),
+    )
+    async def approve_tool(
+        approval_id: Annotated[
+            str,
+            Path(
+                description="Approval id, as returned in "
+                "`approval_id` when a turn parks."
+            ),
+        ],
+    ) -> dict:
         try:
             service = ApprovalService(
                 active_repository,
@@ -1081,8 +1686,33 @@ def create_app(
             "task": task.model_dump(mode="json") if task else None,
         }
 
-    @application.post("/approvals/{approval_id}/reject")
-    def reject_tool(approval_id: str) -> dict:
+    @application.post(
+        "/approvals/{approval_id}/reject",
+        tags=["approvals"],
+        summary="Reject a parked tool call",
+        description=(
+            "Reject the parked tool call without executing "
+            "it; the task is terminalized with the rejection "
+            "recorded. Repeating the decision returns the "
+            "already-decided outcome. Returns the approval "
+            "and its task."
+        ),
+        responses=error_responses({
+            404: "Approval does not exist "
+                 "(`APPROVAL_NOT_FOUND`).",
+            503: "Data storage temporarily unavailable "
+                 "(`PERSISTENCE_ERROR`); retry later.",
+        }),
+    )
+    def reject_tool(
+        approval_id: Annotated[
+            str,
+            Path(
+                description="Approval id, as returned in "
+                "`approval_id` when a turn parks."
+            ),
+        ],
+    ) -> dict:
         try:
             approval, task = ApprovalService(
                 active_repository,

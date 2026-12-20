@@ -69,14 +69,17 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
   Issue/PR、测试状态与筛选，不需要后端或外部 CDN。
 - 鉴权与限流：可选单个共享 API Token（除 `/health` 外全覆盖）与单客户端
   滑动窗口限流，默认均关闭，见下「API 鉴权与审批审计」与「请求限流」。
-- 测试：1080 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- OpenAPI 文档：`/docs`（Swagger UI）、`/redoc` 与 `/openapi.json` 完整描述
+  全部端点（分组、摘要、参数与错误响应模型）；配置 Token 时声明 Bearer
+  安全方案，Swagger UI 的 Authorize 可直接带 Token 调试（见下「本地启动」）。
+- 测试：1088 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
 ```text
 app/
   main.py                  FastAPI 接口与依赖装配
-  core/                    环境配置、鉴权/限流、稳定错误与错误处理
+  core/                    环境配置、鉴权/限流、稳定错误、错误处理与 OpenAPI 元数据
   agent/                   手写循环、共享执行原语、任务生命周期
   api/                     SSE 格式与断开感知适配器
   models/                  模型契约、Mock、OpenAI 兼容客户端与重试
@@ -316,7 +319,18 @@ curl -s http://127.0.0.1:8000/ready \
 curl -s http://127.0.0.1:8000/health
 ```
 
-打开 `http://127.0.0.1:8000/docs` 查看 OpenAPI 文档。一次多步调用：
+打开 `http://127.0.0.1:8000/docs` 查看 OpenAPI 文档（`/redoc` 为只读版，
+`/openapi.json` 为机器可读 Schema）。全部 21 个端点按 operations / agent /
+conversations / knowledge / tasks / approvals / tools 分组，每端点有摘要、
+说明、参数描述与按实际返回标注的错误响应：错误统一为
+`{"error": {"code", "message", "request_id"}}` 信封（校验失败 `422` 另带
+`error.details`），不是 FastAPI 默认的 `HTTPValidationError` 形状；流式端点
+标注 `text/event-stream`、导出端点标注附件下载。未配置 Token 时文档开放、
+Try it out 可直接调用；配置 `AGENT_API_TOKEN` 后 `/docs` 与 `/openapi.json`
+本身也要求 Token（浏览器需经带请求头的工具或反向代理打开），Schema 会声明
+`ApiToken` Bearer 安全方案并标在除 `GET /health` 外的全部端点上，Swagger UI
+点 Authorize 填入 Token 后 Try it out 即带 `Authorization: Bearer <token>`
+调用。文档声明不改变任何运行时行为。一次多步调用：
 
 ```bash
 curl -s -X POST http://127.0.0.1:8000/agent \
@@ -693,7 +707,7 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1080 passed`。
+当前预期：`1088 passed`。
 
 固定 25 任务评估：
 
