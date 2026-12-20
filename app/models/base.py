@@ -9,6 +9,13 @@ from pydantic import BaseModel, Field, model_validator
 
 Role = Literal["system", "user", "assistant", "tool"]
 
+# finish_reason values that mean the response is complete and may
+# be treated as a final answer / executable tool calls.  "length"
+# (truncated) and "content_filter" (withheld) are deliberately
+# absent: their partial content must never pass as complete, and
+# neither may an unrecognized value we cannot vouch for.
+COMPLETE_FINISH_REASONS = frozenset({"stop", "tool_calls", "function_call"})
+
 
 class ToolCall(BaseModel):
     id: str = Field(min_length=1, max_length=128)
@@ -80,6 +87,16 @@ class ToolSchema(BaseModel):
 
 
 class ModelUsage(BaseModel):
+    """Provider-reported token usage.
+
+    ``total_tokens`` semantics are deliberately cautious: a
+    provider total larger than prompt+completion is preserved as
+    reported (some providers count additional token classes in
+    the total), a missing/zero total is derived from the
+    components, and a total smaller than its components is
+    invalid.  Cost estimates use the components, not the total.
+    """
+
     prompt_tokens: int = Field(default=0, ge=0)
     completion_tokens: int = Field(default=0, ge=0)
     total_tokens: int = Field(default=0, ge=0)
@@ -98,6 +115,24 @@ class ModelResponse(BaseModel):
     content: str | None = None
     tool_calls: list[ToolCall] = Field(default_factory=list)
     usage: ModelUsage = Field(default_factory=ModelUsage)
+    # Provider finish_reason when reported ("stop", "tool_calls",
+    # ...).  None means the provider/client did not report one.
+    finish_reason: str | None = None
+
+    @model_validator(mode="after")
+    def require_complete_finish(self) -> Self:
+        if (
+            self.finish_reason is not None
+            and self.finish_reason not in COMPLETE_FINISH_REASONS
+        ):
+            # "length"/"content_filter"/unknown: partial output
+            # must surface as an error, never as a complete
+            # response, whichever client produced it.
+            raise ValueError(
+                "model response did not finish completely "
+                f"(finish_reason={self.finish_reason!r})"
+            )
+        return self
 
     @model_validator(mode="after")
     def require_output(self) -> Self:
@@ -120,6 +155,8 @@ class ModelClientError(Exception):
         *,
         status_code: int | None = None,
         retry_after_seconds: float | None = None,
+        usage: ModelUsage | None = None,
+        finish_reason: str | None = None,
     ) -> None:
         super().__init__(message)
         self.message = message
@@ -127,6 +164,11 @@ class ModelClientError(Exception):
         # How long the provider asked the client to wait before
         # retrying (Retry-After), when it said so.
         self.retry_after_seconds = retry_after_seconds
+        # Usage the provider reported for a call that produced no
+        # usable response (truncated/filtered), so run totals can
+        # still account for the consumed tokens.
+        self.usage = usage
+        self.finish_reason = finish_reason
 
 
 class ModelConfigurationError(ModelClientError):
@@ -149,6 +191,18 @@ class ModelProviderError(ModelClientError):
 
 class ModelResponseError(ModelClientError):
     code = "MODEL_OUTPUT_INVALID"
+
+
+class ModelOutputTruncatedError(ModelResponseError):
+    """finish_reason="length": output was cut off mid-generation."""
+
+    code = "MODEL_OUTPUT_TRUNCATED"
+
+
+class ModelContentFilteredError(ModelResponseError):
+    """finish_reason="content_filter": output was withheld."""
+
+    code = "MODEL_CONTENT_FILTERED"
 
 
 class ModelClient(ABC):
