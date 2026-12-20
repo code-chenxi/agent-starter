@@ -3,19 +3,50 @@
 from __future__ import annotations
 
 import html
-import json
 from pathlib import Path
 
+from pydantic import ValidationError
+
+from app.core.bounded_json import BoundedJsonError, read_bounded_json
 from app.workbench.models import (
     TaskProgress,
     WeekProgress,
     WorkbenchData,
 )
 
+# The schema caps every string and list (12 weeks, at most 12 tasks
+# each), so legitimate progress data is far below this cap; the
+# shipped file is 13 KiB.  Same 1 MiB bound as the evaluation
+# dataset loaders.
+MAX_WORKBENCH_DATA_BYTES = 1024 * 1024
+
+
+class WorkbenchDataError(Exception):
+    """The workbench progress file could not be loaded or validated."""
+
 
 def load_workbench_data(path: str | Path) -> WorkbenchData:
-    payload = json.loads(Path(path).read_text(encoding="utf-8"))
-    return WorkbenchData.model_validate(payload)
+    data_path = Path(path)
+    try:
+        payload = read_bounded_json(
+            data_path, max_bytes=MAX_WORKBENCH_DATA_BYTES
+        )
+    except BoundedJsonError as exc:
+        raise WorkbenchDataError(
+            f"cannot load workbench data: {data_path} ({exc})"
+        ) from exc
+    except OSError as exc:
+        raise WorkbenchDataError(
+            f"cannot load workbench data: {data_path}"
+        ) from exc
+    try:
+        return WorkbenchData.model_validate(payload)
+    except ValidationError as exc:
+        # The validation detail embeds input values; keep the
+        # classified message free of file content.
+        raise WorkbenchDataError(
+            f"workbench data is invalid: {data_path}"
+        ) from exc
 
 
 def _status_label(status: str) -> str:
