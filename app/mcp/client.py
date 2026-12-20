@@ -16,6 +16,8 @@ from mcp.client.stdio import stdio_client
 from mcp.shared.exceptions import McpError
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.observability.logging import log_event
+
 logger = logging.getLogger(__name__)
 
 _ABSOLUTE_PATH = re.compile(r"(?:[A-Za-z]:\\[^\s]+|/(?:[^\s/]+/)*[^\s/]+)")
@@ -173,9 +175,11 @@ class McpStdioClient:
             raise
         except Exception as exc:
             await self._close_stack(stack)
-            logger.warning(
-                "MCP connection failed: exception_type=%s",
-                type(exc).__name__,
+            log_event(
+                logger,
+                logging.WARNING,
+                "mcp.connection.failed",
+                exception_type=type(exc).__name__,
             )
             raise McpConnectionError(
                 "MCP server could not be started"
@@ -197,9 +201,11 @@ class McpStdioClient:
         try:
             await stack.aclose()
         except Exception as exc:
-            logger.warning(
-                "MCP shutdown reported an error: exception_type=%s",
-                type(exc).__name__,
+            log_event(
+                logger,
+                logging.WARNING,
+                "mcp.shutdown.failed",
+                exception_type=type(exc).__name__,
             )
 
     def _require_session(self) -> ClientSession:
@@ -222,15 +228,20 @@ class McpStdioClient:
         except TimeoutError as exc:
             raise McpTimeoutError("MCP tool discovery timed out") from exc
         except McpError as exc:
-            logger.warning(
-                "MCP tool discovery failed: error_code=%s",
-                exc.error.code,
+            log_event(
+                logger,
+                logging.WARNING,
+                "mcp.tool_discovery.failed",
+                error_code=exc.error.code,
+                exception_type=type(exc).__name__,
             )
             raise McpProtocolError("MCP tool discovery failed") from None
         except Exception as exc:
-            logger.warning(
-                "MCP tool discovery failed: exception_type=%s",
-                type(exc).__name__,
+            log_event(
+                logger,
+                logging.WARNING,
+                "mcp.tool_discovery.failed",
+                exception_type=type(exc).__name__,
             )
             raise McpProtocolError("MCP tool discovery failed") from None
 
@@ -283,16 +294,26 @@ class McpStdioClient:
         except TimeoutError as exc:
             raise McpTimeoutError("MCP tool call timed out") from exc
         except McpError as exc:
-            logger.warning(
-                "MCP tool call failed: error_code=%s exception_type=%s",
-                exc.error.code,
-                type(exc).__name__,
+            # Tool name and codes only: the arguments sent to
+            # the MCP server are parameter content.
+            log_event(
+                logger,
+                logging.WARNING,
+                "mcp.tool_call.failed",
+                tool=name,
+                error_code=exc.error.code,
+                exception_type=type(exc).__name__,
+                argument_count=len(tool_arguments),
             )
             raise McpProtocolError("MCP tool call failed") from None
         except Exception as exc:
-            logger.warning(
-                "MCP tool call failed: exception_type=%s",
-                type(exc).__name__,
+            log_event(
+                logger,
+                logging.WARNING,
+                "mcp.tool_call.failed",
+                tool=name,
+                exception_type=type(exc).__name__,
+                argument_count=len(tool_arguments),
             )
             raise McpProtocolError("MCP tool call failed") from None
 
