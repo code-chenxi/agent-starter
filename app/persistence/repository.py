@@ -1213,9 +1213,13 @@ class SQLiteRepository:
             ),
         )
         if changed.rowcount != 1:
-            raise PersistenceError(
-                "approval expiry lost a concurrent update"
-            )
+            # Another process decided or expired the approval first
+            # (the read-path expiry sweep runs deferred, so it can
+            # lose this race).  That outcome stands; this call did
+            # not expire anything and must not misreport a storage
+            # failure for a decision that simply already happened.
+            # Callers re-read the approval and observe the winner.
+            return False
         task_changed = connection.execute(
             """
             UPDATE agent_tasks
@@ -1302,6 +1306,15 @@ class SQLiteRepository:
         self,
         approval_id: str,
     ) -> tuple[ToolApprovalRecord | None, bool]:
+        """Claim a pending approval for execution, atomically.
+
+        The transaction is immediate (write lock before the first
+        read), so against another process deciding the same
+        approval — reject, expiry, a competing claim — exactly one
+        side wins and the loser re-reads the winner's outcome:
+        ``claimed=False`` with the decided approval, never a
+        persistence failure for a race that resolved cleanly.
+        """
         now_datetime = _utcnow()
         now = _as_text(now_datetime)
 
@@ -1335,7 +1348,7 @@ class SQLiteRepository:
             )
             return changed.rowcount == 1
 
-        claimed = self._transaction(operation)
+        claimed = self._transaction(operation, immediate=True)
         return self.get_approval(approval_id), claimed
 
     def fail_stale_approval(
@@ -1555,7 +1568,11 @@ class SQLiteRepository:
         ``approved``/``failed`` and the task is still
         ``awaiting_approval``, so retrying approve after a persistence
         failure reconciles the task without re-executing the tool, and
-        repeating it after finalization changes nothing.
+        repeating it after finalization changes nothing.  The
+        transaction is immediate so duplicate finalizations from
+        two processes serialize: the loser observes the completed
+        task and returns ``changed=False`` instead of inserting a
+        second message or failing on a lost concurrent update.
         """
         now = _as_text(_utcnow())
         resolved = self._transaction(
@@ -1565,7 +1582,8 @@ class SQLiteRepository:
                 now,
                 duration_ms,
                 max_argument_chars,
-            )
+            ),
+            immediate=True,
         )
         if resolved is None:
             return None, None, False
@@ -1595,7 +1613,10 @@ class SQLiteRepository:
         its task outcome.  If the approval is no longer ``executing``
         this degrades to :meth:`finalize_approval_task` semantics:
         a decided approval is applied to a still-awaiting task and
-        anything else is a no-op.
+        anything else is a no-op.  Immediate, like the other
+        decision transactions, so a racing reject or duplicate
+        finalize in another process serializes instead of losing
+        a guarded update and misreporting a storage failure.
         """
         if status not in {"approved", "failed"}:
             raise ValueError("approval can only finish as approved or failed")
@@ -1629,7 +1650,7 @@ class SQLiteRepository:
                 max_argument_chars,
             )
 
-        resolved = self._transaction(operation)
+        resolved = self._transaction(operation, immediate=True)
         if resolved is None:
             return None, None, False
         task_id, changed = resolved
@@ -1734,7 +1755,7 @@ class SQLiteRepository:
             assert resolved is not None
             return resolved[0], True
 
-        resolved = self._transaction(operation)
+        resolved = self._transaction(operation, immediate=True)
         if resolved is None:
             return None, None, False
         task_id, changed = resolved
@@ -1759,7 +1780,9 @@ class SQLiteRepository:
         The operation claim may carry a different error than the
         approval/task: cancellation is a known request outcome, while
         a claimed side effect may still land afterwards, which the
-        caller records as an unknown outcome.
+        caller records as an unknown outcome.  Immediate so it
+        serializes with a racing finish/repair in another process:
+        exactly one of them transitions the executing approval.
         """
         now = _as_text(_utcnow())
 
@@ -1832,7 +1855,7 @@ class SQLiteRepository:
                     ),
                 )
 
-        self._transaction(operation)
+        self._transaction(operation, immediate=True)
 
     def reject_approval(
         self,
@@ -1854,7 +1877,12 @@ class SQLiteRepository:
         ``TOOL_APPROVAL_EXPIRED`` (and its awaiting task with it)
         instead of being rejected.  Already decided approvals are
         returned unchanged, so repeated or racing decisions are
-        idempotent.
+        idempotent.  The transaction is immediate: the write lock
+        is taken before the first read, so a racing approve claim
+        in another process either commits first (this reject then
+        observes ``executing``/decided and returns it unchanged)
+        or waits and then observes the rejection.  Losing the race
+        is a decision outcome, never a persistence failure.
         """
         now_datetime = _utcnow()
         now = _as_text(now_datetime)
@@ -1955,7 +1983,7 @@ class SQLiteRepository:
                 )
             return task_id, True
 
-        resolved = self._transaction(operation)
+        resolved = self._transaction(operation, immediate=True)
         if resolved is None:
             return None, None, False
         task_id, changed = resolved
