@@ -33,6 +33,7 @@ from app.core.errors import (
     TASK_NOT_FOUND,
     model_error_spec,
 )
+from app.core.rate_limit import RateLimitMiddleware
 from app.models.base import ModelClient, ModelClientError
 from app.models.factory import build_model_client
 from app.observability.context import get_request_id
@@ -149,6 +150,17 @@ def create_app(
         lifespan=lifespan,
     )
     application.add_middleware(RequestContextMiddleware)
+    if active_settings.rate_limit_per_minute:
+        # Added before the auth gate, so it runs inside it:
+        # unauthenticated requests get 401 outermost and never
+        # consume quota, while over-limit requests are rejected
+        # before RequestContextMiddleware buffers the body.
+        # A limit of 0 (the default) installs no limiter at all.
+        application.add_middleware(
+            RateLimitMiddleware,
+            limit_per_minute=active_settings.rate_limit_per_minute,
+            api_token=active_settings.api_token,
+        )
     if active_settings.api_token:
         # Added last, so it runs outermost: unauthenticated
         # requests are rejected before their body is buffered.

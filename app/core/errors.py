@@ -92,6 +92,11 @@ UNAUTHORIZED = ErrorSpec(
     code="UNAUTHORIZED",
     message="未授权：需要有效的 API Token",
 )
+RATE_LIMITED = ErrorSpec(
+    status_code=429,
+    code="RATE_LIMITED",
+    message="请求过于频繁，请稍后重试",
+)
 CONVERSATION_BUSY = ErrorSpec(
     status_code=409,
     code="CONVERSATION_BUSY",

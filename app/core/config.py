@@ -16,6 +16,7 @@ VALID_MODEL_MODES = frozenset({"auto", "mock", "real"})
 VALID_ORCHESTRATORS = frozenset({"manual", "langgraph"})
 DEFAULT_MODEL_BASE_URL = "https://open.cdn01.cn/v1"
 DEFAULT_MODEL_NAME = "deepseek-v4.1-flash-1214"
+MAX_RATE_LIMIT_PER_MINUTE = 100_000
 
 
 def _is_loopback_host(hostname: str) -> bool:
@@ -130,6 +131,26 @@ def validate_api_token(value: str) -> str:
             "without whitespace"
         )
     return candidate
+
+
+def validate_rate_limit_per_minute(value: int) -> int:
+    """Return the normalized rate limit or raise ``ValueError``.
+
+    Shared by ``Settings`` and direct middleware construction:
+    an integer between 0 and ``MAX_RATE_LIMIT_PER_MINUTE``, where
+    0 disables rate limiting.  Bool and float values are rejected
+    instead of slipping through a bare range comparison.
+    """
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, Integral)
+        or not 0 <= value <= MAX_RATE_LIMIT_PER_MINUTE
+    ):
+        raise ValueError(
+            "rate_limit_per_minute must be an integer between 0 "
+            f"and {MAX_RATE_LIMIT_PER_MINUTE}"
+        )
+    return int(value)
 
 
 def _finite_float(value: float) -> float | None:
@@ -281,6 +302,12 @@ class Settings:
     # when set, every endpoint except /health requires it as a
     # Bearer token.  Never repr'd, logged, or returned.
     api_token: str | None = field(default=None, repr=False)
+    # Optional per-client request rate limit (sliding 60-second
+    # window).  0 (the default) disables it entirely, preserving
+    # the zero-config local workflow; a positive value installs
+    # the in-memory limiter (see app.core.rate_limit for the
+    # single-process boundary).
+    rate_limit_per_minute: int = 0
 
     def __post_init__(self) -> None:
         normalized_mode = self.model_mode.strip().lower()
@@ -327,6 +354,11 @@ class Settings:
             validate_model_retry_backoff_seconds(
                 self.model_retry_backoff_seconds
             ),
+        )
+        object.__setattr__(
+            self,
+            "rate_limit_per_minute",
+            validate_rate_limit_per_minute(self.rate_limit_per_minute),
         )
         if not 0 < self.tool_timeout_seconds <= 300:
             raise ValueError("tool_timeout_seconds must be between 0 and 300")
@@ -500,6 +532,13 @@ class Settings:
             knowledge_dir=source.get("AGENT_KNOWLEDGE_DIR") or "knowledge",
             orchestrator=source.get("AGENT_ORCHESTRATOR") or "manual",
             api_token=source.get("AGENT_API_TOKEN") or None,
+            rate_limit_per_minute=_read_bounded_int(
+                source,
+                "AGENT_RATE_LIMIT_PER_MINUTE",
+                0,
+                0,
+                MAX_RATE_LIMIT_PER_MINUTE,
+            ),
         )
 
     @property
