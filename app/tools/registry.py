@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
+import copy
 from dataclasses import dataclass
 import inspect
 import logging
@@ -29,6 +30,103 @@ from app.tools.builtin import (
 )
 
 logger = logging.getLogger(__name__)
+
+# JSON-schema keys that describe how to call a tool and are safe to
+# publish in a tool summary.  Everything else Pydantic emits --
+# notably ``title`` (the argument-model class name and per-field
+# titles derived from attribute names) -- is dropped, so a summary
+# never reveals handler or model internals.  ``default`` is also
+# excluded: it is not needed to construct a call, and a default
+# value is exactly the kind of thing that could carry a credential
+# or environment-specific value a listing should not echo.
+_SCHEMA_SUMMARY_KEYS = frozenset(
+    {
+        "type",
+        "description",
+        "enum",
+        "const",
+        "format",
+        "properties",
+        "required",
+        "additionalProperties",
+        "items",
+        "prefixItems",
+        "anyOf",
+        "oneOf",
+        "allOf",
+        "minLength",
+        "maxLength",
+        "pattern",
+        "minimum",
+        "maximum",
+        "exclusiveMinimum",
+        "exclusiveMaximum",
+        "multipleOf",
+        "minItems",
+        "maxItems",
+        "minProperties",
+        "maxProperties",
+    }
+)
+
+
+def _summarize_schema(schema: Any, renamed_defs: dict[str, str]) -> Any:
+    """Return the publishable subset of a JSON schema.
+
+    ``$ref``/``$defs`` are preserved (a recursive argument model
+    cannot be inlined) but definition names are rewritten to
+    neutral ``definition_N`` identifiers, because Pydantic names
+    definitions after the model class.  A ``$ref`` pointing at an
+    unknown definition is dropped rather than echoed.
+    """
+    if not isinstance(schema, dict):
+        return schema
+    summary: dict[str, Any] = {}
+    for key, value in schema.items():
+        if key == "$defs" and isinstance(value, dict):
+            summary["$defs"] = {
+                renamed_defs[name]: _summarize_schema(definition, renamed_defs)
+                for name, definition in value.items()
+                if name in renamed_defs
+            }
+        elif key == "$ref" and isinstance(value, str):
+            prefix = "#/$defs/"
+            if value.startswith(prefix) and value[len(prefix):] in renamed_defs:
+                summary["$ref"] = prefix + renamed_defs[value[len(prefix):]]
+        elif key == "properties" and isinstance(value, dict):
+            summary[key] = {
+                name: _summarize_schema(subschema, renamed_defs)
+                for name, subschema in value.items()
+            }
+        elif key in {"items", "additionalProperties"} and isinstance(
+            value, dict
+        ):
+            summary[key] = _summarize_schema(value, renamed_defs)
+        elif key in {"prefixItems", "anyOf", "oneOf", "allOf"} and isinstance(
+            value, list
+        ):
+            summary[key] = [
+                _summarize_schema(subschema, renamed_defs)
+                for subschema in value
+            ]
+        elif key in _SCHEMA_SUMMARY_KEYS:
+            # Scalars, ``required`` name lists, and ``enum``/``const``
+            # values are copied verbatim: they are call contract,
+            # not schema structure to recurse into.
+            summary[key] = copy.deepcopy(value)
+    return summary
+
+
+def summarize_parameters_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    """Summarize an argument model's JSON schema for publication."""
+    defs = schema.get("$defs")
+    renamed_defs = (
+        {name: f"definition_{index}" for index, name in enumerate(defs)}
+        if isinstance(defs, dict)
+        else {}
+    )
+    summary = _summarize_schema(schema, renamed_defs)
+    return summary if isinstance(summary, dict) else {}
 
 
 class ToolError(Exception):
@@ -162,6 +260,25 @@ class ToolSpec:
             description=self.description,
             parameters=self.arguments_model.model_json_schema(),
         )
+
+    def summary(self) -> dict[str, Any]:
+        """Publishable description of this tool for ``GET /tools``.
+
+        Name, description, the parameter-schema summary, and the
+        approval/side-effect flags a caller needs before invoking
+        the tool -- never the handler, the argument-model class,
+        or the timeout configuration.  MCP-bridged tools are
+        ordinary specs, so they summarize exactly as registered.
+        """
+        return {
+            "name": self.name,
+            "description": self.description,
+            "parameters": summarize_parameters_schema(
+                self.arguments_model.model_json_schema()
+            ),
+            "requires_approval": self.requires_approval,
+            "side_effect": self.side_effect,
+        }
 
     def execute(self, arguments: dict[str, Any]) -> str:
         validated = self._validate(arguments)
@@ -332,6 +449,9 @@ class ToolRegistry:
 
     def schemas(self) -> list[ToolSchema]:
         return [self._tools[name].to_schema() for name in sorted(self._tools)]
+
+    def summaries(self) -> list[dict[str, Any]]:
+        return [self._tools[name].summary() for name in sorted(self._tools)]
 
     def execute(self, name: str, arguments: dict[str, Any]) -> str:
         return self.get(name).execute(arguments)
