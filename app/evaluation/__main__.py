@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import math
 from collections.abc import Sequence
 
 from app.evaluation.dataset import DEFAULT_DATASET_PATH, load_evaluation_dataset
@@ -16,6 +17,24 @@ from app.evaluation.runner import (
     run_evaluation,
     write_report,
 )
+
+
+def _finite_nonnegative_float(value: str) -> float:
+    # Bare float() accepts "inf"/"nan" and overflows "1e999" to
+    # inf, which used to flow into the report as inf costs; a
+    # negative rate died later as a pydantic traceback.  Reject
+    # all of them here so argparse reports a clean usage error.
+    try:
+        parsed = float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"invalid float value: {value!r}"
+        ) from None
+    if not math.isfinite(parsed) or parsed < 0:
+        raise argparse.ArgumentTypeError(
+            "must be a finite non-negative number"
+        )
+    return parsed
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -37,13 +56,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--prompt-cost-per-million",
-        type=float,
+        type=_finite_nonnegative_float,
         default=DEFAULT_PROMPT_COST_PER_MILLION,
         help="Prompt token price in USD per one million tokens.",
     )
     parser.add_argument(
         "--completion-cost-per-million",
-        type=float,
+        type=_finite_nonnegative_float,
         default=DEFAULT_COMPLETION_COST_PER_MILLION,
         help="Completion token price in USD per one million tokens.",
     )
