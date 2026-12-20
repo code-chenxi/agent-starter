@@ -13,6 +13,7 @@ from app.agent.models import AgentEvent, AgentRunResult
 from app.agent.runtime import AgentModelCallError
 from app.agent.service import AgentService
 from app.core.errors import ErrorSpec, model_error_spec
+from app.core.shutdown import is_shutdown_cancelled
 from app.models.base import ModelClientError
 from app.observability.context import bind_task_id
 from app.observability.logging import log_event
@@ -26,6 +27,24 @@ _Persisted = TypeVar("_Persisted")
 
 class ConversationNotFoundError(Exception):
     pass
+
+
+def _cancellation_outcome() -> tuple[str, str]:
+    """Terminal code/message for a cancelled run.
+
+    A run cancelled by graceful shutdown is not a client
+    disconnect; recording it as one would send operators
+    looking for a vanished client instead of a deploy.
+    """
+    if is_shutdown_cancelled():
+        return (
+            "SERVICE_SHUTTING_DOWN",
+            "Service shut down before completion",
+        )
+    return (
+        "CLIENT_DISCONNECTED",
+        "Client disconnected before completion",
+    )
 
 
 @dataclass(slots=True)
@@ -322,11 +341,8 @@ class AgentExecutionStore:
             raise exc.error from exc
         except asyncio.CancelledError:
             self._record_failed_run(recorded)
-            self._fail_quietly(
-                context.task_id,
-                "CLIENT_DISCONNECTED",
-                "Client disconnected before completion",
-            )
+            code, message = _cancellation_outcome()
+            self._fail_quietly(context.task_id, code, message)
             raise
         except ModelClientError as exc:
             self._record_failed_run(recorded)
@@ -617,11 +633,9 @@ class AgentExecutionStore:
             raise
         except asyncio.CancelledError:
             self._record_failed_run(recorded, tool_calls=len(steps))
+            code, message = _cancellation_outcome()
             self._fail_quietly(
-                context.task_id,
-                "CLIENT_DISCONNECTED",
-                "Client disconnected before completion",
-                steps,
+                context.task_id, code, message, steps
             )
             raise
         except PersistenceError:

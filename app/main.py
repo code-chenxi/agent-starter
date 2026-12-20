@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
+import inspect
 import json
 import logging
 import math
 import re
 from collections.abc import Callable
-from contextlib import asynccontextmanager
+from contextlib import aclosing, asynccontextmanager
 from datetime import datetime, timezone
 from typing import Annotated, Any, Literal
 
@@ -35,6 +37,7 @@ from app.core.errors import (
     KNOWLEDGE_UNAVAILABLE,
     NOT_READY,
     PERSISTENCE_UNAVAILABLE,
+    SERVICE_SHUTTING_DOWN,
     TASK_NOT_FOUND,
     model_error_spec,
 )
@@ -46,6 +49,7 @@ from app.core.openapi import (
     install_openapi_security,
 )
 from app.core.rate_limit import RateLimitMiddleware
+from app.core.shutdown import InFlightTracker, ServiceShuttingDownError
 from app.models.base import ModelClient, ModelClientError
 from app.models.factory import build_model_client
 from app.observability.context import get_request_id, normalize_request_id
@@ -255,6 +259,57 @@ def create_app(
         active_settings.knowledge_path,
         active_model_client,
     )
+    # In-flight agent work (turns, streams, approval
+    # executions, knowledge queries) registers here so lifespan
+    # shutdown can drain or cancel it before closing resources.
+    in_flight = InFlightTracker()
+
+    async def shutdown_resources() -> None:
+        """Drain in-flight work, then close resources in order.
+
+        Order matters: runs first (they use everything else),
+        then the tool registry (MCP subprocess connections
+        behind tool handlers), then the model client
+        (connection pool), then the internally owned repository
+        (an injected repository stays caller-owned, as before).
+        create_app takes shutdown ownership of the model client
+        and registry closeables passed to it, so an app instance
+        is single-lifecycle.  Every close is failure-isolated:
+        one failing resource is logged by type and the rest
+        still close; shutdown itself never raises.
+        """
+        outcome = await in_flight.drain(
+            active_settings.shutdown_timeout_seconds
+        )
+
+        async def close_one(name: str, close: Callable[[], Any]) -> None:
+            try:
+                result = close()
+                if inspect.isawaitable(result):
+                    await result
+            except Exception as exc:
+                log_event(
+                    logger,
+                    logging.WARNING,
+                    "shutdown.resource_close_failed",
+                    resource=name,
+                    exception_type=type(exc).__name__,
+                )
+
+        await close_one("tool_registry", active_tool_registry.aclose)
+        model_close = getattr(active_model_client, "aclose", None)
+        if callable(model_close):
+            await close_one("model_client", model_close)
+        if owns_repository:
+            await close_one("repository", active_repository.close)
+        log_event(
+            logger,
+            logging.INFO,
+            "shutdown.complete",
+            in_flight=outcome.in_flight,
+            cancelled=outcome.cancelled,
+            abandoned=outcome.abandoned,
+        )
 
     @asynccontextmanager
     async def lifespan(application: FastAPI):
@@ -326,9 +381,10 @@ def create_app(
                             separators=(",", ":"),
                         )
                     )
-        yield
-        if owns_repository:
-            active_repository.close()
+        try:
+            yield
+        finally:
+            await shutdown_resources()
 
     application = FastAPI(
         title="Agent Starter",
@@ -406,6 +462,7 @@ def create_app(
     )
     application.state.cost_policy = cost_policy
     application.state.metrics = metrics
+    application.state.in_flight_tracker = in_flight
 
     def log_persistence_failure(
         operation: str,
@@ -1110,9 +1167,11 @@ def create_app(
                          "`MODEL_PROVIDER_ERROR`).",
                     503: "Model provider temporarily "
                          "unavailable "
-                         "(`MODEL_PROVIDER_UNAVAILABLE`) or "
+                         "(`MODEL_PROVIDER_UNAVAILABLE`), "
                          "data storage unavailable "
-                         "(`PERSISTENCE_ERROR`).",
+                         "(`PERSISTENCE_ERROR`), or service "
+                         "shutting down "
+                         "(`SERVICE_SHUTTING_DOWN`).",
                     504: "Model or tool timeout / unconfirmed "
                          "tool outcome (`MODEL_TIMEOUT`, "
                          "`TOOL_TIMEOUT`, or "
@@ -1174,15 +1233,21 @@ def create_app(
             metrics=metrics,
         )
         try:
-            # run_turn holds the conversation lock from prepare
-            # through completion, so a concurrent turn on the
-            # same conversation queues instead of interleaving
-            # its messages with this one.
-            context, run_result = await execution.run_turn(
-                req.text,
-                get_request_id() or "",
-                req.conversation_id,
-            )
+            # Tracked so lifespan shutdown drains or cancels
+            # this turn before closing resources; once shutdown
+            # begins, track() refuses new turns outright.
+            async with in_flight.track():
+                # run_turn holds the conversation lock from
+                # prepare through completion, so a concurrent
+                # turn on the same conversation queues instead
+                # of interleaving its messages with this one.
+                context, run_result = await execution.run_turn(
+                    req.text,
+                    get_request_id() or "",
+                    req.conversation_id,
+                )
+        except ServiceShuttingDownError:
+            raise SERVICE_SHUTTING_DOWN.to_http_exception() from None
         except ConversationNotFoundError:
             raise CONVERSATION_NOT_FOUND.to_http_exception() from None
         except ConversationBusyError:
@@ -1254,7 +1319,12 @@ def create_app(
                     404: "Conversation does not exist "
                          "(`CONVERSATION_NOT_FOUND`).",
                     503: "Data storage temporarily unavailable "
-                         "(`PERSISTENCE_ERROR`); retry later.",
+                         "(`PERSISTENCE_ERROR`) or service "
+                         "shutting down "
+                         "(`SERVICE_SHUTTING_DOWN`, before "
+                         "streaming starts; after that it "
+                         "arrives as an SSE `error` event); "
+                         "retry later.",
                 },
                 validation=True,
                 body=True,
@@ -1282,6 +1352,12 @@ def create_app(
             turn_locks=turn_locks,
             metrics=metrics,
         )
+        if in_flight.shutting_down:
+            # Refuse before the response begins so the client
+            # gets the uniform 503 envelope, not an SSE error;
+            # a shutdown starting after this check is caught by
+            # track() inside the stream and reported over SSE.
+            raise SERVICE_SHUTTING_DOWN.to_http_exception()
         if req.conversation_id is not None:
             # stream_turn prepares inside the conversation lock
             # once iteration starts, which is after the response
@@ -1299,13 +1375,24 @@ def create_app(
             if conversation is None:
                 raise CONVERSATION_NOT_FOUND.to_http_exception()
 
+        async def tracked_stream():
+            # The producer task iterating this generator is the
+            # in-flight unit shutdown drains or cancels; the
+            # endpoint task itself returns immediately.
+            async with in_flight.track():
+                async with aclosing(
+                    execution.stream_turn(
+                        req.text,
+                        request_id,
+                        req.conversation_id,
+                    )
+                ) as events:
+                    async for event in events:
+                        yield event
+
         return StreamingResponse(
             stream_with_disconnect(
-                execution.stream_turn(
-                    req.text,
-                    request_id,
-                    req.conversation_id,
-                ),
+                tracked_stream(),
                 request,
                 request_id=request_id,
             ),
@@ -1351,9 +1438,11 @@ def create_app(
                      "`MODEL_RESPONSE_TOO_LARGE`, or "
                      "`MODEL_PROVIDER_ERROR`).",
                 503: "Knowledge documents unavailable "
-                     "(`KNOWLEDGE_UNAVAILABLE`) or model "
+                     "(`KNOWLEDGE_UNAVAILABLE`), model "
                      "provider temporarily unavailable "
-                     "(`MODEL_PROVIDER_UNAVAILABLE`).",
+                     "(`MODEL_PROVIDER_UNAVAILABLE`), or "
+                     "service shutting down "
+                     "(`SERVICE_SHUTTING_DOWN`).",
                 504: "Model request timed out "
                      "(`MODEL_TIMEOUT`).",
                 500: "Model misconfiguration "
@@ -1367,10 +1456,15 @@ def create_app(
     )
     async def knowledge_query(body: KnowledgeQueryRequest) -> dict:
         try:
-            result = await active_rag_service.query(
-                body.question,
-                top_k=body.top_k,
-            )
+            # A model call like any other: tracked so shutdown
+            # does not close the model client underneath it.
+            async with in_flight.track():
+                result = await active_rag_service.query(
+                    body.question,
+                    top_k=body.top_k,
+                )
+        except ServiceShuttingDownError:
+            raise SERVICE_SHUTTING_DOWN.to_http_exception() from None
         except KnowledgeBaseEmptyError:
             raise KNOWLEDGE_BASE_EMPTY.to_http_exception() from None
         except KnowledgeUnavailableError:
@@ -1653,7 +1747,8 @@ def create_app(
             404: "Approval does not exist "
                  "(`APPROVAL_NOT_FOUND`).",
             503: "Data storage temporarily unavailable "
-                 "(`PERSISTENCE_ERROR`); retry later.",
+                 "(`PERSISTENCE_ERROR`) or service shutting "
+                 "down (`SERVICE_SHUTTING_DOWN`); retry later.",
         }),
     )
     async def approve_tool(
@@ -1687,11 +1782,17 @@ def create_app(
             existing = active_repository.get_approval(approval_id)
             if existing is None:
                 raise ApprovalNotFoundError(approval_id)
-            async with turn_locks.hold(existing.conversation_id):
-                approval, task = await service.approve(
-                    approval_id,
-                    decided_by=approval_decided_by,
-                )
+            # Tracked: approval execution runs a side-effecting
+            # tool, so shutdown must drain or cancel it before
+            # closing the registry/MCP connection it may use.
+            async with in_flight.track():
+                async with turn_locks.hold(existing.conversation_id):
+                    approval, task = await service.approve(
+                        approval_id,
+                        decided_by=approval_decided_by,
+                    )
+        except ServiceShuttingDownError:
+            raise SERVICE_SHUTTING_DOWN.to_http_exception() from None
         except ApprovalNotFoundError:
             raise APPROVAL_NOT_FOUND.to_http_exception() from None
         except PersistenceError as exc:
@@ -1717,10 +1818,11 @@ def create_app(
             404: "Approval does not exist "
                  "(`APPROVAL_NOT_FOUND`).",
             503: "Data storage temporarily unavailable "
-                 "(`PERSISTENCE_ERROR`); retry later.",
+                 "(`PERSISTENCE_ERROR`) or service shutting "
+                 "down (`SERVICE_SHUTTING_DOWN`); retry later.",
         }),
     )
-    def reject_tool(
+    async def reject_tool(
         approval_id: Annotated[
             str,
             Path(
@@ -1730,11 +1832,22 @@ def create_app(
         ],
     ) -> dict:
         try:
-            approval, task = ApprovalService(
-                active_repository,
-                active_tool_registry,
-                metrics=metrics,
-            ).reject(approval_id, decided_by=approval_decided_by)
+            # Tracked like approve: a decision landing during
+            # shutdown must finish (or be refused) before the
+            # repository closes.  The synchronous decision runs
+            # in a worker thread, as it did as a sync endpoint.
+            async with in_flight.track():
+                approval, task = await asyncio.to_thread(
+                    ApprovalService(
+                        active_repository,
+                        active_tool_registry,
+                        metrics=metrics,
+                    ).reject,
+                    approval_id,
+                    decided_by=approval_decided_by,
+                )
+        except ServiceShuttingDownError:
+            raise SERVICE_SHUTTING_DOWN.to_http_exception() from None
         except ApprovalNotFoundError:
             raise APPROVAL_NOT_FOUND.to_http_exception() from None
         except PersistenceError as exc:
