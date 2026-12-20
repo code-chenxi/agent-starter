@@ -19,6 +19,13 @@ from app.persistence.models import (
     ToolIdempotencyRecord,
 )
 
+# Shared upper bound for every pagination offset. The API rejects larger
+# values with 422; the repository clamps to the same bound so direct
+# callers cannot push an offset past SQLite's signed 64-bit INTEGER
+# range and raise OverflowError. 1,000,000 is 500 pages at the largest
+# page size (2000), far beyond this starter's scale.
+MAX_PAGINATION_OFFSET = 1_000_000
+
 AGENT_TASKS_DEFINITION = """
 CREATE TABLE IF NOT EXISTS agent_tasks (
     id TEXT PRIMARY KEY,
@@ -432,7 +439,7 @@ class SQLiteRepository:
         offset: int = 0,
     ) -> list[ConversationRecord]:
         safe_limit = min(max(limit, 1), 200)
-        safe_offset = max(offset, 0)
+        safe_offset = min(max(offset, 0), MAX_PAGINATION_OFFSET)
         rows = self._fetch_all(
             """
             SELECT * FROM conversations
@@ -481,7 +488,7 @@ class SQLiteRepository:
         offset: int = 0,
     ) -> list[StoredMessage]:
         safe_limit = min(max(limit, 1), 2000)
-        safe_offset = max(offset, 0)
+        safe_offset = min(max(offset, 0), MAX_PAGINATION_OFFSET)
         rows = self._fetch_all(
             """
             SELECT * FROM messages
@@ -847,7 +854,7 @@ class SQLiteRepository:
     ) -> list[AgentTaskRecord]:
         self._expire_due_pending_approvals(conversation_id=conversation_id)
         safe_limit = min(max(limit, 1), 2000)
-        safe_offset = max(offset, 0)
+        safe_offset = min(max(offset, 0), MAX_PAGINATION_OFFSET)
         rows = self._fetch_all(
             """
             SELECT * FROM agent_tasks
