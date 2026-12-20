@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import os
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 VALID_MODEL_MODES = frozenset({"auto", "mock", "real"})
@@ -21,8 +21,8 @@ def _read_positive_float(
     if raw is None or not raw.strip():
         return default
     value = float(raw)
-    if value <= 0:
-        raise ValueError(f"{key} must be greater than zero")
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError(f"{key} must be a finite number greater than zero")
     return value
 
 
@@ -73,7 +73,7 @@ def _read_nonnegative_float(
 @dataclass(frozen=True, slots=True)
 class Settings:
     model_mode: str = "auto"
-    model_api_key: str | None = None
+    model_api_key: str | None = field(default=None, repr=False)
     model_base_url: str = DEFAULT_MODEL_BASE_URL
     model_name: str = DEFAULT_MODEL_NAME
     model_timeout_seconds: float = 30.0
@@ -93,6 +93,20 @@ class Settings:
             raise ValueError(
                 f"model_mode must be one of {sorted(VALID_MODEL_MODES)}"
             )
+        for name in (
+            "model_timeout_seconds",
+            "model_retry_backoff_seconds",
+            "tool_timeout_seconds",
+            "prompt_cost_per_million",
+            "completion_cost_per_million",
+        ):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not math.isfinite(value):
+                raise ValueError(f"{name} must be a finite number")
+        for name in ("model_max_attempts", "max_agent_steps"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError(f"{name} must be an integer")
         if self.model_timeout_seconds <= 0:
             raise ValueError("model_timeout_seconds must be greater than zero")
         if not 1 <= self.model_max_attempts <= 5:
@@ -129,7 +143,21 @@ class Settings:
             "model_api_key",
             self.model_api_key.strip() if self.model_api_key else None,
         )
-        object.__setattr__(self, "model_base_url", self.model_base_url.rstrip("/"))
+        for name in (
+            "model_base_url",
+            "model_name",
+            "database_path",
+            "knowledge_dir",
+        ):
+            value = getattr(self, name).strip()
+            if not value:
+                raise ValueError(f"{name} must not be blank")
+            object.__setattr__(self, name, value)
+        object.__setattr__(
+            self, "model_base_url", self.model_base_url.rstrip("/")
+        )
+        if not self.model_base_url:
+            raise ValueError("model_base_url must not be blank")
         object.__setattr__(self, "orchestrator", normalized_orchestrator)
 
     @classmethod
