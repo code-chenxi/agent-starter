@@ -1,7 +1,8 @@
 """Bounded, strict JSON loading for operator-supplied files.
 
-Shared by the evaluation dataset loaders.  The strictness mirrors the
-provider and stored-JSON rules elsewhere in the codebase: non-finite
+Shared by the evaluation dataset and workbench data loaders.  The
+strictness mirrors the provider and stored-JSON rules elsewhere in
+the codebase: non-finite
 numbers (``NaN``/``Infinity`` literals and overflow such as ``1e999``)
 are rejected, integer literals are capped at 1000 digits, and nesting
 is capped well below the depth where Python-level consumers would
