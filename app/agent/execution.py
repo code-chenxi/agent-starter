@@ -139,13 +139,13 @@ class AgentExecutionStore:
             )
             return result
 
-        self.repository.add_message(
-            context.conversation_id,
-            "assistant",
-            result.content or "",
-        )
-        self.repository.complete_task(
+        # Single transaction: the assistant message and the task
+        # completion land together or not at all, so a persistence
+        # failure cannot leave a visible answer on a running task
+        # or duplicate the message on retry.
+        self.repository.complete_task_with_message(
             context.task_id,
+            context.conversation_id,
             output_text=result.content or "",
             steps=[step.model_dump(mode="json") for step in result.steps],
             usage=result.usage.model_dump(),
@@ -205,13 +205,12 @@ class AgentExecutionStore:
                             event.data["approval_id"] = approval.id
                             event.data["status"] = "approval_required"
                         else:
-                            self.repository.add_message(
-                                context.conversation_id,
-                                "assistant",
-                                result.content or "",
-                            )
-                            self.repository.complete_task(
+                            # Single transaction, as in run(): the
+                            # assistant message and the completion
+                            # land together or not at all.
+                            self.repository.complete_task_with_message(
                                 context.task_id,
+                                context.conversation_id,
                                 output_text=result.content or "",
                                 steps=[
                                     step.model_dump(mode="json")
@@ -266,6 +265,12 @@ class AgentExecutionStore:
                 "Client disconnected before completion",
                 steps,
             )
+            raise
+        except PersistenceError:
+            # Persistence operations here are atomic, so a failure
+            # left no partial write: the task stays in its prior
+            # state for completion retry or restart reconciliation
+            # instead of being marked failed with its answer lost.
             raise
         except Exception:
             self._fail_quietly(
