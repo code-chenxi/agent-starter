@@ -6,10 +6,12 @@ from pydantic import ValidationError
 
 from app.workbench import (
     WorkbenchData,
+    WorkbenchDataError,
     build_workbench_html,
     load_workbench_data,
 )
 from app.workbench.__main__ import main
+from app.workbench.build import MAX_WORKBENCH_DATA_BYTES
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "docs/workbench/progress.json"
@@ -121,3 +123,69 @@ def test_cli_generation_and_staleness_check(tmp_path, capsys):
         ]
     ) == 1
     assert "is stale" in capsys.readouterr().out
+
+
+def test_load_rejects_oversized_data_file(tmp_path):
+    path = tmp_path / "progress.json"
+    shipped = DATA_PATH.read_text(encoding="utf-8")
+    path.write_text(
+        shipped + " " * MAX_WORKBENCH_DATA_BYTES, encoding="utf-8"
+    )
+
+    with pytest.raises(WorkbenchDataError, match="byte limit"):
+        load_workbench_data(path)
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        '{"project": NaN}',
+        '{"project": Infinity}',
+        '{"project": 1e999}',
+        '{"project": ' + "9" * 1001 + "}",
+        "[" * 101 + "1" + "]" * 101,
+        "[" * 10000 + "1" + "]" * 10000,
+        "not json",
+    ],
+)
+def test_load_rejects_non_strict_or_malformed_json(tmp_path, content):
+    path = tmp_path / "progress.json"
+    path.write_text(content, encoding="utf-8")
+
+    with pytest.raises(WorkbenchDataError, match="cannot load"):
+        load_workbench_data(path)
+
+
+def test_load_rejects_invalid_utf8_and_missing_file(tmp_path):
+    path = tmp_path / "progress.json"
+    path.write_bytes(b"\xff\xfe{}")
+
+    with pytest.raises(WorkbenchDataError, match="UTF-8"):
+        load_workbench_data(path)
+    with pytest.raises(WorkbenchDataError, match="cannot load"):
+        load_workbench_data(tmp_path / "missing.json")
+
+
+def test_load_rejects_schema_violation_without_echoing_content(tmp_path):
+    payload = load_workbench_data(DATA_PATH).model_dump(mode="json")
+    payload["project"]["name"] = "private-marker-name"
+    payload["weeks"] = payload["weeks"][:-1]
+    path = tmp_path / "progress.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(WorkbenchDataError, match="invalid") as excinfo:
+        load_workbench_data(path)
+    assert "private-marker-name" not in str(excinfo.value)
+
+
+def test_cli_reports_bad_data_and_exits_1(tmp_path, capsys):
+    path = tmp_path / "progress.json"
+    path.write_text('{"project": NaN}', encoding="utf-8")
+
+    exit_code = main(
+        ["--data", str(path), "--output", str(tmp_path / "index.html")]
+    )
+
+    assert exit_code == 1
+    assert "cannot load workbench data" in capsys.readouterr().out
+    assert not (tmp_path / "index.html").exists()
