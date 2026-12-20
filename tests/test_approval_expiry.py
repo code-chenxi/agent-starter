@@ -13,7 +13,7 @@ from app.approvals import ApprovalService
 from app.core.config import Settings
 from app.main import create_app
 from app.models.mock import MockModelClient
-from app.persistence import SQLiteRepository
+from app.persistence import PersistenceError, SQLiteRepository
 from app.tools.registry import ToolRegistry, ToolSpec
 
 
@@ -308,21 +308,24 @@ def _legacy_database(path, *, created_at: datetime) -> tuple[str, str]:
     return "task-1", "approval-1"
 
 
-def test_legacy_pending_approval_backfills_expiry_and_expires(tmp_path):
+def test_legacy_pending_approval_backfills_expiry_and_expires_on_read(
+    tmp_path,
+):
     database = tmp_path / "legacy.db"
     created_at = datetime.now(timezone.utc) - timedelta(hours=25)
     task_id, approval_id = _legacy_database(database, created_at=created_at)
 
     repository = SQLiteRepository(database)
+    # The backfilled expiry is already due, so the first read lazily
+    # terminalizes the approval instead of reporting it pending.
     approval = repository.get_approval(approval_id)
     assert approval is not None
     assert approval.expires_at == created_at + timedelta(hours=24)
+    assert approval.status == "failed"
+    assert approval.error_code == "TOOL_APPROVAL_EXPIRED"
 
     counts = repository.reconcile_interrupted_work()
-    assert counts["approvals_expired"] == 1
-    assert repository.get_approval(approval_id).error_code == (
-        "TOOL_APPROVAL_EXPIRED"
-    )
+    assert counts["approvals_expired"] == 0
     assert repository.get_task(task_id).status == "failed"
     repository.close()
 
@@ -341,3 +344,168 @@ def test_legacy_fresh_pending_approval_survives_reconciliation(tmp_path):
     assert approval.expires_at == created_at + timedelta(hours=24)
     assert repository.get_task(task_id).status == "awaiting_approval"
     repository.close()
+
+
+def test_due_pending_approval_expires_lazily_on_approval_reads():
+    repository = SQLiteRepository(":memory:")
+    _conversation, task, approval = awaiting_approval(
+        repository, "record-lazy-1", "request-lazy-get"
+    )
+    _conversation, listed_task, listed = awaiting_approval(
+        repository, "record-lazy-2", "request-lazy-list"
+    )
+    # The TTL passes inside a long-lived process: no restart and no
+    # approve/reject attempt happens before these reads.
+    backdate_expiry(repository, approval.id)
+    backdate_expiry(repository, listed.id)
+
+    expired = repository.get_approval(approval.id)
+
+    assert expired is not None
+    assert expired.status == "failed"
+    assert expired.error_code == "TOOL_APPROVAL_EXPIRED"
+    assert expired.decided_at is not None
+    expired_task = repository.get_task(task.id)
+    assert expired_task is not None
+    assert expired_task.status == "failed"
+    assert expired_task.error_code == "TOOL_APPROVAL_EXPIRED"
+    assert expired_task.finished_at is not None
+
+    listed_approvals = repository.list_approvals(listed_task.id)
+    assert [item.status for item in listed_approvals] == ["failed"]
+    assert listed_approvals[0].error_code == "TOOL_APPROVAL_EXPIRED"
+    assert repository.get_task(listed_task.id).status == "failed"
+
+    # Repeated reads are idempotent: the decision timestamp is stable.
+    again = repository.get_approval(approval.id)
+    assert again is not None
+    assert again.decided_at == expired.decided_at
+    repository.close()
+
+
+def test_due_pending_approval_expires_lazily_on_task_reads():
+    repository = SQLiteRepository(":memory:")
+    conversation, task, approval = awaiting_approval(
+        repository, "record-lazy-3", "request-lazy-task-get"
+    )
+    listed_conversation, listed_task, listed = awaiting_approval(
+        repository, "record-lazy-4", "request-lazy-task-list"
+    )
+    backdate_expiry(repository, approval.id)
+    backdate_expiry(repository, listed.id)
+
+    # Reading the task first (before any approval read) already
+    # observes the terminal state instead of awaiting_approval.
+    expired_task = repository.get_task(task.id)
+    assert expired_task is not None
+    assert expired_task.status == "failed"
+    assert expired_task.error_code == "TOOL_APPROVAL_EXPIRED"
+    assert repository.get_approval(approval.id).status == "failed"
+
+    listed_tasks = repository.list_tasks(listed_conversation.id)
+    assert [item.status for item in listed_tasks] == ["failed"]
+    assert listed_tasks[0].error_code == "TOOL_APPROVAL_EXPIRED"
+    assert repository.get_approval(listed.id).status == "failed"
+    assert conversation.id != listed_conversation.id
+    repository.close()
+
+
+def test_unexpired_pending_approval_survives_reads():
+    repository = SQLiteRepository(":memory:", approval_ttl_seconds=3600)
+    conversation, task, approval = awaiting_approval(
+        repository, "record-lazy-5", "request-lazy-fresh"
+    )
+
+    assert repository.get_approval(approval.id).status == "pending"
+    assert [
+        item.status for item in repository.list_approvals(task.id)
+    ] == ["pending"]
+    assert repository.get_task(task.id).status == "awaiting_approval"
+    assert [
+        item.status for item in repository.list_tasks(conversation.id)
+    ] == ["awaiting_approval"]
+    fresh = repository.get_approval(approval.id)
+    assert fresh is not None and fresh.decided_at is None
+    repository.close()
+
+
+def test_lazy_expiry_does_not_touch_terminal_task():
+    repository = SQLiteRepository(":memory:")
+    _conversation, task, approval = awaiting_approval(
+        repository, "record-lazy-6", "request-lazy-stale"
+    )
+    repository._execute(
+        "UPDATE agent_tasks SET status = 'completed', "
+        "output_text = 'done' WHERE id = ?",
+        (task.id,),
+    )
+    backdate_expiry(repository, approval.id)
+
+    expired = repository.get_approval(approval.id)
+
+    assert expired is not None
+    assert expired.status == "failed"
+    assert expired.error_code == "TOOL_APPROVAL_EXPIRED"
+    untouched = repository.get_task(task.id)
+    assert untouched is not None
+    assert untouched.status == "completed"
+    assert untouched.output_text == "done"
+    repository.close()
+
+
+def test_lazy_expiry_rolls_back_as_one_transaction():
+    repository = SQLiteRepository(":memory:")
+    _conversation, task, approval = awaiting_approval(
+        repository, "record-lazy-7", "request-lazy-atomic"
+    )
+    backdate_expiry(repository, approval.id)
+    # Fail the conversation timestamp update, the last write of the
+    # expiry sweep: the approval and task updates must roll back too.
+    repository._execute(
+        "CREATE TRIGGER fail_conversation_update "
+        "BEFORE UPDATE ON conversations "
+        "BEGIN SELECT RAISE(ABORT, 'injected failure'); END"
+    )
+    with pytest.raises(PersistenceError):
+        repository.get_approval(approval.id)
+    repository._execute("DROP TRIGGER fail_conversation_update")
+
+    # Nothing was half-expired; the next read expires cleanly.
+    raw = repository._fetch_one(
+        "SELECT status FROM tool_approvals WHERE id = ?", (approval.id,)
+    )
+    assert raw["status"] == "pending"
+    expired = repository.get_approval(approval.id)
+    assert expired is not None and expired.status == "failed"
+    assert repository.get_task(task.id).status == "failed"
+    repository.close()
+
+
+def test_http_reads_observe_lazy_expiry_without_restart(tmp_path):
+    calls: list[str] = []
+    application = create_app(
+        Settings(
+            model_mode="mock",
+            database_path=str(tmp_path / "agent.db"),
+            approval_ttl_seconds=60,
+        ),
+        model_client=MockModelClient(),
+        tool_registry=delete_registry(calls),
+    )
+    with TestClient(application) as client:
+        # Seed and expire the approval while the app is already
+        # running, so startup reconciliation cannot be what sweeps it.
+        repository = application.state.repository
+        _conversation, task, approval = awaiting_approval(
+            repository, "record-lazy-8", "request-lazy-http"
+        )
+        backdate_expiry(repository, approval.id)
+
+        approval_body = client.get(f"/approvals/{approval.id}").json()
+        task_body = client.get(f"/tasks/{task.id}").json()
+
+    assert approval_body["status"] == "failed"
+    assert approval_body["error_code"] == "TOOL_APPROVAL_EXPIRED"
+    assert task_body["status"] == "failed"
+    assert task_body["error_code"] == "TOOL_APPROVAL_EXPIRED"
+    assert calls == []
