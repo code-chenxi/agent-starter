@@ -305,6 +305,22 @@ class ToolRegistry:
             raise ValueError(f"tool already registered: {spec.name}")
         self._tools[spec.name] = spec
 
+    def register_many(self, specs: list[ToolSpec]) -> None:
+        """Register a batch atomically.
+
+        Every name is checked against the registry and against the
+        rest of the batch before anything is added, so a conflicting
+        batch leaves the registry exactly as it was instead of
+        half-registered.
+        """
+        seen: set[str] = set()
+        for spec in specs:
+            if spec.name in self._tools or spec.name in seen:
+                raise ValueError(f"tool already registered: {spec.name}")
+            seen.add(spec.name)
+        for spec in specs:
+            self._tools[spec.name] = spec
+
     def get(self, name: str) -> ToolSpec:
         try:
             return self._tools[name]

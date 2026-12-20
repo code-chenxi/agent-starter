@@ -32,11 +32,17 @@ class McpToolBridge:
     @classmethod
     async def discover(cls, client: McpStdioClient) -> "McpToolBridge":
         definitions = await client.list_tools()
+        seen: set[str] = set()
         for definition in definitions:
             if not _VALID_TOOL_NAME.fullmatch(definition.name):
                 raise ValueError(
                     f"unsupported MCP tool name: {definition.name!r}"
                 )
+            if definition.name in seen:
+                raise ValueError(
+                    f"duplicate MCP tool name: {definition.name!r}"
+                )
+            seen.add(definition.name)
         return cls(client, definitions)
 
     @property
@@ -51,8 +57,19 @@ class McpToolBridge:
     ) -> ToolRegistry:
         if prefix and not _VALID_TOOL_NAME.fullmatch(prefix):
             raise ValueError("MCP tool prefix is invalid")
+        # Build and validate every spec before registering any of
+        # them: a duplicate, conflicting, unconvertible, or over-long
+        # tool must fail the whole batch without leaving the registry
+        # half-populated (or holding a name that later breaks
+        # registry.schemas(), whose names are capped at 128 chars).
+        specs: list[ToolSpec] = []
         for definition in self._definitions:
             registered_name = f"{prefix}{definition.name}"
+            if not _VALID_TOOL_NAME.fullmatch(registered_name):
+                raise ValueError(
+                    f"registered MCP tool name is invalid: "
+                    f"{registered_name!r}"
+                )
             arguments_model = build_arguments_model(
                 definition.name,
                 definition.input_schema,
@@ -77,7 +94,7 @@ class McpToolBridge:
                     ) from exc
                 return result.text
 
-            registry.register(
+            specs.append(
                 ToolSpec(
                     name=registered_name,
                     description=definition.description,
@@ -85,6 +102,7 @@ class McpToolBridge:
                     handler=handler,
                 )
             )
+        registry.register_many(specs)
         return registry
 
 
