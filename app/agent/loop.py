@@ -14,9 +14,11 @@ from app.agent.runtime import (
     DEFAULT_MAX_TOOL_CALLS_PER_TURN,
     AgentModelCallError,
     add_usage,
+    approval_pause_dropped_steps,
     cap_tool_calls,
     chunk_text,
     execute_tool_call,
+    log_tool_calls_dropped_approval_pause,
     log_tool_calls_truncated,
     tool_call_truncation_notice,
     validate_max_tool_calls_per_turn,
@@ -118,6 +120,7 @@ class AgentLoop:
         total_usage = ModelUsage()
         model_calls = 0
         truncated_tool_calls = 0
+        dropped_tool_calls = 0
 
         while model_calls < self.max_steps:
             try:
@@ -136,6 +139,7 @@ class AgentLoop:
                     model_calls=model_calls,
                     usage=total_usage,
                     truncated_tool_calls=truncated_tool_calls,
+                    dropped_tool_calls=dropped_tool_calls,
                 ) from exc
             model_calls += 1
             total_usage = add_usage(total_usage, response.usage)
@@ -147,6 +151,7 @@ class AgentLoop:
                     steps=steps,
                     model_calls=model_calls,
                     truncated_tool_calls=truncated_tool_calls,
+                    dropped_tool_calls=dropped_tool_calls,
                     usage=total_usage,
                     stopped_reason="completed",
                 )
@@ -188,7 +193,7 @@ class AgentLoop:
                 )
             )
             approval_step: ToolExecutionStep | None = None
-            for call in kept_calls:
+            for call_index, call in enumerate(kept_calls):
                 next_step = len(steps) + 1
                 yield AgentEvent(
                     type="tool_call",
@@ -211,6 +216,38 @@ class AgentLoop:
                 )
                 if step.status == "pending_approval":
                     approval_step = step
+                    leftover_calls = kept_calls[call_index + 1 :]
+                    if leftover_calls:
+                        dropped_tool_calls += len(leftover_calls)
+                        log_tool_calls_dropped_approval_pause(
+                            logger,
+                            request_id=active_request_id,
+                            calls=leftover_calls,
+                        )
+                        dropped_steps = approval_pause_dropped_steps(
+                            leftover_calls, len(steps) + 1
+                        )
+                        for dropped_call, dropped_step in zip(
+                            leftover_calls, dropped_steps, strict=True
+                        ):
+                            yield AgentEvent(
+                                type="tool_call",
+                                data={
+                                    "step": dropped_step.step,
+                                    "tool_call_id": dropped_call.id,
+                                    "tool": dropped_call.name,
+                                    "arguments": dropped_call.arguments,
+                                },
+                            )
+                            steps.append(dropped_step)
+                            yield AgentEvent(
+                                type="tool_result",
+                                data={
+                                    "step": dropped_step.model_dump(
+                                        mode="json"
+                                    )
+                                },
+                            )
                     break
                 messages.append(tool_message)
 
@@ -230,6 +267,7 @@ class AgentLoop:
                     steps=steps,
                     model_calls=model_calls,
                     truncated_tool_calls=truncated_tool_calls,
+                    dropped_tool_calls=dropped_tool_calls,
                     usage=total_usage,
                     stopped_reason="approval_required",
                 )
@@ -256,6 +294,7 @@ class AgentLoop:
             steps=steps,
             model_calls=model_calls,
             truncated_tool_calls=truncated_tool_calls,
+            dropped_tool_calls=dropped_tool_calls,
             usage=total_usage,
             stopped_reason="max_steps",
         )

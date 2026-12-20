@@ -276,6 +276,8 @@ docker compose up -d --force-recreate
 3. 响应经 Pydantic 校验后，工具调用进入白名单、参数、超时和审批检查；副作用
    工具还经过持久化幂等声明。
 4. 工具结果以原 `tool_call_id` 回传模型，直到完成、等待审批或达到步数上限。
+   同一轮中排在待审批调用之后的调用不会执行，会以 `cancelled` 步骤记录并计入
+   `dropped_tool_calls`，不会静默丢弃。
 5. 输出、步骤、用量和错误状态持久化；普通响应或 SSE 返回统一契约。
 
 完整组件、模块职责和信任边界见 [架构文档](docs/architecture.md)。
