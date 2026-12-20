@@ -854,6 +854,56 @@ def create_app(
             raise model_error_spec(exc).to_http_exception() from None
         return result.model_dump(mode="json")
 
+    @application.get("/tasks")
+    def list_tasks(
+        status: Literal[
+            "pending",
+            "running",
+            "awaiting_approval",
+            "completed",
+            "failed",
+        ]
+        | None = Query(default=None),
+        limit: int = Query(default=50, ge=1, le=200),
+        offset: int = Query(
+            default=0, ge=0, le=MAX_PAGINATION_OFFSET
+        ),
+    ) -> dict:
+        # Operator list across conversations, newest first, so
+        # active and failed tasks are discoverable without
+        # knowing a conversation or task id.  An unknown status
+        # is a 422, never a silent unfiltered list.  Summaries
+        # carry usage/model_calls/error_code and lifecycle
+        # timestamps but exclude steps (raw tool arguments and
+        # results), input/output full text, and the error
+        # message: the repository query never reads those
+        # columns.  Due pending approvals are lazily expired
+        # before filtering/counting in the repository, so
+        # status=awaiting_approval never shows a task whose
+        # approval TTL has passed; it appears under failed
+        # instead.  Auth and rate-limit middleware cover this
+        # route like every non-health route.
+        tasks, tasks_total = repository_call(
+            "list_task_summaries",
+            lambda: active_repository.list_task_summaries(
+                status=status,
+                limit=limit,
+                offset=offset,
+            ),
+        )
+        return {
+            "tasks": [
+                task.model_dump(mode="json") for task in tasks
+            ],
+            # Explicit markers so a bounded page is never
+            # mistaken for the complete list; page with
+            # limit/offset.
+            "tasks_total": tasks_total,
+            "tasks_truncated": (
+                offset + len(tasks) < tasks_total
+            ),
+        }
+
     @application.get("/tasks/{task_id}")
     def get_task(task_id: str) -> dict:
         task = repository_call(

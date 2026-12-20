@@ -20,6 +20,8 @@ from app.persistence.models import (
     ConversationRecord,
     ConversationSnapshot,
     StoredMessage,
+    TaskListSummaryRecord,
+    TaskStatus,
     ToolApprovalRecord,
     ToolIdempotencyRecord,
 )
@@ -36,6 +38,17 @@ MAX_PAGINATION_OFFSET = 1_000_000
 # direct callers cannot smuggle an unknown status into the query.
 APPROVAL_STATUSES: frozenset[str] = frozenset(
     {"pending", "executing", "approved", "rejected", "failed"}
+)
+
+# Same guard for the task list status filter.
+TASK_STATUSES: frozenset[str] = frozenset(
+    {
+        "pending",
+        "running",
+        "awaiting_approval",
+        "completed",
+        "failed",
+    }
 )
 
 AGENT_TASKS_DEFINITION = """
@@ -1380,6 +1393,90 @@ class SQLiteRepository:
             (conversation_id,),
         )
         return int(row["total"]) if row else 0
+
+    def list_task_summaries(
+        self,
+        *,
+        status: TaskStatus | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> tuple[list[TaskListSummaryRecord], int]:
+        """Task summaries across conversations, newest first.
+
+        Returns one page plus the total matching the same
+        filter, read from one snapshot so the page and total
+        can never disagree.  Due pending approvals are lazily
+        expired globally before filtering and counting, so a
+        task parked in ``awaiting_approval`` whose approval TTL
+        has passed is absent from that filter and already
+        present under ``failed`` with
+        ``TOOL_APPROVAL_EXPIRED`` -- the operator list is often
+        the first read after the TTL lapses, with no detail
+        read to trigger the scoped sweep first.
+
+        The SELECT names only summary columns: ``input_text``,
+        ``output_text``, ``error_message``, and ``steps_json``
+        (raw tool arguments and results) are never read, so the
+        list cannot leak them (and corruption in those unread
+        columns cannot block it; the task detail endpoints
+        still fail closed on it).  ``usage_json`` is read, so
+        its corruption fails closed like the detail read.
+        """
+        if status is not None and status not in TASK_STATUSES:
+            # Never echo the rejected value: it is caller input
+            # and the valid set is fixed and documented.
+            raise ValueError("unknown task status")
+        self._expire_due_pending_approvals()
+        safe_limit = min(max(limit, 1), 200)
+        safe_offset = min(max(offset, 0), MAX_PAGINATION_OFFSET)
+        where = "WHERE status = ?" if status is not None else ""
+        filter_parameters: tuple[str, ...] = (
+            (status,) if status is not None else ()
+        )
+        with self._lock:
+            connection = self._connect()
+            # A caller-held transaction already provides the
+            # snapshot; only open (and roll back) our own when
+            # the connection is idle, mirroring
+            # list_approval_summaries.
+            own_transaction = not connection.in_transaction
+            try:
+                if own_transaction:
+                    connection.execute("BEGIN")
+                rows = connection.execute(
+                    f"""
+                    SELECT id, conversation_id, request_id, status,
+                           error_code, usage_json, model_calls,
+                           created_at, updated_at, started_at,
+                           finished_at
+                    FROM agent_tasks
+                    {where}
+                    ORDER BY created_at DESC, rowid DESC
+                    LIMIT ? OFFSET ?
+                    """,
+                    (*filter_parameters, safe_limit, safe_offset),
+                ).fetchall()
+                total = int(
+                    connection.execute(
+                        "SELECT COUNT(*) AS total "
+                        f"FROM agent_tasks {where}",
+                        filter_parameters,
+                    ).fetchone()["total"]
+                )
+                return (
+                    [
+                        self._task_list_summary_from_row(row)
+                        for row in rows
+                    ],
+                    total,
+                )
+            except sqlite3.Error as exc:
+                raise PersistenceError(
+                    "database operation failed"
+                ) from exc
+            finally:
+                if own_transaction and connection.in_transaction:
+                    connection.rollback()
 
     def create_approval_for_task(
         self,
@@ -3047,19 +3144,9 @@ class SQLiteRepository:
         )
 
     @staticmethod
-    def _task_from_row(row: sqlite3.Row) -> AgentTaskRecord:
-        steps = _loads_stored_json(
-            row["steps_json"],
-            [],
-            expected=list,
-            column="agent_tasks.steps_json",
-        )
-        if not all(isinstance(step, dict) for step in steps):
-            raise PersistenceError(
-                "stored agent_tasks.steps_json is corrupt"
-            )
+    def _usage_from_raw(raw: Any) -> dict[str, int]:
         usage = _loads_stored_json(
-            row["usage_json"],
+            raw,
             {},
             expected=dict,
             column="agent_tasks.usage_json",
@@ -3073,6 +3160,21 @@ class SQLiteRepository:
             raise PersistenceError(
                 "stored agent_tasks.usage_json is corrupt"
             )
+        return usage
+
+    @staticmethod
+    def _task_from_row(row: sqlite3.Row) -> AgentTaskRecord:
+        steps = _loads_stored_json(
+            row["steps_json"],
+            [],
+            expected=list,
+            column="agent_tasks.steps_json",
+        )
+        if not all(isinstance(step, dict) for step in steps):
+            raise PersistenceError(
+                "stored agent_tasks.steps_json is corrupt"
+            )
+        usage = SQLiteRepository._usage_from_raw(row["usage_json"])
         try:
             return AgentTaskRecord(
                 id=row["id"],
@@ -3104,6 +3206,38 @@ class SQLiteRepository:
             # unknown status, non-dict step items, ...) are the same
             # corruption class.  ValidationError is a ValueError and
             # its text echoes stored content, so never chain it.
+            raise PersistenceError(
+                "stored agent_tasks row is corrupt"
+            ) from None
+
+    @staticmethod
+    def _task_list_summary_from_row(
+        row: sqlite3.Row,
+    ) -> TaskListSummaryRecord:
+        usage = SQLiteRepository._usage_from_raw(row["usage_json"])
+        try:
+            return TaskListSummaryRecord(
+                id=row["id"],
+                conversation_id=row["conversation_id"],
+                request_id=row["request_id"],
+                status=row["status"],
+                error_code=row["error_code"],
+                usage=usage,
+                model_calls=row["model_calls"],
+                created_at=datetime.fromisoformat(row["created_at"]),
+                updated_at=datetime.fromisoformat(row["updated_at"]),
+                started_at=(
+                    datetime.fromisoformat(row["started_at"])
+                    if row["started_at"]
+                    else None
+                ),
+                finished_at=(
+                    datetime.fromisoformat(row["finished_at"])
+                    if row["finished_at"]
+                    else None
+                ),
+            )
+        except ValueError:
             raise PersistenceError(
                 "stored agent_tasks row is corrupt"
             ) from None
