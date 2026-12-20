@@ -21,7 +21,8 @@ LangGraph 编排器、可靠性、可观测性与容器部署。未配置 Key �
 - 类型化工具、人工审批、超时与副作用幂等；
 - SSE 流式响应、取消传播、统一错误与请求关联；
 - 可选共享 Token 鉴权、单进程请求限流、运行指标与就绪探针；
-- SQLite 会话、消息、任务、审批、幂等声明和任务轨迹；
+- SQLite 会话、消息、任务、审批、幂等声明和任务轨迹，带经校验的
+  备份/恢复 CLI（见下「数据库备份与恢复」）；
 - 固定评估集、检索评估、框架一致性基准；
 - 本地 Markdown RAG 与 MCP stdio 工具调用；
 - 非 root 容器镜像、Compose、健康检查和部署冒烟。
@@ -66,7 +67,7 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
   Issue/PR、测试状态与筛选，不需要后端或外部 CDN。
 - 鉴权与限流：可选单个共享 API Token（除 `/health` 外全覆盖）与单客户端
   滑动窗口限流，默认均关闭，见下「API 鉴权与审批审计」与「请求限流」。
-- 测试：1026 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：1049 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -79,7 +80,7 @@ app/
   models/                  模型契约、Mock、OpenAI 兼容客户端与重试
   tools/                   内置工具、类型化 Schema、超时与注册表
   approvals/               人工审批与副作用幂等
-  persistence/             SQLite 迁移、仓库与记录
+  persistence/             SQLite 迁移、仓库、记录与备份/恢复 CLI
   rag/                     Markdown、BM25、引用与检索评估
   mcp/                     MCP Server/Client、Schema 桥接与冒烟
   frameworks/              LangGraph 适配器与一致性基准
@@ -138,7 +139,7 @@ Windows 使用 `.venv\Scripts\python.exe`。
 | `AGENT_ORCHESTRATOR` | `manual` | `manual` 或 `langgraph` |
 | `AGENT_API_TOKEN` | 无 | 可选的单个共享 API Token（见下「API 鉴权与审批审计」）；未配置/空白=不鉴权，配置后除 `/health` 外所有端点（含 `/ready`、`/metrics`）要求 `Authorization: Bearer <token>` |
 | `AGENT_RATE_LIMIT_PER_MINUTE` | `0` | 可选的单客户端请求限流（见下「请求限流」）；`0`/未配置=不启用，正整数（1–100000）为每客户端每 60 秒滑动窗口的请求上限，超限返回 `429 RATE_LIMITED` + `Retry-After` |
-| `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径 |
+| `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径（备份/恢复 CLI 的默认数据库，见下「数据库备份与恢复」） |
 | `AGENT_KNOWLEDGE_DIR` | `knowledge` | Markdown 知识库目录 |
 
 `real` 模式缺少 Key 时仍回退 Mock；`mock` 始终离线。`/health` 只返回最终生效
@@ -366,6 +367,53 @@ docker compose up -d --force-recreate
 默认未开启鉴权时 API 不应由该 Compose 文件直接暴露到公网；对外暴露前先
 设置 `AGENT_API_TOKEN`（与按需的限流），并在反向代理层终止 TLS。
 
+## 数据库备份与恢复
+
+会话、消息、任务、审批与幂等记录都在单个 SQLite 文件里
+（`AGENT_DATABASE_PATH`，默认 `data/agent.db`）。不要在服务运行时直接
+复制这个文件：WAL 模式下最新提交可能只在 `-wal` 旁路文件里，手拷会漏
+数据或拷到撕裂状态。用内置 CLI：
+
+```bash
+# 备份（服务运行中也可执行，在线备份 API 取一致快照）
+.venv/bin/python -m app.persistence backup backups/agent-2026-12-20.db
+
+# 校验一个备份文件（不修改它）
+.venv/bin/python -m app.persistence verify backups/agent-2026-12-20.db
+
+# 恢复（先停服务，再覆盖；目标已存在必须显式 --force）
+.venv/bin/python -m app.persistence restore backups/agent-2026-12-20.db --force
+```
+
+`backup`/`restore` 的 `--database` 默认为 `$AGENT_DATABASE_PATH` 或
+`data/agent.db`，成功时输出一行 JSON（动作、源/目标路径、字节数、
+完整性与表清单），失败时退出码为 1 并在 stderr 说明原因。
+
+策略（全部 fail closed）：
+
+- **备份**：经 SQLite 在线备份 API 写到目标目录的临时文件，校验通过
+  （`integrity_check` + `foreign_key_check` + 必需表齐全）后才原子落位，
+  文件权限 `0600`（含完整会话与工具参数）；校验失败不留下任何文件。
+  源库已损坏时备份会失败报错，不会把损坏副本当作备份交付——它不是
+  取证抢救工具。目标已存在时拒绝覆盖，`--force` 才原子替换。
+- **校验**：只接受独立备份文件。旁边带 `-wal`/`-journal` 的文件说明是
+  从运行中数据库手拷的、可能缺未落盘提交，一律拒绝；用上面的 `backup`
+  重新生成。损坏、截断、外键违规或缺表（不是本服务的数据库）同样拒绝。
+- **恢复**：先校验备份、再动目标，恢复结果落位前再校验一次。目标已
+  存在时无 `--force` 拒绝；即使有 `--force`，目标带
+  `-wal`/`-shm`/`-journal` 旁路文件（服务还在运行或未干净关闭）或被
+  其他连接持有写锁时也拒绝——**恢复前必须先停服务**，干净关闭会
+  checkpoint 并移除旁路文件。若进程崩溃留下了旁路文件且确定要丢弃
+  当前库，先把数据库连同旁路文件一起移走，再恢复到空缺的目标路径。
+  目标文件已损坏时 `--force` 恢复正是为此设计的，可直接覆盖。
+- **路径安全**：`:memory:`、目录、不存在的源、非 SQLite 文件、目标与
+  源是同一文件（含硬链接）、目标是符号链接，一律拒绝且不改动任何
+  现有文件；失败不留临时文件。
+
+Compose 部署时数据库在命名卷里，在容器内执行同样的命令并把备份写到
+挂载出去的目录，或先停容器再对卷内文件操作；不要在容器运行时从宿主机
+直接拷贝卷内文件。
+
 ## 计划工作台
 
 在线地址：<https://code-chenxi.github.io/agent-starter/>
@@ -566,7 +614,7 @@ curl -s 'http://127.0.0.1:8000/approvals?status=pending&limit=20&offset=0'
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1026 passed`。
+当前预期：`1049 passed`。
 
 固定 25 任务评估：
 
