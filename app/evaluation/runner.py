@@ -5,12 +5,13 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 from collections.abc import Callable
 from pathlib import Path
 from time import perf_counter
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.agent.runtime import AgentModelCallError
 from app.agent.service import AgentService
@@ -46,6 +47,12 @@ ActualStatus = Literal["completed", "approval_required", "error"]
 
 
 class EvaluationPricing(BaseModel):
+    # ge=0 alone accepts +inf, which would flow into every cost in
+    # the report (and render as the non-standard JSON literal
+    # Infinity).  Match the settings/tracing cost rule: rates must
+    # be finite non-negative numbers.
+    model_config = ConfigDict(allow_inf_nan=False)
+
     prompt_per_million: float = Field(
         default=DEFAULT_PROMPT_COST_PER_MILLION,
         ge=0,
@@ -64,6 +71,11 @@ class ActualToolCall(BaseModel):
 
 
 class TaskEvaluationResult(BaseModel):
+    # Latency and cost are report numbers: never let a non-finite
+    # value (e.g. cost overflow from huge finite pricing) into a
+    # rendered report.
+    model_config = ConfigDict(allow_inf_nan=False)
+
     id: str
     category: str
     scenario: str
@@ -88,6 +100,8 @@ class TaskEvaluationResult(BaseModel):
 
 
 class EvaluationMetrics(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     total_tasks: int = Field(ge=0)
     passed_tasks: int = Field(ge=0)
     failed_tasks: int = Field(ge=0)
@@ -168,14 +182,18 @@ def calculate_cost(
     usage: ModelUsage,
     pricing: EvaluationPricing,
 ) -> float:
-    return round(
-        (
-            usage.prompt_tokens * pricing.prompt_per_million
-            + usage.completion_tokens * pricing.completion_per_million
+    cost = (
+        usage.prompt_tokens * pricing.prompt_per_million
+        + usage.completion_tokens * pricing.completion_per_million
+    ) / 1_000_000
+    if not math.isfinite(cost):
+        # Finite but absurd pricing can still overflow the float
+        # range; fail loudly instead of reporting an inf cost.
+        raise ValueError(
+            "evaluation cost is outside the finite float range; "
+            "check the per-million pricing"
         )
-        / 1_000_000,
-        12,
-    )
+    return round(cost, 12)
 
 
 def _result_matches(task: EvaluationTask, status: ActualStatus, result: str) -> bool:
