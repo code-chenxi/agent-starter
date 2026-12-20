@@ -794,6 +794,10 @@ class SQLiteRepository:
         return task
 
     def get_task(self, task_id: str) -> AgentTaskRecord | None:
+        # Lazy expiry: a due pending approval terminalizes (with its
+        # awaiting task) before the read, so a long-lived process
+        # never reports an expired approval's task as still awaiting.
+        self._expire_due_pending_approvals(task_id=task_id)
         row = self._fetch_one(
             "SELECT * FROM agent_tasks WHERE id = ?",
             (task_id,),
@@ -807,6 +811,7 @@ class SQLiteRepository:
         limit: int = 500,
         offset: int = 0,
     ) -> list[AgentTaskRecord]:
+        self._expire_due_pending_approvals(conversation_id=conversation_id)
         safe_limit = min(max(limit, 1), 2000)
         safe_offset = max(offset, 0)
         rows = self._fetch_all(
@@ -906,6 +911,8 @@ class SQLiteRepository:
         return approval
 
     def get_approval(self, approval_id: str) -> ToolApprovalRecord | None:
+        # Lazy expiry on read (see _expire_due_pending_approvals).
+        self._expire_due_pending_approvals(approval_id=approval_id)
         row = self._fetch_one(
             "SELECT * FROM tool_approvals WHERE id = ?",
             (approval_id,),
@@ -913,6 +920,7 @@ class SQLiteRepository:
         return self._approval_from_row(row) if row else None
 
     def list_approvals(self, task_id: str) -> list[ToolApprovalRecord]:
+        self._expire_due_pending_approvals(task_id=task_id)
         rows = self._fetch_all(
             """
             SELECT * FROM tool_approvals
@@ -1005,6 +1013,62 @@ class SQLiteRepository:
                 (now, row["conversation_id"]),
             )
         return True
+
+    def _expire_due_pending_approvals(
+        self,
+        *,
+        approval_id: str | None = None,
+        task_id: str | None = None,
+        conversation_id: str | None = None,
+    ) -> int:
+        """Terminalize due pending approvals in scope, in one transaction.
+
+        Decision attempts and startup reconciliation already expire
+        due approvals, but a long-lived process would otherwise keep
+        reporting an approval whose TTL passed as ``pending`` (and
+        its task as ``awaiting_approval``) until a decision or a
+        restart.  Approval/task reads call this first, scoped to what
+        they are about to return, so the read observes the terminal
+        ``TOOL_APPROVAL_EXPIRED`` state.  Every expiry in the sweep
+        lands in the same transaction as the others: a failure rolls
+        the whole sweep back instead of half-expiring an approval
+        from its task.  Unexpired or already-decided approvals are
+        untouched, and repeating the sweep changes nothing.
+        """
+        now_datetime = _utcnow()
+        clauses = ["status = 'pending'", "expires_at IS NOT NULL"]
+        parameters: list[str] = []
+        if approval_id is not None:
+            clauses.append("id = ?")
+            parameters.append(approval_id)
+        if task_id is not None:
+            clauses.append("task_id = ?")
+            parameters.append(task_id)
+        if conversation_id is not None:
+            clauses.append("conversation_id = ?")
+            parameters.append(conversation_id)
+        statement = (
+            "SELECT id FROM tool_approvals WHERE "
+            + " AND ".join(clauses)
+            + " ORDER BY created_at ASC, rowid ASC"
+        )
+
+        def operation(connection: sqlite3.Connection) -> int:
+            pending_ids = [
+                row["id"]
+                for row in connection.execute(
+                    statement, tuple(parameters)
+                ).fetchall()
+            ]
+            return sum(
+                1
+                for pending_id in pending_ids
+                if self._expire_pending_approval(
+                    connection, pending_id, now_datetime
+                )
+            )
+
+        return self._transaction(operation)
 
     def claim_approval(
         self,
