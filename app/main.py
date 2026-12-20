@@ -308,6 +308,31 @@ def create_app(
             "tasks_truncated": tasks_offset + len(tasks) < tasks_total,
         }
 
+    @application.delete("/conversations/{conversation_id}")
+    def delete_conversation(conversation_id: str) -> dict:
+        # Irreversible: the conversation, its messages, tasks, and
+        # approvals go in one transaction.  The repository refuses
+        # with ConversationBusyError while a task is still active,
+        # so a running turn or undecided approval is never deleted
+        # out from under its own outcome.  Auth and rate-limit
+        # middleware cover this route like every non-health route.
+        try:
+            deleted = active_repository.delete_conversation(
+                conversation_id
+            )
+        except ConversationBusyError:
+            raise CONVERSATION_BUSY.to_http_exception() from None
+        except PersistenceError as exc:
+            raise_persistence_unavailable("delete_conversation", exc)
+            raise AssertionError("unreachable")
+        if deleted is None:
+            raise CONVERSATION_NOT_FOUND.to_http_exception()
+        return {
+            "deleted": True,
+            "conversation_id": conversation_id,
+            "deleted_counts": deleted,
+        }
+
     @application.post("/agent")
     async def agent(req: AgentRequest) -> dict:
         service = AgentService(
@@ -403,8 +428,9 @@ def create_app(
             # once iteration starts, which is after the response
             # has begun; validate existence up front so a missing
             # conversation still gets the 404 envelope instead of
-            # an SSE error.  Conversations are never deleted, so
-            # the prepare inside the lock cannot then miss.
+            # an SSE error.  A conversation deleted between this
+            # check and prepare surfaces as the same
+            # CONVERSATION_NOT_FOUND code over SSE.
             conversation = repository_call(
                 "get_conversation",
                 lambda: active_repository.get_conversation(

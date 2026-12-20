@@ -8,9 +8,14 @@ import logging
 from collections.abc import AsyncIterator
 from typing import Protocol
 
+from app.agent.execution import ConversationNotFoundError
 from app.agent.models import AgentEvent
 from app.api.sse import format_sse
-from app.core.errors import CONVERSATION_BUSY, PERSISTENCE_UNAVAILABLE
+from app.core.errors import (
+    CONVERSATION_BUSY,
+    CONVERSATION_NOT_FOUND,
+    PERSISTENCE_UNAVAILABLE,
+)
 from app.observability.logging import log_event
 from app.persistence import ConversationBusyError, PersistenceError
 
@@ -60,6 +65,17 @@ async def stream_with_disconnect(
                 await queue.put(event)
         except asyncio.CancelledError:
             raise
+        except ConversationNotFoundError:
+            # The conversation was deleted between the endpoint's
+            # existence pre-check and prepare inside the turn
+            # lock.  The response has already begun, so this is
+            # the SSE counterpart of the non-streaming 404: same
+            # code and message, nothing persisted for this turn.
+            await emit_error(
+                CONVERSATION_NOT_FOUND.code,
+                CONVERSATION_NOT_FOUND.message,
+                "conversation_not_found",
+            )
         except ConversationBusyError:
             # Prepare found an active task in this conversation
             # (another process, or a parked approval).  The
