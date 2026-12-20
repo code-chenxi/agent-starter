@@ -2,7 +2,8 @@
 
 一个按 12 周实战路线构建的 FastAPI 单 Agent 服务：从 Mock/真实模型切换、多步
 Tool Calling、SSE、SQLite 和人工审批，逐步迭代到评估、RAG、MCP、可选
-LangGraph、可靠性、可观测性与容器部署。默认完全离线，测试不需要 API Key。
+LangGraph 编排器、可靠性、可观测性与容器部署。未配置 Key 时默认 Mock、
+完全离线，测试不需要 API Key。
 
 [计划工作台](https://code-chenxi.github.io/agent-starter/) ·
 [架构](docs/architecture.md) · [五分钟演示](docs/demo.md) ·
@@ -16,9 +17,10 @@ LangGraph、可靠性、可观测性与容器部署。默认完全离线，测�
 这是一个可测试、可持久化、可评估、可部署的单 Agent 工程，重点展示：
 
 - provider-neutral 模型接口与 OpenAI 兼容实现；
-- 手写多步 Agent Loop 及可选 LangGraph 对照；
+- 手写多步 Agent Loop 及可选 LangGraph 编排器对照（依赖随包安装）；
 - 类型化工具、人工审批、超时与副作用幂等；
 - SSE 流式响应、取消传播、统一错误与请求关联；
+- 可选共享 Token 鉴权、单进程请求限流、运行指标与就绪探针；
 - SQLite 会话、消息、任务、审批、幂等声明和任务轨迹；
 - 固定评估集、检索评估、框架一致性基准；
 - 本地 Markdown RAG 与 MCP stdio 工具调用；
@@ -31,7 +33,7 @@ LangGraph、可靠性、可观测性与容器部署。默认完全离线，测�
 ## 技术栈
 
 Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK、
-可选 LangGraph 0.2、Docker/Compose。静态工作台使用仓库内 HTML/CSS/JS，
+LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静态工作台使用仓库内 HTML/CSS/JS，
 无后端和外部 CDN。
 
 ## 当前能力
@@ -45,7 +47,7 @@ Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK�
 - `POST /agent`：执行有界多步工具循环，返回步骤关联、模型调用数与 Token 用量。
 - `POST /agent/stream`：以 SSE 推送 `status`、`tool_call`、`tool_result`、
   `token`、`error`、`done`。
-- 会话与任务 API：创建、列出、按标题搜索、重命名、查看与删除会话，
+- 会话与任务 API：创建、列出、按标题搜索、重命名、查看、导出与删除会话，
   查询任务和重启安全的轨迹；`GET /tasks` 可跨会话按状态列出任务摘要
   （见下「任务列表」）。
 - 审批 API：高风险工具在人工批准前暂停；重复批准不会重复执行副作用；
@@ -62,14 +64,16 @@ Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK�
   离线配置校验与 HTTP 冒烟。
 - 计划工作台：从结构化进度数据生成的静态页面，展示 12 周里程碑、62 个任务、
   Issue/PR、测试状态与筛选，不需要后端或外部 CDN。
-- 测试：370 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 鉴权与限流：可选单个共享 API Token（除 `/health` 外全覆盖）与单客户端
+  滑动窗口限流，默认均关闭，见下「API 鉴权与审批审计」与「请求限流」。
+- 测试：1026 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
 ```text
 app/
   main.py                  FastAPI 接口与依赖装配
-  core/                    环境配置、稳定错误与错误处理
+  core/                    环境配置、鉴权/限流、稳定错误与错误处理
   agent/                   手写循环、共享执行原语、任务生命周期
   api/                     SSE 格式与断开感知适配器
   models/                  模型契约、Mock、OpenAI 兼容客户端与重试
@@ -80,7 +84,7 @@ app/
   mcp/                     MCP Server/Client、Schema 桥接与冒烟
   frameworks/              LangGraph 适配器与一致性基准
   evaluation/              固定任务 Runner 与报告生成
-  observability/           请求上下文、日志、轨迹、失败分类与成本
+  observability/           请求上下文、日志、指标、轨迹、失败分类与成本
   deployment/              容器配置检查与 HTTP 冒烟
   workbench/               12 周进度 Schema、HTML 生成器与 CLI
 knowledge/                 默认本地 Markdown 语料
@@ -343,7 +347,9 @@ docker compose ps
 curl -s http://127.0.0.1:8000/health
 ```
 
-真实模型配置从当前 shell 传入，不写入镜像或 Compose：
+配置从当前 shell 传入，不写入镜像或 Compose：上表全部环境变量（除固定为
+命名卷的 `AGENT_DATABASE_PATH` 与镜像内 `AGENT_KNOWLEDGE_DIR`）都经
+Compose 透传，shell 里没设的变量保持空值、应用按默认值处理。真实模型示例：
 
 ```bash
 export AGENT_MODEL_MODE=real
@@ -357,7 +363,8 @@ docker compose up -d --force-recreate
 ```
 
 `docker compose down` 保留数据卷；只有显式使用 `--volumes` 才会删除数据库。
-未认证 API 不应由该 Compose 文件直接暴露到公网。
+默认未开启鉴权时 API 不应由该 Compose 文件直接暴露到公网；对外暴露前先
+设置 `AGENT_API_TOKEN`（与按需的限流），并在反向代理层终止 TLS。
 
 ## 计划工作台
 
@@ -375,8 +382,10 @@ docker compose up -d --force-recreate
 .venv/bin/python -m http.server 8080 --directory docs/workbench
 ```
 
-打开 `http://127.0.0.1:8080/`。GitHub Actions 在 `main` 变更后运行全量测试、
-重新生成并校验页面，再部署 `docs/workbench`。
+打开 `http://127.0.0.1:8080/`。GitHub Actions 在 `main` 上与工作台相关的
+路径（`app/workbench/`、`docs/workbench/`、工作台测试、`pyproject.toml`、
+workflow 本身）变更时运行全量测试、重新生成并校验页面，再部署
+`docs/workbench`；其他路径的合并不会触发 Pages 部署。
 
 ## API 速览
 
@@ -396,7 +405,9 @@ docker compose up -d --force-recreate
 | `GET /tasks/{id}` | 任务状态、步骤、用量和时间戳 |
 | `GET /tasks/{id}/trace` | 生命周期、工具事件、失败分类与成本 |
 | `GET /approvals` | 按状态列出审批摘要（分页，见下「审批列表」） |
-| `GET/POST /approvals/{id}` | 查看、批准或拒绝高风险工具 |
+| `GET /approvals/{id}` | 查看高风险工具审批详情 |
+| `POST /approvals/{id}/approve` | 批准并执行高风险工具（重复批准不重复执行） |
+| `POST /approvals/{id}/reject` | 拒绝高风险工具 |
 | `GET /knowledge/status` | 知识库状态 |
 | `POST /knowledge/query` | 带引用回答或明确拒答 |
 
@@ -555,7 +566,7 @@ curl -s 'http://127.0.0.1:8000/approvals?status=pending&limit=20&offset=0'
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1022 passed`。
+当前预期：`1026 passed`。
 
 固定 25 任务评估：
 
@@ -595,7 +606,9 @@ curl -s 'http://127.0.0.1:8000/approvals?status=pending&limit=20&offset=0'
 
 ## 执行流程
 
-1. 请求中间件关联 `request_id`，FastAPI 校验输入并在 SQLite 创建或复用会话。
+1. 中间件由外到内依次为运行指标计数、可选 Token 鉴权（`/health` 除外）、
+   可选请求限流、请求上下文（关联 `request_id`、64 KiB 请求体上限）；
+   FastAPI 校验输入并在 SQLite 创建或复用会话。
 2. `AgentService` 选择手写循环或 LangGraph，通过统一 `ModelClient` 请求模型。
 3. 响应经 Pydantic 校验后，工具调用进入白名单、参数、超时和审批检查；副作用
    工具还经过持久化幂等声明。
@@ -611,7 +624,8 @@ curl -s 'http://127.0.0.1:8000/approvals?status=pending&limit=20&offset=0'
 - 当前执行环境没有 Docker CLI，镜像构建与实际容器重启需在 Docker 主机复验。
 - 没有在本环境发起真实模型供应商请求；兼容客户端由 MockTransport 和注入客户端
   覆盖，运行密钥由部署者提供。
-- Compose 仅面向本机演示；公网部署仍需认证、TLS、限流和外部密钥管理。
+- Compose 仅面向本机演示；公网部署需开启内置的可选 Token 鉴权与限流，
+  并在外部补 TLS 与密钥管理（单个共享 Token 不是多用户权限系统）。
 - RAG 是小型语料的 BM25；同义改写召回有限，不支持文档上传或向量检索。
 - 服务使用单进程 SQLite 设计，没有任务队列、分布式锁或多租户隔离。
 - 模型成本是按 Token 和配置单价计算的估算，不是供应商账单。
