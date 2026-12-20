@@ -559,6 +559,107 @@ class SQLiteRepository:
             raise PersistenceError("task does not exist")
         return task
 
+    def complete_task_with_message(
+        self,
+        task_id: str,
+        conversation_id: str,
+        *,
+        output_text: str,
+        steps: list[dict[str, Any]],
+        usage: dict[str, int],
+        model_calls: int,
+    ) -> tuple[AgentTaskRecord, bool]:
+        """Complete a task and record its assistant message atomically.
+
+        The assistant message insert, the task completion, and the
+        conversation timestamp update land in one transaction,
+        mirroring :meth:`finalize_approval_task`.  A failure
+        anywhere rolls all three back, so the conversation never
+        shows an answer attached to a still-running task and
+        retrying completion cannot duplicate the message.
+        Repeating completion for an already-completed task is a
+        no-op returning ``changed=False``; a failed task or a
+        conversation mismatch raises and writes nothing.
+        """
+        now = _as_text(_utcnow())
+        steps_json = json.dumps(steps, ensure_ascii=False)
+        usage_json = json.dumps(usage, ensure_ascii=False)
+
+        def operation(connection: sqlite3.Connection) -> bool:
+            row = connection.execute(
+                """
+                SELECT conversation_id, status
+                FROM agent_tasks
+                WHERE id = ?
+                """,
+                (task_id,),
+            ).fetchone()
+            if row is None:
+                raise PersistenceError("task does not exist")
+            if row["conversation_id"] != conversation_id:
+                raise PersistenceError(
+                    "task does not belong to the conversation"
+                )
+            if row["status"] == "completed":
+                return False
+            if row["status"] not in {
+                "pending",
+                "running",
+                "awaiting_approval",
+            }:
+                raise PersistenceError(
+                    "task cannot transition to completed"
+                )
+            connection.execute(
+                """
+                INSERT INTO messages (
+                    id, conversation_id, role, content, created_at
+                )
+                VALUES (?, ?, 'assistant', ?, ?)
+                """,
+                (uuid4().hex, conversation_id, output_text, now),
+            )
+            changed = connection.execute(
+                """
+                UPDATE agent_tasks
+                SET status = 'completed', output_text = ?,
+                    error_code = NULL, error_message = NULL,
+                    steps_json = ?, usage_json = ?, model_calls = ?,
+                    updated_at = ?, finished_at = ?
+                WHERE id = ?
+                  AND status IN (
+                      'pending', 'running', 'awaiting_approval'
+                  )
+                """,
+                (
+                    output_text,
+                    steps_json,
+                    usage_json,
+                    model_calls,
+                    now,
+                    now,
+                    task_id,
+                ),
+            )
+            if changed.rowcount != 1:
+                raise PersistenceError(
+                    "task completion lost a concurrent update"
+                )
+            connection.execute(
+                """
+                UPDATE conversations
+                SET updated_at = ?
+                WHERE id = ?
+                """,
+                (now, conversation_id),
+            )
+            return True
+
+        changed = self._transaction(operation)
+        task = self.get_task(task_id)
+        assert task is not None
+        return task, changed
+
     def fail_task(
         self,
         task_id: str,
