@@ -14,6 +14,8 @@ from uuid import uuid4
 
 from app.persistence.models import (
     AgentTaskRecord,
+    ApprovalListSummaryRecord,
+    ApprovalStatus,
     ApprovalSummaryRecord,
     ConversationRecord,
     ConversationSnapshot,
@@ -28,6 +30,13 @@ from app.persistence.models import (
 # range and raise OverflowError. 1,000,000 is 500 pages at the largest
 # page size (2000), far beyond this starter's scale.
 MAX_PAGINATION_OFFSET = 1_000_000
+
+# Every approval status the list endpoint may filter by.  The API
+# rejects anything else with 422; the repository re-checks so
+# direct callers cannot smuggle an unknown status into the query.
+APPROVAL_STATUSES: frozenset[str] = frozenset(
+    {"pending", "executing", "approved", "rejected", "failed"}
+)
 
 AGENT_TASKS_DEFINITION = """
 CREATE TABLE IF NOT EXISTS agent_tasks (
@@ -1571,6 +1580,90 @@ class SQLiteRepository:
         )
         return int(row["total"]) if row else 0
 
+    def list_approval_summaries(
+        self,
+        *,
+        status: ApprovalStatus | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> tuple[list[ApprovalListSummaryRecord], int]:
+        """Approval summaries across conversations, newest first.
+
+        Returns one page plus the total matching the same filter,
+        read from one snapshot so the page and total can never
+        disagree.  Due pending approvals are lazily expired
+        globally before filtering and counting, so a
+        ``status="pending"`` page never lists an approval whose
+        TTL has passed and ``status="failed"`` already includes
+        it as ``TOOL_APPROVAL_EXPIRED`` -- the operator list is
+        often the first read after the TTL lapses, with no detail
+        read to trigger the scoped sweep first.
+
+        The SELECT names only summary columns: ``arguments_json``,
+        ``result``, and ``error_message`` are never read, so the
+        list cannot leak approval parameters or tool output (and
+        corruption in those unread columns cannot block it; the
+        approval detail endpoints still fail closed on it).
+        ``decided_by`` is included: it is a token fingerprint or
+        ``"anonymous"``, never a plaintext credential, and the
+        list is the audit view the export deliberately is not.
+        """
+        if status is not None and status not in APPROVAL_STATUSES:
+            # Never echo the rejected value: it is caller input
+            # and the valid set is fixed and documented.
+            raise ValueError("unknown approval status")
+        self._expire_due_pending_approvals()
+        safe_limit = min(max(limit, 1), 200)
+        safe_offset = min(max(offset, 0), MAX_PAGINATION_OFFSET)
+        where = "WHERE status = ?" if status is not None else ""
+        filter_parameters: tuple[str, ...] = (
+            (status,) if status is not None else ()
+        )
+        with self._lock:
+            connection = self._connect()
+            # A caller-held transaction already provides the
+            # snapshot; only open (and roll back) our own when
+            # the connection is idle, mirroring
+            # get_conversation_snapshot.
+            own_transaction = not connection.in_transaction
+            try:
+                if own_transaction:
+                    connection.execute("BEGIN")
+                rows = connection.execute(
+                    f"""
+                    SELECT id, task_id, conversation_id,
+                           tool_call_id, tool_name, status,
+                           error_code, created_at, updated_at,
+                           expires_at, decided_at, decided_by
+                    FROM tool_approvals
+                    {where}
+                    ORDER BY created_at DESC, rowid DESC
+                    LIMIT ? OFFSET ?
+                    """,
+                    (*filter_parameters, safe_limit, safe_offset),
+                ).fetchall()
+                total = int(
+                    connection.execute(
+                        "SELECT COUNT(*) AS total "
+                        f"FROM tool_approvals {where}",
+                        filter_parameters,
+                    ).fetchone()["total"]
+                )
+                return (
+                    [
+                        self._approval_list_summary_from_row(row)
+                        for row in rows
+                    ],
+                    total,
+                )
+            except sqlite3.Error as exc:
+                raise PersistenceError(
+                    "database operation failed"
+                ) from exc
+            finally:
+                if own_transaction and connection.in_transaction:
+                    connection.rollback()
+
     def get_conversation_snapshot(
         self,
         conversation_id: str,
@@ -3082,6 +3175,38 @@ class SQLiteRepository:
                     if row["decided_at"]
                     else None
                 ),
+            )
+        except ValueError:
+            raise PersistenceError(
+                "stored tool_approvals row is corrupt"
+            ) from None
+
+    @staticmethod
+    def _approval_list_summary_from_row(
+        row: sqlite3.Row,
+    ) -> ApprovalListSummaryRecord:
+        try:
+            return ApprovalListSummaryRecord(
+                id=row["id"],
+                task_id=row["task_id"],
+                conversation_id=row["conversation_id"],
+                tool_call_id=row["tool_call_id"],
+                tool_name=row["tool_name"],
+                status=row["status"],
+                error_code=row["error_code"],
+                created_at=datetime.fromisoformat(row["created_at"]),
+                updated_at=datetime.fromisoformat(row["updated_at"]),
+                expires_at=(
+                    datetime.fromisoformat(row["expires_at"])
+                    if row["expires_at"]
+                    else None
+                ),
+                decided_at=(
+                    datetime.fromisoformat(row["decided_at"])
+                    if row["decided_at"]
+                    else None
+                ),
+                decided_by=row["decided_by"],
             )
         except ValueError:
             raise PersistenceError(

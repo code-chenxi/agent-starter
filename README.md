@@ -47,7 +47,8 @@ Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK�
   `token`、`error`、`done`。
 - 会话与任务 API：创建、列出、按标题搜索、重命名、查看与删除会话，
   查询任务和重启安全的轨迹。
-- 审批 API：高风险工具在人工批准前暂停；重复批准不会重复执行副作用。
+- 审批 API：高风险工具在人工批准前暂停；重复批准不会重复执行副作用；
+  `GET /approvals` 可按状态列出审批摘要（见下「审批列表」）。
 - 知识 API：Markdown 加载、中文友好 BM25、引用校验与无证据拒答。
 - 评估：25 条固定任务、10 条 RAG 问题与 6 个手动/LangGraph 对照场景。
 - MCP：独立 stdio Server、异步 Client、动态 Schema 与工具注册表桥接。桥接时
@@ -160,7 +161,8 @@ curl -s http://127.0.0.1:8000/conversations \
 **边界：这是单个共享 Token，不是多用户系统**——没有 per-user 凭据、角色
 或权限范围，拿到 Token 的人拥有全部 API 权限（包括审批高风险工具调用）；
 对外暴露时仍应放在 HTTPS / 反向代理之后，不要明文传输 Token。审批决策
-会记录审计字段 `decided_by` + `decided_at`（`GET /approvals/{id}` 可见）：
+会记录审计字段 `decided_by` + `decided_at`（`GET /approvals/{id}` 与
+审批列表 `GET /approvals` 可见）：
 鉴权开启时 `decided_by` 是 Token 的 SHA-256 指纹前缀
 （`api-token:<12 位十六进制>`，轮换后随之变化，绝不存明文 Token），未开启
 时记 `anonymous`；待审批、过期/中断等系统终态、以及升级前已决策的历史
@@ -391,6 +393,7 @@ docker compose up -d --force-recreate
 | `DELETE /conversations/{id}` | 删除会话及其消息、任务与审批（不可恢复，见下） |
 | `GET /tasks/{id}` | 任务状态、步骤、用量和时间戳 |
 | `GET /tasks/{id}/trace` | 生命周期、工具事件、失败分类与成本 |
+| `GET /approvals` | 按状态列出审批摘要（分页，见下「审批列表」） |
 | `GET/POST /approvals/{id}` | 查看、批准或拒绝高风险工具 |
 | `GET /knowledge/status` | 知识库状态 |
 | `POST /knowledge/query` | 带引用回答或明确拒答 |
@@ -473,6 +476,37 @@ curl -s -OJ http://127.0.0.1:8000/conversations/<conversation-id>/export
 curl -s -X DELETE http://127.0.0.1:8000/conversations/<conversation-id>
 ```
 
+### 审批列表
+
+`GET /approvals` 跨会话列出审批摘要（最新在前），不用先知道审批 id
+就能发现待决策的操作：
+
+```bash
+curl -s 'http://127.0.0.1:8000/approvals?status=pending&limit=20&offset=0'
+```
+
+`status` 可选，只接受 `pending`、`executing`、`approved`、`rejected`、
+`failed` 五个值，其他值返回 `422 VALIDATION_ERROR`，不会静默退化成
+不过滤的列表。`limit`/`offset` 分页与会话列表一致（`limit` 默认 50、
+最大 200，偏移有统一上限），响应为
+`{"approvals": [...], "approvals_total": n, "approvals_truncated": bool}`，
+分页与总数来自同一次快照读，偏移越界返回空页且总数不变。
+
+摘要含审批/任务/会话 id、工具调用 id、工具名、状态、错误码、创建/
+更新/过期/决策时间与审计字段 `decided_by`（Token 指纹或 `anonymous`，
+从不含明文凭据；待审批与过期等系统终态为 `null`）。原始工具参数
+`arguments`、工具结果 `result` 与错误消息 `error_message` 一律不出现在
+摘要里，仓储查询也根本不读这几列——它们损坏不会挡住列表（审批详情
+仍对损坏 fail closed）；要看原始参数走 `GET /approvals/{id}`。与会话
+导出的脱敏摘要不同，列表是运维/审计视图，所以带 `decided_by` 指纹。
+
+列表在过滤与计数前会先全局惰性清扫过期审批：超过
+`AGENT_APPROVAL_TTL_SECONDS` 的待审批不会再出现在 `status=pending` 里，
+而是同一次响应就以 `failed` + `TOOL_APPROVAL_EXPIRED` 出现在
+`status=failed`（其等待中的任务同步终态失败），无需等重启、决策尝试
+或先读详情。鉴权与限流对列表同样生效（与除 `/health` 外的所有端点
+一致）。
+
 请求体上限为 64 KiB（声明长度或分块传输均计数），超限在进入处理逻辑前返回
 `413 REQUEST_BODY_TOO_LARGE`。统一错误结构为
 `{"error":{"code":"...","message":"...","request_id":"..."}}`。SSE 失败先发送
@@ -487,7 +521,7 @@ curl -s -X DELETE http://127.0.0.1:8000/conversations/<conversation-id>
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`975 passed`。
+当前预期：`998 passed`。
 
 固定 25 任务评估：
 
