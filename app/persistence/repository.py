@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS tool_approvals (
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     expires_at TEXT,
+    operation_key TEXT,
     decided_at TEXT
 );
 
@@ -235,6 +236,14 @@ def _migrate_tool_approvals(
     if "expires_at" not in columns:
         connection.execute(
             "ALTER TABLE tool_approvals ADD COLUMN expires_at TEXT"
+        )
+    if "operation_key" not in columns:
+        # Links an executing approval to its idempotency record so a
+        # crash after the operation finished can be repaired from the
+        # recorded outcome.  Legacy rows stay NULL (unlinked) and keep
+        # the interrupted/unknown-outcome reconciliation semantics.
+        connection.execute(
+            "ALTER TABLE tool_approvals ADD COLUMN operation_key TEXT"
         )
     rows = connection.execute(
         """
@@ -1099,6 +1108,127 @@ class SQLiteRepository:
         )
         return self.get_approval(approval_id)
 
+    @staticmethod
+    def _finalize_approval_task_in_transaction(
+        connection: sqlite3.Connection,
+        approval_id: str,
+        now: str,
+        duration_ms: float | None,
+        max_argument_chars: int,
+    ) -> tuple[str, bool] | None:
+        """Apply a decided approval to its task inside the caller's
+        transaction; see :meth:`finalize_approval_task`."""
+        row = connection.execute(
+            """
+            SELECT tool_approvals.task_id,
+                   tool_approvals.conversation_id,
+                   tool_approvals.tool_call_id,
+                   tool_approvals.tool_name,
+                   tool_approvals.arguments_json,
+                   tool_approvals.status AS approval_status,
+                   tool_approvals.result,
+                   tool_approvals.error_code,
+                   tool_approvals.error_message,
+                   agent_tasks.status AS task_status,
+                   agent_tasks.steps_json
+            FROM tool_approvals
+            LEFT JOIN agent_tasks
+              ON agent_tasks.id = tool_approvals.task_id
+            WHERE tool_approvals.id = ?
+            """,
+            (approval_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        task_id = row["task_id"]
+        if row["approval_status"] not in {"approved", "failed"}:
+            return task_id, False
+        if row["task_status"] != "awaiting_approval":
+            return task_id, False
+
+        if row["approval_status"] == "approved":
+            steps = json.loads(row["steps_json"] or "[]")
+            steps = [
+                *steps,
+                {
+                    "step": len(steps) + 1,
+                    "tool_call_id": row["tool_call_id"],
+                    "tool": row["tool_name"],
+                    # The approval record keeps the complete
+                    # arguments that executed; the step copy is
+                    # summarized when oversized (legacy rows).
+                    "arguments": _summarize_recorded_arguments(
+                        json.loads(row["arguments_json"] or "{}"),
+                        max_argument_chars,
+                    ),
+                    "status": "completed",
+                    "result": row["result"],
+                    "error_code": None,
+                    "error_message": None,
+                    "duration_ms": duration_ms or 0,
+                },
+            ]
+            connection.execute(
+                """
+                INSERT INTO messages (
+                    id, conversation_id, role, content, created_at
+                )
+                VALUES (?, ?, 'assistant', ?, ?)
+                """,
+                (
+                    uuid4().hex,
+                    row["conversation_id"],
+                    row["result"] or "",
+                    now,
+                ),
+            )
+            changed = connection.execute(
+                """
+                UPDATE agent_tasks
+                SET status = 'completed', output_text = ?,
+                    error_code = NULL, error_message = NULL,
+                    steps_json = ?, updated_at = ?, finished_at = ?
+                WHERE id = ? AND status = 'awaiting_approval'
+                """,
+                (
+                    row["result"] or "",
+                    json.dumps(steps, ensure_ascii=False),
+                    now,
+                    now,
+                    task_id,
+                ),
+            )
+        else:
+            changed = connection.execute(
+                """
+                UPDATE agent_tasks
+                SET status = 'failed', error_code = ?,
+                    error_message = ?, updated_at = ?,
+                    finished_at = ?
+                WHERE id = ? AND status = 'awaiting_approval'
+                """,
+                (
+                    row["error_code"] or "TOOL_EXECUTION_FAILED",
+                    row["error_message"] or "approved tool failed",
+                    now,
+                    now,
+                    task_id,
+                ),
+            )
+        if changed.rowcount != 1:
+            raise PersistenceError(
+                "approval finalization lost a concurrent update"
+            )
+        connection.execute(
+            """
+            UPDATE conversations
+            SET updated_at = ?
+            WHERE id = ?
+            """,
+            (now, row["conversation_id"]),
+        )
+        return task_id, True
+
     def finalize_approval_task(
         self,
         approval_id: str,
@@ -1118,6 +1248,108 @@ class SQLiteRepository:
         repeating it after finalization changes nothing.
         """
         now = _as_text(_utcnow())
+        resolved = self._transaction(
+            lambda connection: self._finalize_approval_task_in_transaction(
+                connection,
+                approval_id,
+                now,
+                duration_ms,
+                max_argument_chars,
+            )
+        )
+        if resolved is None:
+            return None, None, False
+        task_id, changed = resolved
+        return (
+            self.get_approval(approval_id),
+            self.get_task(task_id),
+            changed,
+        )
+
+    def finish_approval_and_finalize(
+        self,
+        approval_id: str,
+        *,
+        status: str,
+        result: str | None = None,
+        error_code: str | None = None,
+        error_message: str | None = None,
+        duration_ms: float | None = None,
+        max_argument_chars: int = 20_000,
+    ) -> tuple[ToolApprovalRecord | None, AgentTaskRecord | None, bool]:
+        """Finish an executing approval and finalize its task atomically.
+
+        The approval decision, the assistant message (on success),
+        the task transition, and the conversation timestamp land in
+        one transaction, so a crash cannot split the decision from
+        its task outcome.  If the approval is no longer ``executing``
+        this degrades to :meth:`finalize_approval_task` semantics:
+        a decided approval is applied to a still-awaiting task and
+        anything else is a no-op.
+        """
+        if status not in {"approved", "failed"}:
+            raise ValueError("approval can only finish as approved or failed")
+        now = _as_text(_utcnow())
+
+        def operation(
+            connection: sqlite3.Connection,
+        ) -> tuple[str, bool] | None:
+            connection.execute(
+                """
+                UPDATE tool_approvals
+                SET status = ?, result = ?, error_code = ?,
+                    error_message = ?, updated_at = ?, decided_at = ?
+                WHERE id = ? AND status = 'executing'
+                """,
+                (
+                    status,
+                    result,
+                    error_code,
+                    error_message,
+                    now,
+                    now,
+                    approval_id,
+                ),
+            )
+            return self._finalize_approval_task_in_transaction(
+                connection,
+                approval_id,
+                now,
+                duration_ms,
+                max_argument_chars,
+            )
+
+        resolved = self._transaction(operation)
+        if resolved is None:
+            return None, None, False
+        task_id, changed = resolved
+        return (
+            self.get_approval(approval_id),
+            self.get_task(task_id),
+            changed,
+        )
+
+    def repair_executing_approval_from_operation(
+        self,
+        approval_id: str,
+        *,
+        max_argument_chars: int = 20_000,
+    ) -> tuple[ToolApprovalRecord | None, AgentTaskRecord | None, bool]:
+        """Repair an executing approval from its recorded operation.
+
+        The idempotency record is finished before the approval, so a
+        crash in between leaves an ``executing`` approval whose
+        linked operation is already terminal.  That recorded outcome
+        is authoritative: a completed operation approves the approval
+        with its result and completes the task (assistant message
+        inserted once), a failed operation fails both with the
+        recorded error — all in one transaction and without
+        re-executing the tool.  An approval that is not executing,
+        has no linked operation, or whose operation is still
+        ``in_progress`` is left untouched for the interrupted-work
+        semantics.  Returns ``(approval, task, changed)``.
+        """
+        now = _as_text(_utcnow())
 
         def operation(
             connection: sqlite3.Connection,
@@ -1125,19 +1357,16 @@ class SQLiteRepository:
             row = connection.execute(
                 """
                 SELECT tool_approvals.task_id,
-                       tool_approvals.conversation_id,
-                       tool_approvals.tool_call_id,
-                       tool_approvals.tool_name,
-                       tool_approvals.arguments_json,
                        tool_approvals.status AS approval_status,
-                       tool_approvals.result,
-                       tool_approvals.error_code,
-                       tool_approvals.error_message,
-                       agent_tasks.status AS task_status,
-                       agent_tasks.steps_json
+                       tool_idempotency.status AS operation_status,
+                       tool_idempotency.result AS operation_result,
+                       tool_idempotency.error_code AS operation_error_code,
+                       tool_idempotency.error_message
+                           AS operation_error_message
                 FROM tool_approvals
-                LEFT JOIN agent_tasks
-                  ON agent_tasks.id = tool_approvals.task_id
+                LEFT JOIN tool_idempotency
+                  ON tool_idempotency.operation_key
+                     = tool_approvals.operation_key
                 WHERE tool_approvals.id = ?
                 """,
                 (approval_id,),
@@ -1145,93 +1374,55 @@ class SQLiteRepository:
             if row is None:
                 return None
             task_id = row["task_id"]
-            if row["approval_status"] not in {"approved", "failed"}:
+            if row["approval_status"] != "executing":
                 return task_id, False
-            if row["task_status"] != "awaiting_approval":
+            if row["operation_status"] not in {"completed", "failed"}:
                 return task_id, False
-
-            if row["approval_status"] == "approved":
-                steps = json.loads(row["steps_json"] or "[]")
-                steps = [
-                    *steps,
-                    {
-                        "step": len(steps) + 1,
-                        "tool_call_id": row["tool_call_id"],
-                        "tool": row["tool_name"],
-                        # The approval record keeps the complete
-                        # arguments that executed; the step copy is
-                        # summarized when oversized (legacy rows).
-                        "arguments": _summarize_recorded_arguments(
-                            json.loads(row["arguments_json"] or "{}"),
-                            max_argument_chars,
-                        ),
-                        "status": "completed",
-                        "result": row["result"],
-                        "error_code": None,
-                        "error_message": None,
-                        "duration_ms": duration_ms or 0,
-                    },
-                ]
-                connection.execute(
-                    """
-                    INSERT INTO messages (
-                        id, conversation_id, role, content, created_at
-                    )
-                    VALUES (?, ?, 'assistant', ?, ?)
-                    """,
-                    (
-                        uuid4().hex,
-                        row["conversation_id"],
-                        row["result"] or "",
-                        now,
-                    ),
-                )
-                changed = connection.execute(
-                    """
-                    UPDATE agent_tasks
-                    SET status = 'completed', output_text = ?,
-                        error_code = NULL, error_message = NULL,
-                        steps_json = ?, updated_at = ?, finished_at = ?
-                    WHERE id = ? AND status = 'awaiting_approval'
-                    """,
-                    (
-                        row["result"] or "",
-                        json.dumps(steps, ensure_ascii=False),
-                        now,
-                        now,
-                        task_id,
-                    ),
-                )
+            if row["operation_status"] == "completed":
+                status = "approved"
+                result = row["operation_result"]
+                error_code = None
+                error_message = None
             else:
-                changed = connection.execute(
-                    """
-                    UPDATE agent_tasks
-                    SET status = 'failed', error_code = ?,
-                        error_message = ?, updated_at = ?,
-                        finished_at = ?
-                    WHERE id = ? AND status = 'awaiting_approval'
-                    """,
-                    (
-                        row["error_code"] or "TOOL_EXECUTION_FAILED",
-                        row["error_message"] or "approved tool failed",
-                        now,
-                        now,
-                        task_id,
-                    ),
+                status = "failed"
+                result = None
+                error_code = (
+                    row["operation_error_code"] or "TOOL_EXECUTION_FAILED"
                 )
+                error_message = (
+                    row["operation_error_message"]
+                    or "side effect previously failed"
+                )
+            changed = connection.execute(
+                """
+                UPDATE tool_approvals
+                SET status = ?, result = ?, error_code = ?,
+                    error_message = ?, updated_at = ?, decided_at = ?
+                WHERE id = ? AND status = 'executing'
+                """,
+                (
+                    status,
+                    result,
+                    error_code,
+                    error_message,
+                    now,
+                    now,
+                    approval_id,
+                ),
+            )
             if changed.rowcount != 1:
                 raise PersistenceError(
-                    "approval finalization lost a concurrent update"
+                    "approval repair lost a concurrent update"
                 )
-            connection.execute(
-                """
-                UPDATE conversations
-                SET updated_at = ?
-                WHERE id = ?
-                """,
-                (now, row["conversation_id"]),
+            resolved = self._finalize_approval_task_in_transaction(
+                connection,
+                approval_id,
+                now,
+                None,
+                max_argument_chars,
             )
-            return task_id, True
+            assert resolved is not None
+            return resolved[0], True
 
         resolved = self._transaction(operation)
         if resolved is None:
@@ -1479,7 +1670,17 @@ class SQLiteRepository:
         operation_key: str,
         tool_name: str,
         arguments_json: str,
+        *,
+        approval_id: str | None = None,
     ) -> tuple[ToolIdempotencyRecord, bool]:
+        """Claim an idempotency operation, optionally linking an approval.
+
+        The link is written in the same transaction as the claim —
+        including when the operation already exists and this approval
+        is replaying its recorded outcome — so an executing approval
+        always knows which operation record is authoritative for it
+        if the process dies before the approval itself is finished.
+        """
         now = _as_text(_utcnow())
 
         def operation(connection: sqlite3.Connection) -> bool:
@@ -1493,6 +1694,15 @@ class SQLiteRepository:
                 """,
                 (operation_key, tool_name, arguments_json, now, now),
             )
+            if approval_id is not None:
+                connection.execute(
+                    """
+                    UPDATE tool_approvals
+                    SET operation_key = ?, updated_at = ?
+                    WHERE id = ? AND status = 'executing'
+                    """,
+                    (operation_key, now, approval_id),
+                )
             return cursor.rowcount == 1
 
         claimed = self._transaction(operation)
@@ -1542,9 +1752,14 @@ class SQLiteRepository:
         ``failed`` with an interrupted error code and are never
         re-executed, preserving at-most-once side effects; a later
         identical side-effect approval replays the recorded failure
-        instead of being blocked as in progress forever.  Decided
-        (``approved``/``failed``) approvals whose tasks are still
-        ``awaiting_approval`` are finalized from the recorded
+        instead of being blocked as in progress forever.  The one
+        exception is an ``executing`` approval whose linked
+        idempotency operation is already terminal: the recorded
+        operation outcome is known, so the approval is repaired from
+        it (completed completes the task, failed fails it with the
+        recorded error) instead of being misjudged as interrupted.
+        Decided (``approved``/``failed``) approvals whose tasks are
+        still ``awaiting_approval`` are finalized from the recorded
         result/error, again without re-executing the tool.  A
         ``pending`` approval awaiting a human decision is legitimate
         waiting state and is left untouched while it is inside its
@@ -1677,6 +1892,31 @@ class SQLiteRepository:
             )
             return counts
 
+        # Repair executing approvals with a terminal linked operation
+        # first: their outcome is recorded, so the interrupted sweep
+        # below must not fail them as unknown.
+        repairable_ids = [
+            row["approval_id"]
+            for row in self._fetch_all(
+                """
+                SELECT tool_approvals.id AS approval_id
+                FROM tool_approvals
+                JOIN tool_idempotency
+                  ON tool_idempotency.operation_key
+                     = tool_approvals.operation_key
+                WHERE tool_approvals.status = 'executing'
+                  AND tool_idempotency.status IN ('completed', 'failed')
+                ORDER BY tool_approvals.created_at ASC,
+                         tool_approvals.rowid ASC
+                """
+            )
+        ]
+        repaired = 0
+        for approval_id in repairable_ids:
+            _approval, _task, changed = (
+                self.repair_executing_approval_from_operation(approval_id)
+            )
+            repaired += 1 if changed else 0
         counts = self._transaction(operation)
         rows = self._fetch_all(
             """
@@ -1688,7 +1928,7 @@ class SQLiteRepository:
             ORDER BY tool_approvals.created_at ASC, tool_approvals.rowid ASC
             """
         )
-        finalized = 0
+        finalized = repaired
         for row in rows:
             _approval, _task, changed = self.finalize_approval_task(
                 row["approval_id"]
