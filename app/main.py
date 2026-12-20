@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import json
 import logging
+import math
+import re
 from collections.abc import Callable
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import FastAPI, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
 from app.agent.service import AgentService
@@ -99,6 +102,101 @@ class ConversationRename(BaseModel):
         if not value:
             raise ValueError("title must not be blank")
         return value
+
+
+# Per-task step cap inside a conversation export.  Recorded steps
+# are already bounded by the agent loop for current rows, but a
+# legacy or hand-edited row must not make one export unbounded;
+# ``steps_total``/``steps_truncated`` mark any cut explicitly.
+EXPORT_MAX_STEPS_PER_TASK = 500
+
+
+def _export_step_summary(step: dict, position: int) -> dict:
+    """Summarize one recorded step for export, arguments excluded.
+
+    Only outcome metadata survives: raw argument values, the
+    bounded ``preview`` inside an oversized-arguments summary
+    marker, tool results, and error messages are never copied.
+    Malformed legacy fields degrade to ``None``/defaults instead
+    of failing the whole export or echoing stored content.
+    """
+    arguments = step.get("arguments")
+    argument_count = 0
+    arguments_recorded_truncated = False
+    if isinstance(arguments, dict):
+        if arguments.get("__truncated__") is True:
+            arguments_recorded_truncated = True
+            recorded_count = arguments.get("argument_count")
+            if (
+                isinstance(recorded_count, int)
+                and not isinstance(recorded_count, bool)
+                and recorded_count >= 0
+            ):
+                argument_count = recorded_count
+        else:
+            argument_count = len(arguments)
+    duration = step.get("duration_ms")
+    if (
+        not isinstance(duration, (int, float))
+        or isinstance(duration, bool)
+        or not math.isfinite(duration)
+        or duration < 0
+    ):
+        duration = None
+    step_number = step.get("step")
+    if (
+        not isinstance(step_number, int)
+        or isinstance(step_number, bool)
+        or step_number < 1
+    ):
+        step_number = position + 1
+
+    def text_or_none(value: object) -> str | None:
+        return value if isinstance(value, str) and value else None
+
+    return {
+        "step": step_number,
+        "tool_call_id": text_or_none(step.get("tool_call_id")),
+        "tool": text_or_none(step.get("tool")),
+        "status": text_or_none(step.get("status")),
+        "duration_ms": duration,
+        "error_code": text_or_none(step.get("error_code")),
+        "argument_count": argument_count,
+        "arguments_recorded_truncated": (
+            arguments_recorded_truncated
+        ),
+    }
+
+
+def _export_task_summary(task: Any) -> dict:
+    """Task summary for export: no step arguments or results."""
+    steps = task.steps[:EXPORT_MAX_STEPS_PER_TASK]
+    return {
+        "id": task.id,
+        "request_id": task.request_id,
+        "status": task.status,
+        "input_text": task.input_text,
+        "output_text": task.output_text,
+        "error_code": task.error_code,
+        "model_calls": task.model_calls,
+        "usage": task.usage,
+        "created_at": task.created_at.isoformat(),
+        "updated_at": task.updated_at.isoformat(),
+        "started_at": (
+            task.started_at.isoformat() if task.started_at else None
+        ),
+        "finished_at": (
+            task.finished_at.isoformat()
+            if task.finished_at
+            else None
+        ),
+        "steps": [
+            _export_step_summary(step, position)
+            for position, step in enumerate(steps)
+        ],
+        "steps_total": len(task.steps),
+        "steps_truncated": len(steps) < len(task.steps),
+    }
 
 
 def create_app(
@@ -346,6 +444,128 @@ def create_app(
             "tasks_total": tasks_total,
             "tasks_truncated": tasks_offset + len(tasks) < tasks_total,
         }
+
+    @application.get("/conversations/{conversation_id}/export")
+    def export_conversation(
+        conversation_id: str,
+        messages_limit: int = Query(default=500, ge=1, le=2000),
+        messages_offset: int = Query(
+            default=0, ge=0, le=MAX_PAGINATION_OFFSET
+        ),
+        tasks_limit: int = Query(default=500, ge=1, le=2000),
+        tasks_offset: int = Query(
+            default=0, ge=0, le=MAX_PAGINATION_OFFSET
+        ),
+        approvals_limit: int = Query(default=500, ge=1, le=2000),
+        approvals_offset: int = Query(
+            default=0, ge=0, le=MAX_PAGINATION_OFFSET
+        ),
+    ) -> JSONResponse:
+        # Portable JSON archive of one conversation.  Redaction
+        # policy: messages and task input/output are exported in
+        # full (that is the conversation), but raw tool arguments,
+        # argument-summary previews, tool results, step/approval
+        # error messages, approval arguments/results, and the
+        # decided_by audit principal are never included; steps
+        # and approvals appear as outcome summaries only.  Every
+        # collection is bounded with *_total/*_truncated markers,
+        # so a page is never mistaken for a complete export.
+        # Auth and rate-limit middleware cover this route like
+        # every non-health route.
+        conversation = repository_call(
+            "get_conversation",
+            lambda: active_repository.get_conversation(
+                conversation_id
+            ),
+        )
+        if conversation is None:
+            raise CONVERSATION_NOT_FOUND.to_http_exception()
+        messages = repository_call(
+            "list_messages",
+            lambda: active_repository.list_messages(
+                conversation_id,
+                limit=messages_limit,
+                offset=messages_offset,
+            ),
+        )
+        messages_total = repository_call(
+            "count_messages",
+            lambda: active_repository.count_messages(
+                conversation_id
+            ),
+        )
+        tasks = repository_call(
+            "list_tasks",
+            lambda: active_repository.list_tasks(
+                conversation_id,
+                limit=tasks_limit,
+                offset=tasks_offset,
+            ),
+        )
+        tasks_total = repository_call(
+            "count_tasks",
+            lambda: active_repository.count_tasks(conversation_id),
+        )
+        approvals = repository_call(
+            "list_conversation_approval_summaries",
+            lambda: (
+                active_repository.list_conversation_approval_summaries(
+                    conversation_id,
+                    limit=approvals_limit,
+                    offset=approvals_offset,
+                )
+            ),
+        )
+        approvals_total = repository_call(
+            "count_conversation_approvals",
+            lambda: active_repository.count_conversation_approvals(
+                conversation_id
+            ),
+        )
+        payload = {
+            "export_version": 1,
+            "exported_at": datetime.now(timezone.utc).isoformat(),
+            "conversation": conversation.model_dump(mode="json"),
+            "messages": [
+                message.model_dump(mode="json")
+                for message in messages
+            ],
+            "messages_total": messages_total,
+            "messages_truncated": (
+                messages_offset + len(messages) < messages_total
+            ),
+            "tasks": [_export_task_summary(task) for task in tasks],
+            "tasks_total": tasks_total,
+            "tasks_truncated": (
+                tasks_offset + len(tasks) < tasks_total
+            ),
+            "approvals": [
+                approval.model_dump(mode="json")
+                for approval in approvals
+            ],
+            "approvals_total": approvals_total,
+            "approvals_truncated": (
+                approvals_offset + len(approvals) < approvals_total
+            ),
+            "redaction": {
+                "tool_arguments_included": False,
+                "tool_results_included": False,
+                "approval_arguments_included": False,
+                "approval_results_included": False,
+                "decided_by_included": False,
+            },
+        }
+        safe_id = re.sub(
+            r"[^A-Za-z0-9._-]", "-", conversation.id
+        ).strip("-.") or "conversation"
+        return JSONResponse(
+            payload,
+            headers={
+                "Content-Disposition": (
+                    f'attachment; filename="conversation-{safe_id}.json"'
+                ),
+            },
+        )
 
     @application.patch("/conversations/{conversation_id}")
     def rename_conversation(
