@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 from collections.abc import Callable
 from pathlib import Path
 from time import perf_counter
@@ -10,6 +12,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.agent.runtime import AgentModelCallError
 from app.agent.service import AgentService
 from app.core.errors import model_error_spec
 from app.evaluation.dataset import (
@@ -31,7 +34,10 @@ from app.models.base import (
     ToolSchema,
 )
 from app.models.mock import MockModelClient
+from app.observability.logging import log_event
 from app.tools.registry import build_default_registry
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_PROMPT_COST_PER_MILLION = 0.50
 DEFAULT_COMPLETION_COST_PER_MILLION = 1.50
@@ -280,7 +286,11 @@ async def _run_task(
     steps = []
     usage = ModelUsage()
     try:
-        run_result = await service.run(task.input)
+        # run_for_execution retains the partial result (executed
+        # steps, accumulated usage) when a model call fails mid-run;
+        # service.run() would unwrap it to the bare model error and
+        # the report would claim no tool ran and no tokens were used.
+        run_result = await service.run_for_execution(task.input)
         steps = run_result.steps
         usage = run_result.usage
         result = run_result.content or ""
@@ -296,9 +306,31 @@ async def _run_task(
             else:
                 actual_status = "error"
                 actual_error_code = error.code
+    except AgentModelCallError as exc:
+        steps = exc.result.steps
+        usage = exc.result.usage
+        result = exc.result.content or ""
+        actual_status = "error"
+        actual_error_code = model_error_spec(exc.error).code
     except ModelClientError as exc:
         actual_status = "error"
         actual_error_code = model_error_spec(exc).code
+    except asyncio.CancelledError:
+        raise
+    except Exception as exc:
+        # One task's unexpected failure must not abort the whole
+        # evaluation and lose every other result.  Classify it as
+        # that task's internal error; the exception message stays
+        # out of the report (it may carry provider or input detail).
+        log_event(
+            logger,
+            logging.ERROR,
+            "evaluation.task.failed",
+            task_id=task.id,
+            exception_type=type(exc).__name__,
+        )
+        actual_status = "error"
+        actual_error_code = "INTERNAL_ERROR"
     latency_ms = round((perf_counter() - started) * 1000, 3)
     return _evaluate_task_result(
         task,
