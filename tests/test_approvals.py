@@ -7,7 +7,7 @@ import threading
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.agent.loop import AgentLoop
 from app.approvals import ApprovalService
@@ -903,3 +903,173 @@ def test_week5_database_is_migrated_without_losing_tasks(tmp_path):
     assert restored.status == "completed"
     assert repository.list_approvals("task-1") == []
     repository.close()
+
+
+class StrictDeleteArguments(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    record_id: str = Field(min_length=1, pattern=r"^[A-Za-z0-9._-]+$")
+
+
+def strict_approval_registry(calls: list[str]) -> ToolRegistry:
+    registry = ToolRegistry()
+
+    def delete(record_id: str) -> str:
+        calls.append(record_id)
+        return json.dumps({"record_id": record_id, "deleted": True})
+
+    registry.register(
+        ToolSpec(
+            name="delete_record",
+            description="Delete a record after approval.",
+            arguments_model=StrictDeleteArguments,
+            handler=delete,
+            requires_approval=True,
+            side_effect=True,
+        )
+    )
+    return registry
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {},
+        {"record_id": ""},
+        {"record_id": "bad id!"},
+        {"record_id": 123},
+        {"record_id": "record-1", "extra": True},
+    ],
+)
+def test_invalid_approval_arguments_fail_without_parking(arguments):
+    calls: list[str] = []
+    seen_tool_messages: list[str] = []
+
+    class InvalidThenAnswerModel(MockModelClient):
+        def __init__(self):
+            self.responses = [
+                ModelResponse(
+                    tool_calls=[
+                        ToolCall(
+                            id="bad-1",
+                            name="delete_record",
+                            arguments=arguments,
+                        )
+                    ]
+                ),
+                ModelResponse(content="I need a valid record id."),
+            ]
+
+        async def generate(self, messages, tools=None):
+            seen_tool_messages.extend(
+                message.content
+                for message in messages
+                if message.role == "tool"
+            )
+            return self.responses.pop(0)
+
+    loop = AgentLoop(
+        InvalidThenAnswerModel(),
+        strict_approval_registry(calls),
+        max_steps=3,
+    )
+    result = asyncio.run(loop.run("delete something"))
+
+    assert calls == []
+    assert result.stopped_reason == "completed"
+    assert result.model_calls == 2
+    assert [step.status for step in result.steps] == ["failed"]
+    assert result.steps[0].error_code == "TOOL_ARGUMENTS_INVALID"
+    assert any(
+        "TOOL_ARGUMENTS_INVALID" in content
+        for content in seen_tool_messages
+    )
+
+
+@pytest.mark.parametrize("stream", [False, True])
+@pytest.mark.parametrize("orchestrator", ["manual", "langgraph"])
+def test_invalid_approval_arguments_create_no_approval_until_corrected(
+    tmp_path,
+    stream,
+    orchestrator,
+):
+    calls: list[str] = []
+
+    class InvalidThenValidModel(MockModelClient):
+        def __init__(self):
+            self.responses = [
+                ModelResponse(
+                    tool_calls=[
+                        ToolCall(
+                            id="bad-1",
+                            name="delete_record",
+                            arguments={"record_id": "bad id!"},
+                        )
+                    ]
+                ),
+                ModelResponse(
+                    tool_calls=[
+                        ToolCall(
+                            id="good-1",
+                            name="delete_record",
+                            arguments={"record_id": "record-fixed"},
+                        )
+                    ]
+                ),
+            ]
+
+        async def generate(self, messages, tools=None):
+            return self.responses.pop(0)
+
+    application = create_app(
+        Settings(
+            model_mode="mock",
+            database_path=str(
+                tmp_path / f"invalid-approval-{stream}-{orchestrator}.db"
+            ),
+            orchestrator=orchestrator,
+        ),
+        model_client=InvalidThenValidModel(),
+        tool_registry=strict_approval_registry(calls),
+    )
+
+    with TestClient(application) as client:
+        if stream:
+            response = client.post(
+                "/agent/stream",
+                json={"text": "delete a record"},
+            )
+            done = json.loads(
+                response.text.strip().split("\n\n")[-1].split("data: ", 1)[1]
+            )
+            assert response.status_code == 200
+            assert done["status"] == "approval_required"
+            approval_id = done["approval_id"]
+            task_id = done["task_id"]
+        else:
+            response = client.post(
+                "/agent",
+                json={"text": "delete a record"},
+            )
+            assert response.status_code == 200
+            body = response.json()
+            assert body["status"] == "approval_required"
+            assert body["pending_action"] == {
+                "tool": "delete_record",
+                "arguments": {"record_id": "record-fixed"},
+            }
+            approval_id = body["approval_id"]
+            task_id = body["task_id"]
+
+        task = client.get(f"/tasks/{task_id}").json()
+        approvals = application.state.repository.list_approvals(task_id)
+
+    assert calls == []
+    assert [step["status"] for step in task["steps"]] == [
+        "failed",
+        "pending_approval",
+    ]
+    assert task["steps"][0]["error_code"] == "TOOL_ARGUMENTS_INVALID"
+    assert len(approvals) == 1
+    assert approvals[0].id == approval_id
+    assert approvals[0].arguments == {"record_id": "record-fixed"}
