@@ -51,7 +51,7 @@ Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK�
   离线配置校验与 HTTP 冒烟。
 - 计划工作台：从结构化进度数据生成的静态页面，展示 12 周里程碑、62 个任务、
   Issue/PR、测试状态与筛选，不需要后端或外部 CDN。
-- 测试：304 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：329 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -115,6 +115,7 @@ Windows 使用 `.venv\Scripts\python.exe`。
 | `AGENT_PROMPT_COST_PER_MILLION` | `0.50` | 每百万提示 Token 的估算价格（USD） |
 | `AGENT_COMPLETION_COST_PER_MILLION` | `1.50` | 每百万完成 Token 的估算价格（USD） |
 | `AGENT_AGENT_MAX_STEPS` | `6` | Agent Loop 最大步数（1–20） |
+| `AGENT_MAX_TOOL_CALLS_PER_TURN` | `8` | 单轮模型回复最多执行的 tool_calls 数（1–32）；超出的丢弃不执行、回告模型并记入 `truncated_tool_calls` |
 | `AGENT_ORCHESTRATOR` | `manual` | `manual` 或 `langgraph` |
 | `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径 |
 | `AGENT_KNOWLEDGE_DIR` | `knowledge` | Markdown 知识库目录 |
@@ -227,7 +228,7 @@ docker compose up -d --force-recreate
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`304 passed`。
+当前预期：`329 passed`。
 
 固定 25 任务评估：
 
