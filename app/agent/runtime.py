@@ -17,6 +17,73 @@ from app.tools.registry import (
 )
 
 
+DEFAULT_MAX_TOOL_CALLS_PER_TURN = 8
+MAX_TOOL_CALLS_PER_TURN_CEILING = 32
+
+
+def validate_max_tool_calls_per_turn(value: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("max_tool_calls_per_turn must be an integer")
+    if not 1 <= value <= MAX_TOOL_CALLS_PER_TURN_CEILING:
+        raise ValueError(
+            "max_tool_calls_per_turn must be between 1 and "
+            f"{MAX_TOOL_CALLS_PER_TURN_CEILING}"
+        )
+    return value
+
+
+def cap_tool_calls(
+    calls: list[ToolCall], limit: int
+) -> tuple[list[ToolCall], int]:
+    """Keep at most ``limit`` calls from one model turn.
+
+    Excess calls are dropped before they enter the conversation history,
+    so they are never executed and never create approvals.  Returns the
+    kept calls and how many were dropped.
+    """
+    kept = calls[:limit]
+    return kept, len(calls) - len(kept)
+
+
+def tool_call_truncation_notice(
+    *, requested: int, limit: int, dropped: int
+) -> Message:
+    return Message(
+        role="user",
+        content=(
+            f"[tool-call limit] Your previous turn requested {requested} "
+            f"tool calls, above the per-turn limit of {limit}. Only the "
+            f"first {limit} were kept for execution; {dropped} "
+            "tool call(s) were dropped and not executed. Re-issue any "
+            "that are still needed "
+            f"in a later turn, at most {limit} per turn."
+        ),
+    )
+
+
+def log_tool_calls_truncated(
+    logger: logging.Logger,
+    *,
+    request_id: str,
+    requested: int,
+    limit: int,
+    dropped: int,
+) -> None:
+    logger.info(
+        json.dumps(
+            {
+                "event": "agent.tool_calls.truncated",
+                "request_id": request_id,
+                "requested": requested,
+                "limit": limit,
+                "dropped": dropped,
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+    )
+
+
 class AgentModelCallError(Exception):
     """Attach partial run state to a mid-run model client failure."""
 
@@ -28,6 +95,7 @@ class AgentModelCallError(Exception):
         steps: list[ToolExecutionStep],
         model_calls: int,
         usage: ModelUsage,
+        truncated_tool_calls: int = 0,
     ) -> None:
         super().__init__(str(error))
         self.error = error
@@ -35,6 +103,7 @@ class AgentModelCallError(Exception):
             request_id=request_id,
             steps=[step.model_copy(deep=True) for step in steps],
             model_calls=model_calls,
+            truncated_tool_calls=truncated_tool_calls,
             usage=usage.model_copy(deep=True),
             stopped_reason="model_error",
         )
