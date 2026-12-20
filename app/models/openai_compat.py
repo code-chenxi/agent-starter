@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import AsyncExitStack
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import json
@@ -24,6 +25,7 @@ from app.models.base import (
     ModelProviderError,
     ModelResponse,
     ModelResponseError,
+    ModelResponseTooLargeError,
     ModelTimeoutError,
     ModelTransientError,
     ModelUsage,
@@ -38,6 +40,15 @@ logger = logging.getLogger(__name__)
 # sleep through.  A longer ask is surfaced on the raised error instead
 # of blocking the caller or retrying against explicit instructions.
 MAX_RETRY_AFTER_SECONDS = 30.0
+
+# Hard ceiling on a single provider response body.  The body is
+# streamed and counted as it arrives; anything larger is rejected
+# before it is fully materialized or parsed, so a misbehaving
+# provider or proxy cannot exhaust process memory with one reply.
+# 4 MiB is far above any legitimate chat-completion payload here
+# (tool results and arguments are separately capped at 20k chars
+# by default) while still bounding worst-case memory per call.
+MAX_PROVIDER_RESPONSE_BYTES = 4 * 1024 * 1024
 
 
 def parse_retry_after(value: str | None) -> float | None:
@@ -84,6 +95,7 @@ class OpenAICompatibleClient(ModelClient):
         timeout_seconds: float = 30.0,
         max_attempts: int = 1,
         retry_backoff_seconds: float = 0.0,
+        max_response_bytes: int = MAX_PROVIDER_RESPONSE_BYTES,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
         if not api_key.strip():
@@ -106,12 +118,21 @@ class OpenAICompatibleClient(ModelClient):
             raise ModelConfigurationError(
                 "retry_backoff_seconds must be between 0 and 10"
             )
+        if (
+            isinstance(max_response_bytes, bool)
+            or not isinstance(max_response_bytes, int)
+            or not 1024 <= max_response_bytes <= 64 * 1024 * 1024
+        ):
+            raise ModelConfigurationError(
+                "max_response_bytes must be between 1024 and 67108864"
+            )
         self._api_key = api_key.strip()
         self._base_url = normalized_base_url
         self._model_name = model_name
         self._timeout_seconds = timeout_seconds
         self._max_attempts = max_attempts
         self._retry_backoff_seconds = retry_backoff_seconds
+        self._max_response_bytes = max_response_bytes
         self._http_client = http_client
 
     @property
@@ -191,39 +212,86 @@ class OpenAICompatibleClient(ModelClient):
         url = f"{self._base_url}/chat/completions"
 
         try:
-            if self._http_client is not None:
-                response = await self._http_client.post(
-                    url,
-                    json=payload,
-                    headers=headers,
-                    timeout=self._timeout_seconds,
-                )
-            else:
-                async with httpx.AsyncClient(
-                    timeout=self._timeout_seconds
-                ) as client:
-                    response = await client.post(
+            async with AsyncExitStack() as stack:
+                if self._http_client is not None:
+                    client = self._http_client
+                else:
+                    client = await stack.enter_async_context(
+                        httpx.AsyncClient(timeout=self._timeout_seconds)
+                    )
+                # Stream instead of post(): the body is counted
+                # as it arrives and reading stops the moment the
+                # limit is exceeded, so an oversized reply is
+                # never fully loaded into memory.
+                response = await stack.enter_async_context(
+                    client.stream(
+                        "POST",
                         url,
                         json=payload,
                         headers=headers,
                         timeout=self._timeout_seconds,
                     )
+                )
+                if response.status_code >= 400:
+                    # Error bodies are never read: classification
+                    # needs only the status and Retry-After, and
+                    # an oversized error page must not be loaded
+                    # either.
+                    self._raise_http_error(
+                        response.status_code,
+                        response.headers.get("retry-after"),
+                    )
+                raw_body = await self._read_bounded_body(response)
         except httpx.TimeoutException as exc:
             raise ModelTimeoutError("model request timed out") from exc
         except httpx.RequestError as exc:
             raise ModelTransientError("model provider is unreachable") from exc
 
-        if response.status_code >= 400:
-            self._raise_http_error(
-                response.status_code,
-                response.headers.get("retry-after"),
-            )
-
         try:
-            body = response.json()
+            body = json.loads(raw_body)
         except ValueError as exc:
             raise ModelResponseError("model provider returned invalid JSON") from exc
         return self._parse_response(body)
+
+    async def _read_bounded_body(self, response: httpx.Response) -> bytes:
+        """Read a success body, rejecting it past the size limit.
+
+        Decoded bytes are counted chunk by chunk (``aiter_bytes``
+        undoes content-encoding), so compressed bodies are bounded
+        by their expanded size.  A truthful uncompressed
+        Content-Length over the limit is rejected before reading
+        anything; the streaming count still guards chunked or
+        misdeclared bodies.
+        """
+        declared = response.headers.get("content-length")
+        if declared is not None and not response.headers.get(
+            "content-encoding"
+        ):
+            try:
+                declared_bytes = int(declared)
+            except ValueError:
+                declared_bytes = None
+            if (
+                declared_bytes is not None
+                and declared_bytes > self._max_response_bytes
+            ):
+                raise ModelResponseTooLargeError(
+                    "model provider response exceeded the "
+                    f"{self._max_response_bytes}-byte limit"
+                )
+        chunks: list[bytes] = []
+        received = 0
+        async for chunk in response.aiter_bytes():
+            received += len(chunk)
+            if received > self._max_response_bytes:
+                # Stop reading here; exiting the stream context
+                # closes the response instead of draining it.
+                raise ModelResponseTooLargeError(
+                    "model provider response exceeded the "
+                    f"{self._max_response_bytes}-byte limit"
+                )
+            chunks.append(chunk)
+        return b"".join(chunks)
 
     @staticmethod
     def _raise_http_error(
