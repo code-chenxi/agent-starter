@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from typing import TypeVar
 
 from app.agent.models import AgentEvent, AgentRunResult
 from app.agent.runtime import AgentModelCallError
@@ -18,6 +19,8 @@ from app.observability.metrics import AgentRunOutcome, MetricsRegistry
 from app.persistence import PersistenceError, SQLiteRepository
 
 logger = logging.getLogger(__name__)
+
+_Persisted = TypeVar("_Persisted")
 
 
 class ConversationNotFoundError(Exception):
@@ -147,9 +150,11 @@ class AgentExecutionStore:
         max steps, model error, cancellation) is ``failed``.
         Model/tool counts come from the run result; only the
         numbers reach the registry, never arguments or content.
-        The outcome is recorded when it is known, before the
-        persistence call that stores it, so a persistence failure
-        does not silently drop the run from the counters.
+        A ``succeeded``/``awaiting_approval`` outcome is recorded
+        only after its persistence call lands (see
+        :meth:`_record_after_persistence`): counting it first
+        reported success for runs the API answered with
+        ``503 PERSISTENCE_ERROR`` and left the task running.
         """
         if recorded[0] or self.metrics is None:
             recorded[0] = True
@@ -190,6 +195,29 @@ class AgentExecutionStore:
             self.metrics.record_agent_run(
                 "failed", tool_calls=tool_calls
             )
+
+    def _record_after_persistence(
+        self,
+        result: AgentRunResult,
+        recorded: list[bool],
+        persist: Callable[[], _Persisted],
+    ) -> _Persisted:
+        """Persist a success/parked outcome, then count it.
+
+        If persistence fails, the run did not land -- the task
+        stays in its prior state and the caller reports the
+        failure -- so it counts exactly once as ``failed``,
+        keeping the model/tool counts from the result, instead
+        of the ``succeeded``/``awaiting_approval`` it never
+        reached.  The exception propagates unchanged.
+        """
+        try:
+            persisted = persist()
+        except Exception:
+            self._record_run(result, recorded, outcome="failed")
+            raise
+        self._record_run(result, recorded)
+        return persisted
 
     async def run_turn(
         self,
@@ -280,22 +308,32 @@ class AgentExecutionStore:
             )
             raise
 
-        self._record_run(result, recorded)
         if result.stopped_reason == "approval_required":
             approval_step = next(
                 step
                 for step in result.steps
                 if step.status == "pending_approval"
             )
-            approval = self.repository.create_approval_for_task(
-                context.task_id,
-                context.conversation_id,
-                tool_call_id=approval_step.tool_call_id,
-                tool_name=approval_step.tool,
-                arguments=approval_step.arguments,
-                steps=[step.model_dump(mode="json") for step in result.steps],
-                usage=result.usage.model_dump(),
-                model_calls=result.model_calls,
+            # Counted as awaiting_approval (and the approval as
+            # created) only once parking has persisted; a parking
+            # failure counts the run as failed instead, so the
+            # two counters can never diverge.
+            approval = self._record_after_persistence(
+                result,
+                recorded,
+                lambda: self.repository.create_approval_for_task(
+                    context.task_id,
+                    context.conversation_id,
+                    tool_call_id=approval_step.tool_call_id,
+                    tool_name=approval_step.tool,
+                    arguments=approval_step.arguments,
+                    steps=[
+                        step.model_dump(mode="json")
+                        for step in result.steps
+                    ],
+                    usage=result.usage.model_dump(),
+                    model_calls=result.model_calls,
+                ),
             )
             context.approval_id = approval.id
             if self.metrics is not None:
@@ -304,6 +342,10 @@ class AgentExecutionStore:
 
         error = self.service.error_for(result)
         if error is not None:
+            # Already a failed outcome; count it before the
+            # fail-task write so that write failing too cannot
+            # drop or reclassify the run.
+            self._record_run(result, recorded)
             self.repository.fail_task(
                 context.task_id,
                 error_code=error.code,
@@ -317,14 +359,22 @@ class AgentExecutionStore:
         # Single transaction: the assistant message and the task
         # completion land together or not at all, so a persistence
         # failure cannot leave a visible answer on a running task
-        # or duplicate the message on retry.
-        self.repository.complete_task_with_message(
-            context.task_id,
-            context.conversation_id,
-            output_text=result.content or "",
-            steps=[step.model_dump(mode="json") for step in result.steps],
-            usage=result.usage.model_dump(),
-            model_calls=result.model_calls,
+        # or duplicate the message on retry.  The run counts as
+        # succeeded only after that transaction lands.
+        self._record_after_persistence(
+            result,
+            recorded,
+            lambda: self.repository.complete_task_with_message(
+                context.task_id,
+                context.conversation_id,
+                output_text=result.content or "",
+                steps=[
+                    step.model_dump(mode="json")
+                    for step in result.steps
+                ],
+                usage=result.usage.model_dump(),
+                model_calls=result.model_calls,
+            ),
         )
         return result
 
@@ -358,25 +408,54 @@ class AgentExecutionStore:
                         result = AgentRunResult.model_validate(
                             event.data["result"]
                         )
-                        self._record_run(result, recorded)
                         if result.stopped_reason == "approval_required":
                             approval_step = next(
                                 step
                                 for step in result.steps
                                 if step.status == "pending_approval"
                             )
-                            approval = self.repository.create_approval_for_task(
-                                context.task_id,
-                                context.conversation_id,
-                                tool_call_id=approval_step.tool_call_id,
-                                tool_name=approval_step.tool,
-                                arguments=approval_step.arguments,
-                                steps=[
-                                    step.model_dump(mode="json")
-                                    for step in result.steps
-                                ],
-                                usage=result.usage.model_dump(),
-                                model_calls=result.model_calls,
+                            # As in run(): awaiting_approval and
+                            # approvals.created count only after
+                            # parking persists; a parking failure
+                            # counts the run as failed.
+                            approval = (
+                                self._record_after_persistence(
+                                    result,
+                                    recorded,
+                                    lambda: (
+                                        self.repository
+                                        .create_approval_for_task(
+                                            context.task_id,
+                                            context.conversation_id,
+                                            tool_call_id=(
+                                                approval_step
+                                                .tool_call_id
+                                            ),
+                                            tool_name=(
+                                                approval_step.tool
+                                            ),
+                                            arguments=(
+                                                approval_step
+                                                .arguments
+                                            ),
+                                            steps=[
+                                                step.model_dump(
+                                                    mode="json"
+                                                )
+                                                for step in (
+                                                    result.steps
+                                                )
+                                            ],
+                                            usage=(
+                                                result.usage
+                                                .model_dump()
+                                            ),
+                                            model_calls=(
+                                                result.model_calls
+                                            ),
+                                        )
+                                    ),
+                                )
                             )
                             context.approval_id = approval.id
                             if self.metrics is not None:
@@ -386,17 +465,34 @@ class AgentExecutionStore:
                         else:
                             # Single transaction, as in run(): the
                             # assistant message and the completion
-                            # land together or not at all.
-                            self.repository.complete_task_with_message(
-                                context.task_id,
-                                context.conversation_id,
-                                output_text=result.content or "",
-                                steps=[
-                                    step.model_dump(mode="json")
-                                    for step in result.steps
-                                ],
-                                usage=result.usage.model_dump(),
-                                model_calls=result.model_calls,
+                            # land together or not at all, and the
+                            # run counts as succeeded only after
+                            # it lands.
+                            self._record_after_persistence(
+                                result,
+                                recorded,
+                                lambda: (
+                                    self.repository
+                                    .complete_task_with_message(
+                                        context.task_id,
+                                        context.conversation_id,
+                                        output_text=(
+                                            result.content or ""
+                                        ),
+                                        steps=[
+                                            step.model_dump(
+                                                mode="json"
+                                            )
+                                            for step in result.steps
+                                        ],
+                                        usage=(
+                                            result.usage.model_dump()
+                                        ),
+                                        model_calls=(
+                                            result.model_calls
+                                        ),
+                                    )
+                                ),
                             )
                     else:
                         result_data = event.data.get("result")
@@ -458,8 +554,10 @@ class AgentExecutionStore:
             )
             raise
         except PersistenceError:
-            # A done outcome was already recorded before its
-            # persistence call; anything earlier counts as failed.
+            # A done outcome whose persistence failed was already
+            # counted as failed by _record_after_persistence (with
+            # its model/tool counts); anything earlier counts as
+            # failed here.  Either way exactly once.
             self._record_failed_run(recorded, tool_calls=len(steps))
             # Persistence operations here are atomic, so a failure
             # left no partial write: the task stays in its prior
