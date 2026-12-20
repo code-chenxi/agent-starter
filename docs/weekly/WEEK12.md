@@ -6,7 +6,7 @@ the complete 12-week plan.
 
 **Status: Complete with documented environment-dependent checks.** All code,
 tests, documentation, and Pages deployment work passed on 2026-12-19 with
-**329 offline tests**.
+**335 offline tests**.
 
 ## Tasks
 
@@ -29,7 +29,7 @@ tests, documentation, and Pages deployment work passed on 2026-12-19 with
 ## Final Acceptance
 
 - [x] A new reader can install and start the project from `README.md`.
-- [x] The full offline pytest suite passes (`329 passed`).
+- [x] The full offline pytest suite passes (`335 passed`).
 - [x] Multi-step tool calls and call/result correlation work.
 - [x] SSE stream responses and disconnect cancellation work.
 - [x] Conversations, messages, tasks, approvals, traces, and costs persist.
@@ -97,7 +97,7 @@ Open `http://127.0.0.1:8080/`.
 
 Verification on 2026-12-19:
 
-- `329 passed`, fully offline.
+- `335 passed`, fully offline.
 - Fixed evaluation: `25/25`; no correctness, tool, argument, exception, token,
   or cost regression from Week 6 or Week 10.
 - RAG evaluation: `10/10`; top-k `8/8`; evidence `8/8`; abstention `10/10`.
