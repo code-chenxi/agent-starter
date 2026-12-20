@@ -42,7 +42,8 @@ Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK�
 - `POST /agent`：执行有界多步工具循环，返回步骤关联、模型调用数与 Token 用量。
 - `POST /agent/stream`：以 SSE 推送 `status`、`tool_call`、`tool_result`、
   `token`、`error`、`done`。
-- 会话与任务 API：创建、列出、查看会话，查询任务和重启安全的轨迹。
+- 会话与任务 API：创建、列出、按标题搜索、重命名、查看与删除会话，
+  查询任务和重启安全的轨迹。
 - 审批 API：高风险工具在人工批准前暂停；重复批准不会重复执行副作用。
 - 知识 API：Markdown 加载、中文友好 BM25、引用校验与无证据拒答。
 - 评估：25 条固定任务、10 条 RAG 问题与 6 个手动/LangGraph 对照场景。
@@ -317,14 +318,41 @@ docker compose up -d --force-recreate
 | `GET /metrics` | 进程内运行指标快照（见下「运行指标」） |
 | `POST /agent` | 同步执行 Agent 任务 |
 | `POST /agent/stream` | SSE 流式执行与取消 |
-| `POST/GET /conversations` | 创建或列出会话 |
+| `POST/GET /conversations` | 创建或列出会话（`GET` 支持 `q` 按标题子串搜索，见下） |
 | `GET /conversations/{id}` | 会话、消息与任务历史（`messages_limit/offset`、`tasks_limit/offset` 分页，默认各 500，响应含 `*_total` 与 `*_truncated` 标记） |
+| `PATCH /conversations/{id}` | 重命名会话（见下） |
 | `DELETE /conversations/{id}` | 删除会话及其消息、任务与审批（不可恢复，见下） |
 | `GET /tasks/{id}` | 任务状态、步骤、用量和时间戳 |
 | `GET /tasks/{id}/trace` | 生命周期、工具事件、失败分类与成本 |
 | `GET/POST /approvals/{id}` | 查看、批准或拒绝高风险工具 |
 | `GET /knowledge/status` | 知识库状态 |
 | `POST /knowledge/query` | 带引用回答或明确拒答 |
+
+### 会话重命名与搜索
+
+`PATCH /conversations/{id}` 用 `{"title": "..."}` 重命名会话，成功返回
+更新后的会话记录。标题会去掉首尾空白，去空白后不能为空、最长 200
+字符（与创建一致），不合规返回 `422 VALIDATION_ERROR` 且不改动原标题；
+会话不存在返回统一的 `404 CONVERSATION_NOT_FOUND` 信封。重命名会刷新
+`updated_at`，该会话随即排到列表最前。
+
+```bash
+curl -s -X PATCH http://127.0.0.1:8000/conversations/<conversation-id> \
+  -H 'Content-Type: application/json' \
+  -d '{"title": "新的标题"}'
+```
+
+`GET /conversations?q=<关键词>` 按标题子串过滤列表：关键词去掉首尾
+空白后最长 200 字符，空白或不传等于不过滤；ASCII 字母不区分大小写，
+其他文字按原文匹配。关键词以参数绑定方式进入 SQL，`%`、`_`、反斜杠
+等通配符按字面匹配，注入式输入只会匹配标题里真有这段文字的会话。
+`limit`/`offset` 分页与按 `updated_at` 倒序的排序和未过滤列表完全一致。
+
+```bash
+curl -s 'http://127.0.0.1:8000/conversations?q=标题&limit=20&offset=0'
+```
+
+鉴权与限流对重命名和搜索同样生效（与除 `/health` 外的所有端点一致）。
 
 ### 会话删除
 
@@ -364,7 +392,7 @@ curl -s -X DELETE http://127.0.0.1:8000/conversations/<conversation-id>
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`917 passed`。
+当前预期：`934 passed`。
 
 固定 25 任务评估：
 

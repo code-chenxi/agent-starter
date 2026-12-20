@@ -600,18 +600,98 @@ class SQLiteRepository:
         *,
         limit: int = 50,
         offset: int = 0,
+        query: str | None = None,
     ) -> list[ConversationRecord]:
+        """List conversations, optionally filtered by title substring.
+
+        ``query`` is stripped; ``None`` or a blank term lists
+        everything.  Matching is a parameterized ``LIKE`` with the
+        wildcard characters ``%``/``_`` and the escape character
+        itself escaped, so the term always matches literally — a
+        search for ``100%`` or for injection-shaped text such as
+        ``' OR 1=1 --`` can only match titles containing that exact
+        text.  SQLite ``LIKE`` folds case for ASCII letters only;
+        other scripts match exactly.  Filtering happens in SQL
+        before ``LIMIT``/``OFFSET``, so pagination and the
+        ``updated_at`` ordering are identical to the unfiltered
+        listing.
+        """
         safe_limit = min(max(limit, 1), 200)
         safe_offset = min(max(offset, 0), MAX_PAGINATION_OFFSET)
-        rows = self._fetch_all(
-            """
-            SELECT * FROM conversations
-            ORDER BY updated_at DESC, id DESC
-            LIMIT ? OFFSET ?
-            """,
-            (safe_limit, safe_offset),
-        )
+        term = (query or "").strip()
+        if not term:
+            rows = self._fetch_all(
+                """
+                SELECT * FROM conversations
+                ORDER BY updated_at DESC, id DESC
+                LIMIT ? OFFSET ?
+                """,
+                (safe_limit, safe_offset),
+            )
+        else:
+            escaped = (
+                term.replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+            )
+            rows = self._fetch_all(
+                """
+                SELECT * FROM conversations
+                WHERE title LIKE ? ESCAPE '\\'
+                ORDER BY updated_at DESC, id DESC
+                LIMIT ? OFFSET ?
+                """,
+                (f"%{escaped}%", safe_limit, safe_offset),
+            )
         return [self._conversation_from_row(row) for row in rows]
+
+    def rename_conversation(
+        self,
+        conversation_id: str,
+        title: str,
+    ) -> ConversationRecord | None:
+        """Rename a conversation and bump ``updated_at``, atomically.
+
+        The title is stripped of surrounding whitespace and must
+        then be non-blank and at most 200 characters — the same
+        bound creation enforces — otherwise :class:`ValueError` is
+        raised and nothing is written.  Unlike creation, a blank
+        title never falls back to the default: an explicit rename
+        to nothing is a caller error.  Returns the updated record,
+        or ``None`` when the conversation does not exist.  The
+        update and the read-back run in one immediate transaction,
+        so the returned record is exactly what this rename wrote,
+        even against another process sharing the database file.
+        """
+        normalized_title = title.strip()
+        if not normalized_title:
+            raise ValueError("title must not be blank")
+        if len(normalized_title) > 200:
+            raise ValueError("title must be at most 200 characters")
+        now = _as_text(_utcnow())
+
+        def operation(
+            connection: sqlite3.Connection,
+        ) -> ConversationRecord | None:
+            changed = connection.execute(
+                """
+                UPDATE conversations
+                SET title = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (normalized_title, now, conversation_id),
+            )
+            if changed.rowcount != 1:
+                return None
+            row = connection.execute(
+                "SELECT * FROM conversations WHERE id = ?",
+                (conversation_id,),
+            ).fetchone()
+            if row is None:  # pragma: no cover - same-transaction read
+                raise PersistenceError("conversation does not exist")
+            return self._conversation_from_row(row)
+
+        return self._transaction(operation, immediate=True)
 
     def delete_conversation(
         self,
