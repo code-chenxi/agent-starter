@@ -2,6 +2,7 @@
 
 from app.persistence.models import (
     AgentTaskRecord,
+    ApprovalListSummaryRecord,
     ApprovalSummaryRecord,
     ConversationRecord,
     ConversationSnapshot,
@@ -19,6 +20,7 @@ from app.persistence.repository import (
 __all__ = [
     "MAX_PAGINATION_OFFSET",
     "AgentTaskRecord",
+    "ApprovalListSummaryRecord",
     "ApprovalSummaryRecord",
     "ConversationBusyError",
     "ConversationRecord",
