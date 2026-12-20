@@ -275,6 +275,9 @@ def create_app(
                 active_settings.max_tool_calls_per_turn
             ),
             max_tool_result_chars=active_settings.max_tool_result_chars,
+            max_tool_argument_chars=(
+                active_settings.max_tool_argument_chars
+            ),
             orchestrator=active_settings.orchestrator,
         )
         execution = AgentExecutionStore(service, active_repository)
@@ -338,6 +341,9 @@ def create_app(
                 active_settings.max_tool_calls_per_turn
             ),
             max_tool_result_chars=active_settings.max_tool_result_chars,
+            max_tool_argument_chars=(
+                active_settings.max_tool_argument_chars
+            ),
             orchestrator=active_settings.orchestrator,
         )
         request_id = get_request_id() or ""
@@ -433,6 +439,9 @@ def create_app(
                 active_tool_registry,
                 max_tool_result_chars=(
                     active_settings.max_tool_result_chars
+                ),
+                max_tool_argument_chars=(
+                    active_settings.max_tool_argument_chars
                 ),
             )
             approval, task = await service.approve(approval_id)
