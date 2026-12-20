@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 import json
 import logging
+import math
 from typing import Any
 
 import httpx
@@ -26,6 +29,43 @@ from app.models.base import (
 from app.observability.logging import log_event
 
 logger = logging.getLogger(__name__)
+
+# Longest provider-requested wait (Retry-After) a single request will
+# sleep through.  A longer ask is surfaced on the raised error instead
+# of blocking the caller or retrying against explicit instructions.
+MAX_RETRY_AFTER_SECONDS = 30.0
+
+
+def parse_retry_after(value: str | None) -> float | None:
+    """Parse a Retry-After header into seconds to wait, or None.
+
+    Supports both RFC 9110 forms (delay-seconds and HTTP-date).
+    Invalid, negative, or already-past values return None so the
+    caller falls back to its configured backoff.
+    """
+    if value is None:
+        return None
+    text = value.strip()
+    if not text:
+        return None
+    try:
+        seconds = float(text)
+    except ValueError:
+        seconds = None
+    if seconds is not None:
+        if math.isfinite(seconds) and seconds >= 0:
+            return seconds
+        return None
+    try:
+        moment = parsedate_to_datetime(text)
+    except (TypeError, ValueError):
+        return None
+    if moment is None:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    delay = (moment - datetime.now(timezone.utc)).total_seconds()
+    return delay if delay > 0 else None
 
 
 class OpenAICompatibleClient(ModelClient):
@@ -81,7 +121,31 @@ class OpenAICompatibleClient(ModelClient):
             except (ModelTimeoutError, ModelTransientError) as exc:
                 if attempt >= self._max_attempts or not exc.retryable:
                     raise
-                delay = self._retry_backoff_seconds * (2 ** (attempt - 1))
+                if (
+                    exc.retry_after_seconds is not None
+                    and exc.retry_after_seconds > MAX_RETRY_AFTER_SECONDS
+                ):
+                    # The provider asked for a longer cool-down than
+                    # one request may sleep through.  Surface the
+                    # error (carrying the ask) instead of retrying
+                    # early against explicit instructions.
+                    log_event(
+                        logger,
+                        logging.WARNING,
+                        "model.request.retry_after_too_long",
+                        attempt=attempt,
+                        max_attempts=self._max_attempts,
+                        retry_after_seconds=exc.retry_after_seconds,
+                        code=exc.code,
+                    )
+                    raise
+                # Retry-After is a floor: never retry sooner than the
+                # provider asked, even if the configured backoff is
+                # smaller.
+                delay = max(
+                    self._retry_backoff_seconds * (2 ** (attempt - 1)),
+                    exc.retry_after_seconds or 0.0,
+                )
                 log_event(
                     logger,
                     logging.WARNING,
@@ -138,7 +202,10 @@ class OpenAICompatibleClient(ModelClient):
             raise ModelTransientError("model provider is unreachable") from exc
 
         if response.status_code >= 400:
-            self._raise_http_error(response.status_code)
+            self._raise_http_error(
+                response.status_code,
+                response.headers.get("retry-after"),
+            )
 
         try:
             body = response.json()
@@ -147,11 +214,15 @@ class OpenAICompatibleClient(ModelClient):
         return self._parse_response(body)
 
     @staticmethod
-    def _raise_http_error(status_code: int) -> None:
+    def _raise_http_error(
+        status_code: int,
+        retry_after: str | None = None,
+    ) -> None:
         if status_code in {408, 409, 425, 429} or status_code >= 500:
             raise ModelTransientError(
                 f"model provider returned HTTP {status_code}",
                 status_code=status_code,
+                retry_after_seconds=parse_retry_after(retry_after),
             )
         raise ModelProviderError(
             f"model provider returned HTTP {status_code}",

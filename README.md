@@ -51,7 +51,7 @@ Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK�
   离线配置校验与 HTTP 冒烟。
 - 计划工作台：从结构化进度数据生成的静态页面，展示 12 周里程碑、62 个任务、
   Issue/PR、测试状态与筛选，不需要后端或外部 CDN。
-- 测试：335 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：343 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -110,7 +110,7 @@ Windows 使用 `.venv\Scripts\python.exe`。
 | `AGENT_MODEL_NAME` | `deepseek-v4.1-flash-1214` | 模型名称 |
 | `AGENT_MODEL_TIMEOUT_SECONDS` | `30` | 单次模型请求超时 |
 | `AGENT_MODEL_MAX_ATTEMPTS` | `3` | 模型最大尝试次数（1–5） |
-| `AGENT_MODEL_RETRY_BACKOFF_SECONDS` | `0.25` | 可重试错误的基础退避 |
+| `AGENT_MODEL_RETRY_BACKOFF_SECONDS` | `0.25` | 可重试错误的基础退避；供应商 `Retry-After`（秒数或 HTTP-date）为等待下限，超过 30 秒则不重试、直接报错 |
 | `AGENT_TOOL_TIMEOUT_SECONDS` | `10` | 工具执行超时（最大 300）；同步 handler 在线程中运行、超时不能强制终止，副作用超时记为结果未知（`TOOL_OPERATION_OUTCOME_UNKNOWN`）、勿直接重试 |
 | `AGENT_PROMPT_COST_PER_MILLION` | `0.50` | 每百万提示 Token 的估算价格（USD） |
 | `AGENT_COMPLETION_COST_PER_MILLION` | `1.50` | 每百万完成 Token 的估算价格（USD） |
@@ -228,7 +228,7 @@ docker compose up -d --force-recreate
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`335 passed`。
+当前预期：`343 passed`。
 
 固定 25 任务评估：
 
