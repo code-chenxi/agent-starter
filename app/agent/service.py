@@ -231,5 +231,6 @@ class AgentService:
             "steps": [step.model_dump() for step in run.steps],
             "model_calls": run.model_calls,
             "truncated_tool_calls": run.truncated_tool_calls,
+            "dropped_tool_calls": run.dropped_tool_calls,
             "usage": run.usage.model_dump(),
         }

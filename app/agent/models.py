@@ -66,6 +66,9 @@ class AgentRunResult(BaseModel):
     steps: list[ToolExecutionStep] = Field(default_factory=list)
     model_calls: int = Field(default=0, ge=0)
     truncated_tool_calls: int = Field(default=0, ge=0)
+    # Kept calls recorded as cancelled because an earlier call in the
+    # same turn paused the run for human approval.
+    dropped_tool_calls: int = Field(default=0, ge=0)
     usage: ModelUsage = Field(default_factory=ModelUsage)
     stopped_reason: StopReason = "completed"
 
