@@ -181,9 +181,10 @@ class MetricsRegistry:
 class MetricsMiddleware:
     """Pure ASGI middleware counting every HTTP response.
 
-    Installed outermost (after the auth gate), so ``401`` and
-    ``429`` rejections are counted alongside routed responses,
-    and ``/health`` is counted like any other path.  Latency
+    Installed outermost (after the auth gate and CORS), so
+    ``401``/``429`` rejections and CORS preflights are counted
+    alongside routed responses, and ``/health`` is counted
+    like any other path.  Latency
     runs from middleware entry until the inner application
     returns, which for streaming responses is when the stream
     finishes or the client disconnects.  A request that never
