@@ -17,7 +17,10 @@ from pydantic import ValidationError
 from app.core.config import (
     validate_model_api_key,
     validate_model_base_url,
+    validate_model_max_attempts,
     validate_model_name,
+    validate_model_retry_backoff_seconds,
+    validate_model_timeout_seconds,
 )
 from app.models.base import (
     COMPLETE_FINISH_REASONS,
@@ -113,14 +116,26 @@ class OpenAICompatibleClient(ModelClient):
             normalized_api_key = validate_model_api_key(api_key)
             normalized_base_url = validate_model_base_url(base_url)
             normalized_model_name = validate_model_name(model_name)
+            # The numeric parameters share the Settings gates
+            # too: a finite positive timeout (never negative,
+            # NaN, or infinity handed to httpx), an integer
+            # attempt cap (bool/float rejected), and a finite
+            # bounded backoff.  Non-numeric values are classified
+            # here instead of leaking a bare TypeError from a
+            # comparison.
+            normalized_timeout = validate_model_timeout_seconds(
+                timeout_seconds
+            )
+            normalized_max_attempts = validate_model_max_attempts(
+                max_attempts
+            )
+            normalized_backoff = (
+                validate_model_retry_backoff_seconds(
+                    retry_backoff_seconds
+                )
+            )
         except ValueError as exc:
             raise ModelConfigurationError(str(exc)) from None
-        if not 1 <= max_attempts <= 5:
-            raise ModelConfigurationError("max_attempts must be between 1 and 5")
-        if not 0 <= retry_backoff_seconds <= 10:
-            raise ModelConfigurationError(
-                "retry_backoff_seconds must be between 0 and 10"
-            )
         if (
             isinstance(max_response_bytes, bool)
             or not isinstance(max_response_bytes, int)
@@ -132,9 +147,9 @@ class OpenAICompatibleClient(ModelClient):
         self._api_key = normalized_api_key
         self._base_url = normalized_base_url
         self._model_name = normalized_model_name
-        self._timeout_seconds = timeout_seconds
-        self._max_attempts = max_attempts
-        self._retry_backoff_seconds = retry_backoff_seconds
+        self._timeout_seconds = normalized_timeout
+        self._max_attempts = normalized_max_attempts
+        self._retry_backoff_seconds = normalized_backoff
         self._max_response_bytes = max_response_bytes
         self._http_client = http_client
 
