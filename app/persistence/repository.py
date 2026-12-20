@@ -106,6 +106,52 @@ CREATE TABLE IF NOT EXISTS tool_idempotency (
 """
 
 
+def _summarize_recorded_arguments(
+    arguments: dict[str, Any], limit: int
+) -> dict[str, Any]:
+    """Bound a recorded arguments copy with an explicit marker.
+
+    Mirrors ``app.agent.runtime.summarize_arguments`` without
+    importing the agent layer into persistence.  Only the recorded
+    copy is bounded; the approval row itself is untouched.
+    """
+    serialized = json.dumps(
+        arguments,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        default=str,
+    )
+    if len(serialized) <= limit:
+        return arguments
+    summary: dict[str, Any] = {
+        "__truncated__": True,
+        "original_chars": len(serialized),
+        "limit_chars": limit,
+        "argument_count": len(arguments),
+        "preview": "",
+    }
+    overhead = len(
+        json.dumps(summary, ensure_ascii=False, separators=(",", ":"))
+    )
+    preview = serialized[: max(0, limit - overhead)]
+    while preview:
+        summary["preview"] = preview
+        excess = (
+            len(
+                json.dumps(
+                    summary, ensure_ascii=False, separators=(",", ":")
+                )
+            )
+            - limit
+        )
+        if excess <= 0:
+            break
+        preview = preview[: max(0, len(preview) - excess)]
+    summary["preview"] = preview
+    return summary
+
+
 class PersistenceError(Exception):
     """Stable application error for storage failures."""
 
@@ -792,6 +838,7 @@ class SQLiteRepository:
         approval_id: str,
         *,
         duration_ms: float | None = None,
+        max_argument_chars: int = 20_000,
     ) -> tuple[ToolApprovalRecord | None, AgentTaskRecord | None, bool]:
         """Apply a decided approval to its task in one transaction.
 
@@ -845,8 +892,12 @@ class SQLiteRepository:
                         "step": len(steps) + 1,
                         "tool_call_id": row["tool_call_id"],
                         "tool": row["tool_name"],
-                        "arguments": json.loads(
-                            row["arguments_json"] or "{}"
+                        # The approval record keeps the complete
+                        # arguments that executed; the step copy is
+                        # summarized when oversized (legacy rows).
+                        "arguments": _summarize_recorded_arguments(
+                            json.loads(row["arguments_json"] or "{}"),
+                            max_argument_chars,
                         ),
                         "status": "completed",
                         "result": row["result"],

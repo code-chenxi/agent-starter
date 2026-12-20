@@ -22,6 +22,9 @@ MAX_TOOL_CALLS_PER_TURN_CEILING = 32
 DEFAULT_MAX_TOOL_RESULT_CHARS = 20_000
 MIN_MAX_TOOL_RESULT_CHARS = 512
 MAX_TOOL_RESULT_CHARS_CEILING = 1_000_000
+DEFAULT_MAX_TOOL_ARGUMENT_CHARS = 20_000
+MIN_MAX_TOOL_ARGUMENT_CHARS = 512
+MAX_TOOL_ARGUMENT_CHARS_CEILING = 1_000_000
 
 
 def validate_max_tool_calls_per_turn(value: int) -> int:
@@ -45,6 +48,73 @@ def validate_max_tool_result_chars(value: int) -> int:
             f"{MAX_TOOL_RESULT_CHARS_CEILING}"
         )
     return value
+
+
+def validate_max_tool_argument_chars(value: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("max_tool_argument_chars must be an integer")
+    if not MIN_MAX_TOOL_ARGUMENT_CHARS <= value <= MAX_TOOL_ARGUMENT_CHARS_CEILING:
+        raise ValueError(
+            "max_tool_argument_chars must be between "
+            f"{MIN_MAX_TOOL_ARGUMENT_CHARS} and "
+            f"{MAX_TOOL_ARGUMENT_CHARS_CEILING}"
+        )
+    return value
+
+
+def serialize_arguments(arguments: dict) -> str:
+    """Serialize tool arguments for size accounting.
+
+    ``default=str`` keeps exotic scripted values measurable instead
+    of crashing the recording path; model-supplied arguments are
+    already JSON values.
+    """
+    return json.dumps(
+        arguments,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        default=str,
+    )
+
+
+def summarize_arguments(
+    arguments: dict, limit: int
+) -> tuple[dict, int | None]:
+    """Return the recorded copy of ``arguments`` and its original size.
+
+    Arguments whose serialized form fits ``limit`` are recorded
+    verbatim and the size is ``None``.  Oversized arguments are
+    recorded as an explicit summary marker (original size, limit,
+    argument count, and a bounded preview) whose own serialized
+    form also fits ``limit``, so a summary is never mistaken for
+    the complete arguments and never re-expands a record.  This
+    bounds only the recorded copy; callers keep the complete
+    in-memory arguments for execution.
+    """
+    serialized = serialize_arguments(arguments)
+    if len(serialized) <= limit:
+        return arguments, None
+    summary: dict[str, object] = {
+        "__truncated__": True,
+        "original_chars": len(serialized),
+        "limit_chars": limit,
+        "argument_count": len(arguments),
+        "preview": "",
+    }
+    overhead = len(serialize_arguments(summary))  # type: ignore[arg-type]
+    preview_budget = max(0, limit - overhead)
+    # JSON escaping can expand preview characters; shrink until the
+    # summary itself fits the limit.
+    preview = serialized[:preview_budget]
+    while preview:
+        summary["preview"] = preview
+        excess = len(serialize_arguments(summary)) - limit  # type: ignore[arg-type]
+        if excess <= 0:
+            break
+        preview = preview[: max(0, len(preview) - excess)]
+    summary["preview"] = preview
+    return summary, len(serialized)
 
 
 def truncate_text(text: str, limit: int, *, label: str) -> str:
@@ -123,7 +193,10 @@ APPROVAL_PAUSE_DROPPED_MESSAGE = (
 
 
 def approval_pause_dropped_steps(
-    calls: list[ToolCall], first_step_number: int
+    calls: list[ToolCall],
+    first_step_number: int,
+    *,
+    max_argument_chars: int = DEFAULT_MAX_TOOL_ARGUMENT_CHARS,
 ) -> list[ToolExecutionStep]:
     """Record calls left over when a turn pauses for approval.
 
@@ -138,7 +211,9 @@ def approval_pause_dropped_steps(
             step=first_step_number + index,
             tool_call_id=call.id,
             tool=call.name,
-            arguments=call.arguments,
+            arguments=summarize_arguments(
+                call.arguments, max_argument_chars
+            )[0],
             status="cancelled",
             error_code=APPROVAL_PAUSE_DROPPED_ERROR_CODE,
             error_message=APPROVAL_PAUSE_DROPPED_MESSAGE,
@@ -250,6 +325,7 @@ async def execute_tool_call(
     allowed_tools: frozenset[str],
     logger: logging.Logger,
     max_result_chars: int = DEFAULT_MAX_TOOL_RESULT_CHARS,
+    max_argument_chars: int = DEFAULT_MAX_TOOL_ARGUMENT_CHARS,
 ) -> tuple[ToolExecutionStep, Message]:
     started = perf_counter()
     status = "completed"
@@ -272,8 +348,29 @@ async def execute_tool_call(
                 # human reviewed it.  Raising here yields a failed
                 # step fed back to the model, with no approval created.
                 spec.validated_values(call.arguments)
-                error_code = "APPROVAL_REQUIRED"
-                error_message = "human approval is required before execution"
+                if (
+                    len(serialize_arguments(call.arguments))
+                    > max_argument_chars
+                ):
+                    # Parked arguments are the execution source after
+                    # human review, so they are never summarized:
+                    # oversized approval arguments fail here instead
+                    # of parking, and the model must shrink them.
+                    # Any approval that does park therefore stores
+                    # complete arguments within the limit and later
+                    # executes exactly what was approved.
+                    error_code = "TOOL_ARGUMENTS_TOO_LARGE"
+                    error_message = (
+                        "tool arguments exceed the "
+                        f"{max_argument_chars}-character limit for "
+                        "approval-required tools; shrink the "
+                        "arguments and retry"
+                    )
+                else:
+                    error_code = "APPROVAL_REQUIRED"
+                    error_message = (
+                        "human approval is required before execution"
+                    )
             else:
                 raw_result = await registry.execute_async(
                     call.name,
@@ -327,11 +424,26 @@ async def execute_tool_call(
         status = "failed"
 
     duration_ms = round((perf_counter() - started) * 1000, 3)
+    # Only the recorded copy is bounded.  A valid non-approval tool
+    # above already executed with the complete in-memory arguments;
+    # invalid, unknown, and not-allowed calls never executed.
+    recorded_arguments, original_argument_chars = summarize_arguments(
+        call.arguments, max_argument_chars
+    )
+    if original_argument_chars is not None:
+        log_text_truncated(
+            logger,
+            event="agent.tool_arguments.truncated",
+            request_id=request_id,
+            original_chars=original_argument_chars,
+            limit=max_argument_chars,
+            tool=call.name,
+        )
     step = ToolExecutionStep(
         step=step_number,
         tool_call_id=call.id,
         tool=call.name,
-        arguments=call.arguments,
+        arguments=recorded_arguments,
         status=status,
         result=result,
         error_code=error_code,
@@ -349,8 +461,10 @@ async def execute_tool_call(
                 "status": step.status,
                 "error_code": step.error_code,
                 "duration_ms": step.duration_ms,
-                "argument_keys": sorted(step.arguments),
-                "argument_count": len(step.arguments),
+                "argument_keys": [
+                    key[:64] for key in sorted(call.arguments)[:32]
+                ],
+                "argument_count": len(call.arguments),
             },
             ensure_ascii=False,
             separators=(",", ":"),
