@@ -84,13 +84,14 @@ class FakeMcpClient:
 
 
 def make_app(tmp_path, *, model=None, registry=None, repository=None,
-             shutdown_timeout=30.0):
+             shutdown_timeout=30.0, api_token=None):
     return create_app(
         Settings(
             model_mode="mock",
             database_path=str(tmp_path / "agent.db"),
             knowledge_dir=str(tmp_path),
             shutdown_timeout_seconds=shutdown_timeout,
+            api_token=api_token,
         ),
         model_client=model or MockModelClient(),
         tool_registry=registry,
@@ -344,6 +345,66 @@ def test_new_work_refused_once_shutdown_begins(tmp_path):
     # Read-only liveness still answers; nothing was persisted.
     assert health.status_code == 200
     assert repository.list_task_summaries(limit=10, offset=0)[0] == []
+
+
+def test_readiness_fails_once_shutdown_begins(tmp_path):
+    # During the drain window dependencies still look healthy,
+    # but new agent work is refused -- readiness must flip so
+    # an orchestrator stops routing traffic here, while
+    # liveness stays up (no restart loop).
+    async def exercise():
+        application = make_app(tmp_path)
+        async with application.router.lifespan_context(application):
+            async with http_client(application) as client:
+                before = await client.get("/ready")
+                await application.state.in_flight_tracker.drain(0)
+                during = await client.get("/ready")
+                health = await client.get("/health")
+                agent = await client.post(
+                    "/agent", json={"text": "hi"}
+                )
+        return before, during, health, agent
+
+    before, during, health, agent = asyncio.run(exercise())
+    assert before.status_code == 200
+    assert before.json()["checks"]["shutdown"] == "ok"
+    assert during.status_code == 503
+    body = during.json()
+    assert body["status"] == "not_ready"
+    assert body["checks"]["shutdown"] == "error"
+    # Dependencies were fine; shutdown alone flipped readiness.
+    assert body["checks"]["database"] == "ok"
+    assert body["checks"]["model"] == "ok"
+    assert body["error"]["code"] == "NOT_READY"
+    assert health.status_code == 200
+    assert agent.status_code == 503
+    assert agent.json()["error"]["code"] == "SERVICE_SHUTTING_DOWN"
+
+
+def test_readiness_shutdown_still_behind_auth(tmp_path):
+    # Auth runs outside the readiness answer: an unauthenticated
+    # probe during shutdown gets 401, not the readiness state.
+    async def exercise():
+        application = make_app(tmp_path, api_token="probe-token")
+        async with application.router.lifespan_context(application):
+            await application.state.in_flight_tracker.drain(0)
+            async with http_client(application) as client:
+                anonymous = await client.get("/ready")
+                authed = await client.get(
+                    "/ready",
+                    headers={
+                        "Authorization": "Bearer probe-token"
+                    },
+                )
+                health = await client.get("/health")
+        return anonymous, authed, health
+
+    anonymous, authed, health = asyncio.run(exercise())
+    assert anonymous.status_code == 401
+    assert authed.status_code == 503
+    assert authed.json()["checks"]["shutdown"] == "error"
+    assert "probe-token" not in authed.text
+    assert health.status_code == 200
 
 
 def test_streaming_run_is_tracked_and_cancelled(tmp_path):
