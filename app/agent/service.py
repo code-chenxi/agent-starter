@@ -191,6 +191,12 @@ class AgentService:
 
     @staticmethod
     def error_for(run: AgentRunResult) -> ErrorSpec | None:
+        if run.stopped_reason == "approval_required":
+            # The run is paused for human review, not failed.  An earlier
+            # tool step may have failed before the model chose an action
+            # that needs approval; that history must not swallow the
+            # pending approval in either transport.
+            return None
         for step in run.steps:
             if step.error_code and step.status != "pending_approval":
                 return agent_step_error_spec(step.error_code)
