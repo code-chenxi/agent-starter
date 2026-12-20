@@ -64,6 +64,33 @@ class AgentTaskRecord(BaseModel):
     finished_at: datetime | None = None
 
 
+class TaskListSummaryRecord(BaseModel):
+    """Task summary for the operator task list.
+
+    Deliberately has no ``input_text``, ``output_text``,
+    ``error_message``, or ``steps`` field: the list query never
+    reads those columns, so a cross-conversation listing cannot
+    leak raw tool arguments, tool results, or full input/output
+    text.  It carries the outcome metadata an operator scans by:
+    status, ``error_code``, token ``usage``, ``model_calls``,
+    and the lifecycle timestamps.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    conversation_id: str
+    request_id: str
+    status: TaskStatus
+    error_code: str | None = None
+    usage: dict[str, int] = Field(default_factory=dict)
+    model_calls: int = Field(default=0, ge=0)
+    created_at: datetime
+    updated_at: datetime
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+
+
 class ToolApprovalRecord(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
