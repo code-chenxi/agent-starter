@@ -310,10 +310,85 @@ def test_pricing_rejects_non_finite_rates(field, value):
 
 def test_calculate_cost_rejects_overflow_from_finite_pricing():
     pricing = EvaluationPricing(prompt_per_million=1e308)
-    usage = ModelUsage(prompt_tokens=1_000_000)
+    # 1e9 tokens at 1e308 per million is a true 1e311 overflow;
+    # 1e6 tokens would cost a finite 1e308 once scaled first.
+    usage = ModelUsage(prompt_tokens=1_000_000_000)
 
-    with pytest.raises(ValueError, match="finite"):
+    with pytest.raises(ValueError, match="finite float range"):
         calculate_cost(usage, pricing)
+
+
+def test_calculate_cost_finite_huge_cost_survives_intermediate_scaling():
+    # 10 tokens at 1e308 per million costs a finite 1e303; the
+    # unscaled product 10 * 1e308 overflowed to inf first.
+    pricing = EvaluationPricing(
+        prompt_per_million=1e308,
+        completion_per_million=0,
+    )
+
+    assert calculate_cost(
+        ModelUsage(prompt_tokens=10), pricing
+    ) == pytest.approx(1e303)
+
+
+def test_calculate_cost_huge_token_count_is_classified_not_overflow_error():
+    with pytest.raises(ValueError, match="finite float range"):
+        calculate_cost(
+            ModelUsage(prompt_tokens=10**400),
+            EvaluationPricing(prompt_per_million=1.0),
+        )
+    # A zero rate makes the true cost exactly zero, however
+    # large the stored token count is.
+    assert (
+        calculate_cost(
+            ModelUsage(
+                prompt_tokens=10**400,
+                completion_tokens=10**400,
+            ),
+            EvaluationPricing(
+                prompt_per_million=0,
+                completion_per_million=0,
+            ),
+        )
+        == 0.0
+    )
+    # Zero tokens likewise cost zero at any finite rate.
+    assert (
+        calculate_cost(
+            ModelUsage(),
+            EvaluationPricing(prompt_per_million=1e308),
+        )
+        == 0.0
+    )
+
+
+def test_summarize_results_total_cost_overflow_is_classified():
+    def result(task_id, cost_usd):
+        return TaskEvaluationResult(
+            id=task_id,
+            category="simple",
+            scenario="normal",
+            input="hello",
+            passed=True,
+            status_match=True,
+            error_code_match=True,
+            tool_selection_match=True,
+            arguments_match=True,
+            result_match=True,
+            expected_status="completed",
+            actual_status="completed",
+            latency_ms=1.0,
+            cost_usd=cost_usd,
+        )
+
+    # Each per-task cost is finite, but their total overflows;
+    # that must surface as the classified ValueError, not a raw
+    # pydantic ValidationError from EvaluationMetrics.
+    with pytest.raises(ValueError, match="finite float range"):
+        summarize_results(
+            [result("a", 1e308), result("b", 1e308)],
+            EvaluationPricing(),
+        )
 
 
 @pytest.mark.parametrize(
