@@ -19,16 +19,26 @@ from app.persistence.models import (
     ToolIdempotencyRecord,
 )
 from app.persistence.repository import (
-    ConversationBusyError,
     MAX_PAGINATION_OFFSET,
+    MAX_RETENTION_DAYS,
+    ConversationBusyError,
     PersistenceError,
     SQLiteRepository,
+    validate_retention_days,
+)
+from app.persistence.retention import (
+    PruneReport,
+    RetentionError,
+    prune_database,
 )
 
 __all__ = [
     "MAX_PAGINATION_OFFSET",
+    "MAX_RETENTION_DAYS",
     "BackupError",
     "BackupReport",
+    "PruneReport",
+    "RetentionError",
     "AgentTaskRecord",
     "ApprovalListSummaryRecord",
     "ApprovalSummaryRecord",
@@ -42,6 +52,8 @@ __all__ = [
     "ToolApprovalRecord",
     "ToolIdempotencyRecord",
     "backup_database",
+    "prune_database",
     "restore_database",
+    "validate_retention_days",
     "verify_database",
 ]
