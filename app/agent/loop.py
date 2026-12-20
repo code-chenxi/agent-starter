@@ -12,16 +12,20 @@ from pydantic import ValidationError
 from app.agent.models import AgentEvent, AgentRunResult, ToolExecutionStep
 from app.agent.runtime import (
     DEFAULT_MAX_TOOL_CALLS_PER_TURN,
+    DEFAULT_MAX_TOOL_RESULT_CHARS,
     AgentModelCallError,
     add_usage,
     approval_pause_dropped_steps,
     cap_tool_calls,
     chunk_text,
     execute_tool_call,
+    log_text_truncated,
     log_tool_calls_dropped_approval_pause,
     log_tool_calls_truncated,
     tool_call_truncation_notice,
+    truncate_text,
     validate_max_tool_calls_per_turn,
+    validate_max_tool_result_chars,
 )
 from app.models.base import (
     Message,
@@ -60,6 +64,7 @@ class AgentLoop:
         *,
         max_steps: int = 6,
         max_tool_calls_per_turn: int = DEFAULT_MAX_TOOL_CALLS_PER_TURN,
+        max_tool_result_chars: int = DEFAULT_MAX_TOOL_RESULT_CHARS,
         allowed_tools: Iterable[str] | None = None,
     ) -> None:
         if not 1 <= max_steps <= 20:
@@ -69,6 +74,9 @@ class AgentLoop:
         self.max_steps = max_steps
         self.max_tool_calls_per_turn = validate_max_tool_calls_per_turn(
             max_tool_calls_per_turn
+        )
+        self.max_tool_result_chars = validate_max_tool_result_chars(
+            max_tool_result_chars
         )
         self.allowed_tools = frozenset(
             registry.names() if allowed_tools is None else allowed_tools
@@ -143,6 +151,23 @@ class AgentLoop:
                 ) from exc
             model_calls += 1
             total_usage = add_usage(total_usage, response.usage)
+            if response.content is not None:
+                bounded_content = truncate_text(
+                    response.content,
+                    self.max_tool_result_chars,
+                    label="model content",
+                )
+                if len(bounded_content) != len(response.content):
+                    log_text_truncated(
+                        logger,
+                        event="agent.model_content.truncated",
+                        request_id=active_request_id,
+                        original_chars=len(response.content),
+                        limit=self.max_tool_result_chars,
+                    )
+                    response = response.model_copy(
+                        update={"content": bounded_content}
+                    )
 
             if not response.tool_calls:
                 result = AgentRunResult(
@@ -327,4 +352,5 @@ class AgentLoop:
             registry=self.registry,
             allowed_tools=self.allowed_tools,
             logger=logger,
+            max_result_chars=self.max_tool_result_chars,
         )
