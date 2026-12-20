@@ -320,18 +320,27 @@ class SQLiteRepository:
         conversation_id: str,
         *,
         limit: int = 500,
+        offset: int = 0,
     ) -> list[StoredMessage]:
         safe_limit = min(max(limit, 1), 2000)
+        safe_offset = max(offset, 0)
         rows = self._fetch_all(
             """
             SELECT * FROM messages
             WHERE conversation_id = ?
             ORDER BY created_at ASC, rowid ASC
-            LIMIT ?
+            LIMIT ? OFFSET ?
             """,
-            (conversation_id, safe_limit),
+            (conversation_id, safe_limit, safe_offset),
         )
         return [self._message_from_row(row) for row in rows]
+
+    def count_messages(self, conversation_id: str) -> int:
+        row = self._fetch_one(
+            "SELECT COUNT(*) AS total FROM messages WHERE conversation_id = ?",
+            (conversation_id,),
+        )
+        return int(row["total"]) if row else 0
 
     def prepare_execution(
         self,
@@ -566,16 +575,35 @@ class SQLiteRepository:
         )
         return self._task_from_row(row) if row else None
 
-    def list_tasks(self, conversation_id: str) -> list[AgentTaskRecord]:
+    def list_tasks(
+        self,
+        conversation_id: str,
+        *,
+        limit: int = 500,
+        offset: int = 0,
+    ) -> list[AgentTaskRecord]:
+        safe_limit = min(max(limit, 1), 2000)
+        safe_offset = max(offset, 0)
         rows = self._fetch_all(
             """
             SELECT * FROM agent_tasks
             WHERE conversation_id = ?
             ORDER BY created_at ASC, rowid ASC
+            LIMIT ? OFFSET ?
+            """,
+            (conversation_id, safe_limit, safe_offset),
+        )
+        return [self._task_from_row(row) for row in rows]
+
+    def count_tasks(self, conversation_id: str) -> int:
+        row = self._fetch_one(
+            """
+            SELECT COUNT(*) AS total FROM agent_tasks
+            WHERE conversation_id = ?
             """,
             (conversation_id,),
         )
-        return [self._task_from_row(row) for row in rows]
+        return int(row["total"]) if row else 0
 
     def create_approval_for_task(
         self,
