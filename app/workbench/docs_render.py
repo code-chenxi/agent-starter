@@ -20,6 +20,7 @@ from __future__ import annotations
 import html
 import re
 import shutil
+import struct
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote, unquote
 
@@ -58,6 +59,86 @@ def _slug(text: str, seen: dict[str, int]) -> str:
     count = seen.get(slug, 0)
     seen[slug] = count + 1
     return slug if count == 0 else f"{slug}-{count}"
+
+
+def _image_size(path: Path) -> tuple[int, int] | None:
+    """Pixel size of a local PNG/JPEG/GIF/WebP, for CLS-free <img>."""
+    try:
+        data = path.read_bytes()[:65536]
+    except OSError:
+        return None
+    try:
+        if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+            return struct.unpack(">II", data[16:24])
+        if data[:6] in (b"GIF87a", b"GIF89a") and len(data) >= 10:
+            return struct.unpack("<HH", data[6:10])
+        if data[:4] == b"RIFF" and data[8:12] == b"WEBP" and len(data) >= 30:
+            if data[12:16] == b"VP8X":
+                w = int.from_bytes(data[24:27], "little") + 1
+                h = int.from_bytes(data[27:30], "little") + 1
+                return w, h
+            return None
+        if data[:2] == b"\xff\xd8":  # JPEG: scan for SOF marker
+            i = 2
+            while i + 9 < len(data):
+                if data[i] != 0xFF:
+                    i += 1
+                    continue
+                marker = data[i + 1]
+                if marker in (0xC0, 0xC1, 0xC2):
+                    h, w = struct.unpack(">HH", data[i + 5:i + 9])
+                    return w, h
+                length = struct.unpack(">H", data[i + 2:i + 4])[0]
+                i += 2 + length
+    except (struct.error, IndexError):
+        return None
+    return None
+
+
+_HEADING_CACHE: dict[str, list[tuple[str, str]]] = {}
+
+
+def heading_anchor(md_relpath: str, label: str) -> str | None:
+    """Anchor slug of the heading matching ``label`` in a docs file.
+
+    Sub-topic labels come from detailed-doc headings, sometimes with
+    numbering added or dropped; match on normalized text so search
+    and mindmap links land on the section, not just the page.
+    """
+    if md_relpath not in _HEADING_CACHE:
+        seen: dict[str, int] = {}
+        headings: list[tuple[str, str]] = []
+        try:
+            text = (_REPO_ROOT / md_relpath).read_text(
+                encoding="utf-8", errors="ignore"
+            )
+        except OSError:
+            text = ""
+        for line in text.splitlines():
+            match = re.match(r"^#{1,6}\s+(.+)$", line)
+            if match:
+                title = re.sub(r"[*`]", "", match.group(1)).strip()
+                headings.append((title, _slug(title, seen)))
+        _HEADING_CACHE[md_relpath] = headings
+
+    def norm(value: str) -> str:
+        value = re.sub(r"^\d+(?:\.\d+)?\s*[.、]?\s*", "", value.strip())
+        return re.sub(r"[\s`*_：:，,。()（）\-—/]", "", value.lower())
+
+    target = norm(re.sub(r"^\d+\s+", "", label))
+    if not target:
+        return None
+    headings = _HEADING_CACHE[md_relpath]
+    for title, slug in headings:
+        if norm(title) == target:
+            return slug
+    for title, slug in headings:
+        normalized = norm(title)
+        if len(target) >= 3 and (
+            target in normalized or normalized in target
+        ):
+            return slug
+    return None
 
 
 class _Renderer:
@@ -132,7 +213,27 @@ class _Renderer:
             elif match.group(4) is not None:
                 src = html.escape(self.resolve(match.group(4)), quote=True)
                 alt = html.escape(match.group(3), quote=True)
-                out.append(f'<img src="{src}" alt="{alt}" loading="lazy">')
+                dims = ""
+                target = match.group(4)
+                if not re.match(r"^[a-z][a-z0-9+.-]*://", target):
+                    joined = PurePosixPath(
+                        PurePosixPath(self.source).parent,
+                        unquote(target.partition("#")[0]),
+                    )
+                    parts: list[str] = []
+                    for part in joined.parts:
+                        if part == "..":
+                            if parts:
+                                parts.pop()
+                        elif part not in (".", ""):
+                            parts.append(part)
+                    size = _image_size(_REPO_ROOT.joinpath(*parts))
+                    if size:
+                        dims = f' width="{size[0]}" height="{size[1]}"'
+                out.append(
+                    f'<img src="{src}" alt="{alt}"{dims} '
+                    f'loading="lazy" decoding="async">'
+                )
             elif match.group(6) is not None:
                 href = html.escape(self.resolve(match.group(6)), quote=True)
                 label = self.inline(match.group(5))
@@ -340,14 +441,16 @@ class _Renderer:
 
 _CHROME_STRINGS = {
     "zh": {
-        "home": "学习台", "mindmap": "学习思维导图", "docs": "文档",
+        "home": "学习台", "mindmap": "学习思维导图", "notes": "学习笔记",
+        "docs": "文档",
         "repo": "仓库", "toc": "本页目录", "prev": "上一篇",
         "next": "下一篇", "back": "返回学习台", "dark": "深色",
         "light": "浅色", "lang": "EN", "source": "源文件",
         "menu": "菜单", "nav": "文档导航",
     },
     "en": {
-        "home": "Learning hub", "mindmap": "Mindmap", "docs": "Docs",
+        "home": "Learning hub", "mindmap": "Mindmap", "notes": "Notes",
+        "docs": "Docs",
         "repo": "Repository", "toc": "On this page", "prev": "Previous",
         "next": "Next", "back": "Back to hub", "dark": "Dark",
         "light": "Light", "lang": "中文", "source": "Source",
@@ -367,7 +470,8 @@ _DOC_CSS = """
 --muted:#a1a1aa;--border:#27272a;--accent:#60a5fa;--code-bg:#141416;
 --quote-bg:#101012;--shadow:0 1px 2px rgba(0,0,0,.4)}}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
+html{scroll-behavior:smooth;scroll-padding-top:76px;scrollbar-gutter:stable;
+overflow-anchor:none}
 body{margin:0;background:var(--bg);color:var(--text);
 font:400 15.5px/1.75 "JetBrains Mono","Noto Sans SC","PingFang SC",
 "Microsoft YaHei",ui-monospace,monospace;
@@ -392,18 +496,19 @@ background:var(--surface);color:var(--text);border-radius:8px;
 padding:5px 11px;cursor:pointer;box-shadow:var(--shadow)}
 .theme-toggle:hover{background:var(--surface-2)}
 .menu-toggle{display:none}
-.layout{display:grid;grid-template-columns:280px minmax(0,800px) 224px;gap:36px;
-justify-content:center;max-width:1480px;margin:0 auto;padding:32px 24px 72px}
+.layout{display:grid;grid-template-columns:300px minmax(0,800px) 292px;gap:32px;
+justify-content:center;max-width:1580px;margin:0 auto;padding:32px 24px 72px}
 .side-nav{position:sticky;top:72px;align-self:start;
 height:calc(100vh - 96px);overflow-y:auto;overscroll-behavior:contain;
 font-size:13px;line-height:1.55;padding:2px 10px 24px 2px;
-scrollbar-width:thin;border-right:1px solid var(--border)}
+scrollbar-width:thin;scrollbar-gutter:stable;border-right:1px solid var(--border)}
 .side-nav h2{font-size:11.5px;font-weight:700;color:var(--muted);
 text-transform:uppercase;letter-spacing:.08em;margin:2px 0 12px}
 .side-nav details{margin:1px 0}
 .side-nav summary{cursor:pointer;list-style:none;padding:5px 8px;
 border-radius:8px;font-weight:600;color:var(--text);display:flex;
-align-items:center;gap:6px}
+align-items:center;gap:6px;white-space:nowrap;overflow:hidden;
+text-overflow:ellipsis}
 .side-nav summary::-webkit-details-marker{display:none}
 .side-nav summary::before{content:"›";color:var(--muted);font-size:15px;
 line-height:1;transition:transform .15s ease;flex:none}
@@ -412,24 +517,30 @@ line-height:1;transition:transform .15s ease;flex:none}
 .side-nav .nav-children{margin-left:13px;padding-left:9px;
 border-left:1px solid var(--border)}
 .side-nav a{display:block;padding:4px 8px;border-radius:8px;color:var(--muted);
-overflow-wrap:anywhere}
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side-nav a:hover{color:var(--text);background:var(--surface-2);
 text-decoration:none}
 .side-nav a.active{color:var(--accent);background:
 color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
 .nav-overlay{display:none}
 .toc{position:sticky;top:80px;align-self:start;
-max-height:calc(100vh - 104px);overflow:auto;font-size:13px;line-height:1.6;
-padding-right:6px;scrollbar-width:thin}
+max-height:calc(100vh - 104px);overflow:auto;font-size:13px;line-height:1.5;
+padding-right:6px;scrollbar-width:thin;scrollbar-gutter:stable}
 .toc h2{font-size:11.5px;font-weight:700;color:var(--muted);
 text-transform:uppercase;letter-spacing:.08em;margin:2px 0 12px}
 .toc ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
-.toc li{margin:0}
-.toc a{display:block;padding:3px 0 3px 14px;margin-left:-1px;color:var(--muted);
-border-left:2px solid transparent}
+.toc li{margin:2px 0}
+.toc a{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+overflow:hidden;padding:5px 8px 5px 16px;margin-left:-1px;color:var(--muted);
+border-left:2px solid transparent;border-radius:0 8px 8px 0;
+overflow-wrap:anywhere}
 .toc a:hover{color:var(--text);text-decoration:none;border-left-color:var(--accent)}
-.toc .lvl3 a{padding-left:28px;font-size:12.5px}
+.toc a.active{color:var(--text);border-left-color:var(--accent);
+background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.toc .lvl3 a{padding-left:32px;font-size:12.5px}
 article{min-width:0;max-width:800px}
+article h1,article h2,article h3,article h4,article h5,article h6{
+scroll-margin-top:76px}
 article>*:first-child{margin-top:0}
 article h1{font-size:29px;font-weight:700;line-height:1.35;
 letter-spacing:-.01em;margin:6px 0 22px}
@@ -466,7 +577,8 @@ article blockquote{margin:0 0 18px;padding:12px 18px;color:var(--muted);
 background:var(--quote-bg);border-left:3px solid var(--accent);
 border-radius:0 10px 10px 0}
 article blockquote p:last-child{margin-bottom:0}
-article img{max-width:100%;border-radius:10px;border:1px solid var(--border)}
+article img{max-width:100%;height:auto;border-radius:10px;
+border:1px solid var(--border)}
 article hr{border:none;border-top:1px solid var(--border);margin:32px 0}
 article details{border:1px solid var(--border);border-radius:12px;
 padding:12px 18px;margin:0 0 16px;background:var(--surface);
@@ -485,7 +597,7 @@ color:var(--text);line-height:1.55}
 .pager a:last-child{text-align:right}
 .pager span[data-i18n]{color:var(--muted);font-size:12px}
 .crumb{font-size:12.5px;color:var(--muted);margin:0 0 18px;word-break:break-all}
-@media (max-width:1240px){.layout{grid-template-columns:264px minmax(0,800px)}
+@media (max-width:1380px){.layout{grid-template-columns:264px minmax(0,800px)}
 .toc{display:none}}
 @media (max-width:900px){.layout{grid-template-columns:minmax(0,800px);
 padding:28px 18px 56px}.toc{display:none}
@@ -543,10 +655,43 @@ document.querySelectorAll('.side-nav a').forEach(function(a){
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape')document.body.classList.remove('nav-open');});
 var active=document.querySelector('.side-nav a.active');
-if(active&&innerWidth>900)active.scrollIntoView({block:'center'});
+if(active&&innerWidth>900){var nav=document.getElementById('side-nav');
+  if(nav)nav.scrollTop+=active.getBoundingClientRect().top-
+    nav.getBoundingClientRect().top-nav.clientHeight/2;}
+var tocLinks={};
+document.querySelectorAll('.toc a[href^="#"]').forEach(function(a){
+  tocLinks[decodeURIComponent(a.getAttribute('href').slice(1))]=a;});
+var tocHeadings=Object.keys(tocLinks).map(function(id){
+  return document.getElementById(id);}).filter(Boolean);
+if(tocHeadings.length&&'IntersectionObserver' in window){
+  var tocObserver=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(!entry.isIntersecting)return;
+      Object.values(tocLinks).forEach(function(a){
+        a.classList.remove('active');a.removeAttribute('aria-current');});
+      var link=tocLinks[entry.target.id];
+      if(link){link.classList.add('active');
+        link.setAttribute('aria-current','true');}
+    });},{rootMargin:'-76px 0px -70% 0px'});
+  tocHeadings.forEach(function(h){tocObserver.observe(h);});
+}
 apply();
 })();
 """
+
+
+def _short_nav_label(title: str, filename: str) -> str:
+    """Menu label without group-redundant prefixes / checklist suffix."""
+    label = re.sub(r"（清单[^）]*）", "", title)
+    label = re.sub(r"⭐.*$", "", label).strip()
+    label = re.sub(
+        r"^阶段\s*\d+-\d+\s*(?:详细版|提炼版)?\s*[：:]\s*", "", label
+    )
+    label = re.sub(r"^(?:详细版|提炼版)\s*[：:]\s*", "", label)
+    number = re.match(r"(\d+)[-_]", filename)
+    if number and not label.startswith(number.group(1)):
+        label = f"{number.group(1)} {label}"
+    return label.strip() or title
 
 
 class _NavNode:
@@ -557,8 +702,10 @@ class _NavNode:
         label: str,
         page: str | None = None,
         children: list["_NavNode"] | None = None,
+        title: str | None = None,
     ) -> None:
         self.label = label
+        self.title = title or label  # full title, for the tooltip
         self.page = page  # Pages-root-relative path, leaves only
         self.children = children or []
 
@@ -582,7 +729,9 @@ def _build_nav_tree(
         if path is None:
             return None
         included.add(rel)
-        return _NavNode(label or titles[path], doc_page_relpath(rel))
+        full = titles[path]
+        short = label or _short_nav_label(full, path.name)
+        return _NavNode(short, doc_page_relpath(rel), title=full)
 
     def leaves(prefix: str) -> list[_NavNode]:
         nodes = []
@@ -657,7 +806,8 @@ def _nav_html(tree: list[_NavNode], current_page: str, up: str) -> str:
             active = node.page == current_page
             cls = ' class="active" aria-current="page"' if active else ""
             return (
-                f'<a href="{up}{quote(node.page)}"{cls}>'
+                f'<a href="{up}{quote(node.page)}"{cls} '
+                f'title="{html.escape(node.title, quote=True)}">'
                 f"{html.escape(node.label)}</a>"
             )
         opened = " open" if node.contains(current_page) else ""
@@ -688,7 +838,8 @@ def _page_html(
     depth = len(PurePosixPath(doc_page_relpath(source_rel)).parts) - 1
     up = "../" * depth
     toc_items = "".join(
-        f'<li class="lvl{level}"><a href="#{slug}">'
+        f'<li class="lvl{level}"><a href="#{slug}" '
+        f'title="{html.escape(text, quote=True)}">'
         f"{html.escape(text)}</a></li>"
         for level, text, slug in toc
         if level >= 2
@@ -723,7 +874,9 @@ def _page_html(
 <title>{html.escape(title)} · agent-starter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<script>try{{var t=localStorage.getItem('workbench-theme');if(t)document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
 <style>{_DOC_CSS}</style>
 </head>
 <body>
@@ -735,6 +888,7 @@ def _page_html(
   <nav class="top-nav">
     <a href="{up}index.html" data-i18n="home">学习台</a>
     <a href="{up}mindmap/" data-i18n="mindmap">学习思维导图</a>
+    <a href="{up}docs/learning/README.html" data-i18n="notes">学习笔记</a>
     <a href="{up}docs/README.html" data-i18n="docs">文档</a>
     <a href="https://github.com/code-chenxi/agent-starter" data-i18n="repo">仓库</a>
     <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
