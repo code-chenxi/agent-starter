@@ -63,13 +63,38 @@ path.edge{fill:none;stroke-width:1.8;opacity:.55}
 *::-webkit-scrollbar-thumb{background:rgba(120,120,130,.3);border-radius:3px}
 *::-webkit-scrollbar-thumb:hover{background:rgba(120,120,130,.55)}
 *::-webkit-scrollbar-track{background:transparent}
+
+.nav-burger{display:none;font-size:18px;min-width:44px;min-height:44px;
+align-items:center;justify-content:center;margin-left:auto}
+#world{will-change:transform}
+@media(min-width:641px) and (max-width:1024px){
+.site-header{gap:14px;padding:0 16px}
+.top-nav{gap:14px;font-size:13px}
+.header-search{max-width:260px}
+.node .toggle{width:24px;height:24px}
+#tabs{padding:0 12px}}
+@media(max-width:640px){
+.site-header{overflow:visible;gap:10px;padding:0 12px}
+.nav-burger{display:inline-flex}
+.top-nav{display:none;position:absolute;top:100%;right:10px;z-index:60;
+flex-direction:column;align-items:stretch;gap:2px;min-width:200px;
+padding:8px;background:var(--surface);border:1px solid var(--border);
+border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+body.menu-open .top-nav{display:flex}
+.top-nav a,.top-nav button{display:flex;align-items:center;
+min-height:44px;padding:8px 12px;border-radius:8px;font-size:14.5px;
+box-shadow:none;border-color:transparent}
+#tabs button{min-height:40px}
+.node .toggle{width:26px;height:26px;font-size:14px}
+#panel{left:12px;right:12px;bottom:12px;width:auto}}
 </style>
 </head>
 <body>
 <header class="site-header">
 <a class="brand" href="../"><span class="brand-mark">AS</span><span>Agent Starter</span><span class="brand-badge" id="badge">学习台</span></a>
 <form class="header-search" action="../index.html" method="get" role="search"><input id="site-search" name="q" type="search" placeholder="搜清单、知识点、文档…（ / ）" autocomplete="off" aria-label="搜索学习内容"></form>
-<nav class="top-nav">
+<button class="nav-burger" id="nav-burger" type="button" aria-label="菜单" aria-expanded="false">☰</button>
+<nav class="top-nav" id="top-nav">
 <a href="./" id="nav-mindmap" aria-current="page">思维导图</a>
 <a href="../docs/learning/README.html" id="notes">学习笔记</a>
 <a href="../board/" id="board">项目看板</a>
@@ -181,7 +206,7 @@ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
 if(pinch&&pointers.size===2){const[a,b]=[...pointers.values()];
 const nk=Math.min(2.2,Math.max(.12,pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));
 view.x=pinch.cx-(pinch.cx-pinch.vx)*(nk/pinch.k);
-view.y=pinch.cy-(pinch.cy-pinch.vy)*(nk/pinch.k);view.k=nk;apply();return}
+view.y=pinch.cy-(pinch.cy-pinch.vy)*(nk/pinch.k);view.k=nk;scheduleApply();return}
 if(drag){view.x=e.clientX-drag.x;view.y=e.clientY-drag.y;apply()}};
 const endPointer=e=>{pointers.delete(e.pointerId);
 if(pointers.size<2)pinch=null;
@@ -207,6 +232,17 @@ document.getElementById('theme').textContent=document.documentElement.dataset.th
 document.getElementById('lang-toggle').onclick=()=>{mlang=mlang==='en'?'zh':'en';localStorage.setItem('workbench-lang',mlang);applyMlang()};
 applyMlang();
 switchView('big');
+
+let applyQueued=false;
+function scheduleApply(){if(applyQueued)return;applyQueued=true;
+requestAnimationFrame(()=>{applyQueued=false;apply()})}
+const burger=document.getElementById('nav-burger');
+if(burger){burger.onclick=()=>{const open=document.body.classList.toggle('menu-open');
+burger.setAttribute('aria-expanded',open?'true':'false')};
+document.querySelectorAll('.top-nav a').forEach(a=>a.addEventListener('click',
+()=>document.body.classList.remove('menu-open')));
+document.addEventListener('click',e=>{if(!e.target.closest('.site-header'))
+document.body.classList.remove('menu-open')});}
 </script>
 </body>
 </html>

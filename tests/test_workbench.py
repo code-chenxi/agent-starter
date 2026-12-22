@@ -433,3 +433,123 @@ def test_doc_urls_use_english_slugs_with_legacy_redirects(tmp_path) -> None:
     assert "detailed/09-decorators.html" in redirect
     assert "location.hash" in redirect
     assert (out / "learning/stages/stage0/detailed/09-decorators.html").is_file()
+
+
+def test_pyodide_fastapi_stub_and_collapsible_sidebars() -> None:
+    import sys
+
+    from app.workbench.docs_render import (
+        _DOC_CSS,
+        _DOC_JS,
+        _FASTAPI_STUB,
+        _PYDANTIC_STUB,
+    )
+
+    # fastapi/starlette must not go through micropip (no wasm wheels);
+    # the stub is injected into sys.modules instead.
+    pkgs = _DOC_JS.split("BROWSER_PKGS")[1].split("};")[0]
+    assert "fastapi" not in pkgs and "starlette" not in pkgs
+    assert "FASTAPI_STUB" in _DOC_JS and "needsStub" in _DOC_JS
+    assert "pydanticStub" in _DOC_JS  # micropip first, stub fallback
+
+    saved = {
+        name: sys.modules.pop(name)
+        for name in list(sys.modules)
+        if name.split(".")[0] in ("fastapi", "starlette", "pydantic")
+    }
+    try:
+        exec(compile(_FASTAPI_STUB, "stub", "exec"), {})
+        snippet = (
+            "from enum import Enum\n"
+            "class ToolName(str, Enum):\n"
+            "    calc = 'calc'\n"
+            "from fastapi import FastAPI, APIRouter, Depends, Query\n"
+            "app = FastAPI()\n"
+            "@app.get('/sessions/{session_id}')\n"
+            "def get_session(session_id: int):\n"
+            "    return {'session_id': session_id}\n"
+            "@app.get('/tools/{tool}')\n"
+            "def get_tool(tool: ToolName):\n"
+            "    return {'tool': tool.value}\n"
+            "router = APIRouter(prefix='/items')\n"
+            "@router.post('/')\n"
+            "def create(q: str = Query(default='x')):\n"
+            "    return {}\n"
+            "app.include_router(router, prefix='/api')\n"
+        )
+        scope: dict = {}
+        exec(compile(snippet, "snippet", "exec"), scope)
+        routes = [
+            (sorted(r.methods), r.path) for r in scope["app"].routes
+        ]
+        assert routes == [
+            (["GET"], "/sessions/{session_id}"),
+            (["GET"], "/tools/{tool}"),
+            (["POST"], "/api/items/"),
+        ]
+        exec(compile(_PYDANTIC_STUB, "pstub", "exec"), {})
+        scope2: dict = {}
+        exec(
+            compile(
+                "from pydantic import BaseModel, Field\n"
+                "class Item(BaseModel):\n"
+                "    name: str\n"
+                "    price: float = Field(default=0.0)\n"
+                "item = Item(name='a', price='2.5')\n",
+                "psnippet",
+                "exec",
+            ),
+            scope2,
+        )
+        assert scope2["item"].model_dump() == {
+            "name": "a",
+            "price": 2.5,
+        }
+    finally:
+        for name in list(sys.modules):
+            if name.split(".")[0] in ("fastapi", "starlette", "pydantic"):
+                del sys.modules[name]
+        sys.modules.update(saved)
+
+    # Collapsible sidebars: whole-column state + group/level folding,
+    # persisted, body widens when collapsed.
+    assert "nav-collapse" in _DOC_JS and "toc-collapse" in _DOC_JS
+    assert "workbench-nav-collapsed" in _DOC_JS
+    assert "workbench-toc-collapsed" in _DOC_JS
+    assert "workbench-nav-groups" in _DOC_JS
+    assert "workbench-toc-folds" in _DOC_JS
+    assert 'data-nav-collapsed="1"' in _DOC_CSS
+    assert 'data-toc-collapsed="1"' in _DOC_CSS
+    assert "1080px" in _DOC_CSS  # body widens with both collapsed
+
+
+def test_mobile_tablet_breakpoints() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _DOC_CSS, _DOC_JS
+
+    root = Path(__file__).resolve().parents[1]
+    styles = (root / "docs/workbench/styles.css").read_text(
+        encoding="utf-8"
+    )
+    app_js = (root / "docs/workbench/app.js").read_text(encoding="utf-8")
+    mindmap = (root / "docs/workbench/mindmap/index.html").read_text(
+        encoding="utf-8"
+    )
+    # Phone: hamburger panel, single column, touch targets.
+    for css in (styles, _DOC_CSS, mindmap):
+        assert "nav-burger" in css and "menu-open" in css
+        assert "max-width:640px" in css.replace(" ", "")
+        assert "min-height:44px" in css.replace(" ", "")
+    assert "overflow-x:clip" in styles.replace(" ", "")
+    assert "overflow-x:clip" in _DOC_CSS.replace(" ", "")
+    # Tablet: two columns, cards two-across, TOC collapsed away.
+    assert "min-width:641px" in styles.replace(" ", "")
+    assert "max-width:1024px" in styles.replace(" ", "")
+    assert "240px minmax(0,1fr)" in _DOC_CSS  # nav + body
+    assert "min-width:641px" in mindmap.replace(" ", "")
+    # Drawer swipe gestures + burger wiring.
+    assert "touchstart" in _DOC_JS and "nav-open" in _DOC_JS
+    assert "nav-burger" in app_js
+    # Mindmap pinch stays smooth via rAF-throttled apply.
+    assert "scheduleApply" in mindmap and "requestAnimationFrame" in mindmap

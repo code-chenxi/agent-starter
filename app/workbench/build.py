@@ -430,7 +430,8 @@ def build_workbench_html(data: WorkbenchData) -> str:
         <input id="site-search" type="search" placeholder="搜清单、知识点、文档…（ / ）" data-i18n-ph="searchPh" autocomplete="off" aria-label="搜索学习内容">
         <div id="search-results" class="search-results" hidden></div>
       </div>
-      <nav class="top-nav" aria-label="Project links">
+            <button class="nav-burger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="top-nav">☰</button>
+      <nav class="top-nav" id="top-nav" aria-label="Project links">
         <a href="./mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="./docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
         <a href="./board/" data-i18n="navBoard">项目看板</a>
@@ -595,7 +596,8 @@ def build_board_html(data: WorkbenchData) -> str:
         <input id="site-search" type="search" placeholder="搜清单、知识点、文档…（ / ）" data-i18n-ph="searchPh" autocomplete="off" aria-label="搜索学习内容">
         <div id="search-results" class="search-results" hidden></div>
       </div>
-      <nav class="top-nav" aria-label="Project links">
+            <button class="nav-burger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="top-nav">☰</button>
+      <nav class="top-nav" id="top-nav" aria-label="Project links">
         <a href="../mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="../docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
         <a href="./" data-i18n="navBoard" aria-current="page">项目看板</a>
