@@ -63,7 +63,7 @@ def test_generated_summary_counts_tasks_completion_and_latest_tests():
     assert "62/62 tasks complete" in rendered
     assert "100%" in rendered
     assert "12/12" in rendered
-    assert ">1185<" in rendered
+    assert ">1186<" in rendered
     assert "latest tests passing" in rendered
     # Week 12 historical record stays untouched (on the board page).
     board = build_board_html(load_workbench_data(DATA_PATH))
@@ -553,3 +553,53 @@ def test_mobile_tablet_breakpoints() -> None:
     assert "nav-burger" in app_js
     # Mindmap pinch stays smooth via rAF-throttled apply.
     assert "scheduleApply" in mindmap and "requestAnimationFrame" in mindmap
+
+
+def test_search_keys_reading_time_and_checklist_sync() -> None:
+    from pathlib import Path
+
+    from app.workbench.build import _checklist_items
+    from app.workbench.docs_render import (
+        _CHROME_STRINGS,
+        _DOC_JS,
+        _Renderer,
+        _reading_stats,
+    )
+
+    root = Path(__file__).resolve().parents[1]
+    app_js = (root / "docs/workbench/app.js").read_text(encoding="utf-8")
+    styles = (root / "docs/workbench/styles.css").read_text(
+        encoding="utf-8"
+    )
+    mindmap = (root / "docs/workbench/mindmap/index.html").read_text(
+        encoding="utf-8"
+    )
+    # Search keyboard navigation: arrows, Enter, Esc, hover sync, "/".
+    assert "ArrowDown" in app_js and "ArrowUp" in app_js
+    assert "setActiveHit" in app_js and "mouseenter" in app_js
+    assert ".search-hit.is-active" in styles
+    assert "'/'" in _DOC_JS and "site-search" in _DOC_JS
+    # Reading time: Chinese chars at ~400/min, code blocks excluded.
+    assert _reading_stats("你" * 800) == (800, 2)
+    assert _reading_stats("```python\n" + "x " * 500 + "\n```") == (0, 1)
+    assert "readingMeta" in _CHROME_STRINGS["zh"]
+    assert "data-i18n-tpl" in _DOC_JS
+    # Checklist sync: 123 stable unique keys, localStorage only.
+    items = _checklist_items()
+    assert len(items) == 123
+    assert len({item["key"] for item in items}) == 123
+    assert items[3]["key"] == "0:0.4"
+    assert "workbench-checklist" in app_js
+    assert "workbench-checklist" in _DOC_JS
+    assert "workbench-checklist" in mindmap
+    assert "checklist-data" in (
+        root / "app/workbench/build.py"
+    ).read_text(encoding="utf-8")
+    renderer = _Renderer(
+        Path("docs/learning/fastapi-prerequisites.md")
+    )
+    body = renderer.render(
+        "## 阶段 0：前置基础\n\n- [ ] 0.4 Python 装饰器原理\n"
+    )
+    assert 'data-check-key="0:0.4"' in body
+    assert 'type="checkbox"' in body

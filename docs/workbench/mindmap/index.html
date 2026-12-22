@@ -243,6 +243,24 @@ document.querySelectorAll('.top-nav a').forEach(a=>a.addEventListener('click',
 ()=>document.body.classList.remove('menu-open')));
 document.addEventListener('click',e=>{if(!e.target.closest('.site-header'))
 document.body.classList.remove('menu-open')});}
+
+document.addEventListener('keydown',e=>{if(e.key!=='/')return;
+const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||
+t.tagName==='SELECT'||t.isContentEditable))return;
+const input=document.getElementById('site-search');
+if(input){e.preventDefault();input.focus();input.select()}});
+// Checklist sync: localStorage overrides from the checklist page
+// (key "stage:token") drive the done badge on checklist nodes.
+try{const overrides=JSON.parse(localStorage.getItem(
+'workbench-checklist')||'{}');
+(function walk(n){if(n&&typeof n==='object'){
+if('done' in n&&n.link){const m=String(n.link).match(/stage(\d)/);
+const token=String(n.label||'').split(/\s+/)[0];
+if(m&&token){const key=m[1]+':'+token;
+if(key in overrides)n.done=!!overrides[key];}}
+(n.children||[]).forEach(walk)}})(DATA);
+measureTree(DATA);DATA.children.forEach(measureTree);render();
+}catch(e){}
 </script>
 </body>
 </html>

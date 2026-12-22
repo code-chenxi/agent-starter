@@ -76,6 +76,17 @@
     entry._hay = normalize(`${entry.t} ${entry.p} ${entry.k}`);
   });
 
+  let activeHit = -1;
+  const setActiveHit = (idx) => {
+    const hits = [...resultsBox.querySelectorAll(".search-hit")];
+    if (!hits.length) { activeHit = -1; return; }
+    activeHit = ((idx % hits.length) + hits.length) % hits.length;
+    hits.forEach((h, i) => {
+      h.classList.toggle("is-active", i === activeHit);
+      h.setAttribute("aria-selected", i === activeHit ? "true" : "false");
+    });
+    hits[activeHit].scrollIntoView({ block: "nearest" });
+  };
   const renderResults = () => {
     if (!searchInput || !resultsBox) return;
     const query = normalize(searchInput.value);
@@ -114,6 +125,10 @@
       meta.className = "search-hit-meta";
       meta.textContent = `${t("kinds")[entry.k] || entry.k} · ${entry.p}`;
       link.append(title, meta);
+      link.addEventListener("mouseenter", () => {
+        const hits = [...resultsBox.querySelectorAll(".search-hit")];
+        setActiveHit(hits.indexOf(link));
+      });
       resultsBox.appendChild(link);
     });
     const count = document.createElement("p");
@@ -121,6 +136,7 @@
     count.textContent = tpl("searchCount", index.length, hits.length);
     resultsBox.appendChild(count);
     resultsBox.hidden = false;
+    setActiveHit(hits.length ? 0 : -1);
   };
 
   if (searchInput && resultsBox) {
@@ -137,10 +153,20 @@
       if (event.key === "Escape") {
         resultsBox.hidden = true;
         searchInput.blur();
-      }
-      if (event.key === "Enter") {
-        const first = resultsBox.querySelector(".search-hit");
-        if (first) window.open(first.href, "_blank", "noreferrer");
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (resultsBox.hidden) renderResults();
+        else setActiveHit(activeHit + 1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setActiveHit(activeHit - 1);
+      } else if (event.key === "Enter") {
+        const hits = resultsBox.querySelectorAll(".search-hit");
+        const target = hits[activeHit] || hits[0];
+        if (target) {
+          event.preventDefault();
+          window.location.href = target.href;
+        }
       }
     });
   }
@@ -215,6 +241,7 @@
       }
       renderResults();
       renderContinue();
+      renderChecklist();
     });
   }
   // Continue-reading card from the last doc position (localStorage).
@@ -233,9 +260,108 @@
       tpl("continueMeta", last.pct || 0);
     document.querySelector("#continue-bar").style.width = `${last.pct || 0}%`;
   };
+
+  // --- Checklist sync: localStorage overrides from the checklist page
+  // (key "stage:token" -> bool). No GitHub token in the browser; the
+  // checklist page exports change text to land in the repo manually.
+  const renderChecklist = () => {
+    const node = document.querySelector("#checklist-data");
+    if (!node) return;
+    let items = [];
+    try { items = JSON.parse(node.textContent || "[]"); } catch { items = []; }
+    let overrides = {};
+    try {
+      overrides = JSON.parse(
+        localStorage.getItem("workbench-checklist") || "{}");
+    } catch { overrides = {}; }
+    const doneOf = (item) =>
+      item.key in overrides ? !!overrides[item.key] : !!item.done;
+    const total = items.length;
+    const done = items.filter(doneOf).length;
+    const pct = total ? Math.round((done * 100) / total) : 0;
+    document.querySelectorAll("[data-learn-value]").forEach((el) => {
+      el.textContent = `${done}/${total}`;
+    });
+    document.querySelectorAll("[data-learn-pct]").forEach((el) => {
+      el.dataset.a = pct;
+      el.textContent = tpl("learnDone", pct);
+    });
+    document.querySelectorAll("[data-learn-bar]").forEach((el) => {
+      el.style.width = `${pct}%`;
+      const track = el.closest("[role=progressbar]");
+      if (track) track.setAttribute("aria-valuenow", pct);
+    });
+    for (let stage = 0; stage < 5; stage += 1) {
+      const inStage = items.filter((i) => i.stage === stage);
+      const stageDone = inStage.filter(doneOf).length;
+      const stagePct = inStage.length
+        ? Math.round((stageDone * 100) / inStage.length) : 0;
+      document.querySelectorAll(`[data-stage-count="${stage}"]`)
+        .forEach((el) => {
+          el.dataset.a = stageDone;
+          el.dataset.b = inStage.length;
+          el.textContent = tpl("stageDone", stageDone, inStage.length);
+        });
+      document.querySelectorAll(`[data-stage-bar="${stage}"]`)
+        .forEach((el) => { el.style.width = `${stagePct}%`; });
+      document.querySelectorAll(`[data-stage-mini="${stage}"]`)
+        .forEach((el) => {
+          el.textContent = `${stageDone}/${inStage.length}`;
+        });
+    }
+    // Prerequisite rows + next-step on the current-learning card.
+    const prereqs = ["0:0.4", "0:0.14", "0:0.8"];
+    let prereqDone = 0;
+    let nextKey = null;
+    prereqs.forEach((key) => {
+      const item = items.find((i) => i.key === key);
+      const isDone = item ? doneOf(item) : false;
+      if (isDone) prereqDone += 1;
+      else if (!nextKey) nextKey = key;
+      document.querySelectorAll(`[data-prereq="${key}"]`).forEach((row) => {
+        row.classList.toggle("is-done", isDone);
+        const mark = row.querySelector(".prereq-check");
+        if (mark) mark.textContent = isDone ? "✓" : "○";
+        const state = row.querySelector(".prereq-state");
+        if (state) {
+          state.dataset.i18n = isDone ? "prereqDone" : "prereqTodo";
+          state.textContent = t(state.dataset.i18n);
+        }
+      });
+    });
+    document.querySelectorAll("[data-prereq-count]").forEach((el) => {
+      el.textContent = `${prereqDone}/3`;
+    });
+    document.querySelectorAll("[data-prereq-bar]").forEach((el) => {
+      el.style.width = `${Math.round((prereqDone * 100) / 3)}%`;
+    });
+    const nextCard = document.querySelector("[data-next-card]");
+    if (nextCard) {
+      const targets = {
+        "0:0.4": ["prereqDec", "./docs/learning/stages/stage0/detailed/09-decorators.html"],
+        "0:0.14": ["prereqPyd", "./docs/learning/stages/stage0/detailed/19-pydantic.html"],
+        "0:0.8": ["prereqAsync", "./docs/learning/stages/stage0/detailed/13-async.html"],
+      };
+      const label = nextCard.querySelector("[data-next-label]");
+      if (nextKey && targets[nextKey]) {
+        nextCard.href = targets[nextKey][1];
+        if (label) {
+          label.dataset.i18n = targets[nextKey][0];
+          label.textContent = t(targets[nextKey][0]);
+        }
+      } else {
+        nextCard.href = "./docs/learning/stages/stage1/README.html";
+        if (label) {
+          label.dataset.i18n = "entryStage1";
+          label.textContent = t("entryStage1");
+        }
+      }
+    }
+  };
   applyLang();
   applyFilters();
   renderContinue();
+  renderChecklist();
   // --- Mobile hamburger menu (phone breakpoint) ---
   const burger = document.querySelector(".nav-burger");
   if (burger) {
