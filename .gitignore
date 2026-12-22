@@ -7,3 +7,5 @@ __pycache__/
 
 # Generated in-site doc pages (built by app.workbench for Pages)
 docs/workbench/docs/
+docs/workbench/code/
+docs/workbench/search-index.json

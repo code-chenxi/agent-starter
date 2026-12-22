@@ -20,10 +20,9 @@ def test_workbench_styles_are_responsive_accessible_and_local():
 
 def test_workbench_javascript_filters_without_unsafe_html_or_network():
     script = (WORKBENCH / "app.js").read_text(encoding="utf-8")
+    search = (WORKBENCH / "search.js").read_text(encoding="utf-8")
 
     for token in (
-        "#site-search",
-        "#search-index",
         "#workbench-status",
         "weekStatus",
         "textContent",
@@ -31,8 +30,14 @@ def test_workbench_javascript_filters_without_unsafe_html_or_network():
         "normalize",
     ):
         assert token in script
+    for token in ("#site-search", "#search-index", "search-index.json"):
+        assert token in search
     for unsafe in ("innerHTML", "eval(", "fetch(", "XMLHttpRequest"):
         assert unsafe not in script
+    # Shared search may fetch only its own static index file.
+    for unsafe in ("innerHTML", "eval(", "XMLHttpRequest"):
+        assert unsafe not in search
+    assert search.count("fetch(") == 1
 
 
 def test_committed_workbench_html_matches_structured_source():
