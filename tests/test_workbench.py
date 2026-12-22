@@ -255,3 +255,9 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     # Short table columns stay on one line; content column flexes.
     assert "td:not(:last-child){white-space:nowrap" in _DOC_CSS
     assert "td:last-child{min-width:250px" in _DOC_CSS
+    # Long TOC titles: wide column, hanging indent, two-line clamp.
+    assert "minmax(0,800px) 292px" in _DOC_CSS
+    assert ".toc a{display:-webkit-box" in _DOC_CSS
+    assert "-webkit-line-clamp:2" in _DOC_CSS
+    assert "padding:5px 8px 5px 16px" in _DOC_CSS
+    assert ".toc a.active{" in _DOC_CSS
