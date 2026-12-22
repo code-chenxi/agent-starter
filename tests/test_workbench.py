@@ -216,3 +216,42 @@ def test_docs_render_in_site_pages() -> None:
     assert "<pre><code" in body
     assert "<table>" in body
     assert "fastapi-prerequisites.html" in body
+
+
+def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
+    from app.workbench.docs_render import (
+        _DOC_CSS,
+        _build_nav_tree,
+        _nav_html,
+        doc_page_relpath,
+    )
+
+    docs_root = ROOT / "docs"
+    md_files = sorted(
+        p
+        for p in docs_root.rglob("*.md")
+        if "workbench" not in p.relative_to(docs_root).parts
+    )
+    titles = {path: path.stem for path in md_files}
+    tree = _build_nav_tree(md_files, titles)
+
+    def leaves(node):
+        if node.page is not None:
+            yield node.page
+        for child in node.children:
+            yield from leaves(child)
+
+    pages = [page for node in tree for page in leaves(node)]
+    assert len(pages) == len(md_files) == len(set(pages))
+
+    current = doc_page_relpath(
+        "docs/learning/stages/stage0/详细版/09-decorators.md"
+    )
+    nav = _nav_html(tree, current, "../../../")
+    assert 'class="active" aria-current="page"' in nav
+    # Stage 0 group and its detailed subgroup auto-expand.
+    assert nav.count("<details open>") >= 2
+    assert "阶段 0 前置基础" in nav and "详细版" in nav
+    # Short table columns stay on one line; content column flexes.
+    assert "td:not(:last-child){white-space:nowrap" in _DOC_CSS
+    assert "td:last-child{min-width:250px" in _DOC_CSS
