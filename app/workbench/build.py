@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import html
+import json
+import re
 from pathlib import Path
+from urllib.parse import quote
 
 from pydantic import ValidationError
 
@@ -47,6 +50,78 @@ def load_workbench_data(path: str | Path) -> WorkbenchData:
         raise WorkbenchDataError(
             f"workbench data is invalid: {data_path}"
         ) from exc
+
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_CHECKLIST = _REPO_ROOT / "docs/learning/fastapi-prerequisites.md"
+_MINDMAP = _REPO_ROOT / "docs/workbench/mindmap/index.html"
+_STAGE_NAMES = ["阶段 0 · 前置基础", "阶段 1 · 官方教程", "阶段 2 · 进阶主题",
+                "阶段 3 · 部署", "阶段 4 · 配套知识"]
+
+
+def _learning_progress() -> list[tuple[int, int]]:
+    """Real checked/total counts per stage, parsed from the checklist."""
+    stages: list[list[int]] = []
+    try:
+        lines = _CHECKLIST.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return [(0, 0)] * 5
+    for line in lines:
+        if line.startswith("## 阶段"):
+            stages.append([0, 0])
+        elif stages and line.startswith("- ["):
+            stages[-1][1] += 1
+            if line.startswith("- [x]"):
+                stages[-1][0] += 1
+    while len(stages) < 5:
+        stages.append([0, 0])
+    return [(done, total) for done, total in stages[:5]]
+
+
+def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
+    """Search entries from mindmap nodes plus learning document titles."""
+    entries: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+
+    def add(title: str, path: str, url: str, kind: str) -> None:
+        key = (title, url)
+        if title and url and key not in seen:
+            seen.add(key)
+            entries.append({"t": title, "p": path, "u": url, "k": kind})
+
+    try:
+        raw = _MINDMAP.read_text(encoding="utf-8")
+        match = re.search(r"const DATA=(.*?);\nlet uid", raw, re.S)
+        tree = json.loads(match.group(1)) if match else None
+    except (OSError, ValueError):
+        tree = None
+    if tree:
+        def walk(node: dict, depth: int, trail: list[str]) -> None:
+            label = str(node.get("label", ""))
+            kind = ("主题" if depth <= 2 else "清单项" if depth == 3
+                    else "子知识点")
+            if depth >= 1:
+                add(label, " › ".join(trail), str(node.get("link", "")), kind)
+            for child in node.get("children") or []:
+                walk(child, depth + 1, trail + [label])
+        walk(tree, 0, [])
+    docs_root = _REPO_ROOT / "docs/learning"
+    if docs_root.is_dir():
+        for doc in sorted(docs_root.rglob("*.md")):
+            if "提炼版" in doc.parts:
+                continue
+            try:
+                head = doc.read_text(encoding="utf-8", errors="ignore")[:2000]
+            except OSError:
+                continue
+            title_match = re.search(r"^# (.+)$", head, re.M)
+            if not title_match:
+                continue
+            rel = doc.relative_to(_REPO_ROOT).as_posix()
+            url = _github_url(data, f"blob/{data.project.branch}/"
+                               + quote(rel))
+            add(title_match.group(1).strip(), rel, url, "文档")
+    return entries
 
 
 def _status_label(status: str) -> str:
@@ -197,6 +272,34 @@ def build_workbench_html(data: WorkbenchData) -> str:
     progress_percent = round(completed_tasks * 100 / total_tasks)
     cards = "".join(_week_card(data, week) for week in data.weeks)
     repository_url = _github_url(data, "").rstrip("/")
+    blob = repository_url + "/blob/" + data.project.branch + "/"
+    stages = _learning_progress()
+    learn_done = sum(done for done, _ in stages)
+    learn_total = sum(total for _, total in stages)
+    learn_percent = round(learn_done * 100 / learn_total) if learn_total else 0
+    stage_cards = "".join(
+        f'<a class="stage-card" href="{blob}docs/learning/stages/stage{i}/README.md">'
+        f'<span class="stage-name" data-i18n="stage{i}">{_STAGE_NAMES[i]}</span>'
+        f'<span class="stage-count" data-i18n-tpl="stageDone" data-a="{done}" data-b="{total}">{done}/{total} 已学</span>'
+        f'<span class="progress-track"><span style="width: '
+        f'{round(done * 100 / total) if total else 0}%"></span></span></a>'
+        for i, (done, total) in enumerate(stages)
+    )
+    today = "".join(
+        f'<li><a href="{blob}{path}"><span class="today-name" data-i18n="{key}Name">{name}</span>'
+        f'<span class="today-desc" data-i18n="{key}Desc">{desc}</span></a></li>'
+        for key, name, desc, path in (
+            ("todayDec", "装饰器原理（0.4）", "文档 09 · @app.get 的本质",
+             "docs/learning/stages/stage0/详细版/09-decorators.md"),
+            ("todayPyd", "Pydantic 基础（0.14）", "文档 19 · BaseModel 声明即校验",
+             "docs/learning/stages/stage0/详细版/19-pydantic.md"),
+            ("todayAsync", "async/await（0.8）", "文档 13 · 协程与事件循环",
+             "docs/learning/stages/stage0/详细版/13-async.md"),
+        )
+    )
+    search_json = json.dumps(
+        _search_index(data), ensure_ascii=False, separators=(",", ":")
+    ).replace("</", "<\\/")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -214,13 +317,18 @@ def build_workbench_html(data: WorkbenchData) -> str:
       <a class="brand" href="#top" aria-label="{html.escape(data.project.name)} home">
         <span class="brand-mark" aria-hidden="true">AS</span>
         <span>{html.escape(data.project.name)}</span>
-        <span class="brand-badge">Workbench</span>
+        <span class="brand-badge" data-i18n="badge">学习台</span>
       </a>
+      <div class="header-search">
+        <input id="site-search" type="search" placeholder="搜清单、知识点、文档…（ / ）" data-i18n-ph="searchPh" autocomplete="off" aria-label="搜索学习内容">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
       <nav class="top-nav" aria-label="Project links">
-        <a href="./mindmap/">学习思维导图</a>
-        <a href="{html.escape(repository_url + '/blob/' + data.project.branch + '/docs/learning/fastapi-prerequisites.md', quote=True)}">学习清单</a>
-        <a href="{html.escape(repository_url + '/blob/' + data.project.branch + '/docs/architecture.md', quote=True)}">Architecture</a>
-        <a href="{html.escape(repository_url, quote=True)}">Repository</a>
+        <a href="./mindmap/" data-i18n="navMindmap">学习思维导图</a>
+        <a href="{html.escape(repository_url + '/blob/' + data.project.branch + '/docs/learning/fastapi-prerequisites.md', quote=True)}" data-i18n="navChecklist">学习清单</a>
+        <a href="{html.escape(repository_url + '/blob/' + data.project.branch + '/docs/architecture.md', quote=True)}" data-i18n="navArch">架构</a>
+        <a href="{html.escape(repository_url, quote=True)}" data-i18n="navRepo">仓库</a>
+        <button id="lang-toggle" class="theme-toggle" type="button" aria-label="Switch language">EN</button>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>
       </nav>
     </header>
@@ -228,71 +336,85 @@ def build_workbench_html(data: WorkbenchData) -> str:
     <main id="top">
       <section class="hero" aria-labelledby="workbench-title">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>12-week plan · Completed</p>
-          <h1 id="workbench-title">Agent Starter</h1>
-          <p class="hero-summary">{html.escape(data.project.tagline)}</p>
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span><span data-i18n="eyebrow">FastAPI 学习 · 阶段 0 进行中</span></p>
+          <h1 id="workbench-title" data-i18n="title">FastAPI 学习入口</h1>
+          <p class="hero-summary" data-i18n="tagline">十二周建成可测试的 FastAPI Agent，现在从这里学透它。</p>
           <div class="hero-actions">
-            <a class="btn btn--primary" href="./mindmap/">打开学习思维导图</a>
-            <a class="btn" href="{html.escape(repository_url, quote=True)}">GitHub 仓库</a>
+            <a class="btn btn--primary" href="./mindmap/" data-i18n="openMindmap">打开学习思维导图</a>
+            <a class="btn" href="{html.escape(repository_url, quote=True)}" data-i18n="githubRepo">GitHub 仓库</a>
           </div>
         </div>
         <div class="summary-grid" aria-label="Plan summary">
           <div class="summary-card">
-            <span class="summary-label">任务进度</span>
+            <span class="summary-label" data-i18n="statTasks">任务进度</span>
             <span class="summary-value">{progress_percent}%</span>
-            <span class="summary-sub">{completed_tasks}/{total_tasks} tasks complete</span>
+            <span class="summary-sub" data-i18n-tpl="tasksDone" data-a="{completed_tasks}" data-b="{total_tasks}">{completed_tasks}/{total_tasks} tasks complete</span>
             <div class="progress-track" role="progressbar" aria-label="Task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{progress_percent}">
               <span style="width: {progress_percent}%"></span>
             </div>
           </div>
           <div class="summary-card">
-            <span class="summary-label">周里程碑</span>
+            <span class="summary-label" data-i18n="statWeeks">周里程碑</span>
             <span class="summary-value">{completed_weeks}/{total_weeks}</span>
-            <span class="summary-sub">weeks complete</span>
+            <span class="summary-sub" data-i18n="weeksDone">周已完成</span>
           </div>
           <div class="summary-card">
-            <span class="summary-label">测试</span>
+            <span class="summary-label" data-i18n="statTests">测试</span>
             <span class="summary-value">{tests}</span>
-            <span class="summary-sub">latest tests passing</span>
+            <span class="summary-sub" data-i18n="testsPassing">latest tests passing</span>
           </div>
           <div class="summary-card">
-            <span class="summary-label">学习清单</span>
-            <span class="summary-value">123</span>
-            <span class="summary-sub">阶段 0–4 · 含子知识点导图</span>
+            <span class="summary-label" data-i18n="statLearn">学习进度</span>
+            <span class="summary-value">{learn_done}/{learn_total}</span>
+            <span class="summary-sub" data-i18n-tpl="learnDone" data-a="{learn_percent}">清单勾选 · {learn_percent}%</span>
+            <div class="progress-track" role="progressbar" aria-label="Learning progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{learn_percent}">
+              <span style="width: {learn_percent}%"></span>
+            </div>
           </div>
+        </div>
+      </section>
+
+      <section class="learn-grid" aria-label="Today and stages">
+        <div class="today-card">
+          <h2 data-i18n="today">今日任务</h2>
+          <p class="today-sub" data-i18n="todaySub">阶段 0 三块先行，学完进阶段 1</p>
+          <ul class="today-list">{today}</ul>
+        </div>
+        <div class="stages-card">
+          <h2 data-i18n="stages">学习阶段</h2>
+          <p class="today-sub" data-i18n="stagesSub">点阶段看计划与材料</p>
+          <div class="stage-grid">{stage_cards}</div>
         </div>
       </section>
 
       <section class="entry-grid" aria-label="Learning entries">
         <a class="entry-card" href="./mindmap/">
-          <span class="entry-title">学习思维导图</span>
-          <span class="entry-desc">阶段 0–4 全清单，点开每项看子知识点</span>
+          <span class="entry-title" data-i18n="navMindmap">学习思维导图</span>
+          <span class="entry-desc" data-i18n="entryMindmapDesc">阶段 0–4 全清单，点开每项看子知识点</span>
           <span class="entry-arrow" aria-hidden="true">→</span>
         </a>
         <a class="entry-card" href="{html.escape(repository_url + '/blob/' + data.project.branch + '/docs/learning/fastapi-prerequisites.md', quote=True)}">
-          <span class="entry-title">FastAPI 学习清单</span>
-          <span class="entry-desc">唯一进度记录，学完一项勾一项</span>
+          <span class="entry-title" data-i18n="entryChecklist">FastAPI 学习清单</span>
+          <span class="entry-desc" data-i18n="entryChecklistDesc">唯一进度记录，学完一项勾一项</span>
           <span class="entry-arrow" aria-hidden="true">→</span>
         </a>
         <a class="entry-card" href="{html.escape(repository_url + '/blob/' + data.project.branch + '/docs/learning/stages/stage0/README.md', quote=True)}">
-          <span class="entry-title">阶段 0 学习计划</span>
-          <span class="entry-desc">前置基础 15 项，分 6 次学</span>
+          <span class="entry-title" data-i18n="entryStage0">阶段 0 学习计划</span>
+          <span class="entry-desc" data-i18n="entryStage0Desc">前置基础 15 项，分 6 次学</span>
           <span class="entry-arrow" aria-hidden="true">→</span>
         </a>
       </section>
 
+      <details class="weeks-details">
+      <summary data-i18n="weeksBoard">12 周项目看板（已完成 · 次要区）</summary>
       <section class="toolbar" aria-label="Filter milestones">
-        <label class="search-field">
-          <span>Search</span>
-          <input id="workbench-search" type="search" placeholder="Week, task, topic…" autocomplete="off">
-        </label>
         <label class="filter-field">
-          <span>Status</span>
+          <span data-i18n="status">状态</span>
           <select id="workbench-status">
-            <option value="all">All weeks</option>
-            <option value="completed">Completed</option>
-            <option value="in_progress">In progress</option>
-            <option value="pending">Pending</option>
+            <option value="all" data-i18n="allWeeks">全部周</option>
+            <option value="completed" data-i18n="completed">已完成</option>
+            <option value="in_progress" data-i18n="inProgress">进行中</option>
+            <option value="pending" data-i18n="pending">待开始</option>
           </select>
         </label>
         <p id="filter-count" class="filter-count" aria-live="polite">Showing {total_weeks} weeks</p>
@@ -300,7 +422,8 @@ def build_workbench_html(data: WorkbenchData) -> str:
 
       <section id="weeks" class="week-list" aria-label="Weekly milestones">{cards}
       </section>
-      <p id="empty-state" class="empty-state" hidden>No milestones match this filter.</p>
+      <p id="empty-state" class="empty-state" hidden data-i18n="noMatch">没有符合筛选的周。</p>
+      </details>
       <noscript>
         <p class="noscript-note">All milestone content is visible without JavaScript. Search and filters require it.</p>
       </noscript>
@@ -311,6 +434,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
       <a href="{html.escape(repository_url, quote=True)}">code-chenxi/agent-starter</a>
     </footer>
   </div>
+  <script type="application/json" id="search-index">{search_json}</script>
 </body>
 </html>
 """
