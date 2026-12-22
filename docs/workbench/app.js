@@ -21,7 +21,7 @@
       weeksBoard:"项目看板",status:"状态",allWeeks:"全部周",completed:"已完成",
       inProgress:"进行中",pending:"待开始",noMatch:"没有符合筛选的周。",
       showing:"显示 {a} / {b} 周",searchNone:"没有找到，换个关键词试试",
-      searchCount:"索引 {a} 条 · 显示前 {b} 条",dark:"深色",light:"浅色",
+      searchCount:"索引 {a} 条 · 显示前 {b} 条",dark:"深色",light:"浅色",continueReading:"继续上次",continueMeta:"读到 {a}%",
       kinds:{"主题":"主题","清单项":"清单项","子知识点":"子知识点","文档":"文档"}},
     en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navBoard:"Project board",boardEyebrow:"12-week plan · completed",navArch:"Architecture",navRepo:"Repository",
       searchPh:"Search checklist, topics, docs… ( / )",eyebrow:"FastAPI learning · Stage 0 in progress",title:"FastAPI Learning Hub",
@@ -40,7 +40,7 @@
       weeksBoard:"Project board",status:"Status",allWeeks:"All weeks",completed:"Completed",
       inProgress:"In progress",pending:"Pending",noMatch:"No milestones match this filter.",
       showing:"Showing {a} of {b} weeks",searchNone:"No results — try another keyword",
-      searchCount:"{a} indexed · showing first {b}",dark:"Dark",light:"Light",
+      searchCount:"{a} indexed · showing first {b}",dark:"Dark",light:"Light",continueReading:"Continue reading",continueMeta:"{a}% read",
       kinds:{"主题":"Theme","清单项":"Checklist","子知识点":"Sub-topic","文档":"Document"}},
   };
   let lang = window.localStorage.getItem("workbench-lang") === "en" ? "en" : "zh";
@@ -214,8 +214,26 @@
         themeToggle.textContent = document.documentElement.dataset.theme === "dark" ? t("light") : t("dark");
       }
       renderResults();
+      renderContinue();
     });
   }
+  // Continue-reading card from the last doc position (localStorage).
+  const renderContinue = () => {
+    const card = document.querySelector("#continue-card");
+    if (!card) return;
+    let last = null;
+    try { last = JSON.parse(localStorage.getItem("workbench-last-read") || "null"); } catch { last = null; }
+    if (!last || !last.url) { card.hidden = true; return; }
+    card.hidden = false;
+    const link = document.querySelector("#continue-link");
+    link.href = last.url + "?resume=1";
+    document.querySelector("#continue-title").textContent =
+      last.section ? `${last.title} · ${last.section}` : last.title;
+    document.querySelector("#continue-meta").textContent =
+      tpl("continueMeta", last.pct || 0);
+    document.querySelector("#continue-bar").style.width = `${last.pct || 0}%`;
+  };
   applyLang();
   applyFilters();
+  renderContinue();
 })();
