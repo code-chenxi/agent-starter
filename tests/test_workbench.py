@@ -300,9 +300,14 @@ def test_reading_progress_runner_and_mobile() -> None:
     assert "cdn.jsdelivr.net/pyodide" in _DOC_JS
     assert "loadPyodideOnce" in _DOC_JS
     assert "micropip" in _DOC_JS and "needsLocal" in _DOC_JS
-    # Friendly runner errors: snippet pre-check + key line only,
-    # never Pyodide internal stack frames.
-    assert "undefinedSnippetName" in _DOC_JS
+    # Snippet scaffold: undefined app/router auto-defined so the
+    # snippet runs; registered routes listed afterwards.
+    assert "scaffoldNames" in _DOC_JS and "scaffoldPrelude" in _DOC_JS
+    assert "app = FastAPI()" in _DOC_JS
+    assert "router = APIRouter()" in _DOC_JS
+    assert "ROUTES_EPILOGUE" in _DOC_JS and "__WB_ROUTES__" in _DOC_JS
+    assert "undefinedSnippetName" not in _DOC_JS
+    # Friendly runner errors: key line only, never Pyodide frames.
     assert "friendlyRunError" in _DOC_JS and "snippetHint" in _DOC_JS
     assert "_pyodide" in _DOC_JS  # filtered out of displayed errors
     assert "slice(-8)" not in _DOC_JS
