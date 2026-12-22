@@ -442,7 +442,7 @@ class _Renderer:
 _CHROME_STRINGS = {
     "zh": {
         "home": "学习台", "mindmap": "学习思维导图", "notes": "学习笔记", "board": "项目看板",
-        "docs": "文档",
+        "docs": "文档", "checklist": "学习清单", "arch": "架构", "badge": "学习台", "searchPh": "搜清单、知识点、文档…",
         "repo": "仓库", "toc": "本页目录", "prev": "上一篇",
         "next": "下一篇", "back": "返回学习台", "dark": "深色",
         "light": "浅色", "lang": "EN", "source": "源文件",
@@ -450,7 +450,7 @@ _CHROME_STRINGS = {
     },
     "en": {
         "home": "Learning hub", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
-        "docs": "Docs",
+        "docs": "Docs", "checklist": "Checklist", "arch": "Architecture", "badge": "Learning hub", "searchPh": "Search checklist, topics, docs…",
         "repo": "Repository", "toc": "On this page", "prev": "Previous",
         "next": "Next", "back": "Back to hub", "dark": "Dark",
         "light": "Light", "lang": "中文", "source": "Source",
@@ -469,7 +469,14 @@ _DOC_CSS = """
 --bg:#09090b;--surface:#101012;--surface-2:#18181b;--text:#fafafa;
 --muted:#a1a1aa;--border:#27272a;--accent:#60a5fa;--code-bg:#141416;
 --quote-bg:#101012;--shadow:0 1px 2px rgba(0,0,0,.4)}}
-*{box-sizing:border-box}
+*{box-sizing:border-box;scrollbar-width:thin;
+scrollbar-color:color-mix(in srgb,var(--muted) 35%,transparent) transparent}
+*::-webkit-scrollbar{width:6px;height:6px}
+*::-webkit-scrollbar-thumb{border-radius:3px;
+background:color-mix(in srgb,var(--muted) 30%,transparent)}
+*::-webkit-scrollbar-thumb:hover{
+background:color-mix(in srgb,var(--muted) 55%,transparent)}
+*::-webkit-scrollbar-track{background:transparent}
 html{scroll-behavior:smooth;scroll-padding-top:76px;scrollbar-gutter:stable;
 overflow-anchor:none}
 body{margin:0;background:var(--bg);color:var(--text);
@@ -491,6 +498,13 @@ padding:3px 7px;font-size:12px;font-weight:700;letter-spacing:.03em}
 .top-nav{margin-left:auto;display:flex;gap:16px;align-items:center;font-size:13.5px}
 .top-nav a{color:var(--muted);font-weight:500}
 .top-nav a:hover{color:var(--text);text-decoration:none}
+.top-nav a[aria-current="page"]{color:var(--text);font-weight:700}
+.brand-badge{padding:2px 8px;border:1px solid var(--border);border-radius:999px;
+color:var(--muted);font-size:11px;font-weight:500}
+.header-search{position:relative;flex:1;max-width:420px;margin:0 auto}
+.header-search input{width:100%;min-height:36px;font:inherit;font-size:13px;
+padding:6px 12px;border:1px solid var(--border);border-radius:8px;
+background:var(--surface);color:var(--text)}
 .theme-toggle{font:inherit;font-size:12.5px;border:1px solid var(--border);
 background:var(--surface);color:var(--text);border-radius:8px;
 padding:5px 11px;cursor:pointer;box-shadow:var(--shadow)}
@@ -623,6 +637,8 @@ function apply(){
   document.documentElement.lang=lang==='en'?'en':'zh-CN';
   document.querySelectorAll('[data-i18n]').forEach(function(el){
     var v=STR[lang][el.getAttribute('data-i18n')];if(v)el.textContent=v;});
+  document.querySelectorAll('[data-i18n-ph]').forEach(function(el){
+    var v=STR[lang][el.getAttribute('data-i18n-ph')];if(v)el.placeholder=v;});
   var lb=document.getElementById('lang-toggle');
   if(lb)lb.textContent=STR[lang].lang;
   var tb=document.getElementById('theme-toggle');
@@ -885,13 +901,18 @@ def _page_html(
   <button id="menu-toggle" class="theme-toggle menu-toggle" type="button"
     data-i18n="menu" aria-controls="side-nav">菜单</button>
   <a class="brand" href="{up}index.html"><span class="brand-mark">AS</span>
-  <span>agent-starter</span></a>
+  <span>agent-starter</span>
+  <span class="brand-badge" data-i18n="badge">学习台</span></a>
+  <form class="header-search" action="{up}index.html" method="get" role="search">
+    <input id="site-search" name="q" type="search" data-i18n-ph="searchPh"
+      placeholder="搜清单、知识点、文档…" autocomplete="off" aria-label="搜索学习内容">
+  </form>
   <nav class="top-nav">
-    <a href="{up}index.html" data-i18n="home">学习台</a>
     <a href="{up}mindmap/" data-i18n="mindmap">学习思维导图</a>
-    <a href="{up}docs/learning/README.html" data-i18n="notes">学习笔记</a>
+    <a href="{up}docs/learning/README.html" data-i18n="notes" aria-current="page">学习笔记</a>
     <a href="{up}board/" data-i18n="board">项目看板</a>
-    <a href="{up}docs/README.html" data-i18n="docs">文档</a>
+    <a href="{up}docs/learning/fastapi-prerequisites.html" data-i18n="checklist">学习清单</a>
+    <a href="{up}docs/architecture.html" data-i18n="arch">架构</a>
     <a href="https://github.com/code-chenxi/agent-starter" data-i18n="repo">仓库</a>
     <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
     <button id="theme-toggle" class="theme-toggle" type="button">深色</button>
