@@ -520,3 +520,6 @@ min-height:44px}
   .continue-card{gap:10px;padding:12px 14px}
   img,pre,table{max-width:100%}
 }
+
+.search-hit.is-active{background:var(--surface-2);color:var(--ink);
+outline:1px solid var(--line)}

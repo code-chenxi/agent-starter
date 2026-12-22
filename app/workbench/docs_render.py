@@ -355,6 +355,11 @@ class _Renderer:
         self._slugs: dict[str, int] = {}
         self.images: set[Path] = set()
         self.has_mermaid = False
+        self._stage = -1
+        self._is_checklist = (
+            source.as_posix()
+            == "docs/learning/fastapi-prerequisites.md"
+        )
 
     # -- link rewriting -------------------------------------------------
     def resolve(self, target: str) -> str:
@@ -530,6 +535,8 @@ class _Renderer:
             if heading:
                 level = len(heading.group(1))
                 title = re.sub(r"[*`]", "", heading.group(2))
+                if title.startswith("阶段"):
+                    self._stage += 1
                 slug = _slug(title, self._slugs)
                 if level <= 3:
                     self.toc.append((level, title, slug))
@@ -671,12 +678,30 @@ class _Renderer:
                     break
                 check = re.match(r"^\[([ xX])\]\s+(.*)$", text)
                 if check:
-                    mark = "☑" if check.group(1).lower() == "x" else "☐"
-                    cls = "task-done" if mark == "☑" else "task-open"
-                    parts.append(
-                        f'<li class="{cls}"><span class="check">{mark}</span> '
-                        f"{self.inline(check.group(2))}</li>"
-                    )
+                    done = check.group(1).lower() == "x"
+                    mark = "☑" if done else "☐"
+                    cls = "task-done" if done else "task-open"
+                    if self._is_checklist and self._stage >= 0:
+                        label = check.group(2)
+                        token = label.split()[0] if label.split() else ""
+                        key = f"{self._stage}:{token}"
+                        checked = " checked" if done else ""
+                        parts.append(
+                            f'<li class="{cls} check-item">'
+                            f'<label class="check-label">'
+                            f'<input type="checkbox" class="check-box" '
+                            f'data-check-key="{html.escape(key, quote=True)}" '
+                            f'data-repo-checked="{"1" if done else "0"}"'
+                            f"{checked}> "
+                            f'<span data-check-label="'
+                            f'{html.escape(label, quote=True)}">'
+                            f"{self.inline(label)}</span></label></li>"
+                        )
+                    else:
+                        parts.append(
+                            f'<li class="{cls}"><span class="check">{mark}</span> '
+                            f"{self.inline(check.group(2))}</li>"
+                        )
                 else:
                     parts.append(f"<li>{self.inline(text)}</li>")
                 idx += 1
@@ -704,6 +729,10 @@ _CHROME_STRINGS = {
         "scaffoldNote": "（已自动补齐脚手架：{defs}）",
         "collapseNav": "收起文档导航", "expandNav": "展开文档导航",
         "collapseToc": "收起本页目录", "expandToc": "展开本页目录",
+        "readingMeta": "约 {a} 字 · 预计阅读 {b} 分钟",
+        "checkProgress": "本地勾选 {a}/{b}（保存在本机浏览器）",
+        "exportCheck": "导出勾选变更", "exportCopied": "已复制变更文本",
+        "exportNone": "与仓库清单一致，没有本地变更。",
         "routesTitle": "已注册路由：",
     },
     "en": {
@@ -722,6 +751,11 @@ _CHROME_STRINGS = {
         "scaffoldNote": "(Scaffold auto-added: {defs})",
         "collapseNav": "Collapse navigation", "expandNav": "Expand navigation",
         "collapseToc": "Collapse contents", "expandToc": "Expand contents",
+        "readingMeta": "~{a} words · {b} min read",
+        "checkProgress": "Local checks {a}/{b} (saved in this browser)",
+        "exportCheck": "Export check changes",
+        "exportCopied": "Change text copied",
+        "exportNone": "Matches the repository checklist; no local changes.",
         "routesTitle": "Registered routes:",
     },
 }
@@ -1311,6 +1345,27 @@ article table{min-width:520px}
 align-items:center}
 .pager{grid-template-columns:1fr;gap:10px}
 .crumb{word-break:break-all}}
+
+.reading-meta{color:var(--muted);font-size:12.5px;margin:-12px 0 22px}
+.check-item{list-style:none;margin-left:-22px}
+.check-label{cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.check-box{width:16px;height:16px;flex:none;transform:translateY(2px);
+accent-color:var(--accent);cursor:pointer}
+.check-item.is-done{color:var(--muted)}
+.check-item.is-done [data-check-label]{text-decoration:line-through;
+text-decoration-thickness:1px}
+.check-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+margin:0 0 20px;padding:12px 14px;border:1px solid var(--border);
+border-radius:12px;background:var(--surface);box-shadow:var(--shadow);
+font-size:13px}
+.check-toolbar button{font:inherit;font-size:13px;color:var(--text);
+background:var(--surface-2);border:1px solid var(--border);
+border-radius:8px;padding:7px 14px;cursor:pointer;min-height:40px}
+.check-toolbar button:hover{border-color:var(--muted)}
+.check-export{flex-basis:100%;width:100%;font-family:var(--font-code);
+font-size:12.5px;line-height:1.6;color:var(--text);
+background:var(--code-bg);border:1px solid var(--border);
+border-radius:8px;padding:10px 12px}
 """
 
 _DOC_JS = """
@@ -1321,6 +1376,10 @@ function apply(){
   document.documentElement.lang=lang==='en'?'en':'zh-CN';
   document.querySelectorAll('[data-i18n]').forEach(function(el){
     var v=STR[lang][el.getAttribute('data-i18n')];if(v)el.textContent=v;});
+  document.querySelectorAll('[data-i18n-tpl]').forEach(function(el){
+    var v=STR[lang][el.getAttribute('data-i18n-tpl')];
+    if(v)el.textContent=v.replace('{a}',el.dataset.a)
+      .replace('{b}',el.dataset.b);});
   document.querySelectorAll('[data-i18n-ph]').forEach(function(el){
     var v=STR[lang][el.getAttribute('data-i18n-ph')];if(v)el.placeholder=v;});
   if(typeof railLabels==='function')railLabels();
@@ -1714,6 +1773,86 @@ if(burger){
     startX=null;
   },{passive:true});
 })();
+
+// "/" focuses search from anywhere (not while typing).
+document.addEventListener('keydown',function(e){
+  if(e.key!=='/')return;
+  var t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||
+    t.tagName==='SELECT'||t.isContentEditable))return;
+  var input=document.getElementById('site-search');
+  if(input){e.preventDefault();input.focus();input.select();}
+});
+// Checklist page: clickable boxes, localStorage overrides shared
+// with homepage/mindmap, export of changes vs the repository file.
+// No GitHub token is stored or used in the browser.
+(function(){
+  var boxes=[].slice.call(
+    document.querySelectorAll('.check-box[data-check-key]'));
+  if(!boxes.length)return;
+  var overrides={};
+  try{overrides=JSON.parse(localStorage.getItem(
+    'workbench-checklist')||'{}');}catch(e){}
+  var article=document.querySelector('article');
+  var bar=document.createElement('div');
+  bar.className='check-toolbar';
+  bar.innerHTML='<span class="check-progress"></span>'+
+    '<button type="button" class="check-export-btn"></button>'+
+    '<textarea class="check-export" rows="6" hidden readonly></textarea>';
+  var h1=article.querySelector('h1');
+  if(h1&&h1.nextSibling)article.insertBefore(bar,h1.nextSibling);
+  else article.insertBefore(bar,article.firstChild);
+  var progress=bar.querySelector('.check-progress');
+  var btn=bar.querySelector('.check-export-btn');
+  var out=bar.querySelector('.check-export');
+  function labelOf(box){
+    var span=box.closest('li').querySelector('[data-check-label]');
+    return span?span.getAttribute('data-check-label'):'';
+  }
+  function refresh(){
+    var done=0;
+    boxes.forEach(function(box){
+      var key=box.getAttribute('data-check-key');
+      if(key in overrides)box.checked=!!overrides[key];
+      box.closest('li').classList.toggle('is-done',box.checked);
+      if(box.checked)done++;
+    });
+    progress.textContent=STR[lang].checkProgress
+      .replace('{a}',done).replace('{b}',boxes.length);
+    btn.textContent=STR[lang].exportCheck;
+  }
+  boxes.forEach(function(box){
+    box.addEventListener('change',function(){
+      overrides[box.getAttribute('data-check-key')]=box.checked;
+      try{localStorage.setItem('workbench-checklist',
+        JSON.stringify(overrides));}catch(e){}
+      refresh();
+    });
+  });
+  btn.onclick=function(){
+    var lines=[];
+    boxes.forEach(function(box){
+      var repo=box.getAttribute('data-repo-checked')==='1';
+      if(box.checked!==repo)
+        lines.push('- ['+(box.checked?'x':' ')+'] '+labelOf(box));
+    });
+    out.hidden=false;
+    out.value=lines.length?
+      '# Checklist changes for docs/learning/'+
+      'fastapi-prerequisites.md\\n'+lines.join('\\n')+'\\n':
+      STR[lang].exportNone;
+    out.select();
+    if(navigator.clipboard&&navigator.clipboard.writeText&&lines.length)
+      navigator.clipboard.writeText(out.value).then(function(){
+        btn.textContent=STR[lang].exportCopied;
+        setTimeout(refresh,1600);},function(){});
+  };
+  refresh();
+  // Keep toolbar labels in the active language.
+  var langBtn=document.getElementById('lang-toggle');
+  if(langBtn)langBtn.addEventListener('click',function(){
+    setTimeout(refresh,0);});
+})();
 apply();
 railLabels();
 })();
@@ -1877,6 +2016,8 @@ def _page_html(
     next_page: tuple[str, str] | None,
     nav_tree: list[_NavNode],
     has_mermaid: bool = False,
+    word_count: int = 0,
+    reading_minutes: int = 0,
 ) -> str:
     depth = len(PurePosixPath(doc_page_relpath(source_rel)).parts) - 1
     up = "../" * depth
@@ -1887,6 +2028,13 @@ def _page_html(
         for level, text, slug in toc
         if level >= 2
     )
+    if word_count:
+        meta = (
+            '<p class="reading-meta" data-i18n-tpl="readingMeta" '
+            f'data-a="{word_count}" data-b="{reading_minutes}">'
+            f"约 {word_count} 字 · 预计阅读 {reading_minutes} 分钟</p>"
+        )
+        body = re.sub(r"(</h1>)", r"\1" + meta, body, count=1)
     toc_html = (
         '<aside class="toc" id="toc"><div class="toc-head">'
         '<h2 data-i18n="toc">本页目录</h2>'
@@ -1983,6 +2131,17 @@ def _page_html(
 """
 
 
+def _reading_stats(markdown: str) -> tuple[int, int]:
+    """Word count and reading minutes (Chinese ~400 chars/min)."""
+    text = re.sub(r"```.*?```", " ", markdown, flags=re.S)
+    text = re.sub(r"`[^`]*`", " ", text)
+    cjk = len(re.findall(r"[\u4e00-\u9fff]", text))
+    words = len(re.findall(r"[A-Za-z0-9]+", text))
+    total = cjk + words
+    minutes = max(1, round(cjk / 400 + words / 200))
+    return total, minutes
+
+
 def build_docs_site(
     docs_root: Path = _DOCS_ROOT, out_root: Path = _OUT_ROOT
 ) -> int:
@@ -2013,7 +2172,9 @@ def build_docs_site(
     for path in md_files:
         rel = path.relative_to(_REPO_ROOT).as_posix()
         renderer = _Renderer(Path(rel))
-        body = renderer.render(path.read_text(encoding="utf-8"))
+        markdown = path.read_text(encoding="utf-8")
+        body = renderer.render(markdown)
+        word_count, reading_minutes = _reading_stats(markdown)
         images |= renderer.images
         siblings = by_dir[path.parent]
         idx = siblings.index(path)
@@ -2046,6 +2207,8 @@ def build_docs_site(
             next_page=next_page,
             nav_tree=nav_tree,
             has_mermaid=renderer.has_mermaid,
+            word_count=word_count,
+            reading_minutes=reading_minutes,
         )
         target = out_root / PurePosixPath(
             doc_page_relpath(rel)[len("docs/"):]
