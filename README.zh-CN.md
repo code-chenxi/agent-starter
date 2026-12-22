@@ -22,7 +22,7 @@ Markdown RAG、MCP、可选 LangGraph 编排器、可靠性、可观测性与容
 [发布](https://github.com/code-chenxi/agent-starter/releases)
 
 状态：12 周计划已完成（最新发布 `v0.12.0`）；完整离线测试套件当前通过
-**1186 个测试**。
+**1188 个测试**。
 
 ## 学习工作台
 
@@ -86,7 +86,7 @@ curl -s -X POST http://127.0.0.1:8000/agent \
 运行测试（离线，无需 API Key）：
 
 ```bash
-.venv/bin/python -m pytest -q   # 1186 passed
+.venv/bin/python -m pytest -q   # 1188 passed
 ```
 
 ## 内容概览
@@ -116,7 +116,7 @@ docs/workbench/      学习工作台源数据与静态页面
 examples/            各学习阶段的可运行示例
 evaluation/          固定评估任务与问题集
 knowledge/           默认本地 Markdown 语料
-tests/               离线 pytest 套件（1186 个测试）
+tests/               离线 pytest 套件（1188 个测试）
 ```
 
 ## 详细参考
@@ -189,7 +189,7 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
 - OpenAPI 文档：`/docs`（Swagger UI）、`/redoc` 与 `/openapi.json` 完整描述
   全部端点（分组、摘要、参数与错误响应模型）；配置 Token 时声明 Bearer
   安全方案，Swagger UI 的 Authorize 可直接带 Token 调试（见下「本地启动」）。
-- 测试：1186 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：1188 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -945,7 +945,7 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1186 passed`。
+当前预期：`1188 passed`。
 
 固定 25 任务评估：
 

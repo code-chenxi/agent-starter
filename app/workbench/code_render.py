@@ -1,0 +1,192 @@
+"""Render ``examples/`` Python files into an in-site code playground.
+
+Pages land in ``docs/workbench/code/`` (index plus one page per file,
+grouped by stage) at build time, reusing the doc pages' CSS/JS so
+highlighting, copy/run buttons, language, theme and responsive
+layouts match the rest of the workbench.  Generated pages are build
+artifacts (see ``.gitignore``); CI regenerates them on every deploy.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import shutil
+from pathlib import Path
+
+from app.workbench.docs_render import (
+    _CHROME_STRINGS,
+    _DOC_CSS,
+    _DOC_JS,
+    _FASTAPI_STUB,
+    _PYDANTIC_STUB,
+    _highlight_code,
+)
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_EXAMPLES_ROOT = _REPO_ROOT / "examples"
+_OUT_ROOT = _REPO_ROOT / "docs" / "workbench" / "code"
+_STAGE_NAMES = [
+    "阶段 0 · 前置基础", "阶段 1 · 官方教程", "阶段 2 · 进阶主题",
+    "阶段 3 · 部署", "阶段 4 · 配套知识",
+]
+
+
+def example_files(
+    examples_root: Path = _EXAMPLES_ROOT,
+) -> list[tuple[int, Path]]:
+    """(stage, path) for every ``examples/stageN/*.py``, sorted."""
+    found: list[tuple[int, Path]] = []
+    for stage in range(5):
+        stage_dir = examples_root / f"stage{stage}"
+        if stage_dir.is_dir():
+            found.extend(
+                (stage, path) for path in sorted(stage_dir.glob("*.py"))
+            )
+    return found
+
+
+def code_page_relpath(stage: int, name: str) -> str:
+    """Workbench-root-relative URL path for one example page."""
+    return f"code/stage{stage}/{Path(name).stem}.html"
+
+
+def _chrome(*, title: str, up: str, body: str) -> str:
+    js = (
+        _DOC_JS.replace(
+            "__STRINGS__",
+            json.dumps(_CHROME_STRINGS, ensure_ascii=False),
+        )
+        .replace("__FASTAPI_STUB__", json.dumps(_FASTAPI_STUB))
+        .replace("__PYDANTIC_STUB__", json.dumps(_PYDANTIC_STUB))
+    )
+    return f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)} · Agent Starter</title>
+<link rel="icon" type="image/svg+xml" href="{up}favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<script>try{{var t=localStorage.getItem('workbench-theme');if(t)document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
+<style>{_DOC_CSS}</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="{up}index.html"><span class="brand-mark">AS</span>
+  <span>Agent Starter</span>
+  <span class="brand-badge" data-i18n="badge">学习台</span></a>
+  <div class="header-search">
+    <input id="site-search" type="search" data-i18n-ph="searchPh"
+      placeholder="搜清单、知识点、文档…（ / ）" autocomplete="off" aria-label="搜索学习内容">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <button class="nav-burger" id="nav-burger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="top-nav">☰</button>
+  <nav class="top-nav" id="top-nav">
+    <a href="{up}mindmap/" data-i18n="mindmap">思维导图</a>
+    <a href="{up}docs/learning/README.html" data-i18n="notes">学习笔记</a>
+    <a href="{up}board/" data-i18n="board">项目看板</a>
+    <a href="{up}code/" data-i18n="code" aria-current="page">代码运行区</a>
+    <a href="{up}docs/architecture.html" data-i18n="arch">架构</a>
+    <a href="https://github.com/code-chenxi/agent-starter" data-i18n="repo">仓库</a>
+    <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
+    <button id="theme-toggle" class="theme-toggle" type="button">深色</button>
+  </nav>
+</header>
+<main class="code-main">
+{body}
+</main>
+<script>{js}</script>
+<script src="{up}search.js" data-root="{up}" defer></script>
+</body>
+</html>
+"""
+
+
+def _index_body(files: list[tuple[int, Path]]) -> str:
+    sections: list[str] = []
+    for stage in range(5):
+        in_stage = [path for s, path in files if s == stage]
+        if not in_stage:
+            continue
+        cards = "".join(
+            f'<a class="code-card" href="stage{stage}/{path.stem}.html">'
+            f'<span class="code-name">{html.escape(path.name)}</span>'
+            f'<span class="code-meta">examples/stage{stage}/'
+            f"{html.escape(path.name)} · "
+            f'<span data-i18n-tpl="codeLines" '
+            f'data-a="{len(path.read_text(encoding="utf-8").splitlines())}">'
+            f'{len(path.read_text(encoding="utf-8").splitlines())} 行</span>'
+            "</span></a>"
+            for path in in_stage
+        )
+        sections.append(
+            f'<section class="code-stage"><h2 data-i18n="stage{stage}">'
+            f"{_STAGE_NAMES[stage]}</h2>"
+            f'<p class="code-count" data-i18n-tpl="codeFiles" '
+            f'data-a="{len(in_stage)}">{len(in_stage)} 个文件</p>'
+            f'<div class="code-grid">{cards}</div></section>'
+        )
+    return (
+        '<h1 data-i18n="codeTitle">代码运行区</h1>'
+        '<p data-i18n="codeDesc">examples/ 全部示例文件，站内看源码、'
+        "复制、直接运行。</p>"
+        f'<p class="code-count" data-i18n-tpl="codeFiles" '
+        f'data-a="{len(files)}">{len(files)} 个文件</p>'
+        + "".join(sections)
+    )
+
+
+def _file_body(stage: int, path: Path) -> str:
+    source = path.read_text(encoding="utf-8").rstrip("\n")
+    highlighted = _highlight_code(source, "python")
+    inner = highlighted if highlighted is not None else html.escape(source)
+    pre_cls = ' class="hl"' if highlighted is not None else ""
+    lines = len(source.splitlines())
+    return (
+        f'<p class="crumb"><a href="../" data-i18n="backCode">'
+        "返回代码运行区</a>"
+        f" · examples/stage{stage}/{html.escape(path.name)}</p>"
+        f"<h1>{html.escape(path.name)}</h1>"
+        f'<p class="reading-meta"><span data-i18n="stage{stage}">'
+        f"{_STAGE_NAMES[stage]}</span> · "
+        f'<span data-i18n-tpl="codeLines" data-a="{lines}">'
+        f"{lines} 行</span></p>"
+        '<div class="code-block"><div class="code-head">'
+        '<span class="code-lang">python</span>'
+        '<span class="code-actions">'
+        '<button type="button" class="code-run" '
+        'data-i18n="run">运行</button>'
+        '<button type="button" class="code-copy" '
+        'data-i18n="copy">复制</button></span></div>'
+        f'<pre{pre_cls}><code class="language-python">{inner}'
+        "</code></pre>"
+        '<pre class="code-output" hidden></pre></div>'
+    )
+
+
+def build_code_site(
+    examples_root: Path = _EXAMPLES_ROOT,
+    out_root: Path = _OUT_ROOT,
+) -> int:
+    """Render all example files into ``out_root``; return file count."""
+    files = example_files(examples_root)
+    if out_root.exists():
+        shutil.rmtree(out_root)
+    out_root.mkdir(parents=True, exist_ok=True)
+    (out_root / "index.html").write_text(
+        _chrome(title="代码运行区", up="../", body=_index_body(files)),
+        encoding="utf-8",
+    )
+    for stage, path in files:
+        target = out_root / f"stage{stage}" / f"{path.stem}.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            _chrome(
+                title=path.name, up="../../", body=_file_body(stage, path)
+            ),
+            encoding="utf-8",
+        )
+    return len(files)
