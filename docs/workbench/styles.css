@@ -440,3 +440,30 @@ input::placeholder { color: var(--muted); }
 *::-webkit-scrollbar-thumb{background:rgba(120,120,130,.3);border-radius:3px}
 *::-webkit-scrollbar-thumb:hover{background:rgba(120,120,130,.55)}
 *::-webkit-scrollbar-track{background:transparent}
+
+.continue-card{display:flex;align-items:center;gap:16px;margin-top:22px;
+padding:14px 18px;border:1px solid var(--line);border-radius:var(--radius);
+background:var(--surface);box-shadow:var(--shadow)}
+.continue-card[hidden]{display:none}
+.continue-label{font-size:.8rem;font-weight:700;color:var(--muted);
+white-space:nowrap}
+.continue-card a{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.continue-card a span:first-child{font-weight:600;overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+.continue-meta{color:var(--muted);font-size:.78rem}
+.continue-card .progress-track{width:120px;flex:none}
+@media (max-width:640px){
+  .page-shell{width:min(100% - 24px,1080px)}
+  .site-header{flex-wrap:wrap;gap:8px 12px;padding:10px 0}
+  .top-nav{overflow-x:auto;white-space:nowrap;max-width:100%;
+    padding-bottom:2px;scrollbar-width:none}
+  .top-nav a:nth-child(3){display:inline}
+  .hero{padding-top:24px}
+  .hero h1{font-size:2rem}
+  .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .entry-grid,.learn-grid{grid-template-columns:1fr}
+  .continue-card{flex-wrap:wrap}
+  .continue-card .progress-track{width:100%}
+  .week-list{grid-template-columns:1fr}
+  .today-card,.stages-card,.entry-card{padding:14px}
+}
