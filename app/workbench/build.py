@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
@@ -55,6 +56,24 @@ def load_workbench_data(path: str | Path) -> WorkbenchData:
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _CHECKLIST = _REPO_ROOT / "docs/learning/fastapi-prerequisites.md"
 _MINDMAP = _REPO_ROOT / "docs/workbench/mindmap/index.html"
+_WORKBENCH_DIR = _REPO_ROOT / "docs/workbench"
+
+
+def _asset_version(name: str) -> str:
+    """Content hash so browsers never pair new HTML with stale JS/CSS.
+
+    GitHub Pages serves assets with Cache-Control max-age=600; an
+    unversioned reference let a returning browser run the previous
+    app.js against the new page, leaving new controls (the language
+    toggle) without any handler bound.
+    """
+    try:
+        digest = hashlib.sha256(
+            (_WORKBENCH_DIR / name).read_bytes()
+        ).hexdigest()
+    except OSError:
+        return "0"
+    return digest[:10]
 _STAGE_NAMES = ["阶段 0 · 前置基础", "阶段 1 · 官方教程", "阶段 2 · 进阶主题",
                 "阶段 3 · 部署", "阶段 4 · 配套知识"]
 
@@ -307,8 +326,8 @@ def build_workbench_html(data: WorkbenchData) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{html.escape(data.project.tagline, quote=True)}">
   <title>{html.escape(data.project.name)} · 12-week workbench</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="./styles.css?v={_asset_version('styles.css')}">
+  <script src="./app.js?v={_asset_version('app.js')}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#weeks">Skip to weekly milestones</a>
