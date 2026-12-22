@@ -22,7 +22,8 @@ def test_workbench_javascript_filters_without_unsafe_html_or_network():
     script = (WORKBENCH / "app.js").read_text(encoding="utf-8")
 
     for token in (
-        "#workbench-search",
+        "#site-search",
+        "#search-index",
         "#workbench-status",
         "weekStatus",
         "textContent",

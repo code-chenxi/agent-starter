@@ -37,7 +37,7 @@ path.edge{fill:none;stroke-width:1.8;opacity:.55}
 </head>
 <body>
 <header><h1>FastAPI 学习清单</h1><span class="sub">思维导图 · 阶段 0–4 · ⭐ 必学</span><div class="spacer"></div>
-<button id="expand">展开全部</button><button id="collapse">收起</button><button id="fit">适应屏幕</button><button id="theme">深色</button></header>
+<button id="expand">展开全部</button><button id="collapse">收起</button><button id="fit">适应屏幕</button><button id="lang-toggle" type="button" aria-label="Switch language">EN</button><button id="theme">深色</button></header>
 <div id="canvas"><div id="world"><svg id="edges"></svg><div id="nodes"></div></div></div>
 <div id="panel"><h2 id="p-title"></h2><p id="p-desc"></p><a id="p-link" target="_blank" rel="noreferrer">打开对应文档</a></div>
 <div class="hint">拖动画布 · 滚轮缩放 · 点 + 展开子知识点 · 点节点看说明</div>
@@ -108,7 +108,18 @@ view.x=e.clientX-(e.clientX-view.x)*(nk/view.k);view.y=e.clientY-56-(e.clientY-5
 document.getElementById('expand').onclick=()=>{(function o(n){n.open=true;(n.children||[]).forEach(o)})(DATA);render()};
 document.getElementById('collapse').onclick=()=>{(function o(n){n.open=n.depth<3;(n.children||[]).forEach(o)})(DATA);render();fit()};
 document.getElementById('fit').onclick=fit;
-document.getElementById('theme').onclick=e=>{const h=document.documentElement;const dark=h.dataset.theme!=='dark';h.dataset.theme=dark?'dark':'light';e.target.textContent=dark?'浅色':'深色'};
+document.getElementById('theme').onclick=e=>{const h=document.documentElement;const dark=h.dataset.theme!=='dark';h.dataset.theme=dark?'dark':'light';e.target.textContent=dark?MM[mlang].light:MM[mlang].dark};
+const MM={zh:{expand:'展开全部',collapse:'收起',fit:'适应屏幕',dark:'深色',light:'浅色',sub:'思维导图 · 阶段 0–4 · ⭐ 必学',hint:'拖动画布 · 滚轮缩放 · 点 + 展开子知识点 · 点节点看说明',open:'打开对应文档'},
+en:{expand:'Expand all',collapse:'Collapse',fit:'Fit screen',dark:'Dark',light:'Light',sub:'Mindmap · Stages 0–4 · ⭐ must-learn',hint:'Drag to pan · scroll to zoom · click + for sub-topics · click a node for details',open:'Open document'}};
+let mlang=localStorage.getItem('workbench-lang')==='en'?'en':'zh';
+function applyMlang(){const d=MM[mlang];document.getElementById('expand').textContent=d.expand;
+document.getElementById('collapse').textContent=d.collapse;document.getElementById('fit').textContent=d.fit;
+document.querySelector('header .sub').textContent=d.sub;document.querySelector('.hint').textContent=d.hint;
+document.getElementById('p-link').textContent=d.open;
+document.getElementById('lang-toggle').textContent=mlang==='en'?'中文':'EN';
+document.getElementById('theme').textContent=document.documentElement.dataset.theme==='dark'?d.light:d.dark}
+document.getElementById('lang-toggle').onclick=()=>{mlang=mlang==='en'?'zh':'en';localStorage.setItem('workbench-lang',mlang);applyMlang()};
+applyMlang();
 render();view.k=.62;view.x=36;view.y=24;apply();
 </script>
 </body>
