@@ -237,6 +237,31 @@ def test_doc_code_blocks_use_jetbrains_mono_stack() -> None:
     assert "font-family:var(--font-code)" in pre_code_rule
 
 
+def test_doc_code_blocks_syntax_highlighted() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _DOC_CSS, _Renderer
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    body = renderer.render(
+        "```python\n@app.get('/x')  # route\n"
+        "def f(n: int = 1) -> str:\n    return f'{n}'\n```\n\n"
+        "```text\nplain <x>\n```\n\n```bash\necho hi\n```\n"
+    )
+    # Python block: build-time token markup, decorator + keyword + string.
+    assert '<pre class="hl"><code class="language-python">' in body
+    assert 'class="tok-nd"' in body
+    assert 'class="tok-k"' in body
+    assert 'class="tok-s' in body
+    assert 'class="tok-c1"' in body
+    # Bash highlighted too; text stays plain and escaped.
+    assert 'class="language-bash"' in body and "tok-" in body
+    assert "plain &lt;x&gt;" in body
+    # Token colors defined for light and dark themes.
+    assert _DOC_CSS.count("--tok-k:") == 3
+    assert "article pre .tok-k" in _DOC_CSS
+
+
 def test_doc_details_toggle_keeps_nav_position() -> None:
     from app.workbench.docs_render import _DOC_CSS, _DOC_JS
 
