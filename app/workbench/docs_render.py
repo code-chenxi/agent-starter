@@ -192,12 +192,68 @@ _INLINE_RE = re.compile(
 )
 
 
+# English slugs for Chinese path segments, so generated doc URLs are
+# readable ASCII instead of percent-encoded Chinese.  Source files keep
+# their Chinese names; only the published URL changes, and legacy URLs
+# get redirect pages (see build_docs_site).
+_SEGMENT_SLUGS = {
+    "提炼版": "concise",
+    "详细版": "detailed",
+    "01-uv安装与更新-Windows": "01-uv-install-update-windows",
+    "02-FastAPI技能安装与排障-Windows":
+        "02-fastapi-skills-install-troubleshoot-windows",
+    "03-VSCode安装Python扩展与环境配置": "03-vscode-python-extension-setup",
+    "04-FastAPI应用入口配置-entrypoint详解": "04-fastapi-entrypoint",
+    "05-FastAPICloud云部署实操-ai-lab": "05-fastapicloud-deploy-ai-lab",
+    "06-Python装饰器详解": "06-python-decorators",
+    "07-Python异步编程详解": "07-python-async",
+    "08-Python标准类型注解详解": "08-python-type-annotations",
+    "09-Pydantic数据校验详解": "09-pydantic-validation",
+    "10-FastAPI官方教程练习截图": "10-fastapi-tutorial-screenshots",
+    "99-FastAPI与uv日常命令速查": "99-fastapi-uv-cheatsheet",
+    "02-AI应用开发路线评审与12周适配版": "02-ai-app-roadmap-review",
+    "04-12周执行版评审与第1周清单": "04-12-week-plan-review-week1",
+}
+
+
+def _slug_segment(segment: str) -> str:
+    """English slug for one path segment (stem, without suffix)."""
+    if segment in _SEGMENT_SLUGS:
+        return _SEGMENT_SLUGS[segment]
+    if segment.isascii():
+        return segment
+    # Fallback for future Chinese names: keep the ASCII parts.
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", segment).strip("-").lower()
+    return slug or "doc"
+
+
+def _slug_relpath(rel: PurePosixPath) -> PurePosixPath:
+    parts = [_slug_segment(part) for part in rel.parts[:-1]]
+    last = rel.parts[-1]
+    stem, dot, suffix = last.rpartition(".")
+    if dot and stem:
+        last = _slug_segment(stem) + "." + suffix
+    else:
+        last = _slug_segment(last)
+    return PurePosixPath(*parts, last)
+
+
 def doc_page_relpath(md_relpath: str) -> str:
     """Map a repo-relative docs path to its in-site page path.
 
     ``docs/learning/README.md`` -> ``docs/learning/README.html``
-    (relative to the Pages root, i.e. ``docs/workbench/``).
+    (relative to the Pages root, i.e. ``docs/workbench/``).  Chinese
+    segments become English slugs: ``详细版/09-decorators.md`` ->
+    ``detailed/09-decorators.html``.
     """
+    rel = PurePosixPath(md_relpath)
+    if rel.parts and rel.parts[0] == "docs":
+        rel = PurePosixPath(*rel.parts[1:])
+    return "docs/" + _slug_relpath(rel.with_suffix(".html")).as_posix()
+
+
+def legacy_doc_page_relpath(md_relpath: str) -> str:
+    """Pre-slug page path (Chinese segments kept), for redirects."""
     rel = PurePosixPath(md_relpath)
     if rel.parts and rel.parts[0] == "docs":
         rel = PurePosixPath(*rel.parts[1:])
@@ -337,7 +393,9 @@ class _Renderer:
         if repo_rel.startswith("docs/") and suffix in _IMAGE_SUFFIXES:
             self.images.add(_REPO_ROOT / repo_rel)
             inner = repo_rel[len("docs/"):]
-            return self._rel_url("docs/" + inner)
+            return self._rel_url(
+                "docs/" + _slug_relpath(PurePosixPath(inner)).as_posix()
+            )
         if (_REPO_ROOT / repo_rel).is_dir():
             if repo_rel == "docs/workbench":
                 return self._rel_url("index.html")
@@ -1295,10 +1353,36 @@ def build_docs_site(
         )
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(page, encoding="utf-8")
+    # Legacy Chinese URLs keep working: a redirect page at the old
+    # path pointing at the English slug (anchor preserved via JS).
+    redirects = 0
+    for path in md_files:
+        rel = path.relative_to(_REPO_ROOT).as_posix()
+        new_page = doc_page_relpath(rel)
+        old_page = legacy_doc_page_relpath(rel)
+        if new_page == old_page:
+            continue
+        depth = len(PurePosixPath(old_page).parts) - 1
+        target = "../" * depth + quote(new_page)
+        redirect = (
+            "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
+            f'<link rel="canonical" href="{target}">'
+            f'<meta http-equiv="refresh" content="0; url={target}">'
+            "<title>Redirecting…</title></head><body>"
+            f'<a href="{target}">Redirecting…</a>'
+            f"<script>location.replace({target!r}+location.hash)</script>"
+            "</body></html>\n"
+        )
+        dest = out_root / PurePosixPath(old_page[len("docs/"):])
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(redirect, encoding="utf-8")
+        redirects += 1
     for image in images:
         if not image.is_file():
             continue
-        dest = out_root / image.relative_to(docs_root)
+        dest = out_root / _slug_relpath(
+            PurePosixPath(image.relative_to(docs_root).as_posix())
+        )
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(image, dest)
     return len(md_files)

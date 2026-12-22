@@ -124,6 +124,9 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
     def add(title: str, path: str, url: str, kind: str) -> None:
         title = re.sub(r"⭐\s*（12 周计划必学）", "必学", title)
         title = re.sub(r"⭐\s*必学", "必学", title).replace("⭐", "必学")
+        if path.startswith("docs/") and path.endswith(".md"):
+            # Display the published English-slug URL, not the source path.
+            path = doc_page_relpath(path)
         key = (title, url)
         if title and url and key not in seen:
             seen.add(key)
