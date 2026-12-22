@@ -441,7 +441,7 @@ class _Renderer:
 
 _CHROME_STRINGS = {
     "zh": {
-        "home": "学习台", "mindmap": "学习思维导图", "notes": "学习笔记",
+        "home": "学习台", "mindmap": "学习思维导图", "notes": "学习笔记", "board": "项目看板",
         "docs": "文档",
         "repo": "仓库", "toc": "本页目录", "prev": "上一篇",
         "next": "下一篇", "back": "返回学习台", "dark": "深色",
@@ -449,7 +449,7 @@ _CHROME_STRINGS = {
         "menu": "菜单", "nav": "文档导航",
     },
     "en": {
-        "home": "Learning hub", "mindmap": "Mindmap", "notes": "Notes",
+        "home": "Learning hub", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
         "docs": "Docs",
         "repo": "Repository", "toc": "On this page", "prev": "Previous",
         "next": "Next", "back": "Back to hub", "dark": "Dark",
@@ -889,6 +889,7 @@ def _page_html(
     <a href="{up}index.html" data-i18n="home">学习台</a>
     <a href="{up}mindmap/" data-i18n="mindmap">学习思维导图</a>
     <a href="{up}docs/learning/README.html" data-i18n="notes">学习笔记</a>
+    <a href="{up}board/" data-i18n="board">项目看板</a>
     <a href="{up}docs/README.html" data-i18n="docs">文档</a>
     <a href="https://github.com/code-chenxi/agent-starter" data-i18n="repo">仓库</a>
     <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
