@@ -36,7 +36,7 @@
       todayPydName:"Pydantic basics (0.14)",todayPydDesc:"Doc 19 · declare fields, get validation",
       todayAsyncName:"async/await (0.8)",todayAsyncDesc:"Doc 13 · coroutines and the event loop",
       entryMindmapDesc:"Full Stage 0–4 checklist, expand any item for sub-topics",entryChecklist:"FastAPI checklist",
-      entryChecklistDesc:"The single progress record — check items off as you learn",entryCurrent:"Current learning",entryCurrentDesc:"Start at Stage 1 after three prerequisites",entryNext:"Next",statItems:"items",statSub:"sub-topics",statMust:"must-learn",prereqDec:"Decorators 0.4 · Doc 09",prereqPyd:"Pydantic 0.14 · Doc 19",prereqAsync:"async/await 0.8 · Doc 13",prereqDone:"Checked",prereqTodo:"To learn",entryStage1:"Stage 1 · Tutorial",entryCurrentNote:"For each block: read the detailed doc, run its example, and do the end-of-chapter check; then start Stage 1.",
+      entryChecklistDesc:"The single progress record — check items off as you learn",entryCurrent:"Current learning",entryCurrentDesc:"Start at Stage 1 after three prerequisites",entryNext:"Next",statItems:"items",statSub:"sub-topics",statMust:"Required",prereqDec:"Decorators 0.4 · Doc 09",prereqPyd:"Pydantic 0.14 · Doc 19",prereqAsync:"async/await 0.8 · Doc 13",prereqDone:"Checked",prereqTodo:"To learn",entryStage1:"Stage 1 · Tutorial",entryCurrentNote:"For each block: read the detailed doc, run its example, and do the end-of-chapter check; then start Stage 1.",
       weeksBoard:"Project board",status:"Status",allWeeks:"All weeks",completed:"Completed",
       inProgress:"In progress",pending:"Pending",noMatch:"No milestones match this filter.",
       showing:"Showing {a} of {b} weeks",searchNone:"No results — try another keyword",

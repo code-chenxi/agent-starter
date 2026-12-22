@@ -35,9 +35,11 @@ _IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
 # offline; token colors come from CSS variables so light/dark themes
 # switch without regenerating pages.  Missing Pygments -> plain code.
 try:
+    from pygments import format as _pygments_format
     from pygments import highlight as _pygments_highlight
     from pygments.formatters import HtmlFormatter as _HtmlFormatter
     from pygments.lexers import get_lexer_by_name as _get_lexer
+    from pygments.token import Token as _Token
     from pygments.util import ClassNotFound as _ClassNotFound
 
     _FORMATTER = _HtmlFormatter(nowrap=True, classprefix="tok-")
@@ -45,10 +47,100 @@ except ImportError:  # pragma: no cover - exercised only without pygments
     _pygments_highlight = None
 
 _LEXER_ALIASES = {
-    "py": "python", "sh": "bash", "shell": "bash", "yml": "yaml",
-    "ps1": "powershell", "js": "javascript", "ts": "typescript",
+    "py": "python", "sh": "bash", "shell": "bash", "zsh": "bash",
+    "ksh": "bash", "terminal": "bash", "console": "console",
+    "yml": "yaml", "ps1": "powershell", "pwsh": "powershell",
+    "posh": "powershell", "cmd": "batch", "bat": "batch",
+    "js": "javascript", "ts": "typescript",
 }
-_PLAIN_LANGS = {"", "text", "plain", "txt", "console", "output"}
+_PLAIN_LANGS = {"", "text", "plain", "txt", "output"}
+# Shell-family blocks need token reclassification (see below).
+_SHELL_LANGS = {
+    "bash", "sh", "shell", "zsh", "ksh", "terminal", "console",
+    "shell-session", "powershell", "ps1", "pwsh", "posh",
+    "cmd", "bat", "batch", "dosbatch", "winbatch",
+}
+# Prefix commands after which the next word is still a command name.
+_COMMAND_PREFIXES = {
+    "sudo", "env", "xargs", "time", "command", "builtin", "exec",
+    "nohup", "nice",
+}
+_FLAG_RE = re.compile(r"^--?[A-Za-z][\w-]*$")
+_COMMAND_RE = re.compile(r"^[\w./~+-]+$")
+
+
+def _shell_tokens(code: str, lexer) -> list:
+    """Reclassify shell tokens so commands and flags get colors.
+
+    Pygments leaves external commands (``uvx``, ``pip``, ``curl``) as
+    plain text in bash and as uncolored ``Name`` in PowerShell, so a
+    shell block looked unhighlighted.  Promote the word in command
+    position (line start, after ``|``/``&&``/``;``/prompt, after an
+    env assignment or a prefix like ``sudo``) to ``Name.Builtin`` and
+    flag-shaped words to ``Name.Attribute``.
+    """
+    out: list = []
+    expect_command = True
+    assign_value = False
+    prev_was_space = True
+    for tok, value in lexer.get_tokens(code):
+        if tok in _Token.Generic.Prompt:
+            out.append((tok, value))
+            expect_command = True
+            prev_was_space = True
+            continue
+        if "\n" in value:
+            out.append((tok, value))
+            expect_command = True
+            assign_value = False
+            prev_was_space = True
+            continue
+        if value.strip() == "":
+            out.append((tok, value))
+            prev_was_space = True
+            continue
+        if tok in _Token.Operator or tok in _Token.Punctuation:
+            if value in ("|", "||", "&&", ";", "&"):
+                expect_command = True
+            out.append((tok, value))
+            prev_was_space = False
+            continue
+        if expect_command and tok in _Token.Name.Variable:
+            # ``FOO=bar cmd ...``: assignment, command still to come.
+            assign_value = True
+            out.append((tok, value))
+            prev_was_space = False
+            continue
+        if assign_value and tok in _Token.Text:
+            assign_value = False
+            out.append((tok, value))
+            prev_was_space = False
+            continue
+        if tok in (_Token.Text, _Token.Name) and value.strip() == value:
+            if value in ("$", ">", "PS>"):
+                out.append((tok, value))
+                prev_was_space = False
+                continue
+            if expect_command and _COMMAND_RE.match(value):
+                out.append((_Token.Name.Builtin, value))
+                expect_command = value in _COMMAND_PREFIXES
+                prev_was_space = False
+                continue
+            if _FLAG_RE.match(value) and (
+                prev_was_space
+                or (out and out[-1] == (_Token.Punctuation, "-"))
+            ):
+                if out and out[-1] == (_Token.Punctuation, "-"):
+                    # PowerShell splits ``--copy`` into ``-`` + ``-copy``.
+                    out[-1] = (_Token.Name.Attribute, "-")
+                out.append((_Token.Name.Attribute, value))
+                prev_was_space = False
+                continue
+        if tok not in _Token.Comment:
+            expect_command = False
+        out.append((tok, value))
+        prev_was_space = False
+    return out
 
 
 def _highlight_code(code: str, lang: str) -> str | None:
@@ -60,7 +152,35 @@ def _highlight_code(code: str, lang: str) -> str | None:
         lexer = _get_lexer(_LEXER_ALIASES.get(lang, lang))
     except _ClassNotFound:
         return None
+    if lang in ("console", "shell-session") and not re.search(
+        r"^\s*(\$|>|PS>)\s", code, re.M
+    ):
+        # A prompt-less console block is commands, not session output.
+        lexer = _get_lexer("bash")
+    if lang in _SHELL_LANGS:
+        highlighted = _pygments_format(_shell_tokens(code, lexer),
+                                       _FORMATTER)
+        return highlighted.rstrip("\n")
     return _pygments_highlight(code, lexer, _FORMATTER).rstrip("\n")
+
+# Must-learn marker: source Markdown keeps ⭐ for parsing, rendered
+# pages show a text badge instead (必学 / Required via i18n).
+_REQ_BADGE = '<span class="req-badge" data-i18n="required">必学</span>'
+
+
+def _escape_text(text: str) -> str:
+    """Escape prose, rendering ⭐ as the must-learn badge."""
+    text = re.sub(r"⭐\s*（12 周计划必学）", "⭐", text)
+    text = re.sub(r"⭐\s*12 周计划必学", "⭐", text)
+    text = re.sub(r"⭐\s*必学", "⭐", text)
+    return html.escape(text).replace("⭐", _REQ_BADGE)
+
+
+def _plain_marker(text: str) -> str:
+    """⭐ as plain 必学 text for titles, tooltips and nav labels."""
+    text = re.sub(r"⭐\s*（12 周计划必学）", "必学", text)
+    text = re.sub(r"⭐\s*必学", "必学", text)
+    return text.replace("⭐", "必学")
 
 _INLINE_RE = re.compile(
     r"(`+)(.+?)\1"  # code span
@@ -249,7 +369,7 @@ class _Renderer:
             r"|~~([^~]+)~~"  # strike
         )
         for match in pattern.finditer(text):
-            out.append(html.escape(text[pos:match.start()]))
+            out.append(_escape_text(text[pos:match.start()]))
             if match.group(2) is not None:
                 out.append(f"<code>{html.escape(match.group(2))}</code>")
             elif match.group(4) is not None:
@@ -290,7 +410,7 @@ class _Renderer:
             elif match.group(9) is not None:
                 out.append(f"<del>{self.inline(match.group(9))}</del>")
             pos = match.end()
-        out.append(html.escape(text[pos:]))
+        out.append(_escape_text(text[pos:]))
         return "".join(out)
 
     # -- blocks ---------------------------------------------------------
@@ -304,7 +424,7 @@ class _Renderer:
             if not stripped:
                 i += 1
                 continue
-            fence = re.match(r"^```\s*(\w*)\s*$", stripped)
+            fence = re.match(r"^```\s*([\w-]*)\s*$", stripped)
             if fence:
                 lang = fence.group(1)
                 body: list[str] = []
@@ -324,18 +444,19 @@ class _Renderer:
                     cls = f' class="language-{lang}"' if lang else ""
                     code = "\n".join(body)
                     highlighted = _highlight_code(code, lang)
-                    if highlighted is not None:
-                        blocks.append(
-                            f'<pre class="hl"><code{cls}>'
-                            + highlighted
-                            + "</code></pre>"
-                        )
-                    else:
-                        blocks.append(
-                            f"<pre><code{cls}>"
-                            + html.escape(code)
-                            + "</code></pre>"
-                        )
+                    inner = highlighted if highlighted is not None \
+                        else html.escape(code)
+                    pre_cls = ' class="hl"' if highlighted is not None else ""
+                    label = html.escape(lang or "text")
+                    blocks.append(
+                        '<div class="code-block"><div class="code-head">'
+                        f'<span class="code-lang">{label}</span>'
+                        '<button type="button" class="code-copy" '
+                        'data-i18n="copy">复制</button></div>'
+                        f"<pre{pre_cls}><code{cls}>"
+                        + inner
+                        + "</code></pre></div>"
+                    )
                 continue
             heading = re.match(r"^(#{1,6})\s+(.+?)\s*#*\s*$", line)
             if heading:
@@ -505,7 +626,8 @@ _CHROME_STRINGS = {
         "repo": "仓库", "toc": "本页目录", "prev": "上一篇",
         "next": "下一篇", "back": "返回学习台", "dark": "深色",
         "light": "浅色", "lang": "EN",
-        "menu": "菜单", "nav": "文档导航",
+        "menu": "菜单", "nav": "文档导航", "copy": "复制", "copied": "已复制",
+        "required": "必学",
     },
     "en": {
         "home": "Learning hub", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
@@ -513,7 +635,8 @@ _CHROME_STRINGS = {
         "repo": "Repository", "toc": "On this page", "prev": "Previous",
         "next": "Next", "back": "Back to hub", "dark": "Dark",
         "light": "Light", "lang": "中文",
-        "menu": "Menu", "nav": "Documentation",
+        "menu": "Menu", "nav": "Documentation", "copy": "Copy", "copied": "Copied",
+        "required": "Required",
     },
 }
 
@@ -523,19 +646,22 @@ _DOC_CSS = """
 --quote-bg:#fafafa;--shadow:0 1px 2px rgba(0,0,0,.05);
 --tok-k:#cf222e;--tok-s:#0a3069;--tok-c:#6e7781;--tok-n:#0550ae;
 --tok-f:#8250df;--tok-d:#953800;--tok-b:#0550ae;--tok-t:#116329;
+--req-fg:#92400e;--req-bg:#fef3c7;--req-border:#fcd34d;
 --font-code:"JetBrains Mono","Noto Sans SC","PingFang SC",
 "Microsoft YaHei",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 :root[data-theme="dark"]{--bg:#09090b;--surface:#101012;--surface-2:#18181b;
 --text:#fafafa;--muted:#a1a1aa;--border:#27272a;--accent:#60a5fa;
 --code-bg:#141416;--quote-bg:#101012;--shadow:0 1px 2px rgba(0,0,0,.4);
 --tok-k:#ff7b72;--tok-s:#a5d6ff;--tok-c:#8b949e;--tok-n:#79c0ff;
---tok-f:#d2a8ff;--tok-d:#ffa657;--tok-b:#79c0ff;--tok-t:#7ee787}
+--tok-f:#d2a8ff;--tok-d:#ffa657;--tok-b:#79c0ff;--tok-t:#7ee787;
+--req-fg:#fcd34d;--req-bg:rgba(245,158,11,.14);--req-border:rgba(245,158,11,.45)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
 --bg:#09090b;--surface:#101012;--surface-2:#18181b;--text:#fafafa;
 --muted:#a1a1aa;--border:#27272a;--accent:#60a5fa;--code-bg:#141416;
 --quote-bg:#101012;--shadow:0 1px 2px rgba(0,0,0,.4);
 --tok-k:#ff7b72;--tok-s:#a5d6ff;--tok-c:#8b949e;--tok-n:#79c0ff;
---tok-f:#d2a8ff;--tok-d:#ffa657;--tok-b:#79c0ff;--tok-t:#7ee787}}
+--tok-f:#d2a8ff;--tok-d:#ffa657;--tok-b:#79c0ff;--tok-t:#7ee787;
+--req-fg:#fcd34d;--req-bg:rgba(245,158,11,.14);--req-border:rgba(245,158,11,.45)}}
 *{box-sizing:border-box;scrollbar-width:thin;
 scrollbar-color:color-mix(in srgb,var(--muted) 35%,transparent) transparent}
 *::-webkit-scrollbar{width:6px;height:6px}
@@ -645,6 +771,21 @@ article pre{background:var(--code-bg);border:1px solid var(--border);
 border-radius:12px;padding:16px 18px;overflow-x:auto;margin:0 0 18px;
 font-family:var(--font-code);font-size:13.5px;line-height:1.7;
 tab-size:4;box-shadow:var(--shadow)}
+.code-block{border:1px solid var(--border);border-radius:12px;
+overflow:hidden;margin:0 0 18px;box-shadow:var(--shadow);
+background:var(--code-bg)}
+.code-head{display:flex;align-items:center;justify-content:space-between;
+padding:5px 8px 5px 16px;background:var(--surface-2);
+border-bottom:1px solid var(--border)}
+.code-lang{font-family:var(--font-code);font-size:12px;color:var(--muted);
+text-transform:lowercase}
+.code-copy{font:inherit;font-size:12.5px;color:var(--muted);
+background:none;border:1px solid transparent;border-radius:7px;
+padding:3px 10px;cursor:pointer}
+.code-copy:hover{color:var(--text);border-color:var(--border);
+background:var(--surface)}
+article .code-block pre{border:none;border-radius:0;margin:0;
+box-shadow:none}
 article pre code{background:none;border:none;padding:0;
 font-family:var(--font-code);font-size:inherit;line-height:inherit;
 overflow-wrap:normal;white-space:pre}
@@ -669,7 +810,15 @@ article pre .tok-nd,article pre .tok-na{color:var(--tok-d)}
 article pre .tok-nb,article pre .tok-bp,article pre .tok-nn,
 article pre .tok-no{color:var(--tok-b)}
 article pre .tok-nt{color:var(--tok-t)}
+article pre .tok-nv,article pre .tok-vi,article pre .tok-vg,
+article pre .tok-vc{color:var(--tok-d)}
+article pre .tok-gp{color:var(--tok-b);font-weight:700}
+article pre .tok-go{color:var(--tok-c)}
 article pre .tok-err{color:inherit;background:none}
+.req-badge{display:inline-block;vertical-align:2px;margin:0 2px;
+padding:0 7px;border-radius:999px;font-size:11.5px;font-weight:700;
+line-height:1.7;color:var(--req-fg);background:var(--req-bg);
+border:1px solid var(--req-border);white-space:nowrap}
 .table-wrap{overflow-x:auto;margin:0 0 18px;border:1px solid var(--border);
 border-radius:12px;box-shadow:var(--shadow)}
 article table{border-collapse:collapse;font-size:13.5px;line-height:1.6;
@@ -804,6 +953,23 @@ document.querySelectorAll('article details').forEach(function(d){
     });
   });
 });
+document.querySelectorAll('.code-copy').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var code=btn.closest('.code-block').querySelector('code');
+    var text=code?code.textContent:'';
+    function done(){btn.textContent=STR[lang].copied;
+      setTimeout(function(){btn.textContent=STR[lang].copy;},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){});
+    }else{
+      var ta=document.createElement('textarea');ta.value=text;
+      ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');done();}catch(e){}
+      ta.remove();
+    }
+  });
+});
 apply();
 })();
 """
@@ -936,13 +1102,13 @@ def _nav_html(tree: list[_NavNode], current_page: str, up: str) -> str:
             cls = ' class="active" aria-current="page"' if active else ""
             return (
                 f'<a href="{up}{quote(node.page)}"{cls} '
-                f'title="{html.escape(node.title, quote=True)}">'
-                f"{html.escape(node.label)}</a>"
+                f'title="{html.escape(_plain_marker(node.title), quote=True)}">'
+                f"{html.escape(_plain_marker(node.label))}</a>"
             )
         opened = " open" if node.contains(current_page) else ""
         children = "".join(render(child) for child in node.children)
         return (
-            f"<details{opened}><summary>{html.escape(node.label)}</summary>"
+            f"<details{opened}><summary>{html.escape(_plain_marker(node.label))}</summary>"
             f'<div class="nav-children">{children}</div></details>'
         )
 
@@ -969,8 +1135,8 @@ def _page_html(
     up = "../" * depth
     toc_items = "".join(
         f'<li class="lvl{level}"><a href="#{slug}" '
-        f'title="{html.escape(text, quote=True)}">'
-        f"{html.escape(text)}</a></li>"
+        f'title="{html.escape(_plain_marker(text), quote=True)}">'
+        f"{_escape_text(text)}</a></li>"
         for level, text, slug in toc
         if level >= 2
     )
@@ -988,7 +1154,7 @@ def _page_html(
         return (
             f'<a href="{href}"><span data-i18n="{key}">'
             f"{_CHROME_STRINGS['zh'][key]}</span> · "
-            f"{html.escape(page[1])}</a>"
+            f"{html.escape(_plain_marker(page[1]))}</a>"
         )
 
     import json
@@ -1012,7 +1178,7 @@ def _page_html(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} · Agent Starter</title>
+<title>{html.escape(_plain_marker(title))} · Agent Starter</title>
 <link rel="icon" type="image/svg+xml" href="{up}favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

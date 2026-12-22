@@ -240,7 +240,7 @@ def test_doc_code_blocks_use_jetbrains_mono_stack() -> None:
 def test_doc_code_blocks_syntax_highlighted() -> None:
     from pathlib import Path
 
-    from app.workbench.docs_render import _DOC_CSS, _Renderer
+    from app.workbench.docs_render import _DOC_CSS, _DOC_JS, _Renderer
 
     renderer = _Renderer(Path("docs/learning/README.md"))
     body = renderer.render(
@@ -257,9 +257,31 @@ def test_doc_code_blocks_syntax_highlighted() -> None:
     # Bash highlighted too; text stays plain and escaped.
     assert 'class="language-bash"' in body and "tok-" in body
     assert "plain &lt;x&gt;" in body
+    # Every block gets a language label + copy button header.
+    assert body.count('class="code-block"') == 3
+    assert '<span class="code-lang">python</span>' in body
+    assert '<span class="code-lang">text</span>' in body
+    assert body.count('class="code-copy"') == 3
     # Token colors defined for light and dark themes.
     assert _DOC_CSS.count("--tok-k:") == 3
     assert "article pre .tok-k" in _DOC_CSS
+    assert ".code-copy" in _DOC_CSS and "navigator.clipboard" in _DOC_JS
+
+    # Shell family: external commands and flags are visibly colored,
+    # for every common alias (bash/shell/sh/zsh/console/powershell).
+    from app.workbench.docs_render import _highlight_code
+
+    for lang in ("bash", "shell", "sh", "zsh", "terminal", "console",
+                 "shell-session", "powershell", "pwsh"):
+        out = _highlight_code("uvx library-skills --copy", lang) or ""
+        assert '<span class="tok-nb">uvx</span>' in out, lang
+        assert "tok-na" in out and "--copy" in out, lang
+    assert _highlight_code("plain", "text") is None
+    # Must-learn marker renders as a text badge, never the star.
+    marked = renderer.render("- [ ] 00-async 异步 ⭐（12 周计划必学）\n")
+    assert "⭐" not in marked
+    assert '<span class="req-badge" data-i18n="required">必学</span>' in marked
+    assert ".req-badge" in _DOC_CSS
 
 
 def test_doc_details_toggle_keeps_nav_position() -> None:
