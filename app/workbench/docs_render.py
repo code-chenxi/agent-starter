@@ -480,7 +480,9 @@ _CHROME_STRINGS = {
 _DOC_CSS = """
 :root{--bg:#fff;--surface:#fafafa;--surface-2:#f4f4f5;--text:#18181b;
 --muted:#52525b;--border:#e4e4e7;--accent:#2563eb;--code-bg:#f6f6f7;
---quote-bg:#fafafa;--shadow:0 1px 2px rgba(0,0,0,.05)}
+--quote-bg:#fafafa;--shadow:0 1px 2px rgba(0,0,0,.05);
+--font-code:"JetBrains Mono","Noto Sans SC","PingFang SC",
+"Microsoft YaHei",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 :root[data-theme="dark"]{--bg:#09090b;--surface:#101012;--surface-2:#18181b;
 --text:#fafafa;--muted:#a1a1aa;--border:#27272a;--accent:#60a5fa;
 --code-bg:#141416;--quote-bg:#101012;--shadow:0 1px 2px rgba(0,0,0,.4)}
@@ -499,8 +501,7 @@ background:color-mix(in srgb,var(--muted) 55%,transparent)}
 html{scroll-behavior:smooth;scroll-padding-top:76px;scrollbar-gutter:stable;
 overflow-anchor:none}
 body{margin:0;background:var(--bg);color:var(--text);
-font:400 15.5px/1.75 "JetBrains Mono","Noto Sans SC","PingFang SC",
-"Microsoft YaHei",ui-monospace,monospace;
+font:400 15.5px/1.75 var(--font-code);
 -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -587,15 +588,20 @@ article ul,article ol{margin:0 0 16px;padding-left:26px}
 article li{margin:5px 0}
 article li>ul,article li>ol{margin:5px 0 8px}
 article strong{font-weight:700}
+article code,article kbd,article samp{font-family:var(--font-code);
+font-size:.92em;font-variant-ligatures:contextual}
 article code{background:var(--code-bg);border:1px solid var(--border);
-border-radius:6px;padding:1px 6px;font:inherit;font-size:13.5px}
+border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
 .mermaid{background:var(--surface);border:1px solid var(--border);
 border-radius:12px;padding:16px;margin:16px 0;overflow-x:auto;text-align:center}
 .mermaid svg{max-width:100%;height:auto}
 article pre{background:var(--code-bg);border:1px solid var(--border);
 border-radius:12px;padding:16px 18px;overflow-x:auto;margin:0 0 18px;
-line-height:1.65;box-shadow:var(--shadow)}
-article pre code{background:none;border:none;padding:0;font-size:13.5px}
+font-family:var(--font-code);font-size:13.5px;line-height:1.7;
+tab-size:4;box-shadow:var(--shadow)}
+article pre code{background:none;border:none;padding:0;
+font-family:var(--font-code);font-size:inherit;line-height:inherit;
+overflow-wrap:normal;white-space:pre}
 .table-wrap{overflow-x:auto;margin:0 0 18px;border:1px solid var(--border);
 border-radius:12px;box-shadow:var(--shadow)}
 article table{border-collapse:collapse;font-size:13.5px;line-height:1.6;
@@ -618,7 +624,8 @@ border:1px solid var(--border)}
 article hr{border:none;border-top:1px solid var(--border);margin:32px 0}
 article details{border:1px solid var(--border);border-radius:12px;
 padding:12px 18px;margin:0 0 16px;background:var(--surface);
-box-shadow:var(--shadow)}
+box-shadow:var(--shadow);overflow-anchor:none}
+.side-nav,.toc,article{overflow-anchor:none}
 article summary{cursor:pointer;font-weight:600}
 article details[open] summary{margin-bottom:10px}
 .task-done{color:var(--muted);list-style:none;margin-left:-22px}
@@ -713,6 +720,22 @@ if(tocHeadings.length&&'IntersectionObserver' in window){
     });},{rootMargin:'-76px 0px -70% 0px'});
   tocHeadings.forEach(function(h){tocObserver.observe(h);});
 }
+// Expanding an answer must not move the page or the sticky side nav:
+// scroll anchoring can shift scrollY when content below grows, which
+// drags the sticky nav with it. Pin both positions across the toggle.
+document.querySelectorAll('article details').forEach(function(d){
+  var summary=d.querySelector(':scope > summary');
+  if(!summary)return;
+  summary.addEventListener('click',function(){
+    var y=window.scrollY;
+    var nav=document.getElementById('side-nav');
+    var navTop=nav?nav.scrollTop:0;
+    requestAnimationFrame(function(){
+      if(window.scrollY!==y)window.scrollTo(window.scrollX,y);
+      if(nav&&nav.scrollTop!==navTop)nav.scrollTop=navTop;
+    });
+  });
+});
 apply();
 })();
 """
