@@ -700,6 +700,7 @@ _CHROME_STRINGS = {
         "noOutput": "（无输出）", "runError": "运行出错",
         "needsLocal": "这段代码依赖浏览器里装不上的包或本地服务，请在本地 IDE 运行。",
         "needsInput": "这段代码需要键盘输入，浏览器里跑不了，请在本地运行。",
+        "snippetHint": "这是片段代码，`{name}` 依赖上文的定义，浏览器里单独跑不了。建议在本地 IDE 运行对应的完整示例。",
     },
     "en": {
         "home": "Learning hub", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
@@ -713,6 +714,7 @@ _CHROME_STRINGS = {
         "noOutput": "(no output)", "runError": "Run failed",
         "needsLocal": "This snippet needs packages or local services unavailable in the browser; run it in your local IDE.",
         "needsInput": "This snippet needs keyboard input; run it locally.",
+        "snippetHint": "This is a code snippet: `{name}` is defined earlier in the text, so it cannot run alone in the browser. Run the full example in your local IDE instead.",
     },
 }
 
@@ -1113,6 +1115,49 @@ function loadPyodideOnce(){
 }
 var BROWSER_PKGS={pydantic:'pydantic',httpx:'httpx',fastapi:'fastapi',
 starlette:'starlette',sqlalchemy:'sqlalchemy'};
+// Obvious snippet: uses app/router (e.g. @app.get) but never defines it,
+// so it depends on definitions earlier in the text. Hint immediately
+// instead of loading Pyodide just to dump a NameError traceback.
+function undefinedSnippetName(code){
+  var names=['app','router'];
+  for(var i=0;i<names.length;i++){
+    var n=names[i];
+    var used=new RegExp('(^|\\\\n)\\\\s*@'+n+'\\\\.|\\\\b'+n+
+      '\\\\.(get|post|put|patch|delete|head|options|websocket|'+
+      'include_router|middleware|on_event)\\\\s*\\\\(').test(code);
+    if(!used)continue;
+    var defined=new RegExp('(^|\\\\n)\\\\s*'+n+'\\\\s*(:[^=\\\\n]+)?=[^=]').test(code)||
+      new RegExp('(^|\\\\n)\\\\s*(from\\\\s+\\\\S+\\\\s+import\\\\s+[^\\\\n]*\\\\b'+n+
+        '\\\\b|import\\\\s+[^\\\\n]*\\\\bas\\\\s+'+n+'\\\\b)').test(code)||
+      new RegExp('\\\\bfor\\\\s+'+n+'\\\\s+in\\\\b|\\\\bas\\\\s+'+n+'\\\\b|'+
+        '\\\\(\\\\s*'+n+'\\\\s*[,)=:]').test(code);
+    if(!defined)return n;
+  }
+  return null;
+}
+function snippetHint(name){
+  return STR[lang].snippetHint.replace('{name}',name);
+}
+// Only the key exception line, never Pyodide internal stack frames.
+function friendlyRunError(e){
+  var lines=String(e&&e.message||e).split('\\n')
+    .map(function(s){return s.trim();})
+    .filter(function(s){return s&&s.indexOf('_pyodide')<0&&
+      s.indexOf('File "')!==0;});
+  var key='';
+  for(var i=lines.length-1;i>=0;i--){
+    if(/^[A-Za-z_][\\w.]*(Error|Exception|Interrupt|Exit)(:.*)?$/
+        .test(lines[i])){key=lines[i];break;}
+  }
+  if(!key)key=lines.length?lines[lines.length-1]:'';
+  if(key.length>200)key=key.slice(0,200)+'…';
+  var hint='';
+  var nameMatch=key.match(/^NameError: name '([^']+)' is not defined/);
+  if(nameMatch)hint=snippetHint(nameMatch[1]);
+  else if(/^(ModuleNotFoundError|ImportError)/.test(key))
+    hint=STR[lang].needsLocal;
+  return STR[lang].runError+':\\n'+key+(hint?'\\n'+hint:'');
+}
 document.querySelectorAll('.code-run').forEach(function(btn){
   btn.addEventListener('click',async function(){
     var block=btn.closest('.code-block');
@@ -1120,6 +1165,8 @@ document.querySelectorAll('.code-run').forEach(function(btn){
     var out=block.querySelector('.code-output');
     out.hidden=false;out.classList.remove('error');
     if(/\\binput\\s*\\(/.test(code)){out.textContent=STR[lang].needsInput;return;}
+    var snippetName=undefinedSnippetName(code);
+    if(snippetName){out.textContent=snippetHint(snippetName);return;}
     btn.disabled=true;btn.textContent=STR[lang].running;
     out.textContent=pyodidePromise?'':STR[lang].loadingPy;
     try{
@@ -1143,9 +1190,9 @@ document.querySelectorAll('.code-run').forEach(function(btn){
       out.textContent=buf.length?buf.join('\\n'):STR[lang].noOutput;
     }catch(e){
       out.classList.add('error');
-      var msg=String(e&&e.message||e);
-      out.textContent=STR[lang].runError+':\\n'+
-        msg.split('\\n').slice(-8).join('\\n');
+      var prior=(typeof buf!=='undefined'&&buf.length)?
+        buf.join('\\n')+'\\n':'';
+      out.textContent=prior+friendlyRunError(e);
     }
     btn.disabled=false;btn.textContent=STR[lang].run;
   });
