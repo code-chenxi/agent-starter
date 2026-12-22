@@ -3,16 +3,19 @@
 from __future__ import annotations
 
 import argparse
+import json
 from collections.abc import Sequence
 from pathlib import Path
 
-from app.workbench.docs_render import build_docs_site
 from app.workbench.build import (
     WorkbenchDataError,
+    _search_index,
     build_board_html,
     build_workbench_html,
     load_workbench_data,
 )
+from app.workbench.code_render import build_code_site
+from app.workbench.docs_render import build_docs_site
 
 DEFAULT_DATA = Path("docs/workbench/progress.json")
 DEFAULT_OUTPUT = Path("docs/workbench/index.html")
@@ -62,6 +65,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"generated {board}")
     pages = build_docs_site()
     print(f"generated {pages} in-site doc pages")
+    code_files = build_code_site()
+    print(f"generated {code_files} code playground pages")
+    index_path = args.output.parent / "search-index.json"
+    index_path.write_text(
+        json.dumps(
+            _search_index(load_workbench_data(args.data)),
+            ensure_ascii=False,
+            separators=(",", ":"),
+        ),
+        encoding="utf-8",
+    )
+    print(f"generated {index_path}")
     return 0
 
 
