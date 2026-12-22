@@ -392,8 +392,8 @@ background:var(--surface);color:var(--text);border-radius:8px;
 padding:5px 11px;cursor:pointer;box-shadow:var(--shadow)}
 .theme-toggle:hover{background:var(--surface-2)}
 .menu-toggle{display:none}
-.layout{display:grid;grid-template-columns:280px minmax(0,800px) 224px;gap:36px;
-justify-content:center;max-width:1480px;margin:0 auto;padding:32px 24px 72px}
+.layout{display:grid;grid-template-columns:280px minmax(0,800px) 292px;gap:32px;
+justify-content:center;max-width:1560px;margin:0 auto;padding:32px 24px 72px}
 .side-nav{position:sticky;top:72px;align-self:start;
 height:calc(100vh - 96px);overflow-y:auto;overscroll-behavior:contain;
 font-size:13px;line-height:1.55;padding:2px 10px 24px 2px;
@@ -419,16 +419,20 @@ text-decoration:none}
 color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
 .nav-overlay{display:none}
 .toc{position:sticky;top:80px;align-self:start;
-max-height:calc(100vh - 104px);overflow:auto;font-size:13px;line-height:1.6;
+max-height:calc(100vh - 104px);overflow:auto;font-size:13px;line-height:1.5;
 padding-right:6px;scrollbar-width:thin}
 .toc h2{font-size:11.5px;font-weight:700;color:var(--muted);
 text-transform:uppercase;letter-spacing:.08em;margin:2px 0 12px}
 .toc ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
-.toc li{margin:0}
-.toc a{display:block;padding:3px 0 3px 14px;margin-left:-1px;color:var(--muted);
-border-left:2px solid transparent}
+.toc li{margin:2px 0}
+.toc a{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+overflow:hidden;padding:5px 8px 5px 16px;margin-left:-1px;color:var(--muted);
+border-left:2px solid transparent;border-radius:0 8px 8px 0;
+overflow-wrap:anywhere}
 .toc a:hover{color:var(--text);text-decoration:none;border-left-color:var(--accent)}
-.toc .lvl3 a{padding-left:28px;font-size:12.5px}
+.toc a.active{color:var(--text);font-weight:600;border-left-color:var(--accent);
+background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.toc .lvl3 a{padding-left:32px;font-size:12.5px}
 article{min-width:0;max-width:800px}
 article>*:first-child{margin-top:0}
 article h1{font-size:29px;font-weight:700;line-height:1.35;
@@ -485,7 +489,7 @@ color:var(--text);line-height:1.55}
 .pager a:last-child{text-align:right}
 .pager span[data-i18n]{color:var(--muted);font-size:12px}
 .crumb{font-size:12.5px;color:var(--muted);margin:0 0 18px;word-break:break-all}
-@media (max-width:1240px){.layout{grid-template-columns:264px minmax(0,800px)}
+@media (max-width:1360px){.layout{grid-template-columns:264px minmax(0,800px)}
 .toc{display:none}}
 @media (max-width:900px){.layout{grid-template-columns:minmax(0,800px);
 padding:28px 18px 56px}.toc{display:none}
@@ -544,6 +548,23 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape')document.body.classList.remove('nav-open');});
 var active=document.querySelector('.side-nav a.active');
 if(active&&innerWidth>900)active.scrollIntoView({block:'center'});
+var tocLinks={};
+document.querySelectorAll('.toc a[href^="#"]').forEach(function(a){
+  tocLinks[decodeURIComponent(a.getAttribute('href').slice(1))]=a;});
+var tocHeadings=Object.keys(tocLinks).map(function(id){
+  return document.getElementById(id);}).filter(Boolean);
+if(tocHeadings.length&&'IntersectionObserver' in window){
+  var tocObserver=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(!entry.isIntersecting)return;
+      Object.values(tocLinks).forEach(function(a){
+        a.classList.remove('active');a.removeAttribute('aria-current');});
+      var link=tocLinks[entry.target.id];
+      if(link){link.classList.add('active');
+        link.setAttribute('aria-current','true');}
+    });},{rootMargin:'-76px 0px -70% 0px'});
+  tocHeadings.forEach(function(h){tocObserver.observe(h);});
+}
 apply();
 })();
 """
@@ -688,7 +709,8 @@ def _page_html(
     depth = len(PurePosixPath(doc_page_relpath(source_rel)).parts) - 1
     up = "../" * depth
     toc_items = "".join(
-        f'<li class="lvl{level}"><a href="#{slug}">'
+        f'<li class="lvl{level}"><a href="#{slug}" '
+        f'title="{html.escape(text, quote=True)}">'
         f"{html.escape(text)}</a></li>"
         for level, text, slug in toc
         if level >= 2
