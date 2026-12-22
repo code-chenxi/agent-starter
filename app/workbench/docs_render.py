@@ -31,6 +31,37 @@ _GITHUB_BLOB = "https://github.com/code-chenxi/agent-starter/blob/main/"
 
 _IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
 
+# Build-time syntax highlighting (Pygments).  No client JS, works
+# offline; token colors come from CSS variables so light/dark themes
+# switch without regenerating pages.  Missing Pygments -> plain code.
+try:
+    from pygments import highlight as _pygments_highlight
+    from pygments.formatters import HtmlFormatter as _HtmlFormatter
+    from pygments.lexers import get_lexer_by_name as _get_lexer
+    from pygments.util import ClassNotFound as _ClassNotFound
+
+    _FORMATTER = _HtmlFormatter(nowrap=True, classprefix="tok-")
+except ImportError:  # pragma: no cover - exercised only without pygments
+    _pygments_highlight = None
+
+_LEXER_ALIASES = {
+    "py": "python", "sh": "bash", "shell": "bash", "yml": "yaml",
+    "ps1": "powershell", "js": "javascript", "ts": "typescript",
+}
+_PLAIN_LANGS = {"", "text", "plain", "txt", "console", "output"}
+
+
+def _highlight_code(code: str, lang: str) -> str | None:
+    """Highlighted HTML for a fenced block, or None to render plain."""
+    lang = lang.lower()
+    if _pygments_highlight is None or lang in _PLAIN_LANGS:
+        return None
+    try:
+        lexer = _get_lexer(_LEXER_ALIASES.get(lang, lang))
+    except _ClassNotFound:
+        return None
+    return _pygments_highlight(code, lexer, _FORMATTER).rstrip("\n")
+
 _INLINE_RE = re.compile(
     r"(`+)(.+?)\1"  # code span
     r"|!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)"  # image
@@ -291,11 +322,20 @@ class _Renderer:
                     )
                 else:
                     cls = f' class="language-{lang}"' if lang else ""
-                    blocks.append(
-                        f"<pre><code{cls}>"
-                        + html.escape("\n".join(body))
-                        + "</code></pre>"
-                    )
+                    code = "\n".join(body)
+                    highlighted = _highlight_code(code, lang)
+                    if highlighted is not None:
+                        blocks.append(
+                            f'<pre class="hl"><code{cls}>'
+                            + highlighted
+                            + "</code></pre>"
+                        )
+                    else:
+                        blocks.append(
+                            f"<pre><code{cls}>"
+                            + html.escape(code)
+                            + "</code></pre>"
+                        )
                 continue
             heading = re.match(r"^(#{1,6})\s+(.+?)\s*#*\s*$", line)
             if heading:
@@ -481,15 +521,21 @@ _DOC_CSS = """
 :root{--bg:#fff;--surface:#fafafa;--surface-2:#f4f4f5;--text:#18181b;
 --muted:#52525b;--border:#e4e4e7;--accent:#2563eb;--code-bg:#f6f6f7;
 --quote-bg:#fafafa;--shadow:0 1px 2px rgba(0,0,0,.05);
+--tok-k:#cf222e;--tok-s:#0a3069;--tok-c:#6e7781;--tok-n:#0550ae;
+--tok-f:#8250df;--tok-d:#953800;--tok-b:#0550ae;--tok-t:#116329;
 --font-code:"JetBrains Mono","Noto Sans SC","PingFang SC",
 "Microsoft YaHei",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 :root[data-theme="dark"]{--bg:#09090b;--surface:#101012;--surface-2:#18181b;
 --text:#fafafa;--muted:#a1a1aa;--border:#27272a;--accent:#60a5fa;
---code-bg:#141416;--quote-bg:#101012;--shadow:0 1px 2px rgba(0,0,0,.4)}
+--code-bg:#141416;--quote-bg:#101012;--shadow:0 1px 2px rgba(0,0,0,.4);
+--tok-k:#ff7b72;--tok-s:#a5d6ff;--tok-c:#8b949e;--tok-n:#79c0ff;
+--tok-f:#d2a8ff;--tok-d:#ffa657;--tok-b:#79c0ff;--tok-t:#7ee787}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
 --bg:#09090b;--surface:#101012;--surface-2:#18181b;--text:#fafafa;
 --muted:#a1a1aa;--border:#27272a;--accent:#60a5fa;--code-bg:#141416;
---quote-bg:#101012;--shadow:0 1px 2px rgba(0,0,0,.4)}}
+--quote-bg:#101012;--shadow:0 1px 2px rgba(0,0,0,.4);
+--tok-k:#ff7b72;--tok-s:#a5d6ff;--tok-c:#8b949e;--tok-n:#79c0ff;
+--tok-f:#d2a8ff;--tok-d:#ffa657;--tok-b:#79c0ff;--tok-t:#7ee787}}
 *{box-sizing:border-box;scrollbar-width:thin;
 scrollbar-color:color-mix(in srgb,var(--muted) 35%,transparent) transparent}
 *::-webkit-scrollbar{width:6px;height:6px}
@@ -602,6 +648,28 @@ tab-size:4;box-shadow:var(--shadow)}
 article pre code{background:none;border:none;padding:0;
 font-family:var(--font-code);font-size:inherit;line-height:inherit;
 overflow-wrap:normal;white-space:pre}
+article pre .tok-k,article pre .tok-kc,article pre .tok-kd,
+article pre .tok-kn,article pre .tok-kp,article pre .tok-kr,
+article pre .tok-kt,article pre .tok-o,article pre .tok-ow
+{color:var(--tok-k)}
+article pre .tok-s,article pre .tok-s1,article pre .tok-s2,
+article pre .tok-sa,article pre .tok-sb,article pre .tok-sc,
+article pre .tok-sd,article pre .tok-se,article pre .tok-sh,
+article pre .tok-si,article pre .tok-sr,article pre .tok-ss,
+article pre .tok-sx{color:var(--tok-s)}
+article pre .tok-c,article pre .tok-c1,article pre .tok-cm,
+article pre .tok-cp,article pre .tok-cs,article pre .tok-ch
+{color:var(--tok-c);font-style:italic}
+article pre .tok-m,article pre .tok-mi,article pre .tok-mf,
+article pre .tok-mh,article pre .tok-mo,article pre .tok-mb
+{color:var(--tok-n)}
+article pre .tok-nf,article pre .tok-nc,article pre .tok-fm
+{color:var(--tok-f)}
+article pre .tok-nd,article pre .tok-na{color:var(--tok-d)}
+article pre .tok-nb,article pre .tok-bp,article pre .tok-nn,
+article pre .tok-no{color:var(--tok-b)}
+article pre .tok-nt{color:var(--tok-t)}
+article pre .tok-err{color:inherit;background:none}
 .table-wrap{overflow-x:auto;margin:0 0 18px;border:1px solid var(--border);
 border-radius:12px;box-shadow:var(--shadow)}
 article table{border-collapse:collapse;font-size:13.5px;line-height:1.6;
