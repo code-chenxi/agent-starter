@@ -56,7 +56,7 @@ def load_workbench_data(path: str | Path) -> WorkbenchData:
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _CHECKLIST = _REPO_ROOT / "docs/learning/fastapi-prerequisites.md"
-_MINDMAP = _REPO_ROOT / "docs/workbench/mindmap/index.html"
+_MINDMAP = _REPO_ROOT / "docs/workbench/mindmap/data.js"
 _WORKBENCH_DIR = _REPO_ROOT / "docs/workbench"
 
 
@@ -157,8 +157,14 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
 
     try:
         raw = _MINDMAP.read_text(encoding="utf-8")
-        match = re.search(r"const DATA=(.*?);\nlet uid", raw, re.S)
-        tree = json.loads(match.group(1)) if match else None
+        start = raw.find("const DATA=")
+        # raw_decode stops at the end of the DATA object; a regex up
+        # to the next statement also swallowed the WEEK tree that
+        # follows it, silently emptying the mindmap search entries.
+        tree = (
+            json.JSONDecoder().raw_decode(raw[start + len("const DATA="):])[0]
+            if start >= 0 else None
+        )
     except (OSError, ValueError):
         tree = None
     if tree:
@@ -188,6 +194,15 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
             for child in node.get("children") or []:
                 walk(child, depth + 1, trail + [label])
         walk(tree, 0, [])
+    from app.workbench.code_render import code_page_relpath, example_files
+
+    for stage, example in example_files():
+        add(
+            example.name,
+            f"examples/stage{stage}/{example.name}",
+            "./" + code_page_relpath(stage, example.name),
+            "代码",
+        )
     docs_root = _REPO_ROOT / "docs/learning"
     if docs_root.is_dir():
         for doc in sorted(docs_root.rglob("*.md")):
@@ -461,6 +476,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
         <a href="./mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="./docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
         <a href="./board/" data-i18n="navBoard">项目看板</a>
+        <a href="./code/" data-i18n="navCode">代码运行区</a>
         <a href="{html.escape('./docs/architecture.html', quote=True)}" data-i18n="navArch">架构</a>
         <a href="{html.escape(repository_url, quote=True)}" data-i18n="navRepo">仓库</a>
         <button id="lang-toggle" class="theme-toggle" type="button" aria-label="Switch language">EN</button>
@@ -578,6 +594,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
   </div>
   <script type="application/json" id="search-index">{search_json}</script>
   <script type="application/json" id="checklist-data">{checklist_json}</script>
+  <script src="./search.js?v={_asset_version('search.js')}" data-root="./" defer></script>
 </body>
 </html>
 """
@@ -590,11 +607,7 @@ def build_board_html(data: WorkbenchData) -> str:
         _week_card(data, week, prefix="../") for week in data.weeks
     )
     repository_url = _github_url(data, "").rstrip("/")
-    search_entries = [
-        {**entry, "u": "../" + entry["u"][2:]
-         if entry["u"].startswith("./") else entry["u"]}
-        for entry in _search_index(data)
-    ]
+    search_entries = _search_index(data)
     search_json = json.dumps(
         search_entries, ensure_ascii=False, separators=(",", ":")
     ).replace("</", "<\\/")
@@ -628,6 +641,7 @@ def build_board_html(data: WorkbenchData) -> str:
         <a href="../mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="../docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
         <a href="./" data-i18n="navBoard" aria-current="page">项目看板</a>
+        <a href="../code/" data-i18n="navCode">代码运行区</a>
         <a href="../docs/architecture.html" data-i18n="navArch">架构</a>
         <a href="{html.escape(repository_url, quote=True)}" data-i18n="navRepo">仓库</a>
         <button id="lang-toggle" class="theme-toggle" type="button" aria-label="Switch language">EN</button>
@@ -666,6 +680,7 @@ def build_board_html(data: WorkbenchData) -> str:
     </footer>
   </div>
   <script type="application/json" id="search-index">{search_json}</script>
+  <script src="../search.js?v={_asset_version('search.js')}" data-root="../" defer></script>
 </body>
 </html>
 """
