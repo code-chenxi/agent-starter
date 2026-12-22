@@ -426,10 +426,9 @@ def build_workbench_html(data: WorkbenchData) -> str:
         <div id="search-results" class="search-results" hidden></div>
       </div>
       <nav class="top-nav" aria-label="Project links">
-        <a href="./mindmap/" data-i18n="navMindmap">学习思维导图</a>
+        <a href="./mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="./docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
         <a href="./board/" data-i18n="navBoard">项目看板</a>
-        <a href="{html.escape('./docs/learning/fastapi-prerequisites.html', quote=True)}" data-i18n="navChecklist">学习清单</a>
         <a href="{html.escape('./docs/architecture.html', quote=True)}" data-i18n="navArch">架构</a>
         <a href="{html.escape(repository_url, quote=True)}" data-i18n="navRepo">仓库</a>
         <button id="lang-toggle" class="theme-toggle" type="button" aria-label="Switch language">EN</button>
@@ -444,7 +443,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
           <h1 id="workbench-title" data-i18n="title">FastAPI 学习入口</h1>
           <p class="hero-summary" data-i18n="tagline">十二周建成可测试的 FastAPI Agent，现在从这里学透它。</p>
           <div class="hero-actions">
-            <a class="btn btn--primary" href="./mindmap/" data-i18n="openMindmap">打开学习思维导图</a>
+            <a class="btn btn--primary" href="./mindmap/" data-i18n="openMindmap">打开思维导图</a>
             <a class="btn" href="{html.escape(repository_url, quote=True)}" data-i18n="githubRepo">GitHub 仓库</a>
           </div>
         </div>
@@ -494,7 +493,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
       <section class="entry-grid" aria-label="Learning entries">
         <a class="entry-card" href="./mindmap/">
           <span class="entry-head"><span class="entry-icon" aria-hidden="true">◉</span>
-          <span class="entry-title" data-i18n="navMindmap">学习思维导图</span>
+          <span class="entry-title" data-i18n="navMindmap">思维导图</span>
           <span class="entry-arrow" aria-hidden="true">→</span></span>
           <span class="entry-desc" data-i18n="entryMindmapDesc">阶段 0–4 全清单，点开每项看子知识点</span>
           <span class="entry-stats">
@@ -585,10 +584,9 @@ def build_board_html(data: WorkbenchData) -> str:
         <div id="search-results" class="search-results" hidden></div>
       </div>
       <nav class="top-nav" aria-label="Project links">
-        <a href="../mindmap/" data-i18n="navMindmap">学习思维导图</a>
+        <a href="../mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="../docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
         <a href="./" data-i18n="navBoard" aria-current="page">项目看板</a>
-        <a href="../docs/learning/fastapi-prerequisites.html" data-i18n="navChecklist">学习清单</a>
         <a href="../docs/architecture.html" data-i18n="navArch">架构</a>
         <a href="{html.escape(repository_url, quote=True)}" data-i18n="navRepo">仓库</a>
         <button id="lang-toggle" class="theme-toggle" type="button" aria-label="Switch language">EN</button>
