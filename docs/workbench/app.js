@@ -5,7 +5,7 @@
 
   // --- Language (default Chinese, remembered) ---
   const STRINGS = {
-    zh: {badge:"学习台",navMindmap:"学习思维导图",navNotes:"学习笔记",navChecklist:"学习清单",navArch:"架构",navRepo:"仓库",
+    zh: {badge:"学习台",navMindmap:"学习思维导图",navNotes:"学习笔记",navBoard:"项目看板",boardEyebrow:"12 周计划 · 已完成",navChecklist:"学习清单",navArch:"架构",navRepo:"仓库",
       searchPh:"搜清单、知识点、文档…（ / ）",eyebrow:"FastAPI 学习 · 阶段 0 进行中",title:"FastAPI 学习入口",
       tagline:"十二周建成可测试的 FastAPI Agent，现在从这里学透它。",openMindmap:"打开学习思维导图",githubRepo:"GitHub 仓库",
       statTasks:"任务进度",tasksDone:"{a}/{b} 个任务完成",statWeeks:"周里程碑",weeksDone:"周已完成",statTests:"测试",
@@ -18,12 +18,12 @@
       todayAsyncName:"async/await（0.8）",todayAsyncDesc:"文档 13 · 协程与事件循环",
       entryMindmapDesc:"阶段 0–4 全清单，点开每项看子知识点",entryChecklist:"FastAPI 学习清单",
       entryChecklistDesc:"唯一进度记录，学完一项勾一项",entryStage0:"阶段 0 学习计划",entryStage0Desc:"前置基础 15 项，分 6 次学",
-      weeksBoard:"12 周项目看板（已完成 · 次要区）",status:"状态",allWeeks:"全部周",completed:"已完成",
+      weeksBoard:"项目看板",status:"状态",allWeeks:"全部周",completed:"已完成",
       inProgress:"进行中",pending:"待开始",noMatch:"没有符合筛选的周。",
       showing:"显示 {a} / {b} 周",searchNone:"没有找到，换个关键词试试",
       searchCount:"索引 {a} 条 · 显示前 {b} 条",dark:"深色",light:"浅色",
       kinds:{"主题":"主题","清单项":"清单项","子知识点":"子知识点","文档":"文档"}},
-    en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navChecklist:"Checklist",navArch:"Architecture",navRepo:"Repository",
+    en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navBoard:"Project board",boardEyebrow:"12-week plan · completed",navChecklist:"Checklist",navArch:"Architecture",navRepo:"Repository",
       searchPh:"Search checklist, topics, docs… ( / )",eyebrow:"FastAPI learning · Stage 0 in progress",title:"FastAPI Learning Hub",
       tagline:"A testable FastAPI Agent built across twelve focused engineering weeks — now learn it end to end.",
       openMindmap:"Open the mindmap",githubRepo:"GitHub repository",
@@ -38,7 +38,7 @@
       entryMindmapDesc:"Full Stage 0–4 checklist, expand any item for sub-topics",entryChecklist:"FastAPI checklist",
       entryChecklistDesc:"The single progress record — check items off as you learn",entryStage0:"Stage 0 study plan",
       entryStage0Desc:"15 foundation items in 6 sessions",
-      weeksBoard:"12-week project board (completed · secondary)",status:"Status",allWeeks:"All weeks",completed:"Completed",
+      weeksBoard:"Project board",status:"Status",allWeeks:"All weeks",completed:"Completed",
       inProgress:"In progress",pending:"Pending",noMatch:"No milestones match this filter.",
       showing:"Showing {a} of {b} weeks",searchNone:"No results — try another keyword",
       searchCount:"{a} indexed · showing first {b}",dark:"Dark",light:"Light",
