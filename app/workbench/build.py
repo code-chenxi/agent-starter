@@ -364,17 +364,37 @@ def build_workbench_html(data: WorkbenchData) -> str:
         f'<span class="mini-bar-count">{done}/{total}</span></span>'
         for i, (done, total) in enumerate(stages)
     )
+    prereq_items = (
+        ("0.4", "prereqDec", "装饰器 0.4 · 文档 09", "todayDecDesc",
+         "@app.get 的本质",
+         "docs/learning/stages/stage0/详细版/09-decorators.md"),
+        ("0.14", "prereqPyd", "Pydantic 0.14 · 文档 19", "todayPydDesc",
+         "BaseModel 声明即校验",
+         "docs/learning/stages/stage0/详细版/19-pydantic.md"),
+        ("0.8", "prereqAsync", "async/await 0.8 · 文档 13",
+         "todayAsyncDesc", "协程与事件循环",
+         "docs/learning/stages/stage0/详细版/13-async.md"),
+    )
     prereq_rows = "".join(
         f'<span class="prereq-row{" is-done" if prereq[key] else ""}">'
         f'<span class="prereq-check" aria-hidden="true">'
         f'{"✓" if prereq[key] else "○"}</span>'
-        f'<span data-i18n="{i18n}">{label}</span></span>'
-        for key, i18n, label in (
-            ("0.4", "prereqDec", "装饰器 0.4 · 文档 09"),
-            ("0.14", "prereqPyd", "Pydantic 0.14 · 文档 19"),
-            ("0.8", "prereqAsync", "async/await 0.8 · 文档 13"),
-        )
+        f'<span class="prereq-main"><span data-i18n="{i18n}">{label}</span>'
+        f'<span class="prereq-desc" data-i18n="{desc_i18n}">{desc}</span></span>'
+        f'<span class="prereq-state" data-i18n="'
+        f'{"prereqDone" if prereq[key] else "prereqTodo"}">'
+        f'{"已勾选" if prereq[key] else "待学习"}</span></span>'
+        for key, i18n, label, desc_i18n, desc, _path in prereq_items
     )
+    next_prereq = next(
+        (item for item in prereq_items if not prereq[item[0]]), None
+    )
+    if next_prereq is None:
+        next_i18n, next_label = "entryStage1", "阶段 1 · 官方教程"
+        next_href = _doc_url("docs/learning/stages/stage1/README.md")
+    else:
+        next_i18n, next_label = next_prereq[1], next_prereq[2]
+        next_href = _doc_url(next_prereq[5])
     search_json = json.dumps(
         _search_index(data), ensure_ascii=False, separators=(",", ":")
     ).replace("</", "<\\/")
@@ -494,14 +514,15 @@ def build_workbench_html(data: WorkbenchData) -> str:
           <span class="progress-track" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{learn_percent}"><span style="width: {learn_percent}%"></span></span>
           <span class="mini-bars">{stage_bars}</span>
         </a>
-        <a class="entry-card entry-card--current" href="{_doc_url('docs/learning/stages/stage0/详细版/09-decorators.md')}">
+        <a class="entry-card entry-card--current" href="{next_href}">
           <span class="entry-head"><span class="entry-icon" aria-hidden="true">▶</span>
           <span class="entry-title" data-i18n="entryCurrent">当前学习</span>
           <span class="entry-arrow" aria-hidden="true">→</span></span>
           <span class="entry-desc" data-i18n="entryCurrentDesc">从阶段 1 开始，先补三块前置</span>
           <span class="prereq-list">{prereq_rows}</span>
+          <span class="entry-current-note" data-i18n="entryCurrentNote">每块看详细版、跑配套示例、做章末自检；三块勾完再进阶段 1。</span>
           <span class="entry-next"><span data-i18n="entryNext">下一步</span>
-            <strong data-i18n="prereqDec">装饰器 0.4 · 文档 09</strong>
+            <strong data-i18n="{next_i18n}">{next_label}</strong>
             <span class="entry-next-count">{prereq_done}/3</span></span>
           <span class="progress-track" role="progressbar" aria-label="Prerequisite progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="{prereq_done}"><span style="width: {round(prereq_done * 100 / 3)}%"></span></span>
         </a>
