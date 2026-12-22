@@ -95,6 +95,52 @@ def _image_size(path: Path) -> tuple[int, int] | None:
     return None
 
 
+_HEADING_CACHE: dict[str, list[tuple[str, str]]] = {}
+
+
+def heading_anchor(md_relpath: str, label: str) -> str | None:
+    """Anchor slug of the heading matching ``label`` in a docs file.
+
+    Sub-topic labels come from detailed-doc headings, sometimes with
+    numbering added or dropped; match on normalized text so search
+    and mindmap links land on the section, not just the page.
+    """
+    if md_relpath not in _HEADING_CACHE:
+        seen: dict[str, int] = {}
+        headings: list[tuple[str, str]] = []
+        try:
+            text = (_REPO_ROOT / md_relpath).read_text(
+                encoding="utf-8", errors="ignore"
+            )
+        except OSError:
+            text = ""
+        for line in text.splitlines():
+            match = re.match(r"^#{1,6}\s+(.+)$", line)
+            if match:
+                title = re.sub(r"[*`]", "", match.group(1)).strip()
+                headings.append((title, _slug(title, seen)))
+        _HEADING_CACHE[md_relpath] = headings
+
+    def norm(value: str) -> str:
+        value = re.sub(r"^\d+(?:\.\d+)?\s*[.、]?\s*", "", value.strip())
+        return re.sub(r"[\s`*_：:，,。()（）\-—/]", "", value.lower())
+
+    target = norm(re.sub(r"^\d+\s+", "", label))
+    if not target:
+        return None
+    headings = _HEADING_CACHE[md_relpath]
+    for title, slug in headings:
+        if norm(title) == target:
+            return slug
+    for title, slug in headings:
+        normalized = norm(title)
+        if len(target) >= 3 and (
+            target in normalized or normalized in target
+        ):
+            return slug
+    return None
+
+
 class _Renderer:
     def __init__(self, source: Path) -> None:
         self.source = source  # repo-relative posix path of the .md
