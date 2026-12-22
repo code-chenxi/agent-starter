@@ -506,14 +506,24 @@ class _Renderer:
                         else html.escape(code)
                     pre_cls = ' class="hl"' if highlighted is not None else ""
                     label = html.escape(lang or "text")
+                    run_btn = (
+                        '<button type="button" class="code-run" '
+                        'data-i18n="run">运行</button>'
+                        if lang in ("python", "py") else ""
+                    )
+                    run_out = (
+                        '<pre class="code-output" hidden></pre>'
+                        if run_btn else ""
+                    )
                     blocks.append(
                         '<div class="code-block"><div class="code-head">'
                         f'<span class="code-lang">{label}</span>'
+                        f'<span class="code-actions">{run_btn}'
                         '<button type="button" class="code-copy" '
-                        'data-i18n="copy">复制</button></div>'
+                        'data-i18n="copy">复制</button></span></div>'
                         f"<pre{pre_cls}><code{cls}>"
                         + inner
-                        + "</code></pre></div>"
+                        + f"</code></pre>{run_out}</div>"
                     )
                 continue
             heading = re.match(r"^(#{1,6})\s+(.+?)\s*#*\s*$", line)
@@ -685,7 +695,11 @@ _CHROME_STRINGS = {
         "next": "下一篇", "back": "返回学习台", "dark": "深色",
         "light": "浅色", "lang": "EN",
         "menu": "菜单", "nav": "文档导航", "copy": "复制", "copied": "已复制",
-        "required": "必学",
+        "required": "必学", "run": "运行", "running": "运行中…",
+        "loadingPy": "首次运行需下载 Python 运行时（约 10MB）…",
+        "noOutput": "（无输出）", "runError": "运行出错",
+        "needsLocal": "这段代码依赖浏览器里装不上的包或本地服务，请在本地 IDE 运行。",
+        "needsInput": "这段代码需要键盘输入，浏览器里跑不了，请在本地运行。",
     },
     "en": {
         "home": "Learning hub", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
@@ -694,7 +708,11 @@ _CHROME_STRINGS = {
         "next": "Next", "back": "Back to hub", "dark": "Dark",
         "light": "Light", "lang": "中文",
         "menu": "Menu", "nav": "Documentation", "copy": "Copy", "copied": "Copied",
-        "required": "Required",
+        "required": "Required", "run": "Run", "running": "Running…",
+        "loadingPy": "First run downloads the Python runtime (~10MB)…",
+        "noOutput": "(no output)", "runError": "Run failed",
+        "needsLocal": "This snippet needs packages or local services unavailable in the browser; run it in your local IDE.",
+        "needsInput": "This snippet needs keyboard input; run it locally.",
     },
 }
 
@@ -931,6 +949,31 @@ transition:opacity .22s ease}
 body.nav-open .nav-overlay{opacity:1;pointer-events:auto}
 .top-nav{gap:11px;font-size:12.5px}.top-nav a:nth-child(3){display:none}
 article table{min-width:620px}}
+.reading-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:40;
+background:var(--accent);transition:width .1s linear}
+.code-actions{display:flex;gap:4px}
+.code-run{font:inherit;font-size:12.5px;color:var(--accent);background:none;
+border:1px solid transparent;border-radius:7px;padding:3px 10px;cursor:pointer}
+.code-run:hover{border-color:var(--border);background:var(--surface)}
+.code-run:disabled{color:var(--muted);cursor:wait}
+article .code-output{border-top:1px dashed var(--border);border-radius:0;
+margin:0;background:var(--surface);font-size:13px;white-space:pre-wrap;
+overflow-wrap:anywhere}
+.code-output.error{color:#dc2626}
+:root[data-theme="dark"] .code-output.error{color:#f87171}
+@media (max-width:640px){
+body{font-size:15px}
+.site-header{flex-wrap:wrap;gap:8px 12px;padding:8px 14px;min-height:0}
+.header-search{order:3;flex-basis:100%;max-width:none}
+.top-nav{margin-left:0;overflow-x:auto;white-space:nowrap;max-width:100%;
+padding-bottom:2px}
+.brand-badge{display:none}
+.layout{padding:22px 14px 48px}
+article h1{font-size:24px}article h2{font-size:19px}
+article pre{font-size:12.5px;padding:13px 14px}
+.pager{grid-template-columns:1fr}
+article table{min-width:540px}
+.crumb{word-break:break-all}}
 """
 
 _DOC_JS = """
@@ -1026,6 +1069,85 @@ document.querySelectorAll('.code-copy').forEach(function(btn){
       try{document.execCommand('copy');done();}catch(e){}
       ta.remove();
     }
+  });
+});
+// Reading progress + remember last position for the homepage card.
+var progressBar=document.getElementById('reading-progress');
+var saveTimer=null;
+function currentSection(){
+  var best='';document.querySelectorAll('article h2[id],article h3[id]')
+  .forEach(function(h){if(h.getBoundingClientRect().top<120)best=h.textContent;});
+  return best;}
+function onScroll(){
+  var max=document.documentElement.scrollHeight-innerHeight;
+  var pct=max>0?Math.min(100,Math.round(scrollY/max*100)):100;
+  if(progressBar)progressBar.style.width=pct+'%';
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){
+    try{localStorage.setItem('workbench-last-read',JSON.stringify({
+      url:location.pathname,title:document.title.replace(/ · Agent Starter$/,''),
+      y:Math.round(scrollY),pct:pct,section:currentSection(),
+      ts:Date.now()}));}catch(e){}
+  },300);
+}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+if(new URLSearchParams(location.search).get('resume')==='1'){
+  try{var last=JSON.parse(localStorage.getItem('workbench-last-read')||'null');
+    if(last&&last.url===location.pathname&&last.y>0)
+      setTimeout(function(){scrollTo(0,last.y);},60);}catch(e){}
+}
+// In-browser Python via Pyodide, lazy-loaded on first Run click only.
+var pyodidePromise=null;
+function loadPyodideOnce(){
+  if(!pyodidePromise){
+    pyodidePromise=new Promise(function(resolve,reject){
+      var s=document.createElement('script');
+      s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+      s.onload=function(){
+        loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'})
+        .then(resolve,reject);};
+      s.onerror=reject;document.head.appendChild(s);
+    });
+  }
+  return pyodidePromise;
+}
+var BROWSER_PKGS={pydantic:'pydantic',httpx:'httpx',fastapi:'fastapi',
+starlette:'starlette',sqlalchemy:'sqlalchemy'};
+document.querySelectorAll('.code-run').forEach(function(btn){
+  btn.addEventListener('click',async function(){
+    var block=btn.closest('.code-block');
+    var code=block.querySelector('code').textContent;
+    var out=block.querySelector('.code-output');
+    out.hidden=false;out.classList.remove('error');
+    if(/\\binput\\s*\\(/.test(code)){out.textContent=STR[lang].needsInput;return;}
+    btn.disabled=true;btn.textContent=STR[lang].running;
+    out.textContent=pyodidePromise?'':STR[lang].loadingPy;
+    try{
+      var py=await loadPyodideOnce();
+      var wanted=Object.keys(BROWSER_PKGS).filter(function(m){
+        return new RegExp('(^|\\n)\\s*(import|from)\\s+'+m+'\\b').test(code);});
+      if(wanted.length){
+        await py.loadPackage('micropip');
+        var micropip=py.pyimport('micropip');
+        for(var i=0;i<wanted.length;i++){
+          try{await micropip.install(BROWSER_PKGS[wanted[i]]);}
+          catch(e){out.classList.add('error');
+            out.textContent=STR[lang].needsLocal+' ('+wanted[i]+')';
+            btn.disabled=false;btn.textContent=STR[lang].run;return;}
+        }
+      }
+      var buf=[];
+      py.setStdout({batched:function(line){buf.push(line);}});
+      py.setStderr({batched:function(line){buf.push(line);}});
+      await py.runPythonAsync(code);
+      out.textContent=buf.length?buf.join('\\n'):STR[lang].noOutput;
+    }catch(e){
+      out.classList.add('error');
+      var msg=String(e&&e.message||e);
+      out.textContent=STR[lang].runError+':\\n'+
+        msg.split('\\n').slice(-8).join('\\n');
+    }
+    btn.disabled=false;btn.textContent=STR[lang].run;
   });
 });
 apply();
@@ -1266,6 +1388,7 @@ def _page_html(
     <button id="theme-toggle" class="theme-toggle" type="button">深色</button>
   </nav>
 </header>
+<div class="reading-progress" id="reading-progress"></div>
 <div class="nav-overlay" id="nav-overlay"></div>
 <div class="layout">
 {_nav_html(nav_tree, doc_page_relpath(source_rel), up)}

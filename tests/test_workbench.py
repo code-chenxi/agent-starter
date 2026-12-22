@@ -284,6 +284,37 @@ def test_doc_code_blocks_syntax_highlighted() -> None:
     assert ".req-badge" in _DOC_CSS
 
 
+def test_reading_progress_runner_and_mobile() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _DOC_CSS, _DOC_JS, _Renderer
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    body = renderer.render(
+        "```python\nprint(1)\n```\n\n```bash\necho hi\n```\n"
+    )
+    # Only Python blocks get a Run button + output area.
+    assert body.count('class="code-run"') == 1
+    assert body.count('class="code-output"') == 1
+    # Pyodide lazy-loads on click; progress + last-read persistence.
+    assert "cdn.jsdelivr.net/pyodide" in _DOC_JS
+    assert "loadPyodideOnce" in _DOC_JS
+    assert "micropip" in _DOC_JS and "needsLocal" in _DOC_JS
+    assert "workbench-last-read" in _DOC_JS
+    assert "reading-progress" in _DOC_CSS
+    assert "@media (max-width:640px)" in _DOC_CSS
+    root = Path(__file__).resolve().parents[1]
+    app_js = (root / "docs/workbench/app.js").read_text(encoding="utf-8")
+    styles = (root / "docs/workbench/styles.css").read_text(encoding="utf-8")
+    mindmap = (root / "docs/workbench/mindmap/index.html").read_text(
+        encoding="utf-8"
+    )
+    assert "continue-card" in app_js and "resume=1" in app_js
+    assert ".continue-card" in styles
+    assert "@media (max-width:640px)" in styles
+    assert "touch-action:none" in mindmap and "pinch" in mindmap
+
+
 def test_doc_details_toggle_keeps_nav_position() -> None:
     from app.workbench.docs_render import _DOC_CSS, _DOC_JS
 

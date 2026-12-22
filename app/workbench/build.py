@@ -482,6 +482,13 @@ def build_workbench_html(data: WorkbenchData) -> str:
         </div>
       </section>
 
+      <section class="continue-card" id="continue-card" hidden>
+        <span class="continue-label" data-i18n="continueReading">继续上次</span>
+        <a id="continue-link" href="#"><span id="continue-title"></span>
+        <span class="continue-meta" id="continue-meta"></span></a>
+        <span class="progress-track"><span id="continue-bar" style="width:0%"></span></span>
+      </section>
+
       <section class="learn-grid" aria-label="Today and stages">
         <div class="today-card">
           <h2 data-i18n="today">今日任务</h2>
