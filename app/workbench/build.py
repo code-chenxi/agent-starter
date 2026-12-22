@@ -116,6 +116,29 @@ def _checklist_stats() -> tuple[int, dict[str, bool]]:
     return stars, prereq
 
 
+def _checklist_items() -> list[dict[str, object]]:
+    """Checklist items with stable keys (``stage:token``) for sync."""
+    items: list[dict[str, object]] = []
+    stage = -1
+    try:
+        lines = _CHECKLIST.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return items
+    for line in lines:
+        if line.startswith("## 阶段"):
+            stage += 1
+        elif stage >= 0 and line.startswith("- ["):
+            text = line[6:].strip()
+            token = text.split()[0] if text.split() else ""
+            items.append({
+                "key": f"{stage}:{token}",
+                "stage": stage,
+                "label": text,
+                "done": line.startswith("- [x]"),
+            })
+    return items
+
+
 def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
     """Search entries from mindmap nodes plus learning document titles."""
     entries: list[dict[str, str]] = []
@@ -342,8 +365,8 @@ def build_workbench_html(data: WorkbenchData) -> str:
     stage_cards = "".join(
         f'<a class="stage-card" href="{_doc_url(f"docs/learning/stages/stage{i}/README.md")}">'
         f'<span class="stage-name" data-i18n="stage{i}">{_STAGE_NAMES[i]}</span>'
-        f'<span class="stage-count" data-i18n-tpl="stageDone" data-a="{done}" data-b="{total}">{done}/{total} 已学</span>'
-        f'<span class="progress-track"><span style="width: '
+        f'<span class="stage-count" data-stage-count="{i}" data-i18n-tpl="stageDone" data-a="{done}" data-b="{total}">{done}/{total} 已学</span>'
+        f'<span class="progress-track"><span data-stage-bar="{i}" style="width: '
         f'{round(done * 100 / total) if total else 0}%"></span></span></a>'
         for i, (done, total) in enumerate(stages)
     )
@@ -364,9 +387,9 @@ def build_workbench_html(data: WorkbenchData) -> str:
     stage_bars = "".join(
         f'<span class="mini-bar" title="{_STAGE_NAMES[i]} {done}/{total}">'
         f'<span class="mini-bar-label">S{i}</span>'
-        f'<span class="mini-track"><span style="width: '
+        f'<span class="mini-track"><span data-stage-bar="{i}" style="width: '
         f'{round(done * 100 / total) if total else 0}%"></span></span>'
-        f'<span class="mini-bar-count">{done}/{total}</span></span>'
+        f'<span class="mini-bar-count" data-stage-mini="{i}">{done}/{total}</span></span>'
         for i, (done, total) in enumerate(stages)
     )
     prereq_items = (
@@ -402,6 +425,9 @@ def build_workbench_html(data: WorkbenchData) -> str:
         next_href = _doc_url(next_prereq[5])
     search_json = json.dumps(
         _search_index(data), ensure_ascii=False, separators=(",", ":")
+    ).replace("</", "<\\/")
+    checklist_json = json.dumps(
+        _checklist_items(), ensure_ascii=False, separators=(",", ":")
     ).replace("</", "<\\/")
     return f"""<!doctype html>
 <html lang="en">
@@ -474,10 +500,10 @@ def build_workbench_html(data: WorkbenchData) -> str:
           </div>
           <div class="summary-card">
             <span class="summary-label" data-i18n="statLearn">学习进度</span>
-            <span class="summary-value">{learn_done}/{learn_total}</span>
-            <span class="summary-sub" data-i18n-tpl="learnDone" data-a="{learn_percent}">清单勾选 · {learn_percent}%</span>
+            <span class="summary-value" data-learn-value>{learn_done}/{learn_total}</span>
+            <span class="summary-sub" data-learn-pct data-i18n-tpl="learnDone" data-a="{learn_percent}">清单勾选 · {learn_percent}%</span>
             <div class="progress-track" role="progressbar" aria-label="Learning progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{learn_percent}">
-              <span style="width: {learn_percent}%"></span>
+              <span data-learn-bar style="width: {learn_percent}%"></span>
             </div>
           </div>
         </div>
@@ -521,12 +547,12 @@ def build_workbench_html(data: WorkbenchData) -> str:
           <span class="entry-title" data-i18n="entryChecklist">FastAPI 学习清单</span>
           <span class="entry-arrow" aria-hidden="true">→</span></span>
           <span class="entry-desc" data-i18n="entryChecklistDesc">唯一进度记录，学完一项勾一项</span>
-          <span class="entry-big"><strong>{learn_done}/{learn_total}</strong>
-            <span data-i18n-tpl="learnDone" data-a="{learn_percent}">清单勾选 · {learn_percent}%</span></span>
-          <span class="progress-track" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{learn_percent}"><span style="width: {learn_percent}%"></span></span>
+          <span class="entry-big"><strong data-learn-value>{learn_done}/{learn_total}</strong>
+            <span data-learn-pct data-i18n-tpl="learnDone" data-a="{learn_percent}">清单勾选 · {learn_percent}%</span></span>
+          <span class="progress-track" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{learn_percent}"><span data-learn-bar style="width: {learn_percent}%"></span></span>
           <span class="mini-bars">{stage_bars}</span>
         </a>
-        <a class="entry-card entry-card--current" href="{next_href}">
+        <a class="entry-card entry-card--current" data-next-card href="{next_href}">
           <span class="entry-head"><span class="entry-icon" aria-hidden="true">▶</span>
           <span class="entry-title" data-i18n="entryCurrent">当前学习</span>
           <span class="entry-arrow" aria-hidden="true">→</span></span>
@@ -534,9 +560,9 @@ def build_workbench_html(data: WorkbenchData) -> str:
           <span class="prereq-list">{prereq_rows}</span>
           <span class="entry-current-note" data-i18n="entryCurrentNote">每块看详细版、跑配套示例、做章末自检；三块勾完再进阶段 1。</span>
           <span class="entry-next"><span data-i18n="entryNext">下一步</span>
-            <strong data-i18n="{next_i18n}">{next_label}</strong>
-            <span class="entry-next-count">{prereq_done}/3</span></span>
-          <span class="progress-track" role="progressbar" aria-label="Prerequisite progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="{prereq_done}"><span style="width: {round(prereq_done * 100 / 3)}%"></span></span>
+            <strong data-next-label data-i18n="{next_i18n}">{next_label}</strong>
+            <span class="entry-next-count" data-prereq-count>{prereq_done}/3</span></span>
+          <span class="progress-track" role="progressbar" aria-label="Prerequisite progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="{prereq_done}"><span data-prereq-bar style="width: {round(prereq_done * 100 / 3)}%"></span></span>
         </a>
       </section>
 
@@ -551,6 +577,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
     </footer>
   </div>
   <script type="application/json" id="search-index">{search_json}</script>
+  <script type="application/json" id="checklist-data">{checklist_json}</script>
 </body>
 </html>
 """
