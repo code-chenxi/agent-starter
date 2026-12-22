@@ -12,6 +12,7 @@ from urllib.parse import quote
 from pydantic import ValidationError
 
 from app.core.bounded_json import BoundedJsonError, read_bounded_json
+from app.workbench.docs_render import doc_page_relpath
 from app.workbench.models import (
     TaskProgress,
     WeekProgress,
@@ -120,7 +121,15 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
             kind = ("主题" if depth <= 2 else "清单项" if depth == 3
                     else "子知识点")
             if depth >= 1:
-                add(label, " › ".join(trail), str(node.get("link", "")), kind)
+                link = str(node.get("link", ""))
+                blob_prefix = ("https://github.com/code-chenxi/"
+                               "agent-starter/blob/main/")
+                if link.startswith(blob_prefix):
+                    from urllib.parse import unquote
+                    inner = unquote(link[len(blob_prefix):])
+                    if inner.startswith("docs/") and inner.endswith(".md"):
+                        link = _doc_url(inner)
+                add(label, " › ".join(trail), link, kind)
             for child in node.get("children") or []:
                 walk(child, depth + 1, trail + [label])
         walk(tree, 0, [])
@@ -137,8 +146,7 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
             if not title_match:
                 continue
             rel = doc.relative_to(_REPO_ROOT).as_posix()
-            url = _github_url(data, f"blob/{data.project.branch}/"
-                               + quote(rel))
+            url = _doc_url(rel)
             add(title_match.group(1).strip(), rel, url, "文档")
     return entries
 
@@ -154,6 +162,11 @@ def _status_label(status: str) -> str:
 
 def _github_url(data: WorkbenchData, suffix: str) -> str:
     return f"https://github.com/{data.project.repository}/{suffix}"
+
+
+def _doc_url(md_relpath: str) -> str:
+    """In-site URL (relative to workbench root) for a docs Markdown file."""
+    return "./" + quote(doc_page_relpath(md_relpath))
 
 
 def _link(
@@ -208,10 +221,7 @@ def _week_card(data: WorkbenchData, week: WeekProgress) -> str:
     complete_tasks = sum(
         task.status == "completed" for task in week.tasks
     )
-    weekly_doc = _github_url(
-        data,
-        f"blob/{data.project.branch}/{week.doc}",
-    )
+    weekly_doc = _doc_url(week.doc)
     milestone = (
         _link(
             _github_url(data, f"milestone/{week.milestone}"),
@@ -291,13 +301,12 @@ def build_workbench_html(data: WorkbenchData) -> str:
     progress_percent = round(completed_tasks * 100 / total_tasks)
     cards = "".join(_week_card(data, week) for week in data.weeks)
     repository_url = _github_url(data, "").rstrip("/")
-    blob = repository_url + "/blob/" + data.project.branch + "/"
     stages = _learning_progress()
     learn_done = sum(done for done, _ in stages)
     learn_total = sum(total for _, total in stages)
     learn_percent = round(learn_done * 100 / learn_total) if learn_total else 0
     stage_cards = "".join(
-        f'<a class="stage-card" href="{blob}docs/learning/stages/stage{i}/README.md">'
+        f'<a class="stage-card" href="{_doc_url(f"docs/learning/stages/stage{i}/README.md")}">'
         f'<span class="stage-name" data-i18n="stage{i}">{_STAGE_NAMES[i]}</span>'
         f'<span class="stage-count" data-i18n-tpl="stageDone" data-a="{done}" data-b="{total}">{done}/{total} 已学</span>'
         f'<span class="progress-track"><span style="width: '
@@ -305,7 +314,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
         for i, (done, total) in enumerate(stages)
     )
     today = "".join(
-        f'<li><a href="{blob}{path}"><span class="today-name" data-i18n="{key}Name">{name}</span>'
+        f'<li><a href="{_doc_url(path)}"><span class="today-name" data-i18n="{key}Name">{name}</span>'
         f'<span class="today-desc" data-i18n="{key}Desc">{desc}</span></a></li>'
         for key, name, desc, path in (
             ("todayDec", "装饰器原理（0.4）", "文档 09 · @app.get 的本质",
@@ -344,8 +353,8 @@ def build_workbench_html(data: WorkbenchData) -> str:
       </div>
       <nav class="top-nav" aria-label="Project links">
         <a href="./mindmap/" data-i18n="navMindmap">学习思维导图</a>
-        <a href="{html.escape(repository_url + '/blob/' + data.project.branch + '/docs/learning/fastapi-prerequisites.md', quote=True)}" data-i18n="navChecklist">学习清单</a>
-        <a href="{html.escape(repository_url + '/blob/' + data.project.branch + '/docs/architecture.md', quote=True)}" data-i18n="navArch">架构</a>
+        <a href="{html.escape('./docs/learning/fastapi-prerequisites.html', quote=True)}" data-i18n="navChecklist">学习清单</a>
+        <a href="{html.escape('./docs/architecture.html', quote=True)}" data-i18n="navArch">架构</a>
         <a href="{html.escape(repository_url, quote=True)}" data-i18n="navRepo">仓库</a>
         <button id="lang-toggle" class="theme-toggle" type="button" aria-label="Switch language">EN</button>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>
@@ -412,12 +421,12 @@ def build_workbench_html(data: WorkbenchData) -> str:
           <span class="entry-desc" data-i18n="entryMindmapDesc">阶段 0–4 全清单，点开每项看子知识点</span>
           <span class="entry-arrow" aria-hidden="true">→</span>
         </a>
-        <a class="entry-card" href="{html.escape(repository_url + '/blob/' + data.project.branch + '/docs/learning/fastapi-prerequisites.md', quote=True)}">
+        <a class="entry-card" href="{html.escape('./docs/learning/fastapi-prerequisites.html', quote=True)}">
           <span class="entry-title" data-i18n="entryChecklist">FastAPI 学习清单</span>
           <span class="entry-desc" data-i18n="entryChecklistDesc">唯一进度记录，学完一项勾一项</span>
           <span class="entry-arrow" aria-hidden="true">→</span>
         </a>
-        <a class="entry-card" href="{html.escape(repository_url + '/blob/' + data.project.branch + '/docs/learning/stages/stage0/README.md', quote=True)}">
+        <a class="entry-card" href="{html.escape('./docs/learning/stages/stage0/README.html', quote=True)}">
           <span class="entry-title" data-i18n="entryStage0">阶段 0 学习计划</span>
           <span class="entry-desc" data-i18n="entryStage0Desc">前置基础 15 项，分 6 次学</span>
           <span class="entry-arrow" aria-hidden="true">→</span>

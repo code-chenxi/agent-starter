@@ -6,6 +6,7 @@ import argparse
 from collections.abc import Sequence
 from pathlib import Path
 
+from app.workbench.docs_render import build_docs_site
 from app.workbench.build import (
     WorkbenchDataError,
     build_workbench_html,
@@ -51,6 +52,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(rendered, encoding="utf-8")
     print(f"generated {args.output}")
+    pages = build_docs_site()
+    print(f"generated {pages} in-site doc pages")
     return 0
 
 
