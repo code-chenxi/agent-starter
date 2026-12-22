@@ -224,6 +224,27 @@ def test_docs_render_in_site_pages() -> None:
     assert "fastapi-prerequisites.html" in body
 
 
+def test_doc_code_blocks_use_jetbrains_mono_stack() -> None:
+    from app.workbench.docs_render import _DOC_CSS
+
+    # UA stylesheet sets pre/code to generic monospace, overriding body
+    # inheritance; the stack must be explicit on pre and pre code.
+    assert '--font-code:"JetBrains Mono","Noto Sans SC"' in _DOC_CSS
+    assert "article pre{" in _DOC_CSS
+    pre_rule = _DOC_CSS.split("article pre{", 1)[1].split("}", 1)[0]
+    assert "font-family:var(--font-code)" in pre_rule
+    pre_code_rule = _DOC_CSS.split("article pre code{", 1)[1].split("}", 1)[0]
+    assert "font-family:var(--font-code)" in pre_code_rule
+
+
+def test_doc_details_toggle_keeps_nav_position() -> None:
+    from app.workbench.docs_render import _DOC_CSS, _DOC_JS
+
+    assert ".side-nav,.toc,article{overflow-anchor:none}" in _DOC_CSS
+    assert "article details" in _DOC_JS
+    assert "nav.scrollTop=navTop" in _DOC_JS
+
+
 def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     from app.workbench.docs_render import (
         _DOC_CSS,
