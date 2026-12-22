@@ -122,6 +122,8 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
     seen: set[tuple[str, str]] = set()
 
     def add(title: str, path: str, url: str, kind: str) -> None:
+        title = re.sub(r"⭐\s*（12 周计划必学）", "必学", title)
+        title = re.sub(r"⭐\s*必学", "必学", title).replace("⭐", "必学")
         key = (title, url)
         if title and url and key not in seen:
             seen.add(key)
@@ -499,7 +501,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
           <span class="entry-stats">
             <span><strong>{learn_total}</strong> <span data-i18n="statItems">清单项</span></span>
             <span><strong>686</strong> <span data-i18n="statSub">子知识点</span></span>
-            <span><strong>⭐ {must_learn}</strong> <span data-i18n="statMust">必学</span></span>
+            <span><span class="req-badge" data-i18n="statMust">必学</span> <strong>{must_learn}</strong></span>
           </span>
           <span class="mini-bars">{stage_bars}</span>
         </a>

@@ -267,6 +267,22 @@ def test_doc_code_blocks_syntax_highlighted() -> None:
     assert "article pre .tok-k" in _DOC_CSS
     assert ".code-copy" in _DOC_CSS and "navigator.clipboard" in _DOC_JS
 
+    # Shell family: external commands and flags are visibly colored,
+    # for every common alias (bash/shell/sh/zsh/console/powershell).
+    from app.workbench.docs_render import _highlight_code
+
+    for lang in ("bash", "shell", "sh", "zsh", "terminal", "console",
+                 "shell-session", "powershell", "pwsh"):
+        out = _highlight_code("uvx library-skills --copy", lang) or ""
+        assert '<span class="tok-nb">uvx</span>' in out, lang
+        assert "tok-na" in out and "--copy" in out, lang
+    assert _highlight_code("plain", "text") is None
+    # Must-learn marker renders as a text badge, never the star.
+    marked = renderer.render("- [ ] 00-async 异步 ⭐（12 周计划必学）\n")
+    assert "⭐" not in marked
+    assert '<span class="req-badge" data-i18n="required">必学</span>' in marked
+    assert ".req-badge" in _DOC_CSS
+
 
 def test_doc_details_toggle_keeps_nav_position() -> None:
     from app.workbench.docs_render import _DOC_CSS, _DOC_JS
