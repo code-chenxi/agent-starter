@@ -261,3 +261,18 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert "-webkit-line-clamp:2" in _DOC_CSS
     assert "padding:5px 8px 5px 16px" in _DOC_CSS
     assert ".toc a.active{" in _DOC_CSS
+    # CLS guards: stable gutters, anchor offset, no weight-change jump.
+    assert "scrollbar-gutter:stable" in _DOC_CSS
+    assert "scroll-margin-top:76px" in _DOC_CSS
+    assert ".toc a.active{color:var(--text);border-left-color" in _DOC_CSS
+    # Current doc (stage 0 detailed 09) is the highlighted nav leaf.
+    assert '09-decorators.html" class="active"' in nav
+    # Menu labels are single-line with ellipsis + full-title tooltip.
+    assert ".side-nav a{display:block" in _DOC_CSS
+    assert "text-overflow:ellipsis" in _DOC_CSS
+    from app.workbench.docs_render import _short_nav_label
+
+    assert _short_nav_label(
+        "阶段 0-01 详细版：变量和简单的数据类型（清单 0.1）",
+        "01-variables-and-types.md",
+    ) == "01 变量和简单的数据类型"
