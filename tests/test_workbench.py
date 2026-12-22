@@ -240,7 +240,7 @@ def test_doc_code_blocks_use_jetbrains_mono_stack() -> None:
 def test_doc_code_blocks_syntax_highlighted() -> None:
     from pathlib import Path
 
-    from app.workbench.docs_render import _DOC_CSS, _Renderer
+    from app.workbench.docs_render import _DOC_CSS, _DOC_JS, _Renderer
 
     renderer = _Renderer(Path("docs/learning/README.md"))
     body = renderer.render(
@@ -257,9 +257,15 @@ def test_doc_code_blocks_syntax_highlighted() -> None:
     # Bash highlighted too; text stays plain and escaped.
     assert 'class="language-bash"' in body and "tok-" in body
     assert "plain &lt;x&gt;" in body
+    # Every block gets a language label + copy button header.
+    assert body.count('class="code-block"') == 3
+    assert '<span class="code-lang">python</span>' in body
+    assert '<span class="code-lang">text</span>' in body
+    assert body.count('class="code-copy"') == 3
     # Token colors defined for light and dark themes.
     assert _DOC_CSS.count("--tok-k:") == 3
     assert "article pre .tok-k" in _DOC_CSS
+    assert ".code-copy" in _DOC_CSS and "navigator.clipboard" in _DOC_JS
 
 
 def test_doc_details_toggle_keeps_nav_position() -> None:
