@@ -8,6 +8,7 @@ on:
       - ".github/workflows/pages.yml"
       - "app/workbench/**"
       - "docs/workbench/**"
+      - "docs/**/*.md"
       - "tests/test_workbench.py"
       - "tests/test_workbench_assets.py"
       - "pyproject.toml"
