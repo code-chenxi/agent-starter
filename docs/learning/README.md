@@ -7,6 +7,7 @@
 | 清单 | 内容 |
 |---|---|
 | [FastAPI 从零完整学习清单](fastapi-prerequisites.md) | 前置、教程、进阶、部署、配套共 114 项，标注 ⭐ 必学与 ✅ 已学；**打勾只在这里** |
+| [学习清单思维导图](https://code-chenxi.github.io/agent-starter/mindmap/) | 网页版交互导图：阶段 0–4 展开折叠、缩放拖动，点节点跳对应文档，看结构和顺序用，不打勾 |
 
 ## 分阶段学习（stages/）
 
