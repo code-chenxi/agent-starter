@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=2d1f6a2ed3">
-  <script src="./app.js?v=c1d99924d5" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=c4a45a7240">
+  <script src="./app.js?v=32d0b21108" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#top">Skip to content</a>
@@ -75,6 +75,13 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <section class="continue-card" id="continue-card" hidden>
+        <span class="continue-label" data-i18n="continueReading">继续上次</span>
+        <a id="continue-link" href="#"><span id="continue-title"></span>
+        <span class="continue-meta" id="continue-meta"></span></a>
+        <span class="progress-track"><span id="continue-bar" style="width:0%"></span></span>
       </section>
 
       <section class="learn-grid" aria-label="Today and stages">
