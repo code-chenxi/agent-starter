@@ -98,6 +98,24 @@ def _learning_progress() -> list[tuple[int, int]]:
     return [(done, total) for done, total in stages[:5]]
 
 
+def _checklist_stats() -> tuple[int, dict[str, bool]]:
+    """Must-learn count and prerequisite checked state from the checklist."""
+    stars = 0
+    prereq = {"0.4": False, "0.14": False, "0.8": False}
+    try:
+        lines = _CHECKLIST.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return stars, prereq
+    for line in lines:
+        if line.startswith("- ["):
+            if "⭐" in line:
+                stars += 1
+            for key in prereq:
+                if line[6:].startswith(key + " "):
+                    prereq[key] = line.startswith("- [x]")
+    return stars, prereq
+
+
 def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
     """Search entries from mindmap nodes plus learning document titles."""
     entries: list[dict[str, str]] = []
@@ -336,6 +354,27 @@ def build_workbench_html(data: WorkbenchData) -> str:
              "docs/learning/stages/stage0/详细版/13-async.md"),
         )
     )
+    must_learn, prereq = _checklist_stats()
+    prereq_done = sum(prereq.values())
+    stage_bars = "".join(
+        f'<span class="mini-bar" title="{_STAGE_NAMES[i]} {done}/{total}">'
+        f'<span class="mini-bar-label">S{i}</span>'
+        f'<span class="mini-track"><span style="width: '
+        f'{round(done * 100 / total) if total else 0}%"></span></span>'
+        f'<span class="mini-bar-count">{done}/{total}</span></span>'
+        for i, (done, total) in enumerate(stages)
+    )
+    prereq_rows = "".join(
+        f'<span class="prereq-row{" is-done" if prereq[key] else ""}">'
+        f'<span class="prereq-check" aria-hidden="true">'
+        f'{"✓" if prereq[key] else "○"}</span>'
+        f'<span data-i18n="{i18n}">{label}</span></span>'
+        for key, i18n, label in (
+            ("0.4", "prereqDec", "装饰器 0.4 · 文档 09"),
+            ("0.14", "prereqPyd", "Pydantic 0.14 · 文档 19"),
+            ("0.8", "prereqAsync", "async/await 0.8 · 文档 13"),
+        )
+    )
     search_json = json.dumps(
         _search_index(data), ensure_ascii=False, separators=(",", ":")
     ).replace("</", "<\\/")
@@ -434,19 +473,37 @@ def build_workbench_html(data: WorkbenchData) -> str:
 
       <section class="entry-grid" aria-label="Learning entries">
         <a class="entry-card" href="./mindmap/">
+          <span class="entry-head"><span class="entry-icon" aria-hidden="true">◉</span>
           <span class="entry-title" data-i18n="navMindmap">学习思维导图</span>
+          <span class="entry-arrow" aria-hidden="true">→</span></span>
           <span class="entry-desc" data-i18n="entryMindmapDesc">阶段 0–4 全清单，点开每项看子知识点</span>
-          <span class="entry-arrow" aria-hidden="true">→</span>
+          <span class="entry-stats">
+            <span><strong>{learn_total}</strong> <span data-i18n="statItems">清单项</span></span>
+            <span><strong>686</strong> <span data-i18n="statSub">子知识点</span></span>
+            <span><strong>⭐ {must_learn}</strong> <span data-i18n="statMust">必学</span></span>
+          </span>
+          <span class="mini-bars">{stage_bars}</span>
         </a>
-        <a class="entry-card" href="{html.escape('./docs/learning/fastapi-prerequisites.html', quote=True)}">
+        <a class="entry-card" href="./docs/learning/fastapi-prerequisites.html">
+          <span class="entry-head"><span class="entry-icon" aria-hidden="true">☑</span>
           <span class="entry-title" data-i18n="entryChecklist">FastAPI 学习清单</span>
+          <span class="entry-arrow" aria-hidden="true">→</span></span>
           <span class="entry-desc" data-i18n="entryChecklistDesc">唯一进度记录，学完一项勾一项</span>
-          <span class="entry-arrow" aria-hidden="true">→</span>
+          <span class="entry-big"><strong>{learn_done}/{learn_total}</strong>
+            <span data-i18n-tpl="learnDone" data-a="{learn_percent}">清单勾选 · {learn_percent}%</span></span>
+          <span class="progress-track" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{learn_percent}"><span style="width: {learn_percent}%"></span></span>
+          <span class="mini-bars">{stage_bars}</span>
         </a>
-        <a class="entry-card" href="{html.escape('./docs/learning/stages/stage0/README.html', quote=True)}">
-          <span class="entry-title" data-i18n="entryStage0">阶段 0 学习计划</span>
-          <span class="entry-desc" data-i18n="entryStage0Desc">前置基础 15 项，分 6 次学</span>
-          <span class="entry-arrow" aria-hidden="true">→</span>
+        <a class="entry-card entry-card--current" href="{_doc_url('docs/learning/stages/stage0/详细版/09-decorators.md')}">
+          <span class="entry-head"><span class="entry-icon" aria-hidden="true">▶</span>
+          <span class="entry-title" data-i18n="entryCurrent">当前学习</span>
+          <span class="entry-arrow" aria-hidden="true">→</span></span>
+          <span class="entry-desc" data-i18n="entryCurrentDesc">从阶段 1 开始，先补三块前置</span>
+          <span class="prereq-list">{prereq_rows}</span>
+          <span class="entry-next"><span data-i18n="entryNext">下一步</span>
+            <strong data-i18n="prereqDec">装饰器 0.4 · 文档 09</strong>
+            <span class="entry-next-count">{prereq_done}/3</span></span>
+          <span class="progress-track" role="progressbar" aria-label="Prerequisite progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="{prereq_done}"><span style="width: {round(prereq_done * 100 / 3)}%"></span></span>
         </a>
       </section>
 
