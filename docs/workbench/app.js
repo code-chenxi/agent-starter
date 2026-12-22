@@ -1,42 +1,173 @@
 (() => {
-  const searchInput = document.querySelector("#workbench-search");
+  const normalize = (value) =>
+    value.normalize("NFKC").trim().toLocaleLowerCase();
+
+
+  // --- Language (default Chinese, remembered) ---
+  const STRINGS = {
+    zh: {badge:"学习台",navMindmap:"学习思维导图",navChecklist:"学习清单",navArch:"架构",navRepo:"仓库",
+      searchPh:"搜清单、知识点、文档…（ / ）",eyebrow:"FastAPI 学习 · 阶段 0 进行中",title:"FastAPI 学习入口",
+      tagline:"十二周建成可测试的 FastAPI Agent，现在从这里学透它。",openMindmap:"打开学习思维导图",githubRepo:"GitHub 仓库",
+      statTasks:"任务进度",tasksDone:"{a}/{b} 个任务完成",statWeeks:"周里程碑",weeksDone:"周已完成",statTests:"测试",
+      testsPassing:"最新全量测试通过",statLearn:"学习进度",learnDone:"清单勾选 · {a}%",
+      today:"今日任务",todaySub:"阶段 0 三块先行，学完进阶段 1",stages:"学习阶段",stagesSub:"点阶段看计划与材料",
+      stage0:"阶段 0 · 前置基础",stage1:"阶段 1 · 官方教程",stage2:"阶段 2 · 进阶主题",stage3:"阶段 3 · 部署",stage4:"阶段 4 · 配套知识",
+      stageDone:"{a}/{b} 已学",
+      todayDecName:"装饰器原理（0.4）",todayDecDesc:"文档 09 · @app.get 的本质",
+      todayPydName:"Pydantic 基础（0.14）",todayPydDesc:"文档 19 · BaseModel 声明即校验",
+      todayAsyncName:"async/await（0.8）",todayAsyncDesc:"文档 13 · 协程与事件循环",
+      entryMindmapDesc:"阶段 0–4 全清单，点开每项看子知识点",entryChecklist:"FastAPI 学习清单",
+      entryChecklistDesc:"唯一进度记录，学完一项勾一项",entryStage0:"阶段 0 学习计划",entryStage0Desc:"前置基础 15 项，分 6 次学",
+      weeksBoard:"12 周项目看板（已完成 · 次要区）",status:"状态",allWeeks:"全部周",completed:"已完成",
+      inProgress:"进行中",pending:"待开始",noMatch:"没有符合筛选的周。",
+      showing:"显示 {a} / {b} 周",searchNone:"没有找到，换个关键词试试",
+      searchCount:"索引 {a} 条 · 显示前 {b} 条",dark:"深色",light:"浅色",
+      kinds:{"主题":"主题","清单项":"清单项","子知识点":"子知识点","文档":"文档"}},
+    en: {badge:"Workbench",navMindmap:"Mindmap",navChecklist:"Checklist",navArch:"Architecture",navRepo:"Repository",
+      searchPh:"Search checklist, topics, docs… ( / )",eyebrow:"FastAPI learning · Stage 0 in progress",title:"FastAPI Learning Hub",
+      tagline:"A testable FastAPI Agent built across twelve focused engineering weeks — now learn it end to end.",
+      openMindmap:"Open the mindmap",githubRepo:"GitHub repository",
+      statTasks:"Task progress",tasksDone:"{a}/{b} tasks complete",statWeeks:"Weekly milestones",weeksDone:"weeks complete",
+      statTests:"Tests",testsPassing:"latest tests passing",statLearn:"Learning progress",learnDone:"checklist · {a}%",
+      today:"Today's tasks",todaySub:"Three Stage 0 blocks first, then Stage 1",stages:"Stages",stagesSub:"Open a stage for its plan and materials",
+      stage0:"Stage 0 · Foundations",stage1:"Stage 1 · Tutorial",stage2:"Stage 2 · Advanced",stage3:"Stage 3 · Deployment",stage4:"Stage 4 · Companion topics",
+      stageDone:"{a}/{b} done",
+      todayDecName:"Decorators (0.4)",todayDecDesc:"Doc 09 · what @app.get really does",
+      todayPydName:"Pydantic basics (0.14)",todayPydDesc:"Doc 19 · declare fields, get validation",
+      todayAsyncName:"async/await (0.8)",todayAsyncDesc:"Doc 13 · coroutines and the event loop",
+      entryMindmapDesc:"Full Stage 0–4 checklist, expand any item for sub-topics",entryChecklist:"FastAPI checklist",
+      entryChecklistDesc:"The single progress record — check items off as you learn",entryStage0:"Stage 0 study plan",
+      entryStage0Desc:"15 foundation items in 6 sessions",
+      weeksBoard:"12-week project board (completed · secondary)",status:"Status",allWeeks:"All weeks",completed:"Completed",
+      inProgress:"In progress",pending:"Pending",noMatch:"No milestones match this filter.",
+      showing:"Showing {a} of {b} weeks",searchNone:"No results — try another keyword",
+      searchCount:"{a} indexed · showing first {b}",dark:"Dark",light:"Light",
+      kinds:{"主题":"Theme","清单项":"Checklist","子知识点":"Sub-topic","文档":"Document"}},
+  };
+  let lang = window.localStorage.getItem("workbench-lang") === "en" ? "en" : "zh";
+  const t = (key) => STRINGS[lang][key] || key;
+  const tpl = (key, a, b) =>
+    t(key).replace("{a}", a).replace("{b}", b);
+  const applyLang = () => {
+    document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll("[data-i18n-tpl]").forEach((el) => {
+      el.textContent = tpl(el.dataset.i18nTpl, el.dataset.a, el.dataset.b);
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+      el.placeholder = t(el.dataset.i18nPh);
+    });
+    const langToggle = document.querySelector("#lang-toggle");
+    if (langToggle) langToggle.textContent = lang === "en" ? "中文" : "EN";
+  };
+
+  // --- Real search over checklist items, mindmap nodes and doc titles ---
+  const searchInput = document.querySelector("#site-search");
+  const resultsBox = document.querySelector("#search-results");
+  const indexNode = document.querySelector("#search-index");
+  let index = [];
+  try {
+    index = JSON.parse(indexNode ? indexNode.textContent : "[]");
+  } catch {
+    index = [];
+  }
+  index.forEach((entry) => {
+    entry._hay = normalize(`${entry.t} ${entry.p} ${entry.k}`);
+  });
+
+  const renderResults = () => {
+    if (!searchInput || !resultsBox) return;
+    const query = normalize(searchInput.value);
+    resultsBox.textContent = "";
+    if (!query) {
+      resultsBox.hidden = true;
+      return;
+    }
+    const terms = query.split(/\s+/);
+    const hits = index
+      .filter((entry) => terms.every((term) => entry._hay.includes(term)))
+      .sort((a, b) => {
+        const rank = (entry) => {
+          const title = normalize(entry.t);
+          if (title.startsWith(terms[0])) return 0;
+          if (title.includes(terms[0])) return 1;
+          return 2;
+        };
+        return rank(a) - rank(b);
+      })
+      .slice(0, 12);
+    if (!hits.length) {
+      const empty = document.createElement("p");
+      empty.className = "search-empty";
+      empty.textContent = t("searchNone");
+      resultsBox.appendChild(empty);
+    }
+    hits.forEach((entry) => {
+      const link = document.createElement("a");
+      link.className = "search-hit";
+      link.href = entry.u;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      const title = document.createElement("span");
+      title.className = "search-hit-title";
+      title.textContent = entry.t;
+      const meta = document.createElement("span");
+      meta.className = "search-hit-meta";
+      meta.textContent = `${t("kinds")[entry.k] || entry.k} · ${entry.p}`;
+      link.append(title, meta);
+      resultsBox.appendChild(link);
+    });
+    const count = document.createElement("p");
+    count.className = "search-count";
+    count.textContent = tpl("searchCount", index.length, hits.length);
+    resultsBox.appendChild(count);
+    resultsBox.hidden = false;
+  };
+
+  if (searchInput && resultsBox) {
+    searchInput.addEventListener("input", renderResults);
+    searchInput.addEventListener("focus", renderResults);
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".header-search")) {
+        resultsBox.hidden = true;
+      }
+    });
+    searchInput.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        resultsBox.hidden = true;
+        searchInput.blur();
+      }
+      if (event.key === "Enter") {
+        const first = resultsBox.querySelector(".search-hit");
+        if (first) window.open(first.href, "_blank", "noreferrer");
+      }
+    });
+  }
+
+  // --- Weekly board status filter (secondary section) ---
   const statusSelect = document.querySelector("#workbench-status");
   const countNode = document.querySelector("#filter-count");
   const emptyState = document.querySelector("#empty-state");
   const weekCards = Array.from(document.querySelectorAll(".week-card"));
 
-  if (!searchInput || !statusSelect || !countNode || !emptyState) {
-    return;
-  }
-
-  const normalize = (value) =>
-    value.normalize("NFKC").trim().toLocaleLowerCase();
-
   const applyFilters = () => {
-    const query = normalize(searchInput.value);
+    if (!statusSelect || !countNode || !emptyState) return;
     const selectedStatus = statusSelect.value;
     let visibleCount = 0;
-
     weekCards.forEach((card) => {
-      const statusMatches =
+      const visible =
         selectedStatus === "all" ||
         card.dataset.weekStatus === selectedStatus;
-      const searchText = card.dataset.search || "";
-      const queryMatches = !query || searchText.includes(query);
-      const visible = statusMatches && queryMatches;
       card.hidden = !visible;
-      if (visible) {
-        visibleCount += 1;
-      }
+      if (visible) visibleCount += 1;
     });
-
     countNode.textContent =
-      `Showing ${visibleCount} of ${weekCards.length} weeks`;
+      tpl("showing", visibleCount, weekCards.length);
     emptyState.hidden = visibleCount !== 0;
   };
-
-  searchInput.addEventListener("input", applyFilters);
-  statusSelect.addEventListener("change", applyFilters);
+  if (statusSelect) statusSelect.addEventListener("change", applyFilters);
 
   document.addEventListener("keydown", (event) => {
     const target = event.target;
@@ -44,12 +175,13 @@
       target instanceof HTMLInputElement ||
       target instanceof HTMLTextAreaElement ||
       target instanceof HTMLSelectElement;
-    if (event.key === "/" && !isTyping) {
+    if (event.key === "/" && !isTyping && searchInput) {
       event.preventDefault();
       searchInput.focus();
     }
   });
 
+  // --- Theme toggle ---
   const themeToggle = document.querySelector("#theme-toggle");
   if (themeToggle) {
     const root = document.documentElement;
@@ -57,24 +189,34 @@
     if (stored === "dark" || stored === "light") {
       root.dataset.theme = stored;
     }
+    const isDark = () =>
+      root.dataset.theme === "dark" ||
+      (!root.dataset.theme &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
     const syncLabel = () => {
-      const dark =
-        root.dataset.theme === "dark" ||
-        (!root.dataset.theme &&
-          window.matchMedia("(prefers-color-scheme: dark)").matches);
-      themeToggle.textContent = dark ? "浅色" : "深色";
+      themeToggle.textContent = isDark() ? t("light") : t("dark");
     };
     themeToggle.addEventListener("click", () => {
-      const dark =
-        root.dataset.theme === "dark" ||
-        (!root.dataset.theme &&
-          window.matchMedia("(prefers-color-scheme: dark)").matches);
-      root.dataset.theme = dark ? "light" : "dark";
+      root.dataset.theme = isDark() ? "light" : "dark";
       window.localStorage.setItem("workbench-theme", root.dataset.theme);
       syncLabel();
     });
     syncLabel();
   }
 
+  const langToggle = document.querySelector("#lang-toggle");
+  if (langToggle) {
+    langToggle.addEventListener("click", () => {
+      lang = lang === "en" ? "zh" : "en";
+      window.localStorage.setItem("workbench-lang", lang);
+      applyLang();
+      applyFilters();
+      if (themeToggle) {
+        themeToggle.textContent = document.documentElement.dataset.theme === "dark" ? t("light") : t("dark");
+      }
+      renderResults();
+    });
+  }
+  applyLang();
   applyFilters();
 })();
