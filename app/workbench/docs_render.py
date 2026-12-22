@@ -733,7 +733,13 @@ _CHROME_STRINGS = {
         "checkProgress": "本地勾选 {a}/{b}（保存在本机浏览器）",
         "exportCheck": "导出勾选变更", "exportCopied": "已复制变更文本",
         "exportNone": "与仓库清单一致，没有本地变更。",
-        "routesTitle": "已注册路由：",
+        "routesTitle": "已注册路由：", "code": "代码运行区",
+        "codeTitle": "代码运行区", "codeDesc": "examples/ 全部示例文件，站内看源码、复制、直接运行。",
+        "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
+        "backCode": "返回代码运行区",
+        "stage0": "阶段 0 · 前置基础", "stage1": "阶段 1 · 官方教程",
+        "stage2": "阶段 2 · 进阶主题", "stage3": "阶段 3 · 部署",
+        "stage4": "阶段 4 · 配套知识",
     },
     "en": {
         "home": "Learning hub", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
@@ -756,7 +762,13 @@ _CHROME_STRINGS = {
         "exportCheck": "Export check changes",
         "exportCopied": "Change text copied",
         "exportNone": "Matches the repository checklist; no local changes.",
-        "routesTitle": "Registered routes:",
+        "routesTitle": "Registered routes:", "code": "Code playground",
+        "codeTitle": "Code playground", "codeDesc": "Every examples/ file: read, copy and run it in-site.",
+        "codeFiles": "{a} files", "codeLines": "{a} lines",
+        "backCode": "Back to code playground",
+        "stage0": "Stage 0 · Foundations", "stage1": "Stage 1 · Tutorial",
+        "stage2": "Stage 2 · Advanced", "stage3": "Stage 3 · Deployment",
+        "stage4": "Stage 4 · Companion topics",
     },
 }
 
@@ -1362,6 +1374,34 @@ font-size:13px}
 background:var(--surface-2);border:1px solid var(--border);
 border-radius:8px;padding:7px 14px;cursor:pointer;min-height:40px}
 .check-toolbar button:hover{border-color:var(--muted)}
+.search-results{position:absolute;top:calc(100% + 8px);left:0;right:0;
+z-index:60;max-height:min(70vh,560px);overflow:auto;padding:6px;
+border:1px solid var(--border);border-radius:12px;background:var(--bg);
+box-shadow:0 12px 32px rgba(0,0,0,.16)}
+.search-hit{display:flex;flex-direction:column;gap:1px;padding:8px 10px;
+border-radius:8px;color:var(--text)}
+.search-hit:hover,.search-hit.is-active{background:var(--surface-2);
+text-decoration:none;outline:1px solid var(--border)}
+.search-hit-title{font-size:13.5px;font-weight:600}
+.search-hit-meta{color:var(--muted);font-size:11.5px;overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+.search-empty,.search-count{margin:6px 10px;color:var(--muted);
+font-size:12.5px}
+.code-main{max-width:1080px;margin:0 auto;padding:32px 24px 72px}
+.code-stage{margin:28px 0}
+.code-stage h2{font-size:18px;margin:0 0 4px}
+.code-stage .code-count{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+.code-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+gap:10px}
+.code-card{display:flex;flex-direction:column;gap:3px;padding:12px 14px;
+border:1px solid var(--border);border-radius:12px;background:var(--surface);
+color:var(--text);box-shadow:var(--shadow)}
+.code-card:hover{border-color:var(--muted);text-decoration:none}
+.code-card .code-name{font-weight:600;font-size:13.5px;word-break:break-all}
+.code-card .code-meta{color:var(--muted);font-size:12px}
+@media (max-width:640px){.code-main{padding:20px 14px 56px}
+.code-grid{grid-template-columns:1fr}
+.code-card{min-height:44px}}
 .check-export{flex-basis:100%;width:100%;font-family:var(--font-code);
 font-size:12.5px;line-height:1.6;color:var(--text);
 background:var(--code-bg);border:1px solid var(--border);
@@ -1395,7 +1435,8 @@ var stored=localStorage.getItem('workbench-theme');
 if(stored)document.documentElement.dataset.theme=stored;
 document.getElementById('lang-toggle').onclick=function(){
   lang=lang==='en'?'zh':'en';
-  localStorage.setItem('workbench-lang',lang);apply();};
+  localStorage.setItem('workbench-lang',lang);apply();
+  document.dispatchEvent(new Event('workbench-lang'))};
 document.getElementById('theme-toggle').onclick=function(){
   var dark=document.documentElement.dataset.theme==='dark'||
     (!document.documentElement.dataset.theme&&
@@ -1774,15 +1815,6 @@ if(burger){
   },{passive:true});
 })();
 
-// "/" focuses search from anywhere (not while typing).
-document.addEventListener('keydown',function(e){
-  if(e.key!=='/')return;
-  var t=e.target;
-  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||
-    t.tagName==='SELECT'||t.isContentEditable))return;
-  var input=document.getElementById('site-search');
-  if(input){e.preventDefault();input.focus();input.select();}
-});
 // Checklist page: clickable boxes, localStorage overrides shared
 // with homepage/mindmap, export of changes vs the repository file.
 // No GitHub token is stored or used in the browser.
@@ -2097,15 +2129,17 @@ def _page_html(
   <a class="brand" href="{up}index.html"><span class="brand-mark">AS</span>
   <span>Agent Starter</span>
   <span class="brand-badge" data-i18n="badge">学习台</span></a>
-  <form class="header-search" action="{up}index.html" method="get" role="search">
-    <input id="site-search" name="q" type="search" data-i18n-ph="searchPh"
+  <div class="header-search">
+    <input id="site-search" type="search" data-i18n-ph="searchPh"
       placeholder="搜清单、知识点、文档…（ / ）" autocomplete="off" aria-label="搜索学习内容">
-  </form>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
   <button class="nav-burger" id="nav-burger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="top-nav">☰</button>
   <nav class="top-nav" id="top-nav">
     <a href="{up}mindmap/" data-i18n="mindmap">思维导图</a>
     <a href="{up}docs/learning/README.html" data-i18n="notes"{notes_current}>学习笔记</a>
     <a href="{up}board/" data-i18n="board">项目看板</a>
+    <a href="{up}code/" data-i18n="code">代码运行区</a>
     <a href="{up}docs/architecture.html" data-i18n="arch"{arch_current}>架构</a>
     <a href="https://github.com/code-chenxi/agent-starter" data-i18n="repo">仓库</a>
     <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
@@ -2125,6 +2159,7 @@ def _page_html(
 {toc_html}
 </div>
 <script>{js}</script>
+<script src="{up}search.js" data-root="{up}" defer></script>
 {mermaid_script}
 </body>
 </html>
