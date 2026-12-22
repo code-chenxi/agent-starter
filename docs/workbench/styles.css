@@ -467,3 +467,56 @@ text-overflow:ellipsis;white-space:nowrap}
   .week-list{grid-template-columns:1fr}
   .today-card,.stages-card,.entry-card{padding:14px}
 }
+
+/* --- Mobile/tablet polish: phone <=640, tablet 641-1024 --- */
+html,body{overflow-x:clip}
+.nav-burger{display:none;font:inherit;font-size:18px;line-height:1;
+color:var(--ink);background:var(--surface);border:1px solid var(--line);
+border-radius:8px;padding:8px 12px;cursor:pointer;min-width:44px;
+min-height:44px}
+@media (min-width:641px) and (max-width:1024px){
+  .page-shell{width:min(100% - 40px,1080px)}
+  .site-header{gap:14px}
+  .top-nav{gap:14px;font-size:.85rem}
+  .header-search{max-width:300px}
+  .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .learn-grid{grid-template-columns:1fr 1fr}
+  .week-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stage-grid{grid-template-columns:repeat(2,1fr)}
+  .stage-card,.stage-card:nth-child(n+4){grid-column:span 1}
+  .stage-card:last-child{grid-column:span 2}
+  .hero h1{font-size:2.4rem}
+}
+@media (max-width:640px){
+  .site-header{position:relative;flex-wrap:wrap;gap:8px 10px;
+    padding:10px 0}
+  .brand-badge{display:none}
+  .nav-burger{display:inline-flex;align-items:center;
+    justify-content:center;margin-left:auto}
+  .header-search{order:3;flex-basis:100%;max-width:none;margin:0}
+  .top-nav{display:none;position:absolute;top:100%;right:0;z-index:50;
+    flex-direction:column;align-items:stretch;gap:2px;min-width:200px;
+    padding:8px;background:var(--surface);border:1px solid var(--line);
+    border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.16);
+    white-space:normal;overflow:visible}
+  body.menu-open .top-nav{display:flex}
+  .top-nav a,.top-nav button{display:flex;align-items:center;
+    min-height:44px;padding:8px 12px;border-radius:8px;font-size:.95rem}
+  .top-nav a:hover{background:var(--surface-2)}
+  .hero{padding-top:22px}
+  .hero h1{font-size:1.75rem;line-height:1.3}
+  .hero-actions{flex-wrap:wrap}
+  .hero-actions .btn{min-height:44px}
+  .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .summary-card{padding:12px}
+  .entry-grid,.learn-grid,.week-list{grid-template-columns:1fr;gap:12px}
+  .today-card,.stages-card,.entry-card{padding:14px}
+  .stage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .toolbar{flex-direction:column;align-items:stretch;gap:10px}
+  .search-field,.filter-field{width:100%}
+  .toolbar input,.toolbar select{min-height:44px}
+  .week-card{padding:14px}
+  .continue-card{gap:10px;padding:12px 14px}
+  img,pre,table{max-width:100%}
+}
