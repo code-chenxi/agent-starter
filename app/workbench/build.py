@@ -210,37 +210,71 @@ def build_workbench_html(data: WorkbenchData) -> str:
       <a class="brand" href="#top" aria-label="{html.escape(data.project.name)} home">
         <span class="brand-mark" aria-hidden="true">AS</span>
         <span>{html.escape(data.project.name)}</span>
+        <span class="brand-badge">Workbench</span>
       </a>
       <nav class="top-nav" aria-label="Project links">
-        <a href="{html.escape(repository_url, quote=True)}">Repository</a>
+        <a href="./mindmap/">学习思维导图</a>
+        <a href="{html.escape(repository_url + '/blob/' + data.project.branch + '/docs/learning/fastapi-prerequisites.md', quote=True)}">学习清单</a>
         <a href="{html.escape(repository_url + '/blob/' + data.project.branch + '/docs/architecture.md', quote=True)}">Architecture</a>
+        <a href="{html.escape(repository_url, quote=True)}">Repository</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>
       </nav>
     </header>
 
     <main id="top">
       <section class="hero" aria-labelledby="workbench-title">
         <div class="hero-copy">
-          <p class="eyebrow">12-week delivery workbench</p>
-          <h1 id="workbench-title">Build, verify, and ship a dependable Agent.</h1>
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>12-week plan · Completed</p>
+          <h1 id="workbench-title">Agent Starter</h1>
           <p class="hero-summary">{html.escape(data.project.tagline)}</p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="./mindmap/">打开学习思维导图</a>
+            <a class="btn" href="{html.escape(repository_url, quote=True)}">GitHub 仓库</a>
+          </div>
         </div>
         <div class="summary-grid" aria-label="Plan summary">
-          <div class="summary-card summary-card--primary">
+          <div class="summary-card">
+            <span class="summary-label">任务进度</span>
             <span class="summary-value">{progress_percent}%</span>
-            <span class="summary-label">{completed_tasks}/{total_tasks} tasks complete</span>
+            <span class="summary-sub">{completed_tasks}/{total_tasks} tasks complete</span>
+            <div class="progress-track" role="progressbar" aria-label="Task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{progress_percent}">
+              <span style="width: {progress_percent}%"></span>
+            </div>
           </div>
           <div class="summary-card">
+            <span class="summary-label">周里程碑</span>
             <span class="summary-value">{completed_weeks}/{total_weeks}</span>
-            <span class="summary-label">weeks complete</span>
+            <span class="summary-sub">weeks complete</span>
           </div>
           <div class="summary-card">
+            <span class="summary-label">测试</span>
             <span class="summary-value">{tests}</span>
-            <span class="summary-label">latest tests passing</span>
+            <span class="summary-sub">latest tests passing</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">学习清单</span>
+            <span class="summary-value">123</span>
+            <span class="summary-sub">阶段 0–4 · 含子知识点导图</span>
           </div>
         </div>
-        <div class="progress-track" role="progressbar" aria-label="Task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{progress_percent}">
-          <span style="width: {progress_percent}%"></span>
-        </div>
+      </section>
+
+      <section class="entry-grid" aria-label="Learning entries">
+        <a class="entry-card" href="./mindmap/">
+          <span class="entry-title">学习思维导图</span>
+          <span class="entry-desc">阶段 0–4 全清单，点开每项看子知识点</span>
+          <span class="entry-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="entry-card" href="{html.escape(repository_url + '/blob/' + data.project.branch + '/docs/learning/fastapi-prerequisites.md', quote=True)}">
+          <span class="entry-title">FastAPI 学习清单</span>
+          <span class="entry-desc">唯一进度记录，学完一项勾一项</span>
+          <span class="entry-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="entry-card" href="{html.escape(repository_url + '/blob/' + data.project.branch + '/docs/learning/stages/stage0/README.md', quote=True)}">
+          <span class="entry-title">阶段 0 学习计划</span>
+          <span class="entry-desc">前置基础 15 项，分 6 次学</span>
+          <span class="entry-arrow" aria-hidden="true">→</span>
+        </a>
       </section>
 
       <section class="toolbar" aria-label="Filter milestones">
