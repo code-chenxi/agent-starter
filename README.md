@@ -1,16 +1,128 @@
 # Agent Starter
 
-一个按 12 周实战路线构建的 FastAPI 单 Agent 服务：从 Mock/真实模型切换、多步
-Tool Calling、SSE、SQLite 和人工审批，逐步迭代到评估、RAG、MCP、可选
-LangGraph 编排器、可靠性、可观测性与容器部署。未配置 Key 时默认 Mock、
-完全离线，测试不需要 API Key。
+A single-agent FastAPI service built across a 12-week engineering plan, paired
+with a complete FastAPI learning curriculum and a static learning workbench.
+It covers Mock/real model switching, multi-step tool calling, SSE streaming,
+SQLite persistence, human approval for risky tools, evaluation, local Markdown
+RAG, MCP, an optional LangGraph orchestrator, reliability, observability, and
+container deployment. Without an API key it defaults to an offline Mock model,
+and the test suite needs no API key.
 
-[计划工作台](https://code-chenxi.github.io/agent-starter/) ·
-[架构](docs/architecture.md) · [五分钟演示](docs/demo.md) ·
-[每周记录](docs/weekly/README.md) ·
-[12 周计划](docs/roadmap/03-python_agent_12_week_execution_plan.md)
+**[Learning workbench](https://code-chenxi.github.io/agent-starter/)** ·
+[Mindmap](https://code-chenxi.github.io/agent-starter/mindmap/) ·
+[Project board](https://code-chenxi.github.io/agent-starter/board/) ·
+[Learning notes](https://code-chenxi.github.io/agent-starter/docs/learning/README.html) ·
+[Architecture](https://code-chenxi.github.io/agent-starter/docs/architecture.html) ·
+[Releases](https://github.com/code-chenxi/agent-starter/releases)
 
-当前状态：12 周计划已完成，最终验收、回归报告与 GitHub Pages 工作台均已交付。
+Status: the 12-week plan is complete (latest release `v0.12.0`); the full
+offline test suite currently passes **1183 tests**.
+
+## Learning workbench
+
+The GitHub Pages site is the main entry point for studying this repository:
+
+- **[Learning hub](https://code-chenxi.github.io/agent-starter/)** — today's
+  tasks, real checklist progress, stage entries, and full-text search over the
+  checklist, knowledge points, and documents.
+- **[Mindmap](https://code-chenxi.github.io/agent-starter/mindmap/)** — three
+  views: the full 123-item map, per-stage maps (Stages 0-4), and a per-week
+  map of the 12-week plan (62 tasks).
+- **[Project board](https://code-chenxi.github.io/agent-starter/board/)** —
+  the 12 weekly milestone cards with status filtering and search.
+- **In-site documentation** — all 309 repository Markdown documents render
+  inside the site (no jumping back to GitHub), with left navigation, a page
+  table of contents, syntax-highlighted code blocks with copy buttons,
+  in-browser Python examples, reading progress with resume, Chinese/English
+  UI switching, dark mode, and mobile layout.
+
+## Learning curriculum (123 items)
+
+The [FastAPI prerequisites checklist](docs/learning/fastapi-prerequisites.md)
+tracks 123 items across five stages. Every item has a concise version, a
+detailed version, and a runnable example (learning materials are in Chinese).
+Start from the [learning index](docs/learning/README.md).
+
+| Stage | Focus | Items | Examples | Release |
+|---|---|---:|---:|---|
+| Stage 0 | Python foundations before FastAPI | 15 | 20 | [stage0-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage0-v1.0.0) |
+| Stage 1 | FastAPI tutorial | 52 | 52 | [stage1-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage1-v1.0.0) |
+| Stage 2 | Advanced topics | 39 | 39 | [stage2-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage2-v1.0.0) |
+| Stage 3 | Deployment | 9 | 9 | [stage3-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage3-v1.0.0) |
+| Stage 4 | Companion topics | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
+
+Materials live in `docs/learning/stages/stage0` … `stage4`; examples live in
+`examples/stage0` … `stage4`. The project itself is released as
+[v0.12.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.12.0).
+
+## Quick start
+
+Requires Python 3.11+.
+
+```bash
+python -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/python -m uvicorn app:app --reload
+curl -s http://127.0.0.1:8000/health
+```
+
+On Windows, use `.venv\Scripts\python.exe` instead of `.venv/bin/python`.
+Open `http://127.0.0.1:8000/docs` for the OpenAPI documentation, or run one
+multi-step agent call:
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/agent \
+  -H "content-type: application/json" \
+  -d '{"text":"multi 23*4 -> review plan"}'
+```
+
+No key is configured by default, so the service runs fully offline in Mock
+mode. To use a real OpenAI-compatible model, inject `AGENT_MODEL_MODE=real`
+and `AGENT_MODEL_API_KEY` through the runtime environment (never commit keys).
+Docker Compose is also supported: `docker compose up -d` binds
+`127.0.0.1:8000` only and persists SQLite in a named volume.
+
+Run the tests (offline, no API key needed):
+
+```bash
+.venv/bin/python -m pytest -q   # 1183 passed
+```
+
+## What's inside
+
+- Provider-neutral model interface with an OpenAI-compatible implementation,
+  a hand-written multi-step agent loop, and an optional LangGraph comparison.
+- Typed tools with human approval, timeouts, and side-effect idempotency.
+- SSE streaming, cancellation propagation, unified errors, request IDs.
+- SQLite persistence for conversations, messages, tasks, approvals,
+  idempotency records, and traces, with verified backup/restore tooling.
+- Local Markdown RAG (BM25, citation checks, refusal without evidence) and
+  MCP stdio server/client tool bridging.
+- Fixed evaluation sets, health/readiness probes, metrics, structured logs,
+  optional shared-token auth, rate limiting, and a CORS allowlist.
+- Non-root container image, Compose setup, and deployment smoke checks.
+
+Out of scope for now: multi-agent orchestration, a multi-user/organization
+permission system, Redis/task queues, and a vector database.
+
+## Repository layout
+
+```text
+app/                 FastAPI service (agent loop, tools, persistence, RAG, MCP, workbench builder)
+docs/learning/       123-item checklist and Stage 0-4 materials
+docs/weekly/         12 weekly task and acceptance records
+docs/workbench/      Learning workbench source data and static pages
+examples/            Runnable examples per learning stage
+evaluation/          Fixed evaluation tasks and question sets
+knowledge/           Default local Markdown corpus
+tests/               Offline pytest suite (1183 tests)
+```
+
+## Detailed reference
+
+The sections below are the detailed operational reference (configuration,
+auth, backup/restore, retention, API overview, limitations, and weekly
+progress), currently maintained in Chinese.
 
 ## 项目范围
 
@@ -77,7 +189,7 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
 - OpenAPI 文档：`/docs`（Swagger UI）、`/redoc` 与 `/openapi.json` 完整描述
   全部端点（分组、摘要、参数与错误响应模型）；配置 Token 时声明 Bearer
   安全方案，Swagger UI 的 Authorize 可直接带 Token 调试（见下「本地启动」）。
-- 测试：1176 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：1183 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -833,7 +945,7 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1176 passed`。
+当前预期：`1183 passed`。
 
 固定 25 任务评估：
 

@@ -63,7 +63,7 @@ def test_generated_summary_counts_tasks_completion_and_latest_tests():
     assert "62/62 tasks complete" in rendered
     assert "100%" in rendered
     assert "12/12" in rendered
-    assert ">1176<" in rendered
+    assert ">1183<" in rendered
     assert "latest tests passing" in rendered
     # Week 12 historical record stays untouched (on the board page).
     board = build_board_html(load_workbench_data(DATA_PATH))
@@ -300,6 +300,12 @@ def test_reading_progress_runner_and_mobile() -> None:
     assert "cdn.jsdelivr.net/pyodide" in _DOC_JS
     assert "loadPyodideOnce" in _DOC_JS
     assert "micropip" in _DOC_JS and "needsLocal" in _DOC_JS
+    # Friendly runner errors: snippet pre-check + key line only,
+    # never Pyodide internal stack frames.
+    assert "undefinedSnippetName" in _DOC_JS
+    assert "friendlyRunError" in _DOC_JS and "snippetHint" in _DOC_JS
+    assert "_pyodide" in _DOC_JS  # filtered out of displayed errors
+    assert "slice(-8)" not in _DOC_JS
     assert "workbench-last-read" in _DOC_JS
     assert "reading-progress" in _DOC_CSS
     assert "@media (max-width:640px)" in _DOC_CSS
