@@ -350,3 +350,44 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
         "阶段 0-01 详细版：变量和简单的数据类型（清单 0.1）",
         "01-variables-and-types.md",
     ) == "01 变量和简单的数据类型"
+
+
+def test_doc_urls_use_english_slugs_with_legacy_redirects(tmp_path) -> None:
+    from pathlib import Path, PurePosixPath
+
+    from app.workbench.docs_render import (
+        build_docs_site,
+        doc_page_relpath,
+        legacy_doc_page_relpath,
+    )
+
+    assert doc_page_relpath(
+        "docs/learning/stages/stage0/详细版/09-decorators.md"
+    ) == "docs/learning/stages/stage0/detailed/09-decorators.html"
+    assert doc_page_relpath(
+        "docs/learning/stages/stage1/提炼版/01-first-steps.md"
+    ) == "docs/learning/stages/stage1/concise/01-first-steps.html"
+    assert doc_page_relpath(
+        "docs/learning/reference/windows-fastapi-setup/06-Python装饰器详解.md"
+    ).endswith("06-python-decorators.html")
+    # Every published doc URL is ASCII and unique.
+    md_files = [
+        p for p in Path("docs").rglob("*.md")
+        if "workbench" not in p.parts
+    ]
+    urls = [doc_page_relpath(p.as_posix()) for p in md_files]
+    assert all(url.isascii() for url in urls)
+    assert len(urls) == len(set(urls))
+    # Legacy Chinese path gets a redirect page to the slug URL.
+    out = tmp_path / "site"
+    build_docs_site(out_root=out)
+    legacy = out / PurePosixPath(
+        legacy_doc_page_relpath(
+            "docs/learning/stages/stage0/详细版/09-decorators.md"
+        )[len("docs/"):]
+    )
+    assert legacy.is_file()
+    redirect = legacy.read_text(encoding="utf-8")
+    assert "detailed/09-decorators.html" in redirect
+    assert "location.hash" in redirect
+    assert (out / "learning/stages/stage0/detailed/09-decorators.html").is_file()
