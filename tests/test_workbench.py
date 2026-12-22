@@ -198,3 +198,21 @@ def test_cli_reports_bad_data_and_exits_1(tmp_path, capsys):
     assert exit_code == 1
     assert "cannot load workbench data" in capsys.readouterr().out
     assert not (tmp_path / "index.html").exists()
+
+
+def test_docs_render_in_site_pages() -> None:
+    from app.workbench.docs_render import _Renderer, doc_page_relpath
+
+    assert doc_page_relpath("docs/learning/README.md") == (
+        "docs/learning/README.html"
+    )
+    from pathlib import Path
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    body = renderer.render(
+        "# T\n\n``` text\nx\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n"
+        "[清单](fastapi-prerequisites.md)\n"
+    )
+    assert "<pre><code" in body
+    assert "<table>" in body
+    assert "fastapi-prerequisites.html" in body

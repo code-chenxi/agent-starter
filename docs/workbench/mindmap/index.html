@@ -95,7 +95,7 @@ p.setAttribute('stroke',c.color||'#a1a1aa');edgesEl.appendChild(p)}}}
 function select(n){selected=n;document.getElementById('panel').style.display='block';
 document.getElementById('p-title').textContent=n.label+(n.star?' ⭐':'');
 document.getElementById('p-desc').textContent=n.desc||(n.star?'12 周计划必学项，点开看详细版材料。':'点开看详细版材料与示例。');
-const a=document.getElementById('p-link');if(n.link){a.href=n.link;a.style.display='inline-block'}else a.style.display='none';render()}
+const a=document.getElementById('p-link');if(n.link){a.href=n.link.replace('https://github.com/code-chenxi/agent-starter/blob/main/docs/','../docs/').replace(/\.md$/,'.html').split('/').map(encodeURIComponent).join('/');a.style.display='inline-block'}else a.style.display='none';render()}
 function apply(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`}
 function fit(){const{height}=layout();const w=canvas.clientWidth,h=canvas.clientHeight;
 view.k=Math.min(1,(h-40)/Math.max(height,1),(w-40)/Math.max(900,...layout().vis.map(n=>n.x+n.w)));view.x=40;view.y=(h-height*view.k)/2+20;apply()}
