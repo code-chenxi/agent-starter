@@ -236,4 +236,24 @@
   applyLang();
   applyFilters();
   renderContinue();
+  // --- Mobile hamburger menu (phone breakpoint) ---
+  const burger = document.querySelector(".nav-burger");
+  if (burger) {
+    burger.addEventListener("click", () => {
+      const open = document.body.classList.toggle("menu-open");
+      burger.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.querySelectorAll(".top-nav a").forEach((a) =>
+      a.addEventListener("click", () =>
+        document.body.classList.remove("menu-open")));
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".site-header"))
+        document.body.classList.remove("menu-open");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape")
+        document.body.classList.remove("menu-open");
+    });
+  }
+
 })();
