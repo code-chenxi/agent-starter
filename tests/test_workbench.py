@@ -53,7 +53,11 @@ def test_generated_summary_counts_tasks_completion_and_latest_tests():
     assert "62/62 tasks complete" in rendered
     assert "100%" in rendered
     assert "12/12" in rendered
-    assert ">370<" in rendered
+    assert ">1176<" in rendered
+    assert "latest tests passing" in rendered
+    # Week 12 historical record stays untouched.
+    assert "<strong>370</strong> tests passed" in rendered
+    assert "agent-starter//blob" not in rendered
     assert "Static workbench is live" in rendered
 
 
