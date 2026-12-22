@@ -1,5 +1,7 @@
 # Agent Starter
 
+[中文](README.zh-CN.md)
+
 A single-agent FastAPI service built across a 12-week engineering plan, paired
 with a complete FastAPI learning curriculum and a static learning workbench.
 It covers Mock/real model switching, multi-step tool calling, SSE streaming,
@@ -120,168 +122,205 @@ tests/               Offline pytest suite (1183 tests)
 
 ## Detailed reference
 
-The sections below are the detailed operational reference (configuration,
+The sections below are the detailed operational reference: configuration,
 auth, backup/restore, retention, API overview, limitations, and weekly
-progress), currently maintained in Chinese.
+progress.
 
-## 项目范围
+## Project scope
 
-这是一个可测试、可持久化、可评估、可部署的单 Agent 工程，重点展示：
+This is a testable, persistent, evaluable, and deployable single-agent
+project, showcasing:
 
-- provider-neutral 模型接口与 OpenAI 兼容实现；
-- 手写多步 Agent Loop 及可选 LangGraph 编排器对照（依赖随包安装）；
-- 类型化工具、人工审批、超时与副作用幂等；
-- SSE 流式响应、取消传播、统一错误与请求关联；
-- 可选共享 Token 鉴权、单进程请求限流、CORS 精确 Origin 白名单、
-  运行指标与就绪探针；
-- SQLite 会话、消息、任务、审批、幂等声明和任务轨迹，带经校验的
-  备份/恢复 CLI（见下「数据库备份与恢复」）；
-- 固定评估集、检索评估、框架一致性基准；
-- 本地 Markdown RAG 与 MCP stdio 工具调用；
-- 非 root 容器镜像、Compose、健康检查和部署冒烟。
+- a provider-neutral model interface with an OpenAI-compatible implementation;
+- a hand-written multi-step Agent Loop with an optional LangGraph orchestrator
+  for comparison (dependencies installed with the package);
+- typed tools, human approval, timeouts, and side-effect idempotency;
+- SSE streaming responses, cancellation propagation, unified errors, and
+  request correlation;
+- optional shared-token auth, single-process request rate limiting, an exact
+  CORS Origin allowlist, runtime metrics, and readiness probes;
+- SQLite conversations, messages, tasks, approvals, idempotency claims, and
+  task traces, with a verified backup/restore CLI (see "Database backup and
+  restore" below);
+- fixed evaluation sets, retrieval evaluation, and framework consistency
+  benchmarks;
+- local Markdown RAG and MCP stdio tool calling;
+- a non-root container image, Compose, health checks, and deployment smoke
+  checks.
 
-暂不包含多 Agent 编排平台、用户/组织权限系统、Redis/任务队列、向量数据库或
-托管监控。引入条件见
-[12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md)。
+Out of scope for now: a multi-agent orchestration platform, a user/organization
+permission system, Redis/task queues, a vector database, and hosted monitoring.
+See the [12-week execution plan](docs/roadmap/03-python_agent_12_week_execution_plan.md)
+for the conditions under which these would be introduced.
 
-## 技术栈
+## Tech stack
 
-Python 3.11+、FastAPI、Pydantic 2、httpx、SQLite、pytest、MCP Python SDK、
-LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静态工作台使用仓库内 HTML/CSS/JS，
-无后端和外部 CDN。
+Python 3.11+, FastAPI, Pydantic 2, httpx, SQLite, pytest, the MCP Python SDK,
+LangGraph 0.2 (optional orchestrator, dependencies installed with the package),
+and Docker/Compose. The static workbench uses in-repository HTML/CSS/JS, with
+no backend and no external CDN.
 
-## 当前能力
+## Current capabilities
 
-- `GET /health`：存活（liveness）探针，返回有效模型模式、编排器和工具名，
-  不泄露配置值，保持开放供容器健康检查。
-- `GET /ready`：就绪（readiness）探针，检查数据库可写、模型模式与知识库
-  状态，任一失败返回 `503 NOT_READY`，见下「健康与就绪」。
-- `GET /metrics`：进程内运行指标 JSON（请求数/状态码、平均延迟、Agent
-  运行成败、模型/工具调用、审批计数），重启清零，见下「运行指标」。
-- `POST /agent`：执行有界多步工具循环，返回步骤关联、模型调用数与 Token 用量。
-- `POST /agent/stream`：以 SSE 推送 `status`、`tool_call`、`tool_result`、
-  `token`、`error`、`done`。
-- 会话与任务 API：创建、列出、按标题搜索、重命名、查看、导出与删除会话，
-  查询任务和重启安全的轨迹；`GET /tasks` 可跨会话按状态列出任务摘要
-  （见下「任务列表」）。
-- 审批 API：高风险工具在人工批准前暂停；重复批准不会重复执行副作用；
-  `GET /approvals` 可按状态列出审批摘要（见下「审批列表」）。
-- 工具 API：`GET /tools` 列出全部已注册工具（名称、描述、参数 Schema
-  摘要、是否需审批、是否副作用），MCP 桥接工具同样列出（见下「工具列表」）。
-- 知识 API：Markdown 加载、中文友好 BM25、引用校验与无证据拒答。
-- 评估：25 条固定任务、10 条 RAG 问题与 6 个手动/LangGraph 对照场景。
-- MCP：独立 stdio Server、异步 Client、动态 Schema 与工具注册表桥接。桥接时
-  透传工具 annotations：只有明确标注 `readOnlyHint`（且非 destructive）的
-  工具可直接执行；destructive、非 read-only 或无 annotations 的工具保守
-  默认需要人工审批并按副作用走幂等记录。
-- 可靠性：有限模型重试、模型/工具超时、持久化幂等、取消清理、失败分类和
-  可配置 Token 成本估算。
-- 优雅停机：lifespan 关闭时先拒绝新 Agent 工作，再等在途运行在宽限期内
-  完成、超时取消并终态落盘，随后依次关闭 MCP 连接、模型客户端连接池与
-  自有数据库，见下「优雅停机」。
-- 部署：非 root 镜像、只读根文件系统、SQLite 命名卷、localhost-only 绑定、
-  离线配置校验与 HTTP 冒烟。
-- 计划工作台：从结构化进度数据生成的静态页面，展示 12 周里程碑、62 个任务、
-  Issue/PR、测试状态与筛选，不需要后端或外部 CDN。
-- 鉴权、限流与 CORS：可选单个共享 API Token（除 `/health` 外全覆盖）、
-  单客户端滑动窗口限流与浏览器跨源访问的精确 Origin 白名单，默认均
-  关闭，见下「API 鉴权与审批审计」「请求限流」与「CORS」。
-- OpenAPI 文档：`/docs`（Swagger UI）、`/redoc` 与 `/openapi.json` 完整描述
-  全部端点（分组、摘要、参数与错误响应模型）；配置 Token 时声明 Bearer
-  安全方案，Swagger UI 的 Authorize 可直接带 Token 调试（见下「本地启动」）。
-- 测试：1183 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- `GET /health`: liveness probe; returns the effective model mode, orchestrator,
+  and tool names without leaking configuration values, and stays open for
+  container health checks.
+- `GET /ready`: readiness probe; checks that the database is writable, the
+  model mode, and the knowledge base state, returning `503 NOT_READY` if any
+  check fails (see "Health and readiness" below).
+- `GET /metrics`: in-process runtime metrics as JSON (request counts/status
+  codes, average latency, agent run success/failure, model/tool calls, approval
+  counts), reset on restart (see "Runtime metrics" below).
+- `POST /agent`: runs a bounded multi-step tool loop and returns step
+  correlation, model call count, and token usage.
+- `POST /agent/stream`: pushes `status`, `tool_call`, `tool_result`, `token`,
+  `error`, and `done` over SSE.
+- Conversation and task APIs: create, list, search by title, rename, view,
+  export, and delete conversations, and query tasks with restart-safe traces;
+  `GET /tasks` lists task summaries across conversations by status (see "Task
+  list" below).
+- Approval API: high-risk tools pause before human approval; repeated approval
+  does not re-execute side effects; `GET /approvals` lists approval summaries
+  by status (see "Approval list" below).
+- Tool API: `GET /tools` lists all registered tools (name, description,
+  parameter Schema summary, whether approval is required, whether it has side
+  effects), including MCP-bridged tools (see "Tool list" below).
+- Knowledge API: Markdown loading, Chinese-friendly BM25, citation checks, and
+  refusal without evidence.
+- Evaluation: 25 fixed tasks, 10 RAG questions, and 6 manual/LangGraph
+  comparison scenarios.
+- MCP: a standalone stdio Server, an async Client, dynamic Schemas, and a tool
+  registry bridge. Bridging passes through tool annotations: only tools
+  explicitly marked `readOnlyHint` (and not destructive) can run directly;
+  destructive, non-read-only, or unannotated tools conservatively require human
+  approval by default and go through idempotency records as side effects.
+- Reliability: bounded model retries, model/tool timeouts, persistent
+  idempotency, cancellation cleanup, failure classification, and configurable
+  token cost estimation.
+- Graceful shutdown: when the lifespan closes, new Agent work is rejected
+  first, in-flight runs are given a grace period to finish and are cancelled on
+  timeout with their terminal state persisted, then MCP connections, the model
+  client connection pool, and the owned database are closed in order (see
+  "Graceful shutdown" below).
+- Deployment: non-root image, read-only root filesystem, SQLite named volume,
+  localhost-only binding, offline configuration validation, and HTTP smoke
+  checks.
+- Plan workbench: static pages generated from structured progress data showing
+  the 12 weekly milestones, 62 tasks, Issues/PRs, test status, and filtering,
+  with no backend or external CDN.
+- Auth, rate limiting, and CORS: an optional single shared API Token (covering
+  everything except `/health`), single-client sliding-window rate limiting, and
+  an exact Origin allowlist for browser cross-origin access, all off by default
+  (see "API auth and approval audit", "Request rate limiting", and "CORS"
+  below).
+- OpenAPI documentation: `/docs` (Swagger UI), `/redoc`, and `/openapi.json`
+  fully describe all endpoints (groups, summaries, parameters, and error
+  response models); when a Token is configured, a Bearer security scheme is
+  declared and Swagger UI's Authorize can debug directly with the Token (see
+  "Running locally" below).
+- Tests: 1183 offline pytest cases using injected models and Mock HTTP
+  transport.
 
-## 目录结构
+## Directory structure
 
 ```text
 app/
-  main.py                  FastAPI 接口与依赖装配
-  core/                    环境配置、鉴权/限流/CORS、稳定错误、错误处理与 OpenAPI 元数据
-  agent/                   手写循环、共享执行原语、任务生命周期
-  api/                     SSE 格式与断开感知适配器
-  models/                  模型契约、Mock、OpenAI 兼容客户端与重试
-  tools/                   内置工具、类型化 Schema、超时与注册表
-  approvals/               人工审批与副作用幂等
-  persistence/             SQLite 迁移、仓库、记录与备份/恢复 CLI
-  rag/                     Markdown、BM25、引用与检索评估
-  mcp/                     MCP Server/Client、Schema 桥接与冒烟
-  frameworks/              LangGraph 适配器与一致性基准
-  evaluation/              固定任务 Runner 与报告生成
-  observability/           请求上下文、日志、指标、轨迹、失败分类与成本
-  deployment/              容器配置检查与 HTTP 冒烟
-  workbench/               12 周进度 Schema、HTML 生成器与 CLI
-knowledge/                 默认本地 Markdown 语料
-evaluation/                固定任务、RAG 语料与问题集
-tests/                     离线 pytest 测试
-docs/roadmap/              12 周计划与定稿依据
-docs/weekly/               每周任务、验收、运行与限制
-docs/reports/              可复现评估与基准报告
-docs/architecture.md       架构、请求流与信任边界
-docs/demo.md               3–5 分钟演示脚本
-docs/workbench/            结构化进度数据、静态页面、样式与筛选脚本
-.github/workflows/pages.yml  Pages 测试、构建、校验与部署
-examples/                  仅保留自学示例，不属于应用实现
-Dockerfile                 非 root 生产容器镜像
-compose.yaml               本地安全绑定、健康检查与持久化卷
+  main.py                  FastAPI endpoints and dependency wiring
+  core/                    Environment config, auth/rate limiting/CORS, stable errors, error handling, OpenAPI metadata
+  agent/                   Hand-written loop, shared execution primitives, task lifecycle
+  api/                     SSE formatting and disconnect-aware adapters
+  models/                  Model contract, Mock, OpenAI-compatible client, retries
+  tools/                   Built-in tools, typed Schemas, timeouts, registry
+  approvals/               Human approval and side-effect idempotency
+  persistence/             SQLite migrations, repositories, records, backup/restore CLI
+  rag/                     Markdown, BM25, citations, retrieval evaluation
+  mcp/                     MCP Server/Client, Schema bridge, smoke checks
+  frameworks/              LangGraph adapter and consistency benchmark
+  evaluation/              Fixed-task Runner and report generation
+  observability/           Request context, logs, metrics, traces, failure classification, cost
+  deployment/              Container config checks and HTTP smoke checks
+  workbench/               12-week progress Schema, HTML generator, CLI
+knowledge/                 Default local Markdown corpus
+evaluation/                Fixed tasks, RAG corpus, question sets
+tests/                     Offline pytest tests
+docs/roadmap/              12-week plan and finalization rationale
+docs/weekly/               Weekly tasks, acceptance, runs, limitations
+docs/reports/              Reproducible evaluation and benchmark reports
+docs/architecture.md       Architecture, request flow, trust boundaries
+docs/demo.md               3-5 minute demo script
+docs/workbench/            Structured progress data, static pages, styles, filter scripts
+.github/workflows/pages.yml  Pages tests, build, validation, deployment
+examples/                  Self-study examples only; not part of the application implementation
+Dockerfile                 Non-root production container image
+compose.yaml               Local safe binding, health checks, persistent volume
 ```
 
-## 环境与安装
+## Environment and installation
 
-需要 Python 3.11+；运行容器时需要 Docker Engine 与 Compose 插件。
+Python 3.11+ is required; running containers requires Docker Engine and the
+Compose plugin.
 
 ```bash
 python -m venv .venv
 .venv/bin/python -m pip install -e ".[dev]"
 ```
 
-Windows 使用 `.venv\Scripts\python.exe`。
+On Windows, use `.venv\Scripts\python.exe`.
 
-## 配置
+## Configuration
 
-默认 `AGENT_MODEL_MODE=auto`；未配置 Key 时自动回退 Mock。
+The default is `AGENT_MODEL_MODE=auto`; without a Key it falls back to Mock
+automatically.
 
-| 环境变量 | 默认值 | 说明 |
+| Environment variable | Default | Description |
 |---|---|---|
-| `AGENT_MODEL_MODE` | `auto` | `auto`、`mock`、`real` |
-| `AGENT_MODEL_API_KEY` | 无 | 仅从运行环境读取，不写入仓库、镜像或响应 |
-| `AGENT_MODEL_BASE_URL` | `https://open.cdn01.cn/v1` | OpenAI 兼容接口地址；配 Key 进 real 模式前校验：远程必须 `https`（明文 `http` 仅限 localhost/回环地址），拒绝内嵌凭据、无 host、query/fragment |
-| `AGENT_MODEL_NAME` | `deepseek-v4.1-flash-1214` | 模型名称 |
-| `AGENT_MODEL_TIMEOUT_SECONDS` | `30` | 单次模型请求超时 |
-| `AGENT_MODEL_MAX_ATTEMPTS` | `3` | 模型最大尝试次数（1–5） |
-| `AGENT_MODEL_RETRY_BACKOFF_SECONDS` | `0.25` | 可重试错误的基础退避；供应商 `Retry-After`（秒数或 HTTP-date）为等待下限，超过 30 秒则不重试、直接报错 |
-| `AGENT_TOOL_TIMEOUT_SECONDS` | `10` | 工具执行超时（最大 300）；同步 handler 在线程中运行、超时不能强制终止，副作用超时记为结果未知（`TOOL_OPERATION_OUTCOME_UNKNOWN`）、勿直接重试 |
-| `AGENT_PROMPT_COST_PER_MILLION` | `0.50` | 每百万提示 Token 的估算价格（USD） |
-| `AGENT_COMPLETION_COST_PER_MILLION` | `1.50` | 每百万完成 Token 的估算价格（USD） |
-| `AGENT_AGENT_MAX_STEPS` | `6` | Agent Loop 最大步数（1–20） |
-| `AGENT_MAX_TOOL_CALLS_PER_TURN` | `8` | 单轮模型回复最多执行的 tool_calls 数（1–32）；超出的丢弃不执行、回告模型并记入 `truncated_tool_calls` |
-| `AGENT_MAX_TOOL_RESULT_CHARS` | `20000` | 工具结果与模型 content 的字符上限（512–1000000）；超出截断并附原始长度标记，落盘与回喂模型一致 |
-| `AGENT_MAX_TOOL_ARGUMENT_CHARS` | `20000` | 记录的工具参数序列化字符上限（512–1000000）；超出的记录副本（步骤、流事件、历史、幂等记录）只存摘要标记。合法的非审批工具仍以完整参数执行；审批工具参数超限不停车、报 `TOOL_ARGUMENTS_TOO_LARGE` 让模型缩减，停车的审批参数完整保存并按批准内容原样执行 |
-| `AGENT_APPROVAL_TTL_SECONDS` | `86400` | 待审批工具动作的有效期（1–2592000 秒，默认 24 小时）；创建时落盘 `expires_at`，过期后 approve/reject 不执行工具、审批与任务以 `TOOL_APPROVAL_EXPIRED` 终态失败；启动对账清扫过期 pending，长驻进程中读取审批/任务时也会惰性过期，无需等重启或决策尝试 |
-| `AGENT_IDEMPOTENCY_RETENTION_SECONDS` | `2592000` | 副作用工具幂等记录（终态 `completed`/`failed`）的保留期（1–31536000 秒，默认 30 天）；启动对账时清扫超期终态记录，`in_progress` 记录永不被清扫。**安全边界：保留期就是去重窗口**——记录被清扫后，相同工具+相同参数的审批不再被识别为重放、会再次执行；不要把保留期调到短于你的重试/重放周期 |
-| `AGENT_RETENTION_DAYS` | `0` | 可选的终态历史保留期（天，0–3650，见下「数据保留清扫」）；`0`/未配置=不启用、历史永不自动删除，正整数时启动对账后清扫严格超期的终态任务/审批与空闲会话消息；活跃/待审批工作、会话本身与幂等记录永不被清扫 |
-| `AGENT_ORCHESTRATOR` | `manual` | `manual` 或 `langgraph` |
-| `AGENT_API_TOKEN` | 无 | 可选的单个共享 API Token（见下「API 鉴权与审批审计」）；未配置/空白=不鉴权，配置后除 `/health` 外所有端点（含 `/ready`、`/metrics`）要求 `Authorization: Bearer <token>` |
-| `AGENT_RATE_LIMIT_PER_MINUTE` | `0` | 可选的单客户端请求限流（见下「请求限流」）；`0`/未配置=不启用，正整数（1–100000）为每客户端每 60 秒滑动窗口的请求上限，超限返回 `429 RATE_LIMITED` + `Retry-After` |
-| `AGENT_CORS_ORIGINS` | 无 | 可选的浏览器跨源访问白名单（见下「CORS」）；未配置/空白=不启用、不返回任何 `Access-Control-*` 头，配置为逗号分隔的精确 Origin（如 `https://app.example.com,http://localhost:5173`，至多 32 个），通配符 `*` 一律拒绝 |
-| `AGENT_SHUTDOWN_TIMEOUT_SECONDS` | `30` | 优雅停机宽限期（秒，0–300，见下「优雅停机」）；关闭时在途 Agent 运行先等这么久自行完成、超时取消，`0`=立即取消 |
-| `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径（备份/恢复/清扫 CLI 的默认数据库，见下「数据库备份与恢复」与「数据保留清扫」） |
-| `AGENT_KNOWLEDGE_DIR` | `knowledge` | Markdown 知识库目录 |
+| `AGENT_MODEL_MODE` | `auto` | `auto`, `mock`, `real` |
+| `AGENT_MODEL_API_KEY` | none | Read only from the runtime environment; never written to the repository, image, or responses |
+| `AGENT_MODEL_BASE_URL` | `https://open.cdn01.cn/v1` | OpenAI-compatible API URL; validated before entering real mode with a Key: remote URLs must be `https` (plaintext `http` only for localhost/loopback), and embedded credentials, missing host, and query/fragment are rejected |
+| `AGENT_MODEL_NAME` | `deepseek-v4.1-flash-1214` | Model name |
+| `AGENT_MODEL_TIMEOUT_SECONDS` | `30` | Per-request model timeout |
+| `AGENT_MODEL_MAX_ATTEMPTS` | `3` | Maximum model attempts (1-5) |
+| `AGENT_MODEL_RETRY_BACKOFF_SECONDS` | `0.25` | Base backoff for retryable errors; the provider's `Retry-After` (seconds or HTTP-date) is a lower bound on the wait, and above 30 seconds it does not retry and errors directly |
+| `AGENT_TOOL_TIMEOUT_SECONDS` | `10` | Tool execution timeout (max 300); synchronous handlers run in a thread and cannot be force-terminated on timeout, and a side-effect timeout is recorded as outcome unknown (`TOOL_OPERATION_OUTCOME_UNKNOWN`) and must not be retried directly |
+| `AGENT_PROMPT_COST_PER_MILLION` | `0.50` | Estimated price per million prompt tokens (USD) |
+| `AGENT_COMPLETION_COST_PER_MILLION` | `1.50` | Estimated price per million completion tokens (USD) |
+| `AGENT_AGENT_MAX_STEPS` | `6` | Maximum Agent Loop steps (1-20) |
+| `AGENT_MAX_TOOL_CALLS_PER_TURN` | `8` | Maximum tool_calls executed per model reply (1-32); extras are dropped without execution, reported back to the model, and recorded in `truncated_tool_calls` |
+| `AGENT_MAX_TOOL_RESULT_CHARS` | `20000` | Character limit for tool results and model content (512-1000000); anything beyond is truncated with an original-length marker, identically for persistence and for feeding back to the model |
+| `AGENT_MAX_TOOL_ARGUMENT_CHARS` | `20000` | Character limit for the serialized recorded tool arguments (512-1000000); recorded copies beyond it (steps, stream events, history, idempotency records) store only a summary marker. Valid non-approval tools still execute with full arguments; an approval tool whose arguments exceed the limit does not park, and reports `TOOL_ARGUMENTS_TOO_LARGE` so the model shrinks them; parked approval arguments are stored in full and executed exactly as approved |
+| `AGENT_APPROVAL_TTL_SECONDS` | `86400` | Validity period for a pending approval tool action (1-2592000 seconds, default 24 hours); `expires_at` is persisted at creation, and after expiry approve/reject does not execute the tool and the approval and task fail terminally with `TOOL_APPROVAL_EXPIRED`; startup reconciliation sweeps expired pending approvals, and in a long-running process reading an approval/task also expires it lazily, with no need to wait for a restart or a decision attempt |
+| `AGENT_IDEMPOTENCY_RETENTION_SECONDS` | `2592000` | Retention period for side-effect tool idempotency records (terminal `completed`/`failed`) (1-31536000 seconds, default 30 days); startup reconciliation sweeps expired terminal records, and `in_progress` records are never swept. **Security boundary: the retention period is the deduplication window** — once a record is swept, an approval with the same tool and same arguments is no longer recognized as a replay and will execute again; do not set retention shorter than your retry/replay cycle |
+| `AGENT_RETENTION_DAYS` | `0` | Optional terminal-history retention period (days, 0-3650, see "Data retention sweep" below); `0`/unset = disabled and history is never auto-deleted; with a positive integer, startup reconciliation sweeps strictly expired terminal tasks/approvals and idle conversation messages; active/pending-approval work, conversations themselves, and idempotency records are never swept |
+| `AGENT_ORCHESTRATOR` | `manual` | `manual` or `langgraph` |
+| `AGENT_API_TOKEN` | none | Optional single shared API Token (see "API auth and approval audit" below); unset/blank = no auth; when configured, every endpoint except `/health` (including `/ready` and `/metrics`) requires `Authorization: Bearer <token>` |
+| `AGENT_RATE_LIMIT_PER_MINUTE` | `0` | Optional per-client request rate limiting (see "Request rate limiting" below); `0`/unset = disabled; a positive integer (1-100000) is the per-client request limit per 60-second sliding window, and exceeding it returns `429 RATE_LIMITED` + `Retry-After` |
+| `AGENT_CORS_ORIGINS` | none | Optional browser cross-origin allowlist (see "CORS" below); unset/blank = disabled and no `Access-Control-*` headers are returned; configure as comma-separated exact Origins (e.g. `https://app.example.com,http://localhost:5173`, at most 32), and the wildcard `*` is always rejected |
+| `AGENT_SHUTDOWN_TIMEOUT_SECONDS` | `30` | Graceful shutdown grace period (seconds, 0-300, see "Graceful shutdown" below); on close, in-flight Agent runs first get this long to finish on their own and are cancelled on timeout; `0` = cancel immediately |
+| `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite file path (default database for the backup/restore/prune CLIs, see "Database backup and restore" and "Data retention sweep" below) |
+| `AGENT_KNOWLEDGE_DIR` | `knowledge` | Markdown knowledge base directory |
 
-`real` 模式缺少 Key 时仍回退 Mock；`mock` 始终离线。`/health` 只返回最终生效
-模式。真实模型 Key 只通过 operator shell 或部署平台的运行时环境注入。
+In `real` mode without a Key it still falls back to Mock; `mock` is always
+offline. `/health` returns only the final effective mode. Real model Keys are
+injected only through the operator shell or the deployment platform's runtime
+environment.
 
-### API 鉴权与审批审计
+### API auth and approval audit
 
-默认不鉴权（零配置本地流程不变）。设置 `AGENT_API_TOKEN` 后开启单个共享
-Token 鉴权：除 `GET /health` 外所有端点（包括 `/ready`、`/metrics`、
-`/docs`、`/openapi.json`）都要求请求头 `Authorization: Bearer <token>`，
-缺失/错误/格式不对统一返回 `401 UNAUTHORIZED` 信封（不回显任何凭据）；
-`/health` 是唯一保持开放的路径，供容器健康检查，且不返回 Token 或鉴权
-配置。就绪探针 `/ready` 报告依赖状态且会加载知识库索引，因此与普通端点
-同级鉴权：编排系统探针需带上 Token 请求头（见下「健康与就绪」）；未配置
-Token 时它与本地零配置流程一致、保持开放。Token 只能是无空白的可见 ASCII，建议用
-长随机串生成（例如 `openssl rand -hex 32`），只通过运行时环境注入，不要
-写入仓库或镜像；轮换即改环境变量并重启。
+No auth by default (the zero-config local flow is unchanged). Setting
+`AGENT_API_TOKEN` enables single shared Token auth: every endpoint except
+`GET /health` (including `/ready`, `/metrics`, `/docs`, and `/openapi.json`)
+requires the request header `Authorization: Bearer <token>`, and a missing,
+wrong, or malformed one uniformly returns a `401 UNAUTHORIZED` envelope (never
+echoing any credential); `/health` is the only path that stays open, for
+container health checks, and returns neither the Token nor auth configuration.
+The readiness probe `/ready` reports dependency status and loads the knowledge
+base index, so it is authenticated at the same level as ordinary endpoints:
+orchestrator probes must carry the Token header (see "Health and readiness"
+below); when no Token is configured it stays open, consistent with the local
+zero-config flow. A Token may only be visible ASCII without whitespace; generate
+a long random string (e.g. `openssl rand -hex 32`), inject it only through the
+runtime environment, and never write it into the repository or image; rotation
+means changing the environment variable and restarting.
 
 ```bash
 export AGENT_API_TOKEN="<redacted>"
@@ -289,126 +328,155 @@ curl -s http://127.0.0.1:8000/conversations \
   -H "Authorization: Bearer $AGENT_API_TOKEN"
 ```
 
-**边界：这是单个共享 Token，不是多用户系统**——没有 per-user 凭据、角色
-或权限范围，拿到 Token 的人拥有全部 API 权限（包括审批高风险工具调用）；
-对外暴露时仍应放在 HTTPS / 反向代理之后，不要明文传输 Token。审批决策
-会记录审计字段 `decided_by` + `decided_at`（`GET /approvals/{id}` 与
-审批列表 `GET /approvals` 可见）：
-鉴权开启时 `decided_by` 是 Token 的 SHA-256 指纹前缀
-（`api-token:<12 位十六进制>`，轮换后随之变化，绝不存明文 Token），未开启
-时记 `anonymous`；待审批、过期/中断等系统终态、以及升级前已决策的历史
-审批 `decided_by` 为 `null`。
+**Boundary: this is a single shared Token, not a multi-user system** — there are
+no per-user credentials, roles, or permission scopes, and anyone holding the
+Token has full API permissions (including approving high-risk tool calls); when
+exposed externally it should still sit behind HTTPS / a reverse proxy, and the
+Token must not be transmitted in plaintext. Approval decisions record the audit
+fields `decided_by` + `decided_at` (visible via `GET /approvals/{id}` and the
+approval list `GET /approvals`): with auth enabled, `decided_by` is a SHA-256
+fingerprint prefix of the Token (`api-token:<12 hex digits>`, changing on
+rotation, never storing the plaintext Token); with auth disabled it is recorded
+as `anonymous`; for pending approvals, system terminal states such as expiry or
+interruption, and historical approvals decided before the upgrade, `decided_by`
+is `null`.
 
+### Request rate limiting
 
-### 请求限流
+Disabled by default (the zero-config local flow is unchanged). Setting
+`AGENT_RATE_LIMIT_PER_MINUTE` to a positive integer enables rate limiting: each
+client may send at most that many requests in a 60-second sliding window, and
+exceeding it uniformly returns a `429 RATE_LIMITED` envelope with `Retry-After`
+(the seconds until the oldest request in the window expires); rejected requests
+do not count toward the window, so retrying early does not extend the wait. The
+exact path `/health` is exempt, so container health checks are unaffected; all
+other paths (including `/ready`, unknown paths, and `/docs`) count, and once
+allowed they consume quota whether they ultimately succeed or error — the
+readiness probe frequency must be counted in the rate-limit quota (e.g. probing
+every 15 seconds is 4 per minute), and setting the quota too low will make the
+probe itself receive `429` and falsely report not ready.
 
-默认不启用（零配置本地流程不变）。设置 `AGENT_RATE_LIMIT_PER_MINUTE`
-为正整数后开启限流：每个客户端在 60 秒滑动窗口内最多发出该数量的请求，
-超限统一返回 `429 RATE_LIMITED` 信封并带 `Retry-After`（距窗口内最旧
-请求过期的秒数）；被拒绝的请求不计入窗口，提前重试不会延长等待。
-精确路径 `/health` 豁免，容器健康检查不受影响；其余路径（含 `/ready`、
-未知路径、`/docs`）都计数，被放行后无论最终成功还是报错都占额度——
-就绪探针的频率需计入限流额度（例如每 15 秒探一次即每分钟 4 次），
-额度设得过低会让探针自己收到 `429` 而误报未就绪。
+Client identity = the connection's client address + the fingerprint of the
+configured API Token (an anonymous marker when auth is disabled), stored hashed;
+logs and responses never record IPs or plaintext Tokens. When auth is not
+configured, an `Authorization` header carried by the request does not
+participate in identity, so rotating it cannot reset the quota;
+`X-Forwarded-For` is not trusted (it can be forged without a trusted proxy
+chain), so behind a reverse proxy all callers share the proxy address and one
+quota; rate limiting by true source should be done at the proxy layer.
 
-客户端身份 = 连接的客户端地址 + 已配置 API Token 的指纹（未启用鉴权时
-为匿名标记），哈希后存储；日志与响应不记录 IP 或 Token 明文。未配置
-鉴权时请求自带的 `Authorization` 不参与身份，轮换它不能重置额度；
-`X-Forwarded-For` 不被信任（无可信代理链时可伪造），因此放在反向代理
-之后时所有调用方共享代理地址、共用一份额度，需要按真实来源限流时应
-在代理层做。
+Middleware order: metrics → CORS (if enabled) → auth → rate limiting → request
+body reading → routing. Unauthorized requests return `401` without consuming
+rate-limit quota; rate limiting runs before request body reading, so over-limit
+requests do not buffer the body; CORS preflight is answered before auth and rate
+limiting and consumes no quota (see "CORS" below).
 
-中间件顺序：指标 → CORS（如启用）→ 鉴权 → 限流 → 请求体读取 →
-路由。未授权请求返回 `401` 且不消耗限流额度；限流在请求体读取
-之前执行，超限请求不缓冲 body；CORS 预检在鉴权与限流之前应答、
-不消耗额度（见下「CORS」）。
+**Boundary: in-memory implementation, single-process counting** — counts reset
+on process restart and are not shared across workers/replicas, so the effective
+limit multiplies with the process count; for global rate limiting, implement it
+at the reverse proxy or a shared storage layer. The number of tracked clients is
+capped (the least recently active are evicted), so address rotation cannot grow
+memory without bound.
 
-**边界：内存实现、单进程计数**——计数在进程重启后清零，多个
-worker/副本之间不共享，有效上限会随进程数倍增；需要全局限流时在
-反向代理或共享存储层实现。被追踪的客户端数量有上限（淘汰最久未
-活跃者），地址轮换不会让内存无界增长。
+### CORS (browser cross-origin access)
 
-### CORS（浏览器跨源访问）
-
-默认不启用（零配置本地流程不变，响应不带任何 `Access-Control-*`
-头）。前端与 API 不同源时（如开发服务器 `http://localhost:5173`
-调 `http://127.0.0.1:8000`），设置逗号分隔的精确 Origin 白名单：
+Disabled by default (the zero-config local flow is unchanged, and responses
+carry no `Access-Control-*` headers). When the frontend and API are on different
+origins (e.g. a dev server at `http://localhost:5173` calling
+`http://127.0.0.1:8000`), set a comma-separated exact Origin allowlist:
 
 ```bash
 export AGENT_CORS_ORIGINS="https://app.example.com,http://localhost:5173"
 ```
 
-每项必须是精确 Origin `scheme://host[:port]`：仅 `http`/`https`，
-必须有 host，不接受内嵌凭据、路径（单独的 `/` 会被去掉）、query
-或 fragment，端口须合法，空项（如尾随逗号）报错，至多 32 个；
-大小写、默认端口（80/443）与国际化域名会归一化为浏览器实际发送
-的序列化 Origin，重复项去重。配置错误在启动时报错且不回显配置值。
+Each entry must be an exact Origin `scheme://host[:port]`: only `http`/`https`,
+a host is required, embedded credentials, paths (a lone `/` is stripped), query,
+and fragment are not accepted, the port must be valid, empty entries (e.g. a
+trailing comma) are an error, and there may be at most 32; case, default ports
+(80/443), and internationalized domain names are normalized to the serialized
+Origin the browser actually sends, and duplicates are deduplicated.
+Configuration errors are reported at startup without echoing the configured
+values.
 
-**通配符一律拒绝**：`*`、`https://*.example.com` 与不透明来源
-`null` 都不能配置。原因是响应带凭据
-（`Access-Control-Allow-Credentials: true`，且精确回显请求 Origin、
-永不回 `*`），通配符与带凭据响应不能组合——这里没有可误配的
-通配模式，要放行哪个前端就逐个写明。非本机的 `http` Origin 意味
-着页面本身明文传输，除本地开发外应使用 `https` 前端。
+**Wildcards are always rejected**: `*`, `https://*.example.com`, and the opaque
+origin `null` cannot be configured. The reason is that responses carry
+credentials (`Access-Control-Allow-Credentials: true`, echoing the exact request
+Origin and never returning `*`), and wildcards cannot be combined with
+credentialed responses — there is no wildcard mode to misconfigure here; list
+each frontend you want to allow explicitly. A non-local `http` Origin means the
+page itself is transmitted in plaintext; outside local development, use an
+`https` frontend.
 
-预检（`OPTIONS` + `Origin` + `Access-Control-Request-Method`）
-放行的方法是 API 实际提供的方法（`GET`/`HEAD`/`POST`/`PATCH`/
-`DELETE`），请求头放行 `Authorization`、`Content-Type`、
-`X-Request-ID`，预检结果缓存 600 秒；响应头中浏览器 JS 可读
-`X-Request-ID`、`Retry-After` 与导出下载的 `Content-Disposition`。
-不在白名单的 Origin 预检失败且不带
-`Access-Control-Allow-Origin`；方法/请求头不在放行清单内同样
-预检失败、浏览器拦截。
+Preflight (`OPTIONS` + `Origin` + `Access-Control-Request-Method`) allows the
+methods the API actually provides (`GET`/`HEAD`/`POST`/`PATCH`/`DELETE`) and the
+request headers `Authorization`, `Content-Type`, and `X-Request-ID`, with
+preflight results cached for 600 seconds; among response headers, browser JS can
+read `X-Request-ID`, `Retry-After`, and the export download's
+`Content-Disposition`. Preflight from an Origin not on the allowlist fails
+without `Access-Control-Allow-Origin`; methods/request headers outside the
+allowed lists likewise fail preflight and are blocked by the browser.
 
-中间件顺序为指标 → CORS → 鉴权 → 限流 → 请求体读取 → 路由，
-由此：预检不需要 Token（浏览器预检本就不带 `Authorization`）、
-不消耗限流额度，但仍被运行指标计数；实际请求照常过鉴权与限流，
-其 `401`/`429` 响应也带 CORS 头，浏览器客户端能读到统一错误
-信封而不是不透明的网络失败。
+The middleware order is metrics → CORS → auth → rate limiting → request body
+reading → routing, so: preflight needs no Token (browser preflight never carries
+`Authorization` anyway) and consumes no rate-limit quota, but is still counted
+by runtime metrics; actual requests go through auth and rate limiting as usual,
+and their `401`/`429` responses also carry CORS headers, so browser clients can
+read the unified error envelope instead of an opaque network failure.
 
-**边界：CORS 不是鉴权。** 不在白名单的 Origin 发出的实际请求仍
-会在服务端执行（包括副作用），只是浏览器不把响应暴露给页面；
-非浏览器客户端不受 CORS 影响。访问控制仍靠 `AGENT_API_TOKEN`
-与网络边界。反过来，白名单内的 Origin 一旦拿到 Token，其页面
-JS 就能读全部 API 响应（包括审批接口），所以只填你信任的前端。
+**Boundary: CORS is not auth.** An actual request from an Origin not on the
+allowlist still executes on the server (including side effects); the browser
+simply does not expose the response to the page; non-browser clients are
+unaffected by CORS. Access control still relies on `AGENT_API_TOKEN` and the
+network boundary. Conversely, once an allowlisted Origin obtains the Token, its
+page JS can read all API responses (including the approval endpoints), so only
+list frontends you trust.
 
-### 优雅停机
+### Graceful shutdown
 
-进程收到终止信号（或 ASGI lifespan 关闭）时按固定顺序收尾，不再把数据库
-关在正在运行的回合底下：
+When the process receives a termination signal (or the ASGI lifespan closes), it
+wraps up in a fixed order rather than closing the database under a running turn:
 
-1. **拒绝新工作**：`POST /agent`、`POST /agent/stream`、审批批准/拒绝与
-   `POST /knowledge/query` 一旦停机开始就返回统一信封
-   `503 SERVICE_SHUTTING_DOWN`（流式若已开始则以 SSE `error` 事件报告
-   同一代码），且不落盘任何新任务。只读端点不受影响。
-2. **等待在途运行**：已开始的回合/流/审批执行/知识查询最多等
-   `AGENT_SHUTDOWN_TIMEOUT_SECONDS`（默认 30 秒，0–300）自行完成；
-   `0` 表示立即取消。超时仍未结束的运行被取消，流式响应以 SSE
-   `error`（`SERVICE_SHUTTING_DOWN`）+ `done`
-   （`reason: service_shutting_down`）终局事件收尾而不是直接断流，
-   任务以 `SERVICE_SHUTTING_DOWN` 终态落盘（与客户端断开的
-   `CLIENT_DISCONNECTED` 区分，轨迹失败分类为 `service_shutdown`），
-   不留 `running` 任务等下次启动对账。忽略取消的工作只再等数秒即
-   放弃并记 `shutdown.abandoned` 日志，不会挂住停机；同步工具的
-   工作线程无法强制终止，其副作用结果未知，语义同工具超时。
-3. **依次关闭资源**：工具注册表关闭钩子（MCP 桥接工具背后的 MCP
-   子进程连接，同一客户端桥接多次只关一次）→ 模型客户端
-   （OpenAI 兼容客户端自有共享连接池；注入的 `httpx` 客户端归
-   调用方所有、不代关）→ 内部自有 SQLite 仓库（注入的仓库仍归
-   调用方所有，不代关）。每一步失败只记
-   `shutdown.resource_close_failed`（资源名+异常类型）并继续，
-   不跳过后续关闭。
+1. **Reject new work**: once shutdown begins, `POST /agent`,
+   `POST /agent/stream`, approval approve/reject, and `POST /knowledge/query`
+   return the unified envelope `503 SERVICE_SHUTTING_DOWN` (if streaming has
+   already started, the same code is reported as an SSE `error` event), and no
+   new task is persisted. Read-only endpoints are unaffected.
+2. **Wait for in-flight runs**: turns/streams/approval executions/knowledge
+   queries already started get at most `AGENT_SHUTDOWN_TIMEOUT_SECONDS`
+   (default 30 seconds, 0-300) to finish on their own; `0` means cancel
+   immediately. Runs still unfinished after the timeout are cancelled; streaming
+   responses end with SSE `error` (`SERVICE_SHUTTING_DOWN`) + `done`
+   (`reason: service_shutting_down`) terminal events rather than a dropped
+   stream, and tasks are persisted terminally as `SERVICE_SHUTTING_DOWN`
+   (distinguished from a client disconnect's `CLIENT_DISCONNECTED`, with trace
+   failure classification `service_shutdown`), leaving no `running` task for the
+   next startup reconciliation. Work that ignores cancellation is waited on for
+   only a few more seconds, then abandoned with a `shutdown.abandoned` log; it
+   never hangs shutdown; a synchronous tool's worker thread cannot be
+   force-terminated, and its side-effect outcome is unknown, with the same
+   semantics as a tool timeout.
+3. **Close resources in order**: tool registry close hooks (the MCP subprocess
+   connections behind MCP-bridged tools; the same client bridged multiple times
+   is closed only once) → the model client (the OpenAI-compatible client's own
+   shared connection pool; an injected `httpx` client belongs to the caller and
+   is not closed for them) → the internally owned SQLite repository (an injected
+   repository still belongs to the caller and is not closed for them). A failure
+   in any step only logs `shutdown.resource_close_failed` (resource name +
+   exception type) and continues, without skipping later closes.
 
-停机全程有结构化日志：`shutdown.started` / `shutdown.cancelling` /
-`shutdown.drained` / `shutdown.complete`，只带在途/取消/放弃计数与
-宽限期，不带内容。注意所有权边界：传给 `create_app` 的模型客户端与
-工具注册表关闭钩子归应用停机所有，一个应用实例只经历一次生命周期，
-停机后不要复用同一实例继续服务。容器编排的终止宽限期应大于
-`AGENT_SHUTDOWN_TIMEOUT_SECONDS`，否则进程会在收尾完成前被强杀。
+The whole shutdown has structured logs: `shutdown.started` /
+`shutdown.cancelling` / `shutdown.drained` / `shutdown.complete`, carrying only
+in-flight/cancelled/abandoned counts and the grace period, no content. Note the
+ownership boundary: the model client and tool registry close hooks passed to
+`create_app` are owned by application shutdown; one application instance goes
+through exactly one lifecycle, and after shutdown the same instance must not be
+reused to serve. The container orchestrator's termination grace period should be
+longer than `AGENT_SHUTDOWN_TIMEOUT_SECONDS`, or the process will be force-killed
+before wrapping up completes.
 
-### 运行指标
+### Runtime metrics
 
-`GET /metrics` 返回当前进程的聚合计数快照：
+`GET /metrics` returns an aggregate counter snapshot for the current process:
 
 ```json
 {
@@ -422,82 +490,99 @@ JS 就能读全部 API 响应（包括审批接口），所以只填你信任的
 }
 ```
 
-计数口径：
+Counting rules:
 
-- **请求**：每个产生响应的 HTTP 请求都计数，包括 `401`/`429`/`413`
-  拒绝和 `/health`；`by_status` 按状态码分桶，`average_latency_ms`
-  是已计数请求的平均延迟（流式响应计到流结束或断开）。本次
-  `/metrics` 请求在快照生成后才计数，出现在下一次快照里；未产生
-  响应就断开的请求不计数。
-- **Agent 运行**：每轮已准备（落盘任务）的同步/流式运行恰好计数
-  一次：正常完成为 `succeeded`，工具失败、超步数、模型错误、取消
-  为 `failed`，停车待审批为 `awaiting_approval`。`succeeded` 与
-  `awaiting_approval` 只在完成/停车落盘成功后计数；落盘失败（接口
-  返回 `503 PERSISTENCE_ERROR`）的运行计 `failed`（模型/工具计数
-  保留），不会出现接口报错而指标报成功、或 `awaiting_approval`
-  与审批 `created` 对不上的情况。未通过准备的请求
-  （会话不存在、会话忙、排队中取消）不算运行。
-- **模型/工具调用**：与任务记录一致，取运行结果的 `model_calls`
-  与记录的工具步骤数（失败且未报告 usage 的模型尝试不计入
-  `model_calls`；待审批、被拒的工具步骤是已记录的调用、计入
-  `tool_calls`，批准执行不重复计数）。取消且无结果的运行只计
-  `failed`，其模型调用数未知、不计数。知识查询的模型调用不属于
-  Agent 运行、不计入。
-- **审批**：`created` 为停车创建的审批数；`approved`/`rejected`
-  只在决策真正生效的那一次计数，重复批准/拒绝不重复计数；过期
-  审批只计入 `created`。
+- **Requests**: every HTTP request that produces a response counts, including
+  `401`/`429`/`413` rejections and `/health`; `by_status` buckets by status code,
+  and `average_latency_ms` is the average latency of counted requests (streaming
+  responses count until the stream ends or disconnects). The current `/metrics`
+  request is counted only after the snapshot is generated and appears in the next
+  snapshot; requests that disconnect without producing a response do not count.
+- **Agent runs**: each prepared (task-persisted) synchronous/streaming run counts
+  exactly once: normal completion is `succeeded`; tool failure, exceeding the
+  step limit, model error, and cancellation are `failed`; parking for approval is
+  `awaiting_approval`. `succeeded` and `awaiting_approval` count only after the
+  completion/parking is successfully persisted; a run whose persistence fails
+  (the endpoint returns `503 PERSISTENCE_ERROR`) counts as `failed` (model/tool
+  counts are kept), so the endpoint never errors while metrics report success, and
+  `awaiting_approval` never disagrees with approvals `created`. Requests that
+  fail preparation (conversation not found, conversation busy, cancelled while
+  queued) are not runs.
+- **Model/tool calls**: consistent with the task record, taking the run result's
+  `model_calls` and the number of recorded tool steps (a failed model attempt
+  that reports no usage does not count toward `model_calls`; pending-approval and
+  rejected tool steps are recorded calls and count toward `tool_calls`, and
+  approved execution is not counted again). A cancelled run with no result counts
+  only as `failed`; its model call count is unknown and not counted. Model calls
+  from knowledge queries are not Agent runs and do not count.
+- **Approvals**: `created` is the number of approvals created by parking;
+  `approved`/`rejected` count only the one time a decision actually takes effect,
+  and repeated approve/reject is not counted again; expired approvals count only
+  in `created`.
 
-存储有界：只有标量计数、状态码分桶（至多 100–599）和延迟的
-总和/计数，不保存逐请求样本，也没有按客户端、路径或工具的
-分项；请求参数、工具参数、Token 和客户端 IP 从不记录、也不会
-出现在响应里。鉴权开启时 `/metrics` 与除 `/health` 外的端点一样
-要求 Token（`/health` 保持开放），限流开启时同样受限流覆盖。
+Storage is bounded: only scalar counters, status-code buckets (at most 100-599),
+and the latency sum/count; no per-request samples are stored, and there is no
+breakdown by client, path, or tool; request parameters, tool arguments, Tokens,
+and client IPs are never recorded and never appear in responses. With auth
+enabled, `/metrics` requires a Token like every endpoint except `/health`
+(`/health` stays open); with rate limiting enabled it is likewise covered by rate
+limiting.
 
-**边界：单进程内存计数**——计数只在当前进程内累积，重启后清零，
-多个 worker/副本之间不共享，每个进程只报告自己的流量；需要
-全集群数字时在外部聚合各进程快照（或结构化日志），不要把单进程
-快照当作全局总量。
+**Boundary: single-process in-memory counting** — counts accumulate only within
+the current process, reset on restart, and are not shared across workers/replicas;
+each process reports only its own traffic. For cluster-wide numbers, aggregate
+the per-process snapshots (or structured logs) externally; do not treat a
+single-process snapshot as a global total.
 
-### 结构化日志
+### Structured logs
 
-Agent 运行链路的日志是单行 JSON（`event` + 字段），用两个关联 id
-串起整条链：`request_id` 标识一次 HTTP 请求（或一次编程式运行，
-与响应头 `X-Request-ID`、错误信封里的 `request_id` 相同），
-`task_id` 标识落盘的 Agent 任务。手写循环与 LangGraph 两种编排、
-同步与流式两种传输口径一致：
+Logs for the Agent run path are single-line JSON (`event` + fields), tied together
+by two correlation ids: `request_id` identifies one HTTP request (or one
+programmatic run, the same as the response header `X-Request-ID` and the
+`request_id` in the error envelope), and `task_id` identifies the persisted Agent
+task. The hand-written loop and LangGraph orchestration, and synchronous and
+streaming transports, follow the same rules:
 
-- **运行/模型/工具**：`agent.run.finished`、`agent.run.cancelled`、
-  `agent.model.failed`、模型重试（`model.request.retrying` /
-  `model.request.retry_after_too_long`）、`agent.tool.executed`、
-  `agent.tool.failed` / `agent.tool.timeout`、截断与丢弃类事件都带
-  本轮的 `request_id` 与 `task_id`——编程式调用显式传 `request_id`
-  时同样成立，不依赖 HTTP 中间件。同步工具 handler 超时后在后台
-  线程迟到完成时，`tool.handler.late_completion` 仍带原运行的两个
-  id（超时那一刻捕获，请求上下文恢复后也不丢）。
-- **审批**：停车落盘后记 `approval.parked`（原运行的
-  `request_id`）；批准/拒绝真正生效的那一次记
-  `approval.decided`（决策请求的 `request_id`，`task_id` 指回停车
-  的任务，重复决策不重复记）；审批工具执行失败记
-  `approval.tool.failed`，取消记 `approval.execution.cancelled`。
-  三者都带 `approval_id`、工具名与结果状态。
-- **不记参数内容**：日志只记参数个数（`argument_count`），不记
-  参数名与参数值；handler 异常只记异常类型与错误码，不记异常
-  消息与堆栈（消息可能嵌着参数值）；`decided_by`、Token、API Key
-  等凭据字段即使被误传进日志字段也会被脱敏为 `[redacted]`，
-  无法 JSON 序列化的字段值替换为类型占位而不是让日志调用崩掉。
+- **Runs/model/tools**: `agent.run.finished`, `agent.run.cancelled`,
+  `agent.model.failed`, model retries (`model.request.retrying` /
+  `model.request.retry_after_too_long`), `agent.tool.executed`,
+  `agent.tool.failed` / `agent.tool.timeout`, and truncation/drop events all carry
+  the turn's `request_id` and `task_id` — including when a programmatic call passes
+  `request_id` explicitly, without depending on HTTP middleware. When a synchronous
+  tool handler completes late in a background thread after timing out,
+  `tool.handler.late_completion` still carries the original run's two ids (captured
+  at the timeout moment, not lost when the request context is restored).
+- **Approvals**: after parking is persisted, `approval.parked` is logged (the
+  original run's `request_id`); the one time an approve/reject actually takes
+  effect, `approval.decided` is logged (the decision request's `request_id`, with
+  `task_id` pointing back to the parked task; repeated decisions are not logged
+  again); an approval tool execution failure logs `approval.tool.failed`, and
+  cancellation logs `approval.execution.cancelled`. All three carry `approval_id`,
+  the tool name, and the result status.
+- **No argument content is logged**: logs record only the argument count
+  (`argument_count`), not argument names or values; handler exceptions log only the
+  exception type and error code, not the exception message or stack trace (the
+  message may embed argument values); credential fields such as `decided_by`,
+  Tokens, and API Keys are redacted to `[redacted]` even if mistakenly passed into
+  log fields, and field values that cannot be JSON-serialized are replaced with a
+  type placeholder rather than crashing the log call.
 
-按 `task_id` 过滤可还原一轮运行的模型重试、工具执行与审批全过程；
-按 `request_id` 过滤可还原一次请求（含审批决策请求）的全部日志。
+Filtering by `task_id` reconstructs a run's model retries, tool executions, and
+approval process; filtering by `request_id` reconstructs all logs for one request
+(including an approval decision request).
 
-### 健康与就绪
+### Health and readiness
 
-两个探针分工不同，不要混用：
+The two probes have different jobs; do not mix them up:
 
-- `GET /health`（liveness）：进程活着且能路由就返回 `200`，不查依赖。
-  它是唯一开放路径，Dockerfile/Compose 的容器健康检查打它——依赖坏了
-  重启容器也修不好，不该让存活检查把容器打进重启循环。
-- `GET /ready`（readiness）：实例现在能不能接流量。全部检查通过返回
-  `200`，任一失败返回 `503`，编排系统/负载均衡据此摘流量而不重启。
+- `GET /health` (liveness): returns `200` as long as the process is alive and can
+  route; it does not check dependencies. It is the only open path, and the
+  Dockerfile/Compose container health checks hit it — restarting a container cannot
+  fix a broken dependency, so the liveness check must not push the container into a
+  restart loop.
+- `GET /ready` (readiness): whether the instance can take traffic right now. All
+  checks passing returns `200`; any failure returns `503`, and the orchestrator/load
+  balancer drains traffic accordingly without restarting.
 
 ```json
 {"status": "ready", "mode": "mock",
@@ -505,69 +590,80 @@ Agent 运行链路的日志是单行 JSON（`event` + 字段），用两个关�
             "shutdown": "ok"}}
 ```
 
-失败时是统一错误信封加逐项检查状态（探针只看状态码，运维看 `checks`）：
+On failure it is the unified error envelope plus per-check status (probes look only
+at the status code; operators look at `checks`):
 
 ```json
 {"status": "not_ready", "mode": "mock",
  "checks": {"database": "error", "model": "ok", "knowledge": "ready",
             "shutdown": "ok"},
- "error": {"code": "NOT_READY", "message": "服务尚未就绪",
+ "error": {"code": "NOT_READY", "message": "Service is not ready yet",
            "request_id": "..."}}
 ```
 
-四项检查的口径：
+The four checks:
 
-- **database**：在必然回滚的事务里插入一行探针记录，验证真实写路径
-  （写锁、Schema、页分配），成功不落任何数据、列表里永远看不到探针行；
-  数据库只读、损坏、Schema 缺失或写锁被占用超过忙等待超时（5 秒，
-  探针超时建议设得比这长）都会失败。
-- **model**：只验配置、不联系供应商（无费用，供应商故障不会让就绪状态
-  抖动，它以逐请求的模型错误呈现）。显式 `AGENT_MODEL_MODE=real` 却因
-  缺 Key 实际在跑 Mock 时判未就绪——运维要的是真模型；刻意 `mock` 与
-  `auto` 回退 Mock 都是就绪。
-- **knowledge**：复用知识库状态。`ready` 与 `empty` 都算通过（空库时聊天
-  仍可服务，也可能是刻意清空，`checks` 里如实报 `empty` 供单独告警）；
-  `unavailable`（文档存在但加载不了）判未就绪。知识索引在进程内缓存：
-  每次状态/查询先按文件签名（相对路径、inode、大小、mtime/ctime）核对
-  语料，未变则复用已建索引、不重读文档，编辑/增删/改名后下一次调用
-  自动重建；加载失败不缓存，修好后无需重启即可恢复。
+- **database**: inserts a probe row inside a transaction that always rolls back,
+  verifying the real write path (write lock, Schema, page allocation); on success
+  no data is persisted and the probe row never appears in lists; a read-only or
+  corrupted database, a missing Schema, or a write lock held beyond the busy-wait
+  timeout (5 seconds; set the probe timeout longer than this) all fail.
+- **model**: verifies configuration only and does not contact the provider (no cost,
+  and a provider outage does not flap readiness; it surfaces as per-request model
+  errors). Explicitly setting `AGENT_MODEL_MODE=real` but actually running Mock for
+  lack of a Key is judged not ready — the operator wants a real model; a deliberate
+  `mock` and an `auto` fallback to Mock are both ready.
+- **knowledge**: reuses the knowledge base status. Both `ready` and `empty` pass (chat
+  can still serve with an empty base, and it may have been deliberately emptied;
+  `checks` truthfully reports `empty` for separate alerting); `unavailable`
+  (documents exist but cannot be loaded) is judged not ready. The knowledge index is
+  cached in-process: each status/query first checks the corpus by file signature
+  (relative path, inode, size, mtime/ctime); if unchanged it reuses the built index
+  without re-reading documents, and after edits/additions/deletions/renames the next
+  call rebuilds automatically; load failures are not cached, so fixing them recovers
+  without a restart.
+- **shutdown**: once graceful shutdown begins (while draining in-flight runs), new
+  Agent work is already rejected with `503 SERVICE_SHUTTING_DOWN` and readiness
+  fails immediately (`shutdown: "error"`), so the orchestrator drains traffic; the
+  `/health` liveness probe still returns `200` and does not push a draining container
+  into a restart loop.
 
-- **shutdown**：优雅停机一旦开始（排空在途运行期间），新 Agent 工作已被
-  `503 SERVICE_SHUTTING_DOWN` 拒绝，就绪立即失败（`shutdown: "error"`），
-  编排系统据此摘流量；`/health` 存活探针仍返回 `200`，不会把正在排空的
-  容器打进重启循环。
+Responses contain only check names and status words: no database/knowledge base
+paths, model names, provider URLs, Keys, Tokens, or document counts, and internal
+details of check exceptions go only to logs, never to responses.
 
-响应只含检查名与状态词：不含数据库/知识库路径、模型名、供应商地址、
-Key、Token 或文档计数，检查异常的内部细节只进日志、不进响应。
-
-**鉴权策略**：`/ready` 与 `/metrics` 同级——开启 `AGENT_API_TOKEN` 后
-探针必须带 Token，开启限流后探针频率计入额度；未配置 Token 时开放，
-与本地零配置流程一致。编排探针示例：
+**Auth policy**: `/ready` is at the same level as `/metrics` — with
+`AGENT_API_TOKEN` enabled, probes must carry a Token, and with rate limiting enabled
+the probe frequency counts toward the quota; with no Token configured it is open,
+consistent with the local zero-config flow. Orchestrator probe example:
 
 ```bash
 curl -s http://127.0.0.1:8000/ready \
   -H "Authorization: Bearer $AGENT_API_TOKEN"
 ```
 
-## 本地启动
+## Running locally
 
 ```bash
 .venv/bin/python -m uvicorn app:app --reload
 curl -s http://127.0.0.1:8000/health
 ```
 
-打开 `http://127.0.0.1:8000/docs` 查看 OpenAPI 文档（`/redoc` 为只读版，
-`/openapi.json` 为机器可读 Schema）。全部 21 个端点按 operations / agent /
-conversations / knowledge / tasks / approvals / tools 分组，每端点有摘要、
-说明、参数描述与按实际返回标注的错误响应：错误统一为
-`{"error": {"code", "message", "request_id"}}` 信封（校验失败 `422` 另带
-`error.details`），不是 FastAPI 默认的 `HTTPValidationError` 形状；流式端点
-标注 `text/event-stream`、导出端点标注附件下载。未配置 Token 时文档开放、
-Try it out 可直接调用；配置 `AGENT_API_TOKEN` 后 `/docs` 与 `/openapi.json`
-本身也要求 Token（浏览器需经带请求头的工具或反向代理打开），Schema 会声明
-`ApiToken` Bearer 安全方案并标在除 `GET /health` 外的全部端点上，Swagger UI
-点 Authorize 填入 Token 后 Try it out 即带 `Authorization: Bearer <token>`
-调用。文档声明不改变任何运行时行为。一次多步调用：
+Open `http://127.0.0.1:8000/docs` for the OpenAPI documentation (`/redoc` is the
+read-only version, `/openapi.json` is the machine-readable Schema). All 21 endpoints
+are grouped under operations / agent / conversations / knowledge / tasks / approvals /
+tools, each with a summary, description, parameter descriptions, and error responses
+annotated by what is actually returned: errors are uniformly the
+`{"error": {"code", "message", "request_id"}}` envelope (validation failures `422`
+additionally carry `error.details`), not FastAPI's default `HTTPValidationError`
+shape; streaming endpoints are annotated `text/event-stream` and export endpoints as
+attachment downloads. With no Token configured the docs are open and Try it out can
+call directly; with `AGENT_API_TOKEN` configured, `/docs` and `/openapi.json`
+themselves also require a Token (in a browser, open them through a tool that can set
+headers or a reverse proxy), the Schema declares the `ApiToken` Bearer security
+scheme on all endpoints except `GET /health`, and after entering the Token via Swagger
+UI's Authorize, Try it out calls with `Authorization: Bearer <token>`. The documentation
+declarations do not change any runtime behavior. One multi-step call:
 
 ```bash
 curl -s -X POST http://127.0.0.1:8000/agent \
@@ -575,7 +671,7 @@ curl -s -X POST http://127.0.0.1:8000/agent \
   -d '{"text":"multi 23*4 -> review plan"}'
 ```
 
-流式调用：
+Streaming call:
 
 ```bash
 curl -N -X POST http://127.0.0.1:8000/agent/stream \
@@ -583,7 +679,7 @@ curl -N -X POST http://127.0.0.1:8000/agent/stream \
   -d '{"text":"multi 7*6 -> stream plan"}'
 ```
 
-使用真实 OpenAI 兼容模型：
+Using a real OpenAI-compatible model:
 
 ```bash
 AGENT_MODEL_MODE=real AGENT_MODEL_API_KEY="<your-key>" \
@@ -592,11 +688,13 @@ AGENT_MODEL_MODE=real AGENT_MODEL_API_KEY="<your-key>" \
 
 ## Docker Compose
 
-Compose 默认只绑定 `127.0.0.1:8000`，SQLite 位于命名卷 `agent-data:/data`，
-根文件系统只读并移除全部 Linux capabilities。镜像与 Compose 的容器健康
-检查打开放的存活探针 `/health`；就绪判断用 `/ready`（开启鉴权时带 Token，
-见上「健康与就绪」），不要把容器健康检查改到 `/ready`，否则依赖故障会
-把容器打进重启循环而不是摘流量。
+Compose binds only `127.0.0.1:8000` by default, SQLite lives in the named volume
+`agent-data:/data`, the root filesystem is read-only, and all Linux capabilities are
+removed. The image and Compose container health checks hit the open liveness probe
+`/health`; use `/ready` for readiness judgments (with a Token when auth is enabled, see
+"Health and readiness" above), and do not point the container health check at `/ready`,
+or a dependency failure will push the container into a restart loop instead of draining
+traffic.
 
 ```bash
 docker compose build
@@ -605,9 +703,11 @@ docker compose ps
 curl -s http://127.0.0.1:8000/health
 ```
 
-配置从当前 shell 传入，不写入镜像或 Compose：上表全部环境变量（除固定为
-命名卷的 `AGENT_DATABASE_PATH` 与镜像内 `AGENT_KNOWLEDGE_DIR`）都经
-Compose 透传，shell 里没设的变量保持空值、应用按默认值处理。真实模型示例：
+Configuration is passed in from the current shell, not written into the image or
+Compose: all environment variables in the table above (except `AGENT_DATABASE_PATH`,
+fixed to the named volume, and the in-image `AGENT_KNOWLEDGE_DIR`) are passed through
+Compose, and variables not set in the shell stay empty so the application uses its
+defaults. Real model example:
 
 ```bash
 export AGENT_MODEL_MODE=real
@@ -620,114 +720,134 @@ docker compose up -d --force-recreate
 .venv/bin/python -m app.deployment --base-url http://127.0.0.1:8000
 ```
 
-`docker compose down` 保留数据卷；只有显式使用 `--volumes` 才会删除数据库。
-默认未开启鉴权时 API 不应由该 Compose 文件直接暴露到公网；对外暴露前先
-设置 `AGENT_API_TOKEN`（与按需的限流；CORS 白名单只填可信前端），
-并在反向代理层终止 TLS。
+`docker compose down` keeps the data volume; only explicitly using `--volumes` deletes
+the database. With auth off by default, the API should not be exposed directly to the
+public internet through this Compose file; before exposing it externally, set
+`AGENT_API_TOKEN` (plus rate limiting as needed; list only trusted frontends in the CORS
+allowlist) and terminate TLS at the reverse proxy layer.
 
-## 数据库备份与恢复
+## Database backup and restore
 
-会话、消息、任务、审批与幂等记录都在单个 SQLite 文件里
-（`AGENT_DATABASE_PATH`，默认 `data/agent.db`）。不要在服务运行时直接
-复制这个文件：WAL 模式下最新提交可能只在 `-wal` 旁路文件里，手拷会漏
-数据或拷到撕裂状态。用内置 CLI：
+Conversations, messages, tasks, approvals, and idempotency records all live in a single
+SQLite file (`AGENT_DATABASE_PATH`, default `data/agent.db`). Do not copy this file
+directly while the service is running: in WAL mode the latest commits may exist only in
+the `-wal` sidecar file, and a manual copy can miss data or capture a torn state. Use
+the built-in CLI:
 
 ```bash
-# 备份（服务运行中也可执行，在线备份 API 取一致快照）
+# Backup (can run while the service is up; the online backup API takes a consistent snapshot)
 .venv/bin/python -m app.persistence backup backups/agent-2026-12-20.db
 
-# 校验一个备份文件（不修改它）
+# Verify a backup file (without modifying it)
 .venv/bin/python -m app.persistence verify backups/agent-2026-12-20.db
 
-# 恢复（先停服务，再覆盖；目标已存在必须显式 --force）
+# Restore (stop the service first, then overwrite; an existing target requires explicit --force)
 .venv/bin/python -m app.persistence restore backups/agent-2026-12-20.db --force
 ```
 
-`backup`/`restore` 的 `--database` 默认为 `$AGENT_DATABASE_PATH` 或
-`data/agent.db`，成功时输出一行 JSON（动作、源/目标路径、字节数、
-完整性与表清单），失败时退出码为 1 并在 stderr 说明原因。
+The `--database` for `backup`/`restore` defaults to `$AGENT_DATABASE_PATH` or
+`data/agent.db`; on success one line of JSON is printed (action, source/target paths,
+byte count, integrity, and table list), and on failure the exit code is 1 with the reason
+on stderr.
 
-策略（全部 fail closed）：
+Policy (all fail closed):
 
-- **备份**：经 SQLite 在线备份 API 写到目标目录的临时文件，校验通过
-  （`integrity_check` + `foreign_key_check` + 必需表齐全）后才原子落位，
-  文件权限 `0600`（含完整会话与工具参数）；校验失败不留下任何文件。
-  源库已损坏时备份会失败报错，不会把损坏副本当作备份交付——它不是
-  取证抢救工具。目标已存在时拒绝覆盖，`--force` 才原子替换。
-- **校验**：只接受独立备份文件。旁边带 `-wal`/`-journal` 的文件说明是
-  从运行中数据库手拷的、可能缺未落盘提交，一律拒绝；用上面的 `backup`
-  重新生成。损坏、截断、外键违规或缺表（不是本服务的数据库）同样拒绝。
-- **恢复**：先校验备份、再动目标，恢复结果落位前再校验一次。目标已
-  存在时无 `--force` 拒绝；即使有 `--force`，目标带
-  `-wal`/`-shm`/`-journal` 旁路文件（服务还在运行或未干净关闭）或被
-  其他连接持有写锁时也拒绝——**恢复前必须先停服务**，干净关闭会
-  checkpoint 并移除旁路文件。若进程崩溃留下了旁路文件且确定要丢弃
-  当前库，先把数据库连同旁路文件一起移走，再恢复到空缺的目标路径。
-  目标文件已损坏时 `--force` 恢复正是为此设计的，可直接覆盖。
-- **路径安全**：`:memory:`、目录、不存在的源、非 SQLite 文件、目标与
-  源是同一文件（含硬链接）、目标是符号链接，一律拒绝且不改动任何
-  现有文件；失败不留临时文件。
+- **Backup**: writes via the SQLite online backup API to a temporary file in the target
+  directory, and atomically moves it into place only after verification passes
+  (`integrity_check` + `foreign_key_check` + required tables present), with file
+  permissions `0600` (it contains full conversations and tool arguments); a verification
+  failure leaves no file behind. If the source database is already corrupted, the backup
+  fails with an error rather than delivering a corrupted copy as a backup — it is not a
+  forensic salvage tool. An existing target is not overwritten unless `--force` atomically
+  replaces it.
+- **Verify**: accepts only standalone backup files. A file with `-wal`/`-journal`
+  sidecars next to it was manually copied from a running database and may be missing
+  unflushed commits, so it is always rejected; regenerate it with `backup` above.
+  Corrupted, truncated, foreign-key-violating, or table-missing files (not this service's
+  database) are likewise rejected.
+- **Restore**: verifies the backup first, then touches the target, and verifies the
+  restore result once more before moving it into place. An existing target without
+  `--force` is rejected; even with `--force`, if the target has `-wal`/`-shm`/`-journal`
+  sidecar files (the service is still running or did not shut down cleanly) or is held
+  under a write lock by another connection, it is rejected — **the service must be stopped
+  before restoring**; a clean shutdown checkpoints and removes the sidecar files. If a
+  process crash left sidecar files behind and you are sure you want to discard the current
+  database, first move the database together with its sidecar files away, then restore to
+  the now-vacant target path. If the target file is already corrupted, `--force` restore is
+  designed exactly for that and can overwrite directly.
+- **Path safety**: `:memory:`, directories, nonexistent sources, non-SQLite files, a
+  target that is the same file as the source (including hard links), and a target that is
+  a symlink are all rejected without modifying any existing file; failures leave no
+  temporary files.
 
-Compose 部署时数据库在命名卷里，在容器内执行同样的命令并把备份写到
-挂载出去的目录，或先停容器再对卷内文件操作；不要在容器运行时从宿主机
-直接拷贝卷内文件。
+With a Compose deployment the database is in a named volume: run the same commands inside
+the container and write the backup to a mounted-out directory, or stop the container first
+and then operate on the file in the volume; do not copy volume files directly from the host
+while the container is running.
 
-## 数据保留清扫
+## Data retention sweep
 
-终态任务、已决策审批与消息会长期增长。保留清扫是**默认不启用**的
-可选策略：不配置 `AGENT_RETENTION_DAYS`（或为 `0`）时历史永不自动
-删除；设为正整数（1–3650 天）后，每次启动在中断工作对账之后清扫一次
-严格超期（早于 `now - 天数`）的终态历史。也可以随时用 CLI 手动清扫，
-`--days` 必须显式给出、不会读 `AGENT_RETENTION_DAYS`：
+Terminal tasks, decided approvals, and messages grow over time. The retention sweep is an
+optional policy that is **disabled by default**: without `AGENT_RETENTION_DAYS` configured
+(or set to `0`), history is never auto-deleted; set to a positive integer (1-3650 days),
+each startup sweeps strictly expired terminal history (older than `now - days`) once, after
+interrupted-work reconciliation. It can also be run manually at any time with the CLI;
+`--days` must be given explicitly and `AGENT_RETENTION_DAYS` is not read:
 
 ```bash
-# 先看计数：dry-run 报告此刻真实清扫会删的精确计数，什么都不删
+# Check the counts first: a dry-run reports the exact counts a real sweep would delete right now, deleting nothing
 .venv/bin/python -m app.persistence prune --days 90 --dry-run
 
-# 确认后真实清扫（服务运行中也可执行）
+# After confirming, run the real sweep (can run while the service is up)
 .venv/bin/python -m app.persistence prune --days 90
 ```
 
-`--database` 默认为 `$AGENT_DATABASE_PATH` 或 `data/agent.db`。成功时
-输出一行 JSON：`action`、`database`、`retention_days`、`cutoff`、
-`dry_run` 与 `counts`（`approvals`/`tasks`/`messages` 三类计数；dry-run
-时是「将要删除」的计数）。参数错误退出码为 2，数据库不可用退出码为 1
-并在 stderr 说明原因。
+`--database` defaults to `$AGENT_DATABASE_PATH` or `data/agent.db`. On success one line of
+JSON is printed: `action`, `database`, `retention_days`, `cutoff`, `dry_run`, and `counts`
+(the three counts `approvals`/`tasks`/`messages`; in a dry-run these are the "would delete"
+counts). Argument errors exit with code 2; an unavailable database exits with code 1 and the
+reason on stderr.
 
-清扫范围（全部严格超期才删）：
+Sweep scope (only strictly expired rows are deleted):
 
-- **终态任务**（`completed`/`failed`，按 `finished_at`，旧行缺失时按
-  `updated_at`），连同其全部审批一并删除并计数；
-- **终态审批**（`approved`/`rejected`/`failed`，按 `updated_at`），仅当
-  其任务也已终态或不存在时——任务还在 `awaiting_approval` 的审批保存着
-  待落地的执行结果，再旧也不删；
-- **消息**（按 `created_at`），仅限没有活跃任务、也没有待审批/执行中
-  审批的会话，活轮次不会被抽走历史。
+- **Terminal tasks** (`completed`/`failed`, by `finished_at`, falling back to `updated_at`
+  for old rows missing it), deleted together with all their approvals, which are counted;
+- **Terminal approvals** (`approved`/`rejected`/`failed`, by `updated_at`), only when their
+  task is also terminal or nonexistent — an approval whose task is still
+  `awaiting_approval` holds an execution result yet to land and is never deleted, however
+  old;
+- **Messages** (by `created_at`), only in conversations with no active task and no
+  pending/executing approval, so a live turn never has its history pulled out.
 
-安全边界：
+Safety boundaries:
 
-- `pending`/`running`/`awaiting_approval` 任务与 `pending`/`executing`
-  审批**永不删除**；终态任务若还挂着这类审批，整行保留。
-- **会话本身永不删除**：清扫只清空超期历史，会话标题与保留期内的
-  消息/任务仍在；删整个会话走 `DELETE /conversations/{id}`。
-- **幂等记录不归清扫管**：它们是副作用工具的去重窗口，只按
-  `AGENT_IDEMPOTENCY_RETENTION_SECONDS` 在启动对账时清扫。
-- 时间戳无法解析、无时区或在未来的行一律保留（fail closed），不会按
-  猜测的日期删历史。
-- 选择与删除在单个事务内完成：服务运行中执行 CLI 也安全，失败整体
-  回滚、不会删一半。`:memory:`、目录、不存在的文件、非 SQLite 文件、
-  缺必需表的数据库一律拒绝且不创建/不改动任何文件。
-- **删除不可恢复**，也没有回收站；已执行的工具副作用不会因此撤销。
-  清扫前先跑 `--dry-run` 核对计数，历史可能还要用时先按上一节备份。
+- `pending`/`running`/`awaiting_approval` tasks and `pending`/`executing` approvals are
+  **never deleted**; a terminal task still carrying such an approval is kept whole.
+- **Conversations themselves are never deleted**: the sweep only clears expired history;
+  conversation titles and messages/tasks within the retention period remain; to delete a
+  whole conversation use `DELETE /conversations/{id}`.
+- **Idempotency records are not the sweep's business**: they are the deduplication window
+  for side-effect tools and are swept only by `AGENT_IDEMPOTENCY_RETENTION_SECONDS` during
+  startup reconciliation.
+- Rows with unparseable, timezone-less, or future timestamps are always kept (fail closed);
+  history is never deleted based on a guessed date.
+- Selection and deletion happen in a single transaction: running the CLI while the service
+  is up is safe, and a failure rolls back entirely rather than deleting half.
+  `:memory:`, directories, nonexistent files, non-SQLite files, and databases missing
+  required tables are all rejected without creating or modifying any file.
+- **Deletion is irreversible** and there is no recycle bin; already-executed tool side
+  effects are not undone by it. Run `--dry-run` first to check the counts, and back up per
+  the previous section first if the history might still be needed.
 
-## 计划工作台
+## Plan workbench
 
-在线地址：<https://code-chenxi.github.io/agent-starter/>
+Online at: <https://code-chenxi.github.io/agent-starter/>
 
-页面由 `docs/workbench/progress.json` 生成，包含 12 个里程碑、62 个任务的
-状态、Issue/PR 链接和每周测试数；支持标题搜索与状态筛选，无后端、无 CDN。
+The pages are generated from `docs/workbench/progress.json` and include the status of the
+12 milestones and 62 tasks, Issue/PR links, and per-week test counts; they support title
+search and status filtering, with no backend and no CDN.
 
-本地重新生成并预览：
+Regenerate and preview locally:
 
 ```bash
 .venv/bin/python -m app.workbench \
@@ -736,218 +856,241 @@ Compose 部署时数据库在命名卷里，在容器内执行同样的命令并
 .venv/bin/python -m http.server 8080 --directory docs/workbench
 ```
 
-打开 `http://127.0.0.1:8080/`。GitHub Actions 在 `main` 上与工作台相关的
-路径（`app/workbench/`、`docs/workbench/`、工作台测试、`pyproject.toml`、
-workflow 本身）变更时运行全量测试、重新生成并校验页面，再部署
-`docs/workbench`；其他路径的合并不会触发 Pages 部署。
+Open `http://127.0.0.1:8080/`. On `main`, when workbench-related paths change
+(`app/workbench/`, `docs/workbench/`, workbench tests, `pyproject.toml`, or the workflow
+itself), GitHub Actions runs the full test suite, regenerates and validates the pages, and
+deploys `docs/workbench`; merges touching other paths do not trigger a Pages deployment.
 
-## API 速览
+## API overview
 
-| 方法与路径 | 用途 |
+| Method and path | Purpose |
 |---|---|
-| `GET /health` | 存活探针：模式、编排器与工具（开放） |
-| `GET /ready` | 就绪探针：数据库可写/模型模式/知识库状态，失败 `503 NOT_READY`（见上「健康与就绪」） |
-| `GET /metrics` | 进程内运行指标快照（见上「运行指标」） |
-| `POST /agent` | 同步执行 Agent 任务 |
-| `POST /agent/stream` | SSE 流式执行与取消 |
-| `POST/GET /conversations` | 创建或列出会话（`GET` 支持 `q` 按标题子串搜索，见下） |
-| `GET /conversations/{id}` | 会话、消息与任务历史（`messages_limit/offset`、`tasks_limit/offset` 分页，默认各 500，响应含 `*_total` 与 `*_truncated` 标记） |
-| `PATCH /conversations/{id}` | 重命名会话（见下） |
-| `GET /conversations/{id}/export` | 导出会话 JSON 归档（脱敏摘要，见下） |
-| `DELETE /conversations/{id}` | 删除会话及其消息、任务与审批（不可恢复，见下） |
-| `GET /tasks` | 跨会话按状态列出任务摘要（分页，见下「任务列表」） |
-| `GET /tasks/{id}` | 任务状态、步骤、用量和时间戳 |
-| `GET /tasks/{id}/trace` | 生命周期、工具事件、失败分类与成本 |
-| `GET /approvals` | 按状态列出审批摘要（分页，见下「审批列表」） |
-| `GET /approvals/{id}` | 查看高风险工具审批详情 |
-| `POST /approvals/{id}/approve` | 批准并执行高风险工具（重复批准不重复执行） |
-| `POST /approvals/{id}/reject` | 拒绝高风险工具 |
-| `GET /tools` | 列出已注册工具及审批/副作用标记（见下「工具列表」） |
-| `GET /knowledge/status` | 知识库状态 |
-| `POST /knowledge/query` | 带引用回答或明确拒答 |
+| `GET /health` | Liveness probe: mode, orchestrator, tools (open) |
+| `GET /ready` | Readiness probe: database writable / model mode / knowledge base state, `503 NOT_READY` on failure (see "Health and readiness" above) |
+| `GET /metrics` | In-process runtime metrics snapshot (see "Runtime metrics" above) |
+| `POST /agent` | Run an Agent task synchronously |
+| `POST /agent/stream` | SSE streaming execution and cancellation |
+| `POST/GET /conversations` | Create or list conversations (`GET` supports `q` title substring search, see below) |
+| `GET /conversations/{id}` | Conversation, message, and task history (`messages_limit/offset`, `tasks_limit/offset` pagination, default 500 each, response includes `*_total` and `*_truncated` markers) |
+| `PATCH /conversations/{id}` | Rename a conversation (see below) |
+| `GET /conversations/{id}/export` | Export a conversation JSON archive (redacted summary, see below) |
+| `DELETE /conversations/{id}` | Delete a conversation and its messages, tasks, and approvals (irreversible, see below) |
+| `GET /tasks` | List task summaries across conversations by status (paginated, see "Task list" below) |
+| `GET /tasks/{id}` | Task status, steps, usage, and timestamps |
+| `GET /tasks/{id}/trace` | Lifecycle, tool events, failure classification, and cost |
+| `GET /approvals` | List approval summaries by status (paginated, see "Approval list" below) |
+| `GET /approvals/{id}` | View high-risk tool approval details |
+| `POST /approvals/{id}/approve` | Approve and execute a high-risk tool (repeated approval does not re-execute) |
+| `POST /approvals/{id}/reject` | Reject a high-risk tool |
+| `GET /tools` | List registered tools with approval/side-effect markers (see "Tool list" below) |
+| `GET /knowledge/status` | Knowledge base status |
+| `POST /knowledge/query` | Answer with citations or explicitly refuse |
 
-### 会话重命名与搜索
+### Conversation rename and search
 
-`PATCH /conversations/{id}` 用 `{"title": "..."}` 重命名会话，成功返回
-更新后的会话记录。标题会去掉首尾空白，去空白后不能为空、最长 200
-字符（与创建一致），不合规返回 `422 VALIDATION_ERROR` 且不改动原标题；
-会话不存在返回统一的 `404 CONVERSATION_NOT_FOUND` 信封。重命名会刷新
-`updated_at`，该会话随即排到列表最前。
+`PATCH /conversations/{id}` with `{"title": "..."}` renames a conversation and returns
+the updated conversation record on success. The title is stripped of leading/trailing
+whitespace; after stripping it must be non-empty and at most 200 characters (consistent
+with creation); non-compliant titles return `422 VALIDATION_ERROR` without changing the
+original title; a nonexistent conversation returns the unified
+`404 CONVERSATION_NOT_FOUND` envelope. Renaming refreshes `updated_at`, moving the
+conversation to the front of the list immediately.
 
 ```bash
 curl -s -X PATCH http://127.0.0.1:8000/conversations/<conversation-id> \
   -H 'Content-Type: application/json' \
-  -d '{"title": "新的标题"}'
+  -d '{"title": "New title"}'
 ```
 
-`GET /conversations?q=<关键词>` 按标题子串过滤列表：关键词去掉首尾
-空白后最长 200 字符，空白或不传等于不过滤；ASCII 字母不区分大小写，
-其他文字按原文匹配。关键词以参数绑定方式进入 SQL，`%`、`_`、反斜杠
-等通配符按字面匹配，注入式输入只会匹配标题里真有这段文字的会话。
-`limit`/`offset` 分页与按 `updated_at` 倒序的排序和未过滤列表完全一致。
+`GET /conversations?q=<keyword>` filters the list by title substring: the keyword is at
+most 200 characters after stripping leading/trailing whitespace, and a blank or omitted
+keyword means no filtering; ASCII letters are case-insensitive and other text matches
+verbatim. The keyword enters SQL as a bound parameter, so wildcards such as `%`, `_`, and
+backslash match literally, and injection-style input matches only conversations whose
+title really contains that text. `limit`/`offset` pagination and ordering by `updated_at`
+descending are exactly as in the unfiltered list.
 
 ```bash
-curl -s 'http://127.0.0.1:8000/conversations?q=标题&limit=20&offset=0'
+curl -s 'http://127.0.0.1:8000/conversations?q=title&limit=20&offset=0'
 ```
 
-鉴权与限流对重命名和搜索同样生效（与除 `/health` 外的所有端点一致）。
+Auth and rate limiting apply to rename and search as well (consistent with every endpoint
+except `/health`).
 
-### 会话导出
+### Conversation export
 
-`GET /conversations/{id}/export` 返回版本化的 JSON 归档
-（`export_version: 1`、`exported_at`、会话元数据、完整消息、任务摘要与
-审批摘要），并以附件形式下载（`conversation-<id>.json`）；会话不存在返回
-统一的 `404 CONVERSATION_NOT_FOUND` 信封。
+`GET /conversations/{id}/export` returns a versioned JSON archive (`export_version: 1`,
+`exported_at`, conversation metadata, full messages, task summaries, and approval
+summaries) downloaded as an attachment (`conversation-<id>.json`); a nonexistent
+conversation returns the unified `404 CONVERSATION_NOT_FOUND` envelope.
 
 ```bash
 curl -s -OJ http://127.0.0.1:8000/conversations/<conversation-id>/export
 ```
 
-消息、任务、审批三组集合都可分页：`messages_limit/offset`、
-`tasks_limit/offset`、`approvals_limit/offset`（默认各 500、最大 2000，
-偏移上限与详情端点一致），响应含对应的 `*_total` 与 `*_truncated`
-标记，分页结果不会被误认为完整导出；单个任务的步骤最多导出 500 条，
-同样有 `steps_total`/`steps_truncated` 标记。元数据、三组分页与总数来自
-同一次快照读（会话详情端点同样如此）：并发改名、追加或删除不会让分页与
-总数对不上，删除并发发生时要么导出删除前的完整归档、要么返回 404，
-不会导出删了一半的混合结果；导出触发的审批惰性过期也会反映在元数据里。
+All three collections — messages, tasks, and approvals — can be paginated:
+`messages_limit/offset`, `tasks_limit/offset`, `approvals_limit/offset` (default 500
+each, maximum 2000, offset cap consistent with the detail endpoint), and the response
+includes the corresponding `*_total` and `*_truncated` markers so a paginated result is
+never mistaken for a complete export; a single task exports at most 500 steps, likewise
+with `steps_total`/`steps_truncated` markers. Metadata, the three paginated collections,
+and totals come from a single snapshot read (the conversation detail endpoint works the
+same way): concurrent renames, appends, or deletions cannot make pagination disagree with
+totals, and a concurrent deletion either exports the complete pre-deletion archive or
+returns 404, never a half-deleted mixed result; lazy approval expiry triggered by the
+export is also reflected in the metadata.
 
-**脱敏策略：**消息与任务的输入/输出全文导出（那就是会话本身），但工具
-原始参数、超限参数摘要里的预览、工具结果、步骤与审批的错误消息、审批
-参数与结果、以及审批决策人 `decided_by` 一律不导出——步骤与审批只以
-结果摘要出现（工具、状态、耗时、错误码、参数个数、时间戳等），响应里的
-`redaction` 字段逐项标明。需要看原始参数时走任务/审批详情端点，不要把
-导出文件当作完整审计记录。鉴权与限流对导出同样生效（与除 `/health`
-外的所有端点一致）。
+**Redaction policy:** message and task input/output are exported in full (that is the
+conversation itself), but raw tool arguments, previews inside over-limit argument
+summaries, tool results, step and approval error messages, approval arguments and results,
+and the approval decision-maker `decided_by` are never exported — steps and approvals
+appear only as result summaries (tool, status, duration, error code, argument count,
+timestamps, etc.), itemized in the response's `redaction` field. To see raw arguments, use
+the task/approval detail endpoints; do not treat the export file as a complete audit
+record. Auth and rate limiting apply to export as well (consistent with every endpoint
+except `/health`).
 
-### 会话删除
+### Conversation deletion
 
-`DELETE /conversations/{id}` 在单个事务内删除该会话及其全部消息、任务与
-审批记录，成功返回 `{"deleted": true, "conversation_id": "...",
-"deleted_counts": {"approvals": n, "tasks": n, "messages": n}}`；删除后
-`GET /conversations/{id}` 返回 `404 CONVERSATION_NOT_FOUND`，重复删除同样
-返回该 404 信封。**删除不可恢复**，也没有回收站；已执行的工具副作用不会
-因删除会话而撤销。
+`DELETE /conversations/{id}` deletes the conversation and all its messages, tasks, and
+approval records in a single transaction, returning `{"deleted": true,
+"conversation_id": "...", "deleted_counts": {"approvals": n, "tasks": n, "messages": n}}`
+on success; afterwards `GET /conversations/{id}` returns `404 CONVERSATION_NOT_FOUND`, and
+repeated deletion returns the same 404 envelope. **Deletion is irreversible** and there is
+no recycle bin; already-executed tool side effects are not undone by deleting the
+conversation.
 
-**活跃守卫：**会话内只要还有未完成的任务（`pending`/`running`/
-`awaiting_approval`，即正在执行或有待审批操作），删除一律返回
-`409 CONVERSATION_BUSY` 且什么都不删——先等任务结束、批准或拒绝待审批
-操作再删。待审批操作超过 `AGENT_APPROVAL_TTL_SECONDS` 后会在删除时被
-惰性过期，不会永久挡住删除。
+**Active guard:** as long as the conversation still has unfinished tasks
+(`pending`/`running`/`awaiting_approval`, i.e. executing or with a pending approval
+action), deletion always returns `409 CONVERSATION_BUSY` and deletes nothing — wait for
+the task to finish, or approve/reject the pending action, then delete. A pending approval
+action older than `AGENT_APPROVAL_TTL_SECONDS` is lazily expired at deletion time and does
+not block deletion forever.
 
-副作用工具的幂等记录**不随会话删除**：它们是全局去重窗口、不挂在某个
-会话下，删掉会让相同工具+相同参数的审批被当作新操作再次执行；它们只
-按 `AGENT_IDEMPOTENCY_RETENTION_SECONDS` 的保留期清扫。鉴权与限流对
-删除端点同样生效（与除 `/health` 外的所有端点一致）。
+Side-effect tool idempotency records are **not deleted with the conversation**: they are a
+global deduplication window not attached to any conversation, and deleting them would let
+an approval with the same tool and same arguments be treated as a new action and execute
+again; they are swept only by the `AGENT_IDEMPOTENCY_RETENTION_SECONDS` retention period.
+Auth and rate limiting apply to the deletion endpoint as well (consistent with every
+endpoint except `/health`).
 
 ```bash
 curl -s -X DELETE http://127.0.0.1:8000/conversations/<conversation-id>
 ```
 
-### 任务列表
+### Task list
 
-`GET /tasks` 跨会话列出任务摘要（最新在前），不用先知道会话或任务 id
-就能发现进行中、待审批或失败的任务：
+`GET /tasks` lists task summaries across conversations (newest first), so in-progress,
+awaiting-approval, or failed tasks can be discovered without knowing a conversation or
+task id first:
 
 ```bash
 curl -s 'http://127.0.0.1:8000/tasks?status=failed&limit=20&offset=0'
 ```
 
-`status` 可选，只接受 `pending`、`running`、`awaiting_approval`、
-`completed`、`failed` 五个值，其他值返回 `422 VALIDATION_ERROR`，
-不会静默退化成不过滤的列表。`limit`/`offset` 分页与审批列表一致
-（`limit` 默认 50、最大 200，偏移有统一上限），响应为
-`{"tasks": [...], "tasks_total": n, "tasks_truncated": bool}`，
-分页与总数来自同一次快照读，偏移越界返回空页且总数不变。
+`status` is optional and accepts only the five values `pending`, `running`,
+`awaiting_approval`, `completed`, and `failed`; any other value returns
+`422 VALIDATION_ERROR` rather than silently degrading to an unfiltered list.
+`limit`/`offset` pagination is consistent with the approval list (`limit` default 50,
+maximum 200, with a unified offset cap), and the response is `{"tasks": [...],
+"tasks_total": n, "tasks_truncated": bool}`, with pagination and totals from a single
+snapshot read; an out-of-range offset returns an empty page with the total unchanged.
 
-摘要含任务/会话 id、请求 id、状态、错误码 `error_code`、Token 用量
-`usage`、模型调用数 `model_calls` 与创建/更新/开始/结束时间戳。
-步骤 `steps`（原始工具参数与结果）、输入/输出全文 `input_text`/
-`output_text` 与错误消息 `error_message` 一律不出现在摘要里，仓储查询
-也根本不读这几列——它们损坏不会挡住列表（任务详情仍对损坏 fail
-closed）；`usage` 是摘要要读的列，其损坏与详情一样 fail closed 返回
-`503 PERSISTENCE_ERROR` 且不回显内容。要看步骤与全文走
-`GET /tasks/{id}`。
+Summaries include the task/conversation ids, request id, status, error code `error_code`,
+token usage `usage`, model call count `model_calls`, and created/updated/started/finished
+timestamps. Steps `steps` (raw tool arguments and results), full input/output
+`input_text`/`output_text`, and the error message `error_message` never appear in
+summaries, and the repository query does not read those columns at all — corruption in
+them does not block the list (task details still fail closed on corruption); `usage` is a
+column summaries do read, and its corruption fails closed like the detail view, returning
+`503 PERSISTENCE_ERROR` without echoing content. To see steps and full text, use
+`GET /tasks/{id}`.
 
-列表在过滤与计数前会先全局惰性清扫过期审批：待审批超过
-`AGENT_APPROVAL_TTL_SECONDS` 的任务不会再出现在
-`status=awaiting_approval` 里，而是同一次响应就以 `failed` +
-`TOOL_APPROVAL_EXPIRED` 出现在 `status=failed`，无需等重启、决策尝试
-或先读详情。鉴权与限流对列表同样生效（与除 `/health` 外的所有端点
-一致）。
+Before filtering and counting, the list first globally lazily sweeps expired approvals: a
+task whose pending approval exceeds `AGENT_APPROVAL_TTL_SECONDS` no longer appears under
+`status=awaiting_approval`, but appears in the same response under `status=failed` with
+`TOOL_APPROVAL_EXPIRED`, with no need to wait for a restart, a decision attempt, or reading
+the detail first. Auth and rate limiting apply to the list as well (consistent with every
+endpoint except `/health`).
 
-### 审批列表
+### Approval list
 
-`GET /approvals` 跨会话列出审批摘要（最新在前），不用先知道审批 id
-就能发现待决策的操作：
+`GET /approvals` lists approval summaries across conversations (newest first), so pending
+actions can be discovered without knowing an approval id first:
 
 ```bash
 curl -s 'http://127.0.0.1:8000/approvals?status=pending&limit=20&offset=0'
 ```
 
-`status` 可选，只接受 `pending`、`executing`、`approved`、`rejected`、
-`failed` 五个值，其他值返回 `422 VALIDATION_ERROR`，不会静默退化成
-不过滤的列表。`limit`/`offset` 分页与会话列表一致（`limit` 默认 50、
-最大 200，偏移有统一上限），响应为
-`{"approvals": [...], "approvals_total": n, "approvals_truncated": bool}`，
-分页与总数来自同一次快照读，偏移越界返回空页且总数不变。
+`status` is optional and accepts only the five values `pending`, `executing`, `approved`,
+`rejected`, and `failed`; any other value returns `422 VALIDATION_ERROR` rather than
+silently degrading to an unfiltered list. `limit`/`offset` pagination is consistent with
+the conversation list (`limit` default 50, maximum 200, with a unified offset cap), and
+the response is `{"approvals": [...], "approvals_total": n, "approvals_truncated": bool}`,
+with pagination and totals from a single snapshot read; an out-of-range offset returns an
+empty page with the total unchanged.
 
-摘要含审批/任务/会话 id、工具调用 id、工具名、状态、错误码、创建/
-更新/过期/决策时间与审计字段 `decided_by`（Token 指纹或 `anonymous`，
-从不含明文凭据；待审批与过期等系统终态为 `null`）。原始工具参数
-`arguments`、工具结果 `result` 与错误消息 `error_message` 一律不出现在
-摘要里，仓储查询也根本不读这几列——它们损坏不会挡住列表（审批详情
-仍对损坏 fail closed）；要看原始参数走 `GET /approvals/{id}`。与会话
-导出的脱敏摘要不同，列表是运维/审计视图，所以带 `decided_by` 指纹。
+Summaries include the approval/task/conversation ids, tool call id, tool name, status,
+error code, created/updated/expires/decided times, and the audit field `decided_by` (a
+Token fingerprint or `anonymous`, never containing plaintext credentials; `null` for
+pending approvals and system terminal states such as expiry). Raw tool arguments
+`arguments`, the tool result `result`, and the error message `error_message` never appear
+in summaries, and the repository query does not read those columns at all — corruption in
+them does not block the list (approval details still fail closed on corruption); to see raw
+arguments, use `GET /approvals/{id}`. Unlike the conversation export's redacted summary,
+the list is an operations/audit view, so it carries the `decided_by` fingerprint.
 
-列表在过滤与计数前会先全局惰性清扫过期审批：超过
-`AGENT_APPROVAL_TTL_SECONDS` 的待审批不会再出现在 `status=pending` 里，
-而是同一次响应就以 `failed` + `TOOL_APPROVAL_EXPIRED` 出现在
-`status=failed`（其等待中的任务同步终态失败），无需等重启、决策尝试
-或先读详情。鉴权与限流对列表同样生效（与除 `/health` 外的所有端点
-一致）。
+Before filtering and counting, the list first globally lazily sweeps expired approvals: a
+pending approval exceeding `AGENT_APPROVAL_TTL_SECONDS` no longer appears under
+`status=pending`, but appears in the same response under `status=failed` with
+`TOOL_APPROVAL_EXPIRED` (its waiting task terminally fails in sync), with no need to wait
+for a restart, a decision attempt, or reading the detail first. Auth and rate limiting
+apply to the list as well (consistent with every endpoint except `/health`).
 
-### 工具列表
+### Tool list
 
-`GET /tools` 按名称排序列出全部已注册工具，不用读源码就能知道 Agent
-能调用什么、哪些调用会暂停等人工审批：
+`GET /tools` lists all registered tools sorted by name, so what the Agent can call and
+which calls pause for human approval can be known without reading source code:
 
 ```bash
 curl -s http://127.0.0.1:8000/tools
 ```
 
-响应为 `{"tools": [...], "tools_total": n}`，每项含 `name`、
-`description`、`parameters`（参数 Schema 摘要：`type`、`properties`、
-`required`、`additionalProperties` 及长度/模式/数值/枚举等约束）、
-`requires_approval` 与 `side_effect`。内置工具里只有 `delete_record`
-需审批且为副作用，其余可直接执行。经 MCP 桥接注册的工具是普通注册表
-条目，同样列出并带注册时的标记：明确标注 `readOnlyHint`（且非
-destructive）的可直接执行，destructive、非 read-only 或无 annotations
-的保守标记为需审批 + 副作用。嵌套参数模型以改名后的 `$defs`
-（`definition_0` 等）+ `$ref` 呈现，引用仍可解析。
+The response is `{"tools": [...], "tools_total": n}`, each item containing `name`,
+`description`, `parameters` (a parameter Schema summary: `type`, `properties`, `required`,
+`additionalProperties`, and length/pattern/numeric/enum constraints), `requires_approval`,
+and `side_effect`. Among the built-in tools, only `delete_record` requires approval and is
+a side effect; the rest can execute directly. Tools registered via the MCP bridge are
+ordinary registry entries and are likewise listed with their registration-time markers:
+those explicitly marked `readOnlyHint` (and not destructive) can execute directly, while
+destructive, non-read-only, or unannotated ones are conservatively marked as requiring
+approval + side effect. Nested parameter models are presented with renamed `$defs`
+(`definition_0`, etc.) + `$ref`, and references still resolve.
 
-摘要不泄露实现内部：handler 可调用对象、参数模型类名（Schema 的
-`title` 与 `$defs` 原名）、参数默认值与超时配置一律不出现。鉴权与限流
-对列表同样生效（与除 `/health` 外的所有端点一致），配置 Token 后工具
-清单不是公开的；`/health` 仍只返回工具名供容器健康检查。
+Summaries do not leak implementation internals: handler callables, parameter model class
+names (the Schema `title` and original `$defs` names), parameter defaults, and timeout
+configuration never appear. Auth and rate limiting apply to the list as well (consistent
+with every endpoint except `/health`); with a Token configured, the tool list is not
+public; `/health` still returns only tool names for container health checks.
 
-请求体上限为 64 KiB（声明长度或分块传输均计数），超限在进入处理逻辑前返回
-`413 REQUEST_BODY_TOO_LARGE`。统一错误结构为
-`{"error":{"code":"...","message":"...","request_id":"..."}}`。SSE 失败先发送
-`error`，再发送 `done` (`ok=false`)；执行中途失败会保留 `result`，使已产生的
-步骤、模型调用与 Token 用量仍可用于持久化任务和轨迹。
+The request body limit is 64 KiB (both declared length and chunked transfer count);
+exceeding it returns `413 REQUEST_BODY_TOO_LARGE` before entering the handling logic. The
+unified error structure is `{"error":{"code":"...","message":"...","request_id":"..."}}`.
+An SSE failure first sends `error`, then `done` (`ok=false`); a mid-execution failure keeps
+`result`, so the steps, model calls, and token usage already produced remain available for
+the persisted task and trace.
 
-## 测试与评估
+## Testing and evaluation
 
-全量离线测试：
+Full offline test suite:
 
 ```bash
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1183 passed`。
+Current expectation: `1183 passed`.
 
-固定 25 任务评估：
+Fixed 25-task evaluation:
 
 ```bash
 .venv/bin/python -m app.evaluation \
@@ -955,7 +1098,7 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
   --markdown-output docs/reports/week6-baseline.md
 ```
 
-固定 10 题 RAG 评估：
+Fixed 10-question RAG evaluation:
 
 ```bash
 .venv/bin/python -m app.rag.evaluation \
@@ -963,7 +1106,7 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
   --markdown-output docs/reports/week7-rag-baseline.md
 ```
 
-手写循环与 LangGraph 一致性基准：
+Hand-written loop vs. LangGraph consistency benchmark:
 
 ```bash
 .venv/bin/python -m app.frameworks.benchmark \
@@ -972,57 +1115,73 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
   --markdown-output docs/reports/week9-framework-comparison.md
 ```
 
-真实 stdio MCP 冒烟：
+Real stdio MCP smoke check:
 
 ```bash
 .venv/bin/python -m app.mcp --list
 .venv/bin/python -m app.mcp '12*8+5'
 ```
 
-当前基线：固定任务 `25/25`、工具选择 `19/19`、参数 `19/19`、异常处理
-`10/10`；RAG 检索 `10/10`；手动/LangGraph 对照 `6/6`。第 10 周复跑与第 6 周
-没有行为回归，见 [评估报告](docs/reports/week10-evaluation.md)。
+Current baseline: fixed tasks `25/25`, tool selection `19/19`, arguments `19/19`, error
+handling `10/10`; RAG retrieval `10/10`; manual/LangGraph comparison `6/6`. The Week 10
+rerun showed no behavioral regression versus Week 6; see the
+[evaluation report](docs/reports/week10-evaluation.md).
 
-## 执行流程
+## Execution flow
 
-1. 中间件由外到内依次为运行指标计数、可选 Token 鉴权（`/health` 除外）、
-   可选请求限流、请求上下文（关联 `request_id`、64 KiB 请求体上限）；
-   FastAPI 校验输入并在 SQLite 创建或复用会话。
-2. `AgentService` 选择手写循环或 LangGraph，通过统一 `ModelClient` 请求模型。
-3. 响应经 Pydantic 校验后，工具调用进入白名单、参数、超时和审批检查；副作用
-   工具还经过持久化幂等声明。
-4. 工具结果以原 `tool_call_id` 回传模型，直到完成、等待审批或达到步数上限。
-   同一轮中排在待审批调用之后的调用不会执行，会以 `cancelled` 步骤记录并计入
-   `dropped_tool_calls`，不会静默丢弃。
-5. 输出、步骤、用量和错误状态持久化；普通响应或 SSE 返回统一契约。
+1. Middleware from outermost to innermost: runtime metrics counting, optional Token auth
+   (except `/health`), optional request rate limiting, request context (correlating
+   `request_id`, 64 KiB request body limit); FastAPI validates the input and creates or
+   reuses a conversation in SQLite.
+2. `AgentService` chooses the hand-written loop or LangGraph and requests the model
+   through the unified `ModelClient`.
+3. After the response is validated by Pydantic, tool calls go through allowlist,
+   argument, timeout, and approval checks; side-effect tools additionally go through a
+   persistent idempotency claim.
+4. Tool results are fed back to the model under their original `tool_call_id` until
+   completion, waiting for approval, or reaching the step limit. Calls after a
+   pending-approval call in the same turn do not execute; they are recorded as `cancelled`
+   steps and counted in `dropped_tool_calls`, never silently dropped.
+5. Output, steps, usage, and error status are persisted; the ordinary response or SSE
+   returns the unified contract.
 
-完整组件、模块职责和信任边界见 [架构文档](docs/architecture.md)。
+For the full components, module responsibilities, and trust boundaries, see the
+[architecture document](docs/architecture.md).
 
-## 已知限制
+## Known limitations
 
-- 当前执行环境没有 Docker CLI，镜像构建与实际容器重启需在 Docker 主机复验。
-- 没有在本环境发起真实模型供应商请求；兼容客户端由 MockTransport 和注入客户端
-  覆盖，运行密钥由部署者提供。
-- Compose 仅面向本机演示；公网部署需开启内置的可选 Token 鉴权与限流，
-  并在外部补 TLS 与密钥管理（单个共享 Token 不是多用户权限系统）。
-- RAG 是小型语料的 BM25；同义改写召回有限，不支持文档上传或向量检索。
-- 服务使用单进程 SQLite 设计，没有任务队列、分布式锁或多租户隔离。
-- 模型成本是按 Token 和配置单价计算的估算，不是供应商账单。
-- 同一次副作用仍在 `in_progress` 时，后续冲突请求会明确失败而不是等待。
+- The current execution environment has no Docker CLI; image builds and actual container
+  restarts need re-verification on a Docker host.
+- No real model provider request has been made from this environment; the compatible
+  client is covered by MockTransport and injected clients, and runtime Keys are provided
+  by the deployer.
+- Compose is for local demonstration only; public deployment needs the built-in optional
+  Token auth and rate limiting enabled, plus external TLS and secrets management (a single
+  shared Token is not a multi-user permission system).
+- RAG is BM25 over a small corpus; synonym/paraphrase recall is limited, and document
+  upload and vector retrieval are not supported.
+- The service uses a single-process SQLite design, with no task queue, distributed locks,
+  or multi-tenant isolation.
+- Model cost is an estimate from token counts and configured unit prices, not a provider
+  bill.
+- While the same side effect is still `in_progress`, a subsequent conflicting request
+  fails explicitly rather than waiting.
 
-## 12 周进度
+## 12-week progress
 
-- 第 1 周：修复输入与工具边界，建立 pytest 基础。
-- 第 2 周：应用包化、模型抽象、真实接口、结构化校验。
-- 第 3 周：手写多步 Agent Loop、白名单、步数上限和日志。
-- 第 4 周：SSE、断开取消、请求关联和统一错误。
-- 第 5 周：SQLite 会话、消息、任务与重启持久化。
-- 第 6 周：工具扩展、人工审批、25 条评估集与基线。
-- 第 7 周：Markdown RAG、中文友好 BM25、引用与检索评估。
-- 第 8 周：MCP Server/Client、工具发现与 Bridge。
-- 第 9 周：选择 LangGraph 可选编排并验证手动一致性。
-- 第 10 周：有限重试、超时、幂等、取消、轨迹和成本。
-- 第 11 周：Docker/Compose、SQLite 卷、校验与冒烟。
-- 第 12 周：最终文档与演示、回归报告、静态计划工作台和 GitHub Pages。
+- Week 1: Fixed input and tool boundaries, established the pytest foundation.
+- Week 2: Application packaging, model abstraction, real API, structured validation.
+- Week 3: Hand-written multi-step Agent Loop, allowlist, step limit, and logging.
+- Week 4: SSE, disconnect cancellation, request correlation, and unified errors.
+- Week 5: SQLite conversations, messages, tasks, and restart persistence.
+- Week 6: Tool expansion, human approval, the 25-item evaluation set, and baseline.
+- Week 7: Markdown RAG, Chinese-friendly BM25, citations, and retrieval evaluation.
+- Week 8: MCP Server/Client, tool discovery, and Bridge.
+- Week 9: Chose LangGraph as the optional orchestrator and verified manual consistency.
+- Week 10: Bounded retries, timeouts, idempotency, cancellation, traces, and cost.
+- Week 11: Docker/Compose, SQLite volume, validation, and smoke checks.
+- Week 12: Final documentation and demo, regression report, static plan workbench, and
+  GitHub Pages.
 
-每日任务、验收原文、运行命令和限制见 [每周记录](docs/weekly/README.md)。
+For daily tasks, original acceptance criteria, run commands, and limitations, see the
+[weekly records](docs/weekly/README.md).
