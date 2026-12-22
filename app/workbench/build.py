@@ -12,7 +12,7 @@ from urllib.parse import quote
 from pydantic import ValidationError
 
 from app.core.bounded_json import BoundedJsonError, read_bounded_json
-from app.workbench.docs_render import doc_page_relpath
+from app.workbench.docs_render import doc_page_relpath, heading_anchor
 from app.workbench.models import (
     TaskProgress,
     WeekProgress,
@@ -124,11 +124,20 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
                 link = str(node.get("link", ""))
                 blob_prefix = ("https://github.com/code-chenxi/"
                                "agent-starter/blob/main/")
-                if link.startswith(blob_prefix):
+                if link.startswith("../docs/"):
+                    # Mindmap links are relative to /mindmap/; the
+                    # search index lives at the workbench root.
+                    link = "./" + link[len("../"):]
+                elif link.startswith(blob_prefix):
                     from urllib.parse import unquote
                     inner = unquote(link[len(blob_prefix):])
+                    inner, _, anchor = inner.partition("#")
                     if inner.startswith("docs/") and inner.endswith(".md"):
-                        link = _doc_url(inner)
+                        if not anchor and depth >= 4:
+                            anchor = heading_anchor(inner, label) or ""
+                        link = _doc_url(inner) + (
+                            f"#{anchor}" if anchor else ""
+                        )
                 add(label, " › ".join(trail), link, kind)
             for child in node.get("children") or []:
                 walk(child, depth + 1, trail + [label])
