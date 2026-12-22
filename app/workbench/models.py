@@ -18,6 +18,9 @@ class ProjectInfo(BaseModel):
     tagline: str = Field(min_length=1, max_length=240)
     updated: date
     branch: str = Field(default="main", pattern=r"^[A-Za-z0-9._/-]+$")
+    # Current full-suite result for the summary card. Kept separate
+    # from per-week tests_passed, which are historical records.
+    latest_tests_passed: int | None = Field(default=None, ge=0)
 
 
 class TaskProgress(BaseModel):

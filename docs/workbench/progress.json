@@ -4,7 +4,8 @@
     "repository": "code-chenxi/agent-starter",
     "tagline": "A testable FastAPI Agent built across twelve focused engineering weeks.",
     "updated": "2026-12-19",
-    "branch": "main"
+    "branch": "main",
+    "latest_tests_passed": 1176
   },
   "weeks": [
     {
