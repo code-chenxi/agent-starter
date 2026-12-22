@@ -702,6 +702,8 @@ _CHROME_STRINGS = {
         "needsInput": "这段代码需要键盘输入，浏览器里跑不了，请在本地运行。",
         "snippetHint": "这是片段代码，`{name}` 依赖上文的定义，浏览器里单独跑不了。建议在本地 IDE 运行对应的完整示例。",
         "scaffoldNote": "（已自动补齐脚手架：{defs}）",
+        "collapseNav": "收起文档导航", "expandNav": "展开文档导航",
+        "collapseToc": "收起本页目录", "expandToc": "展开本页目录",
         "routesTitle": "已注册路由：",
     },
     "en": {
@@ -718,9 +720,226 @@ _CHROME_STRINGS = {
         "needsInput": "This snippet needs keyboard input; run it locally.",
         "snippetHint": "This is a code snippet: `{name}` is defined earlier in the text, so it cannot run alone in the browser. Run the full example in your local IDE instead.",
         "scaffoldNote": "(Scaffold auto-added: {defs})",
+        "collapseNav": "Collapse navigation", "expandNav": "Expand navigation",
+        "collapseToc": "Collapse contents", "expandToc": "Expand contents",
         "routesTitle": "Registered routes:",
     },
 }
+
+
+# Minimal fastapi/starlette stand-in injected into Pyodide's
+# sys.modules: micropip cannot install fastapi in the browser (its
+# dependency chain has no wasm wheels), so snippets get this stub
+# instead. It only registers routes; it is not an HTTP server.
+_FASTAPI_STUB = r"""
+import sys as _sys, types as _types, re as _re
+
+class _Route:
+    def __init__(self, path, methods, endpoint=None):
+        self.path = path
+        self.methods = set(methods or [])
+        self.endpoint = endpoint
+
+class _Router:
+    def __init__(self, *args, prefix="", **kwargs):
+        self.prefix = (prefix or "").rstrip("/")
+        self.routes = []
+    def _register(self, methods, path):
+        def deco(fn):
+            self.routes.append(
+                _Route(self.prefix + path, methods, fn))
+            return fn
+        return deco
+    def get(self, path, **kw): return self._register({"GET"}, path)
+    def post(self, path, **kw): return self._register({"POST"}, path)
+    def put(self, path, **kw): return self._register({"PUT"}, path)
+    def delete(self, path, **kw):
+        return self._register({"DELETE"}, path)
+    def patch(self, path, **kw):
+        return self._register({"PATCH"}, path)
+    def head(self, path, **kw): return self._register({"HEAD"}, path)
+    def options(self, path, **kw):
+        return self._register({"OPTIONS"}, path)
+    def websocket(self, path, **kw):
+        return self._register({"WEBSOCKET"}, path)
+    def api_route(self, path, methods=None, **kw):
+        return self._register(set(methods or ["GET"]), path)
+    def include_router(self, router, prefix="", **kw):
+        base = self.prefix + (prefix or "").rstrip("/")
+        for r in getattr(router, "routes", []):
+            self.routes.append(_Route(base + r.path, r.methods,
+                                      r.endpoint))
+    def middleware(self, *a, **kw):
+        return lambda fn: fn
+    def on_event(self, *a, **kw):
+        return lambda fn: fn
+    def exception_handler(self, *a, **kw):
+        return lambda fn: fn
+    def add_middleware(self, *a, **kw): pass
+    def add_api_route(self, path, endpoint=None, methods=None, **kw):
+        self.routes.append(_Route(self.prefix + path,
+                                  set(methods or ["GET"]), endpoint))
+    def mount(self, *a, **kw): pass
+
+class FastAPI(_Router):
+    pass
+
+class APIRouter(_Router):
+    pass
+
+class HTTPException(Exception):
+    def __init__(self, status_code=500, detail=None, **kw):
+        super().__init__(detail)
+        self.status_code = status_code
+        self.detail = detail
+
+class _Placeholder:
+    def __init__(self, *a, **kw):
+        self.args, self.kwargs = a, kw
+    def __call__(self, *a, **kw):
+        if len(a) == 1 and callable(a[0]) and not kw:
+            return a[0]
+        return _Placeholder(*a, **kw)
+
+def _param(default=None, *a, **kw):
+    return default
+
+def _depends(dep=None, *a, **kw):
+    return dep
+
+class _Status:
+    def __getattr__(self, name):
+        m = _re.search(r"(\d{3})", name)
+        return int(m.group(1)) if m else 200
+
+class _StubModule(_types.ModuleType):
+    __wb_stub__ = True
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        cls = type(name, (_Placeholder,), {})
+        setattr(self, name, cls)
+        return cls
+
+def _make(name, **attrs):
+    mod = _StubModule(name)
+    for k, v in attrs.items():
+        setattr(mod, k, v)
+    _sys.modules[name] = mod
+    return mod
+
+if not getattr(_sys.modules.get("fastapi"), "__wb_stub__", False) \
+        and "fastapi" not in _sys.modules:
+    _status = _Status()
+    _common = dict(
+        FastAPI=FastAPI, APIRouter=APIRouter,
+        HTTPException=HTTPException, Depends=_depends,
+        Security=_depends, Query=_param, Path=_param, Body=_param,
+        Header=_param, Cookie=_param, Form=_param, File=_param,
+        status=_status,
+    )
+    for _n in ("Request", "Response", "WebSocket", "UploadFile",
+               "BackgroundTasks", "WebSocketDisconnect"):
+        _common[_n] = type(_n, (_Placeholder,), {})
+    _fa = _make("fastapi", **_common)
+    _make("starlette", status=_status)
+    for _sub in ("responses", "security", "exceptions", "encoders",
+                 "params", "routing", "applications", "datastructures",
+                 "requests", "websockets", "background", "concurrency",
+                 "dependencies", "middleware", "middleware.cors",
+                 "middleware.gzip", "staticfiles", "templating",
+                 "testclient"):
+        _m = _make("fastapi." + _sub)
+        setattr(_fa, _sub.split(".")[0], _m)
+        _make("starlette." + _sub)
+    _sys.modules["fastapi.responses"].JSONResponse = type(
+        "JSONResponse", (_Placeholder,), {})
+    _sys.modules["fastapi.security"].OAuth2PasswordBearer = type(
+        "OAuth2PasswordBearer", (_Placeholder,), {})
+    _sys.modules["fastapi.middleware.cors"].CORSMiddleware = type(
+        "CORSMiddleware", (_Placeholder,), {})
+"""
+
+# Simple pydantic stand-in, used only when micropip cannot install
+# the real pydantic (which normally has wasm wheels).
+_PYDANTIC_STUB = r"""
+import sys as _sys, types as _types
+
+class ValidationError(Exception):
+    pass
+
+def Field(default=None, *a, default_factory=None, **kw):
+    if default_factory is not None:
+        return default_factory()
+    return None if default is Ellipsis else default
+
+def _validator(*a, **kw):
+    if len(a) == 1 and callable(a[0]) and not kw:
+        return a[0]
+    return lambda fn: fn
+
+class BaseModel:
+    def __init__(self, **data):
+        fields = {}
+        for klass in reversed(type(self).__mro__):
+            fields.update(getattr(klass, "__annotations__", {}) or {})
+        for name, ann in fields.items():
+            if name.startswith("_"):
+                continue
+            if name in data:
+                value = data[name]
+            elif hasattr(type(self), name):
+                value = getattr(type(self), name)
+            else:
+                raise ValidationError(
+                    "missing required field: " + name)
+            if isinstance(ann, type) and ann in (int, float, str,
+                                                 bool) \
+                    and value is not None \
+                    and not isinstance(value, ann):
+                try:
+                    value = ann(value)
+                except Exception:
+                    raise ValidationError(
+                        "invalid value for field: " + name)
+            setattr(self, name, value)
+        for name, value in data.items():
+            if not hasattr(self, name):
+                setattr(self, name, value)
+    def model_dump(self, **kw):
+        return {k: v for k, v in self.__dict__.items()
+                if not k.startswith("_")}
+    def dict(self, **kw):
+        return self.model_dump(**kw)
+    def __repr__(self):
+        inner = ", ".join("%s=%r" % kv
+                          for kv in self.model_dump().items())
+        return "%s(%s)" % (type(self).__name__, inner)
+    def __eq__(self, other):
+        return type(self) is type(other) and \
+            self.model_dump() == other.model_dump()
+
+class _StubModule(_types.ModuleType):
+    __wb_stub__ = True
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        cls = type(name, (str,), {})
+        setattr(self, name, cls)
+        return cls
+
+if "pydantic" not in _sys.modules:
+    _mod = _StubModule("pydantic")
+    _mod.BaseModel = BaseModel
+    _mod.RootModel = BaseModel
+    _mod.Field = Field
+    _mod.ValidationError = ValidationError
+    _mod.field_validator = _validator
+    _mod.model_validator = _validator
+    _mod.computed_field = property
+    _mod.ConfigDict = dict
+    _sys.modules["pydantic"] = _mod
+"""
 
 _DOC_CSS = """
 :root{--bg:#fff;--surface:#fafafa;--surface-2:#f4f4f5;--text:#18181b;
@@ -980,6 +1199,118 @@ article pre{font-size:12.5px;padding:13px 14px}
 .pager{grid-template-columns:1fr}
 article table{min-width:540px}
 .crumb{word-break:break-all}}
+
+.side-head,.toc-head{display:flex;align-items:center;
+justify-content:space-between;gap:8px}
+.side-head h2,.toc-head h2{margin:2px 0 12px}
+.rail-toggle{font:inherit;font-size:14px;line-height:1;color:var(--muted);
+background:none;border:1px solid var(--border);border-radius:7px;
+padding:3px 8px;cursor:pointer;flex:none;margin-bottom:10px}
+.rail-toggle:hover{color:var(--text);background:var(--surface-2)}
+.toc li{position:relative}
+.toc li.has-fold>a{padding-left:30px}
+.toc-fold{position:absolute;left:2px;top:5px;font:inherit;font-size:12px;
+line-height:1;color:var(--muted);background:none;border:none;
+padding:2px 4px;cursor:pointer;transition:transform .15s ease}
+.toc li.folded .toc-fold{transform:rotate(-90deg)}
+.toc li.toc-hidden{display:none}
+html[data-nav-collapsed="1"] .layout{
+grid-template-columns:38px minmax(0,960px) 292px}
+html[data-toc-collapsed="1"] .layout{
+grid-template-columns:300px minmax(0,960px) 38px}
+html[data-nav-collapsed="1"][data-toc-collapsed="1"] .layout{
+grid-template-columns:38px minmax(0,1080px) 38px}
+html[data-nav-collapsed="1"] article,
+html[data-toc-collapsed="1"] article{max-width:960px}
+html[data-nav-collapsed="1"][data-toc-collapsed="1"] article{
+max-width:1080px}
+html[data-nav-collapsed="1"] .side-nav{overflow:hidden;
+padding:2px 4px 24px}
+html[data-nav-collapsed="1"] .side-nav h2,
+html[data-nav-collapsed="1"] .side-nav details,
+html[data-nav-collapsed="1"] .side-nav>a{display:none}
+html[data-nav-collapsed="1"] .side-head{justify-content:center}
+html[data-toc-collapsed="1"] .toc{overflow:hidden;padding-right:0}
+html[data-toc-collapsed="1"] .toc h2,
+html[data-toc-collapsed="1"] .toc ul{display:none}
+html[data-toc-collapsed="1"] .toc-head{justify-content:center}
+@media (max-width:1380px){
+html[data-nav-collapsed="1"] .layout{
+grid-template-columns:38px minmax(0,960px)}
+html[data-toc-collapsed="1"] .layout{
+grid-template-columns:264px minmax(0,800px)}
+html[data-nav-collapsed="1"][data-toc-collapsed="1"] .layout{
+grid-template-columns:38px minmax(0,960px)}
+.toc{display:none}}
+@media (max-width:900px){
+html[data-nav-collapsed="1"] .layout,
+html[data-toc-collapsed="1"] .layout,
+html[data-nav-collapsed="1"][data-toc-collapsed="1"] .layout{
+grid-template-columns:minmax(0,800px)}
+html[data-nav-collapsed="1"] .side-nav{overflow-y:auto;
+padding:20px 16px 32px}
+html[data-nav-collapsed="1"] .side-nav h2,
+html[data-nav-collapsed="1"] .side-nav details,
+html[data-nav-collapsed="1"] .side-nav>a{display:block}
+html[data-nav-collapsed="1"] .side-nav h2{display:block}
+.side-nav .rail-toggle{display:none}}
+
+/* --- Mobile/tablet polish: phone <=640, tablet 641-1024 --- */
+html,body{overflow-x:clip}
+.nav-burger{display:none;font:inherit;font-size:18px;line-height:1;
+color:var(--text);background:var(--surface);
+border:1px solid var(--border);border-radius:8px;padding:8px 12px;
+cursor:pointer;min-width:44px;min-height:44px}
+@media (min-width:641px) and (max-width:1024px){
+.layout{grid-template-columns:240px minmax(0,1fr);gap:24px;
+padding:28px 20px 64px}
+.toc{display:none}
+article{max-width:none}
+html[data-nav-collapsed="1"] .layout{
+grid-template-columns:38px minmax(0,1fr)}
+html[data-toc-collapsed="1"] .layout{
+grid-template-columns:240px minmax(0,1fr)}
+html[data-nav-collapsed="1"][data-toc-collapsed="1"] .layout{
+grid-template-columns:38px minmax(0,1fr)}
+.side-nav{font-size:13px}
+.top-nav{gap:12px;font-size:13px}
+.header-search{max-width:280px}
+article pre{font-size:13px}}
+@media (max-width:900px){
+body.nav-open{overflow:hidden}
+.side-nav{width:min(320px,86vw);touch-action:pan-y}}
+@media (max-width:640px){
+body{font-size:15px;line-height:1.8}
+.site-header{position:relative;flex-wrap:wrap;gap:8px 10px;
+padding:8px 14px}
+.brand-badge{display:none}
+.nav-burger{display:inline-flex;align-items:center;
+justify-content:center;margin-left:auto}
+.header-search{order:3;flex-basis:100%;max-width:none;margin:0}
+.top-nav{display:none;position:absolute;top:100%;right:10px;z-index:50;
+flex-direction:column;align-items:stretch;gap:2px;min-width:200px;
+margin-left:0;padding:8px;background:var(--bg);
+border:1px solid var(--border);border-radius:12px;
+box-shadow:0 12px 32px rgba(0,0,0,.18);white-space:normal;
+overflow:visible}
+body.menu-open .top-nav{display:flex}
+.top-nav a,.top-nav button{display:flex;align-items:center;
+min-height:44px;padding:8px 12px;border-radius:8px;font-size:14.5px}
+.menu-toggle{min-height:44px;padding:8px 14px}
+.layout{padding:20px 14px 48px}
+article h1{font-size:23px;line-height:1.4}
+article h2{font-size:19px;margin:32px 0 12px}
+article h3{font-size:16px}
+article pre{font-size:12.5px;line-height:1.65;padding:13px 14px;
+overflow-x:auto;-webkit-overflow-scrolling:touch}
+.code-head{padding:4px 6px 4px 14px}
+.code-run,.code-copy{min-height:40px;padding:8px 14px;font-size:13.5px}
+.table-wrap{-webkit-overflow-scrolling:touch}
+article table{min-width:520px}
+.side-nav a,.side-nav summary{min-height:40px;display:flex;
+align-items:center}
+.pager{grid-template-columns:1fr;gap:10px}
+.crumb{word-break:break-all}}
 """
 
 _DOC_JS = """
@@ -992,6 +1323,7 @@ function apply(){
     var v=STR[lang][el.getAttribute('data-i18n')];if(v)el.textContent=v;});
   document.querySelectorAll('[data-i18n-ph]').forEach(function(el){
     var v=STR[lang][el.getAttribute('data-i18n-ph')];if(v)el.placeholder=v;});
+  if(typeof railLabels==='function')railLabels();
   var lb=document.getElementById('lang-toggle');
   if(lb)lb.textContent=STR[lang].lang;
   var tb=document.getElementById('theme-toggle');
@@ -1117,8 +1449,13 @@ function loadPyodideOnce(){
   }
   return pyodidePromise;
 }
-var BROWSER_PKGS={pydantic:'pydantic',httpx:'httpx',fastapi:'fastapi',
-starlette:'starlette',sqlalchemy:'sqlalchemy'};
+// fastapi/starlette are never micropip-installed (no wasm wheels
+// for their dependency chain); a minimal stub is injected into
+// sys.modules instead. pydantic has wasm wheels, stub is fallback.
+var BROWSER_PKGS={pydantic:'pydantic',httpx:'httpx',
+sqlalchemy:'sqlalchemy'};
+var FASTAPI_STUB=__FASTAPI_STUB__;
+var PYDANTIC_STUB=__PYDANTIC_STUB__;
 // Snippet scaffold: uses app/router (e.g. @app.get) but never defines
 // it, so it depends on definitions earlier in the text. Instead of
 // refusing to run, auto-prepend the missing definitions (fresh
@@ -1204,18 +1541,23 @@ document.querySelectorAll('.code-run').forEach(function(btn){
       var py=await loadPyodideOnce();
       var wanted=Object.keys(BROWSER_PKGS).filter(function(m){
         return new RegExp('(^|\\n)\\s*(import|from)\\s+'+m+'\\b').test(code);});
-      // Scaffold needs fastapi (which pulls in pydantic/starlette).
-      if(missing.length&&wanted.indexOf('fastapi')<0)wanted.push('fastapi');
+      var needsStub=missing.length>0||
+        /(^|\\n)\\s*(import|from)\\s+(fastapi|starlette)\\b/.test(code);
+      var pydanticStub=false;
       if(wanted.length){
         await py.loadPackage('micropip');
         var micropip=py.pyimport('micropip');
         for(var i=0;i<wanted.length;i++){
           try{await micropip.install(BROWSER_PKGS[wanted[i]]);}
-          catch(e){out.classList.add('error');
+          catch(e){
+            if(wanted[i]==='pydantic'){pydanticStub=true;continue;}
+            out.classList.add('error');
             out.textContent=STR[lang].needsLocal+' ('+wanted[i]+')';
             btn.disabled=false;btn.textContent=STR[lang].run;return;}
         }
       }
+      if(needsStub)await py.runPythonAsync(FASTAPI_STUB);
+      if(pydanticStub)await py.runPythonAsync(PYDANTIC_STUB);
       var buf=[];
       py.setStdout({batched:function(line){buf.push(line);}});
       py.setStderr({batched:function(line){buf.push(line);}});
@@ -1244,7 +1586,136 @@ document.querySelectorAll('.code-run').forEach(function(btn){
     btn.disabled=false;btn.textContent=STR[lang].run;
   });
 });
+// Collapsible sidebars: whole-column state + group/level folding,
+// all remembered in localStorage. Column state also lives on <html>
+// dataset (set pre-paint by the head script) to avoid layout flash.
+function railLabels(){
+  var nb=document.getElementById('nav-collapse');
+  if(nb){var nc=document.documentElement.dataset.navCollapsed==='1';
+    nb.textContent=nc?'»':'«';
+    nb.title=nc?STR[lang].expandNav:STR[lang].collapseNav;
+    nb.setAttribute('aria-label',nb.title);
+    nb.setAttribute('aria-expanded',nc?'false':'true');}
+  var tb2=document.getElementById('toc-collapse');
+  if(tb2){var tc=document.documentElement.dataset.tocCollapsed==='1';
+    tb2.textContent=tc?'«':'»';
+    tb2.title=tc?STR[lang].expandToc:STR[lang].collapseToc;
+    tb2.setAttribute('aria-label',tb2.title);
+    tb2.setAttribute('aria-expanded',tc?'false':'true');}
+}
+function toggleRail(attr,key){
+  var on=document.documentElement.dataset[attr]==='1';
+  if(on)delete document.documentElement.dataset[attr];
+  else document.documentElement.dataset[attr]='1';
+  try{localStorage.setItem(key,on?'0':'1');}catch(e){}
+  railLabels();
+}
+var navRail=document.getElementById('nav-collapse');
+if(navRail)navRail.onclick=function(){
+  toggleRail('navCollapsed','workbench-nav-collapsed');};
+var tocRail=document.getElementById('toc-collapse');
+if(tocRail)tocRail.onclick=function(){
+  toggleRail('tocCollapsed','workbench-toc-collapsed');};
+// Left nav groups: remember open/closed per group label; the group
+// containing the current page always starts open.
+(function(){
+  var saved={};
+  try{saved=JSON.parse(localStorage.getItem(
+    'workbench-nav-groups')||'{}');}catch(e){}
+  var restoring=true;
+  document.querySelectorAll('.side-nav details').forEach(function(d){
+    var sum=d.querySelector(':scope > summary');
+    if(!sum)return;
+    var key=sum.textContent.trim();
+    if(!d.querySelector('a.active')&&key in saved)d.open=!!saved[key];
+    d.addEventListener('toggle',function(){
+      if(restoring)return;
+      saved[key]=d.open;
+      try{localStorage.setItem('workbench-nav-groups',
+        JSON.stringify(saved));}catch(e){}
+    });
+  });
+  restoring=false;
+})();
+// Right TOC: level-2 entries fold their level-3 children,
+// remembered per page + heading.
+(function(){
+  var items=[].slice.call(document.querySelectorAll('.toc li'));
+  if(!items.length)return;
+  var saved={};
+  try{saved=JSON.parse(localStorage.getItem(
+    'workbench-toc-folds')||'{}');}catch(e){}
+  function childrenOf(idx){
+    var out=[];
+    for(var j=idx+1;j<items.length;j++){
+      if(items[j].classList.contains('lvl3'))out.push(items[j]);
+      else break;
+    }
+    return out;
+  }
+  items.forEach(function(li,idx){
+    if(!li.classList.contains('lvl2'))return;
+    var kids=childrenOf(idx);
+    if(!kids.length)return;
+    li.classList.add('has-fold');
+    var link=li.querySelector('a');
+    var key=location.pathname+'#'+(link?
+      link.getAttribute('href').slice(1):idx);
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='toc-fold';btn.textContent='▾';
+    btn.setAttribute('aria-label',STR[lang].collapseToc);
+    li.insertBefore(btn,li.firstChild);
+    function setFolded(folded){
+      li.classList.toggle('folded',folded);
+      kids.forEach(function(k){
+        k.classList.toggle('toc-hidden',folded);});
+      btn.setAttribute('aria-expanded',folded?'false':'true');
+    }
+    setFolded(!!saved[key]);
+    btn.onclick=function(){
+      var folded=!li.classList.contains('folded');
+      setFolded(folded);saved[key]=folded;
+      try{localStorage.setItem('workbench-toc-folds',
+        JSON.stringify(saved));}catch(e){}
+    };
+  });
+})();
+railLabels();
+
+// Mobile hamburger: top nav collapses into a dropdown panel.
+var burger=document.getElementById('nav-burger');
+if(burger){
+  burger.onclick=function(){
+    var open=document.body.classList.toggle('menu-open');
+    burger.setAttribute('aria-expanded',open?'true':'false');};
+  document.querySelectorAll('.top-nav a').forEach(function(a){
+    a.addEventListener('click',function(){
+      document.body.classList.remove('menu-open');});});
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('.site-header'))
+      document.body.classList.remove('menu-open');});
+}
+// Doc drawer gestures (phone/tablet): swipe from the left edge to
+// open, swipe left on the drawer/overlay to close.
+(function(){
+  var startX=null,startY=null;
+  document.addEventListener('touchstart',function(e){
+    if(innerWidth>900)return;
+    var t=e.touches[0];startX=t.clientX;startY=t.clientY;
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(innerWidth>900||startX===null)return;
+    var t=e.changedTouches[0];
+    var dx=t.clientX-startX,dy=t.clientY-startY;
+    if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6){
+      if(dx>0&&startX<28)document.body.classList.add('nav-open');
+      else if(dx<0)document.body.classList.remove('nav-open');
+    }
+    startX=null;
+  },{passive:true});
+})();
 apply();
+railLabels();
 })();
 """
 
@@ -1389,7 +1860,9 @@ def _nav_html(tree: list[_NavNode], current_page: str, up: str) -> str:
     items = "".join(render(node) for node in tree)
     return (
         '<aside class="side-nav" id="side-nav">'
-        '<h2 data-i18n="nav">文档导航</h2>'
+        '<div class="side-head"><h2 data-i18n="nav">文档导航</h2>'
+        '<button class="rail-toggle" id="nav-collapse" type="button"'
+        ' aria-controls="side-nav">«</button></div>'
         f"{items}</aside>"
     )
 
@@ -1415,7 +1888,10 @@ def _page_html(
         if level >= 2
     )
     toc_html = (
-        f'<aside class="toc"><h2 data-i18n="toc">本页目录</h2>'
+        '<aside class="toc" id="toc"><div class="toc-head">'
+        '<h2 data-i18n="toc">本页目录</h2>'
+        '<button class="rail-toggle" id="toc-collapse" type="button"'
+        ' aria-controls="toc">»</button></div>'
         f"<ul>{toc_items}</ul></aside>"
         if toc_items
         else '<aside class="toc"></aside>'
@@ -1433,8 +1909,13 @@ def _page_html(
 
     import json
 
-    js = _DOC_JS.replace(
-        "__STRINGS__", json.dumps(_CHROME_STRINGS, ensure_ascii=False)
+    js = (
+        _DOC_JS.replace(
+            "__STRINGS__",
+            json.dumps(_CHROME_STRINGS, ensure_ascii=False),
+        )
+        .replace("__FASTAPI_STUB__", json.dumps(_FASTAPI_STUB))
+        .replace("__PYDANTIC_STUB__", json.dumps(_PYDANTIC_STUB))
     )
     is_arch = source_rel == "docs/architecture.md"
     notes_current = "" if is_arch else ' aria-current="page"'
@@ -1472,7 +1953,8 @@ def _page_html(
     <input id="site-search" name="q" type="search" data-i18n-ph="searchPh"
       placeholder="搜清单、知识点、文档…（ / ）" autocomplete="off" aria-label="搜索学习内容">
   </form>
-  <nav class="top-nav">
+  <button class="nav-burger" id="nav-burger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="top-nav">☰</button>
+  <nav class="top-nav" id="top-nav">
     <a href="{up}mindmap/" data-i18n="mindmap">思维导图</a>
     <a href="{up}docs/learning/README.html" data-i18n="notes"{notes_current}>学习笔记</a>
     <a href="{up}board/" data-i18n="board">项目看板</a>
