@@ -5,9 +5,9 @@
 
   // --- Language (default Chinese, remembered) ---
   const STRINGS = {
-    zh: {badge:"学习台",navMindmap:"学习思维导图",navNotes:"学习笔记",navBoard:"项目看板",boardEyebrow:"12 周计划 · 已完成",navChecklist:"学习清单",navArch:"架构",navRepo:"仓库",
+    zh: {badge:"学习台",navMindmap:"思维导图",navNotes:"学习笔记",navBoard:"项目看板",boardEyebrow:"12 周计划 · 已完成",navArch:"架构",navRepo:"仓库",
       searchPh:"搜清单、知识点、文档…（ / ）",eyebrow:"FastAPI 学习 · 阶段 0 进行中",title:"FastAPI 学习入口",
-      tagline:"十二周建成可测试的 FastAPI Agent，现在从这里学透它。",openMindmap:"打开学习思维导图",githubRepo:"GitHub 仓库",
+      tagline:"十二周建成可测试的 FastAPI Agent，现在从这里学透它。",openMindmap:"打开思维导图",githubRepo:"GitHub 仓库",
       statTasks:"任务进度",tasksDone:"{a}/{b} 个任务完成",statWeeks:"周里程碑",weeksDone:"周已完成",statTests:"测试",
       testsPassing:"最新全量测试通过",statLearn:"学习进度",learnDone:"清单勾选 · {a}%",
       today:"今日任务",todaySub:"阶段 0 三块先行，学完进阶段 1",stages:"学习阶段",stagesSub:"点阶段看计划与材料",
@@ -23,7 +23,7 @@
       showing:"显示 {a} / {b} 周",searchNone:"没有找到，换个关键词试试",
       searchCount:"索引 {a} 条 · 显示前 {b} 条",dark:"深色",light:"浅色",
       kinds:{"主题":"主题","清单项":"清单项","子知识点":"子知识点","文档":"文档"}},
-    en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navBoard:"Project board",boardEyebrow:"12-week plan · completed",navChecklist:"Checklist",navArch:"Architecture",navRepo:"Repository",
+    en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navBoard:"Project board",boardEyebrow:"12-week plan · completed",navArch:"Architecture",navRepo:"Repository",
       searchPh:"Search checklist, topics, docs… ( / )",eyebrow:"FastAPI learning · Stage 0 in progress",title:"FastAPI Learning Hub",
       tagline:"A testable FastAPI Agent built across twelve focused engineering weeks — now learn it end to end.",
       openMindmap:"Open the mindmap",githubRepo:"GitHub repository",
