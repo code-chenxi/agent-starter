@@ -12,8 +12,17 @@
 :root{--bg:#fafafa;--surface:#fff;--text:#18181b;--muted:#71717a;--border:#e4e4e7;--shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.06);--grid:#e9e9ec}
 [data-theme=dark]{--bg:#09090b;--surface:#18181b;--text:#fafafa;--muted:#a1a1aa;--border:#27272a;--shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.35);--grid:#1c1c1f}
 *{box-sizing:border-box}body{margin:0;font-family:"JetBrains Mono","Noto Sans SC","PingFang SC","Microsoft YaHei",ui-monospace,monospace;background:var(--bg);color:var(--text);overflow:hidden}
-header{position:fixed;inset:0 0 auto 0;height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);z-index:10}
-header h1{font-size:15px;font-weight:600;margin:0}header .sub{font-size:12px;color:var(--muted)}
+.site-header{position:fixed;inset:0 0 auto 0;min-height:56px;display:flex;align-items:center;gap:20px;padding:0 20px;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);z-index:10}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:15px;color:var(--text);text-decoration:none;white-space:nowrap}
+.brand-mark{display:inline-grid;width:28px;height:28px;place-items:center;border-radius:7px;color:var(--bg);background:var(--text);font-size:11px;font-weight:700}
+.brand-badge{padding:2px 8px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:11px;font-weight:500}
+.header-search{flex:1;max-width:420px;margin:0 auto}
+.header-search input{width:100%;min-height:36px;font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
+.top-nav{display:flex;align-items:center;gap:20px;font-size:14px;font-weight:500;white-space:nowrap}
+.top-nav a{color:var(--muted);text-decoration:none}
+.top-nav a:hover{color:var(--text)}
+.top-nav a[aria-current="page"]{color:var(--text);font-weight:700}
+#tabs .sub{font-size:12px;color:var(--muted);white-space:nowrap}
 .spacer{flex:1}
 button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;box-shadow:var(--shadow)}
 button:hover{border-color:var(--muted)}
@@ -42,18 +51,33 @@ path.edge{fill:none;stroke-width:1.8;opacity:.55}
 #panel h2{font-size:14px;margin:0 0 6px}#panel p{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.6}
 #panel a{display:inline-block;font-size:13px;padding:7px 14px;border-radius:8px;background:var(--text);color:var(--bg);text-decoration:none}
 .hint{position:fixed;left:16px;bottom:16px;font-size:12px;color:var(--muted);z-index:10;background:color-mix(in srgb,var(--surface) 85%,transparent);padding:6px 10px;border-radius:8px;border:1px solid var(--border)}
-@media(max-width:640px){header .sub{display:none}.hint{display:none}}
+@media(max-width:1100px){.brand-badge,.header-search{display:none}.top-nav{gap:12px;font-size:12.5px}}@media(max-width:640px){#tabs .sub{display:none}.hint{display:none}}
+*{scrollbar-width:thin;scrollbar-color:rgba(120,120,130,.35) transparent}
+*::-webkit-scrollbar{width:6px;height:6px}
+*::-webkit-scrollbar-thumb{background:rgba(120,120,130,.3);border-radius:3px}
+*::-webkit-scrollbar-thumb:hover{background:rgba(120,120,130,.55)}
+*::-webkit-scrollbar-track{background:transparent}
 </style>
 </head>
 <body>
-<header><h1>FastAPI 学习清单</h1><span class="sub">思维导图 · 阶段 0–4 · ⭐ 必学</span><div class="spacer"></div>
-<a class="nav-link" id="notes" href="../docs/learning/README.html">学习笔记</a><a class="nav-link" id="board" href="../board/">项目看板</a><button id="expand">展开全部</button><button id="collapse">收起</button><button id="fit">适应屏幕</button><button id="lang-toggle" type="button" aria-label="Switch language">EN</button><button id="theme">深色</button></header>
-<div id="tabs" role="tablist">
+<header class="site-header">
+<a class="brand" href="../"><span class="brand-mark">AS</span><span>agent-starter</span><span class="brand-badge" id="badge">学习台</span></a>
+<form class="header-search" action="../index.html" method="get" role="search"><input id="site-search" name="q" type="search" placeholder="搜清单、知识点、文档…" autocomplete="off" aria-label="搜索学习内容"></form>
+<nav class="top-nav">
+<a href="./" id="nav-mindmap" aria-current="page">学习思维导图</a>
+<a href="../docs/learning/README.html" id="notes">学习笔记</a>
+<a href="../board/" id="board">项目看板</a>
+<a href="../docs/learning/fastapi-prerequisites.html" id="nav-checklist">学习清单</a>
+<a href="../docs/architecture.html" id="nav-arch">架构</a>
+<a href="https://github.com/code-chenxi/agent-starter" id="nav-repo">仓库</a>
+<button id="lang-toggle" type="button" aria-label="Switch language">EN</button>
+<button id="theme" type="button">深色</button>
+</nav></header>
+<div id="tabs" role="tablist"><span class="sub">思维导图 · 阶段 0–4 · ⭐ 必学</span><span class="sep"></span>
 <button data-view="big" class="view-tab active">大思维导图</button>
 <button data-view="stage" class="view-tab">阶段思维导图</button>
 <button data-view="week" class="view-tab">按周思维导图</button>
-<span class="sep" id="stage-sep" hidden></span>
-<span id="stage-tabs" hidden></span>
+<span class="sep" id="stage-sep" hidden></span><span id="stage-tabs" hidden></span><span class="spacer"></span><button id="expand">展开全部</button><button id="collapse">收起</button><button id="fit">适应屏幕</button>
 </div>
 <div id="canvas"><div id="world"><svg id="edges"></svg><div id="nodes"></div></div></div>
 <div id="panel"><h2 id="p-title"></h2><p id="p-desc"></p><a id="p-link" target="_blank" rel="noreferrer">打开对应文档</a></div>
@@ -125,11 +149,16 @@ if(mode==='big'){ROOT=DATA;setOpen(ROOT,3)}
 else if(mode==='stage'){ROOT=DATA.children[stageIdx];setOpen(ROOT,2)}
 else{ROOT=WEEK;setOpen(ROOT,2)}
 COLX=columns(ROOT);render();
-if(mode==='big')fit();else{view={x:36,y:20,k:1};apply()}}
+if(mode==='big')fit();else initialView()}
 const stageTabs=document.getElementById('stage-tabs');
 DATA.children.forEach((st,i)=>{const b=document.createElement('button');b.className='stage-tab';b.dataset.stage=i;
 b.textContent='阶段 '+i;b.onclick=()=>switchView('stage',i);stageTabs.appendChild(b)});
 document.querySelectorAll('.view-tab').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+function initialView(){const{vis}=layout();const w=canvas.clientWidth,h=canvas.clientHeight;
+const contentW=Math.max(...vis.map(n=>n.x+n.w));
+view.k=Math.max(.62,Math.min(1.3,(w-64)/contentW));
+view.x=contentW*view.k<=w-32?(w-contentW*view.k)/2:16;
+view.y=h/2-ROOT.y*view.k;apply()}
 let drag=null;
 canvas.onpointerdown=e=>{if(e.target.closest('.node'))return;drag={x:e.clientX-view.x,y:e.clientY-view.y};canvas.classList.add('dragging');canvas.setPointerCapture(e.pointerId)};
 canvas.onpointermove=e=>{if(drag){view.x=e.clientX-drag.x;view.y=e.clientY-drag.y;apply()}};
@@ -140,12 +169,12 @@ document.getElementById('expand').onclick=()=>{(function o(n){n.open=true;(n.chi
 document.getElementById('collapse').onclick=()=>{switchView(mode,stageIdx)};
 document.getElementById('fit').onclick=fit;
 document.getElementById('theme').onclick=e=>{const h=document.documentElement;const dark=h.dataset.theme!=='dark';h.dataset.theme=dark?'dark':'light';e.target.textContent=dark?MM[mlang].light:MM[mlang].dark};
-const MM={zh:{expand:'展开全部',collapse:'收起',fit:'适应屏幕',dark:'深色',light:'浅色',sub:'思维导图 · 阶段 0–4 · ⭐ 必学',hint:'拖动画布 · 滚轮缩放 · 点 + 展开子知识点 · 点节点看说明',open:'打开对应文档',notes:'学习笔记',board:'项目看板',views:['大思维导图','阶段思维导图','按周思维导图'],stage:'阶段 '},
-en:{expand:'Expand all',collapse:'Collapse',fit:'Fit screen',dark:'Dark',light:'Light',sub:'Mindmap · Stages 0–4 · ⭐ must-learn',hint:'Drag to pan · scroll to zoom · click + for sub-topics · click a node for details',open:'Open document',notes:'Notes',board:'Project board',views:['Full mindmap','By stage','By week'],stage:'Stage '}};
+const MM={zh:{expand:'展开全部',collapse:'收起',fit:'适应屏幕',dark:'深色',light:'浅色',sub:'思维导图 · 阶段 0–4 · ⭐ 必学',hint:'拖动画布 · 滚轮缩放 · 点 + 展开子知识点 · 点节点看说明',open:'打开对应文档',notes:'学习笔记',board:'项目看板',mindmap:'学习思维导图',checklist:'学习清单',arch:'架构',repo:'仓库',badge:'学习台',searchPh:'搜清单、知识点、文档…',views:['大思维导图','阶段思维导图','按周思维导图'],stage:'阶段 '},
+en:{expand:'Expand all',collapse:'Collapse',fit:'Fit screen',dark:'Dark',light:'Light',sub:'Mindmap · Stages 0–4 · ⭐ must-learn',hint:'Drag to pan · scroll to zoom · click + for sub-topics · click a node for details',open:'Open document',notes:'Notes',board:'Project board',mindmap:'Mindmap',checklist:'Checklist',arch:'Architecture',repo:'Repository',badge:'Learning hub',searchPh:'Search checklist, topics, docs…',views:['Full mindmap','By stage','By week'],stage:'Stage '}};
 let mlang=localStorage.getItem('workbench-lang')==='en'?'en':'zh';
 function applyMlang(){const d=MM[mlang];document.getElementById('expand').textContent=d.expand;
 document.getElementById('collapse').textContent=d.collapse;document.getElementById('fit').textContent=d.fit;
-document.querySelector('header .sub').textContent=d.sub;document.querySelector('.hint').textContent=d.hint;
+document.querySelector('#tabs .sub').textContent=d.sub;document.getElementById('nav-mindmap').textContent=d.mindmap;document.getElementById('nav-checklist').textContent=d.checklist;document.getElementById('nav-arch').textContent=d.arch;document.getElementById('nav-repo').textContent=d.repo;document.getElementById('badge').textContent=d.badge;document.getElementById('site-search').placeholder=d.searchPh;document.querySelector('.hint').textContent=d.hint;
 document.getElementById('p-link').textContent=d.open;document.getElementById('notes').textContent=d.notes;document.getElementById('board').textContent=d.board;
 document.querySelectorAll('.view-tab').forEach((b,i)=>b.textContent=d.views[i]);
 document.querySelectorAll('.stage-tab').forEach((b,i)=>b.textContent=d.stage+i);
