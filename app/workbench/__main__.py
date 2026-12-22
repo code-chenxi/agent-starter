@@ -9,6 +9,7 @@ from pathlib import Path
 from app.workbench.docs_render import build_docs_site
 from app.workbench.build import (
     WorkbenchDataError,
+    build_board_html,
     build_workbench_html,
     load_workbench_data,
 )
@@ -52,6 +53,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(rendered, encoding="utf-8")
     print(f"generated {args.output}")
+    board = args.output.parent / "board" / "index.html"
+    board.parent.mkdir(parents=True, exist_ok=True)
+    board.write_text(
+        build_board_html(load_workbench_data(args.data)),
+        encoding="utf-8",
+    )
+    print(f"generated {board}")
     pages = build_docs_site()
     print(f"generated {pages} in-site doc pages")
     return 0
