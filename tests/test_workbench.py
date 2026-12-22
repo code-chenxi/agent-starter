@@ -317,8 +317,11 @@ def test_reading_progress_runner_and_mobile() -> None:
     root = Path(__file__).resolve().parents[1]
     app_js = (root / "docs/workbench/app.js").read_text(encoding="utf-8")
     styles = (root / "docs/workbench/styles.css").read_text(encoding="utf-8")
-    mindmap = (root / "docs/workbench/mindmap/index.html").read_text(
-        encoding="utf-8"
+    mindmap = "".join(
+        (root / f"docs/workbench/mindmap/{name}").read_text(
+            encoding="utf-8"
+        )
+        for name in ("index.html", "mindmap.css", "mindmap.js")
     )
     assert "continue-card" in app_js and "resume=1" in app_js
     assert ".continue-card" in styles
@@ -533,8 +536,11 @@ def test_mobile_tablet_breakpoints() -> None:
         encoding="utf-8"
     )
     app_js = (root / "docs/workbench/app.js").read_text(encoding="utf-8")
-    mindmap = (root / "docs/workbench/mindmap/index.html").read_text(
-        encoding="utf-8"
+    mindmap = "".join(
+        (root / f"docs/workbench/mindmap/{name}").read_text(
+            encoding="utf-8"
+        )
+        for name in ("index.html", "mindmap.css", "mindmap.js")
     )
     # Phone: hamburger panel, single column, touch targets.
     for css in (styles, _DOC_CSS, mindmap):
@@ -561,6 +567,7 @@ def test_search_keys_reading_time_and_checklist_sync() -> None:
     from app.workbench.build import _checklist_items
     from app.workbench.docs_render import (
         _CHROME_STRINGS,
+        _DOC_CSS,
         _DOC_JS,
         _Renderer,
         _reading_stats,
@@ -571,14 +578,20 @@ def test_search_keys_reading_time_and_checklist_sync() -> None:
     styles = (root / "docs/workbench/styles.css").read_text(
         encoding="utf-8"
     )
-    mindmap = (root / "docs/workbench/mindmap/index.html").read_text(
+    mindmap = "".join(
+        (root / f"docs/workbench/mindmap/{name}").read_text(
+            encoding="utf-8"
+        )
+        for name in ("index.html", "mindmap.css", "mindmap.js")
+    )
+    # Search keyboard navigation lives in shared search.js now.
+    search_js = (root / "docs/workbench/search.js").read_text(
         encoding="utf-8"
     )
-    # Search keyboard navigation: arrows, Enter, Esc, hover sync, "/".
-    assert "ArrowDown" in app_js and "ArrowUp" in app_js
-    assert "setActiveHit" in app_js and "mouseenter" in app_js
+    assert "ArrowDown" in search_js and "ArrowUp" in search_js
+    assert "setActiveHit" in search_js and "mouseenter" in search_js
     assert ".search-hit.is-active" in styles
-    assert "'/'" in _DOC_JS and "site-search" in _DOC_JS
+    assert "search-results" in _DOC_CSS
     # Reading time: Chinese chars at ~400/min, code blocks excluded.
     assert _reading_stats("你" * 800) == (800, 2)
     assert _reading_stats("```python\n" + "x " * 500 + "\n```") == (0, 1)
@@ -603,3 +616,107 @@ def test_search_keys_reading_time_and_checklist_sync() -> None:
     )
     assert 'data-check-key="0:0.4"' in body
     assert 'type="checkbox"' in body
+
+
+def test_code_playground_and_unified_search(tmp_path) -> None:
+    from pathlib import Path
+
+    from app.workbench.build import _search_index, load_workbench_data
+    from app.workbench.code_render import build_code_site, example_files
+    from app.workbench.docs_render import _CHROME_STRINGS, _DOC_CSS
+
+    root = Path(__file__).resolve().parents[1]
+    files = example_files()
+    assert len(files) == 128
+    assert [sum(1 for s, _ in files if s == stage) for stage in range(5)] == [
+        20, 52, 39, 9, 8,
+    ]
+    out = tmp_path / "code"
+    assert build_code_site(out_root=out) == 128
+    pages = sorted(out.rglob("*.html"))
+    assert len(pages) == 129  # index + one page per file
+    index_page = (out / "index.html").read_text(encoding="utf-8")
+    assert index_page.count('class="code-card"') == 128
+    assert 'data-i18n="codeTitle"' in index_page
+    sample = (out / "stage0/09_decorators.html").read_text(encoding="utf-8")
+    assert 'class="language-python"' in sample
+    assert sample.count('class="code-run"') == 1
+    assert sample.count('class="code-copy"') == 1
+    assert "tok-" in sample  # highlighted
+    assert 'src="../../search.js" data-root="../../"' in sample
+    assert "code" in _CHROME_STRINGS["zh"]
+    assert ".code-grid" in _DOC_CSS and ".search-results" in _DOC_CSS
+
+    # Unified search: shared script + index on every page type, fuzzy
+    # dropdown in place instead of submitting to the homepage.
+    search_js = (root / "docs/workbench/search.js").read_text(
+        encoding="utf-8"
+    )
+    for token in ("ArrowDown", "ArrowUp", "setActiveHit", "mouseenter",
+                  "subsequence", "search-index.json", "data-root",
+                  "workbench-lang"):
+        assert token in search_js, token
+    app_js = (root / "docs/workbench/app.js").read_text(encoding="utf-8")
+    assert "navCode" in app_js and "ArrowDown" not in app_js
+    mindmap = "".join(
+        (root / f"docs/workbench/mindmap/{name}").read_text(
+            encoding="utf-8"
+        )
+        for name in ("index.html", "mindmap.css", "mindmap.js")
+    )
+    assert 'id="search-results"' in mindmap
+    assert 'src="../search.js" data-root="../"' in mindmap
+    assert 'action="../index.html"' not in mindmap
+    assert 'href="../code/"' in mindmap
+    from app.workbench.docs_render import _page_html, _build_nav_tree
+
+    doc_page = _page_html(
+        title="T", body="<h1>T</h1>", toc=[],
+        source_rel="docs/learning/README.md",
+        prev_page=None, next_page=None, nav_tree=[],
+    )
+    assert 'id="search-results"' in doc_page
+    assert 'search.js" data-root="../../"' in doc_page
+    assert 'href="../../code/"' in doc_page
+    assert 'action="../index.html"' not in doc_page
+
+    # Search index: mindmap nodes + docs + code files, all in-site.
+    data = load_workbench_data(root / "docs/workbench/progress.json")
+    entries = _search_index(data)
+    kinds = {}
+    for entry in entries:
+        kinds[entry["k"]] = kinds.get(entry["k"], 0) + 1
+    assert kinds["代码"] == 128
+    assert kinds["清单项"] == 123
+    assert kinds["子知识点"] >= 686
+    assert all("github.com" not in entry["u"] for entry in entries)
+    assert all(entry["u"].startswith("./") for entry in entries)
+
+
+def test_mindmap_split_assets_and_expand_collapse() -> None:
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    mindmap_dir = root / "docs/workbench/mindmap"
+    index = (mindmap_dir / "index.html").read_text(encoding="utf-8")
+    # Split assets, URL unchanged, no data/CSS/JS piled into the HTML.
+    assert len(index) < 6000
+    assert 'href="./mindmap.css"' in index
+    assert 'src="./data.js"' in index
+    assert 'src="./mindmap.js"' in index
+    assert "const DATA=" not in index
+    data = (mindmap_dir / "data.js").read_text(encoding="utf-8")
+    assert data.startswith("const DATA=")
+    assert "const WEEK=" in data
+    css = (mindmap_dir / "mindmap.css").read_text(encoding="utf-8")
+    assert ".node" in css and ".search-results" in css
+    js = (mindmap_dir / "mindmap.js").read_text(encoding="utf-8")
+    # Node clicks must not be swallowed by canvas pointer capture:
+    # the node guard runs before setPointerCapture.
+    guard = js.index("closest('.node')")
+    capture = js.index("setPointerCapture")
+    assert guard < capture
+    # Expand-all fits the view; collapse resets via switchView.
+    assert "render();fit()}" in js
+    assert "switchView(mode,stageIdx)" in js
+    assert "n.open=!n.open;render()" in js

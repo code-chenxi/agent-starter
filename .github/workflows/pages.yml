@@ -9,6 +9,7 @@ on:
       - "app/workbench/**"
       - "docs/workbench/**"
       - "docs/**/*.md"
+      - "examples/**/*.py"
       - "tests/test_workbench.py"
       - "tests/test_workbench_assets.py"
       - "pyproject.toml"
