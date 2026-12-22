@@ -173,9 +173,9 @@ def _github_url(data: WorkbenchData, suffix: str) -> str:
     return f"https://github.com/{data.project.repository}/{suffix}"
 
 
-def _doc_url(md_relpath: str) -> str:
-    """In-site URL (relative to workbench root) for a docs Markdown file."""
-    return "./" + quote(doc_page_relpath(md_relpath))
+def _doc_url(md_relpath: str, prefix: str = "./") -> str:
+    """In-site URL for a docs Markdown file, relative to ``prefix``."""
+    return prefix + quote(doc_page_relpath(md_relpath))
 
 
 def _link(
@@ -226,11 +226,13 @@ def _task_item(data: WorkbenchData, task: TaskProgress) -> str:
         </li>"""
 
 
-def _week_card(data: WorkbenchData, week: WeekProgress) -> str:
+def _week_card(
+    data: WorkbenchData, week: WeekProgress, prefix: str = "./"
+) -> str:
     complete_tasks = sum(
         task.status == "completed" for task in week.tasks
     )
-    weekly_doc = _doc_url(week.doc)
+    weekly_doc = _doc_url(week.doc, prefix)
     milestone = (
         _link(
             _github_url(data, f"milestone/{week.milestone}"),
@@ -351,7 +353,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
   <script src="./app.js?v={_asset_version('app.js')}" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#weeks">Skip to weekly milestones</a>
+  <a class="skip-link" href="#top">Skip to content</a>
   <div class="page-shell">
     <header class="site-header">
       <a class="brand" href="#top" aria-label="{html.escape(data.project.name)} home">
@@ -366,6 +368,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
       <nav class="top-nav" aria-label="Project links">
         <a href="./mindmap/" data-i18n="navMindmap">学习思维导图</a>
         <a href="./docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
+        <a href="./board/" data-i18n="navBoard">项目看板</a>
         <a href="{html.escape('./docs/learning/fastapi-prerequisites.html', quote=True)}" data-i18n="navChecklist">学习清单</a>
         <a href="{html.escape('./docs/architecture.html', quote=True)}" data-i18n="navArch">架构</a>
         <a href="{html.escape(repository_url, quote=True)}" data-i18n="navRepo">仓库</a>
@@ -446,8 +449,79 @@ def build_workbench_html(data: WorkbenchData) -> str:
         </a>
       </section>
 
-      <details class="weeks-details">
-      <summary data-i18n="weeksBoard">12 周项目看板（已完成 · 次要区）</summary>
+      <noscript>
+        <p class="noscript-note">All milestone content is visible without JavaScript. Search and filters require it.</p>
+      </noscript>
+    </main>
+
+    <footer class="site-footer">
+      <p>Updated {data.project.updated.isoformat()} · Static page generated from <code>docs/workbench/progress.json</code>.</p>
+      <a href="{html.escape(repository_url, quote=True)}">code-chenxi/agent-starter</a>
+    </footer>
+  </div>
+  <script type="application/json" id="search-index">{search_json}</script>
+</body>
+</html>
+"""
+
+
+def build_board_html(data: WorkbenchData) -> str:
+    """Standalone 12-week project board page (served at /board/)."""
+    total_weeks = len(data.weeks)
+    cards = "".join(
+        _week_card(data, week, prefix="../") for week in data.weeks
+    )
+    repository_url = _github_url(data, "").rstrip("/")
+    search_entries = [
+        {**entry, "u": "../" + entry["u"][2:]
+         if entry["u"].startswith("./") else entry["u"]}
+        for entry in _search_index(data)
+    ]
+    search_json = json.dumps(
+        search_entries, ensure_ascii=False, separators=(",", ":")
+    ).replace("</", "<\\/")
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{html.escape(data.project.name)} · 项目看板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css?v={_asset_version('styles.css')}">
+  <script src="../app.js?v={_asset_version('app.js')}" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="../" aria-label="{html.escape(data.project.name)} home">
+        <span class="brand-mark" aria-hidden="true">AS</span>
+        <span>{html.escape(data.project.name)}</span>
+        <span class="brand-badge" data-i18n="badge">学习台</span>
+      </a>
+      <div class="header-search">
+        <input id="site-search" type="search" placeholder="搜清单、知识点、文档…（ / ）" data-i18n-ph="searchPh" autocomplete="off" aria-label="搜索学习内容">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <nav class="top-nav" aria-label="Project links">
+        <a href="../mindmap/" data-i18n="navMindmap">学习思维导图</a>
+        <a href="../docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
+        <a href="./" data-i18n="navBoard" aria-current="page">项目看板</a>
+        <a href="../docs/learning/fastapi-prerequisites.html" data-i18n="navChecklist">学习清单</a>
+        <a href="../docs/architecture.html" data-i18n="navArch">架构</a>
+        <a href="{html.escape(repository_url, quote=True)}" data-i18n="navRepo">仓库</a>
+        <button id="lang-toggle" class="theme-toggle" type="button" aria-label="Switch language">EN</button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>
+      </nav>
+    </header>
+    <main id="top">
+      <section class="hero" aria-labelledby="board-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span><span data-i18n="boardEyebrow">12 周计划 · 已完成</span></p>
+          <h1 id="board-title" data-i18n="weeksBoard">项目看板</h1>
+        </div>
+      </section>
       <section class="toolbar" aria-label="Filter milestones">
         <label class="filter-field">
           <span data-i18n="status">状态</span>
@@ -460,16 +534,13 @@ def build_workbench_html(data: WorkbenchData) -> str:
         </label>
         <p id="filter-count" class="filter-count" aria-live="polite">Showing {total_weeks} weeks</p>
       </section>
-
       <section id="weeks" class="week-list" aria-label="Weekly milestones">{cards}
       </section>
       <p id="empty-state" class="empty-state" hidden data-i18n="noMatch">没有符合筛选的周。</p>
-      </details>
       <noscript>
         <p class="noscript-note">All milestone content is visible without JavaScript. Search and filters require it.</p>
       </noscript>
     </main>
-
     <footer class="site-footer">
       <p>Updated {data.project.updated.isoformat()} · Static page generated from <code>docs/workbench/progress.json</code>.</p>
       <a href="{html.escape(repository_url, quote=True)}">code-chenxi/agent-starter</a>

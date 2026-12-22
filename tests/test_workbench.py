@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from app.workbench import (
     WorkbenchData,
     WorkbenchDataError,
+    build_board_html,
     build_workbench_html,
     load_workbench_data,
 )
@@ -36,12 +37,16 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
     second = build_workbench_html(data)
 
     assert first == second
+    # The 12-week board lives on its own page now, not the homepage.
+    assert "weeks-details" not in first
+    assert 'href="./board/"' in first
+    board = build_board_html(data)
     for number in range(1, 13):
-        assert f"Week {number}" in first
-    assert "W01-T01" in first
-    assert "W12-T05" in first
-    assert "Issue #169" in first
-    assert "PR #173" in first
+        assert f"Week {number}" in board
+    assert "W01-T01" in board
+    assert "W12-T05" in board
+    assert "Issue #169" in board
+    assert "PR #173" in board
     # Assets carry a content-hash version so a browser cache can
     # never pair new HTML with a stale app.js (dead language toggle).
     assert re.search(r'href="\./styles\.css\?v=[0-9a-f]{10}"', first)
@@ -60,10 +65,11 @@ def test_generated_summary_counts_tasks_completion_and_latest_tests():
     assert "12/12" in rendered
     assert ">1176<" in rendered
     assert "latest tests passing" in rendered
-    # Week 12 historical record stays untouched.
-    assert "<strong>370</strong> tests passed" in rendered
+    # Week 12 historical record stays untouched (on the board page).
+    board = build_board_html(load_workbench_data(DATA_PATH))
+    assert "<strong>370</strong> tests passed" in board
     assert "agent-starter//blob" not in rendered
-    assert "Static workbench is live" in rendered
+    assert "Static workbench is live" in board
 
 
 def test_generated_html_escapes_repository_text():
@@ -73,7 +79,7 @@ def test_generated_html_escapes_repository_text():
     payload["weeks"][0]["tasks"][0]["title"] = "<b>unsafe</b>"
     data = WorkbenchData.model_validate(payload)
 
-    rendered = build_workbench_html(data)
+    rendered = build_workbench_html(data) + build_board_html(data)
 
     assert '<script>alert("project")</script>' not in rendered
     assert '<img src=x onerror="alert(1)">' not in rendered
