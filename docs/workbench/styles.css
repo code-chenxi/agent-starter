@@ -193,10 +193,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .mini-track { flex: 1; height: 5px; overflow: hidden; border-radius: 999px; background: var(--pending-soft); }
 .mini-track span { display: block; height: 100%; border-radius: inherit; background: var(--progress); }
 .mini-bar-count { width: 42px; flex: none; text-align: right; }
-.prereq-list { display: flex; flex-direction: column; gap: 6px; }
-.prereq-row { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--muted); }
+.prereq-list { display: flex; flex-direction: column; gap: 8px; }
+.prereq-row {
+  display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface-2); font-size: 0.82rem; color: var(--muted);
+}
 .prereq-row.is-done { color: var(--success); }
-.prereq-check { width: 16px; text-align: center; flex: none; }
+.prereq-check { width: 16px; padding-top: 1px; text-align: center; flex: none; }
+.prereq-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.prereq-main > span:first-child { color: var(--ink); font-weight: 600; }
+.prereq-desc { font-size: 0.74rem; }
+.prereq-state { margin-left: auto; flex: none; font-size: 0.72rem; font-weight: 600; }
+.entry-current-note { color: var(--muted); font-size: 0.78rem; line-height: 1.55; }
 .entry-next { display: flex; align-items: baseline; gap: 8px; margin-top: auto; font-size: 0.82rem; color: var(--muted); }
 .entry-next strong { color: var(--ink); }
 .entry-next-count { margin-left: auto; font-weight: 700; color: var(--ink); }
