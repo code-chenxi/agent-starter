@@ -324,18 +324,19 @@ class _Renderer:
                     cls = f' class="language-{lang}"' if lang else ""
                     code = "\n".join(body)
                     highlighted = _highlight_code(code, lang)
-                    if highlighted is not None:
-                        blocks.append(
-                            f'<pre class="hl"><code{cls}>'
-                            + highlighted
-                            + "</code></pre>"
-                        )
-                    else:
-                        blocks.append(
-                            f"<pre><code{cls}>"
-                            + html.escape(code)
-                            + "</code></pre>"
-                        )
+                    inner = highlighted if highlighted is not None \
+                        else html.escape(code)
+                    pre_cls = ' class="hl"' if highlighted is not None else ""
+                    label = html.escape(lang or "text")
+                    blocks.append(
+                        '<div class="code-block"><div class="code-head">'
+                        f'<span class="code-lang">{label}</span>'
+                        '<button type="button" class="code-copy" '
+                        'data-i18n="copy">复制</button></div>'
+                        f"<pre{pre_cls}><code{cls}>"
+                        + inner
+                        + "</code></pre></div>"
+                    )
                 continue
             heading = re.match(r"^(#{1,6})\s+(.+?)\s*#*\s*$", line)
             if heading:
@@ -505,7 +506,7 @@ _CHROME_STRINGS = {
         "repo": "仓库", "toc": "本页目录", "prev": "上一篇",
         "next": "下一篇", "back": "返回学习台", "dark": "深色",
         "light": "浅色", "lang": "EN",
-        "menu": "菜单", "nav": "文档导航",
+        "menu": "菜单", "nav": "文档导航", "copy": "复制", "copied": "已复制",
     },
     "en": {
         "home": "Learning hub", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
@@ -513,7 +514,7 @@ _CHROME_STRINGS = {
         "repo": "Repository", "toc": "On this page", "prev": "Previous",
         "next": "Next", "back": "Back to hub", "dark": "Dark",
         "light": "Light", "lang": "中文",
-        "menu": "Menu", "nav": "Documentation",
+        "menu": "Menu", "nav": "Documentation", "copy": "Copy", "copied": "Copied",
     },
 }
 
@@ -645,6 +646,21 @@ article pre{background:var(--code-bg);border:1px solid var(--border);
 border-radius:12px;padding:16px 18px;overflow-x:auto;margin:0 0 18px;
 font-family:var(--font-code);font-size:13.5px;line-height:1.7;
 tab-size:4;box-shadow:var(--shadow)}
+.code-block{border:1px solid var(--border);border-radius:12px;
+overflow:hidden;margin:0 0 18px;box-shadow:var(--shadow);
+background:var(--code-bg)}
+.code-head{display:flex;align-items:center;justify-content:space-between;
+padding:5px 8px 5px 16px;background:var(--surface-2);
+border-bottom:1px solid var(--border)}
+.code-lang{font-family:var(--font-code);font-size:12px;color:var(--muted);
+text-transform:lowercase}
+.code-copy{font:inherit;font-size:12.5px;color:var(--muted);
+background:none;border:1px solid transparent;border-radius:7px;
+padding:3px 10px;cursor:pointer}
+.code-copy:hover{color:var(--text);border-color:var(--border);
+background:var(--surface)}
+article .code-block pre{border:none;border-radius:0;margin:0;
+box-shadow:none}
 article pre code{background:none;border:none;padding:0;
 font-family:var(--font-code);font-size:inherit;line-height:inherit;
 overflow-wrap:normal;white-space:pre}
@@ -802,6 +818,23 @@ document.querySelectorAll('article details').forEach(function(d){
       if(window.scrollY!==y)window.scrollTo(window.scrollX,y);
       if(nav&&nav.scrollTop!==navTop)nav.scrollTop=navTop;
     });
+  });
+});
+document.querySelectorAll('.code-copy').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var code=btn.closest('.code-block').querySelector('code');
+    var text=code?code.textContent:'';
+    function done(){btn.textContent=STR[lang].copied;
+      setTimeout(function(){btn.textContent=STR[lang].copy;},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){});
+    }else{
+      var ta=document.createElement('textarea');ta.value=text;
+      ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');done();}catch(e){}
+      ta.remove();
+    }
   });
 });
 apply();
