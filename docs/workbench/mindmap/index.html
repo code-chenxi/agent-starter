@@ -61,8 +61,8 @@ path.edge{fill:none;stroke-width:1.8;opacity:.55}
 </head>
 <body>
 <header class="site-header">
-<a class="brand" href="../"><span class="brand-mark">AS</span><span>agent-starter</span><span class="brand-badge" id="badge">学习台</span></a>
-<form class="header-search" action="../index.html" method="get" role="search"><input id="site-search" name="q" type="search" placeholder="搜清单、知识点、文档…" autocomplete="off" aria-label="搜索学习内容"></form>
+<a class="brand" href="../"><span class="brand-mark">AS</span><span>Agent Starter</span><span class="brand-badge" id="badge">学习台</span></a>
+<form class="header-search" action="../index.html" method="get" role="search"><input id="site-search" name="q" type="search" placeholder="搜清单、知识点、文档…（ / ）" autocomplete="off" aria-label="搜索学习内容"></form>
 <nav class="top-nav">
 <a href="./" id="nav-mindmap" aria-current="page">学习思维导图</a>
 <a href="../docs/learning/README.html" id="notes">学习笔记</a>
@@ -135,8 +135,12 @@ document.getElementById('p-title').textContent=n.label+(n.star?' ⭐':'');
 document.getElementById('p-desc').textContent=n.desc||(n.star?'12 周计划必学项，点开看详细版材料。':'点开看详细版材料与示例。');
 const a=document.getElementById('p-link');if(n.link){a.href=n.link;a.style.display='inline-block'}else a.style.display='none';render()}
 function apply(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`}
-function fit(){const{width}=layout();const w=canvas.clientWidth;
-view.k=Math.min(1,(w-48)/Math.max(width,1));view.x=36;view.y=20;apply()}
+function fit(){const{vis}=layout();const w=canvas.clientWidth,h=canvas.clientHeight;
+const minX=Math.min(...vis.map(n=>n.x)),maxX=Math.max(...vis.map(n=>n.x+n.w));
+const minY=Math.min(...vis.map(n=>n.y-n.h/2)),maxY=Math.max(...vis.map(n=>n.y+n.h/2));
+view.k=Math.min(1.3,(w-64)/Math.max(maxX-minX,1),(h-48)/Math.max(maxY-minY,1));
+view.x=(w-(maxX-minX)*view.k)/2-minX*view.k;
+view.y=(h-(maxY-minY)*view.k)/2-minY*view.k;apply()}
 function setOpen(root,maxRel){(function go(n){n.open=(n.depth-root.depth)<maxRel;(n.children||[]).forEach(go)})(root)}
 function switchView(next,stage){
 mode=next;if(stage!==undefined)stageIdx=stage;selected=null;
@@ -169,8 +173,8 @@ document.getElementById('expand').onclick=()=>{(function o(n){n.open=true;(n.chi
 document.getElementById('collapse').onclick=()=>{switchView(mode,stageIdx)};
 document.getElementById('fit').onclick=fit;
 document.getElementById('theme').onclick=e=>{const h=document.documentElement;const dark=h.dataset.theme!=='dark';h.dataset.theme=dark?'dark':'light';e.target.textContent=dark?MM[mlang].light:MM[mlang].dark};
-const MM={zh:{expand:'展开全部',collapse:'收起',fit:'适应屏幕',dark:'深色',light:'浅色',sub:'思维导图 · 阶段 0–4 · ⭐ 必学',hint:'拖动画布 · 滚轮缩放 · 点 + 展开子知识点 · 点节点看说明',open:'打开对应文档',notes:'学习笔记',board:'项目看板',mindmap:'学习思维导图',checklist:'学习清单',arch:'架构',repo:'仓库',badge:'学习台',searchPh:'搜清单、知识点、文档…',views:['大思维导图','阶段思维导图','按周思维导图'],stage:'阶段 '},
-en:{expand:'Expand all',collapse:'Collapse',fit:'Fit screen',dark:'Dark',light:'Light',sub:'Mindmap · Stages 0–4 · ⭐ must-learn',hint:'Drag to pan · scroll to zoom · click + for sub-topics · click a node for details',open:'Open document',notes:'Notes',board:'Project board',mindmap:'Mindmap',checklist:'Checklist',arch:'Architecture',repo:'Repository',badge:'Learning hub',searchPh:'Search checklist, topics, docs…',views:['Full mindmap','By stage','By week'],stage:'Stage '}};
+const MM={zh:{expand:'展开全部',collapse:'收起',fit:'适应屏幕',dark:'深色',light:'浅色',sub:'思维导图 · 阶段 0–4 · ⭐ 必学',hint:'拖动画布 · 滚轮缩放 · 点 + 展开子知识点 · 点节点看说明',open:'打开对应文档',notes:'学习笔记',board:'项目看板',mindmap:'学习思维导图',checklist:'学习清单',arch:'架构',repo:'仓库',badge:'学习台',searchPh:'搜清单、知识点、文档…（ / ）',views:['大思维导图','阶段思维导图','按周思维导图'],stage:'阶段 '},
+en:{expand:'Expand all',collapse:'Collapse',fit:'Fit screen',dark:'Dark',light:'Light',sub:'Mindmap · Stages 0–4 · ⭐ must-learn',hint:'Drag to pan · scroll to zoom · click + for sub-topics · click a node for details',open:'Open document',notes:'Notes',board:'Project board',mindmap:'Mindmap',checklist:'Checklist',arch:'Architecture',repo:'Repository',badge:'Learning hub',searchPh:'Search checklist, topics, docs… ( / )',views:['Full mindmap','By stage','By week'],stage:'Stage '}};
 let mlang=localStorage.getItem('workbench-lang')==='en'?'en':'zh';
 function applyMlang(){const d=MM[mlang];document.getElementById('expand').textContent=d.expand;
 document.getElementById('collapse').textContent=d.collapse;document.getElementById('fit').textContent=d.fit;
