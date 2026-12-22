@@ -50,5 +50,31 @@
     }
   });
 
+  const themeToggle = document.querySelector("#theme-toggle");
+  if (themeToggle) {
+    const root = document.documentElement;
+    const stored = window.localStorage.getItem("workbench-theme");
+    if (stored === "dark" || stored === "light") {
+      root.dataset.theme = stored;
+    }
+    const syncLabel = () => {
+      const dark =
+        root.dataset.theme === "dark" ||
+        (!root.dataset.theme &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+      themeToggle.textContent = dark ? "浅色" : "深色";
+    };
+    themeToggle.addEventListener("click", () => {
+      const dark =
+        root.dataset.theme === "dark" ||
+        (!root.dataset.theme &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+      root.dataset.theme = dark ? "light" : "dark";
+      window.localStorage.setItem("workbench-theme", root.dataset.theme);
+      syncLabel();
+    });
+    syncLabel();
+  }
+
   applyFilters();
 })();
