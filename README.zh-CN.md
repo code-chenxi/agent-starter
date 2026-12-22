@@ -2,6 +2,12 @@
 
 [English](README.md)
 
+## 开发流程
+
+- `main` 是发布分支（GitHub Pages 只从 `main` 部署）；已开分支保护——禁止直推与强推，变更走 PR 合并，不要求人工审批。
+- `dev` 是集成分支（禁强推、禁删除）。**任务 PR 默认 base `dev`。**
+- 大阶段结束时 `dev` 合并到 `main`、打 tag 发版，并确认 Pages 部署。详见 [docs/WORKFLOW.md](docs/WORKFLOW.md)。
+
 一个在 12 周工程计划中逐步构建的单 Agent FastAPI 服务，配套完整的
 FastAPI 学习课程与静态学习工作台。内容涵盖 Mock/真实模型切换、多步工具
 调用、SSE 流式响应、SQLite 持久化、高风险工具人工审批、评估、本地
@@ -16,7 +22,7 @@ Markdown RAG、MCP、可选 LangGraph 编排器、可靠性、可观测性与容
 [发布](https://github.com/code-chenxi/agent-starter/releases)
 
 状态：12 周计划已完成（最新发布 `v0.12.0`）；完整离线测试套件当前通过
-**1185 个测试**。
+**1186 个测试**。
 
 ## 学习工作台
 
@@ -80,7 +86,7 @@ curl -s -X POST http://127.0.0.1:8000/agent \
 运行测试（离线，无需 API Key）：
 
 ```bash
-.venv/bin/python -m pytest -q   # 1185 passed
+.venv/bin/python -m pytest -q   # 1186 passed
 ```
 
 ## 内容概览
@@ -110,7 +116,7 @@ docs/workbench/      学习工作台源数据与静态页面
 examples/            各学习阶段的可运行示例
 evaluation/          固定评估任务与问题集
 knowledge/           默认本地 Markdown 语料
-tests/               离线 pytest 套件（1185 个测试）
+tests/               离线 pytest 套件（1186 个测试）
 ```
 
 ## 详细参考
@@ -183,7 +189,7 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
 - OpenAPI 文档：`/docs`（Swagger UI）、`/redoc` 与 `/openapi.json` 完整描述
   全部端点（分组、摘要、参数与错误响应模型）；配置 Token 时声明 Bearer
   安全方案，Swagger UI 的 Authorize 可直接带 Token 调试（见下「本地启动」）。
-- 测试：1185 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：1186 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -939,7 +945,7 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1185 passed`。
+当前预期：`1186 passed`。
 
 固定 25 任务评估：
 
