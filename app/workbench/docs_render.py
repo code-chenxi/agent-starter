@@ -147,6 +147,7 @@ class _Renderer:
         self.toc: list[tuple[int, str, str]] = []
         self._slugs: dict[str, int] = {}
         self.images: set[Path] = set()
+        self.has_mermaid = False
 
     # -- link rewriting -------------------------------------------------
     def resolve(self, target: str) -> str:
@@ -160,7 +161,9 @@ class _Renderer:
                 return self._rel_url(doc_page_relpath(inner)) + (
                     f"#{anchor}" if anchor else ""
                 )
-            return target
+            return self._rel_url("index.html") + "?q=" + quote(
+                PurePosixPath(inner).name
+            )
         if re.match(r"^[a-z][a-z0-9+.-]*://", target):
             return target
         path_part, _, anchor = target.partition("#")
@@ -184,9 +187,17 @@ class _Renderer:
             self.images.add(_REPO_ROOT / repo_rel)
             inner = repo_rel[len("docs/"):]
             return self._rel_url("docs/" + inner)
-        # Anything else (examples/, app/, root files) stays on GitHub.
-        return _GITHUB_BLOB + quote(repo_rel) + (
-            f"#{anchor}" if anchor else ""
+        if (_REPO_ROOT / repo_rel).is_dir():
+            if repo_rel == "docs/workbench":
+                return self._rel_url("index.html")
+            readme = f"{repo_rel}/README.md"
+            if (_REPO_ROOT / readme).is_file():
+                return self._rel_url(doc_page_relpath(readme))
+            return self._rel_url("docs/README.html")
+        # Non-doc files (examples/, app/) open via in-site search so
+        # document pages never bounce readers to GitHub.
+        return self._rel_url("index.html") + "?q=" + quote(
+            PurePosixPath(repo_rel).name
         )
 
     def _rel_url(self, page_relpath: str) -> str:
@@ -271,12 +282,20 @@ class _Renderer:
                     body.append(lines[i])
                     i += 1
                 i += 1
-                cls = f' class="language-{lang}"' if lang else ""
-                blocks.append(
-                    f"<pre><code{cls}>"
-                    + html.escape("\n".join(body))
-                    + "</code></pre>"
-                )
+                if lang == "mermaid":
+                    self.has_mermaid = True
+                    blocks.append(
+                        '<div class="mermaid">'
+                        + html.escape("\n".join(body))
+                        + "</div>"
+                    )
+                else:
+                    cls = f' class="language-{lang}"' if lang else ""
+                    blocks.append(
+                        f"<pre><code{cls}>"
+                        + html.escape("\n".join(body))
+                        + "</code></pre>"
+                    )
                 continue
             heading = re.match(r"^(#{1,6})\s+(.+?)\s*#*\s*$", line)
             if heading:
@@ -441,19 +460,19 @@ class _Renderer:
 
 _CHROME_STRINGS = {
     "zh": {
-        "home": "学习台", "mindmap": "学习思维导图", "notes": "学习笔记", "board": "项目看板",
-        "docs": "文档", "checklist": "学习清单", "arch": "架构", "badge": "学习台", "searchPh": "搜清单、知识点、文档…（ / ）",
+        "home": "学习台", "mindmap": "思维导图", "notes": "学习笔记", "board": "项目看板",
+        "docs": "文档", "arch": "架构", "badge": "学习台", "searchPh": "搜清单、知识点、文档…（ / ）",
         "repo": "仓库", "toc": "本页目录", "prev": "上一篇",
         "next": "下一篇", "back": "返回学习台", "dark": "深色",
-        "light": "浅色", "lang": "EN", "source": "源文件",
+        "light": "浅色", "lang": "EN",
         "menu": "菜单", "nav": "文档导航",
     },
     "en": {
         "home": "Learning hub", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
-        "docs": "Docs", "checklist": "Checklist", "arch": "Architecture", "badge": "Learning hub", "searchPh": "Search checklist, topics, docs… ( / )",
+        "docs": "Docs", "arch": "Architecture", "badge": "Learning hub", "searchPh": "Search checklist, topics, docs… ( / )",
         "repo": "Repository", "toc": "On this page", "prev": "Previous",
         "next": "Next", "back": "Back to hub", "dark": "Dark",
-        "light": "Light", "lang": "中文", "source": "Source",
+        "light": "Light", "lang": "中文",
         "menu": "Menu", "nav": "Documentation",
     },
 }
@@ -570,6 +589,9 @@ article li>ul,article li>ol{margin:5px 0 8px}
 article strong{font-weight:700}
 article code{background:var(--code-bg);border:1px solid var(--border);
 border-radius:6px;padding:1px 6px;font:inherit;font-size:13.5px}
+.mermaid{background:var(--surface);border:1px solid var(--border);
+border-radius:12px;padding:16px;margin:16px 0;overflow-x:auto;text-align:center}
+.mermaid svg{max-width:100%;height:auto}
 article pre{background:var(--code-bg);border:1px solid var(--border);
 border-radius:12px;padding:16px 18px;overflow-x:auto;margin:0 0 18px;
 line-height:1.65;box-shadow:var(--shadow)}
@@ -850,6 +872,7 @@ def _page_html(
     prev_page: tuple[str, str] | None,
     next_page: tuple[str, str] | None,
     nav_tree: list[_NavNode],
+    has_mermaid: bool = False,
 ) -> str:
     depth = len(PurePosixPath(doc_page_relpath(source_rel)).parts) - 1
     up = "../" * depth
@@ -882,6 +905,17 @@ def _page_html(
     js = _DOC_JS.replace(
         "__STRINGS__", json.dumps(_CHROME_STRINGS, ensure_ascii=False)
     )
+    is_arch = source_rel == "docs/architecture.md"
+    notes_current = "" if is_arch else ' aria-current="page"'
+    arch_current = ' aria-current="page"' if is_arch else ""
+    mermaid_script = (
+        '<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/'
+        'mermaid.min.js"></script><script>'
+        "mermaid.initialize({startOnLoad:true,securityLevel:'strict',"
+        "theme:document.documentElement.dataset.theme==='dark'?"
+        "'dark':'neutral'});</script>"
+        if has_mermaid else ""
+    )
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -908,11 +942,10 @@ def _page_html(
       placeholder="搜清单、知识点、文档…（ / ）" autocomplete="off" aria-label="搜索学习内容">
   </form>
   <nav class="top-nav">
-    <a href="{up}mindmap/" data-i18n="mindmap">学习思维导图</a>
-    <a href="{up}docs/learning/README.html" data-i18n="notes" aria-current="page">学习笔记</a>
+    <a href="{up}mindmap/" data-i18n="mindmap">思维导图</a>
+    <a href="{up}docs/learning/README.html" data-i18n="notes"{notes_current}>学习笔记</a>
     <a href="{up}board/" data-i18n="board">项目看板</a>
-    <a href="{up}docs/learning/fastapi-prerequisites.html" data-i18n="checklist">学习清单</a>
-    <a href="{up}docs/architecture.html" data-i18n="arch">架构</a>
+    <a href="{up}docs/architecture.html" data-i18n="arch"{arch_current}>架构</a>
     <a href="https://github.com/code-chenxi/agent-starter" data-i18n="repo">仓库</a>
     <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
     <button id="theme-toggle" class="theme-toggle" type="button">深色</button>
@@ -923,14 +956,14 @@ def _page_html(
 {_nav_html(nav_tree, doc_page_relpath(source_rel), up)}
 <article>
 <p class="crumb"><a href="{up}index.html" data-i18n="back">返回学习台</a>
- · {html.escape(source_rel)}
- · <a href="{_GITHUB_BLOB}{quote(source_rel)}" data-i18n="source">源文件</a></p>
+ · {html.escape(source_rel)}</p>
 {body}
 <nav class="pager">{pager_link(prev_page, "prev")}{pager_link(next_page, "next")}</nav>
 </article>
 {toc_html}
 </div>
 <script>{js}</script>
+{mermaid_script}
 </body>
 </html>
 """
@@ -998,6 +1031,7 @@ def build_docs_site(
             prev_page=prev_page,
             next_page=next_page,
             nav_tree=nav_tree,
+            has_mermaid=renderer.has_mermaid,
         )
         target = out_root / PurePosixPath(
             doc_page_relpath(rel)[len("docs/"):]
