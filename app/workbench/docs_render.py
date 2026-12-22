@@ -442,7 +442,7 @@ class _Renderer:
 _CHROME_STRINGS = {
     "zh": {
         "home": "学习台", "mindmap": "学习思维导图", "notes": "学习笔记", "board": "项目看板",
-        "docs": "文档", "checklist": "学习清单", "arch": "架构", "badge": "学习台", "searchPh": "搜清单、知识点、文档…",
+        "docs": "文档", "checklist": "学习清单", "arch": "架构", "badge": "学习台", "searchPh": "搜清单、知识点、文档…（ / ）",
         "repo": "仓库", "toc": "本页目录", "prev": "上一篇",
         "next": "下一篇", "back": "返回学习台", "dark": "深色",
         "light": "浅色", "lang": "EN", "source": "源文件",
@@ -450,7 +450,7 @@ _CHROME_STRINGS = {
     },
     "en": {
         "home": "Learning hub", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
-        "docs": "Docs", "checklist": "Checklist", "arch": "Architecture", "badge": "Learning hub", "searchPh": "Search checklist, topics, docs…",
+        "docs": "Docs", "checklist": "Checklist", "arch": "Architecture", "badge": "Learning hub", "searchPh": "Search checklist, topics, docs… ( / )",
         "repo": "Repository", "toc": "On this page", "prev": "Previous",
         "next": "Next", "back": "Back to hub", "dark": "Dark",
         "light": "Light", "lang": "中文", "source": "Source",
@@ -887,7 +887,7 @@ def _page_html(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} · agent-starter</title>
+<title>{html.escape(title)} · Agent Starter</title>
 <link rel="icon" type="image/svg+xml" href="{up}favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -901,11 +901,11 @@ def _page_html(
   <button id="menu-toggle" class="theme-toggle menu-toggle" type="button"
     data-i18n="menu" aria-controls="side-nav">菜单</button>
   <a class="brand" href="{up}index.html"><span class="brand-mark">AS</span>
-  <span>agent-starter</span>
+  <span>Agent Starter</span>
   <span class="brand-badge" data-i18n="badge">学习台</span></a>
   <form class="header-search" action="{up}index.html" method="get" role="search">
     <input id="site-search" name="q" type="search" data-i18n-ph="searchPh"
-      placeholder="搜清单、知识点、文档…" autocomplete="off" aria-label="搜索学习内容">
+      placeholder="搜清单、知识点、文档…（ / ）" autocomplete="off" aria-label="搜索学习内容">
   </form>
   <nav class="top-nav">
     <a href="{up}mindmap/" data-i18n="mindmap">学习思维导图</a>
