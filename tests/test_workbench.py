@@ -63,7 +63,7 @@ def test_generated_summary_counts_tasks_completion_and_latest_tests():
     assert "62/62 tasks complete" in rendered
     assert "100%" in rendered
     assert "12/12" in rendered
-    assert ">1183<" in rendered
+    assert ">1185<" in rendered
     assert "latest tests passing" in rendered
     # Week 12 historical record stays untouched (on the board page).
     board = build_board_html(load_workbench_data(DATA_PATH))
