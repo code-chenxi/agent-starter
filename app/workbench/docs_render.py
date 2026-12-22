@@ -701,6 +701,8 @@ _CHROME_STRINGS = {
         "needsLocal": "这段代码依赖浏览器里装不上的包或本地服务，请在本地 IDE 运行。",
         "needsInput": "这段代码需要键盘输入，浏览器里跑不了，请在本地运行。",
         "snippetHint": "这是片段代码，`{name}` 依赖上文的定义，浏览器里单独跑不了。建议在本地 IDE 运行对应的完整示例。",
+        "scaffoldNote": "（已自动补齐脚手架：{defs}）",
+        "routesTitle": "已注册路由：",
     },
     "en": {
         "home": "Learning hub", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
@@ -715,6 +717,8 @@ _CHROME_STRINGS = {
         "needsLocal": "This snippet needs packages or local services unavailable in the browser; run it in your local IDE.",
         "needsInput": "This snippet needs keyboard input; run it locally.",
         "snippetHint": "This is a code snippet: `{name}` is defined earlier in the text, so it cannot run alone in the browser. Run the full example in your local IDE instead.",
+        "scaffoldNote": "(Scaffold auto-added: {defs})",
+        "routesTitle": "Registered routes:",
     },
 }
 
@@ -1115,11 +1119,12 @@ function loadPyodideOnce(){
 }
 var BROWSER_PKGS={pydantic:'pydantic',httpx:'httpx',fastapi:'fastapi',
 starlette:'starlette',sqlalchemy:'sqlalchemy'};
-// Obvious snippet: uses app/router (e.g. @app.get) but never defines it,
-// so it depends on definitions earlier in the text. Hint immediately
-// instead of loading Pyodide just to dump a NameError traceback.
-function undefinedSnippetName(code){
-  var names=['app','router'];
+// Snippet scaffold: uses app/router (e.g. @app.get) but never defines
+// it, so it depends on definitions earlier in the text. Instead of
+// refusing to run, auto-prepend the missing definitions (fresh
+// FastAPI()/APIRouter()) so the snippet runs as-is in the browser.
+function scaffoldNames(code){
+  var names=['app','router'],missing=[];
   for(var i=0;i<names.length;i++){
     var n=names[i];
     var used=new RegExp('(^|\\\\n)\\\\s*@'+n+'\\\\.|\\\\b'+n+
@@ -1131,10 +1136,37 @@ function undefinedSnippetName(code){
         '\\\\b|import\\\\s+[^\\\\n]*\\\\bas\\\\s+'+n+'\\\\b)').test(code)||
       new RegExp('\\\\bfor\\\\s+'+n+'\\\\s+in\\\\b|\\\\bas\\\\s+'+n+'\\\\b|'+
         '\\\\(\\\\s*'+n+'\\\\s*[,)=:]').test(code);
-    if(!defined)return n;
+    if(!defined)missing.push(n);
   }
-  return null;
+  return missing;
 }
+function scaffoldPrelude(missing){
+  if(!missing.length)return '';
+  var lines=['from fastapi import FastAPI, APIRouter'];
+  if(missing.indexOf('app')>=0)lines.push('app = FastAPI()');
+  if(missing.indexOf('router')>=0)lines.push('router = APIRouter()');
+  return lines.join('\\n')+'\\n';
+}
+// After the run, list user-registered routes (skipping FastAPI's
+// built-in docs/openapi routes) so snippet runs show a result.
+var ROUTES_EPILOGUE=[
+'try:',
+'    _wb_found=[]',
+"    for _wb_name in ('app','router'):",
+'        _wb_obj=globals().get(_wb_name)',
+"        for _wb_r in getattr(_wb_obj,'routes',[]) or []:",
+"            _wb_path=getattr(_wb_r,'path',None)",
+"            if not _wb_path or _wb_path in ('/openapi.json','/docs',"+
+"'/docs/oauth2-redirect','/redoc'):",
+'                continue',
+"            _wb_m=','.join(sorted(getattr(_wb_r,'methods',None) or []))",
+"            _wb_found.append(_wb_name+': '+(_wb_m+' ' if _wb_m else '')"+
+'+_wb_path)',
+'    if _wb_found:',
+"        print('__WB_ROUTES__')",
+"        print('\\\\n'.join(_wb_found))",
+'except Exception:',
+'    pass'].join('\\n');
 function snippetHint(name){
   return STR[lang].snippetHint.replace('{name}',name);
 }
@@ -1165,14 +1197,15 @@ document.querySelectorAll('.code-run').forEach(function(btn){
     var out=block.querySelector('.code-output');
     out.hidden=false;out.classList.remove('error');
     if(/\\binput\\s*\\(/.test(code)){out.textContent=STR[lang].needsInput;return;}
-    var snippetName=undefinedSnippetName(code);
-    if(snippetName){out.textContent=snippetHint(snippetName);return;}
+    var missing=scaffoldNames(code);
     btn.disabled=true;btn.textContent=STR[lang].running;
     out.textContent=pyodidePromise?'':STR[lang].loadingPy;
     try{
       var py=await loadPyodideOnce();
       var wanted=Object.keys(BROWSER_PKGS).filter(function(m){
         return new RegExp('(^|\\n)\\s*(import|from)\\s+'+m+'\\b').test(code);});
+      // Scaffold needs fastapi (which pulls in pydantic/starlette).
+      if(missing.length&&wanted.indexOf('fastapi')<0)wanted.push('fastapi');
       if(wanted.length){
         await py.loadPackage('micropip');
         var micropip=py.pyimport('micropip');
@@ -1186,8 +1219,22 @@ document.querySelectorAll('.code-run').forEach(function(btn){
       var buf=[];
       py.setStdout({batched:function(line){buf.push(line);}});
       py.setStderr({batched:function(line){buf.push(line);}});
-      await py.runPythonAsync(code);
-      out.textContent=buf.length?buf.join('\\n'):STR[lang].noOutput;
+      var showRoutes=missing.length>0||
+        /(^|\\n)\\s*(app|router)\\s*(:[^=\\n]+)?=[^=]/.test(code);
+      await py.runPythonAsync(scaffoldPrelude(missing)+code+
+        (showRoutes?'\\n'+ROUTES_EPILOGUE:''));
+      var text=buf.join('\\n');
+      var marker=text.indexOf('__WB_ROUTES__');
+      if(marker>=0)text=text.slice(0,marker)+STR[lang].routesTitle+'\\n'+
+        text.slice(marker+'__WB_ROUTES__'.length).replace(/^\\n/,'');
+      if(missing.length){
+        var defs=missing.map(function(n){
+          return n==='app'?'app = FastAPI()':'router = APIRouter()';
+        }).join(', ');
+        text=STR[lang].scaffoldNote.replace('{defs}',defs)+
+          (text?'\\n'+text:'');
+      }
+      out.textContent=text||STR[lang].noOutput;
     }catch(e){
       out.classList.add('error');
       var prior=(typeof buf!=='undefined'&&buf.length)?
