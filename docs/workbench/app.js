@@ -107,8 +107,6 @@
       const link = document.createElement("a");
       link.className = "search-hit";
       link.href = entry.u;
-      link.target = "_blank";
-      link.rel = "noreferrer";
       const title = document.createElement("span");
       title.className = "search-hit-title";
       title.textContent = entry.t;
@@ -127,6 +125,8 @@
 
   if (searchInput && resultsBox) {
     searchInput.addEventListener("input", renderResults);
+    const initialQuery = new URLSearchParams(location.search).get("q");
+    if (initialQuery) { searchInput.value = initialQuery; renderResults(); }
     searchInput.addEventListener("focus", renderResults);
     document.addEventListener("click", (event) => {
       if (!event.target.closest(".header-search")) {
