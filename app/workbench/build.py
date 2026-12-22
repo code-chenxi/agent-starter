@@ -356,6 +356,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
       </div>
       <nav class="top-nav" aria-label="Project links">
         <a href="./mindmap/" data-i18n="navMindmap">学习思维导图</a>
+        <a href="./docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
         <a href="{html.escape('./docs/learning/fastapi-prerequisites.html', quote=True)}" data-i18n="navChecklist">学习清单</a>
         <a href="{html.escape('./docs/architecture.html', quote=True)}" data-i18n="navArch">架构</a>
         <a href="{html.escape(repository_url, quote=True)}" data-i18n="navRepo">仓库</a>
