@@ -344,12 +344,14 @@ _CHROME_STRINGS = {
         "repo": "仓库", "toc": "本页目录", "prev": "上一篇",
         "next": "下一篇", "back": "返回学习台", "dark": "深色",
         "light": "浅色", "lang": "EN", "source": "源文件",
+        "menu": "菜单", "nav": "文档导航",
     },
     "en": {
         "home": "Learning hub", "mindmap": "Mindmap", "docs": "Docs",
         "repo": "Repository", "toc": "On this page", "prev": "Previous",
         "next": "Next", "back": "Back to hub", "dark": "Dark",
         "light": "Light", "lang": "中文", "source": "Source",
+        "menu": "Menu", "nav": "Documentation",
     },
 }
 
@@ -389,8 +391,33 @@ padding:3px 7px;font-size:12px;font-weight:700;letter-spacing:.03em}
 background:var(--surface);color:var(--text);border-radius:8px;
 padding:5px 11px;cursor:pointer;box-shadow:var(--shadow)}
 .theme-toggle:hover{background:var(--surface-2)}
-.layout{display:grid;grid-template-columns:232px minmax(0,800px);gap:44px;
-justify-content:center;max-width:1180px;margin:0 auto;padding:36px 24px 72px}
+.menu-toggle{display:none}
+.layout{display:grid;grid-template-columns:280px minmax(0,800px) 224px;gap:36px;
+justify-content:center;max-width:1480px;margin:0 auto;padding:32px 24px 72px}
+.side-nav{position:sticky;top:72px;align-self:start;
+height:calc(100vh - 96px);overflow-y:auto;overscroll-behavior:contain;
+font-size:13px;line-height:1.55;padding:2px 10px 24px 2px;
+scrollbar-width:thin;border-right:1px solid var(--border)}
+.side-nav h2{font-size:11.5px;font-weight:700;color:var(--muted);
+text-transform:uppercase;letter-spacing:.08em;margin:2px 0 12px}
+.side-nav details{margin:1px 0}
+.side-nav summary{cursor:pointer;list-style:none;padding:5px 8px;
+border-radius:8px;font-weight:600;color:var(--text);display:flex;
+align-items:center;gap:6px}
+.side-nav summary::-webkit-details-marker{display:none}
+.side-nav summary::before{content:"›";color:var(--muted);font-size:15px;
+line-height:1;transition:transform .15s ease;flex:none}
+.side-nav details[open]>summary::before{transform:rotate(90deg)}
+.side-nav summary:hover{background:var(--surface-2)}
+.side-nav .nav-children{margin-left:13px;padding-left:9px;
+border-left:1px solid var(--border)}
+.side-nav a{display:block;padding:4px 8px;border-radius:8px;color:var(--muted);
+overflow-wrap:anywhere}
+.side-nav a:hover{color:var(--text);background:var(--surface-2);
+text-decoration:none}
+.side-nav a.active{color:var(--accent);background:
+color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.nav-overlay{display:none}
 .toc{position:sticky;top:80px;align-self:start;
 max-height:calc(100vh - 104px);overflow:auto;font-size:13px;line-height:1.6;
 padding-right:6px;scrollbar-width:thin}
@@ -425,10 +452,14 @@ article pre code{background:none;border:none;padding:0;font-size:13.5px}
 .table-wrap{overflow-x:auto;margin:0 0 18px;border:1px solid var(--border);
 border-radius:12px;box-shadow:var(--shadow)}
 article table{border-collapse:collapse;font-size:13.5px;line-height:1.6;
-width:100%;min-width:56%}
+width:max-content;min-width:100%}
 article th,article td{padding:9px 14px;text-align:left;vertical-align:top;
 border-bottom:1px solid var(--border)}
 article th{background:var(--surface-2);font-weight:700;white-space:nowrap}
+article td:not(:last-child){white-space:nowrap;min-width:6em}
+article td:last-child{min-width:250px;max-width:560px;
+overflow-wrap:anywhere}
+article td:only-child{min-width:0;max-width:none;white-space:normal}
 article tbody tr:nth-child(even){background:var(--surface)}
 article tbody tr:last-child td{border-bottom:none}
 article blockquote{margin:0 0 18px;padding:12px 18px;color:var(--muted);
@@ -454,9 +485,22 @@ color:var(--text);line-height:1.55}
 .pager a:last-child{text-align:right}
 .pager span[data-i18n]{color:var(--muted);font-size:12px}
 .crumb{font-size:12.5px;color:var(--muted);margin:0 0 18px;word-break:break-all}
+@media (max-width:1240px){.layout{grid-template-columns:264px minmax(0,800px)}
+.toc{display:none}}
 @media (max-width:900px){.layout{grid-template-columns:minmax(0,800px);
 padding:28px 18px 56px}.toc{display:none}
-.top-nav{gap:11px;font-size:12.5px}.top-nav a:nth-child(3){display:none}}
+.menu-toggle{display:inline-block}
+.side-nav{position:fixed;top:0;left:0;z-index:30;width:min(320px,86vw);
+height:100dvh;background:var(--bg);border-right:1px solid var(--border);
+padding:20px 16px 32px;transform:translateX(-105%);
+transition:transform .22s ease;box-shadow:8px 0 32px rgba(0,0,0,.16)}
+body.nav-open .side-nav{transform:none}
+.nav-overlay{display:block;position:fixed;inset:0;z-index:20;
+background:rgba(0,0,0,.42);opacity:0;pointer-events:none;
+transition:opacity .22s ease}
+body.nav-open .nav-overlay{opacity:1;pointer-events:auto}
+.top-nav{gap:11px;font-size:12.5px}.top-nav a:nth-child(3){display:none}
+article table{min-width:620px}}
 """
 
 _DOC_JS = """
@@ -487,9 +531,148 @@ document.getElementById('theme-toggle').onclick=function(){
   var next=dark?'light':'dark';
   document.documentElement.dataset.theme=next;
   localStorage.setItem('workbench-theme',next);apply();};
+var menuBtn=document.getElementById('menu-toggle');
+if(menuBtn)menuBtn.onclick=function(){
+  document.body.classList.toggle('nav-open');};
+var overlay=document.getElementById('nav-overlay');
+if(overlay)overlay.onclick=function(){
+  document.body.classList.remove('nav-open');};
+document.querySelectorAll('.side-nav a').forEach(function(a){
+  a.addEventListener('click',function(){
+    document.body.classList.remove('nav-open');});});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')document.body.classList.remove('nav-open');});
+var active=document.querySelector('.side-nav a.active');
+if(active&&innerWidth>900)active.scrollIntoView({block:'center'});
 apply();
 })();
 """
+
+
+class _NavNode:
+    """One left-menu node: a group (children) or a doc leaf (page)."""
+
+    def __init__(
+        self,
+        label: str,
+        page: str | None = None,
+        children: list["_NavNode"] | None = None,
+    ) -> None:
+        self.label = label
+        self.page = page  # Pages-root-relative path, leaves only
+        self.children = children or []
+
+    def contains(self, page: str) -> bool:
+        return self.page == page or any(
+            child.contains(page) for child in self.children
+        )
+
+
+def _build_nav_tree(
+    md_files: list[Path], titles: dict[Path, str]
+) -> list[_NavNode]:
+    """Group every docs page into the left-menu tree (all 309)."""
+    by_rel = {
+        path.relative_to(_REPO_ROOT).as_posix(): path for path in md_files
+    }
+    included: set[str] = set()
+
+    def leaf(rel: str, label: str | None = None) -> _NavNode | None:
+        path = by_rel.get(rel)
+        if path is None:
+            return None
+        included.add(rel)
+        return _NavNode(label or titles[path], doc_page_relpath(rel))
+
+    def leaves(prefix: str) -> list[_NavNode]:
+        nodes = []
+        for rel in sorted(by_rel):
+            if (
+                rel not in included
+                and rel.startswith(prefix)
+                and "/" not in rel[len(prefix):]
+            ):
+                node = leaf(rel)
+                if node:
+                    nodes.append(node)
+        return nodes
+
+    def group(label: str, children: list[_NavNode | None]) -> _NavNode:
+        return _NavNode(label, children=[c for c in children if c])
+
+    tree: list[_NavNode] = [
+        group(
+            "学习笔记",
+            [
+                leaf("docs/learning/README.md", "学习索引"),
+                leaf(
+                    "docs/learning/fastapi-prerequisites.md",
+                    "FastAPI 学习清单",
+                ),
+            ],
+        )
+    ]
+    stage_names = {
+        0: "阶段 0 前置基础",
+        1: "阶段 1 官方教程",
+        2: "阶段 2 进阶主题",
+        3: "阶段 3 部署",
+        4: "阶段 4 配套知识",
+    }
+    for stage, name in stage_names.items():
+        base = f"docs/learning/stages/stage{stage}/"
+        tree.append(
+            group(
+                name,
+                [
+                    leaf(base + "README.md", "学习计划"),
+                    group("提炼版", leaves(base + "提炼版/")),
+                    group("详细版", leaves(base + "详细版/")),
+                ],
+            )
+        )
+    tree.append(
+        group(
+            "周记",
+            [
+                group("第 1 周笔记", leaves("docs/learning/weeks/week1/")),
+                group("每周任务", leaves("docs/weekly/")),
+            ],
+        )
+    )
+    reference = [leaf("docs/learning/reference/windows-fastapi-setup/README.md")]
+    reference += leaves("docs/learning/reference/windows-fastapi-setup/")
+    reference.append(
+        leaf("docs/learning/reference/fastapi-official-guides/README.md")
+    )
+    tree.append(group("参考资料", reference))
+    rest = [leaf(rel) for rel in sorted(by_rel) if rel not in included]
+    tree.append(group("其他文档", rest))
+    return [node for node in tree if node.children or node.page]
+
+
+def _nav_html(tree: list[_NavNode], current_page: str, up: str) -> str:
+    def render(node: _NavNode) -> str:
+        if node.page is not None:
+            active = node.page == current_page
+            cls = ' class="active" aria-current="page"' if active else ""
+            return (
+                f'<a href="{up}{quote(node.page)}"{cls}>'
+                f"{html.escape(node.label)}</a>"
+            )
+        opened = " open" if node.contains(current_page) else ""
+        children = "".join(render(child) for child in node.children)
+        return (
+            f"<details{opened}><summary>{html.escape(node.label)}</summary>"
+            f'<div class="nav-children">{children}</div></details>'
+        )
+
+    items = "".join(render(node) for node in tree)
+    return (
+        '<aside class="side-nav" id="side-nav">'
+        '<h2 data-i18n="nav">文档导航</h2>'
+        f"{items}</aside>"
+    )
 
 
 def _page_html(
@@ -500,6 +683,7 @@ def _page_html(
     source_rel: str,
     prev_page: tuple[str, str] | None,
     next_page: tuple[str, str] | None,
+    nav_tree: list[_NavNode],
 ) -> str:
     depth = len(PurePosixPath(doc_page_relpath(source_rel)).parts) - 1
     up = "../" * depth
@@ -544,6 +728,8 @@ def _page_html(
 </head>
 <body>
 <header class="site-header">
+  <button id="menu-toggle" class="theme-toggle menu-toggle" type="button"
+    data-i18n="menu" aria-controls="side-nav">菜单</button>
   <a class="brand" href="{up}index.html"><span class="brand-mark">AS</span>
   <span>agent-starter</span></a>
   <nav class="top-nav">
@@ -555,8 +741,9 @@ def _page_html(
     <button id="theme-toggle" class="theme-toggle" type="button">深色</button>
   </nav>
 </header>
+<div class="nav-overlay" id="nav-overlay"></div>
 <div class="layout">
-{toc_html}
+{_nav_html(nav_tree, doc_page_relpath(source_rel), up)}
 <article>
 <p class="crumb"><a href="{up}index.html" data-i18n="back">返回学习台</a>
  · {html.escape(source_rel)}
@@ -564,6 +751,7 @@ def _page_html(
 {body}
 <nav class="pager">{pager_link(prev_page, "prev")}{pager_link(next_page, "next")}</nav>
 </article>
+{toc_html}
 </div>
 <script>{js}</script>
 </body>
@@ -594,6 +782,7 @@ def build_docs_site(
     for path in md_files:
         by_dir.setdefault(path.parent, []).append(path)
 
+    nav_tree = _build_nav_tree(md_files, titles)
     if out_root.exists():
         shutil.rmtree(out_root)
     images: set[Path] = set()
@@ -631,6 +820,7 @@ def build_docs_site(
             source_rel=rel,
             prev_page=prev_page,
             next_page=next_page,
+            nav_tree=nav_tree,
         )
         target = out_root / PurePosixPath(
             doc_page_relpath(rel)[len("docs/"):]
