@@ -176,7 +176,11 @@ def _summary(data: WorkbenchData) -> tuple[int, int, int, int, int]:
     tasks = [task for week in data.weeks for task in week.tasks]
     completed_tasks = sum(task.status == "completed" for task in tasks)
     percent = round(completed_tasks * 100 / len(tasks)) if tasks else 0
-    latest_tests = data.weeks[-1].tests_passed
+    latest_tests = (
+        data.project.latest_tests_passed
+        if data.project.latest_tests_passed is not None
+        else data.weeks[-1].tests_passed
+    )
     return (
         total_weeks,
         completed_weeks,
@@ -192,7 +196,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
     )
     progress_percent = round(completed_tasks * 100 / total_tasks)
     cards = "".join(_week_card(data, week) for week in data.weeks)
-    repository_url = _github_url(data, "")
+    repository_url = _github_url(data, "").rstrip("/")
     return f"""<!doctype html>
 <html lang="en">
 <head>
