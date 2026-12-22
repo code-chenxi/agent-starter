@@ -5,7 +5,7 @@
 
   // --- Language (default Chinese, remembered) ---
   const STRINGS = {
-    zh: {badge:"学习台",navMindmap:"思维导图",navNotes:"学习笔记",navBoard:"项目看板",boardEyebrow:"12 周计划 · 已完成",navArch:"架构",navRepo:"仓库",
+    zh: {badge:"学习台",navMindmap:"思维导图",navNotes:"学习笔记",navBoard:"项目看板",navCode:"代码运行区",boardEyebrow:"12 周计划 · 已完成",navArch:"架构",navRepo:"仓库",
       searchPh:"搜清单、知识点、文档…（ / ）",eyebrow:"FastAPI 学习 · 阶段 0 进行中",title:"FastAPI 学习入口",
       tagline:"十二周建成可测试的 FastAPI Agent，现在从这里学透它。",openMindmap:"打开思维导图",githubRepo:"GitHub 仓库",
       statTasks:"任务进度",tasksDone:"{a}/{b} 个任务完成",statWeeks:"周里程碑",weeksDone:"周已完成",statTests:"测试",
@@ -23,7 +23,7 @@
       showing:"显示 {a} / {b} 周",searchNone:"没有找到，换个关键词试试",
       searchCount:"索引 {a} 条 · 显示前 {b} 条",dark:"深色",light:"浅色",continueReading:"继续上次",continueMeta:"读到 {a}%",
       kinds:{"主题":"主题","清单项":"清单项","子知识点":"子知识点","文档":"文档"}},
-    en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navBoard:"Project board",boardEyebrow:"12-week plan · completed",navArch:"Architecture",navRepo:"Repository",
+    en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navBoard:"Project board",navCode:"Code playground",boardEyebrow:"12-week plan · completed",navArch:"Architecture",navRepo:"Repository",
       searchPh:"Search checklist, topics, docs… ( / )",eyebrow:"FastAPI learning · Stage 0 in progress",title:"FastAPI Learning Hub",
       tagline:"A testable FastAPI Agent built across twelve focused engineering weeks — now learn it end to end.",
       openMindmap:"Open the mindmap",githubRepo:"GitHub repository",
@@ -62,114 +62,7 @@
     if (langToggle) langToggle.textContent = lang === "en" ? "中文" : "EN";
   };
 
-  // --- Real search over checklist items, mindmap nodes and doc titles ---
-  const searchInput = document.querySelector("#site-search");
-  const resultsBox = document.querySelector("#search-results");
-  const indexNode = document.querySelector("#search-index");
-  let index = [];
-  try {
-    index = JSON.parse(indexNode ? indexNode.textContent : "[]");
-  } catch {
-    index = [];
-  }
-  index.forEach((entry) => {
-    entry._hay = normalize(`${entry.t} ${entry.p} ${entry.k}`);
-  });
-
-  let activeHit = -1;
-  const setActiveHit = (idx) => {
-    const hits = [...resultsBox.querySelectorAll(".search-hit")];
-    if (!hits.length) { activeHit = -1; return; }
-    activeHit = ((idx % hits.length) + hits.length) % hits.length;
-    hits.forEach((h, i) => {
-      h.classList.toggle("is-active", i === activeHit);
-      h.setAttribute("aria-selected", i === activeHit ? "true" : "false");
-    });
-    hits[activeHit].scrollIntoView({ block: "nearest" });
-  };
-  const renderResults = () => {
-    if (!searchInput || !resultsBox) return;
-    const query = normalize(searchInput.value);
-    resultsBox.textContent = "";
-    if (!query) {
-      resultsBox.hidden = true;
-      return;
-    }
-    const terms = query.split(/\s+/);
-    const hits = index
-      .filter((entry) => terms.every((term) => entry._hay.includes(term)))
-      .sort((a, b) => {
-        const rank = (entry) => {
-          const title = normalize(entry.t);
-          if (title.startsWith(terms[0])) return 0;
-          if (title.includes(terms[0])) return 1;
-          return 2;
-        };
-        return rank(a) - rank(b);
-      })
-      .slice(0, 12);
-    if (!hits.length) {
-      const empty = document.createElement("p");
-      empty.className = "search-empty";
-      empty.textContent = t("searchNone");
-      resultsBox.appendChild(empty);
-    }
-    hits.forEach((entry) => {
-      const link = document.createElement("a");
-      link.className = "search-hit";
-      link.href = entry.u;
-      const title = document.createElement("span");
-      title.className = "search-hit-title";
-      title.textContent = entry.t;
-      const meta = document.createElement("span");
-      meta.className = "search-hit-meta";
-      meta.textContent = `${t("kinds")[entry.k] || entry.k} · ${entry.p}`;
-      link.append(title, meta);
-      link.addEventListener("mouseenter", () => {
-        const hits = [...resultsBox.querySelectorAll(".search-hit")];
-        setActiveHit(hits.indexOf(link));
-      });
-      resultsBox.appendChild(link);
-    });
-    const count = document.createElement("p");
-    count.className = "search-count";
-    count.textContent = tpl("searchCount", index.length, hits.length);
-    resultsBox.appendChild(count);
-    resultsBox.hidden = false;
-    setActiveHit(hits.length ? 0 : -1);
-  };
-
-  if (searchInput && resultsBox) {
-    searchInput.addEventListener("input", renderResults);
-    const initialQuery = new URLSearchParams(location.search).get("q");
-    if (initialQuery) { searchInput.value = initialQuery; renderResults(); }
-    searchInput.addEventListener("focus", renderResults);
-    document.addEventListener("click", (event) => {
-      if (!event.target.closest(".header-search")) {
-        resultsBox.hidden = true;
-      }
-    });
-    searchInput.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        resultsBox.hidden = true;
-        searchInput.blur();
-      } else if (event.key === "ArrowDown") {
-        event.preventDefault();
-        if (resultsBox.hidden) renderResults();
-        else setActiveHit(activeHit + 1);
-      } else if (event.key === "ArrowUp") {
-        event.preventDefault();
-        setActiveHit(activeHit - 1);
-      } else if (event.key === "Enter") {
-        const hits = resultsBox.querySelectorAll(".search-hit");
-        const target = hits[activeHit] || hits[0];
-        if (target) {
-          event.preventDefault();
-          window.location.href = target.href;
-        }
-      }
-    });
-  }
+  // Search lives in shared search.js (every page, fuzzy dropdown).
 
   // --- Weekly board status filter (secondary section) ---
   const statusSelect = document.querySelector("#workbench-status");
@@ -193,18 +86,6 @@
     emptyState.hidden = visibleCount !== 0;
   };
   if (statusSelect) statusSelect.addEventListener("change", applyFilters);
-
-  document.addEventListener("keydown", (event) => {
-    const target = event.target;
-    const isTyping =
-      target instanceof HTMLInputElement ||
-      target instanceof HTMLTextAreaElement ||
-      target instanceof HTMLSelectElement;
-    if (event.key === "/" && !isTyping && searchInput) {
-      event.preventDefault();
-      searchInput.focus();
-    }
-  });
 
   // --- Theme toggle ---
   const themeToggle = document.querySelector("#theme-toggle");
@@ -239,7 +120,7 @@
       if (themeToggle) {
         themeToggle.textContent = document.documentElement.dataset.theme === "dark" ? t("light") : t("dark");
       }
-      renderResults();
+      document.dispatchEvent(new Event("workbench-lang"));
       renderContinue();
       renderChecklist();
     });
