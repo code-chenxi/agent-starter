@@ -60,6 +60,20 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
     assert "line-through" not in _DOC_CSS
     assert "accent-color:#16a34a" in _DOC_CSS
     assert ".check-item.is-done{color:var(--muted)}" in _DOC_CSS
+    # Custom checkbox: no native white square on dark, green checked state.
+    assert ".check-box{appearance:none" in _DOC_CSS
+    assert "background:var(--surface-2)" in _DOC_CSS
+    assert ".check-box:checked{background:#16a34a" in _DOC_CSS
+    assert ".check-box:checked::after" in _DOC_CSS
+    # Checklist stage headings carry no parenthesized descriptions.
+    checklist = (ROOT / "docs/learning/fastapi-prerequisites.md").read_text(
+        encoding="utf-8"
+    )
+    stage_headings = [
+        line for line in checklist.splitlines() if line.startswith("## 阶段")
+    ]
+    assert len(stage_headings) == 5
+    assert all("（" not in line for line in stage_headings)
     # Code font is self-hosted JetBrains Mono (no Google Fonts dependency),
     # unified at 13.5px/1.7 across doc and code-area blocks.
     assert "pre,code,kbd,samp{font-family:var(--font-code)}" in _DOC_CSS
