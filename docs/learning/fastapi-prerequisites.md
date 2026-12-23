@@ -2,7 +2,7 @@
 
 假设完全不懂 FastAPI，从头列全。查证以官方网页 https://fastapi.tiangolo.com 为准；仓库内 `reference/fastapi-official-guides/` 只是离线备份，不作依据。标记：⭐ 12 周计划必学 / ✅ 已学过 / 其余按需。
 
-## 阶段 0：前置基础（学 FastAPI 之前）
+## 阶段 0：前置基础
 
 - [ ] 0.1 Python 基础语法与函数
 - [ ] 0.2 Python 类型注解（str | None、list、dict、泛型）
@@ -20,7 +20,7 @@
 - [ ] 0.14 Pydantic 基础：BaseModel 与校验
 - [ ] 0.15 命令行与 Git 基础
 
-## 阶段 1：官方教程（tutorial，共 51 节，按序学）
+## 阶段 1：官方教程
 
 - [ ] 00-async 异步入门 async/await ⭐（https://fastapi.tiangolo.com/tutorial/async/）
 - [ ] 00-tutorial 教程总览（https://fastapi.tiangolo.com/tutorial/tutorial/）
@@ -75,7 +75,7 @@
 - [ ] 49-testing 测试 TestClient ⭐ ✅（https://fastapi.tiangolo.com/tutorial/testing/）
 - [ ] 50-debugging 调试（https://fastapi.tiangolo.com/tutorial/debugging/）
 
-## 阶段 2：进阶主题（advanced，共 39 节）
+## 阶段 2：进阶主题
 
 - [ ] 00-advanced 进阶总览（https://fastapi.tiangolo.com/advanced/advanced/）
 - [ ] 01-stream-data 流式数据 ⭐（https://fastapi.tiangolo.com/advanced/stream-data/）
@@ -117,7 +117,7 @@
 - [ ] 37-editor-support 编辑器支持（https://fastapi.tiangolo.com/advanced/editor-support/）
 - [ ] 38-ai-development AI 辅助开发（https://fastapi.tiangolo.com/advanced/ai-development/）
 
-## 阶段 3：部署（deployment，共 9 节）
+## 阶段 3：部署
 
 - [ ] 00-index 部署总览（https://fastapi.tiangolo.com/deployment/index/）
 - [ ] 01-versions 版本管理（https://fastapi.tiangolo.com/deployment/versions/）
@@ -129,7 +129,7 @@
 - [ ] 07-server-workers 服务器与 Worker（https://fastapi.tiangolo.com/deployment/server-workers/）
 - [ ] 08-docker Docker 部署（https://fastapi.tiangolo.com/deployment/docker/）
 
-## 阶段 4：配套知识（贯穿 12 周）
+## 阶段 4：配套知识
 
 - [ ] pytest：发现、断言、fixture、monkeypatch、异步测试
 - [ ] httpx：同步/异步客户端、超时、连接池
