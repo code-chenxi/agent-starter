@@ -460,7 +460,6 @@ def build_workbench_html(data: WorkbenchData) -> str:
 </head>
 <body>
   <a class="skip-link" href="#top">Skip to content</a>
-  <div class="page-shell">
     <header class="site-header">
       <a class="brand" href="#top" aria-label="{html.escape(data.project.name)} home">
         <span class="brand-mark" aria-hidden="true">AS</span>
@@ -483,7 +482,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>
       </nav>
     </header>
-
+  <div class="page-shell">
     <main id="top">
       <section class="hero" aria-labelledby="workbench-title">
         <div class="hero-copy">
@@ -625,7 +624,6 @@ def build_board_html(data: WorkbenchData) -> str:
   <script src="../app.js?v={_asset_version('app.js')}" defer></script>
 </head>
 <body>
-  <div class="page-shell">
     <header class="site-header">
       <a class="brand" href="../" aria-label="{html.escape(data.project.name)} home">
         <span class="brand-mark" aria-hidden="true">AS</span>
@@ -648,6 +646,7 @@ def build_board_html(data: WorkbenchData) -> str:
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>
       </nav>
     </header>
+  <div class="page-shell">
     <main id="top">
       <section class="hero" aria-labelledby="board-title">
         <div class="hero-copy">

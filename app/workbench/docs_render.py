@@ -1364,10 +1364,10 @@ align-items:center}
 .check-item{list-style:none;margin-left:-22px}
 .check-label{cursor:pointer;display:flex;gap:8px;align-items:baseline}
 .check-box{width:16px;height:16px;flex:none;transform:translateY(2px);
-accent-color:var(--accent);cursor:pointer}
+accent-color:#16a34a;cursor:pointer}
 .check-item.is-done{color:var(--muted)}
-.check-item.is-done [data-check-label]{text-decoration:line-through;
-text-decoration-thickness:1px}
+.check-item.is-done [data-check-label]{text-decoration:none}
+.task-done .check{color:#16a34a}
 .check-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
 margin:0 0 20px;padding:12px 14px;border:1px solid var(--border);
 border-radius:12px;background:var(--surface);box-shadow:var(--shadow);
