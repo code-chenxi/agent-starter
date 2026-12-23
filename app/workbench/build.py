@@ -144,8 +144,43 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
     entries: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
 
+    doc_cache: dict[str, str] = {}
+
+    def clean(text: str, limit: int = 140) -> str:
+        text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+        text = re.sub(r"[`*_>#]", "", text)
+        text = re.sub(r"\s+", " ", text).strip()
+        return text[:limit] + ("…" if len(text) > limit else "")
+
+    def doc_summary(md_rel: str, label: str = "") -> str:
+        """One-sentence summary: paragraph after the matching heading,
+        else the first paragraph after the title."""
+        if md_rel not in doc_cache:
+            try:
+                doc_cache[md_rel] = (_REPO_ROOT / md_rel).read_text(
+                    encoding="utf-8", errors="ignore")
+            except OSError:
+                doc_cache[md_rel] = ""
+        text = doc_cache[md_rel]
+        if not text:
+            return ""
+        needle = re.sub(r"^\d+(\.\d+)?[-\s]*", "", label).strip()
+        lines = text.splitlines()
+        start = 0
+        if needle:
+            for i, line in enumerate(lines):
+                if line.startswith("#") and needle in line:
+                    start = i + 1
+                    break
+        for line in lines[start:]:
+            line = line.strip()
+            if (line and not line.startswith(("#", "```", "|", "- ["))
+                    and len(line) >= 12):
+                return clean(line)
+        return ""
+
     def add(title: str, path: str, url: str, kind: str,
-            star: bool = False) -> None:
+            star: bool = False, summary: str = "") -> None:
         title = re.sub(r"⭐\s*（12 周计划必学）", "必学", title)
         title = re.sub(r"⭐\s*必学", "必学", title).replace("⭐", "必学")
         if path.startswith("docs/") and path.endswith(".md"):
@@ -155,6 +190,8 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
         if title and url and key not in seen:
             seen.add(key)
             entry = {"t": title, "p": path, "u": url, "k": kind}
+            if summary:
+                entry["d"] = summary
             if star:
                 entry["s"] = 1
             entries.append(entry)
@@ -194,24 +231,50 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
                         link = _doc_url(inner) + (
                             f"#{anchor}" if anchor else ""
                         )
+                children = node.get("children") or []
+                if children:
+                    names = [str(c.get("label", "")) for c in children[:6]]
+                    summary = "包含：" + "、".join(names) + (
+                        f" 等 {len(children)} 项" if len(children) > 6 else "")
+                elif link.startswith(blob_prefix):
+                    from urllib.parse import unquote as _uq
+                    inner = _uq(link[len(blob_prefix):]).partition("#")[0]
+                    summary = (doc_summary(inner, label)
+                               if inner.endswith(".md") else "")
+                else:
+                    summary = str(node.get("desc", ""))
                 add(label, " › ".join(trail), link, kind,
-                    star=bool(node.get("star")))
+                    star=bool(node.get("star")), summary=clean(summary))
             for child in node.get("children") or []:
                 walk(child, depth + 1, trail + [label])
         walk(tree, 0, [])
     from app.workbench.code_render import code_page_relpath, example_files
 
     for stage, example in example_files():
+        summary = ""
+        try:
+            head = example.read_text(
+                encoding="utf-8", errors="ignore")[:1500]
+            m = re.search(r'"""(.+?)"""', head, re.S)
+            if m:
+                summary = m.group(1).strip().splitlines()[0]
+            else:
+                m = re.search(r"^#\s*(.+)$", head, re.M)
+                summary = m.group(1) if m else ""
+        except OSError:
+            pass
         add(
             example.name,
             f"examples/stage{stage}/{example.name}",
             "./" + code_page_relpath(stage, example.name),
             "代码",
+            summary=clean(summary),
         )
     # Architecture lives outside docs/learning and out of the top
     # bar; keep it findable through search + the homepage button.
     add("架构 Architecture", "docs/architecture.md",
-        "./docs/architecture.html", "文档")
+        "./docs/architecture.html", "文档",
+        summary=doc_summary("docs/architecture.md"))
     docs_root = _REPO_ROOT / "docs/learning"
     if docs_root.is_dir():
         for doc in sorted(docs_root.rglob("*.md")):
@@ -226,7 +289,8 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
                 continue
             rel = doc.relative_to(_REPO_ROOT).as_posix()
             url = _doc_url(rel)
-            add(title_match.group(1).strip(), rel, url, "文档")
+            add(title_match.group(1).strip(), rel, url, "文档",
+                summary=doc_summary(rel))
     return entries
 
 
