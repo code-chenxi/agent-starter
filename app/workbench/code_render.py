@@ -279,7 +279,7 @@ def _index_body(files: list[tuple[int, Path]]) -> str:
             f"<details{open_attr}><summary>"
             f'<span data-i18n="stage{stage}">{_STAGE_NAMES[stage]}</span>'
             f'<span class="code-count">{len(in_stage)}</span></summary>'
-            f"{items}</details>"
+            f'<div class="nav-children">{items}</div></details>'
         )
         for path in in_stage:
             lines = len(path.read_text(encoding="utf-8").splitlines())
@@ -300,7 +300,9 @@ def _index_body(files: list[tuple[int, Path]]) -> str:
         'data-i18n="codeList">文件列表</button>'
         '<div class="code-scrim" id="code-scrim"></div>'
         '<div class="code-layout">'
-        f'<nav class="code-list" aria-label="examples">{"".join(groups)}</nav>'
+        '<nav class="code-list" aria-label="examples">'
+        '<h2 data-i18n="codeList">文件列表</h2>'
+        f'{"".join(groups)}</nav>'
         f'<div class="code-pane">{"".join(panes)}</div>'
         "</div>"
         "<script>(function(){"

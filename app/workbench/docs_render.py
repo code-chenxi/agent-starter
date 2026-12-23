@@ -1398,22 +1398,36 @@ font-size:12.5px}
 .code-main{max-width:1280px;margin:0 auto;padding:24px 24px 56px}
 .code-layout{display:grid;grid-template-columns:300px minmax(0,1fr);
 gap:20px;align-items:start}
-.code-list{position:sticky;top:72px;max-height:calc(100vh - 96px);
-overflow:auto;border:1px solid var(--border);border-radius:12px;
-background:var(--surface);padding:10px;box-shadow:var(--shadow)}
-.code-list details{margin:2px 0}
-.code-list summary{cursor:pointer;font-weight:700;font-size:13px;
-padding:7px 8px;border-radius:8px;list-style:none}
+/* Code file list mirrors the docs .side-nav exactly: same sticky
+   rail, group arrows, indent guide, active tint and scrollbar. */
+.code-list{position:sticky;top:72px;align-self:start;
+height:calc(100vh - 96px);overflow-y:auto;overscroll-behavior:contain;
+font-size:13px;line-height:1.55;padding:2px 10px 24px 2px;
+scrollbar-width:thin;scrollbar-gutter:stable;
+border-right:1px solid var(--border)}
+.code-list h2{font-size:11.5px;font-weight:700;color:var(--muted);
+text-transform:uppercase;letter-spacing:.08em;margin:2px 0 12px}
+.code-list details{margin:1px 0}
+.code-list summary{cursor:pointer;list-style:none;padding:5px 8px;
+border-radius:8px;font-weight:600;color:var(--text);display:flex;
+align-items:center;gap:6px;white-space:nowrap;overflow:hidden;
+text-overflow:ellipsis}
+.code-list summary::-webkit-details-marker{display:none}
+.code-list summary::before{content:"›";color:var(--muted);font-size:15px;
+line-height:1;transition:transform .15s ease;flex:none}
+.code-list details[open]>summary::before{transform:rotate(90deg)}
 .code-list summary:hover{background:var(--surface-2)}
 .code-list summary .code-count{color:var(--muted);font-weight:400;
-font-size:12px;margin-left:6px}
+font-size:12px}
+.code-list .nav-children{margin-left:13px;padding-left:9px;
+border-left:1px solid var(--border)}
 .code-file{display:block;width:100%;text-align:left;font:inherit;
 font-family:var(--font-code);font-size:12.5px;color:var(--muted);
-background:none;border:none;border-radius:8px;padding:6px 8px 6px 18px;
+background:none;border:none;border-radius:8px;padding:4px 8px;
 cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .code-file:hover{background:var(--surface-2);color:var(--text)}
-.code-file.is-active{background:var(--accent-soft,var(--surface-2));
-color:var(--accent);font-weight:700}
+.code-file.is-active{color:var(--accent);background:
+color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
 .code-pane{min-width:0}
 .code-pane-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
 margin:2px 0 12px}
@@ -1427,7 +1441,8 @@ border-radius:9px;padding:8px 14px;cursor:pointer;margin-bottom:12px}
 @media (max-width:900px){.code-layout{grid-template-columns:1fr}
 .code-list-btn{display:inline-block}
 .code-list{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);
-max-height:none;z-index:60;border-radius:0;transform:translateX(-105%);
+height:auto;max-height:none;z-index:60;background:var(--bg);
+padding:20px 16px 32px;transform:translateX(-105%);
 transition:transform .22s ease}
 body.code-list-open .code-list{transform:none}
 .code-scrim{display:block;position:fixed;inset:0;z-index:55;
