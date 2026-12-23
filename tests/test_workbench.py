@@ -865,12 +865,15 @@ def test_architecture_out_of_top_bar_homepage_entry() -> None:
     # Architecture links left: homepage hero button + search entry.
     assert build_py.count("architecture.html") == 2
     assert 'class="btn" href="./docs/architecture.html"' in build_py
+    assert build_py.count('class="btn-icon"') == 4
     # Architecture page content stays and remains searchable.
     assert (root / "docs/architecture.md").is_file()
-    index = (root / "docs/workbench/search-index.json").read_text(
-        encoding="utf-8"
+    from app.workbench.build import _search_index, load_workbench_data
+
+    entries = _search_index(
+        load_workbench_data(root / "docs/workbench/progress.json")
     )
-    assert "architecture" in index
+    assert any("architecture" in e["u"] for e in entries)
 
 
 def test_homepage_learning_workbench_hierarchy() -> None:
@@ -921,10 +924,10 @@ def test_search_page_filters_board_tab_and_nav() -> None:
     # Star flags land in the index (26 required items).
     import json
 
-    index = json.loads(
-        (root / "docs/workbench/search-index.json").read_text(
-            encoding="utf-8"
-        )
+    from app.workbench.build import _search_index, load_workbench_data
+
+    index = _search_index(
+        load_workbench_data(root / "docs/workbench/progress.json")
     )
     assert sum(1 for e in index if e.get("s")) == 26
     # Dropdown footer jumps to the search page with the keyword.
@@ -947,7 +950,8 @@ def test_search_page_filters_board_tab_and_nav() -> None:
         page = (root / rel).read_text(encoding="utf-8")
         nav = page[page.index('class="top-nav"'):]
         nav = nav[:nav.index("</nav>")]
-        for label in ("思维导图", "学习笔记", "代码运行区", "搜索", "仓库"):
+        for label in ("思维导图", "学习笔记", "代码运行区", "搜索"):
             assert label in nav, (rel, label)
         assert "项目看板" not in nav, rel
         assert "架构" not in nav, rel
+        assert "仓库" not in nav, rel
