@@ -264,7 +264,7 @@ def test_doc_code_blocks_syntax_highlighted() -> None:
     assert body.count('class="code-copy"') == 3
     # Token colors defined for light and dark themes.
     assert _DOC_CSS.count("--tok-k:") == 3
-    assert "article pre .tok-k" in _DOC_CSS
+    assert "pre .tok-k" in _DOC_CSS
     assert ".code-copy" in _DOC_CSS and "navigator.clipboard" in _DOC_JS
 
     # Shell family: external commands and flags are visibly colored,
@@ -636,8 +636,15 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     pages = sorted(out.rglob("*.html"))
     assert len(pages) == 129  # index + one page per file
     index_page = (out / "index.html").read_text(encoding="utf-8")
-    assert index_page.count('class="code-card"') == 128
-    assert 'data-i18n="codeTitle"' in index_page
+    # Single-page layout: stage-grouped file list + highlighted panes,
+    # no card grid.
+    assert 'class="code-card"' not in index_page
+    assert index_page.count('class="code-file"') == 128
+    assert index_page.count('class="code-pane-file"') == 128
+    assert index_page.count('class="code-run"') == 128
+    assert "tok-" in index_page  # highlighted in the pane
+    assert 'id="code-list-btn"' in index_page  # mobile drawer
+    assert "pre .tok-k" in _DOC_CSS  # highlight not scoped to article
     sample = (out / "stage0/09_decorators.html").read_text(encoding="utf-8")
     assert 'class="language-python"' in sample
     assert sample.count('class="code-run"') == 1
@@ -645,7 +652,7 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     assert "tok-" in sample  # highlighted
     assert 'src="../../search.js" data-root="../../"' in sample
     assert "code" in _CHROME_STRINGS["zh"]
-    assert ".code-grid" in _DOC_CSS and ".search-results" in _DOC_CSS
+    assert ".code-layout" in _DOC_CSS and ".search-results" in _DOC_CSS
 
     # Unified search: shared script + index on every page type, fuzzy
     # dropdown in place instead of submitting to the homepage.
