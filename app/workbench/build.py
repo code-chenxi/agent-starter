@@ -576,7 +576,7 @@ def build_search_html(data: WorkbenchData) -> str:
   <link rel="stylesheet" href="../fonts.css">
   <link rel="stylesheet" href="../styles.css?v={_asset_version('styles.css')}">
   <link rel="stylesheet" href="../header.css?v={_asset_version('header.css')}">
-  <link rel="stylesheet" href="./search.css">
+  <link rel="stylesheet" href="./search.css?v={_asset_version('search/search.css')}">
   <script src="../app.js?v={_asset_version('app.js')}" defer></script>
 </head>
 <body>
@@ -666,7 +666,7 @@ def build_search_html(data: WorkbenchData) -> str:
     </footer>
   </div>
   <script type="application/json" id="search-index">{search_json}</script>
-  <script src="./search-page.js"></script>
+  <script src="./search-page.js?v={_asset_version('search/search-page.js')}"></script>
   <script src="../search.js?v={_asset_version('search.js')}" data-root="../" defer></script>
 </body>
 </html>
