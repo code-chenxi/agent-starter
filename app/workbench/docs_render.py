@@ -714,10 +714,10 @@ class _Renderer:
 
 _CHROME_STRINGS = {
     "zh": {
-        "home": "学习台", "mindmap": "思维导图", "notes": "学习笔记", "board": "项目看板",
-        "docs": "文档", "arch": "架构", "badge": "学习台", "searchPh": "搜清单、知识点、文档…（ / ）",
+        "home": "工作台", "mindmap": "思维导图", "notes": "学习笔记", "board": "项目看板",
+        "docs": "文档", "arch": "架构", "badge": "工作台", "searchPh": "搜清单、知识点、文档…（ / ）",
         "repo": "仓库", "toc": "本页目录", "prev": "上一篇",
-        "next": "下一篇", "back": "返回学习台", "dark": "深色",
+        "next": "下一篇", "back": "返回工作台", "dark": "深色",
         "light": "浅色", "lang": "EN",
         "menu": "菜单", "nav": "文档导航", "copy": "复制", "copied": "已复制",
         "required": "必学", "run": "运行", "running": "运行中…",
@@ -733,16 +733,17 @@ _CHROME_STRINGS = {
         "checkProgress": "本地勾选 {a}/{b}（保存在本机浏览器）",
         "exportCheck": "导出勾选变更", "exportCopied": "已复制变更文本",
         "exportNone": "与仓库清单一致，没有本地变更。",
-        "routesTitle": "已注册路由：", "code": "代码运行区",
+        "routesTitle": "已注册路由：", "code": "代码运行区", "search": "搜索",
         "codeTitle": "代码运行区", "codeDesc": "examples/ 全部示例文件，站内看源码、复制、直接运行。",
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
         "backCode": "返回代码运行区", "codeList": "文件列表",
+        "runAll": "运行全部", "codeCells": "{a} 个 cell",
         "stage0": "阶段 0 · 前置基础", "stage1": "阶段 1 · 官方教程",
         "stage2": "阶段 2 · 进阶主题", "stage3": "阶段 3 · 部署",
         "stage4": "阶段 4 · 配套知识",
     },
     "en": {
-        "home": "Learning hub", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
+        "home": "Workbench", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
         "docs": "Docs", "arch": "Architecture", "badge": "Learning hub", "searchPh": "Search checklist, topics, docs… ( / )",
         "repo": "Repository", "toc": "On this page", "prev": "Previous",
         "next": "Next", "back": "Back to hub", "dark": "Dark",
@@ -762,10 +763,11 @@ _CHROME_STRINGS = {
         "exportCheck": "Export check changes",
         "exportCopied": "Change text copied",
         "exportNone": "Matches the repository checklist; no local changes.",
-        "routesTitle": "Registered routes:", "code": "Code playground",
+        "routesTitle": "Registered routes:", "code": "Code playground", "search": "Search",
         "codeTitle": "Code playground", "codeDesc": "Every examples/ file: read, copy and run it in-site.",
         "codeFiles": "{a} files", "codeLines": "{a} lines",
         "backCode": "Back to code playground", "codeList": "Files",
+        "runAll": "Run all", "codeCells": "{a} cells",
         "stage0": "Stage 0 · Foundations", "stage1": "Stage 1 · Tutorial",
         "stage2": "Stage 2 · Advanced", "stage3": "Stage 3 · Deployment",
         "stage4": "Stage 4 · Companion topics",
@@ -1396,22 +1398,36 @@ font-size:12.5px}
 .code-main{max-width:1280px;margin:0 auto;padding:24px 24px 56px}
 .code-layout{display:grid;grid-template-columns:300px minmax(0,1fr);
 gap:20px;align-items:start}
-.code-list{position:sticky;top:72px;max-height:calc(100vh - 96px);
-overflow:auto;border:1px solid var(--border);border-radius:12px;
-background:var(--surface);padding:10px;box-shadow:var(--shadow)}
-.code-list details{margin:2px 0}
-.code-list summary{cursor:pointer;font-weight:700;font-size:13px;
-padding:7px 8px;border-radius:8px;list-style:none}
+/* Code file list mirrors the docs .side-nav exactly: same sticky
+   rail, group arrows, indent guide, active tint and scrollbar. */
+.code-list{position:sticky;top:72px;align-self:start;
+height:calc(100vh - 96px);overflow-y:auto;overscroll-behavior:contain;
+font-size:13px;line-height:1.55;padding:2px 10px 24px 2px;
+scrollbar-width:thin;scrollbar-gutter:stable;
+border-right:1px solid var(--border)}
+.code-list h2{font-size:11.5px;font-weight:700;color:var(--muted);
+text-transform:uppercase;letter-spacing:.08em;margin:2px 0 12px}
+.code-list details{margin:1px 0}
+.code-list summary{cursor:pointer;list-style:none;padding:5px 8px;
+border-radius:8px;font-weight:600;color:var(--text);display:flex;
+align-items:center;gap:6px;white-space:nowrap;overflow:hidden;
+text-overflow:ellipsis}
+.code-list summary::-webkit-details-marker{display:none}
+.code-list summary::before{content:"›";color:var(--muted);font-size:15px;
+line-height:1;transition:transform .15s ease;flex:none}
+.code-list details[open]>summary::before{transform:rotate(90deg)}
 .code-list summary:hover{background:var(--surface-2)}
 .code-list summary .code-count{color:var(--muted);font-weight:400;
-font-size:12px;margin-left:6px}
+font-size:12px}
+.code-list .nav-children{margin-left:13px;padding-left:9px;
+border-left:1px solid var(--border)}
 .code-file{display:block;width:100%;text-align:left;font:inherit;
 font-family:var(--font-code);font-size:12.5px;color:var(--muted);
-background:none;border:none;border-radius:8px;padding:6px 8px 6px 18px;
+background:none;border:none;border-radius:8px;padding:4px 8px;
 cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .code-file:hover{background:var(--surface-2);color:var(--text)}
-.code-file.is-active{background:var(--accent-soft,var(--surface-2));
-color:var(--accent);font-weight:700}
+.code-file.is-active{color:var(--accent);background:
+color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
 .code-pane{min-width:0}
 .code-pane-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
 margin:2px 0 12px}
@@ -1425,7 +1441,8 @@ border-radius:9px;padding:8px 14px;cursor:pointer;margin-bottom:12px}
 @media (max-width:900px){.code-layout{grid-template-columns:1fr}
 .code-list-btn{display:inline-block}
 .code-list{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);
-max-height:none;z-index:60;border-radius:0;transform:translateX(-105%);
+height:auto;max-height:none;z-index:60;background:var(--bg);
+padding:20px 16px 32px;transform:translateX(-105%);
 transition:transform .22s ease}
 body.code-list-open .code-list{transform:none}
 .code-scrim{display:block;position:fixed;inset:0;z-index:55;
@@ -1433,6 +1450,52 @@ background:rgba(0,0,0,.4);opacity:0;pointer-events:none;
 transition:opacity .22s ease}
 body.code-list-open .code-scrim{opacity:1;pointer-events:auto}
 .code-main{padding:18px 14px 48px}.code-file{min-height:40px}}
+/* Jupyter-style notebook cells in the code playground: code cells
+   (In[n]: gutter, highlighted source) and output cells (Out[n]:,
+   distinct surface + accent edge) are visually separate. */
+.nb-toolbar{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.nb-run-all{font:inherit;font-size:13px;font-weight:600;color:var(--bg);
+background:var(--text);border:1px solid var(--text);border-radius:8px;
+padding:6px 14px;cursor:pointer}
+.nb-run-all:disabled{opacity:.55;cursor:wait}
+.nb-cells{color:var(--muted);font-size:12.5px}
+.notebook{display:flex;flex-direction:column;gap:14px}
+.nb-cell{margin:0}
+.nb-cell.code-block{background:transparent;border:none;box-shadow:none;
+overflow:visible}
+.nb-row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px}
+.nb-gutter{display:flex;flex-direction:column;align-items:flex-end;
+gap:6px;padding-top:14px;text-align:right}
+.nb-in-label,.nb-out-label{font-family:var(--font-code);font-size:12.5px;
+line-height:1.5;white-space:nowrap}
+.nb-in-label{color:#303f9f;font-weight:600}
+.nb-out-label{color:#d84315;font-weight:600}
+:root[data-theme="dark"] .nb-in-label{color:#8ab4f8}
+:root[data-theme="dark"] .nb-out-label{color:#ffab91}
+.nb-gutter .code-run{border:1px solid var(--border);border-radius:7px;
+padding:3px 10px;background:var(--surface)}
+.nb-code{position:relative;border:1px solid var(--border);
+border-radius:10px;overflow:hidden;background:var(--code-bg);
+box-shadow:var(--shadow)}
+.nb-code pre{border:none;border-radius:0;margin:0;box-shadow:none;
+background:var(--code-bg);padding:14px 16px;overflow-x:auto;
+font-family:var(--font-code);font-size:13.5px;line-height:1.7;tab-size:4}
+.nb-copy{position:absolute;top:6px;right:6px;z-index:2;
+background:var(--surface);border:1px solid var(--border)}
+.nb-out{margin-top:6px}
+.nb-out .nb-gutter{padding-top:10px}
+.nb-out .code-output{border:1px solid var(--border);
+border-left:3px solid #d84315;border-radius:10px;background:var(--surface);
+padding:10px 16px;margin:0;overflow-x:auto;min-height:0}
+:root[data-theme="dark"] .nb-out .code-output{border-left-color:#ffab91}
+.nb-md{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px}
+.nb-md-body{border-left:3px solid var(--border);padding:4px 0 4px 14px;
+color:var(--muted);font-size:14px;line-height:1.7}
+@media (max-width:640px){
+.nb-row,.nb-md{grid-template-columns:64px minmax(0,1fr);gap:6px}
+.nb-in-label,.nb-out-label{font-size:11px}
+.nb-gutter .code-run{padding:6px 8px;min-height:36px}
+.nb-code pre{font-size:12.5px;padding:12px}}
 .check-export{flex-basis:100%;width:100%;font-family:var(--font-code);
 font-size:12.5px;line-height:1.6;color:var(--text);
 background:var(--code-bg);border:1px solid var(--border);
@@ -1658,18 +1721,42 @@ function friendlyRunError(e){
     hint=STR[lang].needsLocal;
   return STR[lang].runError+':\\n'+key+(hint?'\\n'+hint:'');
 }
-document.querySelectorAll('.code-run').forEach(function(btn){
-  btn.addEventListener('click',async function(){
+// Notebook cells share one namespace per file (like Jupyter):
+// running cells in order accumulates state; switching files (or
+// Run all) resets globals. In[n]/Out[n] share the execution count.
+var nbExec=0;
+var nbNamespaceKey=null;
+function nbKeyOf(block){
+  var pane=block.closest('.code-pane-file');
+  return pane?pane.dataset.key:location.pathname;
+}
+async function runBlock(btn){
     var block=btn.closest('.code-block');
     var code=block.querySelector('code').textContent;
     var out=block.querySelector('.code-output');
+    var outWrap=block.querySelector('.nb-out');
+    if(outWrap)outWrap.hidden=false;
     out.hidden=false;out.classList.remove('error');
-    if(/\\binput\\s*\\(/.test(code)){out.textContent=STR[lang].needsInput;return;}
+    if(block.dataset.nb){
+      nbExec+=1;
+      var inLabel=block.querySelector('.nb-in-label');
+      var outLabel=block.querySelector('.nb-out-label');
+      if(inLabel)inLabel.textContent='In ['+nbExec+']:';
+      if(outLabel)outLabel.textContent='Out['+nbExec+']:';
+    }
+    if(/\\binput\\s*\\(/.test(code)){out.textContent=STR[lang].needsInput;return false;}
     var missing=scaffoldNames(code);
     btn.disabled=true;btn.textContent=STR[lang].running;
     out.textContent=pyodidePromise?'':STR[lang].loadingPy;
     try{
       var py=await loadPyodideOnce();
+      if(block.dataset.nb&&nbNamespaceKey!==nbKeyOf(block)){
+        await py.runPythonAsync(
+          "for _wb_k in list(globals()):\\n"+
+          "    if _wb_k not in ('__builtins__','__name__'):"+
+          " del globals()[_wb_k]\\n__name__='__main__'");
+        nbNamespaceKey=nbKeyOf(block);
+      }
       var wanted=Object.keys(BROWSER_PKGS).filter(function(m){
         return new RegExp('(^|\\n)\\s*(import|from)\\s+'+m+'\\b').test(code);});
       var needsStub=missing.length>0||
@@ -1684,16 +1771,23 @@ document.querySelectorAll('.code-run').forEach(function(btn){
             if(wanted[i]==='pydantic'){pydanticStub=true;continue;}
             out.classList.add('error');
             out.textContent=STR[lang].needsLocal+' ('+wanted[i]+')';
-            btn.disabled=false;btn.textContent=STR[lang].run;return;}
+            btn.disabled=false;btn.textContent=STR[lang].run;return false;}
         }
       }
       if(needsStub)await py.runPythonAsync(FASTAPI_STUB);
       if(pydanticStub)await py.runPythonAsync(PYDANTIC_STUB);
+      if(block.dataset.nb&&missing.length){
+        // app/router may already exist from an earlier cell; only
+        // scaffold what the notebook namespace really lacks.
+        missing=missing.filter(function(n){
+          try{return !py.globals.get(n);}catch(e){return true;}});
+      }
       var buf=[];
       py.setStdout({batched:function(line){buf.push(line);}});
       py.setStderr({batched:function(line){buf.push(line);}});
       var showRoutes=missing.length>0||
-        /(^|\\n)\\s*(app|router)\\s*(:[^=\\n]+)?=[^=]/.test(code);
+        /(^|\\n)\\s*(app|router)\\s*(:[^=\\n]+)?=[^=]/.test(code)||
+        (block.dataset.nb&&/@(app|router)\\./.test(code));
       await py.runPythonAsync(scaffoldPrelude(missing)+code+
         (showRoutes?'\\n'+ROUTES_EPILOGUE:''));
       var text=buf.join('\\n');
@@ -1708,6 +1802,8 @@ document.querySelectorAll('.code-run').forEach(function(btn){
           (text?'\\n'+text:'');
       }
       out.textContent=text||STR[lang].noOutput;
+      btn.disabled=false;btn.textContent=STR[lang].run;
+      return true;
     }catch(e){
       out.classList.add('error');
       var prior=(typeof buf!=='undefined'&&buf.length)?
@@ -1715,6 +1811,21 @@ document.querySelectorAll('.code-run').forEach(function(btn){
       out.textContent=prior+friendlyRunError(e);
     }
     btn.disabled=false;btn.textContent=STR[lang].run;
+    return false;
+}
+document.querySelectorAll('.code-run').forEach(function(btn){
+  btn.addEventListener('click',function(){runBlock(btn);});
+});
+document.querySelectorAll('.nb-run-all').forEach(function(btn){
+  btn.addEventListener('click',async function(){
+    var scope=btn.closest('.code-pane-file')||document;
+    var cells=scope.querySelectorAll('.nb-cell .code-run');
+    btn.disabled=true;
+    nbNamespaceKey=null;  // Run all starts from a fresh namespace
+    for(var i=0;i<cells.length;i++){
+      if(!await runBlock(cells[i]))break;  // stop at first error
+    }
+    btn.disabled=false;
   });
 });
 // Collapsible sidebars: whole-column state + group/level folding,
@@ -2130,7 +2241,6 @@ def _page_html(
     )
     is_arch = source_rel == "docs/architecture.md"
     notes_current = "" if is_arch else ' aria-current="page"'
-    arch_current = ' aria-current="page"' if is_arch else ""
     mermaid_script = (
         '<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/'
         'mermaid.min.js"></script><script>'
@@ -2153,6 +2263,7 @@ def _page_html(
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
 <script>try{{var t=localStorage.getItem('workbench-theme');if(t)document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
 <style>{_DOC_CSS}</style>
+<link rel="stylesheet" href="{up}header.css">
 </head>
 <body>
 <header class="site-header">
@@ -2160,7 +2271,7 @@ def _page_html(
     data-i18n="menu" aria-controls="side-nav">菜单</button>
   <a class="brand" href="{up}index.html"><span class="brand-mark">AS</span>
   <span>Agent Starter</span>
-  <span class="brand-badge" data-i18n="badge">学习台</span></a>
+  <span class="brand-badge" data-i18n="badge">工作台</span></a>
   <div class="header-search">
     <input id="site-search" type="search" data-i18n-ph="searchPh"
       placeholder="搜清单、知识点、文档…（ / ）" autocomplete="off" aria-label="搜索学习内容">
@@ -2170,9 +2281,8 @@ def _page_html(
   <nav class="top-nav" id="top-nav">
     <a href="{up}mindmap/" data-i18n="mindmap">思维导图</a>
     <a href="{up}docs/learning/README.html" data-i18n="notes"{notes_current}>学习笔记</a>
-    <a href="{up}board/" data-i18n="board">项目看板</a>
     <a href="{up}code/" data-i18n="code">代码运行区</a>
-    <a href="{up}docs/architecture.html" data-i18n="arch"{arch_current}>架构</a>
+    <a href="{up}search/" data-i18n="search">搜索</a>
     <a href="https://github.com/code-chenxi/agent-starter" data-i18n="repo">仓库</a>
     <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
     <button id="theme-toggle" class="theme-toggle" type="button">深色</button>
@@ -2183,7 +2293,7 @@ def _page_html(
 <div class="layout">
 {_nav_html(nav_tree, doc_page_relpath(source_rel), up)}
 <article>
-<p class="crumb"><a href="{up}index.html" data-i18n="back">返回学习台</a>
+<p class="crumb"><a href="{up}index.html" data-i18n="back">返回工作台</a>
  · {html.escape(source_rel)}</p>
 {body}
 <nav class="pager">{pager_link(prev_page, "prev")}{pager_link(next_page, "next")}</nav>
