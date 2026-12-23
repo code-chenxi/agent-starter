@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../fonts.css">
-<link rel="stylesheet" href="./mindmap.css">
+<link rel="stylesheet" href="./mindmap.css?v=21fe28091e">
 <link rel="stylesheet" href="../header.css">
 </head>
 <body>
@@ -29,14 +29,14 @@
 <button data-view="big" class="view-tab active">大思维导图</button>
 <button data-view="stage" class="view-tab">阶段思维导图</button>
 <button data-view="week" class="view-tab">按周思维导图</button>
-<span class="sep" id="stage-sep" hidden></span><span id="stage-tabs" hidden></span><span class="spacer"></span><input id="node-search" type="search" placeholder="定位节点…（回车下一个）" aria-label="定位思维导图节点"><span id="node-search-count"></span><button id="expand">展开全部</button><button id="collapse">收起</button><button id="fit">适应屏幕</button>
+<span class="sep" id="stage-sep" hidden></span><span id="stage-tabs" hidden></span><span class="sep" id="week-sep" hidden></span><span id="week-tabs" hidden></span><span class="spacer"></span><input id="node-search" type="search" placeholder="定位节点…（回车下一个）" aria-label="定位思维导图节点"><span id="node-search-count"></span><button id="expand">展开全部</button><button id="collapse">收起</button><button id="fit">适应屏幕</button>
 </div>
 <div id="canvas"><div id="world"><svg id="edges"></svg><div id="nodes"></div></div></div>
 <div id="panel"><h2 id="p-title"></h2><p id="p-desc"></p><a id="p-link">打开对应文档</a></div>
 <canvas id="minimap" width="220" height="150" aria-label="小地图导航"></canvas>
 <div class="hint">默认只展开到阶段层 · 点节点逐层展开/收起 · 拖动画布 · 滚轮缩放</div>
-<script src="./data.js"></script>
-<script src="./mindmap.js"></script>
+<script src="./data.js?v=54b91b7a96"></script>
+<script src="./mindmap.js?v=29bd4db59a"></script>
 <script src="../search.js" data-root="../" defer></script>
 </body>
 </html>
