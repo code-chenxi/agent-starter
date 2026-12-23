@@ -11,7 +11,6 @@
 .top-nav a{color:var(--muted);text-decoration:none}
 .top-nav a:hover{color:var(--text)}
 .top-nav a[aria-current="page"]{color:var(--text);font-weight:700}
-#tabs .sub{font-size:12px;color:var(--muted);white-space:nowrap}
 .spacer{flex:1}
 button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;box-shadow:var(--shadow)}
 button:hover{border-color:var(--muted)}
@@ -40,7 +39,7 @@ path.edge{fill:none;stroke-width:1.8;opacity:.55}
 #panel h2{font-size:14px;margin:0 0 6px}#panel p{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.6}
 #panel a{display:inline-block;font-size:13px;padding:7px 14px;border-radius:8px;background:var(--text);color:var(--bg);text-decoration:none}
 .hint{position:fixed;left:16px;bottom:16px;font-size:12px;color:var(--muted);z-index:10;background:color-mix(in srgb,var(--surface) 85%,transparent);padding:6px 10px;border-radius:8px;border:1px solid var(--border)}
-@media(max-width:1100px){.brand-badge{display:none}.header-search{max-width:240px}.top-nav{gap:12px;font-size:12.5px}}@media(max-width:640px){#tabs .sub{display:none}.hint{display:none}
+@media(max-width:1100px){.brand-badge{display:none}.header-search{max-width:240px}.top-nav{gap:12px;font-size:12.5px}}@media(max-width:640px){.hint{display:none}
 .site-header{gap:10px;padding:0 12px;overflow-x:auto}
 .brand span:nth-child(2){display:none}
 .top-nav{gap:12px;font-size:12.5px}
