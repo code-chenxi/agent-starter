@@ -1384,8 +1384,20 @@ align-items:center}
 .reading-meta{color:var(--muted);font-size:12.5px;margin:-12px 0 22px}
 .check-item{list-style:none;margin-left:-22px}
 .check-label{cursor:pointer;display:flex;gap:8px;align-items:baseline}
-.check-box{width:16px;height:16px;flex:none;transform:translateY(2px);
-accent-color:#16a34a;cursor:pointer}
+.check-box{appearance:none;-webkit-appearance:none;width:18px;height:18px;
+flex:none;margin:0;transform:translateY(3px);display:inline-grid;
+place-content:center;border:1.5px solid
+color-mix(in srgb,var(--muted) 55%,transparent);border-radius:5px;
+background:var(--surface-2);accent-color:#16a34a;cursor:pointer;
+transition:background .15s ease,border-color .15s ease}
+.check-box:hover{border-color:#16a34a}
+.check-box:focus-visible{outline:2px solid
+color-mix(in srgb,#16a34a 55%,transparent);outline-offset:2px}
+.check-box:checked{background:#16a34a;border-color:#16a34a}
+.check-box:checked::after{content:"";width:10px;height:6px;
+border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;
+transform:rotate(-45deg) translate(1px,-1px)}
+.check{color:var(--muted)}
 .check-item.is-done{color:var(--muted)}
 .check-item.is-done [data-check-label]{text-decoration:none}
 .task-done .check{color:#16a34a}
