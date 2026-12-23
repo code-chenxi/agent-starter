@@ -2,7 +2,15 @@
    type / stage / required filters and pagination. Also hosts the
    project-board tab (merged page): #board or ?tab=board opens it. */
 (() => {
-  const PER_PAGE = 20;
+  const PER_PAGE = 20; // default page size
+  const PAGE_SIZES = [10, 20, 50];
+  const TYPE_CLASS = {
+    "清单项": "type-checklist",
+    "子知识点": "type-point",
+    "文档": "type-doc",
+    "代码": "type-code",
+    "主题": "type-topic",
+  };
   const params = new URLSearchParams(location.search);
   const state = {
     q: params.get("q") || "",
@@ -10,6 +18,9 @@
     stage: params.get("stage") || "",
     must: params.get("must") === "1",
     page: Math.max(1, parseInt(params.get("page") || "1", 10) || 1),
+    perPage: PAGE_SIZES.includes(parseInt(params.get("size"), 10))
+      ? parseInt(params.get("size"), 10)
+      : PER_PAGE,
   };
   const qInput = document.querySelector("#q");
   const mustInput = document.querySelector("#must");
@@ -43,6 +54,7 @@
     if (state.stage) p.set("stage", state.stage);
     if (state.must) p.set("must", "1");
     if (state.page > 1) p.set("page", String(state.page));
+    if (state.perPage !== PER_PAGE) p.set("size", String(state.perPage));
     const qs = p.toString();
     history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
   }
@@ -71,46 +83,116 @@
 
   function render() {
     const hits = matched();
-    const pages = Math.max(1, Math.ceil(hits.length / PER_PAGE));
+    const pages = Math.max(1, Math.ceil(hits.length / state.perPage));
     state.page = Math.min(state.page, pages);
-    const start = (state.page - 1) * PER_PAGE;
-    const pageHits = hits.slice(start, start + PER_PAGE);
+    const start = (state.page - 1) * state.perPage;
+    const pageHits = hits.slice(start, start + state.perPage);
     countEl.textContent = hits.length
-      ? `匹配 ${hits.length} 条 · 第 ${state.page}/${pages} 页`
+      ? `匹配 ${hits.length} 条`
       : "没有匹配结果，换个关键词或放宽筛选。";
+
+    // Admin-style table: 标题 / 类型 / 阶段 / 必学 / 操作, with an
+    // expandable detail row (full path) under each result.
     resultsEl.textContent = "";
+    const wrap = document.createElement("div");
+    wrap.className = "table-wrap";
+    const table = document.createElement("table");
+    table.className = "result-table";
+    const thead = document.createElement("thead");
+    const headRow = document.createElement("tr");
+    ["", "标题", "类型", "阶段", "必学", "操作"].forEach((label) => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = label;
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+    const tbody = document.createElement("tbody");
+
+    if (!pageHits.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 6;
+      td.className = "table-empty";
+      td.textContent = "暂无数据";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    }
+
     pageHits.forEach((entry) => {
-      const row = document.createElement("div");
-      row.className = "result-row";
-      const head = document.createElement("button");
-      head.type = "button";
-      head.className = "result-head";
-      head.setAttribute("aria-expanded", "false");
-      const chev = document.createElement("span");
-      chev.className = "result-chev";
-      chev.textContent = "›";
-      head.appendChild(chev);
+      const stage = stageOf(entry);
+      const tr = document.createElement("tr");
+      tr.className = "result-row";
+
+      const expandTd = document.createElement("td");
+      expandTd.className = "col-expand";
+      const expandBtn = document.createElement("button");
+      expandBtn.type = "button";
+      expandBtn.className = "row-expand";
+      expandBtn.textContent = "›";
+      expandBtn.setAttribute("aria-expanded", "false");
+      expandBtn.setAttribute("aria-label", "展开详情");
+      expandTd.appendChild(expandBtn);
+      tr.appendChild(expandTd);
+
+      const titleTd = document.createElement("td");
+      titleTd.className = "col-title";
       const title = document.createElement("span");
       title.className = "result-title";
       title.textContent = entry.t;
-      head.appendChild(title);
+      title.title = entry.t;
+      titleTd.appendChild(title);
+      tr.appendChild(titleTd);
+
+      const typeTd = document.createElement("td");
+      typeTd.className = "col-type";
+      const tag = document.createElement("span");
+      tag.className = `type-tag ${TYPE_CLASS[entry.k] || "type-topic"}`;
+      tag.textContent = entry.k;
+      typeTd.appendChild(tag);
+      tr.appendChild(typeTd);
+
+      const stageTd = document.createElement("td");
+      stageTd.className = "col-stage";
+      stageTd.textContent = stage ? `阶段 ${stage}` : "—";
+      tr.appendChild(stageTd);
+
+      const mustTd = document.createElement("td");
+      mustTd.className = "col-must";
       if (entry.s) {
         const badge = document.createElement("span");
         badge.className = "req-badge";
         badge.textContent = "必学";
-        head.appendChild(badge);
+        mustTd.appendChild(badge);
+      } else {
+        mustTd.textContent = "—";
+        mustTd.classList.add("is-empty");
       }
-      const detail = document.createElement("div");
-      detail.className = "result-detail";
-      detail.hidden = true;
-      const stage = stageOf(entry);
-      const rows = [
+      tr.appendChild(mustTd);
+
+      const actionTd = document.createElement("td");
+      actionTd.className = "col-action";
+      const open = document.createElement("a");
+      open.className = "result-open";
+      open.href = resolve(entry.u);
+      open.textContent = "打开";
+      actionTd.appendChild(open);
+      tr.appendChild(actionTd);
+      tbody.appendChild(tr);
+
+      const detailTr = document.createElement("tr");
+      detailTr.className = "result-detail-row";
+      detailTr.hidden = true;
+      const detailTd = document.createElement("td");
+      detailTd.colSpan = 6;
+      const fields = [
         ["路径", entry.p],
         ["类型", entry.k],
       ];
-      if (stage) rows.push(["阶段", `阶段 ${stage}`]);
-      if (entry.s) rows.push(["标记", "必学"]);
-      rows.forEach(([label, value]) => {
+      if (stage) fields.push(["阶段", `阶段 ${stage}`]);
+      if (entry.s) fields.push(["标记", "必学"]);
+      fields.forEach(([label, value]) => {
         const line = document.createElement("div");
         line.className = "result-field";
         const k = document.createElement("span");
@@ -119,50 +201,111 @@
         const v = document.createElement("span");
         v.textContent = value;
         line.append(k, v);
-        detail.appendChild(line);
+        detailTd.appendChild(line);
       });
-      const open = document.createElement("a");
-      open.className = "result-open";
-      open.href = resolve(entry.u);
-      open.textContent = "打开 →";
-      detail.appendChild(open);
-      head.addEventListener("click", () => {
-        const openNow = detail.hidden;
-        detail.hidden = !openNow;
-        head.setAttribute("aria-expanded", String(openNow));
-        row.classList.toggle("is-open", openNow);
-      });
-      row.append(head, detail);
-      resultsEl.appendChild(row);
-    });
-    pagerEl.textContent = "";
-    if (pages > 1) {
-      const btn = (label, page, opts = {}) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = label;
-        if (opts.on) b.className = "is-on";
-        b.disabled = !!opts.disabled;
-        b.addEventListener("click", () => {
-          state.page = page;
-          syncUrl();
-          render();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-        pagerEl.appendChild(b);
+      detailTr.appendChild(detailTd);
+      tbody.appendChild(detailTr);
+
+      const toggle = () => {
+        const openNow = detailTr.hidden;
+        detailTr.hidden = !openNow;
+        expandBtn.setAttribute("aria-expanded", String(openNow));
+        tr.classList.toggle("is-open", openNow);
       };
-      btn("‹ 上一页", state.page - 1, { disabled: state.page <= 1 });
-      const from = Math.max(1, state.page - 2);
-      const to = Math.min(pages, from + 4);
-      for (let p = from; p <= to; p += 1) {
-        btn(String(p), p, { on: p === state.page });
+      expandBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        toggle();
+      });
+      tr.addEventListener("click", (event) => {
+        if (event.target.closest("a")) return;
+        toggle();
+      });
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    resultsEl.appendChild(wrap);
+
+    // Admin pager: total/range, page-size selector, prev/next and
+    // page numbers with ellipsis.
+    pagerEl.textContent = "";
+    const total = document.createElement("span");
+    total.className = "pager-total";
+    total.textContent = hits.length
+      ? `共 ${hits.length} 条 · 第 ${start + 1}–${start + pageHits.length} 条`
+      : "共 0 条";
+    pagerEl.appendChild(total);
+
+    const sizeWrap = document.createElement("label");
+    sizeWrap.className = "pager-size";
+    const sizeSelect = document.createElement("select");
+    sizeSelect.setAttribute("aria-label", "每页条数");
+    PAGE_SIZES.forEach((size) => {
+      const option = document.createElement("option");
+      option.value = String(size);
+      option.textContent = `${size} 条/页`;
+      option.selected = size === state.perPage;
+      sizeSelect.appendChild(option);
+    });
+    sizeSelect.addEventListener("change", () => {
+      state.perPage = parseInt(sizeSelect.value, 10) || PER_PAGE;
+      state.page = 1;
+      syncUrl();
+      render();
+    });
+    sizeWrap.appendChild(sizeSelect);
+    pagerEl.appendChild(sizeWrap);
+
+    const controls = document.createElement("span");
+    controls.className = "pager-controls";
+    const go = (page) => {
+      state.page = page;
+      syncUrl();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    const btn = (label, page, opts = {}) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      if (opts.on) {
+        b.className = "is-on";
+        b.setAttribute("aria-current", "page");
       }
-      btn("下一页 ›", state.page + 1, { disabled: state.page >= pages });
-      const info = document.createElement("span");
-      info.className = "pager-info";
-      info.textContent = `共 ${pages} 页`;
-      pagerEl.appendChild(info);
+      b.disabled = !!opts.disabled;
+      if (opts.label) b.setAttribute("aria-label", opts.label);
+      b.addEventListener("click", () => go(page));
+      controls.appendChild(b);
+    };
+    btn("‹", state.page - 1, {
+      disabled: state.page <= 1,
+      label: "上一页",
+    });
+    const windowPages = [];
+    for (
+      let p = Math.max(1, state.page - 2);
+      p <= Math.min(pages, state.page + 2);
+      p += 1
+    ) {
+      windowPages.push(p);
     }
+    const shown = [...new Set([1, ...windowPages, pages])]
+      .sort((a, b) => a - b);
+    let prev = 0;
+    shown.forEach((p) => {
+      if (prev && p - prev > 1) {
+        const dots = document.createElement("span");
+        dots.className = "pager-dots";
+        dots.textContent = "…";
+        controls.appendChild(dots);
+      }
+      btn(String(p), p, { on: p === state.page });
+      prev = p;
+    });
+    btn("›", state.page + 1, {
+      disabled: state.page >= pages,
+      label: "下一页",
+    });
+    pagerEl.appendChild(controls);
   }
 
   function bindChips(attr, key) {
