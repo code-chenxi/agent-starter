@@ -799,13 +799,19 @@ def test_mindmap_split_assets_and_expand_collapse() -> None:
     # initial switchView), and the initial render runs before i18n.
     assert "nav-repo" not in js and "nav-repo" not in index
     assert js.index("switchView('big');") < js.index("applyMlang();")
-    # Weekly view aligns with stage view: secondary week tabs, the
-    # selected week as root, measured like a stage root.
-    assert 'id="week-tabs"' in index and 'id="week-sep"' in index
+    # Weekly view aligns with stage view: the selected week as root,
+    # measured like a stage root. Week 1-12 is a dropdown (a row of
+    # buttons overflowed the toolbar with a horizontal scrollbar);
+    # expand/collapse/fit stay, and the toolbar never scrolls sideways.
+    assert 'id="week-select"' in index and 'id="week-sep"' in index
+    assert "week-tabs" not in index and "week-tab" not in js
     assert "WEEK.children.forEach(measureTree)" in js
     assert "ROOT=WEEK.children[weekIdx];setOpen(ROOT,2)" in js
-    assert "b.className='week-tab'" in js
-    assert "#stage-tabs,#week-tabs" in css
+    assert "weekSelectEl.onchange" in js
+    assert "#week-select" in css
+    assert "overflow-x:auto" not in css.split("#tabs{")[1].split("}")[0]
+    for label in ("展开全部", "收起", "适应屏幕"):
+        assert label in index
 
 
 def test_shared_header_and_friendly_mindmap() -> None:
