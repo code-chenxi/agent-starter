@@ -1515,6 +1515,26 @@ color:var(--muted);font-size:14px;line-height:1.7}
 color:var(--muted)}
 .ext-link:hover{color:var(--accent)}
 .ext-link svg{width:14px;height:14px}
+/* TOC polish: stage hierarchy, one-line titles, clear active. */
+.toc{font-size:13px;line-height:1.45}
+.toc ul{border-left:none}
+.toc li{margin:1px 0}
+.toc a{display:block;white-space:nowrap;overflow:hidden;
+text-overflow:ellipsis;padding:5px 10px 5px 14px;margin-left:0;
+border-left:2px solid var(--border);border-radius:0 8px 8px 0}
+.toc .lvl2{margin-top:10px}
+.toc .lvl2:first-child{margin-top:0}
+.toc .lvl2>a{font-weight:700;color:var(--text);font-size:13.5px;
+border-left-color:transparent}
+.toc .lvl3>a{padding-left:30px;font-size:12.5px}
+.toc li.has-fold>a{padding-left:28px}
+.toc .lvl3.has-fold>a{padding-left:44px}
+.toc-fold{left:4px;top:6px;padding:2px 5px;border-radius:5px}
+.toc-fold:hover{background:var(--surface-2);color:var(--text)}
+.toc a:hover{background:var(--surface-2)}
+.toc a.active{color:var(--accent);font-weight:700;
+border-left-color:var(--accent);
+background:color-mix(in srgb,var(--accent) 10%,transparent)}
 /* Notebook polish: Jupyter-like cells, green play button. */
 .notebook{gap:18px}
 .nb-row,.nb-md{grid-template-columns:84px minmax(0,1fr);gap:12px}
@@ -1628,7 +1648,12 @@ if(tocHeadings.length&&'IntersectionObserver' in window){
         a.classList.remove('active');a.removeAttribute('aria-current');});
       var link=tocLinks[entry.target.id];
       if(link){link.classList.add('active');
-        link.setAttribute('aria-current','true');}
+        link.setAttribute('aria-current','true');
+        var toc=document.getElementById('toc');
+        if(toc){var lr=link.getBoundingClientRect();
+          var tr=toc.getBoundingClientRect();
+          if(lr.top<tr.top+40||lr.bottom>tr.bottom-40)
+            toc.scrollTop+=lr.top-tr.top-toc.clientHeight/2;}}
     });},{rootMargin:'-76px 0px -70% 0px'});
   tocHeadings.forEach(function(h){tocObserver.observe(h);});
 }
