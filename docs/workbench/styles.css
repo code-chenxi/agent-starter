@@ -115,7 +115,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .site-header {
   position: sticky; top: 0; z-index: 30;
   display: flex; align-items: center; justify-content: space-between;
-  min-height: 56px; gap: 20px;
+  min-height: 56px; gap: 20px; padding: 0 20px;
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(12px);
@@ -454,7 +454,7 @@ text-overflow:ellipsis;white-space:nowrap}
 .continue-card .progress-track{width:120px;flex:none}
 @media (max-width:640px){
   .page-shell{width:min(100% - 24px,1080px)}
-  .site-header{flex-wrap:wrap;gap:8px 12px;padding:10px 0}
+  .site-header{flex-wrap:wrap;gap:8px 12px;padding:10px 12px}
   .top-nav{overflow-x:auto;white-space:nowrap;max-width:100%;
     padding-bottom:2px;scrollbar-width:none}
   .top-nav a:nth-child(3){display:inline}
@@ -490,7 +490,7 @@ min-height:44px}
 }
 @media (max-width:640px){
   .site-header{position:relative;flex-wrap:wrap;gap:8px 10px;
-    padding:10px 0}
+    padding:10px 12px}
   .brand-badge{display:none}
   .nav-burger{display:inline-flex;align-items:center;
     justify-content:center;margin-left:auto}

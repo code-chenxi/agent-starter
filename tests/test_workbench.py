@@ -45,6 +45,20 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
         assert f"Week {number}" in board
     assert "W01-T01" in board
     assert "W12-T05" in board
+    # Top navigation spans the full viewport width on home and board:
+    # the header sits outside the 1080px .page-shell, like other pages.
+    for page in (first, board):
+        assert page.index('<header class="site-header">') < page.index(
+            '<div class="page-shell">'
+        )
+    styles = (ROOT / "docs/workbench/styles.css").read_text(encoding="utf-8")
+    assert "min-height: 56px; gap: 20px; padding: 0 20px;" in styles
+    # Checked checklist items: dimmed text, green check, no strikethrough.
+    from app.workbench.docs_render import _DOC_CSS
+
+    assert "line-through" not in _DOC_CSS
+    assert "accent-color:#16a34a" in _DOC_CSS
+    assert ".check-item.is-done{color:var(--muted)}" in _DOC_CSS
     assert "Issue #169" in board
     assert "PR #173" in board
     # Assets carry a content-hash version so a browser cache can
