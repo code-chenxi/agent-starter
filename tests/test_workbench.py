@@ -688,6 +688,14 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     assert index_page.count('class="nb-cell nb-md"') == md_cells
     assert "tok-" in index_page  # highlighted in the pane
     assert ".nb-out .code-output" in _DOC_CSS  # distinct output cell
+    # Run button must stay clearly green: the gutter rule outranks
+    # the pale base rule that made the white glyph invisible.
+    assert ".nb-gutter .code-run,.code-actions .code-run" in _DOC_CSS
+    assert "background:#16a34a" in _DOC_CSS
+    # Output is smaller, dark-grey terminal text, unlike code.
+    assert ".code-block .code-output,.nb-out .code-output" in _DOC_CSS
+    assert "font-size:12.5px" in _DOC_CSS and "color:#3f3f46" in _DOC_CSS
+    assert ".nb-in-label,.nb-out-label{font-size:11.5px" in _DOC_CSS
     assert "nbNamespaceKey" in index_page  # shared per-file namespace
     assert 'id="code-list-btn"' in index_page  # mobile drawer
     assert "pre .tok-k" in _DOC_CSS  # highlight not scoped to article
@@ -921,6 +929,21 @@ def test_search_page_filters_board_tab_and_nav() -> None:
     ).read_text(encoding="utf-8")
     assert "PER_PAGE = 20" in page_js
     assert "e.s" in page_js  # required-only filter on star flag
+    # Admin-style table: separate 标题/类型/阶段/必学/操作 columns,
+    # multi-colour type tags, 打开 action, standard pager.
+    for token in ('"标题", "类型", "阶段", "必学", "操作"',
+                  "result-table", "type-tag", "type-checklist",
+                  "type-point", "type-doc", "type-code", "type-topic",
+                  'open.textContent = "打开"', "pager-size",
+                  "PAGE_SIZES = [10, 20, 50]"):
+        assert token in page_js, token
+    search_css = (
+        root / "docs/workbench/search/search.css"
+    ).read_text(encoding="utf-8")
+    for token in (".result-table th", ".result-table tbody tr.result-row:hover",
+                  ".type-checklist", ".type-point", ".type-doc",
+                  ".type-code", ".type-topic", ".pager-controls"):
+        assert token in search_css, token
     # Star flags land in the index (26 required items).
     import json
 
