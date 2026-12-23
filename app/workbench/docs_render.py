@@ -513,7 +513,7 @@ class _Renderer:
                     label = html.escape(lang or "text")
                     run_btn = (
                         '<button type="button" class="code-run" '
-                        'data-i18n="run">运行</button>'
+                        'aria-label="运行" title="运行">▶</button>'
                         if lang in ("python", "py") else ""
                     )
                     run_out = (
@@ -720,7 +720,7 @@ _CHROME_STRINGS = {
         "next": "下一篇", "back": "返回工作台", "dark": "深色",
         "light": "浅色", "lang": "EN",
         "menu": "菜单", "nav": "文档导航", "copy": "复制", "copied": "已复制",
-        "required": "必学", "run": "运行", "running": "运行中…",
+        "required": "必学", "run": "▶", "running": "…",
         "loadingPy": "首次运行需下载 Python 运行时（约 10MB）…",
         "noOutput": "（无输出）", "runError": "运行出错",
         "needsLocal": "这段代码依赖浏览器里装不上的包或本地服务，请在本地 IDE 运行。",
@@ -736,7 +736,7 @@ _CHROME_STRINGS = {
         "routesTitle": "已注册路由：", "code": "代码运行区", "search": "索引",
         "codeTitle": "代码运行区", "codeDesc": "examples/ 全部示例文件，站内看源码、复制、直接运行。",
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
-        "backCode": "返回代码运行区", "codeList": "文件列表",
+        "backCode": "返回代码运行区", "codeList": "文件列表", "conciseDoc": "提炼版", "detailedDoc": "详细版",
         "runAll": "运行全部", "codeCells": "{a} 个 cell",
         "stage0": "阶段 0 · 前置基础", "stage1": "阶段 1 · 官方教程",
         "stage2": "阶段 2 · 进阶主题", "stage3": "阶段 3 · 部署",
@@ -749,7 +749,7 @@ _CHROME_STRINGS = {
         "next": "Next", "back": "Back to hub", "dark": "Dark",
         "light": "Light", "lang": "中文",
         "menu": "Menu", "nav": "Documentation", "copy": "Copy", "copied": "Copied",
-        "required": "Required", "run": "Run", "running": "Running…",
+        "required": "Required", "run": "▶", "running": "…",
         "loadingPy": "First run downloads the Python runtime (~10MB)…",
         "noOutput": "(no output)", "runError": "Run failed",
         "needsLocal": "This snippet needs packages or local services unavailable in the browser; run it in your local IDE.",
@@ -766,7 +766,7 @@ _CHROME_STRINGS = {
         "routesTitle": "Registered routes:", "code": "Code playground", "search": "Index",
         "codeTitle": "Code playground", "codeDesc": "Every examples/ file: read, copy and run it in-site.",
         "codeFiles": "{a} files", "codeLines": "{a} lines",
-        "backCode": "Back to code playground", "codeList": "Files",
+        "backCode": "Back to code playground", "codeList": "Files", "conciseDoc": "Concise", "detailedDoc": "Detailed",
         "runAll": "Run all", "codeCells": "{a} cells",
         "stage0": "Stage 0 · Foundations", "stage1": "Stage 1 · Tutorial",
         "stage2": "Stage 2 · Advanced", "stage3": "Stage 3 · Deployment",
@@ -1496,6 +1496,49 @@ color:var(--muted);font-size:14px;line-height:1.7}
 .nb-in-label,.nb-out-label{font-size:11px}
 .nb-gutter .code-run{padding:6px 8px;min-height:36px}
 .nb-code pre{font-size:12.5px;padding:12px}}
+/* Notebook polish: Jupyter-like cells, green play button. */
+.notebook{gap:18px}
+.nb-row,.nb-md{grid-template-columns:84px minmax(0,1fr);gap:12px}
+.nb-gutter{padding-top:12px;gap:8px}
+.nb-code{border-radius:8px;box-shadow:none;
+border-color:color-mix(in srgb,var(--border) 80%,transparent);
+transition:border-color .15s ease,box-shadow .15s ease}
+.nb-cell:hover .nb-code,.nb-cell:focus-within .nb-code{
+border-color:var(--muted);box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.nb-code pre{padding:12px 16px}
+.code-run{display:inline-flex;align-items:center;justify-content:center;
+width:30px;height:30px;padding:0;border-radius:50%;font-size:12px;
+color:#fff;background:#16a34a;border:1px solid #16a34a;cursor:pointer;
+transition:background .15s ease,transform .1s ease}
+.code-run:hover{background:#15803d;border-color:#15803d;color:#fff}
+.code-run:active{transform:scale(.94)}
+.code-run:disabled{background:var(--muted);border-color:var(--muted);
+color:#fff;cursor:wait}
+.nb-out{margin-top:4px}
+.nb-out .code-output{border:none;border-left:3px solid #d84315;
+border-radius:0;background:transparent;padding:6px 16px}
+.nb-md-body{border-left:none;padding:2px 0}
+.nb-copy{opacity:0;transition:opacity .15s ease}
+.nb-cell:hover .nb-copy,.nb-cell:focus-within .nb-copy{opacity:1}
+.code-doc-links{display:inline-flex;gap:8px;margin-left:auto}
+.code-doc-links a{font-size:12.5px;font-weight:600;color:var(--text);
+border:1px solid var(--border);border-radius:8px;padding:5px 12px;
+background:var(--surface);text-decoration:none}
+.code-doc-links a:hover{border-color:var(--muted);background:var(--surface-2)}
+/* Collapsible code file list (desktop); state in localStorage. */
+.code-list-head{display:flex;align-items:center;justify-content:space-between}
+.code-list-head h2{margin:2px 0 12px}
+.code-collapse-btn,.code-expand-btn{font:inherit;font-size:14px;
+color:var(--muted);background:var(--surface);border:1px solid var(--border);
+border-radius:8px;width:28px;height:28px;cursor:pointer;line-height:1}
+.code-collapse-btn:hover,.code-expand-btn:hover{color:var(--text);
+border-color:var(--muted)}
+.code-expand-btn{display:none;margin-bottom:12px}
+@media (min-width:901px){
+body.code-list-collapsed .code-layout{grid-template-columns:minmax(0,1fr)}
+body.code-list-collapsed .code-list{display:none}
+body.code-list-collapsed .code-expand-btn{display:inline-block}}
+@media (max-width:900px){.code-collapse-btn{display:none}}
 .check-export{flex-basis:100%;width:100%;font-family:var(--font-code);
 font-size:12.5px;line-height:1.6;color:var(--text);
 background:var(--code-bg);border:1px solid var(--border);
