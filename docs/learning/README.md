@@ -9,7 +9,7 @@
 | [FastAPI 从零完整学习清单](fastapi-prerequisites.md) | 前置、教程、进阶、部署、配套共 114 项，标注 ⭐ 必学与 ✅ 已学；**打勾只在这里** |
 | [学习清单思维导图](https://code-chenxi.github.io/agent-starter/mindmap/) | 网页版交互导图：阶段 0–4 展开折叠、缩放拖动，点节点跳对应文档，看结构和顺序用，不打勾 |
 
-## 分阶段学习（stages/）
+## 分阶段学习
 
 按总清单顺序系统学，学完一项在总清单打勾，笔记进对应阶段目录。以后新阶段只往 `stages/` 里加，不平铺到外层。
 
@@ -21,7 +21,7 @@
 | 阶段 3 部署 | [学习计划](stages/stage3/README.md) | 材料已齐，未开始学 | deployment 9 节 |
 | 阶段 4 配套知识 | [学习计划](stages/stage4/README.md) | 材料已齐，未开始学 | pytest、httpx、SQLite、日志、Docker、LLM 接口、Agent Loop、评估 |
 
-## 12 周项目笔记（weeks/）
+## 12 周项目笔记
 
 项目推进中回补的原理笔记，与 `docs/weekly/` 的每周任务清单对应。周记里讲过的概念不等于阶段清单学完；阶段学习到对应项时引用周记、验收过关再在总清单打勾。
 
@@ -31,7 +31,7 @@
 | 第 1 周 | [pytest 与测试方法](weeks/week1/week1-pytest.md) | 自动发现、TestClient、先红后绿、monkeypatch、边界测试 |
 | 第 1 周 | [Python 坑与计算器原理](weeks/week1/week1-python-pitfalls.md) | bool 是 int 子类、浮点非有限值、AST 白名单、虚拟环境 |
 
-## 参考资料（reference/）
+## 参考资料
 
 离线备份与原始资料，查证以官方网页为准。
 
