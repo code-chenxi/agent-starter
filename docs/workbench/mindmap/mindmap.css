@@ -113,3 +113,7 @@ box-shadow:var(--shadow);cursor:pointer}
 #node-search{min-width:0;flex:0 1 190px}
 @media(max-width:900px){#node-search{display:none}#node-search-count{display:none}}
 @media(max-width:640px){#tabs{gap:5px}#tabs button{padding:6px 8px;font-size:12px}}
+
+/* Detail panel sits above the minimap, never overlapping it. */
+#panel{bottom:178px;z-index:20}
+@media(max-width:640px){#panel{bottom:112px}}
