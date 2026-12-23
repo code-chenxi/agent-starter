@@ -1,17 +1,24 @@
-"""Render ``examples/`` Python files into an in-site code playground.
+"""Render ``examples/`` Python files as Jupyter-style notebooks.
 
 Pages land in ``docs/workbench/code/`` (index plus one page per file,
 grouped by stage) at build time, reusing the doc pages' CSS/JS so
 highlighting, copy/run buttons, language, theme and responsive
-layouts match the rest of the workbench.  Generated pages are build
-artifacts (see ``.gitignore``); CI regenerates them on every deploy.
+layouts match the rest of the workbench.  Each file is split into
+notebook cells (module docstring -> markdown cell; top-level blocks
+separated by blank lines / section comments -> code cells with an
+``In [n]:`` gutter, per-cell run, and a visually separate
+``Out[n]:`` output cell).  Generated pages are build artifacts
+(see ``.gitignore``); CI regenerates them on every deploy.
 """
 
 from __future__ import annotations
 
+import ast
 import html
 import json
+import re
 import shutil
+from dataclasses import dataclass
 from pathlib import Path
 
 from app.workbench.docs_render import (
@@ -73,12 +80,13 @@ def _chrome(*, title: str, up: str, body: str) -> str:
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
 <script>try{{var t=localStorage.getItem('workbench-theme');if(t)document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
 <style>{_DOC_CSS}</style>
+<link rel="stylesheet" href="{up}header.css">
 </head>
 <body>
 <header class="site-header">
   <a class="brand" href="{up}index.html"><span class="brand-mark">AS</span>
   <span>Agent Starter</span>
-  <span class="brand-badge" data-i18n="badge">学习台</span></a>
+  <span class="brand-badge" data-i18n="badge">工作台</span></a>
   <div class="header-search">
     <input id="site-search" type="search" data-i18n-ph="searchPh"
       placeholder="搜清单、知识点、文档…（ / ）" autocomplete="off" aria-label="搜索学习内容">
@@ -88,9 +96,8 @@ def _chrome(*, title: str, up: str, body: str) -> str:
   <nav class="top-nav" id="top-nav">
     <a href="{up}mindmap/" data-i18n="mindmap">思维导图</a>
     <a href="{up}docs/learning/README.html" data-i18n="notes">学习笔记</a>
-    <a href="{up}board/" data-i18n="board">项目看板</a>
     <a href="{up}code/" data-i18n="code" aria-current="page">代码运行区</a>
-    <a href="{up}docs/architecture.html" data-i18n="arch">架构</a>
+    <a href="{up}search/" data-i18n="search">搜索</a>
     <a href="https://github.com/code-chenxi/agent-starter" data-i18n="repo">仓库</a>
     <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
     <button id="theme-toggle" class="theme-toggle" type="button">深色</button>
@@ -106,22 +113,143 @@ def _chrome(*, title: str, up: str, body: str) -> str:
 """
 
 
-def _code_block(path: Path) -> str:
-    source = path.read_text(encoding="utf-8").rstrip("\n")
-    highlighted = _highlight_code(source, "python")
-    inner = highlighted if highlighted is not None else html.escape(source)
-    pre_cls = ' class="hl"' if highlighted is not None else ""
+@dataclass(frozen=True)
+class Cell:
+    kind: str  # "code" | "markdown"
+    source: str
+
+
+_SECTION_RE = re.compile(r"^#\s*-{3,}")
+
+
+def split_cells(source: str) -> list[Cell]:
+    """Split a module into notebook cells.
+
+    The module docstring becomes a markdown cell.  Remaining
+    top-level statements are grouped: a new cell starts after a
+    blank line or at a ``# ----`` section comment; comments directly
+    above a statement travel with it.  Every non-blank source line
+    lands in exactly one cell, in order.
+    """
+    lines = source.rstrip("\n").splitlines()
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return [Cell("code", "\n".join(lines))]
+    if not tree.body:
+        return [Cell("code", "\n".join(lines))]
+
+    spans: list[tuple[int, int, bool]] = []  # start, end, is_docstring
+    for index, node in enumerate(tree.body):
+        start = node.lineno
+        for deco in getattr(node, "decorator_list", []):
+            start = min(start, deco.lineno)
+        # Comments directly above the statement belong to it.
+        while start > 1 and lines[start - 2].startswith("#"):
+            start -= 1
+        is_doc = (
+            index == 0
+            and isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        )
+        spans.append((start, node.end_lineno or start, is_doc))
+
+    # Group statement indexes into cells.
+    groups: list[list[int]] = [[0]]
+    for i in range(1, len(spans)):
+        prev_end = spans[i - 1][1]
+        start = spans[i][0]
+        section = bool(_SECTION_RE.match(lines[start - 1]))
+        if spans[i - 1][2] or start - prev_end > 1 or section:
+            groups.append([i])
+        else:
+            groups[-1].append(i)
+
+    cells: list[Cell] = []
+    for group in groups:
+        first, last = group[0], group[-1]
+        start = 1 if first == 0 else spans[first][0]
+        end = len(lines) if last == len(spans) - 1 else spans[last][1]
+        if first > 0:
+            # Orphan lines between cells (comments separated from the
+            # next statement by a blank): keep them with the cell
+            # they are adjacent to, else with this one.
+            prev_end = spans[first - 1][1]
+            orphan = [
+                n for n in range(prev_end + 1, start)
+                if lines[n - 1].strip()
+            ]
+            if orphan and orphan[0] > prev_end + 1:
+                start = orphan[0]
+            elif orphan:
+                # Adjacent to previous cell: append there instead.
+                prev = cells[-1]
+                extra = "\n".join(
+                    lines[prev_end:orphan[-1]]
+                ).strip("\n")
+                cells[-1] = Cell(
+                    prev.kind, f"{prev.source}\n{extra}"
+                )
+        text = "\n".join(lines[start - 1:end]).strip("\n")
+        if spans[first][2] and len(group) == 1:
+            doc = ast.literal_eval(
+                "\n".join(lines[spans[first][0] - 1:spans[first][1]])
+            )
+            cells.append(Cell("markdown", str(doc).strip()))
+        else:
+            cells.append(Cell("code", text))
+    return cells
+
+
+def _notebook(path: Path) -> str:
+    """Notebook cells for one file: In[n] code + Out[n] output."""
+    cells = split_cells(path.read_text(encoding="utf-8"))
+    parts: list[str] = []
+    number = 0
+    for cell in cells:
+        if cell.kind == "markdown":
+            body = "<br>".join(
+                html.escape(line) for line in cell.source.splitlines()
+            )
+            parts.append(
+                '<div class="nb-cell nb-md"><div class="nb-gutter">'
+                '</div><div class="nb-md-body">'
+                f"{body}</div></div>"
+            )
+            continue
+        number += 1
+        highlighted = _highlight_code(cell.source, "python")
+        inner = (
+            highlighted if highlighted is not None
+            else html.escape(cell.source)
+        )
+        pre_cls = ' class="hl"' if highlighted is not None else ""
+        parts.append(
+            '<div class="nb-cell code-block" data-nb="1">'
+            '<div class="nb-row nb-in-row">'
+            '<div class="nb-gutter">'
+            '<span class="nb-in-label">In&nbsp;[&nbsp;]:</span>'
+            '<button type="button" class="code-run" '
+            'data-i18n="run">运行</button></div>'
+            '<div class="nb-code">'
+            '<button type="button" class="code-copy nb-copy" '
+            'data-i18n="copy">复制</button>'
+            f'<pre{pre_cls}><code class="language-python">{inner}'
+            "</code></pre></div></div>"
+            '<div class="nb-row nb-out" hidden>'
+            '<div class="nb-gutter">'
+            '<span class="nb-out-label">Out[&nbsp;]:</span></div>'
+            '<pre class="code-output"></pre></div>'
+            "</div>"
+        )
     return (
-        '<div class="code-block"><div class="code-head">'
-        '<span class="code-lang">python</span>'
-        '<span class="code-actions">'
-        '<button type="button" class="code-run" '
-        'data-i18n="run">运行</button>'
-        '<button type="button" class="code-copy" '
-        'data-i18n="copy">复制</button></span></div>'
-        f'<pre{pre_cls}><code class="language-python">{inner}'
-        "</code></pre>"
-        '<pre class="code-output" hidden></pre></div>'
+        '<div class="nb-toolbar">'
+        '<button type="button" class="nb-run-all" '
+        'data-i18n="runAll">运行全部</button>'
+        f'<span class="nb-cells" data-i18n-tpl="codeCells" '
+        f'data-a="{number}">{number} 个 cell</span></div>'
+        f'<div class="notebook">{"".join(parts)}</div>'
     )
 
 
@@ -151,7 +279,7 @@ def _index_body(files: list[tuple[int, Path]]) -> str:
             f"<details{open_attr}><summary>"
             f'<span data-i18n="stage{stage}">{_STAGE_NAMES[stage]}</span>'
             f'<span class="code-count">{len(in_stage)}</span></summary>'
-            f"{items}</details>"
+            f'<div class="nav-children">{items}</div></details>'
         )
         for path in in_stage:
             lines = len(path.read_text(encoding="utf-8").splitlines())
@@ -165,14 +293,16 @@ def _index_body(files: list[tuple[int, Path]]) -> str:
                 f"{html.escape(path.name)} · "
                 f'<span data-i18n-tpl="codeLines" data-a="{lines}">'
                 f"{lines} 行</span></span></div>"
-                f"{_code_block(path)}</section>"
+                f"{_notebook(path)}</section>"
             )
     return (
         '<button type="button" class="code-list-btn" id="code-list-btn" '
         'data-i18n="codeList">文件列表</button>'
         '<div class="code-scrim" id="code-scrim"></div>'
         '<div class="code-layout">'
-        f'<nav class="code-list" aria-label="examples">{"".join(groups)}</nav>'
+        '<nav class="code-list" aria-label="examples">'
+        '<h2 data-i18n="codeList">文件列表</h2>'
+        f'{"".join(groups)}</nav>'
         f'<div class="code-pane">{"".join(panes)}</div>'
         "</div>"
         "<script>(function(){"
@@ -216,7 +346,7 @@ def _file_body(stage: int, path: Path) -> str:
         f"{_STAGE_NAMES[stage]}</span> · "
         f'<span data-i18n-tpl="codeLines" data-a="{lines}">'
         f"{lines} 行</span></p>"
-        f"{_code_block(path)}"
+        f"{_notebook(path)}"
     )
 
 

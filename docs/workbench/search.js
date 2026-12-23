@@ -15,13 +15,13 @@
   const STRINGS = {
     zh: {
       none: "没有找到，换个关键词试试",
-      count: "索引 {a} 条 · 显示前 {b} 条",
+      count: "匹配 {a} 条 · 显示 {b} 条（下拉滚动）", all: "查看全部结果 →",
       kinds: {"主题": "主题", "清单项": "清单项", "子知识点": "子知识点",
               "文档": "文档", "代码": "代码"},
     },
     en: {
       none: "No results — try another keyword",
-      count: "{a} indexed · showing first {b}",
+      count: "{a} matches · showing {b} (scroll)", all: "View all results →",
       kinds: {"主题": "Theme", "清单项": "Checklist", "子知识点": "Sub-topic",
               "文档": "Document", "代码": "Code"},
     },
@@ -51,6 +51,26 @@
       .then(prepare)
       .catch(() => prepare([]));
   }
+
+  // Subtitle path, shortened to stage + item so it stays readable:
+  // "清单 › 阶段 1 · 官方教程 › 表单与文件 › 22-…" -> "阶段 1 · 表单与文件".
+  const shortPath = (path) => {
+    const raw = String(path || "");
+    if (raw.includes("›")) {
+      const parts = raw.split("›").map((part) => part.trim());
+      const stage = parts.find((part) => part.startsWith("阶段"));
+      const last = parts[parts.length - 1];
+      if (stage && last && stage !== last) {
+        return `${stage.split("·")[0].trim()} › ${last}`;
+      }
+      return parts.slice(-2).join(" › ");
+    }
+    if (raw.includes("/")) {
+      const parts = raw.split("/").filter(Boolean);
+      return parts.slice(-2).join("/");
+    }
+    return raw;
+  };
 
   const resolve = (url) =>
     url.startsWith("./") ? root + url.slice(2) : url;
@@ -90,12 +110,12 @@
     box.textContent = "";
     if (!query) { box.hidden = true; return; }
     const terms = query.split(/\s+/);
-    const hits = index
+    const matched = index
       .map((entry) => [rank(entry, terms), entry])
       .filter(([score]) => score >= 0)
       .sort((a, b) => a[0] - b[0])
-      .slice(0, 12)
       .map(([, entry]) => entry);
+    const hits = matched.slice(0, 50);
     if (!hits.length) {
       const empty = document.createElement("p");
       empty.className = "search-empty";
@@ -111,7 +131,8 @@
       title.textContent = entry.t;
       const meta = document.createElement("span");
       meta.className = "search-hit-meta";
-      meta.textContent = `${t("kinds")[entry.k] || entry.k} · ${entry.p}`;
+      meta.textContent =
+        `${t("kinds")[entry.k] || entry.k} · ${shortPath(entry.p)}`;
       link.append(title, meta);
       link.addEventListener("mouseenter", () => {
         const all = [...box.querySelectorAll(".search-hit")];
@@ -122,8 +143,13 @@
     const count = document.createElement("p");
     count.className = "search-count";
     count.textContent = t("count")
-      .replace("{a}", index.length).replace("{b}", hits.length);
+      .replace("{a}", matched.length).replace("{b}", hits.length);
     box.appendChild(count);
+    const all = document.createElement("a");
+    all.className = "search-all";
+    all.href = `${root}search/?q=${encodeURIComponent(input.value.trim())}`;
+    all.textContent = t("all");
+    box.appendChild(all);
     box.hidden = false;
     setActiveHit(hits.length ? 0 : -1);
   }
