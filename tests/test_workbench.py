@@ -64,7 +64,22 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
     assert ".check-box{appearance:none" in _DOC_CSS
     assert "background:var(--surface-2)" in _DOC_CSS
     assert ".check-box:checked{background:#16a34a" in _DOC_CSS
-    assert ".check-box:checked::after" in _DOC_CSS
+    # Check mark is a centered SVG (the rotated-border pseudo-element
+    # rendered skewed/off-center).
+    assert "center/12px 12px no-repeat" in _DOC_CSS
+    assert ".check-box:checked::after" not in _DOC_CSS
+    # Mindmap follows the site theme: pre-paint reads workbench-theme
+    # (falling back to system), toggle persists back to the same key.
+    mindmap_html = (ROOT / "docs/workbench/mindmap/index.html").read_text(
+        encoding="utf-8"
+    )
+    mindmap_js = (ROOT / "docs/workbench/mindmap/mindmap.js").read_text(
+        encoding="utf-8"
+    )
+    assert 'data-theme="light"' not in mindmap_html
+    assert "localStorage.getItem('workbench-theme')" in mindmap_html
+    assert "prefers-color-scheme: dark" in mindmap_html
+    assert "localStorage.setItem('workbench-theme'" in mindmap_js
     # Checklist stage headings carry no parenthesized descriptions.
     checklist = (ROOT / "docs/learning/fastapi-prerequisites.md").read_text(
         encoding="utf-8"
