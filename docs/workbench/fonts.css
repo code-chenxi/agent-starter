@@ -1,0 +1,11 @@
+/* Self-hosted JetBrains Mono (latin subset, OFL — see fonts/OFL.txt).
+   Loaded locally so code always renders in JetBrains Mono even when
+   Google Fonts is unreachable; Chinese glyphs fall back to Noto Sans SC. */
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;
+font-display:swap;src:url("./fonts/jetbrains-mono-400.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:italic;font-weight:400;
+font-display:swap;src:url("./fonts/jetbrains-mono-400-italic.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:600;
+font-display:swap;src:url("./fonts/jetbrains-mono-600.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:700;
+font-display:swap;src:url("./fonts/jetbrains-mono-700.woff2") format("woff2")}
