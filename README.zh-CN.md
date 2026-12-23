@@ -16,25 +16,35 @@ Markdown RAG、MCP、可选 LangGraph 编排器、可靠性、可观测性与容
 
 **[学习工作台](https://code-chenxi.github.io/agent-starter/)** ·
 [思维导图](https://code-chenxi.github.io/agent-starter/mindmap/) ·
-[项目看板](https://code-chenxi.github.io/agent-starter/board/) ·
 [学习笔记](https://code-chenxi.github.io/agent-starter/docs/learning/README.html) ·
-[架构](https://code-chenxi.github.io/agent-starter/docs/architecture.html) ·
+[代码运行区](https://code-chenxi.github.io/agent-starter/code/) ·
+[索引](https://code-chenxi.github.io/agent-starter/search/) ·
 [发布](https://github.com/code-chenxi/agent-starter/releases)
 
-状态：12 周计划已完成（最新发布 `v0.12.0`）；完整离线测试套件当前通过
-**1188 个测试**。
+状态：12 周计划已完成（最新发布 `v0.13.0`）；完整离线测试套件当前通过
+**1192 个测试**。
 
 ## 学习工作台
 
 GitHub Pages 站点是学习本仓库的主要入口：
 
-- **[学习中心](https://code-chenxi.github.io/agent-starter/)** — 今日任务、
-  真实清单进度、阶段入口，以及覆盖清单、知识点与文档的全文搜索。
+顶栏只有四项——**思维导图 / 学习笔记 / 代码运行区 / 索引**——全站一致不
+跳动；架构与 GitHub 仓库从首页按钮进入。
+
+- **[学习工作台](https://code-chenxi.github.io/agent-starter/)** — 今日任务、
+  真实清单进度（勾选本地同步）、阶段入口、继续上次，以及覆盖清单、
+  知识点、文档与代码的模糊搜索。
 - **[思维导图](https://code-chenxi.github.io/agent-starter/mindmap/)** — 三种
-  视图：完整的 123 项导图、分阶段导图（阶段 0–4），以及 12 周计划的
-  分周导图（62 个任务）。
-- **[项目看板](https://code-chenxi.github.io/agent-starter/board/)** —
-  12 张每周里程碑卡片，支持状态筛选与搜索。
+  视图：完整的 123 项导图（默认只展开阶段层、逐层展开、节点定位与
+  小地图）、分阶段导图（阶段 0–4），以及 12 周计划的分周导图
+  （62 个任务，周次下拉选择）。
+- **[代码运行区](https://code-chenxi.github.io/agent-starter/code/)** — 128 个
+  示例的 Jupyter Notebook 式布局：左侧文件列表可折叠，`In [n]` 代码格
+  高亮带绿色运行按钮，`Out[n]` 输出格单独区分，可运行全部，可跳配套文档。
+- **[索引](https://code-chenxi.github.io/agent-starter/search/)** — 全量搜索的
+  后台式表格（标题 / 类型多色 tag / 阶段 / 必学 / 操作打开），带类型、
+  阶段、只看必学筛选与分页，展开详情显示内容摘要与路径；项目看板
+  （12 张每周里程碑卡片）是本页的一个页签。
 - **站内文档** — 仓库全部 309 篇 Markdown 文档都在站内渲染（不跳回
   GitHub），带左侧导航、本页目录、带复制按钮的语法高亮代码块、浏览器内
   Python 示例、阅读进度与续读、中英界面切换、深色模式与移动端布局。
@@ -55,7 +65,7 @@ GitHub Pages 站点是学习本仓库的主要入口：
 
 材料位于 `docs/learning/stages/stage0` … `stage4`；示例位于
 `examples/stage0` … `stage4`。项目本身发布为
-[v0.12.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.12.0)。
+[v0.13.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.13.0)。
 
 ## 快速开始
 
@@ -86,7 +96,7 @@ curl -s -X POST http://127.0.0.1:8000/agent \
 运行测试（离线，无需 API Key）：
 
 ```bash
-.venv/bin/python -m pytest -q   # 1188 passed
+.venv/bin/python -m pytest -q   # 1192 passed
 ```
 
 ## 内容概览
@@ -116,7 +126,7 @@ docs/workbench/      学习工作台源数据与静态页面
 examples/            各学习阶段的可运行示例
 evaluation/          固定评估任务与问题集
 knowledge/           默认本地 Markdown 语料
-tests/               离线 pytest 套件（1188 个测试）
+tests/               离线 pytest 套件（1192 个测试）
 ```
 
 ## 详细参考
@@ -189,7 +199,7 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
 - OpenAPI 文档：`/docs`（Swagger UI）、`/redoc` 与 `/openapi.json` 完整描述
   全部端点（分组、摘要、参数与错误响应模型）；配置 Token 时声明 Bearer
   安全方案，Swagger UI 的 Authorize 可直接带 Token 调试（见下「本地启动」）。
-- 测试：1188 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
+- 测试：1192 个离线 pytest 用例，使用注入模型和 Mock HTTP transport。
 
 ## 目录结构
 
@@ -945,7 +955,7 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 .venv/bin/python -m pytest -q
 ```
 
-当前预期：`1188 passed`。
+当前预期：`1192 passed`。
 
 固定 25 任务评估：
 
