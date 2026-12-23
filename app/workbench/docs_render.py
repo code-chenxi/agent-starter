@@ -1393,10 +1393,7 @@ transition:background .15s ease,border-color .15s ease}
 .check-box:hover{border-color:#16a34a}
 .check-box:focus-visible{outline:2px solid
 color-mix(in srgb,#16a34a 55%,transparent);outline-offset:2px}
-.check-box:checked{background:#16a34a;border-color:#16a34a}
-.check-box:checked::after{content:"";width:10px;height:6px;
-border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;
-transform:rotate(-45deg) translate(1px,-1px)}
+.check-box:checked{background:#16a34a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.8 4.9 9.2 9.5 3' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px 12px no-repeat;border-color:#16a34a}
 .check{color:var(--muted)}
 .check-item.is-done{color:var(--muted)}
 .check-item.is-done [data-check-label]{text-decoration:none}
