@@ -105,55 +105,12 @@ def _chrome(*, title: str, up: str, body: str) -> str:
 """
 
 
-def _index_body(files: list[tuple[int, Path]]) -> str:
-    sections: list[str] = []
-    for stage in range(5):
-        in_stage = [path for s, path in files if s == stage]
-        if not in_stage:
-            continue
-        cards = "".join(
-            f'<a class="code-card" href="stage{stage}/{path.stem}.html">'
-            f'<span class="code-name">{html.escape(path.name)}</span>'
-            f'<span class="code-meta">examples/stage{stage}/'
-            f"{html.escape(path.name)} · "
-            f'<span data-i18n-tpl="codeLines" '
-            f'data-a="{len(path.read_text(encoding="utf-8").splitlines())}">'
-            f'{len(path.read_text(encoding="utf-8").splitlines())} 行</span>'
-            "</span></a>"
-            for path in in_stage
-        )
-        sections.append(
-            f'<section class="code-stage"><h2 data-i18n="stage{stage}">'
-            f"{_STAGE_NAMES[stage]}</h2>"
-            f'<p class="code-count" data-i18n-tpl="codeFiles" '
-            f'data-a="{len(in_stage)}">{len(in_stage)} 个文件</p>'
-            f'<div class="code-grid">{cards}</div></section>'
-        )
-    return (
-        '<h1 data-i18n="codeTitle">代码运行区</h1>'
-        '<p data-i18n="codeDesc">examples/ 全部示例文件，站内看源码、'
-        "复制、直接运行。</p>"
-        f'<p class="code-count" data-i18n-tpl="codeFiles" '
-        f'data-a="{len(files)}">{len(files)} 个文件</p>'
-        + "".join(sections)
-    )
-
-
-def _file_body(stage: int, path: Path) -> str:
+def _code_block(path: Path) -> str:
     source = path.read_text(encoding="utf-8").rstrip("\n")
     highlighted = _highlight_code(source, "python")
     inner = highlighted if highlighted is not None else html.escape(source)
     pre_cls = ' class="hl"' if highlighted is not None else ""
-    lines = len(source.splitlines())
     return (
-        f'<p class="crumb"><a href="../" data-i18n="backCode">'
-        "返回代码运行区</a>"
-        f" · examples/stage{stage}/{html.escape(path.name)}</p>"
-        f"<h1>{html.escape(path.name)}</h1>"
-        f'<p class="reading-meta"><span data-i18n="stage{stage}">'
-        f"{_STAGE_NAMES[stage]}</span> · "
-        f'<span data-i18n-tpl="codeLines" data-a="{lines}">'
-        f"{lines} 行</span></p>"
         '<div class="code-block"><div class="code-head">'
         '<span class="code-lang">python</span>'
         '<span class="code-actions">'
@@ -164,6 +121,101 @@ def _file_body(stage: int, path: Path) -> str:
         f'<pre{pre_cls}><code class="language-python">{inner}'
         "</code></pre>"
         '<pre class="code-output" hidden></pre></div>'
+    )
+
+
+def _index_body(files: list[tuple[int, Path]]) -> str:
+    """Single-page playground: stage-grouped file list + code pane.
+
+    Every file's highlighted block is embedded once; switching only
+    toggles visibility and the URL hash (``#stage0/09_decorators``),
+    so there is no card grid and no page reload.  Per-file pages are
+    still generated for search deep links.
+    """
+    groups: list[str] = []
+    panes: list[str] = []
+    for stage in range(5):
+        in_stage = [path for s, path in files if s == stage]
+        if not in_stage:
+            continue
+        items = "".join(
+            f'<button type="button" class="code-file" '
+            f'data-target="stage{stage}/{path.stem}" '
+            f'title="{html.escape(path.name)}">'
+            f"{html.escape(path.name)}</button>"
+            for path in in_stage
+        )
+        open_attr = " open" if stage == 0 else ""
+        groups.append(
+            f"<details{open_attr}><summary>"
+            f'<span data-i18n="stage{stage}">{_STAGE_NAMES[stage]}</span>'
+            f'<span class="code-count">{len(in_stage)}</span></summary>'
+            f"{items}</details>"
+        )
+        for path in in_stage:
+            lines = len(path.read_text(encoding="utf-8").splitlines())
+            panes.append(
+                f'<section class="code-pane-file" '
+                f'id="pane-stage{stage}-{path.stem}" '
+                f'data-key="stage{stage}/{path.stem}" hidden>'
+                '<div class="code-pane-head">'
+                f"<h1>{html.escape(path.name)}</h1>"
+                f'<span class="code-meta">examples/stage{stage}/'
+                f"{html.escape(path.name)} · "
+                f'<span data-i18n-tpl="codeLines" data-a="{lines}">'
+                f"{lines} 行</span></span></div>"
+                f"{_code_block(path)}</section>"
+            )
+    return (
+        '<button type="button" class="code-list-btn" id="code-list-btn" '
+        'data-i18n="codeList">文件列表</button>'
+        '<div class="code-scrim" id="code-scrim"></div>'
+        '<div class="code-layout">'
+        f'<nav class="code-list" aria-label="examples">{"".join(groups)}</nav>'
+        f'<div class="code-pane">{"".join(panes)}</div>'
+        "</div>"
+        "<script>(function(){"
+        "var files=[].slice.call(document.querySelectorAll('.code-file'));"
+        "var panes=[].slice.call(document.querySelectorAll('.code-pane-file'));"
+        "function show(key){var hit=null;"
+        "panes.forEach(function(p){var on=p.dataset.key===key;"
+        "p.hidden=!on;if(on)hit=p;});"
+        "if(!hit&&panes.length){hit=panes[0];hit.hidden=false;"
+        "key=hit.dataset.key;}"
+        "files.forEach(function(b){var on=b.dataset.target===key;"
+        "b.classList.toggle('is-active',on);"
+        "if(on){var d=b.closest('details');if(d)d.open=true;"
+        "b.scrollIntoView({block:'nearest'});}});"
+        "document.body.classList.remove('code-list-open');"
+        "if(location.hash.slice(1)!==key)"
+        "history.replaceState(null,'','#'+key);}"
+        "files.forEach(function(b){b.addEventListener('click',function(){"
+        "show(b.dataset.target);});});"
+        "var btn=document.getElementById('code-list-btn');"
+        "if(btn)btn.addEventListener('click',function(){"
+        "document.body.classList.toggle('code-list-open');});"
+        "var scrim=document.getElementById('code-scrim');"
+        "if(scrim)scrim.addEventListener('click',function(){"
+        "document.body.classList.remove('code-list-open');});"
+        "window.addEventListener('hashchange',function(){"
+        "show(location.hash.slice(1));});"
+        "show(location.hash.slice(1));"
+        "})();</script>"
+    )
+
+
+def _file_body(stage: int, path: Path) -> str:
+    lines = len(path.read_text(encoding="utf-8").splitlines())
+    return (
+        f'<p class="crumb"><a href="../#stage{stage}/{path.stem}" '
+        'data-i18n="backCode">返回代码运行区</a>'
+        f" · examples/stage{stage}/{html.escape(path.name)}</p>"
+        f"<h1>{html.escape(path.name)}</h1>"
+        f'<p class="reading-meta"><span data-i18n="stage{stage}">'
+        f"{_STAGE_NAMES[stage]}</span> · "
+        f'<span data-i18n-tpl="codeLines" data-a="{lines}">'
+        f"{lines} 行</span></p>"
+        f"{_code_block(path)}"
     )
 
 
