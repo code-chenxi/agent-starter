@@ -186,12 +186,11 @@
       detailTr.hidden = true;
       const detailTd = document.createElement("td");
       detailTd.colSpan = 6;
-      const fields = [
-        ["路径", entry.p],
-        ["类型", entry.k],
-      ];
-      if (stage) fields.push(["阶段", `阶段 ${stage}`]);
-      if (entry.s) fields.push(["标记", "必学"]);
+      // Detail: content summary + path only. Type/stage/required
+      // already have their own columns, so do not repeat them.
+      const fields = [];
+      if (entry.d) fields.push(["摘要", entry.d]);
+      fields.push(["路径", entry.p]);
       fields.forEach(([label, value]) => {
         const line = document.createElement("div");
         line.className = "result-field";
@@ -347,7 +346,7 @@
     .then((entries) => {
       index = Array.isArray(entries) ? entries : [];
       index.forEach((e) => {
-        e._hay = normalize(`${e.t} ${e.p} ${e.k}`);
+        e._hay = normalize(`${e.t} ${e.p} ${e.k} ${e.d || ""}`);
         e._title = normalize(e.t);
       });
       render();
