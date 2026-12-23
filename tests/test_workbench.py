@@ -59,6 +59,17 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
     assert "line-through" not in _DOC_CSS
     assert "accent-color:#16a34a" in _DOC_CSS
     assert ".check-item.is-done{color:var(--muted)}" in _DOC_CSS
+    # Code font is self-hosted JetBrains Mono (no Google Fonts dependency),
+    # unified at 13.5px/1.7 across doc and code-area blocks.
+    assert "pre,code,kbd,samp{font-family:var(--font-code)}" in _DOC_CSS
+    assert "font-size:13.5px" in _DOC_CSS and "line-height:1.7" in _DOC_CSS
+    fonts_css = (ROOT / "docs/workbench/fonts.css").read_text(encoding="utf-8")
+    assert fonts_css.count("@font-face") == 4
+    for name in ("400", "600", "700", "400-italic"):
+        assert (ROOT / f"docs/workbench/fonts/jetbrains-mono-{name}.woff2").exists()
+    assert 'href="./fonts.css"' in first
+    assert 'href="../fonts.css"' in board
+    assert "family=JetBrains" not in first + board
     assert "Issue #169" in board
     assert "PR #173" in board
     # Assets carry a content-hash version so a browser cache can
