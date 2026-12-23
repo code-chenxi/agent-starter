@@ -80,25 +80,60 @@
       : "没有匹配结果，换个关键词或放宽筛选。";
     resultsEl.textContent = "";
     pageHits.forEach((entry) => {
-      const a = document.createElement("a");
-      a.className = "result";
-      a.href = resolve(entry.u);
+      const row = document.createElement("div");
+      row.className = "result-row";
+      const head = document.createElement("button");
+      head.type = "button";
+      head.className = "result-head";
+      head.setAttribute("aria-expanded", "false");
+      const chev = document.createElement("span");
+      chev.className = "result-chev";
+      chev.textContent = "›";
+      head.appendChild(chev);
       const title = document.createElement("span");
       title.className = "result-title";
       title.textContent = entry.t;
-      a.appendChild(title);
+      head.appendChild(title);
       if (entry.s) {
         const badge = document.createElement("span");
         badge.className = "req-badge";
         badge.textContent = "必学";
-        a.appendChild(badge);
+        head.appendChild(badge);
       }
-      const meta = document.createElement("div");
-      meta.className = "result-meta";
-      // Full subtitle, never truncated.
-      meta.textContent = `${entry.k} · ${entry.p}`;
-      a.appendChild(meta);
-      resultsEl.appendChild(a);
+      const detail = document.createElement("div");
+      detail.className = "result-detail";
+      detail.hidden = true;
+      const stage = stageOf(entry);
+      const rows = [
+        ["路径", entry.p],
+        ["类型", entry.k],
+      ];
+      if (stage) rows.push(["阶段", `阶段 ${stage}`]);
+      if (entry.s) rows.push(["标记", "必学"]);
+      rows.forEach(([label, value]) => {
+        const line = document.createElement("div");
+        line.className = "result-field";
+        const k = document.createElement("span");
+        k.className = "result-field-k";
+        k.textContent = label;
+        const v = document.createElement("span");
+        v.textContent = value;
+        line.append(k, v);
+        detail.appendChild(line);
+      });
+      const open = document.createElement("a");
+      open.className = "result-open";
+      open.href = resolve(entry.u);
+      open.textContent = "打开 →";
+      detail.appendChild(open);
+      head.addEventListener("click", () => {
+        const openNow = detail.hidden;
+        detail.hidden = !openNow;
+        head.setAttribute("aria-expanded", String(openNow));
+        row.classList.toggle("is-open", openNow);
+      });
+      row.append(head, detail);
+      resultsEl.appendChild(row);
     });
     pagerEl.textContent = "";
     if (pages > 1) {

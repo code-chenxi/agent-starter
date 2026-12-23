@@ -733,7 +733,7 @@ _CHROME_STRINGS = {
         "checkProgress": "本地勾选 {a}/{b}（保存在本机浏览器）",
         "exportCheck": "导出勾选变更", "exportCopied": "已复制变更文本",
         "exportNone": "与仓库清单一致，没有本地变更。",
-        "routesTitle": "已注册路由：", "code": "代码运行区", "search": "搜索",
+        "routesTitle": "已注册路由：", "code": "代码运行区", "search": "索引",
         "codeTitle": "代码运行区", "codeDesc": "examples/ 全部示例文件，站内看源码、复制、直接运行。",
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
         "backCode": "返回代码运行区", "codeList": "文件列表",
@@ -763,7 +763,7 @@ _CHROME_STRINGS = {
         "exportCheck": "Export check changes",
         "exportCopied": "Change text copied",
         "exportNone": "Matches the repository checklist; no local changes.",
-        "routesTitle": "Registered routes:", "code": "Code playground", "search": "Search",
+        "routesTitle": "Registered routes:", "code": "Code playground", "search": "Index",
         "codeTitle": "Code playground", "codeDesc": "Every examples/ file: read, copy and run it in-site.",
         "codeFiles": "{a} files", "codeLines": "{a} lines",
         "backCode": "Back to code playground", "codeList": "Files",
@@ -2282,7 +2282,7 @@ def _page_html(
     <a href="{up}mindmap/" data-i18n="mindmap">思维导图</a>
     <a href="{up}docs/learning/README.html" data-i18n="notes"{notes_current}>学习笔记</a>
     <a href="{up}code/" data-i18n="code">代码运行区</a>
-    <a href="{up}search/" data-i18n="search">搜索</a>
+    <a href="{up}search/" data-i18n="search">索引</a>
     <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
     <button id="theme-toggle" class="theme-toggle" type="button">深色</button>
   </nav>
