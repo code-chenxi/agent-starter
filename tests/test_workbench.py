@@ -951,6 +951,10 @@ def test_search_page_filters_board_tab_and_nav() -> None:
         root / "docs/workbench/search/search-page.js"
     ).read_text(encoding="utf-8")
     assert "PER_PAGE = 20" in page_js
+    # Expanded detail: summary + path only, no repeated type/stage.
+    assert '["摘要", entry.d]' in page_js
+    assert '["类型", entry.k]' not in page_js
+    assert '["阶段", `阶段 ${stage}`]' not in page_js
     assert "e.s" in page_js  # required-only filter on star flag
     # Admin-style table: separate 标题/类型/阶段/必学/操作 columns,
     # multi-colour type tags, 打开 action, standard pager.
