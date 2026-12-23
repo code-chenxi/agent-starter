@@ -17,11 +17,11 @@ button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px
 button:hover{border-color:var(--muted)}
 header a.nav-link{font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);text-decoration:none;box-shadow:var(--shadow);white-space:nowrap}
 header a.nav-link:hover{border-color:var(--muted)}
-#tabs{position:fixed;top:56px;left:0;right:0;height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);z-index:10;overflow-x:auto}
+#tabs{position:fixed;top:57px;left:0;right:0;height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);z-index:10;overflow-x:auto}
 #tabs button{white-space:nowrap;box-shadow:none}
 #tabs button.active{background:var(--text);color:var(--bg);border-color:var(--text)}
 #tabs .sep{width:1px;height:22px;background:var(--border);flex:none;margin:0 4px}
-#canvas{position:fixed;inset:104px 0 0 0;cursor:grab;touch-action:none;background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:24px 24px}
+#canvas{position:fixed;inset:105px 0 0 0;cursor:grab;touch-action:none;background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:24px 24px}
 #canvas.dragging{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
@@ -84,3 +84,24 @@ box-shadow:none;border-color:transparent}
 .search-hit-title{font-size:13.5px;font-weight:600}
 .search-hit-meta{color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .search-empty,.search-count{margin:6px 10px;color:var(--muted);font-size:12.5px}
+
+/* Friendly big map: larger readable nodes, located highlight,
+   node search in the tab bar, minimap navigation. */
+.node{font-size:15px;line-height:1.45;padding:10px 14px}
+.node.root{font-size:18px;padding:16px 22px}
+.node.stage{font-size:16px;padding:12px 16px}
+.node.sub{font-size:13.5px;padding:8px 12px}
+.node .toggle{width:22px;height:22px;font-size:14px}
+.node.located{outline:3px solid #f59e0b;outline-offset:2px;
+animation:node-pulse 1s ease-in-out 3}
+@keyframes node-pulse{50%{outline-offset:6px}}
+#node-search{font:inherit;font-size:13px;height:34px;padding:5px 10px;
+border:1px solid var(--border);border-radius:8px;background:var(--surface);
+color:var(--text);width:190px;flex:none}
+#node-search-count{font-size:12px;color:var(--muted);white-space:nowrap}
+#minimap{position:fixed;right:16px;bottom:16px;z-index:10;
+width:220px;height:150px;border:1px solid var(--border);border-radius:12px;
+background:color-mix(in srgb,var(--surface) 92%,transparent);
+box-shadow:var(--shadow);cursor:pointer}
+@media(max-width:640px){#minimap{width:132px;height:90px;right:10px;bottom:10px}
+#node-search{width:130px}.node{font-size:14px}.node.sub{font-size:13px}}

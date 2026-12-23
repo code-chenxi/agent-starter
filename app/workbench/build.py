@@ -144,7 +144,8 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
     entries: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
 
-    def add(title: str, path: str, url: str, kind: str) -> None:
+    def add(title: str, path: str, url: str, kind: str,
+            star: bool = False) -> None:
         title = re.sub(r"⭐\s*（12 周计划必学）", "必学", title)
         title = re.sub(r"⭐\s*必学", "必学", title).replace("⭐", "必学")
         if path.startswith("docs/") and path.endswith(".md"):
@@ -153,7 +154,10 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
         key = (title, url)
         if title and url and key not in seen:
             seen.add(key)
-            entries.append({"t": title, "p": path, "u": url, "k": kind})
+            entry = {"t": title, "p": path, "u": url, "k": kind}
+            if star:
+                entry["s"] = 1
+            entries.append(entry)
 
     try:
         raw = _MINDMAP.read_text(encoding="utf-8")
@@ -190,7 +194,8 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
                         link = _doc_url(inner) + (
                             f"#{anchor}" if anchor else ""
                         )
-                add(label, " › ".join(trail), link, kind)
+                add(label, " › ".join(trail), link, kind,
+                    star=bool(node.get("star")))
             for child in node.get("children") or []:
                 walk(child, depth + 1, trail + [label])
         walk(tree, 0, [])
@@ -203,6 +208,10 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
             "./" + code_page_relpath(stage, example.name),
             "代码",
         )
+    # Architecture lives outside docs/learning and out of the top
+    # bar; keep it findable through search + the homepage button.
+    add("架构 Architecture", "docs/architecture.md",
+        "./docs/architecture.html", "文档")
     docs_root = _REPO_ROOT / "docs/learning"
     if docs_root.is_dir():
         for doc in sorted(docs_root.rglob("*.md")):
@@ -397,16 +406,8 @@ def build_workbench_html(data: WorkbenchData) -> str:
              "docs/learning/stages/stage0/详细版/13-async.md"),
         )
     )
-    must_learn, prereq = _checklist_stats()
+    _, prereq = _checklist_stats()
     prereq_done = sum(prereq.values())
-    stage_bars = "".join(
-        f'<span class="mini-bar" title="{_STAGE_NAMES[i]} {done}/{total}">'
-        f'<span class="mini-bar-label">S{i}</span>'
-        f'<span class="mini-track"><span data-stage-bar="{i}" style="width: '
-        f'{round(done * 100 / total) if total else 0}%"></span></span>'
-        f'<span class="mini-bar-count" data-stage-mini="{i}">{done}/{total}</span></span>'
-        for i, (done, total) in enumerate(stages)
-    )
     prereq_items = (
         ("0.4", "prereqDec", "装饰器 0.4 · 文档 09", "todayDecDesc",
          "@app.get 的本质",
@@ -419,7 +420,8 @@ def build_workbench_html(data: WorkbenchData) -> str:
          "docs/learning/stages/stage0/详细版/13-async.md"),
     )
     prereq_rows = "".join(
-        f'<span class="prereq-row{" is-done" if prereq[key] else ""}">'
+        f'<span class="prereq-row{" is-done" if prereq[key] else ""}" '
+        f'data-prereq="0:{key}">'
         f'<span class="prereq-check" aria-hidden="true">'
         f'{"✓" if prereq[key] else "○"}</span>'
         f'<span class="prereq-main"><span data-i18n="{i18n}">{label}</span>'
@@ -457,6 +459,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./fonts.css">
   <link rel="stylesheet" href="./styles.css?v={_asset_version('styles.css')}">
+  <link rel="stylesheet" href="./header.css?v={_asset_version('header.css')}">
   <script src="./app.js?v={_asset_version('app.js')}" defer></script>
 </head>
 <body>
@@ -465,7 +468,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
       <a class="brand" href="#top" aria-label="{html.escape(data.project.name)} home">
         <span class="brand-mark" aria-hidden="true">AS</span>
         <span>{html.escape(data.project.name)}</span>
-        <span class="brand-badge" data-i18n="badge">学习台</span>
+        <span class="brand-badge" data-i18n="badge">工作台</span>
       </a>
       <div class="header-search">
         <input id="site-search" type="search" placeholder="搜清单、知识点、文档…（ / ）" data-i18n-ph="searchPh" autocomplete="off" aria-label="搜索学习内容">
@@ -475,9 +478,8 @@ def build_workbench_html(data: WorkbenchData) -> str:
       <nav class="top-nav" id="top-nav" aria-label="Project links">
         <a href="./mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="./docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
-        <a href="./board/" data-i18n="navBoard">项目看板</a>
         <a href="./code/" data-i18n="navCode">代码运行区</a>
-        <a href="{html.escape('./docs/architecture.html', quote=True)}" data-i18n="navArch">架构</a>
+        <a href="./search/" data-i18n="navSearch">搜索</a>
         <a href="{html.escape(repository_url, quote=True)}" data-i18n="navRepo">仓库</a>
         <button id="lang-toggle" class="theme-toggle" type="button" aria-label="Switch language">EN</button>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>
@@ -488,40 +490,21 @@ def build_workbench_html(data: WorkbenchData) -> str:
       <section class="hero" aria-labelledby="workbench-title">
         <div class="hero-copy">
           <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span><span data-i18n="eyebrow">FastAPI 学习 · 阶段 0 进行中</span></p>
-          <h1 id="workbench-title" data-i18n="title">FastAPI 学习入口</h1>
-          <p class="hero-summary" data-i18n="tagline">十二周建成可测试的 FastAPI Agent，现在从这里学透它。</p>
+          <h1 id="workbench-title" data-i18n="title">学习工作台</h1>
+          <p class="hero-summary" data-i18n="tagline">从装饰器开始，一项一项学透 FastAPI Agent。</p>
           <div class="hero-actions">
-            <a class="btn btn--primary" href="./mindmap/" data-i18n="openMindmap">打开思维导图</a>
+            <a class="btn btn--primary" data-next-card href="{next_href}"><span data-i18n="continueLearning">继续学习</span> · <span data-next-label data-i18n="{next_i18n}">{next_label}</span></a>
+            <a class="btn" href="./mindmap/" data-i18n="openMindmap">打开思维导图</a>
+            <a class="btn" href="./docs/architecture.html" data-i18n="navArch">架构</a>
             <a class="btn" href="{html.escape(repository_url, quote=True)}" data-i18n="githubRepo">GitHub 仓库</a>
           </div>
         </div>
-        <div class="summary-grid" aria-label="Plan summary">
-          <div class="summary-card">
-            <span class="summary-label" data-i18n="statTasks">任务进度</span>
-            <span class="summary-value">{progress_percent}%</span>
-            <span class="summary-sub" data-i18n-tpl="tasksDone" data-a="{completed_tasks}" data-b="{total_tasks}">{completed_tasks}/{total_tasks} tasks complete</span>
-            <div class="progress-track" role="progressbar" aria-label="Task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{progress_percent}">
-              <span style="width: {progress_percent}%"></span>
-            </div>
-          </div>
-          <div class="summary-card">
-            <span class="summary-label" data-i18n="statWeeks">周里程碑</span>
-            <span class="summary-value">{completed_weeks}/{total_weeks}</span>
-            <span class="summary-sub" data-i18n="weeksDone">周已完成</span>
-          </div>
-          <div class="summary-card">
-            <span class="summary-label" data-i18n="statTests">测试</span>
-            <span class="summary-value">{tests}</span>
-            <span class="summary-sub" data-i18n="testsPassing">latest tests passing</span>
-          </div>
-          <div class="summary-card">
-            <span class="summary-label" data-i18n="statLearn">学习进度</span>
-            <span class="summary-value" data-learn-value>{learn_done}/{learn_total}</span>
-            <span class="summary-sub" data-learn-pct data-i18n-tpl="learnDone" data-a="{learn_percent}">清单勾选 · {learn_percent}%</span>
-            <div class="progress-track" role="progressbar" aria-label="Learning progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{learn_percent}">
-              <span data-learn-bar style="width: {learn_percent}%"></span>
-            </div>
-          </div>
+        <div class="learn-strip" aria-label="Learning progress">
+          <span class="learn-strip-label" data-i18n="statLearn">学习进度</span>
+          <strong data-learn-value>{learn_done}/{learn_total}</strong>
+          <span class="progress-track" role="progressbar" aria-label="Learning progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{learn_percent}"><span data-learn-bar style="width: {learn_percent}%"></span></span>
+          <span data-learn-pct data-i18n-tpl="learnDone" data-a="{learn_percent}">清单勾选 · {learn_percent}%</span>
+          <a class="learn-strip-link" href="./docs/learning/fastapi-prerequisites.html" data-i18n="entryChecklist">FastAPI 学习清单</a>
         </div>
       </section>
 
@@ -537,6 +520,10 @@ def build_workbench_html(data: WorkbenchData) -> str:
           <h2 data-i18n="today">今日任务</h2>
           <p class="today-sub" data-i18n="todaySub">阶段 0 三块先行，学完进阶段 1</p>
           <ul class="today-list">{today}</ul>
+          <span class="prereq-list">{prereq_rows}</span>
+          <span class="entry-next"><span data-i18n="prereqProgress">前置进度</span>
+            <span class="entry-next-count" data-prereq-count>{prereq_done}/3</span></span>
+          <span class="progress-track" role="progressbar" aria-label="Prerequisite progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="{prereq_done}"><span data-prereq-bar style="width: {round(prereq_done * 100 / 3)}%"></span></span>
         </div>
         <div class="stages-card">
           <h2 data-i18n="stages">学习阶段</h2>
@@ -545,46 +532,11 @@ def build_workbench_html(data: WorkbenchData) -> str:
         </div>
       </section>
 
-      <section class="entry-grid" aria-label="Learning entries">
-        <a class="entry-card" href="./mindmap/">
-          <span class="entry-head"><span class="entry-icon" aria-hidden="true">◉</span>
-          <span class="entry-title" data-i18n="navMindmap">思维导图</span>
-          <span class="entry-arrow" aria-hidden="true">→</span></span>
-          <span class="entry-desc" data-i18n="entryMindmapDesc">阶段 0–4 全清单，点开每项看子知识点</span>
-          <span class="entry-stats">
-            <span><strong>{learn_total}</strong> <span data-i18n="statItems">清单项</span></span>
-            <span><strong>686</strong> <span data-i18n="statSub">子知识点</span></span>
-            <span><span class="req-badge" data-i18n="statMust">必学</span> <strong>{must_learn}</strong></span>
-          </span>
-          <span class="mini-bars">{stage_bars}</span>
-        </a>
-        <a class="entry-card" href="./docs/learning/fastapi-prerequisites.html">
-          <span class="entry-head"><span class="entry-icon" aria-hidden="true">☑</span>
-          <span class="entry-title" data-i18n="entryChecklist">FastAPI 学习清单</span>
-          <span class="entry-arrow" aria-hidden="true">→</span></span>
-          <span class="entry-desc" data-i18n="entryChecklistDesc">唯一进度记录，学完一项勾一项</span>
-          <span class="entry-big"><strong data-learn-value>{learn_done}/{learn_total}</strong>
-            <span data-learn-pct data-i18n-tpl="learnDone" data-a="{learn_percent}">清单勾选 · {learn_percent}%</span></span>
-          <span class="progress-track" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{learn_percent}"><span data-learn-bar style="width: {learn_percent}%"></span></span>
-          <span class="mini-bars">{stage_bars}</span>
-        </a>
-        <a class="entry-card entry-card--current" data-next-card href="{next_href}">
-          <span class="entry-head"><span class="entry-icon" aria-hidden="true">▶</span>
-          <span class="entry-title" data-i18n="entryCurrent">当前学习</span>
-          <span class="entry-arrow" aria-hidden="true">→</span></span>
-          <span class="entry-desc" data-i18n="entryCurrentDesc">从阶段 1 开始，先补三块前置</span>
-          <span class="prereq-list">{prereq_rows}</span>
-          <span class="entry-current-note" data-i18n="entryCurrentNote">每块看详细版、跑配套示例、做章末自检；三块勾完再进阶段 1。</span>
-          <span class="entry-next"><span data-i18n="entryNext">下一步</span>
-            <strong data-next-label data-i18n="{next_i18n}">{next_label}</strong>
-            <span class="entry-next-count" data-prereq-count>{prereq_done}/3</span></span>
-          <span class="progress-track" role="progressbar" aria-label="Prerequisite progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="{prereq_done}"><span data-prereq-bar style="width: {round(prereq_done * 100 / 3)}%"></span></span>
-        </a>
-      </section>
 
       <noscript>
         <p class="noscript-note">All milestone content is visible without JavaScript. Search and filters require it.</p>
       </noscript>
+      </section>
     </main>
 
     <footer class="site-footer">
@@ -600,8 +552,11 @@ def build_workbench_html(data: WorkbenchData) -> str:
 """
 
 
-def build_board_html(data: WorkbenchData) -> str:
-    """Standalone 12-week project board page (served at /board/)."""
+def build_search_html(data: WorkbenchData) -> str:
+    """Search page with the project board merged in as a tab.
+
+    Served at /search/; /board/ is a redirect stub to /search/#board.
+    """
     total_weeks = len(data.weeks)
     cards = "".join(
         _week_card(data, week, prefix="../") for week in data.weeks
@@ -616,13 +571,15 @@ def build_board_html(data: WorkbenchData) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{html.escape(data.project.name)} · 项目看板</title>
+  <title>搜索 · 学习工作台</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="stylesheet" href="../fonts.css">
   <link rel="stylesheet" href="../styles.css?v={_asset_version('styles.css')}">
+  <link rel="stylesheet" href="../header.css?v={_asset_version('header.css')}">
+  <link rel="stylesheet" href="./search.css">
   <script src="../app.js?v={_asset_version('app.js')}" defer></script>
 </head>
 <body>
@@ -630,7 +587,7 @@ def build_board_html(data: WorkbenchData) -> str:
       <a class="brand" href="../" aria-label="{html.escape(data.project.name)} home">
         <span class="brand-mark" aria-hidden="true">AS</span>
         <span>{html.escape(data.project.name)}</span>
-        <span class="brand-badge" data-i18n="badge">学习台</span>
+        <span class="brand-badge" data-i18n="badge">工作台</span>
       </a>
       <div class="header-search">
         <input id="site-search" type="search" placeholder="搜清单、知识点、文档…（ / ）" data-i18n-ph="searchPh" autocomplete="off" aria-label="搜索学习内容">
@@ -640,9 +597,8 @@ def build_board_html(data: WorkbenchData) -> str:
       <nav class="top-nav" id="top-nav" aria-label="Project links">
         <a href="../mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="../docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
-        <a href="./" data-i18n="navBoard" aria-current="page">项目看板</a>
         <a href="../code/" data-i18n="navCode">代码运行区</a>
-        <a href="../docs/architecture.html" data-i18n="navArch">架构</a>
+        <a href="./" data-i18n="navSearch" aria-current="page">搜索</a>
         <a href="{html.escape(repository_url, quote=True)}" data-i18n="navRepo">仓库</a>
         <button id="lang-toggle" class="theme-toggle" type="button" aria-label="Switch language">EN</button>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>
@@ -650,6 +606,38 @@ def build_board_html(data: WorkbenchData) -> str:
     </header>
   <div class="page-shell">
     <main id="top">
+      <div class="page-tabs" role="tablist" aria-label="搜索与项目看板">
+        <button type="button" class="page-tab is-on" data-tab="search">搜索</button>
+        <button type="button" class="page-tab" data-tab="board" data-i18n="weeksBoard">项目看板</button>
+      </div>
+      <section id="tab-search" class="search-main">
+        <div class="search-box">
+          <input id="q" type="search" placeholder="输入关键词，搜全部清单、子知识点、文档、代码…" autocomplete="off" aria-label="搜索关键词">
+        </div>
+        <div class="filters" role="group" aria-label="类型筛选">
+          <span class="filter-label">类型</span>
+          <button type="button" class="chip is-on" data-type="">全部</button>
+          <button type="button" class="chip" data-type="清单项">清单项</button>
+          <button type="button" class="chip" data-type="子知识点">子知识点</button>
+          <button type="button" class="chip" data-type="文档">文档</button>
+          <button type="button" class="chip" data-type="代码">代码</button>
+          <button type="button" class="chip" data-type="主题">主题</button>
+        </div>
+        <div class="filters" role="group" aria-label="阶段筛选">
+          <span class="filter-label">阶段</span>
+          <button type="button" class="chip is-on" data-stage="">全部</button>
+          <button type="button" class="chip" data-stage="0">阶段 0</button>
+          <button type="button" class="chip" data-stage="1">阶段 1</button>
+          <button type="button" class="chip" data-stage="2">阶段 2</button>
+          <button type="button" class="chip" data-stage="3">阶段 3</button>
+          <button type="button" class="chip" data-stage="4">阶段 4</button>
+          <label class="must-toggle"><input type="checkbox" id="must"> 只看必学</label>
+        </div>
+        <p class="result-count" id="result-count"></p>
+        <div id="results"></div>
+        <nav class="pager" id="pager" aria-label="分页"></nav>
+      </section>
+      <section id="tab-board" hidden>
       <section class="hero" aria-labelledby="board-title">
         <div class="hero-copy">
           <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span><span data-i18n="boardEyebrow">12 周计划 · 已完成</span></p>
@@ -674,6 +662,7 @@ def build_board_html(data: WorkbenchData) -> str:
       <noscript>
         <p class="noscript-note">All milestone content is visible without JavaScript. Search and filters require it.</p>
       </noscript>
+      </section>
     </main>
     <footer class="site-footer">
       <p>Updated {data.project.updated.isoformat()} · Static page generated from <code>docs/workbench/progress.json</code>.</p>
@@ -681,8 +670,29 @@ def build_board_html(data: WorkbenchData) -> str:
     </footer>
   </div>
   <script type="application/json" id="search-index">{search_json}</script>
+  <script src="./search-page.js"></script>
   <script src="../search.js?v={_asset_version('search.js')}" data-root="../" defer></script>
 </body>
+</html>
+"""
+
+
+# Back-compat alias: the board now lives in the search page tab.
+build_board_html = build_search_html
+
+
+def build_board_redirect_html() -> str:
+    """Old /board/ URL -> merged search page board tab."""
+    return """<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>项目看板 · 学习工作台</title>
+<meta http-equiv="refresh" content="0; url=../search/#board">
+<link rel="canonical" href="../search/#board">
+<script>location.replace("../search/#board");</script>
+</head>
+<body><p>项目看板已合并到<a href="../search/#board">搜索页</a>。</p></body>
 </html>
 """
 

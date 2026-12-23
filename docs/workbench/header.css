@@ -1,0 +1,111 @@
+/* Shared top bar for every workbench page (home / board / docs /
+   mindmap / code). Loaded LAST on each page so these rules win over
+   page stylesheets: one height, width, padding, font size and
+   button size everywhere, so switching pages never makes the bar
+   jump. Page CSS must not redefine header geometry. */
+html{scrollbar-gutter:stable}
+.site-header{position:sticky;top:0;z-index:30;box-sizing:border-box;
+display:flex;align-items:center;gap:16px;height:57px;min-height:57px;
+padding:0 20px;margin:0;width:100%;
+font-family:"JetBrains Mono","Noto Sans SC","PingFang SC",
+"Microsoft YaHei",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+background:color-mix(in srgb,var(--bg,#fff) 88%,transparent);
+backdrop-filter:blur(12px);
+border-bottom:1px solid var(--border,var(--line,#e4e4e7))}
+.site-header .brand{display:inline-flex;align-items:center;gap:9px;
+font-size:14.5px;font-weight:700;line-height:1.2;letter-spacing:-.01em;
+color:var(--text,var(--ink,#18181b));text-decoration:none;white-space:nowrap}
+.site-header .brand:hover{text-decoration:none;color:var(--text,var(--ink,#18181b))}
+.site-header .brand-mark{display:inline-grid;width:28px;height:28px;flex:none;
+place-items:center;border-radius:7px;padding:0;
+background:var(--text,var(--primary,#18181b));
+color:var(--bg,var(--primary-ink,#fff));
+font-size:11px;font-weight:700;letter-spacing:.03em;line-height:1}
+.site-header .brand-badge{padding:2px 8px;border-radius:999px;
+border:1px solid var(--border,var(--line,#e4e4e7));
+color:var(--muted,#52525b);font-size:11px;font-weight:500;line-height:1.5}
+.site-header .header-search{position:relative;flex:1;max-width:420px;
+margin:0 auto}
+.site-header .header-search input{box-sizing:border-box;width:100%;
+height:36px;min-height:36px;margin:0;padding:6px 12px;
+font:inherit;font-size:13px;line-height:1.4;
+border:1px solid var(--border,var(--line,#e4e4e7));border-radius:8px;
+background:var(--surface,#fff);color:var(--text,var(--ink,#18181b))}
+.site-header .top-nav{display:flex;align-items:center;gap:16px;
+margin-left:auto;padding:0;font-size:13.5px;font-weight:500;line-height:1.2;
+white-space:nowrap}
+.site-header .top-nav a{display:inline;color:var(--muted,#52525b);font-weight:500;
+text-decoration:none}
+.site-header .top-nav a:hover{color:var(--text,var(--ink,#18181b));
+text-decoration:none}
+.site-header .top-nav a[aria-current="page"]{
+color:var(--text,var(--ink,#18181b));font-weight:700}
+.site-header .top-nav button,.site-header .theme-toggle{
+box-sizing:border-box;display:inline-flex;align-items:center;
+justify-content:center;height:32px;min-height:32px;margin:0;
+padding:0 11px;font:inherit;font-size:12.5px;line-height:1.2;cursor:pointer;
+color:var(--text,var(--ink,#18181b));background:var(--surface,#fff);
+border:1px solid var(--border,var(--line,#e4e4e7));border-radius:8px;
+box-shadow:var(--shadow,0 1px 2px rgba(0,0,0,.05))}
+.site-header .top-nav button:hover,.site-header .theme-toggle:hover{
+background:var(--surface-2,#f4f4f5)}
+.site-header .menu-toggle{display:none}
+.site-header .nav-burger{display:none;box-sizing:border-box;
+width:44px;height:44px;min-width:44px;min-height:44px;margin:0 0 0 auto;
+padding:0;align-items:center;justify-content:center;
+font:inherit;font-size:18px;line-height:1;cursor:pointer;
+color:var(--text,var(--ink,#18181b));background:var(--surface,#fff);
+border:1px solid var(--border,var(--line,#e4e4e7));border-radius:8px}
+@media (min-width:641px) and (max-width:1100px){
+.site-header{gap:12px;padding:0 16px}
+.site-header .brand-badge{display:none}
+.site-header .header-search{max-width:260px}
+.site-header .top-nav{gap:12px;font-size:13px}}
+@media (max-width:900px){
+.site-header .menu-toggle{display:inline-flex}}
+@media (max-width:640px){
+.site-header{position:relative;flex-wrap:wrap;height:auto;min-height:57px;
+gap:8px 10px;padding:8px 12px}
+.site-header .brand-badge{display:none}
+.site-header .nav-burger{display:inline-flex}
+.site-header .header-search{order:3;flex-basis:100%;max-width:none;margin:0}
+.site-header .top-nav{display:none;position:absolute;top:100%;right:10px;
+z-index:60;flex-direction:column;align-items:stretch;gap:2px;
+min-width:200px;margin:0;padding:8px;white-space:normal;
+background:var(--surface,#fff);
+border:1px solid var(--border,var(--line,#e4e4e7));border-radius:12px;
+box-shadow:0 12px 32px rgba(0,0,0,.18)}
+body.menu-open .site-header .top-nav{display:flex}
+.site-header .top-nav a,.site-header .top-nav button{
+display:flex;align-items:center;min-height:44px;padding:8px 12px;
+border-radius:8px;font-size:14.5px;box-shadow:none;border-color:transparent}}
+/* Search dropdown: compact, exactly the search box width, capped
+   height with its own scroll; overlays page content (incl. the
+   mindmap tab bar) only while open, Esc / outside click closes. */
+.site-header .search-results{position:absolute;top:calc(100% + 6px);
+left:50%;right:auto;transform:translateX(-50%);
+width:min(560px,calc(100vw - 24px));
+z-index:80;max-height:min(46vh,360px);overflow-y:auto;overscroll-behavior:contain;
+padding:6px;border:1px solid var(--border,var(--line,#e4e4e7));
+border-radius:12px;background:var(--surface,#fff);
+box-shadow:0 12px 32px rgba(0,0,0,.16);text-align:left}
+.site-header .search-hit{display:flex;flex-direction:column;gap:0;
+padding:6px 10px;border-radius:8px;color:var(--text,var(--ink,#18181b));
+text-decoration:none}
+.site-header .search-hit:hover,.site-header .search-hit.is-active{
+background:var(--surface-2,#f4f4f5);text-decoration:none;
+outline:1px solid var(--border,var(--line,#e4e4e7))}
+.site-header .search-hit-title{font-size:13px;font-weight:600;line-height:1.45}
+.site-header .search-hit-meta{color:var(--muted,#52525b);font-size:11.5px;
+line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+.site-header .search-empty,.site-header .search-count{margin:6px 10px;
+color:var(--muted,#52525b);font-size:12.5px}
+
+@media (max-width:640px){
+.site-header .search-results{left:0;transform:none;width:100%}}
+
+.site-header .search-all{display:block;padding:9px 10px;margin-top:4px;
+border-top:1px solid var(--border,var(--line,#e4e4e7));text-align:center;
+font-size:13px;font-weight:700;color:var(--accent,#2563eb);
+text-decoration:none}
+.site-header .search-all:hover{background:var(--surface-2,#f4f4f5)}
