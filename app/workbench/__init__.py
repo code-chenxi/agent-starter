@@ -3,6 +3,8 @@
 from app.workbench.build import (
     WorkbenchDataError,
     build_board_html,
+    build_board_redirect_html,
+    build_search_html,
     build_workbench_html,
     load_workbench_data,
     write_workbench,
@@ -13,6 +15,8 @@ __all__ = [
     "WorkbenchData",
     "WorkbenchDataError",
     "build_board_html",
+    "build_board_redirect_html",
+    "build_search_html",
     "build_workbench_html",
     "load_workbench_data",
     "write_workbench",

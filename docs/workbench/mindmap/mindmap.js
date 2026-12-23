@@ -1,20 +1,20 @@
 let uid=0;
-function prep(n,d){n.id=uid++;n.depth=d;(n.children||[]).forEach(c=>prep(c,d+1))}
+function prep(n,d,parent){n.id=uid++;n.depth=d;n.parent=parent||null;(n.children||[]).forEach(c=>prep(c,d+1,n))}
 prep(DATA,0);prep(WEEK,0);
 const GAP=72,ROWPAD=12,FONT='"JetBrains Mono","Noto Sans SC","PingFang SC","Microsoft YaHei",ui-monospace,monospace';
 const world=document.getElementById('world'),nodesEl=document.getElementById('nodes'),edgesEl=document.getElementById('edges'),canvas=document.getElementById('canvas');
-let view={x:40,y:20,k:1},selected=null,mode='big',stageIdx=0,ROOT=DATA;
+let view={x:40,y:20,k:1},selected=null,located=null,mode='big',stageIdx=0,ROOT=DATA;
 const mctx=document.createElement('canvas').getContext('2d');
-function measure(n){const rd=n.depth-(n._base||0);const fs=rd===0?16:rd===1?14:rd>=3?12:13;
+function measure(n){const rd=n.depth-(n._base||0);const fs=rd===0?18:rd===1?16:rd>=3?13.5:15;
 mctx.font=(rd===0?'700 ':rd===1?'600 ':'')+fs+'px '+FONT;
 const tw=mctx.measureText(n.label).width;
-const padX=rd===0?40:rd===1?28:rd>=3?20:24;
-const extra=(n.color?15:0)+(n.children?25:0)+(n.star?72:0)+(n.done?56:0);
-n.w=Math.min(rd===0?400:340,Math.ceil(tw+padX+extra+10));
+const padX=rd===0?44:rd===1?32:rd>=3?24:28;
+const extra=(n.color?15:0)+(n.children?30:0)+(n.star?72:0)+(n.done?56:0);
+n.w=Math.min(rd===0?440:380,Math.ceil(tw+padX+extra+10));
 const inner=Math.max(40,n.w-padX-extra-10);
 const lines=Math.max(1,Math.ceil(tw/inner));
-const padY=rd===0?28:rd===1?20:rd>=3?12:16;
-n.h=Math.ceil(lines*fs*1.35+padY)}
+const padY=rd===0?32:rd===1?24:rd>=3?16:20;
+n.h=Math.ceil(lines*fs*1.45+padY)}
 function measureTree(root){(function go(n){n._base=root.depth;measure(n);(n.children||[]).forEach(go)})(root)}
 measureTree(DATA);DATA.children.forEach(measureTree);measureTree(WEEK);
 function columns(root){const maxW={};(function go(n){const rd=n.depth-root.depth;maxW[rd]=Math.max(maxW[rd]||0,n.w);(n.children||[]).forEach(go)})(root);
@@ -37,32 +37,33 @@ for(const n of vis){const rd=n.depth-ROOT.depth;const el=document.createElement(
 el.className='node'+(rd===0?' root':rd===1?' stage':rd>=3?' sub':'');
 el.style.left=n.x+'px';el.style.top=n.y+'px';el.style.width=n.w+'px';if(n.color)el.style.setProperty('--accent',n.color);
 if(selected===n)el.classList.add('selected');
+if(located===n)el.classList.add('located');
 el.innerHTML=(n.color?`<span class="dot" style="background:${n.color}"></span>`:'')+
-`<span class="label">${n.label.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`+(n.star?'<span class="req-badge">'+MM[mlang].required+'</span>':'')+(n.done?'<span class="done">✅ 已学</span>':'')+
+`<span class="label">${n.label.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`+(n.star?'<span class="req-badge">'+MM[mlang].required+'</span>':'')+(n.done?'<span class="done">已学</span>':'')+
 (n.children?`<span class="toggle">${n.open?'−':'+'}</span>`:'');
-el.onclick=e=>{if(e.target.classList.contains('toggle')){n.open=!n.open;render();return}select(n)};
+el.onclick=()=>{if(n.children)n.open=!n.open;select(n)};
 nodesEl.appendChild(el)}
 apply()}
 function select(n){selected=n;document.getElementById('panel').style.display='block';
 document.getElementById('p-title').textContent=n.label+(n.star?' · '+MM[mlang].required:'');
 document.getElementById('p-desc').textContent=n.desc||(n.star?'12 周计划必学项，点开看详细版材料。':'点开看详细版材料与示例。');
 const a=document.getElementById('p-link');if(n.link){a.href=n.link;a.style.display='inline-block'}else a.style.display='none';render()}
-function apply(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`}
+function apply(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;drawMinimap()}
 function fit(){const{vis}=layout();const w=canvas.clientWidth,h=canvas.clientHeight;
 const minX=Math.min(...vis.map(n=>n.x)),maxX=Math.max(...vis.map(n=>n.x+n.w));
 const minY=Math.min(...vis.map(n=>n.y-n.h/2)),maxY=Math.max(...vis.map(n=>n.y+n.h/2));
-view.k=Math.min(1.3,(w-64)/Math.max(maxX-minX,1),(h-48)/Math.max(maxY-minY,1));
+view.k=Math.min(1.6,(w-64)/Math.max(maxX-minX,1),(h-48)/Math.max(maxY-minY,1));
 view.x=(w-(maxX-minX)*view.k)/2-minX*view.k;
 view.y=(h-(maxY-minY)*view.k)/2-minY*view.k;apply()}
 function setOpen(root,maxRel){(function go(n){n.open=(n.depth-root.depth)<maxRel;(n.children||[]).forEach(go)})(root)}
 function switchView(next,stage){
-mode=next;if(stage!==undefined)stageIdx=stage;selected=null;
+mode=next;if(stage!==undefined)stageIdx=stage;selected=null;located=null;
 document.getElementById('panel').style.display='none';
 document.querySelectorAll('.view-tab').forEach(b=>b.classList.toggle('active',b.dataset.view===mode));
 document.getElementById('stage-sep').hidden=mode!=='stage';
 document.getElementById('stage-tabs').hidden=mode!=='stage';
 document.querySelectorAll('.stage-tab').forEach((b,i)=>b.classList.toggle('active',i===stageIdx));
-if(mode==='big'){ROOT=DATA;setOpen(ROOT,3)}
+if(mode==='big'){ROOT=DATA;setOpen(ROOT,1)}
 else if(mode==='stage'){ROOT=DATA.children[stageIdx];setOpen(ROOT,2)}
 else{ROOT=WEEK;setOpen(ROOT,2)}
 COLX=columns(ROOT);render();
@@ -101,13 +102,13 @@ document.getElementById('expand').onclick=()=>{(function o(n){n.open=true;(n.chi
 document.getElementById('collapse').onclick=()=>{switchView(mode,stageIdx)};
 document.getElementById('fit').onclick=fit;
 document.getElementById('theme').onclick=e=>{const h=document.documentElement;const dark=h.dataset.theme!=='dark';h.dataset.theme=dark?'dark':'light';e.target.textContent=dark?MM[mlang].light:MM[mlang].dark};
-const MM={zh:{expand:'展开全部',collapse:'收起',fit:'适应屏幕',dark:'深色',light:'浅色',sub:'思维导图 · 阶段 0–4 · 必学为 12 周计划必学项',required:'必学',hint:'拖动画布 · 滚轮缩放 · 点 + 展开子知识点 · 点节点看说明',open:'打开对应文档',notes:'学习笔记',board:'项目看板',code:'代码运行区',mindmap:'学习思维导图',arch:'架构',repo:'仓库',badge:'学习台',searchPh:'搜清单、知识点、文档…（ / ）',views:['大思维导图','阶段思维导图','按周思维导图'],stage:'阶段 '},
-en:{expand:'Expand all',collapse:'Collapse',fit:'Fit screen',dark:'Dark',light:'Light',sub:'Mindmap · Stages 0–4 · Required = 12-week must-learn',required:'Required',hint:'Drag to pan · scroll to zoom · click + for sub-topics · click a node for details',open:'Open document',notes:'Notes',board:'Project board',code:'Code playground',mindmap:'Mindmap',arch:'Architecture',repo:'Repository',badge:'Learning hub',searchPh:'Search checklist, topics, docs… ( / )',views:['Full mindmap','By stage','By week'],stage:'Stage '}};
+const MM={zh:{expand:'展开全部',collapse:'收起',fit:'适应屏幕',dark:'深色',light:'浅色',sub:'思维导图 · 阶段 0–4 · 必学为 12 周计划必学项',required:'必学',hint:'默认只展开到阶段层 · 点节点逐层展开/收起 · 拖动画布 · 滚轮缩放',open:'打开对应文档',notes:'学习笔记',board:'项目看板',code:'代码运行区',search:'搜索',mindmap:'学习思维导图',arch:'架构',repo:'仓库',badge:'工作台',searchPh:'搜清单、知识点、文档…（ / ）',views:['大思维导图','阶段思维导图','按周思维导图'],stage:'阶段 '},
+en:{expand:'Expand all',collapse:'Collapse',fit:'Fit screen',dark:'Dark',light:'Light',sub:'Mindmap · Stages 0–4 · Required = 12-week must-learn',required:'Required',hint:'Stage level by default · click a node to expand/collapse · drag to pan · scroll to zoom',open:'Open document',notes:'Notes',board:'Project board',code:'Code playground',search:'Search',mindmap:'Mindmap',arch:'Architecture',repo:'Repository',badge:'Learning hub',searchPh:'Search checklist, topics, docs… ( / )',views:['Full mindmap','By stage','By week'],stage:'Stage '}};
 let mlang=localStorage.getItem('workbench-lang')==='en'?'en':'zh';
 function applyMlang(){const d=MM[mlang];document.getElementById('expand').textContent=d.expand;
 document.getElementById('collapse').textContent=d.collapse;document.getElementById('fit').textContent=d.fit;
-document.querySelector('#tabs .sub').textContent=d.sub;document.querySelectorAll('.req-badge').forEach(b=>b.textContent=d.required);document.getElementById('nav-mindmap').textContent=d.mindmap;document.getElementById('nav-arch').textContent=d.arch;document.getElementById('nav-repo').textContent=d.repo;document.getElementById('badge').textContent=d.badge;document.getElementById('site-search').placeholder=d.searchPh;document.querySelector('.hint').textContent=d.hint;
-document.getElementById('p-link').textContent=d.open;document.getElementById('notes').textContent=d.notes;document.getElementById('board').textContent=d.board;document.getElementById('nav-code').textContent=d.code;document.dispatchEvent(new Event('workbench-lang'));
+document.querySelector('#tabs .sub').textContent=d.sub;document.querySelectorAll('.req-badge').forEach(b=>b.textContent=d.required);document.getElementById('nav-mindmap').textContent=d.mindmap;document.getElementById('nav-repo').textContent=d.repo;document.getElementById('badge').textContent=d.badge;document.getElementById('site-search').placeholder=d.searchPh;document.querySelector('.hint').textContent=d.hint;
+document.getElementById('p-link').textContent=d.open;document.getElementById('notes').textContent=d.notes;document.getElementById('nav-code').textContent=d.code;document.getElementById('nav-search').textContent=d.search;document.dispatchEvent(new Event('workbench-lang'));
 document.querySelectorAll('.view-tab').forEach((b,i)=>b.textContent=d.views[i]);
 document.querySelectorAll('.stage-tab').forEach((b,i)=>b.textContent=d.stage+i);
 document.getElementById('lang-toggle').textContent=mlang==='en'?'中文':'EN';
@@ -139,3 +140,99 @@ if(key in overrides)n.done=!!overrides[key];}}
 (n.children||[]).forEach(walk)}})(DATA);
 measureTree(DATA);DATA.children.forEach(measureTree);render();
 }catch(e){}
+
+// Minimap: visible nodes as blocks + viewport rectangle; click or
+// drag on it to navigate the main canvas.
+var minimapEl=null,minimapScale=null;
+function drawMinimap(){
+  if(!minimapEl)minimapEl=document.getElementById('minimap');
+  if(!minimapEl||!ROOT)return;
+  const ctx=minimapEl.getContext('2d');
+  const W=minimapEl.width,H=minimapEl.height;
+  const{vis}=layout();
+  const minX=Math.min(...vis.map(n=>n.x)),maxX=Math.max(...vis.map(n=>n.x+n.w));
+  const minY=Math.min(...vis.map(n=>n.y-n.h/2)),maxY=Math.max(...vis.map(n=>n.y+n.h/2));
+  const k=Math.min((W-16)/Math.max(maxX-minX,1),(H-16)/Math.max(maxY-minY,1));
+  const ox=(W-(maxX-minX)*k)/2-minX*k,oy=(H-(maxY-minY)*k)/2-minY*k;
+  minimapScale={k,ox,oy};
+  ctx.clearRect(0,0,W,H);
+  for(const n of vis){
+    ctx.fillStyle=n===located?'#f59e0b':(n.color||'#a1a1aa');
+    ctx.globalAlpha=n.depth-ROOT.depth===0?1:.75;
+    ctx.fillRect(n.x*k+ox,(n.y-n.h/2)*k+oy,Math.max(2,n.w*k),Math.max(2,n.h*k));
+  }
+  ctx.globalAlpha=1;
+  // Viewport in world coordinates.
+  const vx=-view.x/view.k,vy=-view.y/view.k;
+  const vw=canvas.clientWidth/view.k,vh=canvas.clientHeight/view.k;
+  ctx.strokeStyle='#2563eb';ctx.lineWidth=1.5;
+  ctx.strokeRect(vx*k+ox,vy*k+oy,vw*k,vh*k);
+}
+(function(){
+  const mm=document.getElementById('minimap');
+  if(!mm)return;
+  let down=false;
+  const go=e=>{
+    if(!minimapScale)return;
+    const r=mm.getBoundingClientRect();
+    const px=(e.clientX-r.left)*(mm.width/r.width);
+    const py=(e.clientY-r.top)*(mm.height/r.height);
+    const wx=(px-minimapScale.ox)/minimapScale.k;
+    const wy=(py-minimapScale.oy)/minimapScale.k;
+    view.x=canvas.clientWidth/2-wx*view.k;
+    view.y=canvas.clientHeight/2-wy*view.k;
+    apply();
+  };
+  mm.addEventListener('pointerdown',e=>{down=true;mm.setPointerCapture(e.pointerId);go(e)});
+  mm.addEventListener('pointermove',e=>{if(down)go(e)});
+  mm.addEventListener('pointerup',()=>down=false);
+})();
+
+// Node search: expand ancestors, centre the match, highlight it;
+// Enter again cycles to the next match.
+(function(){
+  const input=document.getElementById('node-search');
+  const count=document.getElementById('node-search-count');
+  if(!input)return;
+  let matches=[],idx=-1,lastQuery='';
+  function find(q){
+    const out=[];
+    (function go(n){
+      if(n.label.toLowerCase().includes(q))out.push(n);
+      (n.children||[]).forEach(go);
+    })(ROOT);
+    return out;
+  }
+  function locate(){
+    const q=input.value.trim().toLowerCase();
+    if(!q){located=null;count.textContent='';render();return}
+    if(q!==lastQuery){matches=find(q);idx=-1;lastQuery=q}
+    if(!matches.length&&mode!=='big'){
+      switchView('big');matches=find(q);idx=-1;
+    }
+    if(!matches.length){count.textContent='0';located=null;render();return}
+    idx=(idx+1)%matches.length;
+    const n=matches[idx];
+    for(let p=n.parent;p;p=p.parent)p.open=true;
+    located=n;selected=n;
+    count.textContent=(idx+1)+'/'+matches.length;
+    render();
+    view.k=Math.max(view.k,1);
+    view.x=canvas.clientWidth/2-(n.x+n.w/2)*view.k;
+    view.y=canvas.clientHeight/2-n.y*view.k;
+    apply();
+    const panel=document.getElementById('panel');
+    panel.style.display='block';
+    document.getElementById('p-title').textContent=n.label;
+    document.getElementById('p-desc').textContent=n.desc||'';
+    const a=document.getElementById('p-link');
+    if(n.link){a.href=n.link;a.style.display='inline-block'}
+    else a.style.display='none';
+  }
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();locate()}
+    if(e.key==='Escape'){input.value='';lastQuery='';located=null;
+      count.textContent='';render();input.blur()}
+  });
+  input.addEventListener('input',()=>{lastQuery='';idx=-1});
+})();
