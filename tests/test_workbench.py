@@ -770,9 +770,14 @@ def test_mindmap_split_assets_and_expand_collapse() -> None:
     index = (mindmap_dir / "index.html").read_text(encoding="utf-8")
     # Split assets, URL unchanged, no data/CSS/JS piled into the HTML.
     assert len(index) < 6000
-    assert 'href="./mindmap.css"' in index
-    assert 'src="./data.js"' in index
-    assert 'src="./mindmap.js"' in index
+    # Assets carry content-hash versions (no stale JS/CSS pairing).
+    import hashlib
+
+    for name in ("mindmap.css", "data.js", "mindmap.js"):
+        digest = hashlib.sha256(
+            (mindmap_dir / name).read_bytes()
+        ).hexdigest()[:10]
+        assert f"./{name}?v={digest}" in index, name
     assert "const DATA=" not in index
     data = (mindmap_dir / "data.js").read_text(encoding="utf-8")
     assert data.startswith("const DATA=")
@@ -787,8 +792,20 @@ def test_mindmap_split_assets_and_expand_collapse() -> None:
     assert guard < capture
     # Expand-all fits the view; collapse resets via switchView.
     assert "render();fit()}" in js
-    assert "switchView(mode,stageIdx)" in js
+    assert "switchView(mode,mode==='week'?weekIdx:stageIdx)" in js
     assert "if(n.children)n.open=!n.open;select(n)" in js
+    # First load must render the big map: no reference to the removed
+    # #nav-repo element (that TypeError aborted the script before the
+    # initial switchView), and the initial render runs before i18n.
+    assert "nav-repo" not in js and "nav-repo" not in index
+    assert js.index("switchView('big');") < js.index("applyMlang();")
+    # Weekly view aligns with stage view: secondary week tabs, the
+    # selected week as root, measured like a stage root.
+    assert 'id="week-tabs"' in index and 'id="week-sep"' in index
+    assert "WEEK.children.forEach(measureTree)" in js
+    assert "ROOT=WEEK.children[weekIdx];setOpen(ROOT,2)" in js
+    assert "b.className='week-tab'" in js
+    assert "#stage-tabs,#week-tabs" in css
 
 
 def test_shared_header_and_friendly_mindmap() -> None:
