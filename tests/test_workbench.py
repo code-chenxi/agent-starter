@@ -950,7 +950,7 @@ def test_search_page_filters_board_tab_and_nav() -> None:
         page = (root / rel).read_text(encoding="utf-8")
         nav = page[page.index('class="top-nav"'):]
         nav = nav[:nav.index("</nav>")]
-        for label in ("思维导图", "学习笔记", "代码运行区", "搜索"):
+        for label in ("思维导图", "学习笔记", "代码运行区", "索引"):
             assert label in nav, (rel, label)
         assert "项目看板" not in nav, rel
         assert "架构" not in nav, rel

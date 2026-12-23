@@ -479,7 +479,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
         <a href="./mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="./docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
         <a href="./code/" data-i18n="navCode">代码运行区</a>
-        <a href="./search/" data-i18n="navSearch">搜索</a>
+        <a href="./search/" data-i18n="navSearch">索引</a>
         <button id="lang-toggle" class="theme-toggle" type="button" aria-label="Switch language">EN</button>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>
       </nav>
@@ -570,7 +570,7 @@ def build_search_html(data: WorkbenchData) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>搜索 · 学习工作台</title>
+  <title>索引 · 学习工作台</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -597,7 +597,7 @@ def build_search_html(data: WorkbenchData) -> str:
         <a href="../mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="../docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
         <a href="../code/" data-i18n="navCode">代码运行区</a>
-        <a href="./" data-i18n="navSearch" aria-current="page">搜索</a>
+        <a href="./" data-i18n="navSearch" aria-current="page">索引</a>
         <button id="lang-toggle" class="theme-toggle" type="button" aria-label="Switch language">EN</button>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>
       </nav>
@@ -605,7 +605,7 @@ def build_search_html(data: WorkbenchData) -> str:
   <div class="page-shell">
     <main id="top">
       <div class="page-tabs" role="tablist" aria-label="搜索与项目看板">
-        <button type="button" class="page-tab is-on" data-tab="search">搜索</button>
+        <button type="button" class="page-tab is-on" data-tab="search">索引</button>
         <button type="button" class="page-tab" data-tab="board" data-i18n="weeksBoard">项目看板</button>
       </div>
       <section id="tab-search" class="search-main">
