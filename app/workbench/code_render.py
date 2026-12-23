@@ -97,7 +97,7 @@ def _chrome(*, title: str, up: str, body: str) -> str:
     <a href="{up}mindmap/" data-i18n="mindmap">思维导图</a>
     <a href="{up}docs/learning/README.html" data-i18n="notes">学习笔记</a>
     <a href="{up}code/" data-i18n="code" aria-current="page">代码运行区</a>
-    <a href="{up}search/" data-i18n="search">搜索</a>
+    <a href="{up}search/" data-i18n="search">索引</a>
     <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
     <button id="theme-toggle" class="theme-toggle" type="button">深色</button>
   </nav>
@@ -230,7 +230,7 @@ def _notebook(path: Path) -> str:
             '<div class="nb-gutter">'
             '<span class="nb-in-label">In&nbsp;[&nbsp;]:</span>'
             '<button type="button" class="code-run" '
-            'data-i18n="run">运行</button></div>'
+            'aria-label="运行" title="运行">▶</button></div>'
             '<div class="nb-code">'
             '<button type="button" class="code-copy nb-copy" '
             'data-i18n="copy">复制</button>'
@@ -249,6 +249,18 @@ def _notebook(path: Path) -> str:
         f'<span class="nb-cells" data-i18n-tpl="codeCells" '
         f'data-a="{number}">{number} 个 cell</span></div>'
         f'<div class="notebook">{"".join(parts)}</div>'
+    )
+
+
+def _doc_links(stage: int, path: Path, up: str) -> str:
+    slug = path.stem.replace("_", "-")
+    base = f"{up}docs/learning/stages/stage{stage}"
+    return (
+        '<span class="code-doc-links">'
+        f'<a href="{base}/concise/{slug}.html" '
+        'data-i18n="conciseDoc">提炼版</a>'
+        f'<a href="{base}/detailed/{slug}.html" '
+        'data-i18n="detailedDoc">详细版</a></span>'
     )
 
 
@@ -291,7 +303,8 @@ def _index_body(files: list[tuple[int, Path]]) -> str:
                 f'<span class="code-meta">examples/stage{stage}/'
                 f"{html.escape(path.name)} · "
                 f'<span data-i18n-tpl="codeLines" data-a="{lines}">'
-                f"{lines} 行</span></span></div>"
+                f"{lines} 行</span></span>"
+                f"{_doc_links(stage, path, '../')}</div>"
                 f"{_notebook(path)}</section>"
             )
     return (
@@ -299,8 +312,13 @@ def _index_body(files: list[tuple[int, Path]]) -> str:
         'data-i18n="codeList">文件列表</button>'
         '<div class="code-scrim" id="code-scrim"></div>'
         '<div class="code-layout">'
+        '<button type="button" class="code-expand-btn" id="code-expand-btn" '
+        'aria-label="展开文件列表" title="展开文件列表">»</button>'
         '<nav class="code-list" aria-label="examples">'
-        '<h2 data-i18n="codeList">文件列表</h2>'
+        '<div class="code-list-head"><h2 data-i18n="codeList">文件列表</h2>'
+        '<button type="button" class="code-collapse-btn" '
+        'id="code-collapse-btn" aria-label="折叠文件列表" '
+        'title="折叠文件列表">«</button></div>'
         f'{"".join(groups)}</nav>'
         f'<div class="code-pane">{"".join(panes)}</div>'
         "</div>"
@@ -327,6 +345,14 @@ def _index_body(files: list[tuple[int, Path]]) -> str:
         "var scrim=document.getElementById('code-scrim');"
         "if(scrim)scrim.addEventListener('click',function(){"
         "document.body.classList.remove('code-list-open');});"
+        "function setCollapsed(on){document.body.classList.toggle('code-list-collapsed',on);"
+        "try{localStorage.setItem('code-list-collapsed',on?'1':'0');}catch(e){}}"
+        "try{if(localStorage.getItem('code-list-collapsed')==='1')"
+        "document.body.classList.add('code-list-collapsed');}catch(e){}"
+        "var cb=document.getElementById('code-collapse-btn');"
+        "if(cb)cb.addEventListener('click',function(){setCollapsed(true);});"
+        "var eb=document.getElementById('code-expand-btn');"
+        "if(eb)eb.addEventListener('click',function(){setCollapsed(false);});"
         "window.addEventListener('hashchange',function(){"
         "show(location.hash.slice(1));});"
         "show(location.hash.slice(1));"
@@ -344,7 +370,8 @@ def _file_body(stage: int, path: Path) -> str:
         f'<p class="reading-meta"><span data-i18n="stage{stage}">'
         f"{_STAGE_NAMES[stage]}</span> · "
         f'<span data-i18n-tpl="codeLines" data-a="{lines}">'
-        f"{lines} 行</span></p>"
+        f"{lines} 行</span> "
+        f"{_doc_links(stage, path, '../../')}</p>"
         f"{_notebook(path)}"
     )
 
