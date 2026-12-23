@@ -2283,7 +2283,6 @@ def _page_html(
     <a href="{up}docs/learning/README.html" data-i18n="notes"{notes_current}>学习笔记</a>
     <a href="{up}code/" data-i18n="code">代码运行区</a>
     <a href="{up}search/" data-i18n="search">搜索</a>
-    <a href="https://github.com/code-chenxi/agent-starter" data-i18n="repo">仓库</a>
     <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
     <button id="theme-toggle" class="theme-toggle" type="button">深色</button>
   </nav>
