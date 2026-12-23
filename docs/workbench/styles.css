@@ -558,3 +558,10 @@ background .15s ease}
 padding:20px 0 32px}
 
 .btn-icon{width:15px;height:15px;flex:none}
+
+/* Sticky footer: no large blank area below the footer on short pages. */
+body{display:flex;flex-direction:column;min-height:100dvh}
+.page-shell{flex:1;display:flex;flex-direction:column}
+.page-shell>main{padding-bottom:48px}
+.site-footer{margin-top:auto;padding:20px 0}
+.site-footer p{margin:0}
