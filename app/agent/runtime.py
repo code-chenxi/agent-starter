@@ -330,6 +330,10 @@ async def execute_tool_call(
     result: str | None = None
     error_code: str | None = None
     error_message: str | None = None
+    # Approval-required calls replace this with the validated values
+    # before parking, so the step, approval record, human review,
+    # and later execution all use exactly the same argument shape.
+    recorded_source = call.arguments
 
     try:
         if call.name not in registry.names():
@@ -345,9 +349,13 @@ async def execute_tool_call(
                 # invalid, or extra arguments could only fail after a
                 # human reviewed it.  Raising here yields a failed
                 # step fed back to the model, with no approval created.
-                spec.validated_values(call.arguments)
+                # Keep the validated return value rather than the raw
+                # model arguments: validators, coercion, and defaults
+                # must be applied before human review, not again on
+                # the way out after approval.
+                recorded_source = spec.validated_values(call.arguments)
                 if (
-                    len(serialize_arguments(call.arguments))
+                    len(serialize_arguments(recorded_source))
                     > max_argument_chars
                 ):
                     # Parked arguments are the execution source after
@@ -452,7 +460,7 @@ async def execute_tool_call(
     # above already executed with the complete in-memory arguments;
     # invalid, unknown, and not-allowed calls never executed.
     recorded_arguments, original_argument_chars = summarize_arguments(
-        call.arguments, max_argument_chars
+        recorded_source, max_argument_chars
     )
     if original_argument_chars is not None:
         log_text_truncated(
@@ -487,7 +495,7 @@ async def execute_tool_call(
         status=step.status,
         error_code=step.error_code,
         duration_ms=step.duration_ms,
-        argument_count=len(call.arguments),
+        argument_count=len(recorded_source),
     )
     content = (
         result or ""

@@ -7,7 +7,7 @@ import threading
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.agent.loop import AgentLoop
 from app.approvals import ApprovalService
@@ -934,6 +934,88 @@ def strict_approval_registry(calls: list[str]) -> ToolRegistry:
         )
     )
     return registry
+
+
+class NormalizingDeleteArguments(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    record_id: str
+    count: int
+    mode: str = "safe"
+
+    @field_validator("record_id")
+    @classmethod
+    def strip_record_id(cls, value: str) -> str:
+        return value.strip()
+
+
+def test_parked_approval_stores_and_executes_validated_values(tmp_path):
+    calls: list[dict] = []
+
+    def delete(record_id: str, count: int, mode: str) -> str:
+        calls.append(
+            {"record_id": record_id, "count": count, "mode": mode}
+        )
+        return json.dumps({"deleted": True})
+
+    registry = ToolRegistry()
+    registry.register(
+        ToolSpec(
+            name="delete_record",
+            description="Delete records after approval.",
+            arguments_model=NormalizingDeleteArguments,
+            handler=delete,
+            requires_approval=True,
+            side_effect=True,
+        )
+    )
+
+    class NormalizingModel(MockModelClient):
+        async def generate(self, messages, tools=None):
+            return ModelResponse(
+                tool_calls=[
+                    ToolCall(
+                        id="normalize-1",
+                        name="delete_record",
+                        arguments={
+                            "record_id": " record-7 ",
+                            "count": "2",
+                        },
+                    )
+                ]
+            )
+
+    application = create_app(
+        Settings(
+            model_mode="mock",
+            database_path=str(tmp_path / "validated-approval.db"),
+        ),
+        model_client=NormalizingModel(),
+        tool_registry=registry,
+    )
+    expected = {"record_id": "record-7", "count": 2, "mode": "safe"}
+
+    with TestClient(application) as client:
+        pending = client.post(
+            "/agent",
+            json={"text": "delete record-7 twice"},
+        ).json()
+        task = client.get(f"/tasks/{pending['task_id']}").json()
+        approval = client.get(
+            f"/approvals/{pending['approval_id']}"
+        ).json()
+        approved = client.post(
+            f"/approvals/{pending['approval_id']}/approve"
+        )
+
+    assert pending["pending_action"] == {
+        "tool": "delete_record",
+        "arguments": expected,
+    }
+    assert task["steps"][0]["arguments"] == expected
+    assert approval["arguments"] == expected
+    assert approved.status_code == 200
+    assert calls == [expected]
 
 
 @pytest.mark.parametrize(
