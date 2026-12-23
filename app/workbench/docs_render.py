@@ -1135,6 +1135,9 @@ background:var(--surface)}
 box-shadow:none;background:var(--code-bg);padding:16px 18px;
 overflow-x:auto;font-family:var(--font-code);font-size:13.5px;
 line-height:1.7;tab-size:4}
+pre,code,kbd,samp{font-family:var(--font-code)}
+.code-output{font-family:var(--font-code);font-size:13.5px;
+line-height:1.7;tab-size:4;white-space:pre-wrap}
 .code-block pre code,article pre code{background:none;border:none;padding:0;
 font-family:var(--font-code);font-size:inherit;line-height:inherit;
 overflow-wrap:normal;white-space:pre}
@@ -1230,7 +1233,8 @@ border:1px solid transparent;border-radius:7px;padding:3px 10px;cursor:pointer}
 .code-run:hover{border-color:var(--border);background:var(--surface)}
 .code-run:disabled{color:var(--muted);cursor:wait}
 .code-output{border-top:1px dashed var(--border);border-radius:0;
-margin:0;background:var(--surface);font-size:13px;white-space:pre-wrap;
+margin:0;background:var(--surface);font-size:13.5px;line-height:1.7;
+white-space:pre-wrap;
 overflow-wrap:anywhere}
 .code-output.error{color:#dc2626}
 :root[data-theme="dark"] .code-output.error{color:#f87171}
@@ -2142,10 +2146,11 @@ def _page_html(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(_plain_marker(title))} · Agent Starter</title>
 <link rel="icon" type="image/svg+xml" href="{up}favicon.svg">
+<link rel="stylesheet" href="{up}fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
 <script>try{{var t=localStorage.getItem('workbench-theme');if(t)document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
 <style>{_DOC_CSS}</style>
 </head>
