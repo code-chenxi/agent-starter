@@ -1535,30 +1535,68 @@ border-left-color:transparent}
 .toc a.active{color:var(--accent);font-weight:700;
 border-left-color:var(--accent);
 background:color-mix(in srgb,var(--accent) 10%,transparent)}
-/* Notebook polish: Jupyter-like cells, green play button. */
+/* Notebook polish: Jupyter/VS Code-like cells.  The run-button
+   rules below must outrank the earlier .nb-gutter .code-run base
+   rule, otherwise its pale surface background wins over the green
+   and the white play glyph is nearly invisible. */
 .notebook{gap:18px}
-.nb-row,.nb-md{grid-template-columns:84px minmax(0,1fr);gap:12px}
-.nb-gutter{padding-top:12px;gap:8px}
+.nb-row,.nb-md{grid-template-columns:76px minmax(0,1fr);gap:12px}
+.nb-gutter{padding-top:13px;gap:7px}
+.nb-in-label,.nb-out-label{font-size:11.5px;font-weight:500;
+line-height:1.6;letter-spacing:-.02em;opacity:.9;
+font-variant-numeric:tabular-nums}
+.nb-in-label{color:#4f5fb8}
+.nb-out-label{color:#c2512f}
+:root[data-theme="dark"] .nb-in-label{color:#8ab4f8}
+:root[data-theme="dark"] .nb-out-label{color:#ffab91}
 .nb-code{border-radius:8px;box-shadow:none;
 border-color:color-mix(in srgb,var(--border) 80%,transparent);
 transition:border-color .15s ease,box-shadow .15s ease}
 .nb-cell:hover .nb-code,.nb-cell:focus-within .nb-code{
-border-color:var(--muted);box-shadow:0 1px 6px rgba(0,0,0,.06)}
+border-color:var(--muted);
+box-shadow:inset 3px 0 0 var(--accent),0 1px 6px rgba(0,0,0,.06)}
 .nb-code pre{padding:12px 16px}
-.code-run{display:inline-flex;align-items:center;justify-content:center;
-width:30px;height:30px;padding:0;border-radius:50%;font-size:12px;
-color:#fff;background:#16a34a;border:1px solid #16a34a;cursor:pointer;
-transition:background .15s ease,transform .1s ease}
-.code-run:hover{background:#15803d;border-color:#15803d;color:#fff}
-.code-run:active{transform:scale(.94)}
-.code-run:disabled{background:var(--muted);border-color:var(--muted);
-color:#fff;cursor:wait}
-.nb-out{margin-top:4px}
-.nb-out .code-output{border:none;border-left:3px solid #d84315;
-border-radius:0;background:transparent;padding:6px 16px}
+.nb-gutter .code-run,.code-actions .code-run{display:inline-flex;
+align-items:center;justify-content:center;width:28px;height:28px;
+min-height:28px;padding:0 0 0 2px;border-radius:50%;font-size:11px;
+line-height:1;color:#fff;background:#16a34a;border:1px solid #15803d;
+box-shadow:0 1px 3px rgba(22,163,74,.4);cursor:pointer;
+transition:background .15s ease,transform .1s ease,box-shadow .15s ease}
+.nb-gutter .code-run:hover,.code-actions .code-run:hover{
+background:#15803d;border-color:#166534;color:#fff;
+box-shadow:0 2px 6px rgba(22,163,74,.45)}
+.nb-gutter .code-run:active,.code-actions .code-run:active{
+transform:scale(.94)}
+.nb-gutter .code-run:focus-visible,.code-actions .code-run:focus-visible{
+outline:2px solid #16a34a;outline-offset:2px}
+.nb-gutter .code-run:disabled,.code-actions .code-run:disabled{
+background:var(--muted);border-color:var(--muted);color:#fff;
+box-shadow:none;cursor:wait}
+.code-actions{align-items:center}
+.code-actions .code-run{width:26px;height:26px;min-height:26px}
+/* Output reads as terminal output, not code: smaller, dark grey. */
+.code-block .code-output,.nb-out .code-output{font-size:12.5px;
+line-height:1.6;color:#3f3f46;padding:10px 16px}
+:root[data-theme="dark"] .code-block .code-output,
+:root[data-theme="dark"] .nb-out .code-output{color:#d4d4d8}
+.code-block .code-output.error{color:#dc2626}
+:root[data-theme="dark"] .code-block .code-output.error{color:#f87171}
+.nb-out{margin-top:6px}
+.nb-out .nb-gutter{padding-top:9px}
+.nb-out .code-output{border:none;
+border-left:2px solid color-mix(in srgb,#d84315 65%,transparent);
+border-radius:0 8px 8px 0;
+background:color-mix(in srgb,var(--surface-2) 55%,transparent);
+padding:8px 14px}
+:root[data-theme="dark"] .nb-out .code-output{
+border-left-color:color-mix(in srgb,#ffab91 65%,transparent)}
 .nb-md-body{border-left:none;padding:2px 0}
 .nb-copy{opacity:0;transition:opacity .15s ease}
 .nb-cell:hover .nb-copy,.nb-cell:focus-within .nb-copy{opacity:1}
+@media (max-width:640px){
+.nb-row,.nb-md{grid-template-columns:60px minmax(0,1fr);gap:8px}
+.nb-in-label,.nb-out-label{font-size:10.5px}
+.nb-gutter .code-run{width:32px;height:32px;min-height:32px}}
 .code-doc-links{display:inline-flex;gap:8px;margin-left:auto}
 .code-doc-links a{font-size:12.5px;font-weight:600;color:var(--text);
 border:1px solid var(--border);border-radius:8px;padding:5px 12px;
