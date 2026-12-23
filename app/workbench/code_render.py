@@ -245,7 +245,12 @@ def _notebook(path: Path) -> str:
     return (
         '<div class="nb-toolbar">'
         '<button type="button" class="nb-run-all" '
-        'data-i18n="runAll">运行全部</button>'
+        'data-i18n-title="runAll" title="运行全部" '
+        'aria-label="运行全部">'
+        '<svg viewBox="0 0 24 24" width="15" height="15" '
+        'fill="currentColor" aria-hidden="true">'
+        '<path d="M4 5v14l9-7z"/><path d="M12 5v14l9-7z"/></svg>'
+        '</button>'
         f'<span class="nb-cells" data-i18n-tpl="codeCells" '
         f'data-a="{number}">{number} 个 cell</span></div>'
         f'<div class="notebook">{"".join(parts)}</div>'
