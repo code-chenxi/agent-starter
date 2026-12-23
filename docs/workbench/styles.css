@@ -523,3 +523,36 @@ min-height:44px}
 
 .search-hit.is-active{background:var(--surface-2);color:var(--ink);
 outline:1px solid var(--line)}
+
+/* Homepage: slim learning-progress strip instead of stat cards. */
+.learn-strip{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+margin-top:28px;padding:14px 18px;border:1px solid var(--line);
+border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);
+font-size:.85rem;color:var(--muted)}
+.learn-strip-label{font-weight:700;color:var(--ink)}
+.learn-strip strong{font-size:1.15rem;color:var(--ink)}
+.learn-strip .progress-track{flex:1;min-width:140px;margin:0}
+.learn-strip-link{font-weight:600;color:var(--ink);white-space:nowrap}
+.learn-strip-link:hover{color:var(--muted)}
+
+/* Paper-reading refinement: spacing, weights, hairlines, hover.
+   No emoji icons; typography and rules carry the hierarchy. */
+.hero{padding:64px 0 4px}
+.hero h1{letter-spacing:-.02em}
+.hero-summary{margin-top:14px;line-height:1.75}
+.btn{transition:border-color .15s ease,background .15s ease}
+.btn:hover{border-color:var(--muted)}
+.today-card,.stages-card{box-shadow:none}
+.today-card h2,.stages-card h2{letter-spacing:-.01em;
+padding-bottom:10px;border-bottom:1px solid var(--line)}
+.today-list a{padding:11px 2px;transition:padding-left .15s ease}
+.today-list a:hover{padding-left:6px}
+.stage-card{box-shadow:none;transition:border-color .15s ease,
+background .15s ease}
+.stage-card:hover{border-color:var(--muted)}
+.learn-strip{box-shadow:none}
+.continue-card{box-shadow:none}
+.continue-card:hover{border-color:var(--muted)}
+.week-card{box-shadow:none}
+.site-footer{border-top:1px solid var(--line);margin-top:48px;
+padding:20px 0 32px}
