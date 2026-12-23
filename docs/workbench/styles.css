@@ -153,7 +153,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .hero-summary { max-width: 60ch; margin: 16px 0 0; color: var(--muted); font-size: 1.02rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .btn {
-  display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px;
+  display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 16px;
   border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
   font-size: 0.875rem; font-weight: 550; box-shadow: var(--shadow);
 }
@@ -556,3 +556,5 @@ background .15s ease}
 .week-card{box-shadow:none}
 .site-footer{border-top:1px solid var(--line);margin-top:48px;
 padding:20px 0 32px}
+
+.btn-icon{width:15px;height:15px;flex:none}
