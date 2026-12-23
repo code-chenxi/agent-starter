@@ -97,7 +97,7 @@ def _chrome(*, title: str, up: str, body: str) -> str:
     <a href="{up}mindmap/" data-i18n="mindmap">思维导图</a>
     <a href="{up}docs/learning/README.html" data-i18n="notes">学习笔记</a>
     <a href="{up}code/" data-i18n="code" aria-current="page">代码运行区</a>
-    <a href="{up}search/" data-i18n="search">搜索</a>
+    <a href="{up}search/" data-i18n="search">索引</a>
     <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
     <button id="theme-toggle" class="theme-toggle" type="button">深色</button>
   </nav>
