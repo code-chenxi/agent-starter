@@ -12,13 +12,13 @@ and the test suite needs no API key.
 
 **[Learning workbench](https://code-chenxi.github.io/agent-starter/)** ·
 [Mindmap](https://code-chenxi.github.io/agent-starter/mindmap/) ·
-[Project board](https://code-chenxi.github.io/agent-starter/board/) ·
 [Learning notes](https://code-chenxi.github.io/agent-starter/docs/learning/README.html) ·
-[Architecture](https://code-chenxi.github.io/agent-starter/docs/architecture.html) ·
+[Code playground](https://code-chenxi.github.io/agent-starter/code/) ·
+[Index](https://code-chenxi.github.io/agent-starter/search/) ·
 [Releases](https://github.com/code-chenxi/agent-starter/releases)
 
-Status: the 12-week plan is complete (latest release `v0.12.0`); the full
-offline test suite currently passes **1188 tests**.
+Status: the 12-week plan is complete (latest release `v0.13.0`); the full
+offline test suite currently passes **1192 tests**.
 
 ## Learning workbench
 
@@ -30,14 +30,27 @@ The GitHub Pages site is the main entry point for studying this repository:
 - `dev` is the integration branch (protected against force pushes and deletion). **Task PRs target `dev` by default.**
 - At stage/milestone end, merge `dev` into `main`, tag a release, and confirm the Pages deployment. See [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
-- **[Learning hub](https://code-chenxi.github.io/agent-starter/)** — today's
-  tasks, real checklist progress, stage entries, and full-text search over the
-  checklist, knowledge points, and documents.
+The top navigation has four entries — **Mindmap / Learning notes / Code
+playground / Index** — identical on every page; architecture and the GitHub
+repository are linked from the homepage.
+
+- **[Learning workbench](https://code-chenxi.github.io/agent-starter/)** —
+  today's tasks, real checklist progress (clickable checkmarks sync locally),
+  stage entries, resume-reading, and fuzzy search over the checklist,
+  knowledge points, documents, and code.
 - **[Mindmap](https://code-chenxi.github.io/agent-starter/mindmap/)** — three
-  views: the full 123-item map, per-stage maps (Stages 0-4), and a per-week
-  map of the 12-week plan (62 tasks).
-- **[Project board](https://code-chenxi.github.io/agent-starter/board/)** —
-  the 12 weekly milestone cards with status filtering and search.
+  views: the full 123-item map (stage level by default, expand level by
+  level, node search + minimap), per-stage maps (Stages 0-4), and a per-week
+  map of the 12-week plan (62 tasks, week picked from a dropdown).
+- **[Code playground](https://code-chenxi.github.io/agent-starter/code/)** —
+  all 128 examples in a Jupyter-Notebook layout: collapsible file list,
+  highlighted `In [n]` code cells with green run buttons, separate `Out[n]`
+  output cells, run-all, and jumps to the companion documents.
+- **[Index](https://code-chenxi.github.io/agent-starter/search/)** — full
+  search as an admin-style table (title / type tag / stage / required /
+  open) with type, stage, and required-only filters, pagination, and an
+  expandable detail row showing a content summary and path; the project
+  board (12 weekly milestone cards) is a tab on this page.
 - **In-site documentation** — all 309 repository Markdown documents render
   inside the site (no jumping back to GitHub), with left navigation, a page
   table of contents, syntax-highlighted code blocks with copy buttons,
@@ -61,7 +74,7 @@ Start from the [learning index](docs/learning/README.md).
 
 Materials live in `docs/learning/stages/stage0` … `stage4`; examples live in
 `examples/stage0` … `stage4`. The project itself is released as
-[v0.12.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.12.0).
+[v0.13.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.13.0).
 
 ## Quick start
 
@@ -93,7 +106,7 @@ Docker Compose is also supported: `docker compose up -d` binds
 Run the tests (offline, no API key needed):
 
 ```bash
-.venv/bin/python -m pytest -q   # 1188 passed
+.venv/bin/python -m pytest -q   # 1192 passed
 ```
 
 ## What's inside
@@ -123,7 +136,7 @@ docs/workbench/      Learning workbench source data and static pages
 examples/            Runnable examples per learning stage
 evaluation/          Fixed evaluation tasks and question sets
 knowledge/           Default local Markdown corpus
-tests/               Offline pytest suite (1188 tests)
+tests/               Offline pytest suite (1192 tests)
 ```
 
 ## Detailed reference
@@ -224,7 +237,7 @@ no backend and no external CDN.
   response models); when a Token is configured, a Bearer security scheme is
   declared and Swagger UI's Authorize can debug directly with the Token (see
   "Running locally" below).
-- Tests: 1188 offline pytest cases using injected models and Mock HTTP
+- Tests: 1192 offline pytest cases using injected models and Mock HTTP
   transport.
 
 ## Directory structure
@@ -1094,7 +1107,7 @@ Full offline test suite:
 .venv/bin/python -m pytest -q
 ```
 
-Current expectation: `1188 passed`.
+Current expectation: `1192 passed`.
 
 Fixed 25-task evaluation:
 
