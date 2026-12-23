@@ -16,7 +16,7 @@ button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px
 button:hover{border-color:var(--muted)}
 header a.nav-link{font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);text-decoration:none;box-shadow:var(--shadow);white-space:nowrap}
 header a.nav-link:hover{border-color:var(--muted)}
-#tabs{position:fixed;top:57px;left:0;right:0;height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);z-index:10;overflow-x:auto}
+#tabs{position:fixed;top:57px;left:0;right:0;height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);z-index:10;overflow:hidden}
 #tabs button{white-space:nowrap;box-shadow:none}
 #tabs button.active{background:var(--text);color:var(--bg);border-color:var(--text)}
 #tabs .sep{width:1px;height:22px;background:var(--border);flex:none;margin:0 4px}
@@ -106,5 +106,10 @@ box-shadow:var(--shadow);cursor:pointer}
 #node-search{width:130px}.node{font-size:14px}.node.sub{font-size:13px}}
 
 /* Secondary filter tabs (stage / week) share one toolbar style. */
-#stage-tabs,#week-tabs{display:inline-flex;gap:6px;flex:none}
-#stage-tabs[hidden],#week-tabs[hidden],.sep[hidden]{display:none!important}
+#stage-tabs{display:inline-flex;gap:6px;flex:none}
+#stage-tabs[hidden],#week-select[hidden],.sep[hidden]{display:none!important}
+#week-select{font:inherit;font-size:13px;height:34px;padding:5px 28px 5px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;flex:none}
+#tabs .spacer{min-width:0}
+#node-search{min-width:0;flex:0 1 190px}
+@media(max-width:900px){#node-search{display:none}#node-search-count{display:none}}
+@media(max-width:640px){#tabs{gap:5px}#tabs button{padding:6px 8px;font-size:12px}}
