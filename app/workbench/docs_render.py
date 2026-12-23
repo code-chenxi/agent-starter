@@ -430,6 +430,7 @@ class _Renderer:
             r"|\*\*([^*]+)\*\*"  # bold
             r"|(?<!\w)\*([^*\n]+)\*(?!\w)"  # italic
             r"|~~([^~]+)~~"  # strike
+            r"|[（(](https?://[^）)\s]+)[）)]"  # parenthesized bare URL
         )
         for match in pattern.finditer(text):
             out.append(_escape_text(text[pos:match.start()]))
@@ -472,6 +473,20 @@ class _Renderer:
                 out.append(f"<em>{self.inline(match.group(8))}</em>")
             elif match.group(9) is not None:
                 out.append(f"<del>{self.inline(match.group(9))}</del>")
+            elif match.group(10) is not None:
+                url = html.escape(match.group(10), quote=True)
+                out.append(
+                    f'<a class="ext-link" href="{url}" target="_blank" '
+                    f'rel="noreferrer" title="{url}" '
+                    'aria-label="打开外链">'
+                    '<svg viewBox="0 0 24 24" fill="none" '
+                    'stroke="currentColor" stroke-width="2" '
+                    'stroke-linecap="round" stroke-linejoin="round" '
+                    'aria-hidden="true"><path d="M14 4h6v6"/>'
+                    '<path d="M20 4 11 13"/>'
+                    '<path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'
+                    "</svg></a>"
+                )
             pos = match.end()
         out.append(_escape_text(text[pos:]))
         return "".join(out)
@@ -1496,6 +1511,30 @@ color:var(--muted);font-size:14px;line-height:1.7}
 .nb-in-label,.nb-out-label{font-size:11px}
 .nb-gutter .code-run{padding:6px 8px;min-height:36px}
 .nb-code pre{font-size:12.5px;padding:12px}}
+.ext-link{display:inline-flex;vertical-align:-2px;margin-left:4px;
+color:var(--muted)}
+.ext-link:hover{color:var(--accent)}
+.ext-link svg{width:14px;height:14px}
+/* TOC polish: stage hierarchy, one-line titles, clear active. */
+.toc{font-size:13px;line-height:1.45}
+.toc ul{border-left:none}
+.toc li{margin:1px 0}
+.toc a{display:block;white-space:nowrap;overflow:hidden;
+text-overflow:ellipsis;padding:5px 10px 5px 14px;margin-left:0;
+border-left:2px solid var(--border);border-radius:0 8px 8px 0}
+.toc .lvl2{margin-top:10px}
+.toc .lvl2:first-child{margin-top:0}
+.toc .lvl2>a{font-weight:700;color:var(--text);font-size:13.5px;
+border-left-color:transparent}
+.toc .lvl3>a{padding-left:30px;font-size:12.5px}
+.toc li.has-fold>a{padding-left:28px}
+.toc .lvl3.has-fold>a{padding-left:44px}
+.toc-fold{left:4px;top:6px;padding:2px 5px;border-radius:5px}
+.toc-fold:hover{background:var(--surface-2);color:var(--text)}
+.toc a:hover{background:var(--surface-2)}
+.toc a.active{color:var(--accent);font-weight:700;
+border-left-color:var(--accent);
+background:color-mix(in srgb,var(--accent) 10%,transparent)}
 /* Notebook polish: Jupyter-like cells, green play button. */
 .notebook{gap:18px}
 .nb-row,.nb-md{grid-template-columns:84px minmax(0,1fr);gap:12px}
@@ -1609,7 +1648,12 @@ if(tocHeadings.length&&'IntersectionObserver' in window){
         a.classList.remove('active');a.removeAttribute('aria-current');});
       var link=tocLinks[entry.target.id];
       if(link){link.classList.add('active');
-        link.setAttribute('aria-current','true');}
+        link.setAttribute('aria-current','true');
+        var toc=document.getElementById('toc');
+        if(toc){var lr=link.getBoundingClientRect();
+          var tr=toc.getBoundingClientRect();
+          if(lr.top<tr.top+40||lr.bottom>tr.bottom-40)
+            toc.scrollTop+=lr.top-tr.top-toc.clientHeight/2;}}
     });},{rootMargin:'-76px 0px -70% 0px'});
   tocHeadings.forEach(function(h){tocObserver.observe(h);});
 }
@@ -2006,6 +2050,8 @@ if(burger){
 (function(){
   var boxes=[].slice.call(
     document.querySelectorAll('.check-box[data-check-key]'));
+  document.querySelectorAll('.ext-link').forEach(function(a){
+    a.addEventListener('click',function(e){e.stopPropagation();});});
   if(!boxes.length)return;
   var overrides={};
   try{overrides=JSON.parse(localStorage.getItem(
