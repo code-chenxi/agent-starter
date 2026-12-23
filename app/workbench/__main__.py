@@ -10,7 +10,8 @@ from pathlib import Path
 from app.workbench.build import (
     WorkbenchDataError,
     _search_index,
-    build_board_html,
+    build_board_redirect_html,
+    build_search_html,
     build_workbench_html,
     load_workbench_data,
 )
@@ -56,13 +57,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(rendered, encoding="utf-8")
     print(f"generated {args.output}")
-    board = args.output.parent / "board" / "index.html"
-    board.parent.mkdir(parents=True, exist_ok=True)
-    board.write_text(
-        build_board_html(load_workbench_data(args.data)),
+    search = args.output.parent / "search" / "index.html"
+    search.parent.mkdir(parents=True, exist_ok=True)
+    search.write_text(
+        build_search_html(load_workbench_data(args.data)),
         encoding="utf-8",
     )
-    print(f"generated {board}")
+    print(f"generated {search}")
+    board = args.output.parent / "board" / "index.html"
+    board.parent.mkdir(parents=True, exist_ok=True)
+    board.write_text(build_board_redirect_html(), encoding="utf-8")
+    print(f"generated {board} (redirect to search board tab)")
     pages = build_docs_site()
     print(f"generated {pages} in-site doc pages")
     code_files = build_code_site()

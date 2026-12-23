@@ -37,9 +37,10 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
     second = build_workbench_html(data)
 
     assert first == second
-    # The 12-week board lives on its own page now, not the homepage.
+    # Board merged into the search page tab; no board top-nav item.
     assert "weeks-details" not in first
-    assert 'href="./board/"' in first
+    assert 'href="./board/"' not in first
+    assert 'href="./search/"' in first
     board = build_board_html(data)
     for number in range(1, 13):
         assert f"Week {number}" in board
@@ -85,11 +86,11 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
 def test_generated_summary_counts_tasks_completion_and_latest_tests():
     rendered = build_workbench_html(load_workbench_data(DATA_PATH))
 
-    assert "62/62 tasks complete" in rendered
-    assert "100%" in rendered
-    assert "12/12" in rendered
-    assert ">1188<" in rendered
-    assert "latest tests passing" in rendered
+    # Homepage is learning-first now: project stat cards moved off
+    # (board keeps the record); learning progress strip remains.
+    assert "62/62 tasks complete" not in rendered
+    assert "learn-strip" in rendered
+    assert "data-learn-value" in rendered
     # Week 12 historical record stays untouched (on the board page).
     board = build_board_html(load_workbench_data(DATA_PATH))
     assert "<strong>370</strong> tests passed" in board
@@ -666,14 +667,42 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     assert 'class="code-card"' not in index_page
     assert index_page.count('class="code-file"') == 128
     assert index_page.count('class="code-pane-file"') == 128
-    assert index_page.count('class="code-run"') == 128
+    # Notebook cells: every file split into In[n] code cells with a
+    # separate Out[n] output cell; run buttons = code cells.
+    from app.workbench.code_render import split_cells
+
+    code_cells = md_cells = 0
+    for _, path in files:
+        cells = split_cells(path.read_text(encoding="utf-8"))
+        code_cells += sum(c.kind == "code" for c in cells)
+        md_cells += sum(c.kind == "markdown" for c in cells)
+        for cell in cells:
+            if cell.kind == "code":
+                compile(cell.source, str(path), "exec")
+    assert code_cells > 128 and md_cells > 0
+    assert index_page.count('class="code-run"') == code_cells
+    assert index_page.count('class="nb-row nb-out"') == code_cells
+    assert index_page.count('class="nb-in-label"') == code_cells
+    assert index_page.count('class="nb-out-label"') == code_cells
+    assert index_page.count('class="nb-run-all"') == 128
+    assert index_page.count('class="nb-cell nb-md"') == md_cells
     assert "tok-" in index_page  # highlighted in the pane
+    assert ".nb-out .code-output" in _DOC_CSS  # distinct output cell
+    assert "nbNamespaceKey" in index_page  # shared per-file namespace
     assert 'id="code-list-btn"' in index_page  # mobile drawer
     assert "pre .tok-k" in _DOC_CSS  # highlight not scoped to article
     sample = (out / "stage0/09_decorators.html").read_text(encoding="utf-8")
     assert 'class="language-python"' in sample
-    assert sample.count('class="code-run"') == 1
-    assert sample.count('class="code-copy"') == 1
+    sample_cells = [
+        c for c in split_cells(
+            (root / "examples/stage0/09_decorators.py").read_text(
+                encoding="utf-8"
+            )
+        ) if c.kind == "code"
+    ]
+    assert sample.count('class="code-run"') == len(sample_cells) > 1
+    assert sample.count('class="code-copy nb-copy"') == len(sample_cells)
+    assert "In&nbsp;[" in sample and "Out[" in sample
     assert "tok-" in sample  # highlighted
     assert 'src="../../search.js" data-root="../../"' in sample
     assert "code" in _CHROME_STRINGS["zh"]
@@ -751,4 +780,174 @@ def test_mindmap_split_assets_and_expand_collapse() -> None:
     # Expand-all fits the view; collapse resets via switchView.
     assert "render();fit()}" in js
     assert "switchView(mode,stageIdx)" in js
-    assert "n.open=!n.open;render()" in js
+    assert "if(n.children)n.open=!n.open;select(n)" in js
+
+
+def test_shared_header_and_friendly_mindmap() -> None:
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    header = (root / "docs/workbench/header.css").read_text(
+        encoding="utf-8"
+    )
+    # One canonical top-bar geometry for every page type.
+    for token in ("height:57px", "padding:0 20px", "gap:16px",
+                  "font-size:14.5px", "font-size:13.5px",
+                  "height:36px", "height:32px", "width:28px;height:28px",
+                  "scrollbar-gutter:stable"):
+        assert token in header, token
+    # Search dropdown: compact, capped height, own scroll, top layer.
+    assert ".site-header .search-results" in header
+    assert "max-height:min(46vh,360px)" in header
+    assert "width:min(560px,calc(100vw - 24px))" in header
+    assert "white-space:normal;overflow-wrap:anywhere" in header
+    assert "z-index:80" in header
+    search_js = (root / "docs/workbench/search.js").read_text(
+        encoding="utf-8"
+    )
+    assert "matched.slice(0, 50)" in search_js
+    assert "matched.length" in search_js
+    assert "shortPath" in search_js
+    # Every page type loads header.css after its own stylesheet.
+    build_py = (root / "app/workbench/build.py").read_text(
+        encoding="utf-8"
+    )
+    assert build_py.count("header.css?v=") == 2  # home + board
+    docs_py = (root / "app/workbench/docs_render.py").read_text(
+        encoding="utf-8"
+    )
+    assert 'href="{up}header.css"' in docs_py
+    code_py = (root / "app/workbench/code_render.py").read_text(
+        encoding="utf-8"
+    )
+    assert 'href="{up}header.css"' in code_py
+    mindmap_html = (
+        root / "docs/workbench/mindmap/index.html"
+    ).read_text(encoding="utf-8")
+    assert mindmap_html.index("mindmap.css") < mindmap_html.index(
+        "header.css"
+    )
+    # Friendly big map: stage level only by default (6 visible
+    # nodes, not 163), click toggles, larger fonts, node search
+    # locate + minimap; stage views retained.
+    mindmap_js = (
+        root / "docs/workbench/mindmap/mindmap.js"
+    ).read_text(encoding="utf-8")
+    assert "setOpen(ROOT,1)" in mindmap_js
+    assert "if(n.children)n.open=!n.open" in mindmap_js
+    assert "drawMinimap" in mindmap_js
+    assert "node-search" in mindmap_js
+    assert "located" in mindmap_js
+    assert "switchView('stage'" in mindmap_js
+    mindmap_css = (
+        root / "docs/workbench/mindmap/mindmap.css"
+    ).read_text(encoding="utf-8")
+    assert ".node{font-size:15px" in mindmap_css
+    assert "#minimap" in mindmap_css
+    assert 'id="minimap"' in mindmap_html
+    assert 'id="node-search"' in mindmap_html
+
+
+def test_architecture_out_of_top_bar_homepage_entry() -> None:
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    # No top-bar architecture item anywhere.
+    for rel in ("app/workbench/build.py", "app/workbench/code_render.py",
+                "app/workbench/docs_render.py",
+                "docs/workbench/mindmap/index.html"):
+        text = (root / rel).read_text(encoding="utf-8")
+        assert 'data-i18n="arch"' not in text, rel
+        assert 'id="nav-arch"' not in text, rel
+    build_py = (root / "app/workbench/build.py").read_text(
+        encoding="utf-8"
+    )
+    # Architecture links left: homepage hero button + search entry.
+    assert build_py.count("architecture.html") == 2
+    assert 'class="btn" href="./docs/architecture.html"' in build_py
+    # Architecture page content stays and remains searchable.
+    assert (root / "docs/architecture.md").is_file()
+    index = (root / "docs/workbench/search-index.json").read_text(
+        encoding="utf-8"
+    )
+    assert "architecture" in index
+
+
+def test_homepage_learning_workbench_hierarchy() -> None:
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    home = (root / "docs/workbench/index.html").read_text(
+        encoding="utf-8"
+    )
+    assert "学习工作台" in home
+    assert "FastAPI 学习入口" not in home
+    app_js = (root / "docs/workbench/app.js").read_text(encoding="utf-8")
+    assert 'title:"学习工作台"' in app_js
+    assert 'title:"Learning Workbench"' in app_js
+    # Continue-learning is the primary CTA; architecture button kept.
+    assert "data-next-card" in home and "继续学习" in home
+    assert 'href="./docs/architecture.html"' in home
+    # Redundant stat/entry card grids removed; progress strip stays.
+    assert "summary-grid" not in home
+    assert "entry-grid" not in home
+    assert "learn-strip" in home and "data-learn-value" in home
+    # Today + stages remain, prereq rows carry their sync hook.
+    assert "今日任务" in home and "学习阶段" in home
+    assert 'data-prereq="0:0.4"' in home
+
+
+def test_search_page_filters_board_tab_and_nav() -> None:
+    from pathlib import Path
+
+    from app.workbench.build import build_board_redirect_html
+
+    root = Path(__file__).resolve().parents[1]
+    search = (root / "docs/workbench/search/index.html").read_text(
+        encoding="utf-8"
+    )
+    # Filters: type, stage 0-4, required-only; pagination hooks.
+    for token in ('data-type="清单项"', 'data-type="子知识点"',
+                  'data-type="文档"', 'data-type="代码"',
+                  'data-stage="0"', 'data-stage="4"', 'id="must"',
+                  'id="pager"', 'data-tab="board"', 'id="tab-board"',
+                  "Week 12", "search-page.js"):
+        assert token in search, token
+    page_js = (
+        root / "docs/workbench/search/search-page.js"
+    ).read_text(encoding="utf-8")
+    assert "PER_PAGE = 20" in page_js
+    assert "e.s" in page_js  # required-only filter on star flag
+    # Star flags land in the index (26 required items).
+    import json
+
+    index = json.loads(
+        (root / "docs/workbench/search-index.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert sum(1 for e in index if e.get("s")) == 26
+    # Dropdown footer jumps to the search page with the keyword.
+    search_js = (root / "docs/workbench/search.js").read_text(
+        encoding="utf-8"
+    )
+    assert "search/?q=" in search_js and "search-all" in search_js
+    # Old /board/ redirects to the merged board tab.
+    redirect = build_board_redirect_html()
+    assert "../search/#board" in redirect
+    board_stub = (root / "docs/workbench/board/index.html").read_text(
+        encoding="utf-8"
+    )
+    assert "../search/#board" in board_stub
+    # Final top nav everywhere: mindmap/notes/code/search/repo,
+    # no board, no architecture.
+    for rel in ("docs/workbench/index.html",
+                "docs/workbench/search/index.html",
+                "docs/workbench/mindmap/index.html"):
+        page = (root / rel).read_text(encoding="utf-8")
+        nav = page[page.index('class="top-nav"'):]
+        nav = nav[:nav.index("</nav>")]
+        for label in ("思维导图", "学习笔记", "代码运行区", "搜索", "仓库"):
+            assert label in nav, (rel, label)
+        assert "项目看板" not in nav, rel
+        assert "架构" not in nav, rel
