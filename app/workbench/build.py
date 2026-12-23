@@ -488,9 +488,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
     <main id="top">
       <section class="hero" aria-labelledby="workbench-title">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span><span data-i18n="eyebrow">FastAPI 学习 · 阶段 0 进行中</span></p>
           <h1 id="workbench-title" data-i18n="title">学习工作台</h1>
-          <p class="hero-summary" data-i18n="tagline">从装饰器开始，一项一项学透 FastAPI Agent。</p>
           <div class="hero-actions">
             <a class="btn btn--primary" data-next-card href="{next_href}"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5v15l13-7.5z"/></svg><span data-i18n="continueLearning">继续学习</span> · <span data-next-label data-i18n="{next_i18n}">{next_label}</span></a>
             <a class="btn" href="./mindmap/"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="5" r="1.8"/><circle cx="19.5" cy="5" r="1.8"/><circle cx="4.5" cy="19" r="1.8"/><circle cx="19.5" cy="19" r="1.8"/><path d="M10.2 10.2 6 6.3M13.8 10.2l4.2-3.9M10.2 13.8 6 17.7M13.8 13.8l4.2 3.9"/></svg><span data-i18n="openMindmap">打开思维导图</span></a>
