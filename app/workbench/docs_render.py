@@ -736,7 +736,7 @@ _CHROME_STRINGS = {
         "routesTitle": "已注册路由：", "code": "代码运行区",
         "codeTitle": "代码运行区", "codeDesc": "examples/ 全部示例文件，站内看源码、复制、直接运行。",
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
-        "backCode": "返回代码运行区",
+        "backCode": "返回代码运行区", "codeList": "文件列表",
         "stage0": "阶段 0 · 前置基础", "stage1": "阶段 1 · 官方教程",
         "stage2": "阶段 2 · 进阶主题", "stage3": "阶段 3 · 部署",
         "stage4": "阶段 4 · 配套知识",
@@ -765,7 +765,7 @@ _CHROME_STRINGS = {
         "routesTitle": "Registered routes:", "code": "Code playground",
         "codeTitle": "Code playground", "codeDesc": "Every examples/ file: read, copy and run it in-site.",
         "codeFiles": "{a} files", "codeLines": "{a} lines",
-        "backCode": "Back to code playground",
+        "backCode": "Back to code playground", "codeList": "Files",
         "stage0": "Stage 0 · Foundations", "stage1": "Stage 1 · Tutorial",
         "stage2": "Stage 2 · Advanced", "stage3": "Stage 3 · Deployment",
         "stage4": "Stage 4 · Companion topics",
@@ -1131,37 +1131,39 @@ background:none;border:1px solid transparent;border-radius:7px;
 padding:3px 10px;cursor:pointer}
 .code-copy:hover{color:var(--text);border-color:var(--border);
 background:var(--surface)}
-article .code-block pre{border:none;border-radius:0;margin:0;
-box-shadow:none}
-article pre code{background:none;border:none;padding:0;
+.code-block pre{border:none;border-radius:0;margin:0;
+box-shadow:none;background:var(--code-bg);padding:16px 18px;
+overflow-x:auto;font-family:var(--font-code);font-size:13.5px;
+line-height:1.7;tab-size:4}
+.code-block pre code,article pre code{background:none;border:none;padding:0;
 font-family:var(--font-code);font-size:inherit;line-height:inherit;
 overflow-wrap:normal;white-space:pre}
-article pre .tok-k,article pre .tok-kc,article pre .tok-kd,
-article pre .tok-kn,article pre .tok-kp,article pre .tok-kr,
-article pre .tok-kt,article pre .tok-o,article pre .tok-ow
+pre .tok-k,pre .tok-kc,pre .tok-kd,
+pre .tok-kn,pre .tok-kp,pre .tok-kr,
+pre .tok-kt,pre .tok-o,pre .tok-ow
 {color:var(--tok-k)}
-article pre .tok-s,article pre .tok-s1,article pre .tok-s2,
-article pre .tok-sa,article pre .tok-sb,article pre .tok-sc,
-article pre .tok-sd,article pre .tok-se,article pre .tok-sh,
-article pre .tok-si,article pre .tok-sr,article pre .tok-ss,
-article pre .tok-sx{color:var(--tok-s)}
-article pre .tok-c,article pre .tok-c1,article pre .tok-cm,
-article pre .tok-cp,article pre .tok-cs,article pre .tok-ch
+pre .tok-s,pre .tok-s1,pre .tok-s2,
+pre .tok-sa,pre .tok-sb,pre .tok-sc,
+pre .tok-sd,pre .tok-se,pre .tok-sh,
+pre .tok-si,pre .tok-sr,pre .tok-ss,
+pre .tok-sx{color:var(--tok-s)}
+pre .tok-c,pre .tok-c1,pre .tok-cm,
+pre .tok-cp,pre .tok-cs,pre .tok-ch
 {color:var(--tok-c);font-style:italic}
-article pre .tok-m,article pre .tok-mi,article pre .tok-mf,
-article pre .tok-mh,article pre .tok-mo,article pre .tok-mb
+pre .tok-m,pre .tok-mi,pre .tok-mf,
+pre .tok-mh,pre .tok-mo,pre .tok-mb
 {color:var(--tok-n)}
-article pre .tok-nf,article pre .tok-nc,article pre .tok-fm
+pre .tok-nf,pre .tok-nc,pre .tok-fm
 {color:var(--tok-f)}
-article pre .tok-nd,article pre .tok-na{color:var(--tok-d)}
-article pre .tok-nb,article pre .tok-bp,article pre .tok-nn,
-article pre .tok-no{color:var(--tok-b)}
-article pre .tok-nt{color:var(--tok-t)}
-article pre .tok-nv,article pre .tok-vi,article pre .tok-vg,
-article pre .tok-vc{color:var(--tok-d)}
-article pre .tok-gp{color:var(--tok-b);font-weight:700}
-article pre .tok-go{color:var(--tok-c)}
-article pre .tok-err{color:inherit;background:none}
+pre .tok-nd,pre .tok-na{color:var(--tok-d)}
+pre .tok-nb,pre .tok-bp,pre .tok-nn,
+pre .tok-no{color:var(--tok-b)}
+pre .tok-nt{color:var(--tok-t)}
+pre .tok-nv,pre .tok-vi,pre .tok-vg,
+pre .tok-vc{color:var(--tok-d)}
+pre .tok-gp{color:var(--tok-b);font-weight:700}
+pre .tok-go{color:var(--tok-c)}
+pre .tok-err{color:inherit;background:none}
 .req-badge{display:inline-block;vertical-align:2px;margin:0 2px;
 padding:0 7px;border-radius:999px;font-size:11.5px;font-weight:700;
 line-height:1.7;color:var(--req-fg);background:var(--req-bg);
@@ -1227,7 +1229,7 @@ background:var(--accent);transition:width .1s linear}
 border:1px solid transparent;border-radius:7px;padding:3px 10px;cursor:pointer}
 .code-run:hover{border-color:var(--border);background:var(--surface)}
 .code-run:disabled{color:var(--muted);cursor:wait}
-article .code-output{border-top:1px dashed var(--border);border-radius:0;
+.code-output{border-top:1px dashed var(--border);border-radius:0;
 margin:0;background:var(--surface);font-size:13px;white-space:pre-wrap;
 overflow-wrap:anywhere}
 .code-output.error{color:#dc2626}
@@ -1387,21 +1389,46 @@ text-decoration:none;outline:1px solid var(--border)}
 text-overflow:ellipsis;white-space:nowrap}
 .search-empty,.search-count{margin:6px 10px;color:var(--muted);
 font-size:12.5px}
-.code-main{max-width:1080px;margin:0 auto;padding:32px 24px 72px}
-.code-stage{margin:28px 0}
-.code-stage h2{font-size:18px;margin:0 0 4px}
-.code-stage .code-count{color:var(--muted);font-size:12.5px;margin:0 0 12px}
-.code-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
-gap:10px}
-.code-card{display:flex;flex-direction:column;gap:3px;padding:12px 14px;
-border:1px solid var(--border);border-radius:12px;background:var(--surface);
-color:var(--text);box-shadow:var(--shadow)}
-.code-card:hover{border-color:var(--muted);text-decoration:none}
-.code-card .code-name{font-weight:600;font-size:13.5px;word-break:break-all}
-.code-card .code-meta{color:var(--muted);font-size:12px}
-@media (max-width:640px){.code-main{padding:20px 14px 56px}
-.code-grid{grid-template-columns:1fr}
-.code-card{min-height:44px}}
+.code-main{max-width:1280px;margin:0 auto;padding:24px 24px 56px}
+.code-layout{display:grid;grid-template-columns:300px minmax(0,1fr);
+gap:20px;align-items:start}
+.code-list{position:sticky;top:72px;max-height:calc(100vh - 96px);
+overflow:auto;border:1px solid var(--border);border-radius:12px;
+background:var(--surface);padding:10px;box-shadow:var(--shadow)}
+.code-list details{margin:2px 0}
+.code-list summary{cursor:pointer;font-weight:700;font-size:13px;
+padding:7px 8px;border-radius:8px;list-style:none}
+.code-list summary:hover{background:var(--surface-2)}
+.code-list summary .code-count{color:var(--muted);font-weight:400;
+font-size:12px;margin-left:6px}
+.code-file{display:block;width:100%;text-align:left;font:inherit;
+font-family:var(--font-code);font-size:12.5px;color:var(--muted);
+background:none;border:none;border-radius:8px;padding:6px 8px 6px 18px;
+cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code-file:hover{background:var(--surface-2);color:var(--text)}
+.code-file.is-active{background:var(--accent-soft,var(--surface-2));
+color:var(--accent);font-weight:700}
+.code-pane{min-width:0}
+.code-pane-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+margin:2px 0 12px}
+.code-pane-head h1{font-size:20px;margin:0;font-family:var(--font-code);
+word-break:break-all}
+.code-pane-head .code-meta{color:var(--muted);font-size:12.5px}
+.code-list-btn{display:none;font:inherit;font-size:13px;color:var(--text);
+background:var(--surface);border:1px solid var(--border);
+border-radius:9px;padding:8px 14px;cursor:pointer;margin-bottom:12px}
+.code-scrim{display:none}
+@media (max-width:900px){.code-layout{grid-template-columns:1fr}
+.code-list-btn{display:inline-block}
+.code-list{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);
+max-height:none;z-index:60;border-radius:0;transform:translateX(-105%);
+transition:transform .22s ease}
+body.code-list-open .code-list{transform:none}
+.code-scrim{display:block;position:fixed;inset:0;z-index:55;
+background:rgba(0,0,0,.4);opacity:0;pointer-events:none;
+transition:opacity .22s ease}
+body.code-list-open .code-scrim{opacity:1;pointer-events:auto}
+.code-main{padding:18px 14px 48px}.code-file{min-height:40px}}
 .check-export{flex-basis:100%;width:100%;font-family:var(--font-code);
 font-size:12.5px;line-height:1.6;color:var(--text);
 background:var(--code-bg);border:1px solid var(--border);
