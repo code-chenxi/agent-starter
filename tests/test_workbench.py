@@ -45,6 +45,20 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
         assert f"Week {number}" in board
     assert "W01-T01" in board
     assert "W12-T05" in board
+    # Top navigation spans the full viewport width on home and board:
+    # the header sits outside the 1080px .page-shell, like other pages.
+    for page in (first, board):
+        assert page.index('<header class="site-header">') < page.index(
+            '<div class="page-shell">'
+        )
+    styles = (ROOT / "docs/workbench/styles.css").read_text(encoding="utf-8")
+    assert "min-height: 56px; gap: 20px; padding: 0 20px;" in styles
+    # Checked checklist items: dimmed text, green check, no strikethrough.
+    from app.workbench.docs_render import _DOC_CSS
+
+    assert "line-through" not in _DOC_CSS
+    assert "accent-color:#16a34a" in _DOC_CSS
+    assert ".check-item.is-done{color:var(--muted)}" in _DOC_CSS
     assert "Issue #169" in board
     assert "PR #173" in board
     # Assets carry a content-hash version so a browser cache can
@@ -264,7 +278,7 @@ def test_doc_code_blocks_syntax_highlighted() -> None:
     assert body.count('class="code-copy"') == 3
     # Token colors defined for light and dark themes.
     assert _DOC_CSS.count("--tok-k:") == 3
-    assert "article pre .tok-k" in _DOC_CSS
+    assert "pre .tok-k" in _DOC_CSS
     assert ".code-copy" in _DOC_CSS and "navigator.clipboard" in _DOC_JS
 
     # Shell family: external commands and flags are visibly colored,
@@ -636,8 +650,15 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     pages = sorted(out.rglob("*.html"))
     assert len(pages) == 129  # index + one page per file
     index_page = (out / "index.html").read_text(encoding="utf-8")
-    assert index_page.count('class="code-card"') == 128
-    assert 'data-i18n="codeTitle"' in index_page
+    # Single-page layout: stage-grouped file list + highlighted panes,
+    # no card grid.
+    assert 'class="code-card"' not in index_page
+    assert index_page.count('class="code-file"') == 128
+    assert index_page.count('class="code-pane-file"') == 128
+    assert index_page.count('class="code-run"') == 128
+    assert "tok-" in index_page  # highlighted in the pane
+    assert 'id="code-list-btn"' in index_page  # mobile drawer
+    assert "pre .tok-k" in _DOC_CSS  # highlight not scoped to article
     sample = (out / "stage0/09_decorators.html").read_text(encoding="utf-8")
     assert 'class="language-python"' in sample
     assert sample.count('class="code-run"') == 1
@@ -645,7 +666,7 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     assert "tok-" in sample  # highlighted
     assert 'src="../../search.js" data-root="../../"' in sample
     assert "code" in _CHROME_STRINGS["zh"]
-    assert ".code-grid" in _DOC_CSS and ".search-results" in _DOC_CSS
+    assert ".code-layout" in _DOC_CSS and ".search-results" in _DOC_CSS
 
     # Unified search: shared script + index on every page type, fuzzy
     # dropdown in place instead of submitting to the homepage.
