@@ -105,3 +105,7 @@ background:color-mix(in srgb,var(--surface) 92%,transparent);
 box-shadow:var(--shadow);cursor:pointer}
 @media(max-width:640px){#minimap{width:132px;height:90px;right:10px;bottom:10px}
 #node-search{width:130px}.node{font-size:14px}.node.sub{font-size:13px}}
+
+/* Secondary filter tabs (stage / week) share one toolbar style. */
+#stage-tabs,#week-tabs{display:inline-flex;gap:6px;flex:none}
+#stage-tabs[hidden],#week-tabs[hidden],.sep[hidden]{display:none!important}
