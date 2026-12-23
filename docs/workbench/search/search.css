@@ -50,21 +50,90 @@ background .15s ease}
 .page-tab{transition:border-color .15s ease,color .15s ease}
 .filters{padding-bottom:2px}
 
-/* Expandable list results (no cards): one title line per row. */
-#results{border-top:1px solid var(--line)}
-.result-row{border-bottom:1px solid var(--line)}
-.result-head{display:flex;align-items:center;gap:8px;width:100%;
-padding:11px 6px;border:0;background:none;font:inherit;color:var(--ink);
-text-align:left;cursor:pointer}
-.result-head:hover{background:var(--surface-2)}
-.result-chev{flex:none;color:var(--muted);transition:transform .15s ease}
-.result-row.is-open .result-chev{transform:rotate(90deg)}
-.result-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;
-text-overflow:ellipsis}
-.result-detail{padding:2px 6px 14px 28px}
+/* Admin-style result table: header columns, row separators, hover,
+   multi-colour type tags, standard pager. */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);
+border-radius:12px;background:var(--surface)}
+.result-table{width:100%;min-width:680px;border-collapse:collapse;
+font-size:13.5px;line-height:1.5}
+.result-table th{padding:10px 14px;text-align:left;font-size:12.5px;
+font-weight:700;color:var(--muted);background:var(--surface-2);
+border-bottom:1px solid var(--line);white-space:nowrap}
+.result-table td{padding:10px 14px;border-bottom:1px solid var(--line);
+vertical-align:middle;color:var(--ink)}
+.result-table tbody tr.result-row{cursor:pointer;
+transition:background .12s ease}
+.result-table tbody tr.result-row:nth-child(4n+3){background:
+color-mix(in srgb,var(--surface-2) 55%,transparent)}
+.result-table tbody tr.result-row:hover{background:var(--surface-2)}
+.result-table tbody tr.result-row.is-open{background:var(--surface-2)}
+.result-table tbody tr:last-child td{border-bottom:none}
+.result-table .col-expand{width:36px;padding-right:0;text-align:center}
+.result-table .col-type{width:104px;white-space:nowrap}
+.result-table .col-stage{width:84px;white-space:nowrap;color:var(--muted)}
+.result-table .col-must{width:72px;white-space:nowrap}
+.result-table .col-must.is-empty{color:var(--muted)}
+.result-table .col-action{width:72px;white-space:nowrap;text-align:right}
+.result-table th:last-child{text-align:right}
+.row-expand{font:inherit;font-size:16px;line-height:1;width:26px;
+height:26px;border:0;border-radius:7px;background:none;
+color:var(--muted);cursor:pointer;transition:transform .15s ease,
+background .12s ease,color .12s ease}
+.row-expand:hover{background:var(--line);color:var(--ink)}
+tr.is-open .row-expand{transform:rotate(90deg)}
+.result-table .result-title{display:block;font-size:14px;font-weight:600;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+max-width:520px}
+.type-tag{display:inline-block;padding:2px 9px;border-radius:999px;
+font-size:12px;font-weight:600;line-height:1.6;white-space:nowrap;
+border:1px solid transparent}
+.type-checklist{color:#1d4ed8;background:rgba(37,99,235,.1);
+border-color:rgba(37,99,235,.3)}
+.type-point{color:#7c3aed;background:rgba(124,58,237,.1);
+border-color:rgba(124,58,237,.3)}
+.type-doc{color:#0f766e;background:rgba(13,148,136,.1);
+border-color:rgba(13,148,136,.32)}
+.type-code{color:#c2410c;background:rgba(234,88,12,.1);
+border-color:rgba(234,88,12,.32)}
+.type-topic{color:#be185d;background:rgba(219,39,119,.09);
+border-color:rgba(219,39,119,.3)}
+:root[data-theme="dark"] .type-checklist{color:#93c5fd}
+:root[data-theme="dark"] .type-point{color:#c4b5fd}
+:root[data-theme="dark"] .type-doc{color:#5eead4}
+:root[data-theme="dark"] .type-code{color:#fdba74}
+:root[data-theme="dark"] .type-topic{color:#f9a8d4}
+.result-table .req-badge{display:inline-block;padding:2px 9px;
+border-radius:999px;font-size:12px;font-weight:700;line-height:1.6;
+color:var(--req-fg);background:var(--req-bg);
+border:1px solid var(--req-border);white-space:nowrap}
+.result-table .result-open{font-size:13.5px;font-weight:600;
+color:#2563eb;text-decoration:none}
+.result-table .result-open:hover{text-decoration:underline}
+:root[data-theme="dark"] .result-table .result-open{color:#60a5fa}
+.result-detail-row td{background:var(--surface-2);
+padding:10px 14px 12px 50px}
 .result-field{display:flex;gap:12px;font-size:13px;line-height:1.7;
 color:var(--muted);overflow-wrap:anywhere}
 .result-field-k{flex:none;width:36px;font-weight:700;color:var(--ink)}
-.result-open{display:inline-block;margin-top:8px;font-size:13.5px;
-font-weight:600;color:var(--ink)}
-.result-open:hover{text-decoration:underline}
+.table-empty{text-align:center;color:var(--muted);padding:28px 14px}
+/* Standard admin pager: total left, size + controls right. */
+.pager{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+margin-top:16px}
+.pager-total{color:var(--muted);font-size:13px;margin-right:auto}
+.pager-size select{font:inherit;font-size:13px;height:34px;
+padding:0 8px;border:1px solid var(--line);border-radius:8px;
+background:var(--surface);color:var(--ink);cursor:pointer}
+.pager-controls{display:inline-flex;align-items:center;gap:6px}
+.pager-controls button{font:inherit;font-size:13px;min-width:34px;
+height:34px;padding:0 10px;border-radius:8px;
+border:1px solid var(--line);background:var(--surface);
+color:var(--ink);cursor:pointer}
+.pager-controls button:hover:not(:disabled){border-color:var(--muted)}
+.pager-controls button.is-on{background:var(--ink);color:var(--bg);
+border-color:var(--ink);font-weight:700}
+.pager-controls button:disabled{opacity:.4;cursor:default}
+.pager-dots{color:var(--muted);padding:0 2px}
+@media(max-width:640px){
+.result-table .result-title{max-width:240px}
+.pager-controls button{min-height:40px;min-width:40px}
+.pager-size select{height:40px}}
