@@ -32,9 +32,6 @@
 
 ### 第 1 步：安装 uv
 
-> uv 安装与更新
-
-- 整理日期：2026-12-07
 - 适用环境：Windows、PowerShell
 - 内容：安装 uv、验证安装结果、更新 uv。
 - 官方依据：[uv 安装文档](https://docs.astral.sh/uv/getting-started/installation/)
