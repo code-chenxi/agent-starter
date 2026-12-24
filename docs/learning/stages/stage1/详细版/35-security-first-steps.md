@@ -2,7 +2,7 @@
 
 清单：[阶段1 35-security-first-steps](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/first-steps/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/first-steps/（MIT 许可）
 
 ## 本节目标
 
@@ -23,10 +23,6 @@
 - **401 与 WWW-Authenticate**：没带或带错 token 时返回 401，并带 `WWW-Authenticate: Bearer` 头告诉客户端该用什么方式认证。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 假设你的**后端** API 位于某个域名下。
 
@@ -265,7 +261,7 @@ async def read_items(token: Annotated[str, Depends(oauth2_scheme)]):
 
 只需增加三四行代码，你就已经拥有了一种初步的安全机制。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -290,7 +286,7 @@ async def read_items(token: Annotated[str,<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：`OAuth2PasswordBearer` 和 `OAuth2PasswordRequestForm` 分别用在哪类接口？
 
@@ -310,12 +306,12 @@ OAuth2 规范固定为 access_token 和 token_type，客户端与文档页按此
 Authorization 请求头，格式 Bearer 加空格加 token。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 agent-starter 后续接真实模型 API 后，`/agent` 每次调用都花钱，认证是防刷的第一道门。落地方案：
 加 `/token` 登录接口（用户先写死在配置里也行），`/agent` 和未来的会话接口加 token 依赖，`/health` 保持公开给探活。这一节先把骨架搭对，校验逻辑按 36–38 节逐步补真。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

@@ -2,7 +2,7 @@
 
 清单：[阶段1 41-sql-databases](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/sql-databases/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/sql-databases/（MIT 许可）
 
 ## 本节目标
 
@@ -24,10 +24,6 @@
 - **from_attributes 读 ORM 对象**：响应 Schema 设 `model_config = ConfigDict(from_attributes=True)`，FastAPI 才能把 ORM 对象转成响应 JSON。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 **FastAPI** 并不要求你使用 SQL（关系型）数据库。你可以使用你想用的**任何数据库**。
 
@@ -1757,7 +1753,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 你可以在 **SQLModel** 文档中学习到更多内容，其中有一个更详细的[将 SQLModel 与 **FastAPI** 一起使用的迷你教程](https://sqlmodel.tiangolo.com/tutorial/fastapi/)。🚀
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -1786,7 +1782,7 @@ def create_user(user: UserCreate,<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：get_db 为什么用 yield 依赖？
 
@@ -1806,12 +1802,12 @@ def create_user(user: UserCreate,<br>
 不能，会阻塞事件循环；同步路由配同步会话，或换异步引擎。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 agent-starter 落库设计（可直接照此建表）：`conversations(id, username, title, created_at)`、`messages(id, conversation_id, role, content, created_at)`、
 `tool_calls(id, message_id, tool, args_json, result_json)`。`/agent` 流程变为：验 JWT 拿用户（38 节）→ 建/取会话 → 存用户消息 → 调模型与工具 → 存回复与工具调用 → 返回。username 列让每人只能查自己的会话；created_at 给历史排序和评估回放用。SQLite 文件放项目目录起步，部署时连接串切 PostgreSQL，模型代码不动。
 
-## 增补：动手任务
+## 动手任务
 
 1. 按官方示例建表并用 /docs 创建一条记录再查出来。
 2. 把数据库文件删掉重启，看表是否自动重建。

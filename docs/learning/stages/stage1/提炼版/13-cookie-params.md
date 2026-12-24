@@ -56,7 +56,7 @@ def me(session_id: Annotated[str | None, <span style="border:2.5px dashed #3b82f
 - 用户偏好如主题、默认模型可存 Cookie，接口读出来决定默认行为。
 - 纯 API 调用（curl/程序）不带 Cookie，所以 /agent 本身别依赖 Cookie 才能工作。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 不写 Cookie() 会怎样？
    <details><summary>看答案</summary>
@@ -71,7 +71,7 @@ def me(session_id: Annotated[str | None, <span style="border:2.5px dashed #3b82f
    响应对象 set_cookie，进阶主题；本节只读。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

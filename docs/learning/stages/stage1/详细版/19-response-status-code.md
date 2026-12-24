@@ -2,7 +2,7 @@
 
 清单：[阶段1 19-response-status-code](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/response-status-code/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/response-status-code/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 2xx 是成功、4xx 是调用方错、5xx 是服务端错；**把业务失败伪装成 200 + `{"ok": false}` 会让监控和重试逻辑全部失效**。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 与指定响应模型的方式相同，在以下任意*路径操作*中，可以使用 `status_code` 参数声明用于响应的 HTTP 状态码：
 
@@ -154,7 +150,7 @@ async def create_item(name: str):
 
 稍后在[高级用户指南](https://fastapi.tiangolo.com/zh/tutorial/.advanced/response-change-status-code/)中，你将看到如何返回与此处声明的默认状态码不同的状态码。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -175,7 +171,7 @@ def peek_task(task_id: int, <span style="border:2.5px dashed #22c55e;border-radi
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：创建资源成功为什么不用默认的 200？
 
@@ -195,7 +191,7 @@ def peek_task(task_id: int, <span style="border:2.5px dashed #22c55e;border-radi
 注入 `Response` 参数，改 `response.status_code` 后照常 `return` 数据。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 当前 `app.py` 只有 `/health` 与 `/agent`，成功一律 200、失败抛 422。按本节规划后续接口：
 
@@ -204,7 +200,7 @@ def peek_task(task_id: int, <span style="border:2.5px dashed #22c55e;border-radi
 - 失败分界要想清：模型输出结构不合法、未知工具属于调用/模型侧问题，现用 422 合理；工具内部未预料的崩溃应是 **500** 并记录日志，不要一律压成 422 把服务端 bug 藏起来。
 - 前端与测试按码断言：示例里每个接口都断言了状态码，这应成为项目测试的习惯（49-testing 已学）。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

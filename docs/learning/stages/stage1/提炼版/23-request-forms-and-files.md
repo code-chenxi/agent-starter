@@ -62,7 +62,7 @@ async def create_document(<br>
 - 类比 Spring：`@RequestParam` 收普通字段 + `MultipartFile` 收文件，与此处一一对应。
 - 文件安全规则同上一节：文件名不可信、大小要限、落盘名自生成。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 有文件时普通字段为什么必须写 `Form()`？
    <details><summary>看答案</summary>
@@ -77,7 +77,7 @@ async def create_document(<br>
    `data=` 放普通字段、`files=` 放文件，库自动拼 multipart。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

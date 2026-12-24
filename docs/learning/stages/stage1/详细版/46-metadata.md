@@ -2,7 +2,7 @@
 
 清单：[阶段1 46-metadata](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/metadata/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/metadata/（MIT 许可）
 
 ## 本节目标
 
@@ -24,10 +24,6 @@
 - **openapi.json 是机器合同**：前端代码生成、接口测试、网关导入都吃这份 JSON；元数据质量直接影响生成物质量。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 你可以在 **FastAPI** 应用程序中自定义多个元数据配置。
 
@@ -294,7 +290,7 @@ async def read_items():
     return [{"name": "Foo"}]
 ```
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -313,7 +309,7 @@ app = FastAPI(<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：关文档要关哪三个参数？
 
@@ -333,12 +329,12 @@ docs_url、redoc_url、openapi_url 全设 None。
 不同概念但应可对应，发版同步更新。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 agent-starter 元数据落地方案：title=「Agent Starter API」，description 写三件事——认证流程（/token + Bearer）、
 流式事件格式（type 字段约定）、错误响应格式（detail 字段）。openapi_tags 按 auth/agent/conversations/system 四组写说明。本地开发开文档，部署到公网时用环境变量控制是否关闭三件套。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

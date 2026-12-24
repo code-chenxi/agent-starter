@@ -2,7 +2,7 @@
 
 清单：[阶段1 24-handling-errors](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/handling-errors/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/handling-errors/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 处理器注册在 app 上全局生效，注册顺序与异常类型匹配：更具体的异常类优先于父类。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 某些情况下，需要向使用你的 API 的客户端返回错误提示。
 
@@ -432,7 +428,7 @@ async def read_item(item_id: int):
 
 虽然本例只是用非常夸张的信息打印了错误，但足以说明：你可以使用该异常，然后直接复用默认的异常处理器。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -450,7 +446,7 @@ def read_item(item_id: str):<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：`detail` 用 dict 比纯字符串好在哪？
 
@@ -470,7 +466,7 @@ def read_item(item_id: str):<br>
 监控看不到错误、日志定位困难，等于把 bug 藏起来；应回 500 并记录。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 当前 `app.py` 三处抛 422：模型输出结构不合法、未知工具、工具执行失败。按本节规范化：
 
@@ -479,7 +475,7 @@ def read_item(item_id: str):<br>
 - 接真实模型后新增：配额异常 → 429 带 `Retry-After`，模型调用超时 → 504，模型返回不可解析 → 502 或 422，按「谁的错」选码。
 - 错误格式定版后写进测试断言（code 与状态码），防止重构时悄悄漂移。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

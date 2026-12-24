@@ -67,7 +67,7 @@ def read_item(item_id: str):<br>
 - 将来接真实模型后，限流/配额用自定义异常映射 429，模型超时映射 504，前端按 code 提示重试。
 - 类比 Spring：`@ControllerAdvice` + `@ExceptionHandler` 就是 exception_handler，`ResponseStatusException` 近似 HTTPException。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. `detail` 用 dict 比纯字符串好在哪？
    <details><summary>看答案</summary>
@@ -82,7 +82,7 @@ def read_item(item_id: str):<br>
    监控看不到错误、日志定位困难，等于把 bug 藏起来；应回 500 并记录。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

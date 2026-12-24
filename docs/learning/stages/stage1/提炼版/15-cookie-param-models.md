@@ -64,7 +64,7 @@ def me(cookies: <span style="border:2.5px dashed #a855f7;border-radius:7px;paddi
 - 切记别对 Cookie 模型开 extra='forbid'，浏览器杂 Cookie 会误伤。
 - 模型字段给默认值，匿名访问（无 Cookie）也能正常走默认主题/语言。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. Cookie 模型怎么注入？
    <details><summary>看答案</summary>
@@ -79,7 +79,7 @@ def me(cookies: <span style="border:2.5px dashed #a855f7;border-radius:7px;paddi
    只有来源标注不同（Cookie() vs Query()），其余同构。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

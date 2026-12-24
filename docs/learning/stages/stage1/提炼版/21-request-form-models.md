@@ -65,7 +65,7 @@ def feedback(form: <span style="border:2.5px dashed #a855f7;border-radius:7px;pa
 - 类比 Spring：`@ModelAttribute` 绑定的表单对象就是这个角色，FastAPI 额外给了 Pydantic 校验。
 - 判断标准：字段 ≤3 个散写 `Form()` 即可，更多或要复用就上模型。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 表单模型和 JSON 请求体模型，声明写法差在哪？
    <details><summary>看答案</summary>
@@ -80,7 +80,7 @@ def feedback(form: <span style="border:2.5px dashed #a855f7;border-radius:7px;pa
    基本不能，表单编码是扁平键值，没有嵌套结构，复杂数据改 JSON。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

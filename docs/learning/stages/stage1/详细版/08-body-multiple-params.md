@@ -2,7 +2,7 @@
 
 清单：[阶段1 08-body-multiple-params](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/body-multiple-params/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/body-multiple-params/（MIT 许可）
 
 ## 本节目标
 
@@ -23,10 +23,6 @@
 - **设计建议**：对外接口优先单模型不嵌入（调用方少套一层）；多模型场景多见于内部接口或批量操作。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 既然我们已经知道了如何使用 `Path` 和 `Query`，下面让我们来了解一下请求体声明的更高级用法。
 
@@ -311,7 +307,7 @@ async def update_item(item_id: int, item: Annotated[Item, Body(embed=True)]):
 
 你还可以指示 **FastAPI** 在仅声明了一个请求体参数的情况下，将原本的请求体嵌入到一个键中。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -328,7 +324,7 @@ def run(<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：两个模型参数时请求体长什么样？
 
@@ -348,13 +344,13 @@ Annotated[Model, Body(embed=True)]。
 Annotated[int, Body()]，否则会被当查询参数。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 若 /agent 将来要同时传请求和上下文（如 user 模型+request 模型），就是多参数请求体，调用方要按参数名套键。
 - 只加一个标量开关（如 stream: bool）时，用 Body() 标注它进请求体，避免被当查询参数。
 - 更常见做法是把标量直接加进 AgentRequest 字段，结构更扁平；多参数是备选不是首选。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
