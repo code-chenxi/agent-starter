@@ -1,13 +1,18 @@
-# yield 依赖（清单 阶段1 33-dependencies-dependencies-with-yield）⭐
+# yield 依赖⭐
 
-提炼版。详细版见 `../详细版/33-dependencies-dependencies-with-yield.md`。配套代码：`examples/stage1/33_dependencies_dependencies_with_yield.py`（TestClient 自测，直接运行）。
+清单：[阶段1 33-dependencies-dependencies-with-yield](../../../fastapi-prerequisites.md#阶段-1官方教程)
+
 官方链接：https://fastapi.tiangolo.com/tutorial/dependencies-dependencies-with-yield/
-
-## 一句话
 
 **yield 依赖把「获取资源 → 注入接口 → 释放资源」写成一个函数：yield 前获取、yield 值注入、yield 后在响应发出后释放**，异常时也保证释放。
 
-## 要点
+## 本节目标
+
+- 会用 yield 依赖管理连接、会话、文件等需释放的资源。
+- 理解获取/注入/释放的时机与异常路径保证。
+- 会写事务型依赖（成功提交、失败回滚）。
+
+## 核心要点速览
 
 - 结构：`db = get_conn(); try: yield db; finally: db.close()`，与 `with` 上下文管理器同一思想。
 - 时机：yield 前在接口执行前跑，yield 后在**响应发出之后**跑，接口里拿到的资源在整个处理期间有效。
@@ -19,7 +24,7 @@
 - 释放阶段抛错要小心：响应已发出，此时异常只能记录日志，改不了已返回的结果。
 - 类比 Spring：像 `@Transactional` 的环绕通知，或请求作用域 Bean 的销毁回调。
 
-## 最小代码
+## 最小示例
 
 ```python
 def get_db():
@@ -44,6 +49,25 @@ def get_tx():
         close()
 ```
 
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+async def get_db():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;db = DBSession()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;try:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">yield db</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">finally:</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;db.close()<br>
+<br>
+@app.get(&quot;/items/&quot;)<br>
+def read_items(db: Annotated[Session, <span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">Depends(get_db)</span>]): ...
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">yield</b>：官方：yield 前是准备、yield 的值注入接口、yield 后是清理</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">finally 清理</b>：响应发完后执行关闭，异常时也执行，约等于 Spring 的资源释放</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">Depends</b>：用法和普通依赖一样，框架管生命周期</span></div>
+</div>
+</div>
+
 ## 项目对照（agent-starter）
 
 - 将来数据库会话、模型客户端连接、文件句柄都用 yield 依赖管理，一请求一获取一释放。
@@ -54,17 +78,22 @@ def get_tx():
 ## 自测题
 
 1. yield 后的代码在什么时候执行？
+   <details><summary>看答案</summary>
+   响应发出之后，接口处理完成才执行释放。
+   </details>
 2. 接口抛异常时资源还释放吗，靠什么保证？
+   <details><summary>看答案</summary>
+   释放，靠 try/finally 包住 yield。
+   </details>
 3. 事务依赖成功与失败分别走哪条分支？
+   <details><summary>看答案</summary>
+   成功走 else 提交，异常走 except 回滚，finally 都关连接。
+   </details>
 
-<details><summary>答案</summary>
+## 总结
 
-1. 响应发出之后，接口处理完成才执行释放。
-2. 释放，靠 try/finally 包住 yield。
-3. 成功走 else 提交，异常走 except 回滚，finally 都关连接。
-
-</details>
+一句话：**yield 依赖管资源生命周期：准备 → 注入 → 响应后清理**。数据库会话、事务都用它，清理写 finally。
 
 ## 延伸
 
-官方链接：https://fastapi.tiangolo.com/tutorial/dependencies-dependencies-with-yield/，下一节 34 安全总览。
+34 安全总览。
