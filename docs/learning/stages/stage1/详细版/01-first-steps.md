@@ -136,47 +136,6 @@ async def root():
     return {"message": "Hello World"}
 ```
 
-<div class="code-annot" style="margin:0 0 18px;text-align:center">
-<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
-from fastapi import <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">FastAPI</span><br>
-<br>
-<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">app = FastAPI()</span><br>
-<br>
-<br>
-<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">@app.get("/")</span><br>
-<span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(249,115,22,.16);color:#f97316">async def root</span>():<br>
-&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #ec4899;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(236,72,153,.16);color:#ec4899">return {"message": "Hello World"}</span>
-</div>
-<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">from fastapi import FastAPI</b>：从 fastapi 包导入 FastAPI 类，后面创建应用要用它。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">app = FastAPI()</b>：创建应用实例，所有路由都挂在它上面，启动命令找的也是这个变量。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">@app.get("/")</b>：路径操作装饰器：把下面的函数注册成 GET / 接口，约等于 Spring 的 @GetMapping。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #f97316;border-radius:5px;margin-top:4px;background:rgba(249,115,22,.25)"></span><span><b style="color:#f97316">async def root</b>：路径操作函数，请求进来时执行它；函数名随便起，不决定路径。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #ec4899;border-radius:5px;margin-top:4px;background:rgba(236,72,153,.25)"></span><span><b style="color:#ec4899">return dict</b>：返回的 dict 自动转成 JSON 响应，不用自己序列化。</span></div>
-</div>
-</div>
-
-
-<div class="project-tree" style="margin:0 0 8px;text-align:center">
-<div style="display:inline-block;text-align:left;max-width:100%;width:560px;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.08)">
-<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--code-bg);border-bottom:1px solid var(--border)">
-<span style="width:12px;height:12px;border-radius:50%;background:#ef4444"></span><span style="width:12px;height:12px;border-radius:50%;background:#f59e0b"></span><span style="width:12px;height:12px;border-radius:50%;background:#22c55e"></span>
-<span style="margin-left:6px;font-family:var(--font-code);font-size:13.5px;font-weight:700;color:var(--text)">awesome-project/</span>
-<span style="margin-left:auto;font-size:12px;color:var(--muted)">项目根目录</span>
-</div>
-<div style="padding:12px 16px;font-family:var(--font-code);font-size:13.5px;line-height:1.7;overflow-x:auto">
-<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">├─ </span><span style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:18px;padding:0 4px;border-radius:5px;background:rgba(59,130,246,.18);color:#3b82f6;font-size:10px;font-weight:700;letter-spacing:.02em">Py</span><span style="font-weight:500;color:var(--text)">main.py</span><span style="margin-left:auto;flex:none;font-size:12px;color:#22c55e;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">你写的</span></div>
-<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">├─ </span><span style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:18px;padding:0 4px;border-radius:5px;background:rgba(168,85,247,.18);color:#a855f7;font-size:10px;font-weight:700;letter-spacing:.02em">TOML</span><span style="font-weight:500;color:var(--text)">pyproject.toml</span><span style="margin-left:auto;flex:none;font-size:12px;color:#a855f7;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">你维护</span></div>
-<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">├─ </span><span style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:18px;padding:0 4px;border-radius:5px;background:rgba(249,115,22,.18);color:#f97316;font-size:10px;font-weight:700;letter-spacing:.02em">LOCK</span><span style="font-weight:500;color:var(--text)">uv.lock</span><span style="margin-left:auto;flex:none;font-size:12px;color:#f97316;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">uv 生成</span></div>
-<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">├─ </span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="flex:none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="rgba(245,158,11,.18)"/></svg><span style="font-weight:700;color:var(--text)">.venv/</span><span style="margin-left:auto;flex:none;font-size:12px;color:#f59e0b;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">虚拟环境</span></div>
-<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">│&nbsp;&nbsp;&nbsp;├─ </span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="flex:none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="rgba(245,158,11,.18)"/></svg><span style="font-weight:500;color:var(--text)">Lib/site-packages/</span><span style="margin-left:auto;flex:none;font-size:12px;color:var(--muted);background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">依赖装这里</span></div>
-<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">│&nbsp;&nbsp;&nbsp;└─ </span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="flex:none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="rgba(245,158,11,.18)"/></svg><span style="font-weight:500;color:var(--text)">Scripts/</span><span style="margin-left:auto;flex:none;font-size:12px;color:var(--muted);background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">可执行文件</span></div>
-<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">└─ </span><span style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:18px;padding:0 4px;border-radius:5px;background:rgba(236,72,153,.18);color:#ec4899;font-size:10px;font-weight:700;letter-spacing:.02em">VER</span><span style="font-weight:500;color:var(--text)">.python-version</span><span style="margin-left:auto;flex:none;font-size:12px;color:#f97316;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">uv 生成</span></div>
-</div>
-</div>
-<div style="margin-top:8px;text-align:center;font-size:13px;color:var(--muted)">图：uv 项目目录结构</div>
-</div>
-
 ### 第 5 步：启动，浏览器验证
 
 ```powershell
@@ -232,6 +191,48 @@ async def root():
 ```
 
 将其复制到 `main.py` 文件中。
+
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+from fastapi import <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">FastAPI</span><br>
+<br>
+<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">app = FastAPI()</span><br>
+<br>
+<br>
+<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">@app.get("/")</span><br>
+<span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(249,115,22,.16);color:#f97316">async def root</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #ec4899;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(236,72,153,.16);color:#ec4899">return {"message": "Hello World"}</span>
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">from fastapi import FastAPI</b>：从 fastapi 包导入 FastAPI 类，后面创建应用要用它。</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">app = FastAPI()</b>：创建应用实例，所有路由都挂在它上面，启动命令找的也是这个变量。</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">@app.get("/")</b>：路径操作装饰器：把下面的函数注册成 GET / 接口，约等于 Spring 的 @GetMapping。</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #f97316;border-radius:5px;margin-top:4px;background:rgba(249,115,22,.25)"></span><span><b style="color:#f97316">async def root</b>：路径操作函数，请求进来时执行它；函数名随便起，不决定路径。</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #ec4899;border-radius:5px;margin-top:4px;background:rgba(236,72,153,.25)"></span><span><b style="color:#ec4899">return dict</b>：返回的 dict 自动转成 JSON 响应，不用自己序列化。</span></div>
+</div>
+<div>图：新建 main.py，写官方最小示例</div>
+</div>
+
+<div class="project-tree" style="margin:0 0 8px;text-align:center">
+<div style="display:inline-block;text-align:left;max-width:100%;width:560px;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.08)">
+<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--code-bg);border-bottom:1px solid var(--border)">
+<span style="width:12px;height:12px;border-radius:50%;background:#ef4444"></span><span style="width:12px;height:12px;border-radius:50%;background:#f59e0b"></span><span style="width:12px;height:12px;border-radius:50%;background:#22c55e"></span>
+<span style="margin-left:6px;font-family:var(--font-code);font-size:13.5px;font-weight:700;color:var(--text)">awesome-project/</span>
+<span style="margin-left:auto;font-size:12px;color:var(--muted)">项目根目录</span>
+</div>
+<div style="padding:12px 16px;font-family:var(--font-code);font-size:13.5px;line-height:1.7;overflow-x:auto">
+<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">├─ </span><span style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:18px;padding:0 4px;border-radius:5px;background:rgba(59,130,246,.18);color:#3b82f6;font-size:10px;font-weight:700;letter-spacing:.02em">Py</span><span style="font-weight:500;color:var(--text)">main.py</span><span style="margin-left:auto;flex:none;font-size:12px;color:#22c55e;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">你写的</span></div>
+<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">├─ </span><span style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:18px;padding:0 4px;border-radius:5px;background:rgba(168,85,247,.18);color:#a855f7;font-size:10px;font-weight:700;letter-spacing:.02em">TOML</span><span style="font-weight:500;color:var(--text)">pyproject.toml</span><span style="margin-left:auto;flex:none;font-size:12px;color:#a855f7;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">你维护</span></div>
+<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">├─ </span><span style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:18px;padding:0 4px;border-radius:5px;background:rgba(249,115,22,.18);color:#f97316;font-size:10px;font-weight:700;letter-spacing:.02em">LOCK</span><span style="font-weight:500;color:var(--text)">uv.lock</span><span style="margin-left:auto;flex:none;font-size:12px;color:#f97316;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">uv 生成</span></div>
+<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">├─ </span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="flex:none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="rgba(245,158,11,.18)"/></svg><span style="font-weight:700;color:var(--text)">.venv/</span><span style="margin-left:auto;flex:none;font-size:12px;color:#f59e0b;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">虚拟环境</span></div>
+<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">│&nbsp;&nbsp;&nbsp;├─ </span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="flex:none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="rgba(245,158,11,.18)"/></svg><span style="font-weight:500;color:var(--text)">Lib/site-packages/</span><span style="margin-left:auto;flex:none;font-size:12px;color:var(--muted);background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">依赖装这里</span></div>
+<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">│&nbsp;&nbsp;&nbsp;└─ </span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="flex:none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="rgba(245,158,11,.18)"/></svg><span style="font-weight:500;color:var(--text)">Scripts/</span><span style="margin-left:auto;flex:none;font-size:12px;color:var(--muted);background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">可执行文件</span></div>
+<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">└─ </span><span style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:18px;padding:0 4px;border-radius:5px;background:rgba(236,72,153,.18);color:#ec4899;font-size:10px;font-weight:700;letter-spacing:.02em">VER</span><span style="font-weight:500;color:var(--text)">.python-version</span><span style="margin-left:auto;flex:none;font-size:12px;color:#f97316;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">uv 生成</span></div>
+</div>
+</div>
+<div style="margin-top:8px;text-align:center;font-size:13px;color:var(--muted)">图：uv 项目目录结构</div>
+</div>
+
 
 > **提示：提示**
 >
