@@ -54,6 +54,12 @@ def get_tool(<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:
 </div>
 </div>
 
+![FastAPI 官方文档示意图](../assets/02-path-params-image01.png)
+
+![FastAPI 官方文档示意图](../assets/02-path-params-image02.png)
+
+<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/path-params/)（MIT 许可）</small>
+
 **问**：GET /sessions/abc 而 session_id: int，会发生什么？
 
 <details><summary>看答案</summary>

@@ -56,6 +56,12 @@ def create_user(user: UserIn):<br>
 </div>
 </div>
 
+![FastAPI 官方文档示意图](../assets/17-response-model-image01.png)
+
+![FastAPI 官方文档示意图](../assets/17-response-model-image02.png)
+
+<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/response-model/)（MIT 许可）</small>
+
 **问**：返回对象含 password 但响应模型没声明，会泄露吗？
 
 <details><summary>看答案</summary>
