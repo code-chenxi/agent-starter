@@ -30,6 +30,8 @@
 
 这一节全部按官方文档来，先在自己电脑上把 FastAPI 装好、跑起来，再看后面的讲解。官方教程用 `uv` 管理项目和依赖（[官方安装说明](https://fastapi.tiangolo.com/zh/tutorial/#install-fastapi)），下面就按 uv 路线走。
 
+> 不用 uv 也可以：手动建虚拟环境后 `pip install "fastapi[standard]"`，官方同样支持，只是本教程后面都按 uv 写。
+
 ### 第 1 步：安装 uv
 
 - 适用环境：Windows、PowerShell
@@ -214,8 +216,6 @@ Test-Path .agents\skills\fastapi
 </div>
 
 详细排障见参考文档：[FastAPI 技能安装与排障（Windows）](https://code-chenxi.github.io/agent-starter/docs/learning/reference/windows-fastapi-setup/02-fastapi-skills-install-troubleshoot-windows.html)。
-
-> 不用 uv 也可以：手动建虚拟环境后 `pip install "fastapi[standard]"`，官方同样支持，只是本教程后面都按 uv 写。
 
 ## 官方教程
 
