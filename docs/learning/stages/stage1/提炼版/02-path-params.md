@@ -1,10 +1,19 @@
-# 路径参数（清单 阶段1 02-path-params） ⭐
+# 路径参数 ⭐
+
+清单：[阶段1 02-path-params](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
 官方链接：https://fastapi.tiangolo.com/tutorial/path-params/
 
 把 URL 里的一段变成函数参数：`/sessions/{session_id}`。类型注解决定它被转成 int 还是 str，转换失败自动 422，不用手写校验。
 
-## 核心要点
+## 本节目标
+
+- 能写 int 路径参数并预判非法值的 422
+- 知道固定路径优先注册的原因
+- 能用 Enum 限定合法取值
+- 知道 :path 转换器的用途与代价
+
+## 核心要点速览
 
 - **路径里 `{名字}` 与函数参数同名**，FastAPI 把该段字符串按注解类型转换后传入，如 `session_id: int` 收到的是整数。
 - **转换失败返回 422** 并在 detail 里指出位置（loc 含 path），函数根本不会被执行。
@@ -34,6 +43,23 @@ def get_tool(tool: ToolName):
 
 完整可运行示例：`examples/stage1/02_path_params.py`（TestClient 自测，直接运行看输出）。
 
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+@app.get(&quot;/sessions/<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">{session_id}</span>&quot;)<br>
+def get_session(<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">session_id: int</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return {&quot;session_id&quot;: session_id}<br>
+<br>
+@app.get(&quot;/tools/{tool}&quot;)<br>
+def get_tool(<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">tool: ToolName</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return {&quot;tool&quot;: tool.value}
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">{session_id}</b>：路径里的占位段，和函数参数同名对应</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">session_id: int</b>：类型注解即校验：传 abc 转不了 int，直接 422，函数不执行</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">ToolName 枚举</b>：限定合法取值，非法工具名在进函数前被拦下，约等于 Spring 的 @PathVariable + 枚举转换</span></div>
+</div>
+</div>
+
 ## 项目对照（agent-starter）
 
 - 以后 Agent 要支持多会话时，`/sessions/{session_id}/messages` 就是典型路径参数用法。
@@ -54,3 +80,7 @@ def get_tool(tool: ToolName):
    <details><summary>看答案</summary>
    不能；路径段不存在则路由不匹配 404。可选参数用查询参数。
    </details>
+
+## 总结
+
+一句话：**路径参数靠同名绑定、靠类型注解校验**。固定路径（如 /sessions/me）必须写在参数路径前面，枚举能把非法取值挡在函数外。
