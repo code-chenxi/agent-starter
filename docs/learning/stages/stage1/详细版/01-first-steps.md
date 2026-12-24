@@ -43,11 +43,6 @@
 
 Windows 下可以使用官方安装脚本或 WinGet 安装，选择其中一种即可。
 
-| 安装方式     | 安装命令                                  | 后续更新命令                                |
-| -------- | ------------------------------------- | ------------------------------------- |
-| 官方独立安装脚本 | 见下一节 PowerShell 命令                    | `uv self update`                      |
-| WinGet   | `winget install --id=astral-sh.uv -e` | `winget upgrade --id=astral-sh.uv -e` |
-
 #### ①使用官方安装脚本
 
 打开 PowerShell，执行：
@@ -82,7 +77,7 @@ winget install --id=astral-sh.uv -e
 
 参考：[官方 WinGet 安装说明](https://docs.astral.sh/uv/getting-started/installation/#winget)
 
-#### 四、更新 uv
+#### ④更新 uv
 
 #### 使用官方脚本安装的 uv
 
@@ -102,7 +97,7 @@ winget upgrade --id=astral-sh.uv -e
 
 参考：[官方更新说明](https://docs.astral.sh/uv/getting-started/installation/#upgrading-uv)
 
-#### 五、官方链接汇总
+#### ⑤官方链接汇总
 
 - [uv 安装文档](https://docs.astral.sh/uv/getting-started/installation/)
 - [官方独立安装脚本说明](https://docs.astral.sh/uv/getting-started/installation/#standalone-installer)
