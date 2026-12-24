@@ -2,9 +2,7 @@
 
 清单：[阶段1 13-cookie-params](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/cookie-params/
-
-读请求 Cookie 和读查询参数一样简单：`Annotated[str | None, Cookie()] = None`。区别只在数据来源是 Cookie 头而非 URL。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/cookie-params/
 
 ## 本节目标
 
@@ -14,12 +12,16 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **`Cookie()` 标注参数来源是 Cookie**：`session_id: Annotated[str | None, Cookie()] = None`，不写 Cookie() 会被当查询参数。
 - **Cookie 参数通常设可选**：浏览器可能没带，默认 None 后在函数里判断，没登录就走匿名或 401。
 - **必填 Cookie 缺失返回 422**，但认证场景更推荐自己判断后抛 401，语义更准。
 - **校验规则同构**：Cookie(min_length=...)、pattern 等与 Query 一致，Annotated 模式不变。
 - **写 Cookie 不在这一节**：响应里 Set-Cookie 用 Response.set_cookie（进阶第7节），本节只读。
 - **Cookie 适合会话标识、偏好设置**；API 令牌更常见放 Authorization 头（安全章节），别混用。
+
+</details>
 
 ## 最小示例
 
@@ -54,7 +56,7 @@ def me(session_id: Annotated[str | None, <span style="border:2.5px dashed #3b82f
 - 用户偏好如主题、默认模型可存 Cookie，接口读出来决定默认行为。
 - 纯 API 调用（curl/程序）不带 Cookie，所以 /agent 本身别依赖 Cookie 才能工作。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 不写 Cookie() 会怎样？
    <details><summary>看答案</summary>
@@ -68,6 +70,11 @@ def me(session_id: Annotated[str | None, <span style="border:2.5px dashed #3b82f
    <details><summary>看答案</summary>
    响应对象 set_cookie，进阶主题；本节只读。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
