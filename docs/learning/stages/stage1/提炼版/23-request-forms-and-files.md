@@ -2,9 +2,7 @@
 
 清单：[阶段1 23-request-forms-and-files](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/request-forms-and-files/
-
-**文件和普通字段同传时，编码统一为 `multipart/form-data`：普通字段用 `Form()`、文件用 `File()`/`UploadFile`**，不能再混 JSON。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/request-forms-and-files/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 知道凭证不该放表单字段，正式鉴权走请求头。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - 只要请求里有文件，整个请求就是 multipart，普通字段也随之变成表单字段，声明必须写 `Form()`。
 - 典型组合：标题 + token + 文件；或相册名 + 多张照片（`list[UploadFile]`）。
@@ -23,6 +23,8 @@
 - 字段顺序不重要，靠字段名匹配；同名多文件靠重复字段名。
 - token 这类敏感字段放表单只是演示，正式鉴权应放请求头（34 节安全总览），别把凭证塞进请求体到处留痕。
 - 依赖仍是 python-multipart，与纯表单、纯文件同一套解析。
+
+</details>
 
 ## 最小示例
 
@@ -60,7 +62,7 @@ async def create_document(<br>
 - 类比 Spring：`@RequestParam` 收普通字段 + `MultipartFile` 收文件，与此处一一对应。
 - 文件安全规则同上一节：文件名不可信、大小要限、落盘名自生成。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 有文件时普通字段为什么必须写 `Form()`？
    <details><summary>看答案</summary>
@@ -74,6 +76,11 @@ async def create_document(<br>
    <details><summary>看答案</summary>
    `data=` 放普通字段、`files=` 放文件，库自动拼 multipart。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

@@ -2,9 +2,7 @@
 
 清单：[阶段1 20-request-forms](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/request-forms/
-
-**表单是另一种请求体编码（`application/x-www-form-urlencoded`），字段用 `Form()` 声明**，OAuth2 登录接口就是它。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/request-forms/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 知道 python-multipart 的作用，客户端发送方式不会用错。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - JSON 接口字段靠模型或裸参数推断；表单字段必须显式写 `Annotated[str, Form()]`，否则会被当查询参数。
 - 表单编码长得像查询串：`username=ada&password=s3cret`，放在请求体里，Content-Type 是 `application/x-www-form-urlencoded`。
@@ -23,6 +23,8 @@
 - 什么时候用表单：OAuth2 密码模式登录（规范要求）、对接只支持表单的第三方、简单 HTML 页面提交。
 - 什么时候不用：自家前后端 API 优先 JSON，结构化、嵌套、类型都更清楚；表单只适合扁平键值。
 - 密码字段照样只进不出：响应、日志里都不回显，示例用断言验证了这一点。
+
+</details>
 
 ## 最小示例
 
@@ -58,7 +60,7 @@ def login(username: Annotated[str, <span style="border:2.5px dashed #3b82f6;bord
 - 类比 Spring：`@ModelAttribute` 绑表单、`@RequestBody` 绑 JSON，FastAPI 的 `Form()` 对应前者。
 - 表单字段多起来就该升级成表单模型（下一节 21），别在函数签名里堆十几个 `Form()`。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 表单接口用 `json=` 发送会怎样，为什么？
    <details><summary>看答案</summary>
@@ -72,6 +74,11 @@ def login(username: Annotated[str, <span style="border:2.5px dashed #3b82f6;bord
    <details><summary>看答案</summary>
    JSON 支持嵌套结构与明确类型，表单只有扁平字符串键值。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

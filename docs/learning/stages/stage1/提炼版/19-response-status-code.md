@@ -2,9 +2,7 @@
 
 清单：[阶段1 19-response-status-code](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/response-status-code/
-
-**状态码是接口契约的一部分：创建回 201、已受理回 202、删除无内容回 204**，在装饰器里用 `status_code=` 声明。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/response-status-code/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 理解状态码是契约而非装饰，能落到 agent-starter 的接口设计。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - 默认成功码是 200，但语义不对时要改：**新建资源 201 Created** 是最常见的修正。
 - **202 Accepted**：请求已受理但还没处理完，长任务、异步 Agent 执行适合它，客户端之后再查结果。
@@ -23,6 +23,8 @@
 - 需要按情况动态改码时，注入 `Response` 参数改 `response.status_code`，同时仍可 `return` 数据。
 - 错误码别用这招硬凑：找不到资源抛 `HTTPException(404)`（24 节），校验失败框架自动 422。
 - 2xx 是成功、4xx 是调用方错、5xx 是服务端错；**把业务失败伪装成 200 + `{"ok": false}` 会让监控和重试逻辑全部失效**。
+
+</details>
 
 ## 最小示例
 
@@ -64,7 +66,7 @@ def peek_task(task_id: int, <span style="border:2.5px dashed #22c55e;border-radi
 - 工具执行失败目前抛 422；要区分「模型输出不合法」（422）与「工具内部崩了」（500 或业务码），状态码就是分界线。
 - 类比 Spring：`@ResponseStatus(HttpStatus.CREATED)` 或返回 `ResponseEntity`，FastAPI 的 `status_code=` 是前者，注入 `Response` 近似后者。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 创建资源成功为什么不用默认的 200？
    <details><summary>看答案</summary>
@@ -78,6 +80,11 @@ def peek_task(task_id: int, <span style="border:2.5px dashed #22c55e;border-radi
    <details><summary>看答案</summary>
    注入 `Response` 参数，改 `response.status_code` 后照常 `return` 数据。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

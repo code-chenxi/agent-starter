@@ -2,9 +2,7 @@
 
 清单：[阶段1 22-request-files](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/request-files/
-
-**文件上传走 `multipart/form-data` 编码，字段声明为 `UploadFile`（推荐）或 `bytes`（小文件）**，多文件用列表。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/request-files/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 知道文件名与 content_type 不可信，大小限制要自己做。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - `UploadFile` 带 `filename`、`content_type` 和类文件对象，`await file.read()` 读内容；大文件可分块读，不必整份进内存。
 - `Annotated[bytes, File()]` 把整个文件读进内存，只适合小文件，拿不到文件名和类型。
@@ -23,6 +23,8 @@
 - **必须装 python-multipart**，和表单同一依赖，没装直接报错。
 - `content_type` 与文件名都来自客户端，**不可信**：校验类型要看文件头魔数，落盘文件名要自己生成，防路径穿越。
 - 大小限制框架不默认管：读的时候累计字节数，超限抛 413，别等整份读完才发现。
+
+</details>
 
 ## 最小示例
 
@@ -61,7 +63,7 @@ async def upload_many(files: list[UploadFile]):
 - 类比 Spring：`MultipartFile` 对应 `UploadFile`，`getOriginalFilename()` 同样不可信，处理原则一致。
 - 示例用内存字节自测，不落盘；真实落盘要写到受控目录并生成随机文件名。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. `UploadFile` 和 `bytes` 怎么选？
    <details><summary>看答案</summary>
@@ -75,6 +77,11 @@ async def upload_many(files: list[UploadFile]):
    <details><summary>看答案</summary>
    同名字段重复发送，TestClient 用列表 of 三元组，字段名与参数名一致。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
