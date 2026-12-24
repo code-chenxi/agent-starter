@@ -67,6 +67,14 @@ async def read_items(token: Annotated[str,<br>
 </div>
 </div>
 
+![/docs 中的 Authorize 按钮与锁图标](../assets/35-security-first-steps-image01.png)
+
+![授权表单（填 username/password）](../assets/35-security-first-steps-image02.png)
+
+![带 token 调用接口](../assets/35-security-first-steps-image03.png)
+
+<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/security-first-steps/)（MIT 许可）</small>
+
 **问**：`OAuth2PasswordBearer` 和 `OAuth2PasswordRequestForm` 分别用在哪类接口？
 
 <details><summary>看答案</summary>
