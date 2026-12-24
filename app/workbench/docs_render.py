@@ -599,8 +599,11 @@ class _Renderer:
                 blocks.append(stripped)
                 i += 1
                 continue
-            if stripped.startswith('<div class="code-annot"'):
-                # Dashed-box code annotation diagram authored as inline
+            if stripped.startswith(
+                ('<div class="code-annot"', '<div class="project-tree"')
+            ):
+                # Dashed-box code annotation / project-tree diagram
+                # authored as inline
                 # HTML in the Markdown; pass through until divs balance
                 # so it renders as a diagram, not escaped source.
                 raw: list[str] = []
@@ -642,7 +645,13 @@ class _Renderer:
                     or cur.strip().startswith("```")
                     or re.match(r"^\s*([-*+]|\d+[.)])\s+", cur)
                     or cur.strip().startswith(
-                        (">", "<details", "</details", '<div class="code-annot"')
+                        (
+                            ">",
+                            "<details",
+                            "</details",
+                            '<div class="code-annot"',
+                            '<div class="project-tree"',
+                        )
                     )
                     or self._is_table_start(lines, i)
                 ):
@@ -1598,19 +1607,17 @@ color:var(--muted)}
 .toc ul{border-left:none}
 .toc li{margin:1px 0}
 .toc a{display:block;white-space:nowrap;overflow:hidden;
-text-overflow:ellipsis;padding:5px 10px 5px 14px;margin-left:0;
+text-overflow:ellipsis;padding:5px 10px 5px 28px;margin-left:0;
 border-left:2px solid var(--border);border-radius:0 8px 8px 0}
 .toc .lvl2{margin-top:10px}
 .toc .lvl2:first-child{margin-top:0}
 .toc .lvl2>a{font-weight:700;color:var(--text);font-size:13.5px;
 border-left-color:transparent}
-.toc .lvl3>a{padding-left:30px;font-size:12.5px}
-.toc .lvl4>a{padding-left:44px;font-size:12px}
-.toc .lvl5>a{padding-left:58px;font-size:12px}
-.toc li.has-fold>a{padding-left:28px}
-.toc .lvl3.has-fold>a{padding-left:44px}
-.toc .lvl4.has-fold>a{padding-left:58px}
-.toc .lvl5.has-fold>a{padding-left:72px}
+/* Every row reserves arrow width, folded or not, so same-level
+   text aligns on one line (no-children rows keep empty space). */
+.toc .lvl3>a{padding-left:44px;font-size:12.5px}
+.toc .lvl4>a{padding-left:58px;font-size:12px}
+.toc .lvl5>a{padding-left:72px;font-size:12px}
 .toc-fold{left:4px;top:6px;padding:2px 5px;border-radius:5px}
 .toc .lvl3>.toc-fold{left:18px}
 .toc .lvl4>.toc-fold{left:32px}
