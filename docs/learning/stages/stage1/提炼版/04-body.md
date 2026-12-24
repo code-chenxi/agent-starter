@@ -1,10 +1,19 @@
-# 请求体（清单 阶段1 04-body） ⭐
+# 请求体 ⭐
+
+清单：[阶段1 04-body](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
 官方链接：https://fastapi.tiangolo.com/tutorial/body/
 
 POST/PUT 传结构化 JSON 数据时，把数据形状声明成 Pydantic `BaseModel`，函数参数标这个模型，FastAPI 自动解析+校验+转成对象。
 
-## 核心要点
+## 本节目标
+
+- 能声明 BaseModel 并在 POST 接口接收
+- 知道必填/可选字段的判定与 422 结构
+- 会用 model_dump / exclude_unset
+- 能说清三类参数的自动分拣规则
+
+## 核心要点速览
 
 - **请求体 = BaseModel 子类**：字段即 JSON 的键，类型注解即校验规则；参数标模型类型就自动从请求体取数。
 - **字段无默认值 = 必填，缺失或类型不对返回 422**，detail 精确到字段名，函数不执行。
@@ -30,6 +39,24 @@ def agent(req: AgentRequest):
 
 完整可运行示例：`examples/stage1/04_body.py`（TestClient 自测，直接运行看输出）。
 
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+class AgentRequest(<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">BaseModel</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">text: str</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">temperature: float = 0.7</span><br>
+<br>
+@app.post(&quot;/agent&quot;)<br>
+def agent(<span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(249,115,22,.16);color:#f97316">req: AgentRequest</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return {&quot;text&quot;: req.text}
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">BaseModel</b>：Pydantic 模型声明请求体结构，约等于 Spring 的 @RequestBody DTO</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">text: str</b>：无默认值 = 必填字段，缺了或类型不对直接 422</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">= 0.7</b>：有默认值 = 可选字段，不传用默认值</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #f97316;border-radius:5px;margin-top:4px;background:rgba(249,115,22,.25)"></span><span><b style="color:#f97316">req: AgentRequest</b>：参数类型是模型 = 从请求体 JSON 解析，函数里用 req.text 取属性</span></div>
+</div>
+</div>
+
 ## 项目对照（agent-starter）
 
 - app.py 的 AgentRequest 就是这一节的标准用法：text 必填、Field 限长、validator 去空白。
@@ -50,3 +77,7 @@ def agent(req: AgentRequest):
    <details><summary>看答案</summary>
    被 Pydantic 转换为 9.9 通过校验（宽松模式）。
    </details>
+
+## 总结
+
+一句话：**请求体用 BaseModel 声明，参数标模型类型就自动解析校验**。必填看有没有默认值，函数里拿到的是对象不是 dict。
