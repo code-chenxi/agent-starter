@@ -324,8 +324,13 @@ def heading_anchor(md_relpath: str, label: str) -> str | None:
         for line in text.splitlines():
             match = re.match(r"^#{1,6}\s+(.+)$", line)
             if match:
-                title = re.sub(r"[*`]", "", match.group(1)).strip()
-                headings.append((title, _slug(title, seen)))
+                raw = match.group(1)
+                attr = re.search(r"\{\s*#([\w-]+)\s*\}\s*$", raw)
+                if attr:
+                    raw = raw[:attr.start()].rstrip()
+                title = re.sub(r"[*`]", "", raw).strip()
+                slug = attr.group(1) if attr else _slug(title, seen)
+                headings.append((title, slug))
         _HEADING_CACHE[md_relpath] = headings
 
     def norm(value: str) -> str:
@@ -502,9 +507,11 @@ class _Renderer:
             if not stripped:
                 i += 1
                 continue
-            fence = re.match(r"^```\s*([\w-]*)\s*$", stripped)
+            fence = re.match(r"^```\s*([A-Za-z][\w-]*)?.*$", stripped)
             if fence:
-                lang = fence.group(1)
+                lang = fence.group(1) or ""
+                if lang.startswith("hl_lines"):
+                    lang = ""
                 body: list[str] = []
                 i += 1
                 while i < len(lines) and not lines[i].strip().startswith("```"):
@@ -549,15 +556,24 @@ class _Renderer:
             heading = re.match(r"^(#{1,6})\s+(.+?)\s*#*\s*$", line)
             if heading:
                 level = len(heading.group(1))
-                title = re.sub(r"[*`]", "", heading.group(2))
+                raw_title = heading.group(2)
+                # MkDocs attr syntax: #### 查看 { #check-it }
+                attr = re.search(r"\{\s*#([\w-]+)\s*\}\s*$", raw_title)
+                if attr:
+                    raw_title = raw_title[:attr.start()].rstrip()
+                title = re.sub(r"[*`]", "", raw_title)
                 if title.startswith("阶段"):
                     self._stage += 1
-                slug = _slug(title, self._slugs)
-                if level <= 3:
+                if attr:
+                    slug = attr.group(1)
+                    self._slugs[slug] = self._slugs.get(slug, 0) + 1
+                else:
+                    slug = _slug(title, self._slugs)
+                if level <= 4:
                     self.toc.append((level, title, slug))
                 blocks.append(
                     f'<h{level} id="{slug}">'
-                    f"{self.inline(heading.group(2))}</h{level}>"
+                    f"{self.inline(raw_title)}</h{level}>"
                 )
                 i += 1
                 continue
@@ -1562,6 +1578,7 @@ border-left:2px solid var(--border);border-radius:0 8px 8px 0}
 .toc .lvl2>a{font-weight:700;color:var(--text);font-size:13.5px;
 border-left-color:transparent}
 .toc .lvl3>a{padding-left:30px;font-size:12.5px}
+.toc .lvl4>a{padding-left:44px;font-size:12px}
 .toc li.has-fold>a{padding-left:28px}
 .toc .lvl3.has-fold>a{padding-left:44px}
 .toc-fold{left:4px;top:6px;padding:2px 5px;border-radius:5px}
@@ -2053,7 +2070,7 @@ if(tocRail)tocRail.onclick=function(){
   function childrenOf(idx){
     var out=[];
     for(var j=idx+1;j<items.length;j++){
-      if(items[j].classList.contains('lvl3'))out.push(items[j]);
+      if(items[j].classList.contains('lvl3')||items[j].classList.contains('lvl4'))out.push(items[j]);
       else break;
     }
     return out;

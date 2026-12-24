@@ -304,6 +304,30 @@ def test_code_annotation_diagram_renders_as_html() -> None:
     assert "<p>before</p>" in body and "<p>after</p>" in body
 
 
+def test_hl_lines_fence_and_official_headings_reach_toc() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _Renderer
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    body = renderer.render(
+        "## 本节目标\n\n"
+        "```Python hl_lines=\"2\"\n"
+        "x = 1\n"
+        "```\n\n"
+        "#### 查看 { #check-it }\n\n"
+        "text\n\n"
+        "## 标注图\n"
+    )
+    # The attributed fence must open/close as one code block, not flip
+    # parity and swallow the rest of the page.
+    assert '<h4 id="check-it">查看</h4>' in body
+    assert "{ #check-it }" not in body
+    assert '<h2 id="标注图">标注图</h2>' in body
+    assert (4, "查看", "check-it") in renderer.toc
+    assert any(text == "标注图" for _, text, _ in renderer.toc)
+
+
 def test_doc_code_blocks_use_jetbrains_mono_stack() -> None:
     from app.workbench.docs_render import _DOC_CSS
 
