@@ -2,10 +2,7 @@
 
 清单：[阶段1 43-stream-json-lines](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/stream-json-lines/
-
-模型生成回复是逐 token 出的，等全部生成完再返回，用户要干等。流式响应让服务端**边产生边发送**，客户端边收边显示。
-JSON Lines 格式：一行一个完整 JSON 对象，Content-Type 为 `application/jsonl`。FastAPI 0.134 起原生支持，路由里用 `yield` 代替 `return`。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/stream-json-lines/
 
 ## 本节目标
 
@@ -15,6 +12,8 @@ JSON Lines 格式：一行一个完整 JSON 对象，Content-Type 为 `applicati
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **yield 即流式**：路由函数里用 `yield` 逐个产出条目，FastAPI 自动组装成流式响应；函数因此成为生成器（async 版是异步生成器）。
 - **返回注解写 AsyncIterable[模型]**：`async def stream() -> AsyncIterable[Chunk]`，FastAPI 按模型校验、过滤、序列化每个条目，并写进 OpenAPI 文档。
 - **一行一个 JSON**：响应体每行一个独立 JSON 对象，行与行用换行分隔。客户端按行切分、逐行 `json.loads`，不用等完整响应。
@@ -22,6 +21,8 @@ JSON Lines 格式：一行一个完整 JSON 对象，Content-Type 为 `applicati
 - **不写注解也能流**：省略返回注解时走 `jsonable_encoder` 转换，但失去校验与文档，性能也差些——新代码把注解写上。
 - **状态码在首块前定死**：流一旦开始发送，HTTP 状态码和响应头已发出，中途出错不能改成 500，只能在流里发错误条目或直接断开。
 - **适合机器消费**：JSON Lines 是给程序读的（httpx、fetch 流式读取）；浏览器原生 EventSource 读的是下一节的 SSE 格式。
+
+</details>
 
 ## 最小示例
 
@@ -57,7 +58,7 @@ async def stream_agent(req: AgentRequest) -&gt; <span style="border:2.5px dashed
 </div>
 </div>
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. JSON Lines 和普通 JSON 数组响应区别？
    <details><summary>看答案</summary>
@@ -71,6 +72,11 @@ async def stream_agent(req: AgentRequest) -&gt; <span style="border:2.5px dashed
    <details><summary>看答案</summary>
    让 FastAPI 逐条校验、过滤、序列化并生成文档。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

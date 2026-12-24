@@ -2,10 +2,7 @@
 
 清单：[阶段1 48-static-files](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/static-files/
-
-`StaticFiles` 把一个目录挂到某个 URL 前缀下，目录里的文件按相对路径直接访问。图片、CSS、JS、用户上传文件都走它。
-和 47 节 frontend() 的区别：StaticFiles 是通用挂载，没有 SPA fallback 等前端框架约定。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/static-files/
 
 ## 本节目标
 
@@ -15,6 +12,8 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **app.mount 挂载**：`app.mount("/static", StaticFiles(directory="static"), name="static")`，`/static/logo.png` 对应 `static/logo.png`。
 - **name 给 url_for 用**：命名后模板/代码里 `request.url_for("static", path="logo.png")` 生成 URL，前缀改了不用全局替换。
 - **html=True 找 index**：挂载时 `html=True`，访问目录路径返回其中的 `index.html`，适合挂纯静态小站。
@@ -22,6 +21,8 @@
 - **挂载顺序有讲究**：mount 匹配前缀下全部路径，放在 API 路由之后注册，避免把本该走路由的路径吞掉。
 - **别挂敏感目录**：挂载目录里的一切都可被直接访问，`.env`、数据库文件、源码绝不能放进去；上传目录也要防脚本文件被当静态资源下载。
 - **缓存靠文件名哈希**：静态资源长缓存的前提是文件名带内容哈希（如 app.a1b2.js），改内容换文件名；同名文件更新会被浏览器缓存挡住。
+
+</details>
 
 ## 最小示例
 
@@ -55,7 +56,7 @@ async def page(request: Request):<br>
 </div>
 </div>
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. StaticFiles 与 app.frontend() 怎么选？
    <details><summary>看答案</summary>
@@ -69,6 +70,11 @@ async def page(request: Request):<br>
    <details><summary>看答案</summary>
    目录内文件可被直接访问，等于公开密钥。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

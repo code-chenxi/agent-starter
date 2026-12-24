@@ -2,10 +2,7 @@
 
 清单：[阶段1 44-server-sent-events](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/server-sent-events/
-
-SSE（Server-Sent Events）是浏览器原生支持的服务端推送格式：`text/event-stream`，前端用 `EventSource` 订阅，断线自动重连。
-FastAPI 0.135 起原生支持：路由 yield 条目并声明 `response_class=EventSourceResponse`，其余和 JSON Lines 几乎一样。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/server-sent-events/
 
 ## 本节目标
 
@@ -15,6 +12,8 @@ FastAPI 0.135 起原生支持：路由 yield 条目并声明 `response_class=Eve
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **格式是字段块**：每个事件由 `data:`、`event:`、`id:`、`retry:` 等行组成，事件间空行分隔。data 里通常放 JSON 字符串。
 - **两件套导入**：`from fastapi.sse import EventSourceResponse, ServerSentEvent`；路由加 `response_class=EventSourceResponse` 后 yield 即可。
 - **yield 普通模型也行**：yield Pydantic 模型会自动 JSON 编码进 `data:` 字段；要带事件名/id 时 yield `ServerSentEvent(data=..., event=..., id=...)`。
@@ -22,6 +21,8 @@ FastAPI 0.135 起原生支持：路由 yield 条目并声明 `response_class=Eve
 - **断线重连带 Last-Event-ID**：浏览器重连时自动带上最后收到的事件 id 在 `Last-Event-ID` 头里，服务端据此续传，前提是每个事件都给了 id。
 - **POST 也能 SSE**：SSE 不限于 GET。聊天类接口用 POST 带请求体、响应流式推 token，是常见组合（浏览器 EventSource 只支持 GET，POST 要用 fetch 手读流）。
 - **EventSource 的限制**：原生 EventSource 不能自定义请求头（带不了 Authorization），认证要靠 Cookie；需要带 JWT 头时用 fetch 流式读取自己解析。
+
+</details>
 
 ## 最小示例
 
@@ -60,7 +61,7 @@ async def stream_items(<br>
 </div>
 </div>
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. SSE 事件由哪些字段组成？
    <details><summary>看答案</summary>
@@ -74,6 +75,11 @@ async def stream_items(<br>
    <details><summary>看答案</summary>
    改 Cookie 认证，或用 fetch 流式读取手动解析。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

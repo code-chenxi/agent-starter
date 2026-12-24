@@ -2,10 +2,7 @@
 
 清单：[阶段1 41-sql-databases](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/sql-databases/
-
-Agent 的会话历史、工具调用记录都要落库。这一节用 SQLAlchemy 把**模型（表结构）、会话（连接）、Schema（接口形状）**三件事分清。
-官方教程现以 SQLModel 为主线，本材料用已装的 SQLAlchemy 2.0 写法，概念一一对应：表模型、引擎、会话依赖、CRUD 路由。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/sql-databases/
 
 ## 本节目标
 
@@ -15,6 +12,8 @@ Agent 的会话历史、工具调用记录都要落库。这一节用 SQLAlchemy
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **引擎与会话分工**：`create_engine` 管连接池（全应用一个）；`Session` 是一次工作单元（每请求一个），用完关闭。类比 Java 的 DataSource 与 EntityManager。
 - **get_db 是 yield 依赖**：`def get_db(): db = SessionLocal(); try: yield db; finally: db.close()`，33 节的 yield 依赖在这里落地，保证连接回收。
 - **表模型与接口 Schema 分开**：ORM 模型（`Mapped[...]`）定义表；Pydantic Schema 定义请求/响应形状。创建用 `XCreate`，返回用带 `id` 的 `XOut`，互不污染。
@@ -23,6 +22,8 @@ Agent 的会话历史、工具调用记录都要落库。这一节用 SQLAlchemy
 - **关系用 relationship**：会话一对多消息：外键 `ForeignKey` + `relationship(back_populates=...)`，查会话时顺带拿消息，注意 N+1 时用 `selectinload` 预加载。
 - **SQLite 起步、结构可迁移**：本地用 SQLite 文件零配置；连接串换成 PostgreSQL 即可迁移大半。表结构变更用 Alembic 迁移，不要靠删库重建。
 - **from_attributes 读 ORM 对象**：响应 Schema 设 `model_config = ConfigDict(from_attributes=True)`，FastAPI 才能把 ORM 对象转成响应 JSON。
+
+</details>
 
 ## 最小示例
 
@@ -80,7 +81,7 @@ def create_user(user: UserCreate,<br>
 </div>
 </div>
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 为什么每请求一个 Session 而不是全局共用？
    <details><summary>看答案</summary>
@@ -94,6 +95,11 @@ def create_user(user: UserCreate,<br>
    <details><summary>看答案</summary>
    表结构与接口形状演进节奏不同，且防敏感列被直接暴露。
    </details>
+
+## 增补：动手任务
+
+1. 按官方示例建表并用 /docs 创建一条记录再查出来。
+2. 把数据库文件删掉重启，看表是否自动重建。
 
 ## 总结
 

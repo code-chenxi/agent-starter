@@ -2,10 +2,7 @@
 
 清单：[阶段1 42-bigger-applications](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/bigger-applications/
-
-路由全挤在 `app.py` 里迟早失控。`APIRouter` 把接口按业务拆到不同模块，每个模块管自己的前缀、标签和依赖，主文件只负责组装。
-类比 Spring 的多个 `@RestController`：每个类管一个资源，框架统一注册。FastAPI 里这个注册动作叫 `include_router`。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/bigger-applications/
 
 ## 本节目标
 
@@ -14,6 +11,8 @@
 - 知道循环导入怎么避
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - **APIRouter 是迷你 FastAPI**：`router = APIRouter(prefix="/users", tags=["users"])`，路由装饰器用法与 app 完全相同，写完在主文件 `app.include_router(router)`。
 - **prefix 统一加路径前缀**：模块内只写 `/me`、`/{id}`，拼上 prefix 成 `/users/me`。改前缀只改一处。
@@ -24,34 +23,843 @@
 - **主文件只做组装**：`main.py` 创建 app、加中间件、include 各 router，不写业务路由。看到主文件就知道应用由哪些模块构成。
 - **共享代码放 dependencies 模块**：`get_db`、`get_current_user` 这类跨模块依赖放独立文件，router 们共同 import，避免循环导入。
 
-## 1. 代码骨架（与配套示例对应）
+</details>
 
-先看骨架再逐节拆解；完整可运行版在配套示例里，含断言验证。
+## 官方教程原文
+
+> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
+
+如果你正在开发一个应用程序或 Web API，很少会将所有的内容都放在一个文件中。
+
+**FastAPI** 提供了一个方便的工具，可以在保持所有灵活性的同时构建你的应用程序。
+
+> **注意：注意**
+>
+>
+> 如果你来自 Flask，那这将相当于 Flask 的 Blueprints。
+>
+
+### 一个文件结构示例 { #an-example-file-structure }
+
+假设你的文件结构如下：
+
+```
+.
+├── app
+│   ├── __init__.py
+│   ├── main.py
+│   ├── dependencies.py
+│   └── routers
+│   │   ├── __init__.py
+│   │   ├── items.py
+│   │   └── users.py
+│   └── internal
+│       ├── __init__.py
+│       └── admin.py
+```
+
+> **提示：提示**
+>
+>
+> 上面有几个 `__init__.py` 文件：每个目录或子目录中都有一个。
+>
+> 这就是能将代码从一个文件导入到另一个文件的原因。
+>
+> 例如，在 `app/main.py` 中，你可以有如下一行：
+>
+> ```
+> from app.routers import items
+> ```
+>
+
+* `app` 目录包含了所有内容。并且它有一个空文件 `app/__init__.py`，因此它是一个「Python 包」（「Python 模块」的集合）：`app`。
+* 它包含一个 `app/main.py` 文件。由于它位于一个 Python 包（一个包含 `__init__.py` 文件的目录）中，因此它是该包的一个「模块」：`app.main`。
+* 还有一个 `app/dependencies.py` 文件，就像 `app/main.py` 一样，它是一个「模块」：`app.dependencies`。
+* 有一个子目录 `app/routers/` 包含另一个 `__init__.py` 文件，因此它是一个「Python 子包」：`app.routers`。
+* 文件 `app/routers/items.py` 位于 `app/routers/` 包中，因此它是一个子模块：`app.routers.items`。
+* 同样适用于 `app/routers/users.py`，它是另一个子模块：`app.routers.users`。
+* 还有一个子目录 `app/internal/` 包含另一个 `__init__.py` 文件，因此它是又一个「Python 子包」：`app.internal`。
+* `app/internal/admin.py` 是另一个子模块：`app.internal.admin`。
+
+![官方示意图](../assets/42-bigger-applications-official-package.drawio.svg)
+
+带有注释的同一文件结构：
+
+```bash
+.
+├── app                  # 「app」是一个 Python 包
+│   ├── __init__.py      # 这个文件使「app」成为一个 Python 包
+│   ├── main.py          # 「main」模块，例如 import app.main
+│   ├── dependencies.py  # 「dependencies」模块，例如 import app.dependencies
+│   └── routers          # 「routers」是一个「Python 子包」
+│   │   ├── __init__.py  # 使「routers」成为一个「Python 子包」
+│   │   ├── items.py     # 「items」子模块，例如 import app.routers.items
+│   │   └── users.py     # 「users」子模块，例如 import app.routers.users
+│   └── internal         # 「internal」是一个「Python 子包」
+│       ├── __init__.py  # 使「internal」成为一个「Python 子包」
+│       └── admin.py     # 「admin」子模块，例如 import app.internal.admin
+```
+
+### `APIRouter` { #apirouter }
+
+假设专门用于处理用户逻辑的文件是位于 `/app/routers/users.py` 的子模块。
+
+你希望将与用户相关的*路径操作*与其他代码分开，以使其井井有条。
+
+但它仍然是同一 **FastAPI** 应用程序/web API 的一部分（它是同一「Python 包」的一部分）。
+
+你可以使用 `APIRouter` 为该模块创建*路径操作*。
+
+#### 导入 `APIRouter` { #import-apirouter }
+
+你可以导入它并通过与 `FastAPI` 类相同的方式创建一个「实例」：
 
 ```python
-from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
+from fastapi import APIRouter
 
-async def verify_token(x_token: str = Header()):
-    if x_token != "demo-token":
-        raise HTTPException(400, "X-Token 头不正确")
+router = APIRouter()
 
-users = APIRouter(prefix="/users", tags=["users"],
-                  dependencies=[Depends(verify_token)])
-items = APIRouter(prefix="/items", tags=["items"],
-                  dependencies=[Depends(verify_token)])
+@router.get("/users/", tags=["users"])
+async def read_users():
+    return [{"username": "Rick"}, {"username": "Morty"}]
 
-@users.get("/me")
-async def read_me():
-    return {"username": "chenxi"}
+@router.get("/users/me", tags=["users"])
+async def read_user_me():
+    return {"username": "fakecurrentuser"}
 
-@items.get("/")
-async def list_items():
-    return [{"name": "键盘"}]
-
-app = FastAPI()
-app.include_router(users)
-app.include_router(items)
+@router.get("/users/{username}", tags=["users"])
+async def read_user(username: str):
+    return {"username": username}
 ```
+
+#### 使用 `APIRouter` 的*路径操作* { #path-operations-with-apirouter }
+
+然后你可以使用它来声明*路径操作*。
+
+使用方式与 `FastAPI` 类相同：
+
+```python
+from fastapi import APIRouter
+
+router = APIRouter()
+
+@router.get("/users/", tags=["users"])
+async def read_users():
+    return [{"username": "Rick"}, {"username": "Morty"}]
+
+@router.get("/users/me", tags=["users"])
+async def read_user_me():
+    return {"username": "fakecurrentuser"}
+
+@router.get("/users/{username}", tags=["users"])
+async def read_user(username: str):
+    return {"username": username}
+```
+
+你可以将 `APIRouter` 视为一个「迷你 `FastAPI`」类。
+
+所有相同的选项都得到支持。
+
+所有相同的 `parameters`、`responses`、`dependencies`、`tags` 等等。
+
+> **提示：提示**
+>
+>
+> 在此示例中，该变量被命名为 `router`，但你可以根据你的想法自由命名。
+>
+
+我们将在主 `FastAPI` 应用中包含该 `APIRouter`，但首先，让我们来看看依赖项和另一个 `APIRouter`。
+
+### 依赖项 { #dependencies }
+
+我们了解到我们将需要一些在应用程序的好几个地方所使用的依赖项。
+
+因此，我们将它们放在它们自己的 `dependencies` 模块（`app/dependencies.py`）中。
+
+现在我们将使用一个简单的依赖项来读取一个自定义的 `X-Token` 请求首部：
+
+```python
+from typing import Annotated
+
+from fastapi import Header, HTTPException
+
+async def get_token_header(x_token: Annotated[str, Header()]):
+    if x_token != "fake-super-secret-token":
+        raise HTTPException(status_code=400, detail="X-Token header invalid")
+
+async def get_query_token(token: str):
+    if token != "jessica":
+        raise HTTPException(status_code=400, detail="No Jessica token provided")
+```
+
+> **提示：提示**
+>
+>
+> 我们正在使用虚构的请求首部来简化此示例。
+>
+> 但在实际情况下，使用集成的[安全性实用工具](https://fastapi.tiangolo.com/zh/tutorial/security/index/)会得到更好的效果。
+>
+
+### 其他使用 `APIRouter` 的模块 { #another-module-with-apirouter }
+
+假设你在位于 `app/routers/items.py` 的模块中还有专门用于处理应用程序中「项目」的端点。
+
+你具有以下*路径操作*：
+
+* `/items/`
+* `/items/{item_id}`
+
+这和 `app/routers/users.py` 的结构完全相同。
+
+但是我们想变得更聪明并简化一些代码。
+
+我们知道此模块中的所有*路径操作*都有相同的：
+
+* 路径 `prefix`：`/items`。
+* `tags`：（仅有一个 `items` 标签）。
+* 额外的 `responses`。
+* `dependencies`：它们都需要我们创建的 `X-Token` 依赖项。
+
+因此，我们可以将其添加到 `APIRouter` 中，而不是将其添加到每个路径操作中。
+
+```python
+from fastapi import APIRouter, Depends, HTTPException
+
+from ..dependencies import get_token_header
+
+router = APIRouter(
+    prefix="/items",
+    tags=["items"],
+    dependencies=[Depends(get_token_header)],
+    responses={404: {"description": "Not found"}},
+)
+
+fake_items_db = {"plumbus": {"name": "Plumbus"}, "gun": {"name": "Portal Gun"}}
+
+@router.get("/")
+async def read_items():
+    return fake_items_db
+
+@router.get("/{item_id}")
+async def read_item(item_id: str):
+    if item_id not in fake_items_db:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return {"name": fake_items_db[item_id]["name"], "item_id": item_id}
+
+@router.put(
+    "/{item_id}",
+    tags=["custom"],
+    responses={403: {"description": "Operation forbidden"}},
+)
+async def update_item(item_id: str):
+    if item_id != "plumbus":
+        raise HTTPException(
+            status_code=403, detail="You can only update the item: plumbus"
+        )
+    return {"item_id": item_id, "name": "The great Plumbus"}
+```
+
+由于每个*路径操作*的路径都必须以 `/` 开头，例如：
+
+```Python hl_lines="1"
+@router.get("/{item_id}")
+async def read_item(item_id: str): ...
+```
+
+...前缀不能以 `/` 作为结尾。
+
+因此，本例中的前缀为 `/items`。
+
+我们还可以添加一个 `tags` 列表和额外的 `responses`，这些参数将应用于此路由器中包含的所有*路径操作*。
+
+我们可以添加一个 `dependencies` 列表，这些依赖项将被添加到路由器中的所有*路径操作*中，并将针对向它们发起的每个请求执行/解决。
+
+> **提示：提示**
+>
+>
+> 请注意，和[*路径操作装饰器*中的依赖项](https://fastapi.tiangolo.com/zh/tutorial/dependencies/dependencies-in-path-operation-decorators/)很类似，没有值会被传递给你的*路径操作函数*。
+>
+
+最终结果是项目相关的路径现在为：
+
+* `/items/`
+* `/items/{item_id}`
+
+...如我们所愿。
+
+* 它们将被标记为仅包含单个字符串 `"items"` 的标签列表。
+    * 这些「标签」对于自动化交互式文档系统（使用 OpenAPI）特别有用。
+* 所有的路径操作都将包含预定义的 `responses`。
+* 所有的这些*路径操作*都将在自身之前计算/执行 `dependencies` 列表。
+    * 如果你还在一个具体的*路径操作*中声明了依赖项，**它们也会被执行**。
+    * 路由器的依赖项最先执行，然后是[装饰器中的 `dependencies`](https://fastapi.tiangolo.com/zh/tutorial/dependencies/dependencies-in-path-operation-decorators/)，再然后是普通的参数依赖项。
+    * 你还可以添加[具有 `scopes` 的 `Security` 依赖项](https://fastapi.tiangolo.com/zh/tutorial/.advanced/security/oauth2-scopes/)。
+
+> **提示：提示**
+>
+>
+> 在 `APIRouter`中具有 `dependencies` 可以用来，例如，对一整组的*路径操作*要求身份认证。即使这些依赖项并没有分别添加到每个路径操作中。
+>
+
+> **提示：提示**
+>
+>
+> `prefix`、`tags`、`responses` 以及 `dependencies` 参数只是（和其他很多情况一样）**FastAPI** 的一个用于帮助你避免代码重复的功能。
+>
+
+#### 导入依赖项 { #import-the-dependencies }
+
+这些代码位于 `app.routers.items` 模块，`app/routers/items.py` 文件中。
+
+我们需要从 `app.dependencies` 模块即 `app/dependencies.py` 文件中获取依赖函数。
+
+因此，我们通过 `..` 对依赖项使用了相对导入：
+
+```python
+from fastapi import APIRouter, Depends, HTTPException
+
+from ..dependencies import get_token_header
+
+router = APIRouter(
+    prefix="/items",
+    tags=["items"],
+    dependencies=[Depends(get_token_header)],
+    responses={404: {"description": "Not found"}},
+)
+
+fake_items_db = {"plumbus": {"name": "Plumbus"}, "gun": {"name": "Portal Gun"}}
+
+@router.get("/")
+async def read_items():
+    return fake_items_db
+
+@router.get("/{item_id}")
+async def read_item(item_id: str):
+    if item_id not in fake_items_db:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return {"name": fake_items_db[item_id]["name"], "item_id": item_id}
+
+@router.put(
+    "/{item_id}",
+    tags=["custom"],
+    responses={403: {"description": "Operation forbidden"}},
+)
+async def update_item(item_id: str):
+    if item_id != "plumbus":
+        raise HTTPException(
+            status_code=403, detail="You can only update the item: plumbus"
+        )
+    return {"item_id": item_id, "name": "The great Plumbus"}
+```
+
+##### 相对导入如何工作 { #how-relative-imports-work }
+
+> **提示：提示**
+>
+>
+> 如果你完全了解导入的工作原理，请从下面的下一部分继续。
+>
+
+一个单点 `.`，例如：
+
+```Python
+from .dependencies import get_token_header
+```
+
+表示：
+
+* 从该模块（`app/routers/items.py` 文件）所在的同一个包（`app/routers/` 目录）开始...
+* 找到 `dependencies` 模块（一个位于 `app/routers/dependencies.py` 的虚构文件）...
+* 然后从中导入函数 `get_token_header`。
+
+但是该文件并不存在，我们的依赖项位于 `app/dependencies.py` 文件中。
+
+请记住我们的程序/文件结构是怎样的：
+
+![官方示意图](../assets/42-bigger-applications-official-package.drawio.svg)
+
+---
+
+两个点 `..`，例如：
+
+```Python
+from ..dependencies import get_token_header
+```
+
+表示：
+
+* 从该模块（`app/routers/items.py` 文件）所在的同一个包（`app/routers/` 目录）开始...
+* 跳转到其父包（`app/` 目录）...
+* 在该父包中，找到 `dependencies` 模块（位于 `app/dependencies.py` 的文件）...
+* 然后从中导入函数 `get_token_header`。
+
+正常工作了！🎉
+
+---
+
+同样，如果我们使用了三个点 `...`，例如：
+
+```Python
+from ...dependencies import get_token_header
+```
+
+那将意味着：
+
+* 从该模块（`app/routers/items.py` 文件）所在的同一个包（`app/routers/` 目录）开始...
+* 跳转到其父包（`app/` 目录）...
+* 然后跳转到该包的父包（该父包并不存在，`app` 已经是最顶层的包 😱）...
+* 在该父包中，找到 `dependencies` 模块（位于 `app/dependencies.py` 的文件）...
+* 然后从中导入函数 `get_token_header`。
+
+这将引用 `app/` 的往上一级，带有其自己的 `__init__.py` 等文件的某个包。但是我们并没有这个包。因此，这将在我们的示例中引发错误。🚨
+
+但是现在你知道了它的工作原理，因此无论它们多么复杂，你都可以在自己的应用程序中使用相对导入。🤓
+
+#### 添加一些自定义的 `tags`、`responses` 和 `dependencies` { #add-some-custom-tags-responses-and-dependencies }
+
+我们不打算在每个*路径操作*中添加前缀 `/items` 或 `tags=["items"]`，因为我们将它们添加到了 `APIRouter` 中。
+
+但是我们仍然可以添加*更多*将会应用于特定的*路径操作*的 `tags`，以及一些特定于该*路径操作*的额外 `responses`：
+
+```python
+from fastapi import APIRouter, Depends, HTTPException
+
+from ..dependencies import get_token_header
+
+router = APIRouter(
+    prefix="/items",
+    tags=["items"],
+    dependencies=[Depends(get_token_header)],
+    responses={404: {"description": "Not found"}},
+)
+
+fake_items_db = {"plumbus": {"name": "Plumbus"}, "gun": {"name": "Portal Gun"}}
+
+@router.get("/")
+async def read_items():
+    return fake_items_db
+
+@router.get("/{item_id}")
+async def read_item(item_id: str):
+    if item_id not in fake_items_db:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return {"name": fake_items_db[item_id]["name"], "item_id": item_id}
+
+@router.put(
+    "/{item_id}",
+    tags=["custom"],
+    responses={403: {"description": "Operation forbidden"}},
+)
+async def update_item(item_id: str):
+    if item_id != "plumbus":
+        raise HTTPException(
+            status_code=403, detail="You can only update the item: plumbus"
+        )
+    return {"item_id": item_id, "name": "The great Plumbus"}
+```
+
+> **提示：提示**
+>
+>
+> 最后的这个路径操作将包含标签的组合：`["items", "custom"]`。
+>
+> 并且在文档中也会有两个响应，一个用于 `404`，一个用于 `403`。
+>
+
+### `FastAPI` 主体 { #the-main-fastapi }
+
+现在，让我们来看看位于 `app/main.py` 的模块。
+
+在这里你导入并使用 `FastAPI` 类。
+
+这将是你的应用程序中将所有内容联结在一起的主文件。
+
+并且由于你的大部分逻辑现在都存在于其自己的特定模块中，因此主文件的内容将非常简单。
+
+#### 导入 `FastAPI` { #import-fastapi }
+
+你可以像平常一样导入并创建一个 `FastAPI` 类。
+
+我们甚至可以声明[全局依赖项](https://fastapi.tiangolo.com/zh/tutorial/dependencies/global-dependencies/)，它会和每个 `APIRouter` 的依赖项组合在一起：
+
+```python
+from fastapi import Depends, FastAPI
+
+from .dependencies import get_query_token, get_token_header
+from .internal import admin
+from .routers import items, users
+
+app = FastAPI(dependencies=[Depends(get_query_token)])
+
+app.include_router(users.router)
+app.include_router(items.router)
+app.include_router(
+    admin.router,
+    prefix="/admin",
+    tags=["admin"],
+    dependencies=[Depends(get_token_header)],
+    responses={418: {"description": "I'm a teapot"}},
+)
+
+@app.get("/")
+async def root():
+    return {"message": "Hello Bigger Applications!"}
+```
+
+#### 导入 `APIRouter` { #import-the-apirouter }
+
+现在，我们导入具有 `APIRouter` 的其他子模块：
+
+```python
+from fastapi import Depends, FastAPI
+
+from .dependencies import get_query_token, get_token_header
+from .internal import admin
+from .routers import items, users
+
+app = FastAPI(dependencies=[Depends(get_query_token)])
+
+app.include_router(users.router)
+app.include_router(items.router)
+app.include_router(
+    admin.router,
+    prefix="/admin",
+    tags=["admin"],
+    dependencies=[Depends(get_token_header)],
+    responses={418: {"description": "I'm a teapot"}},
+)
+
+@app.get("/")
+async def root():
+    return {"message": "Hello Bigger Applications!"}
+```
+
+由于文件 `app/routers/users.py` 和 `app/routers/items.py` 是同一 Python 包 `app` 一个部分的子模块，因此我们可以使用单个点 `.` 通过「相对导入」来导入它们。
+
+#### 导入是如何工作的 { #how-the-importing-works }
+
+这段代码：
+
+```Python
+from .routers import items, users
+```
+
+表示：
+
+* 从该模块（`app/main.py` 文件）所在的同一个包（`app/` 目录）开始...
+* 寻找 `routers` 子包（位于 `app/routers/` 的目录）...
+* 从该包中，导入子模块 `items` (位于 `app/routers/items.py` 的文件) 以及 `users` (位于 `app/routers/users.py` 的文件)...
+
+`items` 模块将具有一个 `router` 变量（`items.router`）。这与我们在 `app/routers/items.py` 文件中创建的变量相同，它是一个 `APIRouter` 对象。
+
+然后我们对 `users` 模块进行相同的操作。
+
+我们也可以像这样导入它们：
+
+```Python
+from app.routers import items, users
+```
+
+> **注意：注意**
+>
+>
+> 第一个版本是「相对导入」：
+>
+> ```Python
+> from .routers import items, users
+> ```
+>
+> 第二个版本是「绝对导入」：
+>
+> ```Python
+> from app.routers import items, users
+> ```
+>
+> 要了解有关 Python 包和模块的更多信息，请查阅[关于 Modules 的 Python 官方文档](https://docs.python.org/3/tutorial/modules.html)。
+>
+
+#### 避免名称冲突 { #avoid-name-collisions }
+
+我们将直接导入 `items` 子模块，而不是仅导入其 `router` 变量。
+
+这是因为我们在 `users` 子模块中也有另一个名为 `router` 的变量。
+
+如果我们一个接一个地导入，例如：
+
+```Python
+from .routers.items import router
+from .routers.users import router
+```
+
+来自 `users` 的 `router` 将覆盖来自 `items` 中的 `router`，我们将无法同时使用它们。
+
+因此，为了能够在同一个文件中使用它们，我们直接导入子模块：
+
+```python
+from fastapi import Depends, FastAPI
+
+from .dependencies import get_query_token, get_token_header
+from .internal import admin
+from .routers import items, users
+
+app = FastAPI(dependencies=[Depends(get_query_token)])
+
+app.include_router(users.router)
+app.include_router(items.router)
+app.include_router(
+    admin.router,
+    prefix="/admin",
+    tags=["admin"],
+    dependencies=[Depends(get_token_header)],
+    responses={418: {"description": "I'm a teapot"}},
+)
+
+@app.get("/")
+async def root():
+    return {"message": "Hello Bigger Applications!"}
+```
+
+#### 包含 `users` 和 `items` 的 `APIRouter` { #include-the-apirouters-for-users-and-items }
+
+现在，让我们来包含来自 `users` 和 `items` 子模块的 `router`。
+
+```python
+from fastapi import Depends, FastAPI
+
+from .dependencies import get_query_token, get_token_header
+from .internal import admin
+from .routers import items, users
+
+app = FastAPI(dependencies=[Depends(get_query_token)])
+
+app.include_router(users.router)
+app.include_router(items.router)
+app.include_router(
+    admin.router,
+    prefix="/admin",
+    tags=["admin"],
+    dependencies=[Depends(get_token_header)],
+    responses={418: {"description": "I'm a teapot"}},
+)
+
+@app.get("/")
+async def root():
+    return {"message": "Hello Bigger Applications!"}
+```
+
+> **注意：注意**
+>
+>
+> `users.router` 包含了 `app/routers/users.py` 文件中的 `APIRouter`。
+>
+> `items.router` 包含了 `app/routers/items.py` 文件中的 `APIRouter`。
+>
+
+使用 `app.include_router()`，我们可以将每个 `APIRouter` 添加到主 `FastAPI` 应用程序中。
+
+它将包含来自该路由器的所有路由作为其一部分。
+
+> **注意：技术细节**
+>
+>
+> 当在主应用中包含路由器时，FastAPI 会保留原始的 `APIRouter` 及其 `APIRoute` 处于活动状态。
+>
+> 这意味着自定义的 `APIRouter` 和 `APIRoute` 子类在被包含之后仍然能够参与工作。
+>
+
+> **提示：提示**
+>
+>
+> 包含路由器时，你不必担心性能问题。
+>
+> 这被设计为轻量级的，并且避免给每个请求增加开销。
+>
+> 因此，它不会影响性能。⚡
+>
+
+#### 包含一个有自定义 `prefix`、`tags`、`responses` 和 `dependencies` 的 `APIRouter` { #include-an-apirouter-with-a-custom-prefix-tags-responses-and-dependencies }
+
+现在，假设你的组织为你提供了 `app/internal/admin.py` 文件。
+
+它包含一个带有一些由你的组织在多个项目之间共享的管理员*路径操作*的 `APIRouter`。
+
+对于此示例，它将非常简单。但是假设由于它是与组织中的其他项目所共享的，因此我们无法对其进行修改，以及直接在 `APIRouter` 中添加 `prefix`、`dependencies`、`tags` 等：
+
+```python
+from fastapi import APIRouter
+
+router = APIRouter()
+
+@router.post("/")
+async def update_admin():
+    return {"message": "Admin getting schwifty"}
+```
+
+但是我们仍然希望在包含 `APIRouter` 时设置一个自定义的 `prefix`，以便其所有*路径操作*以 `/admin` 开头，我们希望使用本项目已经有的 `dependencies` 保护它，并且我们希望它包含 `tags` 和 `responses`。
+
+我们可以通过将这些参数传递给 `app.include_router()` 来完成所有的声明，而不必修改原始的 `APIRouter`：
+
+```python
+from fastapi import Depends, FastAPI
+
+from .dependencies import get_query_token, get_token_header
+from .internal import admin
+from .routers import items, users
+
+app = FastAPI(dependencies=[Depends(get_query_token)])
+
+app.include_router(users.router)
+app.include_router(items.router)
+app.include_router(
+    admin.router,
+    prefix="/admin",
+    tags=["admin"],
+    dependencies=[Depends(get_token_header)],
+    responses={418: {"description": "I'm a teapot"}},
+)
+
+@app.get("/")
+async def root():
+    return {"message": "Hello Bigger Applications!"}
+```
+
+这样，原始的 `APIRouter` 将保持不变，因此我们仍然可以与组织中的其他项目共享相同的 `app/internal/admin.py` 文件。
+
+结果是在我们的应用程序中，来自 `admin` 模块的每个*路径操作*都将具有：
+
+* `/admin` 前缀 。
+* `admin` 标签。
+* `get_token_header` 依赖项。
+* `418` 响应。 🍵
+
+但这只会影响我们应用中的 `APIRouter`，而不会影响使用它的任何其他代码。
+
+因此，举例来说，其他项目能够以不同的身份认证方法使用相同的 `APIRouter`。
+
+#### 包含一个*路径操作* { #include-a-path-operation }
+
+我们还可以直接将*路径操作*添加到 `FastAPI` 应用中。
+
+这里我们这样做了...只是为了表明我们可以做到🤷：
+
+```python
+from fastapi import Depends, FastAPI
+
+from .dependencies import get_query_token, get_token_header
+from .internal import admin
+from .routers import items, users
+
+app = FastAPI(dependencies=[Depends(get_query_token)])
+
+app.include_router(users.router)
+app.include_router(items.router)
+app.include_router(
+    admin.router,
+    prefix="/admin",
+    tags=["admin"],
+    dependencies=[Depends(get_token_header)],
+    responses={418: {"description": "I'm a teapot"}},
+)
+
+@app.get("/")
+async def root():
+    return {"message": "Hello Bigger Applications!"}
+```
+
+它将与通过 `app.include_router()` 添加的所有其他*路径操作*一起正常运行。
+
+> **注意：非常技术细节**
+>
+>
+> **注意**：这是一个非常技术性的细节，你也许可以**直接跳过**。
+>
+> ---
+>
+> `APIRouter` 并不是「挂载」的，它们并没有和应用程序的其余部分隔离。
+>
+> 这是因为我们希望在 OpenAPI 模式和用户界面中包含它们的*路径操作*。
+>
+> FastAPI 会保留原始的路由器和路径操作处于活动状态，并在处理请求和生成 OpenAPI 时组合路由器的前缀、依赖项、标签、响应以及其他元数据。
+>
+
+### 在 `pyproject.toml` 中配置 `entrypoint` { #configure-the-entrypoint-in-pyproject-toml }
+
+因为你的 FastAPI `app` 对象位于 `app/main.py` 中，你可以在 `pyproject.toml` 中这样配置 `entrypoint`：
+
+```toml
+[tool.fastapi]
+entrypoint = "app.main:app"
+```
+
+等价于像这样导入：
+
+```python
+from app.main import app
+```
+
+这样 `fastapi` 命令就知道到哪里去找到你的应用了。
+
+> **注意：注意**
+>
+>
+> 你也可以把路径传给命令，比如：
+>
+> ```console
+> $ uv run fastapi dev app/main.py
+> ```
+>
+> 但是每次调用 `fastapi` 命令时，你都需要记得传入正确的路径。
+>
+> 另外，其他工具可能找不到它，比如 [VS Code 扩展](https://fastapi.tiangolo.com/zh/tutorial/.editor-support/) 或 [FastAPI Cloud](https://fastapicloud.com)，因此推荐在 `pyproject.toml` 中使用 `entrypoint`。
+>
+
+### 查看自动化的 API 文档 { #check-the-automatic-api-docs }
+
+现在，运行你的应用：
+
+```console
+$ uv run fastapi dev
+
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+```
+
+然后打开位于 [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) 的文档。
+
+你将看到使用了正确路径（和前缀）和正确标签的自动化 API 文档，包括了来自所有子模块的路径：
+
+![官方示意图](../assets/42-bigger-applications-official-image01.png)
+
+### 多次使用不同的 `prefix` 包含同一个路由器 { #include-the-same-router-multiple-times-with-different-prefix }
+
+你也可以在*同一*路由器上使用不同的前缀来多次使用 `.include_router()`。
+
+在有些场景这可能有用，例如以不同的前缀公开同一个的 API，比方说 `/api/v1` 和 `/api/latest`。
+
+这是一个你可能并不真正需要的高级用法，但万一你有需要了就能够用上。
+
+### 在另一个 `APIRouter` 中包含一个 `APIRouter` { #include-an-apirouter-in-another }
+
+与在 `FastAPI` 应用程序中包含 `APIRouter` 的方式相同，你也可以在另一个 `APIRouter` 中包含 `APIRouter`，通过：
+
+```Python
+router.include_router(other_router)
+```
+
+你可以在将 `router` 包含到 `FastAPI` 应用之前或之后执行此操作。FastAPI 仍然会在路由和 OpenAPI 中包含 `other_router` 中的*路径操作*。
+
+同样适用于之后添加到这些路由器的*路径操作*。它们也会通过先前的包含可见。
+
+> **警告：技术细节**
+>
+>
+> 在包含路由器之后，避免直接修改 `router.routes`。FastAPI 将路由器的包含视为「实时」的，因此原始路由器及其路由会继续参与路由和 OpenAPI 生成。
+>
+> 使用文档化的 API（例如路径操作装饰器和 `.include_router()`）来添加路由和路由器。
+>
+> 将 `router.routes` 视为较低层级的路由树，它可以包含路由定义和被包含的路由器；避免把它当作最终路径操作的扁平列表来依赖。
+>
+
+## 增补：标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -72,9 +880,7 @@ app.include_router(users.router)<br>
 </div>
 </div>
 
-![FastAPI 官方文档示意图](../assets/42-bigger-applications-image01.png)
-
-<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/bigger-applications/)（MIT 许可）</small>
+## 增补：一问一答
 
 **问**：拆分按什么标准？
 
@@ -82,41 +888,11 @@ app.include_router(users.router)<br>
 按业务资源，一个 router 管一个资源的全部接口。
 </details>
 
-## 2. 从单文件到分模块的临界点
-
-接口超过十来个、或出现第二类资源（用户、会话、文件）时就该拆。拆分标准按业务资源，不按 HTTP 方法：一个 router 管一个资源的全部接口。官方教程的目录结构可直接借鉴：
-
-```text
-app/
-├── main.py            # 组装：建 app、中间件、include_router
-├── dependencies.py    # get_db、get_current_user 等共享依赖
-├── schemas.py         # 跨模块共用的 Pydantic 模型
-└── routers/
-    ├── auth.py        # /token
-    ├── agent.py       # /agent
-    └── conversations.py
-```
-
-每个 router 文件顶部声明自己的 prefix/tags/dependencies，文件内自洽；main.py 读起来像目录。
-
 **问**：依赖方向应该怎样？
 
 <details><summary>看答案</summary>
 单向：main → routers → dependencies/schemas/models，router 间不互 import。
 </details>
-
-## 3. APIRouter 的四个旋钮
-
-```python
-router = APIRouter(
-    prefix="/conversations",
-    tags=["conversations"],
-    dependencies=[Depends(get_current_user)],   # 整组要登录
-    responses={404: {"description": "会话不存在"}},
-)
-```
-
-prefix 省去重复路径，tags 管文档分组，dependencies 管整组横切逻辑，responses 管整组错误文档。注意 router 级依赖的返回值路由拿不到（它只做校验/拦截）；路由需要当前用户对象时，仍要在参数里声明 `Depends(get_current_user)`——依赖会被缓存，同一请求只执行一次，不用担心重复查库。
 
 **问**：router 级依赖与路由参数依赖重复声明会执行两次吗？
 
@@ -124,39 +900,15 @@ prefix 省去重复路径，tags 管文档分组，dependencies 管整组横切�
 不会，同一请求内依赖结果被缓存。
 </details>
 
-## 4. include_router 的叠加规则
-
-```python
-app.include_router(users)                              # /users/...
-app.include_router(items, prefix="/api/v1")            # /api/v1/items/...
-app.include_router(admin, dependencies=[Depends(require_admin)])
-```
-
-include 时的参数与 router 自带参数叠加：prefix 拼接、dependencies 合并、tags 合并。这让同一套 router 能同时挂新旧版本前缀做灰度迁移。代价是路径来源变多，排查 404 时要把两层 prefix 都算上；团队约定好哪层写什么，别两边都写一半。
-
-## 5. 循环导入怎么避
-
-分模块最常见的坑：router A import router B 的东西，B 又 import A，启动即报错。解法是把共享物下沉：依赖、Schema、模型放独立模块，router 只依赖这些下层模块，互不 import。main.py 在最上层 import 所有 router 组装。依赖方向永远单向：main → routers → dependencies/schemas/models。
-
-## 6. 拆分后测试与文档的变化
-
-文档页按 tags 自动分组，无需额外配置。测试可以只 include 单个 router 建小 app 单测该模块，也可以照旧测完整 app。依赖覆盖（`app.dependency_overrides`，进阶 25 节）在完整 app 上做，替换 get_db 为测试库——拆分不影响这套打法。
-
-## 7. 示例验证点
-
-配套示例在单文件里模拟两个模块（users/items 两个 router，共享令牌校验依赖），验证：带正确 X-Token 两组接口都通；不带或错令牌被 router 级依赖拦下；路径确实带各自 prefix。真拆文件时把两个 router 各挪一个文件即可，代码不变。
-
-## 8. 常见坑
-
-- router 之间互相 import 共享函数，循环导入启动失败——共享物下沉到 dependencies/schemas。
-- prefix 在 router 和 include 两处各写一半，路径拼错查半天。
-- 以为 router 级依赖的返回值能进路由参数——它只做拦截，需要值时路由里再声明一次（有缓存不重复执行）。
-- 按 HTTP 方法拆文件（get.py/post.py），同一资源的接口散落各处。
-
-## 9. 落到 agent-starter
+## 增补：项目对照（agent-starter）
 
 agent-starter 拆分落地方案：`app.py` 瘦身为组装层（建 app、CORS/日志中间件、include 三个 router）；
 `routers/auth.py` 放 `/token`（38 节），`routers/agent.py` 放 `/agent` 并在 router 级挂登录依赖，`routers/conversations.py` 放会话与消息 CRUD（41 节），`dependencies.py` 放 get_db 与 get_current_user，`schemas.py` 放 AgentRequest 等模型，`/health` 留在组装层或单独 system router 且不挂认证。拆的时候先原样搬运、跑通现有测试，再加新接口——重构和新功能别混在一个提交里。
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
