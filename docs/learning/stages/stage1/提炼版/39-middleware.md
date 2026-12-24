@@ -1,13 +1,19 @@
-# 中间件：在每个请求前后插一手（清单 阶段1 39-middleware）
+# 中间件：在每个请求前后插一手
 
-提炼版。官方教程：https://fastapi.tiangolo.com/tutorial/middleware/ 。配套示例：`examples/stage1/39_middleware.py`，详细版见 `../详细版/39-middleware.md`。
+清单：[阶段1 39-middleware](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-## 一句话理解
+官方链接：https://fastapi.tiangolo.com/tutorial/middleware/
 
 中间件是包在所有路由外面的一层：请求进来先过它，响应出去再过它。计时、日志、加响应头这类**每个接口都要做**的事放这里。
 和依赖的区别：依赖是某个路由主动声明的，中间件是全局无条件执行的，连 404 的请求也会经过。
 
-## 核心要点
+## 本节目标
+
+- 能画出中间件洋葱模型并指出 call_next 分界线
+- 会写计时/日志类中间件
+- 能判断中间件与依赖的适用场景
+
+## 核心要点速览
 
 - **洋葱模型**：请求从外层中间件穿到路由，响应再原路穿回。`call_next(request)` 之前是「请求前」，之后是「响应后」。
 - **写法一：装饰器**：`@app.middleware("http")` 装饰一个 `async def f(request, call_next)` 函数，最直观，适合简单逻辑。
@@ -17,7 +23,7 @@
 - **能改请求也能改响应**：响应后可 `response.headers[...] = ...`；请求前可校验并直接返回响应短路掉路由，但认证更推荐用依赖（能进 OpenAPI 文档）。
 - **注意流式响应**：`BaseHTTPMiddleware` 会缓冲响应体，可能破坏流式/SSE 的逐块发送；流式场景用纯 ASGI 中间件或避开这一层。
 
-## 最小例子
+## 最小示例
 
 ```python
 import time
@@ -38,21 +44,39 @@ async def ping():
     return {"pong": True}
 ```
 
-## 和 agent-starter 的关系
-
-agent-starter 接真实模型后，每次 `/agent` 调用耗时和 token 用量都值得记录。
-中间件统一打请求日志（路径、状态码、耗时），不用在每个路由里复制粘贴；排查慢请求时先看 `X-Process-Time`。
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">@app.middleware(&quot;http&quot;)</span><br>
+async def add_process_time_header(request: Request,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;call_next):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;start_time = time.perf_counter()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;response = <span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">await call_next(request)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;process_time = time.perf_counter() - start_time<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">response.headers[&quot;X-Process-Time&quot;]</span> = str(process_time)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return response
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">中间件</b>：官方：每个请求前后都执行的函数，洋葱模型一层</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">call_next</b>：分界线：之前是请求进来、之后是响应出去</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">改响应头</b>：计时、日志、统一头都适合放中间件，约等于 Servlet Filter</span></div>
+</div>
+</div>
 
 ## 自测题
 
 1. 中间件和依赖的适用区别是什么？
+   <details><summary>看答案</summary>
+   中间件全局无条件执行；依赖由路由声明，可进 OpenAPI，适合认证等按需逻辑。
+   </details>
 2. 两个中间件谁先执行？
+   <details><summary>看答案</summary>
+   后添加的在外层，请求时先执行、响应时后执行。
+   </details>
 3. 为什么流式接口要小心 BaseHTTPMiddleware？
+   <details><summary>看答案</summary>
+   它可能缓冲整个响应体，破坏逐块推送。
+   </details>
 
-<details><summary>答案</summary>
+## 总结
 
-1. 中间件全局无条件执行；依赖由路由声明，可进 OpenAPI，适合认证等按需逻辑。
-2. 后添加的在外层，请求时先执行、响应时后执行。
-3. 它可能缓冲整个响应体，破坏逐块推送。
-
-</details>
+一句话：**中间件是洋葱模型，call_next 是进出分界线**。后添加的在外层；能用依赖解决的别上中间件。
