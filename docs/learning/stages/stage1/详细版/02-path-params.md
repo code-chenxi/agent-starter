@@ -1,4 +1,6 @@
-# 路径参数（清单 阶段1 02-path-params） ⭐（12 周计划必学）
+# 路径参数 ⭐
+
+清单：[阶段1 02-path-params](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
 官方链接：https://fastapi.tiangolo.com/tutorial/path-params/
 
@@ -21,7 +23,7 @@
 - **路径参数永远必填**——它在 URL 里，没有就不匹配路由（404），不存在「可选路径参数」的概念，可选就用查询参数。
 - **和 Spring 对照**：`{session_id}` + 参数 ≈ `@GetMapping("/sessions/{id}")` + `@PathVariable`，只是 FastAPI 靠同名自动绑定。
 
-## 类型转换与校验
+## 1. 类型转换与校验
 
 注解写 int，URL 里的 '42' 转成整数 42；写 float、bool、UUID、datetime 也都能转，规则由 Pydantic 负责。
 
@@ -35,7 +37,30 @@ def get_call(call_id: int): ...
 # GET /calls/7 -> call_id == 7 (int); GET /calls/x -> 422
 ```
 
-## 路由顺序的坑
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+@app.get(&quot;/sessions/<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">{session_id}</span>&quot;)<br>
+def get_session(<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">session_id: int</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return {&quot;session_id&quot;: session_id}<br>
+<br>
+@app.get(&quot;/tools/{tool}&quot;)<br>
+def get_tool(<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">tool: ToolName</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return {&quot;tool&quot;: tool.value}
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">{session_id}</b>：路径里的占位段，和函数参数同名对应</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">session_id: int</b>：类型注解即校验：传 abc 转不了 int，直接 422，函数不执行</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">ToolName 枚举</b>：限定合法取值，非法工具名在进函数前被拦下，约等于 Spring 的 @PathVariable + 枚举转换</span></div>
+</div>
+</div>
+
+**问**：GET /sessions/abc 而 session_id: int，会发生什么？
+
+<details><summary>看答案</summary>
+422 校验错误，函数不执行；detail 的 loc 为 ['path','session_id']。
+</details>
+
+## 2. 路由顺序的坑
 
 FastAPI 按装饰器执行顺序逐个匹配，第一条路径模板对上的就用它，哪怕后面有更精确的固定路径。
 
@@ -43,7 +68,13 @@ FastAPI 按装饰器执行顺序逐个匹配，第一条路径模板对上的就
 
 同理 `/items/{item_id}` 与 `/items/{name}` 两条参数路由无法共存区分，先注册的赢。
 
-## 枚举与 path 转换器
+**问**：为什么 /sessions/me 要定义在 /sessions/{session_id} 前面？
+
+<details><summary>看答案</summary>
+路由按注册顺序匹配，me 若先被参数路由吞掉会转 int 失败 422，永远到不了 me 的函数。
+</details>
+
+## 3. 枚举与 path 转换器
 
 枚举类继承 `str, Enum` 后，参数值既是枚举成员又能当字符串比较；`tool.value` 取原始字符串，`tool.name` 取成员名。
 
@@ -57,7 +88,13 @@ def read_file(file_path: str):
     return {'file_path': file_path}  # /files/a/b.txt -> 'a/b.txt'
 ```
 
-## 完整示例
+**问**：路径参数能设默认值变可选吗？
+
+<details><summary>看答案</summary>
+不能；路径段不存在则路由不匹配 404。可选参数用查询参数。
+</details>
+
+## 4. 完整示例
 
 运行 `examples/stage1/02_path_params.py`，它用 TestClient 自测并打印结果，核心片段：
 
@@ -77,34 +114,25 @@ def get_tool(tool: ToolName):
     return {"tool": tool.value}
 ```
 
-## 常见坑
+## 5. 常见坑
 
 - 固定路径写在参数路径后面被吞。
 - 路径参数名与函数参数名不一致导致报错/拿不到值。
 - 以为路径参数可可选，给它写默认值却仍 404。
 - 枚举忘了继承 str，序列化/比较时行为怪异。
 
-## 项目对照（agent-starter）
+## 6. 项目对照（agent-starter）
 
 - 以后 Agent 要支持多会话时，`/sessions/{session_id}/messages` 就是典型路径参数用法。
 - 工具名若放路径里，用 Enum 限定 calc/search 等合法工具，比拿到字符串再查 TOOLS 字典更早拦截非法值。
 - app.py 现在没有路径参数；加「查某次调用记录 /calls/{call_id}」时 call_id 标 int，非法 id 自动 422。
 - ⭐ 项要求落进项目：学完本节后，对照 app.py 找到对应代码行，能讲清它为什么这样写、改错会怎样，才算过关。
 
-## 本章自检
+## 总结
 
-1. GET /sessions/abc 而 session_id: int，会发生什么？
-   <details><summary>看答案</summary>
-   422 校验错误，函数不执行；detail 的 loc 为 ['path','session_id']。
-   </details>
-2. 为什么 /sessions/me 要定义在 /sessions/{session_id} 前面？
-   <details><summary>看答案</summary>
-   路由按注册顺序匹配，me 若先被参数路由吞掉会转 int 失败 422，永远到不了 me 的函数。
-   </details>
-3. 路径参数能设默认值变可选吗？
-   <details><summary>看答案</summary>
-   不能；路径段不存在则路由不匹配 404。可选参数用查询参数。
-   </details>
+一句话：**路径参数靠同名绑定、靠类型注解校验**。固定路径（如 /sessions/me）必须写在参数路径前面，枚举能把非法取值挡在函数外。
+
+## 本章自检
 
 - [ ] 能写 int 路径参数并预判非法值的 422
 - [ ] 知道固定路径优先注册的原因

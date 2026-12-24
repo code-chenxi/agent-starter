@@ -1,10 +1,19 @@
-# 查询参数字符串校验（清单 阶段1 05-query-params-str-validations） ⭐
+# 查询参数字符串校验 ⭐
+
+清单：[阶段1 05-query-params-str-validations](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
 官方链接：https://fastapi.tiangolo.com/tutorial/query-params-str-validations/
 
 光有类型不够：搜索词不能太长、不能全是空格、格式要合规。用 `Annotated[str, Query(...)]` 给查询参数加长度、正则、别名等校验与文档信息。
 
-## 核心要点
+## 本节目标
+
+- 能用 Annotated + Query 写限长校验
+- 知道 pattern 的匹配语义与锚点
+- 会用 alias 处理连字符参数名
+- 会接收列表型查询参数
+
+## 核心要点速览
 
 - **现代写法 `Annotated[str | None, Query(max_length=50)] = None`**：类型和校验规则分开写，默认值仍在等号后。
 - **字符串校验三件套**：`min_length`、`max_length`、`pattern`（正则，旧版叫 regex）；不满足返回 422。
@@ -31,6 +40,25 @@ def list_calls(tag: Annotated[list[str], Query()] = []):
 
 完整可运行示例：`examples/stage1/05_query_params_str_validations.py`（TestClient 自测，直接运行看输出）。
 
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+@app.get(&quot;/search&quot;)<br>
+def search(q: <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">Annotated[str, Query(<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">min_length=1</span>,</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;max_length=50, <span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">pattern=r&quot;^[\w ]+$&quot;</span>)]):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return {&quot;q&quot;: q}<br>
+<br>
+@app.get(&quot;/calls&quot;)<br>
+def list_calls(tag: Annotated[<span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(249,115,22,.16);color:#f97316">list[str]</span>, Query()] = []):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return {&quot;tag&quot;: tag}
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">Annotated + Query</b>：类型和校验规则分开写：str 是类型，Query 里是约束</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">min_length/max_length</b>：长度校验，不满足直接 422，约等于 Bean Validation 的 @Size</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">pattern</b>：正则校验，只允许字母数字下划线和空格</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #f97316;border-radius:5px;margin-top:4px;background:rgba(249,115,22,.25)"></span><span><b style="color:#f97316">list[str]</b>：同名参数重复传 ?tag=a&tag=b，自动收成列表</span></div>
+</div>
+</div>
+
 ## 项目对照（agent-starter）
 
 - Agent 历史搜索接口的 keyword 应限长（如 max_length=100），防止超长查询打爆日志/数据库。
@@ -51,3 +79,7 @@ def list_calls(tag: Annotated[list[str], Query()] = []):
    <details><summary>看答案</summary>
    Annotated[list[str], Query()]，得到 ['a','b']。
    </details>
+
+## 总结
+
+一句话：**字符串校验用 Annotated + Query 声明**。长度、正则不满足直接 422，列表参数靠同名重复传。

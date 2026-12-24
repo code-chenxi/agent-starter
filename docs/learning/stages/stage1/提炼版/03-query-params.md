@@ -1,10 +1,19 @@
-# 查询参数（清单 阶段1 03-query-params） ⭐
+# 查询参数 ⭐
+
+清单：[阶段1 03-query-params](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
 官方链接：https://fastapi.tiangolo.com/tutorial/query-params/
 
 URL 问号后面的 `?limit=10&offset=0` 就是查询参数。函数参数只要不在路径模板里、又是简单类型，FastAPI 自动把它当查询参数。
 
-## 核心要点
+## 本节目标
+
+- 能区分路径/查询/请求体参数的判定规则
+- 能写可选与必填查询参数并预判 422
+- 知道 bool 查询参数的解析范围
+- 能为列表接口设计分页查询参数
+
+## 核心要点速览
 
 - **不在路径里的简单类型参数 = 查询参数**：`def list_calls(limit: int = 10)` 对应 `?limit=10`，不用任何装饰器标注。
 - **有默认值 = 可选，没默认值 = 必填**：必填查询参数缺失返回 422；`str | None = None` 是可选且可为空的惯用写法。
@@ -24,6 +33,20 @@ def list_messages(session_id: int, limit: int = 10, keyword: str | None = None):
 ```
 
 完整可运行示例：`examples/stage1/03_query_params.py`（TestClient 自测，直接运行看输出）。
+
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+@app.get(&quot;/sessions/{session_id}/messages&quot;)<br>
+def list_messages(<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">session_id: int</span>, <span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">limit: int = 10</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">keyword: str | None = None</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return {&quot;session_id&quot;: session_id, &quot;limit&quot;: limit}
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">无默认值</b>：不在路径里又没默认值 = 必填查询参数，缺了 422</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">limit = 10</b>：有默认值 = 可选，不传用 10，传了自动转 int</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">str | None = None</b>：可选且可空，约等于 Spring @RequestParam(required=false)</span></div>
+</div>
+</div>
 
 ## 项目对照（agent-starter）
 
@@ -45,3 +68,7 @@ def list_messages(session_id: int, limit: int = 10, keyword: str | None = None):
    <details><summary>看答案</summary>
    查询参数；路径用于定位资源本身。
    </details>
+
+## 总结
+
+一句话：**不在路径里、又是简单类型的参数就是查询参数**。有默认值可选、没默认值必填，`str | None = None` 是可选可空的标准写法。
