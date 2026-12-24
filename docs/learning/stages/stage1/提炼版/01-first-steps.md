@@ -25,6 +25,15 @@
 
 </details>
 
+**增补：安装 FastAPI 技能（AI Agent 技能）。** 装完 FastAPI 后在项目目录运行：
+
+```powershell
+uvx library-skills --copy
+Test-Path .agents\skills\fastapi
+```
+
+`--copy` 绕开 Windows 符号链接权限坑，`Test-Path` 返回 `True` 即装好。排障见[参考文档](https://code-chenxi.github.io/agent-starter/docs/learning/reference/windows-fastapi-setup/02-fastapi-skills-install-troubleshoot-windows.html)。
+
 ## 最小示例
 
 ```python
