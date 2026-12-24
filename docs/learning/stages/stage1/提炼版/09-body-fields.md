@@ -1,10 +1,19 @@
-# 请求体字段 Field（清单 阶段1 09-body-fields） ⭐
+# 请求体字段 Field ⭐
+
+清单：[阶段1 09-body-fields](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
 官方链接：https://fastapi.tiangolo.com/tutorial/body-fields/
 
 `Field()` 是模型字段的控制台：默认值、长度/数值约束、描述、示例、别名全在这里。app.py 的 text 限长就是它。
 
-## 核心要点
+## 本节目标
+
+- 能用 Field 写约束+描述+示例
+- 知道必填的三种写法
+- 会用 default_factory 处理可变默认值
+- 知道 alias 与 populate_by_name 的配合
+
+## 核心要点速览
 
 - **`Field(default, ...)` 第一个参数是默认值**；必填字段用 `Field(...)`（省略号表示必填）或干脆不写 Field。
 - **字符串约束**：`Field(min_length=1, max_length=500)`；数值约束 gt/ge/lt/le 与 Path/Query 完全一致。
@@ -28,6 +37,22 @@ class AgentRequest(BaseModel):
 
 完整可运行示例：`examples/stage1/09_body_fields.py`（TestClient 自测，直接运行看输出）。
 
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+class AgentRequest(BaseModel):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;text: str = <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">Field(min_length=1, max_length=500</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">description=&quot;用户输入&quot;</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;temperature: float = <span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">Field(0.7, ge=0, le=2)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;tags: list[str] = Field(<span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(249,115,22,.16);color:#f97316">default_factory=list</span>)
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">Field 约束</b>：字段级校验：长度范围不满足 422，约等于 @Size/@Length</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">description</b>：写进 OpenAPI 文档，/docs 里直接能看到字段说明</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">默认值+范围</b>：第一个位置参数是默认值，ge/le 是取值范围</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #f97316;border-radius:5px;margin-top:4px;background:rgba(249,115,22,.25)"></span><span><b style="color:#f97316">default_factory</b>：可变默认值必须用工厂函数，每实例一份新列表，避免共享</span></div>
+</div>
+</div>
+
 ## 项目对照（agent-starter）
 
 - app.py 已用 Field(min_length=1, max_length=500) 限 text，再加 description/examples 后 /docs 更友好。
@@ -48,3 +73,7 @@ class AgentRequest(BaseModel):
    <details><summary>看答案</summary>
    进 OpenAPI 文档，/docs 展示并可填充试调。
    </details>
+
+## 总结
+
+一句话：**Field 把默认值、校验、文档说明写在字段声明处**。可变默认值用 default_factory，永远别写 = []。

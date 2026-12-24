@@ -1,10 +1,19 @@
-# 教程总览（清单 阶段1 00-tutorial）
+# 教程总览
+
+清单：[阶段1 00-tutorial](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
 官方链接：https://fastapi.tiangolo.com/tutorial/tutorial/
 
 这一节没有新语法，是官方教程的地图：告诉你教程按什么顺序展开、每节默认你已会什么、以及怎么用自带文档页边学边试。
 
-## 核心要点
+## 本节目标
+
+- 能说出 /docs、/redoc、/openapi.json 的区别
+- 知道教程顺序与本清单编号的对应关系
+- 知道 ⭐ 与非 ⭐ 的学法差异
+- 遇到写法对不上时先查官网而非旧博客
+
+## 核心要点速览
 
 - **官方教程（tutorial）是主线，进阶（advanced）在其后**：先把 tutorial 51 节按序过完，再碰 advanced。
 - **教程默认你会 Python 类型注解**：`def f(x: int) -> str` 这种写法贯穿全程，不熟先补阶段 0 的 0.2。
@@ -29,6 +38,21 @@ def health() -> dict:
 
 完整可运行示例：`examples/stage1/00_tutorial.py`（TestClient 自测，直接运行看输出）。
 
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+app = FastAPI(<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">title=&quot;Mock Agent&quot;</span>)<br>
+<br>
+<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">@app.get(&quot;/health&quot;)</span><br>
+def health() -&gt; dict:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return <span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">{&quot;status&quot;: &quot;ok&quot;}</span>
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">title</b>：显示在 /docs 文档页顶部，纯文档元数据，不影响路由</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">@app.get</b>：装饰器注册路由，约等于 Spring 的 @GetMapping</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">return dict</b>：自动转 JSON，同时生成 OpenAPI 响应描述</span></div>
+</div>
+</div>
+
 ## 项目对照（agent-starter）
 
 - agent-starter 的 app.py 已经能开 /docs：AgentRequest 的字段、/agent 的请求体结构都是自动生成的。
@@ -49,3 +73,7 @@ def health() -> dict:
    <details><summary>看答案</summary>
    先 tutorial 主线，后 advanced；advanced 假设你已掌握 tutorial。
    </details>
+
+## 总结
+
+一句话：**教程按「参数从哪来」组织，文档三件套（/docs、/redoc、/openapi.json）是随身查证工具**。学每节先看官方页、再跑配套示例、最后对照 agent-starter。
