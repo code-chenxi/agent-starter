@@ -2,7 +2,7 @@
 
 清单：[阶段1 25-path-operation-configuration](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/path-operation-configuration/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/path-operation-configuration/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 文档质量就是对接效率：summary 写人话、description 写清边界与错误情况，比事后补 wiki 可靠。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 *路径操作装饰器*支持多种配置参数。
 
@@ -284,7 +280,7 @@ API 文档会把该路径操作标记为弃用：
 
 通过传递参数给*路径操作装饰器*，即可轻松地配置*路径操作*、添加元数据。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -302,7 +298,7 @@ def read_items():<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：summary 与 description 分工是什么？
 
@@ -322,14 +318,14 @@ summary 是列表里的短标题，description 是展开后的长说明。
 不能，只是不进文档，知道路径的人照样能调，鉴权要另做。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 给 `/health`、`/agent` 补 tags 与中文 summary/description，`/docs` 打开即可演示与自测。
 - 接口增长后按域分组：agent（对话）、tools（工具清单）、sessions（会话）、admin（管理）；admin 组接口考虑隐藏或加鉴权。
 - 旧接口迁移先 deprecated 后删除，summary 里写明替代路径。
 - 文档写清错误情况：`/agent` 的 description 应列明三类 422 的 code（24 节），调用方照文档写分支。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

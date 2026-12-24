@@ -2,7 +2,7 @@
 
 清单：[阶段1 21-request-form-models](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/request-form-models/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/request-form-models/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 嵌套模型在表单里基本用不了：表单是扁平键值，需要嵌套就改 JSON。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 你可以在 FastAPI 中使用 **Pydantic 模型**声明**表单字段**。
 
@@ -297,7 +293,7 @@ async def create_profile(profile: Annotated[Profile, Form()], avatar: UploadFile
 
 你可以使用 Pydantic 模型在 FastAPI 中声明表单字段。😎
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -317,7 +313,7 @@ def feedback(form: <span style="border:2.5px dashed #a855f7;border-radius:7px;pa
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：表单模型和 JSON 请求体模型，声明写法差在哪？
 
@@ -337,13 +333,13 @@ def feedback(form: <span style="border:2.5px dashed #a855f7;border-radius:7px;pa
 基本不能，表单编码是扁平键值，没有嵌套结构，复杂数据改 JSON。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 将来登录接口用 `LoginForm`（username/password/remember）收表单，校验集中一处。
 - 若做无 JS 调试页，表单模型可复用 `AgentRequest` 的长度与去空白规则，避免 JSON 与表单两套标准漂移。
 - 判断标准：字段 ≤3 个且不复用，散写 `Form()` 更直白；字段多、要复用、要单测校验逻辑，就上模型。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

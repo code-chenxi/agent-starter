@@ -25,7 +25,7 @@
 
 </details>
 
-**增补：安装 FastAPI 技能（AI Agent 技能）。** 装完 FastAPI 后在项目目录运行：
+**安装 FastAPI 技能（AI Agent 技能）。** 装完 FastAPI 后在项目目录运行：
 
 ```powershell
 uvx library-skills --copy
@@ -80,7 +80,7 @@ def echo() -&gt; dict:<br>
 - 以后拆 APIRouter（阶段1 第42节）时，装饰器从 @app 变成 @router，原理不变。
 - 函数名 health/agent 不影响路由，只影响 /docs 里的 operationId 和日志可读性，起名要有意义。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. `uvicorn app:app` 两个 app 分别指什么？
    <details><summary>看答案</summary>
@@ -95,7 +95,7 @@ def echo() -&gt; dict:<br>
    能，各写一个函数分别用 @app.get / @app.post 装饰即可。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上建 main.py 写官方最小示例，fastapi dev 跑起来，浏览器开 127.0.0.1:8000 和 /docs。
 2. 把函数名改掉、再把路径改掉，分别看路径变不变。

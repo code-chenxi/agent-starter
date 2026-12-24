@@ -77,7 +77,7 @@ def read_query_check(fixed: Annotated[bool,<br>
 - 模型配置、工具注册表这类带配置的对象，适合构造时注入配置、调用时处理请求。
 - 注意状态类依赖的测试隔离：计数跨用例残留，测试里要重置或新建实例。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 类作依赖时注入的是什么，参数从哪来？
    <details><summary>看答案</summary>
@@ -92,7 +92,7 @@ def read_query_check(fixed: Annotated[bool,<br>
    每进程一份计数，总限额被放大且不准确，正式版要用共享存储。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

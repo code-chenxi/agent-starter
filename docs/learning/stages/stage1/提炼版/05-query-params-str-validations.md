@@ -67,7 +67,7 @@ def list_calls(tag: Annotated[<span style="border:2.5px dashed #f97316;border-ra
 - 工具名过滤参数若用查询参数，可用 pattern 限定字符集，或更推荐 Enum（第2节思路）。
 - app.py 的 text 限长用的是 Field（请求体版），Query 是查询参数版，规则参数名一致、学一套通两处。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. Annotated 里 Query 的位置和默认值位置分别是？
    <details><summary>看答案</summary>
@@ -82,7 +82,7 @@ def list_calls(tag: Annotated[<span style="border:2.5px dashed #f97316;border-ra
    Annotated[list[str], Query()]，得到 ['a','b']。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

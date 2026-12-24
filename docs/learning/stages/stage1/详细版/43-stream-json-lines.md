@@ -2,7 +2,7 @@
 
 清单：[阶段1 43-stream-json-lines](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/stream-json-lines/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/stream-json-lines/（MIT 许可）
 
 ## 本节目标
 
@@ -23,10 +23,6 @@
 - **适合机器消费**：JSON Lines 是给程序读的（httpx、fetch 流式读取）；浏览器原生 EventSource 读的是下一节的 SSE 格式。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 当你想以“流”的方式发送一系列数据时，可以使用 JSON Lines。
 
@@ -286,7 +282,7 @@ def stream_items_no_async_no_annotation():
 
 FastAPI 还对 Server-Sent Events（SSE）提供一等支持，它们与此非常相似，但有一些额外细节。你可以在下一章了解更多：[服务器发送事件（SSE）](https://fastapi.tiangolo.com/zh/tutorial/server-sent-events/)。🤓
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -303,7 +299,7 @@ async def stream_agent(req: AgentRequest) -&gt; <span style="border:2.5px dashed
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：yield 路由为什么状态码改不了？
 
@@ -323,12 +319,12 @@ async def stream_agent(req: AgentRequest) -&gt; <span style="border:2.5px dashed
 中间件与反向代理的响应缓冲。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 agent-starter 流式落地方案：新增 `POST /agent/stream`，事件模型统一为带 `type` 字段的联合类型——`text`（文本片段）、
 `tool_call`（工具名与参数）、`tool_result`（执行结果）、`done`（含 token 用量）、`error`（失败原因）。mock 阶段先用假分片验证前端打字机效果，接真实模型时把上游流式接口的 chunk 转成本地事件模型，接口形状不变。落库（41 节）在流结束时一次性存完整回复，断开则存已产出部分并标记中断。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

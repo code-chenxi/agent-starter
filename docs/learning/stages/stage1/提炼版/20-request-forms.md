@@ -60,7 +60,7 @@ def login(username: Annotated[str, <span style="border:2.5px dashed #3b82f6;bord
 - 类比 Spring：`@ModelAttribute` 绑表单、`@RequestBody` 绑 JSON，FastAPI 的 `Form()` 对应前者。
 - 表单字段多起来就该升级成表单模型（下一节 21），别在函数签名里堆十几个 `Form()`。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 表单接口用 `json=` 发送会怎样，为什么？
    <details><summary>看答案</summary>
@@ -75,7 +75,7 @@ def login(username: Annotated[str, <span style="border:2.5px dashed #3b82f6;bord
    JSON 支持嵌套结构与明确类型，表单只有扁平字符串键值。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

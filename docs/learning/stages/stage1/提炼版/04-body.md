@@ -65,7 +65,7 @@ def agent(<span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px
 - ToolCall 模型校验 mock_llm 的输出，说明 BaseModel 不只校验 HTTP 请求，任何 dict 都能 model_validate。
 - 以后加 temperature、max_tokens 等生成参数，就往 AgentRequest 加带默认值的字段，老调用方不受影响。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 请求体缺必填字段返回什么？
    <details><summary>看答案</summary>
@@ -80,7 +80,7 @@ def agent(<span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px
    被 Pydantic 转换为 9.9 通过校验（宽松模式）。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

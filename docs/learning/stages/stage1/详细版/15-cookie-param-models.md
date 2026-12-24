@@ -2,7 +2,7 @@
 
 清单：[阶段1 15-cookie-param-models](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/cookie-param-models/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/cookie-param-models/（MIT 许可）
 
 ## 本节目标
 
@@ -20,10 +20,6 @@
 - **与查询模型的区别只有来源**：Query() 换 Cookie()，其余写法、校验、文档生成一致。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 如果你有一组相关的 **cookie**，你可以创建一个 **Pydantic 模型**来声明它们。🍪
 
@@ -163,7 +159,7 @@ async def read_items(preferences: Annotated[Preferences | None, Cookie()] = None
 
 你可以使用 **Pydantic 模型**在 **FastAPI** 中声明 <dfn title="临走前再吃一块小饼干吧。🍪">**cookie**</dfn>。😎
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -183,7 +179,7 @@ def me(cookies: <span style="border:2.5px dashed #a855f7;border-radius:7px;paddi
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：Cookie 模型怎么注入？
 
@@ -203,13 +199,13 @@ Annotated[模型类, Cookie()]。
 只有来源标注不同（Cookie() vs Query()），其余同构。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 网页版 Agent 的会话、主题、语言三个 Cookie 收成 SessionCookies 模型，各接口统一注入。
 - 切记别对 Cookie 模型开 extra='forbid'，浏览器杂 Cookie 会误伤。
 - 模型字段给默认值，匿名访问（无 Cookie）也能正常走默认主题/语言。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

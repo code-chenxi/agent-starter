@@ -2,7 +2,7 @@
 
 清单：[阶段1 11-schema-extra-example](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/schema-extra-example/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/schema-extra-example/（MIT 许可）
 
 ## 本节目标
 
@@ -22,10 +22,6 @@
 - **敏感数据别进示例**：示例会出现在公开的 openapi.json 里，不要放真密钥、真用户数据。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 你可以为你的应用将接收的数据声明示例。
 
@@ -401,7 +397,7 @@ OpenAPI 还在规范的其他部分添加了 `example` 和 `examples` 字段：
 
 简而言之，**升级到 FastAPI 0.99.0 或更高版本**，一切会更**简单、一致、直观**，你也不必了解这些历史细节。😎
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -418,7 +414,7 @@ class AgentRequest(BaseModel):<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：模型级示例写在哪？
 
@@ -438,13 +434,13 @@ model_config 的 json_schema_extra={'examples': [完整对象]}。
 参数的 openapi_examples，可命名并加 summary/description。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 给 AgentRequest 配 calc 示例后，/docs 试调零门槛，演示项目时直接点。
 - 以后工具参数模型各配一个示例，等于给每个工具写了最小用法说明。
 - 示例数据用假数据：text 用 calc 表达式，别把真实对话粘进去。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

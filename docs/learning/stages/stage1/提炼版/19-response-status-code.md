@@ -66,7 +66,7 @@ def peek_task(task_id: int, <span style="border:2.5px dashed #22c55e;border-radi
 - 工具执行失败目前抛 422；要区分「模型输出不合法」（422）与「工具内部崩了」（500 或业务码），状态码就是分界线。
 - 类比 Spring：`@ResponseStatus(HttpStatus.CREATED)` 或返回 `ResponseEntity`，FastAPI 的 `status_code=` 是前者，注入 `Response` 近似后者。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 创建资源成功为什么不用默认的 200？
    <details><summary>看答案</summary>
@@ -81,7 +81,7 @@ def peek_task(task_id: int, <span style="border:2.5px dashed #22c55e;border-radi
    注入 `Response` 参数，改 `response.status_code` 后照常 `return` 数据。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

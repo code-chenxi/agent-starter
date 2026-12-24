@@ -2,7 +2,7 @@
 
 清单：[阶段1 05-query-params-str-validations](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/query-params-str-validations/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/query-params-str-validations/（MIT 许可）
 
 ## 本节目标
 
@@ -24,10 +24,6 @@
 - **校验写在参数声明处而非函数体里**：非法请求在进函数前就被 422 挡掉，函数只处理合法数据。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 **FastAPI** 允许你为参数声明额外的信息和校验。
 
@@ -815,7 +811,7 @@ async def read_items(
 
 参阅下一章节，了解如何为其他类型（例如数值）声明校验。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -836,7 +832,7 @@ def list_calls(tag: Annotated[<span style="border:2.5px dashed #f97316;border-ra
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：Annotated 里 Query 的位置和默认值位置分别是？
 
@@ -856,14 +852,14 @@ Query(alias='item-query')，函数内仍用合法变量名。
 Annotated[list[str], Query()]，得到 ['a','b']。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - Agent 历史搜索接口的 keyword 应限长（如 max_length=100），防止超长查询打爆日志/数据库。
 - 工具名过滤参数若用查询参数，可用 pattern 限定字符集，或更推荐 Enum（第2节思路）。
 - app.py 的 text 限长用的是 Field（请求体版），Query 是查询参数版，规则参数名一致、学一套通两处。
 - ⭐ 项要求落进项目：学完本节后，对照 app.py 找到对应代码行，能讲清它为什么这样写、改错会怎样，才算过关。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
