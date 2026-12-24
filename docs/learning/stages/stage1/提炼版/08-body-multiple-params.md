@@ -2,7 +2,7 @@
 
 清单：[阶段1 08-body-multiple-params](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/body-multiple-params/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/body-multiple-params/
 
 一个请求体里塞多个模型、或模型加单个标量时，FastAPI 默认把每个参数当请求体的一个键。用 `Body()` 控制嵌入方式与单值接收。
 
@@ -14,6 +14,8 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **多个模型参数时，每个参数名成为请求体的键**：`def f(a: ModelA, b: ModelB)` 期望 `{"a": {...}, "b": {...}}`。
 - **单个模型默认不嵌入**：`def f(req: AgentRequest)` 期望请求体直接是字段对象，而不是 `{"req": {...}}`。
 - **想让单模型也嵌入用 `Body(embed=True)`**：`Annotated[AgentRequest, Body(embed=True)]` 后请求体要带参数名键。
@@ -21,6 +23,8 @@
 - **Body() 同样带校验与文档参数**：gt/ge、examples、description 与 Query/Field 一致。
 - **路径、查询、请求体多参数可任意组合**，判定规则不变：模型/Body 标注进请求体，简单类型默认进查询。
 - **设计建议**：对外接口优先单模型不嵌入（调用方少套一层）；多模型场景多见于内部接口或批量操作。
+
+</details>
 
 ## 最小示例
 
@@ -57,7 +61,7 @@ def run(<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6
 - 只加一个标量开关（如 stream: bool）时，用 Body() 标注它进请求体，避免被当查询参数。
 - 更常见做法是把标量直接加进 AgentRequest 字段，结构更扁平；多参数是备选不是首选。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 两个模型参数时请求体长什么样？
    <details><summary>看答案</summary>
@@ -71,6 +75,11 @@ def run(<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6
    <details><summary>看答案</summary>
    Annotated[int, Body()]，否则会被当查询参数。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
