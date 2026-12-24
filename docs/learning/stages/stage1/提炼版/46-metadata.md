@@ -2,10 +2,7 @@
 
 清单：[阶段1 46-metadata](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/metadata/
-
-`FastAPI(...)` 的参数决定 OpenAPI 文档的门面：标题、描述、版本、联系方式，以及 `/docs`、`/redoc`、`/openapi.json` 三个地址的开关。
-文档是给调用方看的合同，元数据写全能省大量沟通；生产环境则要考虑是否关掉文档入口。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/metadata/
 
 ## 本节目标
 
@@ -15,6 +12,8 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **title/version 必写**：`FastAPI(title="Agent API", version="0.1.0")`，显示在文档页顶部并写入 OpenAPI 的 info 段。
 - **description 支持 Markdown**：长描述用 Markdown 写清认证方式、限流、错误码约定，文档页直接渲染。
 - **summary 一句话定位**：`summary` 是短句版介绍，与长 description 并存，工具生成客户端时也会用到。
@@ -23,6 +22,8 @@
 - **文档地址可改可关**：`docs_url="/api-docs"` 改路径；`docs_url=None, redoc_url=None, openapi_url=None` 全关，生产环境防接口结构裸奔。
 - **路由级 summary/description**：每个路由可写 `summary`、`description`、`deprecated=True`，文档里逐接口说明，废弃接口有醒目标记。
 - **openapi.json 是机器合同**：前端代码生成、接口测试、网关导入都吃这份 JSON；元数据质量直接影响生成物质量。
+
+</details>
 
 ## 最小示例
 
@@ -65,7 +66,7 @@ app = FastAPI(<br>
 </div>
 </div>
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 生产环境为什么常关 docs？
    <details><summary>看答案</summary>
@@ -79,6 +80,11 @@ app = FastAPI(<br>
    <details><summary>看答案</summary>
    文档中标记接口已废弃，提醒调用方迁移。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
