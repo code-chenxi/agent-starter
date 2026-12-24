@@ -1,13 +1,19 @@
-# 调试：断点、日志与定位问题的方法（清单 阶段1 50-debugging）
+# 调试：断点、日志与定位问题的方法
 
-提炼版。官方教程：https://fastapi.tiangolo.com/tutorial/debugging/ 。配套示例：`examples/stage1/50_debugging.py`，详细版见 `../详细版/50-debugging.md`。
+清单：[阶段1 50-debugging](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-## 一句话理解
+官方链接：https://fastapi.tiangolo.com/tutorial/debugging/
 
 接口不对时别靠猜。调试三件套：**看状态码与 detail、打日志、下断点**。FastAPI 的校验错误和异常信息本身就写得很清楚，先读它。
 本节讲本地调试流程：uvicorn 热重载、breakpoint()、IDE 断点、TestClient 复现，以及哪些调试手段不能带上生产。
 
-## 核心要点
+## 本节目标
+
+- 能按状态码分诊问题在哪一环
+- 会用 breakpoint/IDE 断点调试
+- 会写分级结构化日志定位线上问题
+
+## 核心要点速览
 
 - **先读错误响应**：422 的 detail 精确指出哪个字段什么问题；500 看服务端 traceback 最后一行。多数问题读完就定位了。
 - **uvicorn --reload 开发**：`uvicorn app:app --reload` 改代码自动重启；生产环境绝不用 reload（性能与稳定性）。
@@ -18,7 +24,7 @@
 - **raise_server_exceptions=False**：想看 500 响应长什么样时关掉异常直抛；平时保持默认让 traceback 直接暴露。
 - **文档页在线试调**：`/docs` 里直接发请求看真实响应与校验提示，排查参数形状问题最快。
 
-## 最小例子
+## 最小示例
 
 ```python
 import logging
@@ -36,21 +42,38 @@ async def agent(payload: dict):
     return {"echo": text}
 ```
 
-## 和 agent-starter 的关系
-
-agent-starter 调试习惯：接口异常先看 detail 与 traceback；逻辑不对在工具执行处下断点看模型给的参数；
-复现后补一条回归测试进 tests/test_app.py。模型输出不稳定类问题靠日志记录原始输出，事后回放分析。
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+import logging<br>
+logger = logging.getLogger(__name__)<br>
+<br>
+@app.post(&quot;/agent&quot;)<br>
+def agent(req: AgentRequest):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">logger.info(&quot;agent 调用开始 text=%s&quot;, req.text)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">breakpoint()</span>  # 断在这里看变量<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return run(req)
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">结构化日志</b>：官方：日志带上下文，线上不用断点靠它定位</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">breakpoint()</b>：代码里埋断点，IDE 里也能打，停下看变量和调用栈</span></div>
+</div>
+</div>
 
 ## 自测题
 
 1. 422 响应先看哪里？
+   <details><summary>看答案</summary>
+   detail 数组，指出字段位置与错误原因。
+   </details>
 2. breakpoint() 进 pdb 后常用命令？
+   <details><summary>看答案</summary>
+   n 下一行、s 步入、p 变量、c 继续。
+   </details>
 3. 为什么生产不用 --reload？
+   <details><summary>看答案</summary>
+   文件监听开销与自动重启风险，生产用多 worker 稳定运行。
+   </details>
 
-<details><summary>答案</summary>
+## 总结
 
-1. detail 数组，指出字段位置与错误原因。
-2. n 下一行、s 步入、p 变量、c 继续。
-3. 文件监听开销与自动重启风险，生产用多 worker 稳定运行。
-
-</details>
+一句话：**先按状态码分诊（404 匹配/422 校验/500 函数），再断点或日志定位**。最小复现转成测试防回归。
