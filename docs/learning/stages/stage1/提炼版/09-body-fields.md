@@ -2,9 +2,7 @@
 
 清单：[阶段1 09-body-fields](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/body-fields/
-
-`Field()` 是模型字段的控制台：默认值、长度/数值约束、描述、示例、别名全在这里。app.py 的 text 限长就是它。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/body-fields/
 
 ## 本节目标
 
@@ -15,6 +13,8 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **`Field(default, ...)` 第一个参数是默认值**；必填字段用 `Field(...)`（省略号表示必填）或干脆不写 Field。
 - **字符串约束**：`Field(min_length=1, max_length=500)`；数值约束 gt/ge/lt/le 与 Path/Query 完全一致。
 - **`description` 进文档**：写清字段含义、单位、取值说明，/docs 自动展示，是给调用方的说明书。
@@ -23,6 +23,8 @@
 - **别名 alias**：JSON 键想用 `user-name` 或驼峰时 `Field(alias='userName')`，配 populate_by_name 允许两种写法。
 - **deprecated=True** 标记字段弃用；**exclude** 等序列化选项也在 Field 里控制。
 - **Field 与 Query/Path 同构**：学会一套约束参数名，三处通用，这是 FastAPI 声明式校验的核心设计。
+
+</details>
 
 ## 最小示例
 
@@ -59,7 +61,7 @@ class AgentRequest(BaseModel):<br>
 - ToolCall.args 的 default_factory=dict 是标准写法，千万别写 args: dict = {}（共享可变默认值）。
 - 以后加 max_tokens 用 Field(1024, ge=1, le=8192)，把成本上限写进校验层。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. Field(...) 里的省略号表示什么？
    <details><summary>看答案</summary>
@@ -73,6 +75,11 @@ class AgentRequest(BaseModel):<br>
    <details><summary>看答案</summary>
    进 OpenAPI 文档，/docs 展示并可填充试调。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
