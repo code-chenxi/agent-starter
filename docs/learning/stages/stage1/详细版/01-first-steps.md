@@ -6,11 +6,11 @@
 
 ## 本节目标
 
-- 能在 Windows 上用 uv 装好 FastAPI 并用 uv run fastapi dev 跑起官方最小示例
-- 能独立写出最小应用并用 TestClient 调通
-- 能解释 uvicorn app:app 的含义
-- 知道返回值自动转 JSON 的规则
-- 能按状态码判断问题出在匹配/校验/函数哪一环
+- 能在 Windows 上用 uv 装好 FastAPI 并用 `uv run fastapi dev` 跑起官方最小示例
+- 能装 FastAPI 技能并验证
+- 知道 `@app.get` 路径操作装饰器与函数的对应关系
+- 能在浏览器查看 `/`、`/docs`、`/redoc` 并知道各自是什么
+- 知道返回值自动转 JSON
 
 ## 核心要点速览
 
@@ -26,25 +26,89 @@
 
 </details>
 
-## 前置准备（Windows）
+## 安装与环境准备（Windows）
 
 这一节全部按官方文档来，先在自己电脑上把 FastAPI 装好、跑起来，再看后面的讲解。官方教程用 `uv` 管理项目和依赖（[官方安装说明](https://fastapi.tiangolo.com/zh/tutorial/#install-fastapi)），下面就按 uv 路线走。
 
-**第 1 步：安装 uv。** 打开 PowerShell，运行官方安装命令：
+### 第 1 步：安装 uv
+
+#### uv 安装与更新（Windows / PowerShell）
+
+- 整理日期：2026-12-07
+- 适用环境：Windows、PowerShell
+- 内容：安装 uv、验证安装结果、更新 uv。
+- 官方依据：[uv 安装文档](https://docs.astral.sh/uv/getting-started/installation/)
+
+#### 一、选择安装方式
+
+Windows 下可以使用官方安装脚本或 WinGet 安装，选择其中一种即可。
+
+| 安装方式     | 安装命令                                  | 后续更新命令                                |
+| -------- | ------------------------------------- | ------------------------------------- |
+| 官方独立安装脚本 | 见下一节 PowerShell 命令                    | `uv self update`                      |
+| WinGet   | `winget install --id=astral-sh.uv -e` | `winget upgrade --id=astral-sh.uv -e` |
+
+#### 二、方式一：使用官方安装脚本
+
+打开 PowerShell，执行：
 
 ```powershell
-irm https://astral.sh/uv/install.ps1 | iex
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-装完关掉 PowerShell 重新打开，验证：
+命令会下载并执行 uv 官方安装脚本。
+
+安装完成后，关闭当前 PowerShell 窗口，再重新打开一个窗口，检查安装结果：
 
 ```powershell
 uv --version
 ```
 
-能输出版本号就装好了。uv 的安装、更新和常见问题，站内有专门一篇：[uv 安装与更新（Windows）](../../../reference/windows-fastapi-setup/01-uv安装与更新-Windows.md)，装不上先看它。
+如果显示 `uv x.x.x` 形式的版本号，说明当前终端已能找到并运行 uv。这里的 `x.x.x` 是版本号占位符，以实际输出为准。
 
-**第 2 步：用 uv 创建项目。**
+参考：[官方独立安装脚本说明](https://docs.astral.sh/uv/getting-started/installation/#standalone-installer)
+
+#### 三、方式二：使用 WinGet
+
+如果电脑已能使用 `winget`，也可以在 PowerShell 中执行：
+
+```powershell
+winget install --id=astral-sh.uv -e
+```
+
+安装完成后，重新打开 PowerShell，再执行 `uv --version` 检查。
+
+参考：[官方 WinGet 安装说明](https://docs.astral.sh/uv/getting-started/installation/#winget)
+
+#### 四、更新 uv
+
+#### 使用官方脚本安装的 uv
+
+```powershell
+uv self update
+```
+
+#### 使用 WinGet 安装的 uv
+
+```powershell
+winget upgrade --id=astral-sh.uv -e
+```
+
+更新方式应与安装方式对应。官方独立安装器安装的 uv 支持自行更新；通过包管理器安装的 uv 应使用对应包管理器更新。
+
+更新后可以再次执行 `uv --version` 查看版本。
+
+参考：[官方更新说明](https://docs.astral.sh/uv/getting-started/installation/#upgrading-uv)
+
+#### 五、官方链接汇总
+
+- [uv 安装文档](https://docs.astral.sh/uv/getting-started/installation/)
+- [官方独立安装脚本说明](https://docs.astral.sh/uv/getting-started/installation/#standalone-installer)
+- [Windows PowerShell 安装脚本](https://astral.sh/uv/install.ps1)
+- [官方 WinGet 安装说明](https://docs.astral.sh/uv/getting-started/installation/#winget)
+- [官方更新说明](https://docs.astral.sh/uv/getting-started/installation/#upgrading-uv)
+
+### 第 2 步：用 uv 创建项目
 
 ```powershell
 uv init awesome-project --bare
@@ -53,7 +117,7 @@ cd awesome-project
 
 `uv init` 创建一个新的 Python 项目，`awesome-project` 是项目目录名，`--bare` 只生成最小的 `pyproject.toml`，不带示例文件，后面自己写。
 
-**第 3 步：添加 FastAPI。**
+### 第 3 步：添加 FastAPI
 
 ```powershell
 uv add "fastapi[standard]"
@@ -61,7 +125,7 @@ uv add "fastapi[standard]"
 
 `uv add` 会在 `.venv` 里创建项目虚拟环境，把 FastAPI 写进 `pyproject.toml` 并生成 `uv.lock` 锁定版本。`[standard]` 是官方推荐的标准依赖，包含 `fastapi` 命令行工具，后面启动就靠它；引号不要省。uv 会用系统里兼容的 Python 版本，没有合适的会自己下载，不用先手动装 Python。
 
-**第 4 步：新建 `main.py`，写官方最小示例。**
+### 第 4 步：新建 `main.py`，写官方最小示例
 
 ```python
 from fastapi import FastAPI
@@ -74,7 +138,7 @@ async def root():
     return {"message": "Hello World"}
 ```
 
-**第 5 步：启动，浏览器验证。**
+### 第 5 步：启动，浏览器验证
 
 ```powershell
 uv run fastapi dev main.py
@@ -88,7 +152,9 @@ uv run fastapi dev main.py
 
 `fastapi dev` 是开发模式，改代码会自动重启；停服务按 `Ctrl+C`。三个地址都打开了，前置准备完成，接着往下学。
 
-**第 6 步：安装 FastAPI 技能（AI Agent 技能）。** 官方第一步还提到给 AI 编程助手装 FastAPI 技能，装完 FastAPI 后在项目目录运行：
+### 第 6 步：安装 FastAPI 技能（AI Agent 技能）
+
+官方第一步还提到给 AI 编程助手装 FastAPI 技能，装完 FastAPI 后在项目目录运行：
 
 ```powershell
 uvx library-skills --copy
@@ -98,6 +164,8 @@ Test-Path .agents\skills\fastapi
 `--copy` 是 Windows 关键：默认符号链接在 Windows 上常因权限失败，`--copy` 直接复制文件绕开。`Test-Path` 返回 `True` 说明技能装好了。详细排障见参考文档：[FastAPI 技能安装与排障（Windows）](https://code-chenxi.github.io/agent-starter/docs/learning/reference/windows-fastapi-setup/02-fastapi-skills-install-troubleshoot-windows.html)。
 
 > 不用 uv 也可以：手动建虚拟环境后 `pip install "fastapi[standard]"`，官方同样支持，只是本教程后面都按 uv 写。
+
+## 第一步
 
 最简单的 FastAPI 文件可能像下面这样：
 
@@ -165,7 +233,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 该行显示了你的应用在本机所提供服务的 URL 地址。
 
-#### 查看 { #check-it }
+### 查看 { #check-it }
 
 打开浏览器访问 [http://127.0.0.1:8000](http://127.0.0.1:8000)。
 
@@ -175,7 +243,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 {"message": "Hello World"}
 ```
 
-#### 交互式 API 文档 { #interactive-api-docs }
+### 交互式 API 文档 { #interactive-api-docs }
 
 跳转到 [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)。
 
@@ -183,7 +251,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 ![官方示意图](../assets/01-first-steps-official-index-01-swagger-ui-simple.png)
 
-#### 可选的 API 文档 { #alternative-api-docs }
+### 可选的 API 文档 { #alternative-api-docs }
 
 前往 [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)。
 
@@ -191,7 +259,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 ![官方示意图](../assets/01-first-steps-official-index-02-redoc-simple.png)
 
-#### OpenAPI { #openapi }
+### OpenAPI { #openapi }
 
 **FastAPI** 使用定义 API 的 **OpenAPI** 标准将你的所有 API 转换成「模式」。
 
@@ -250,7 +318,7 @@ OpenAPI 为你的 API 定义 API 模式。该模式中包含了你的 API 发送
 
 你还可以使用它自动生成与你的 API 进行通信的客户端代码。例如 web 前端，移动端或物联网嵌入程序。
 
-#### 在 `pyproject.toml` 中配置应用 `entrypoint` { #configure-the-app-entrypoint-in-pyproject-toml }
+### 在 `pyproject.toml` 中配置应用 `entrypoint` { #configure-the-app-entrypoint-in-pyproject-toml }
 
 你可以在 `pyproject.toml` 文件中配置应用的位置，例如：
 
@@ -287,7 +355,7 @@ entrypoint = "backend.main:app"
 from backend.main import app
 ```
 
-#### 带路径或使用 `--entrypoint` CLI 选项的 `fastapi dev` { #fastapi-dev-with-path-or-with-entrypoint-cli-option }
+### 带路径或使用 `--entrypoint` CLI 选项的 `fastapi dev` { #fastapi-dev-with-path-or-with-entrypoint-cli-option }
 
 你也可以把文件路径传给 `fastapi dev` 命令，它会尝试推断要使用的 FastAPI 应用对象：
 
@@ -305,7 +373,7 @@ $ uv run fastapi dev --entrypoint main:app
 
 另外，其他工具可能无法找到它，例如 [VS Code 扩展](https://fastapi.tiangolo.com/zh/tutorial/.editor-support/) 或 [FastAPI Cloud](https://fastapicloud.com)，因此推荐在 `pyproject.toml` 中使用 `entrypoint`。
 
-#### 部署你的应用（可选） { #deploy-your-app-optional }
+### 部署你的应用（可选） { #deploy-your-app-optional }
 
 你可以选择用一条命令将 FastAPI 应用部署到 [FastAPI Cloud](https://fastapicloud.com)。🚀
 
@@ -659,7 +727,8 @@ FastAPI/Starlette 自动序列化并设置 application/json，不用手写。
 
 ## 本章自检
 
-- [ ] 能独立写出最小应用并用 TestClient 调通
-- [ ] 能解释 uvicorn app:app 的含义
-- [ ] 知道返回值自动转 JSON 的规则
-- [ ] 能按状态码判断问题出在匹配/校验/函数哪一环
+- [ ] 能在 Windows 上用 uv 装好 FastAPI 并用 `uv run fastapi dev` 跑起官方最小示例
+- [ ] 能装 FastAPI 技能并验证
+- [ ] 知道 `@app.get` 路径操作装饰器与函数的对应关系
+- [ ] 能在浏览器查看 `/`、`/docs`、`/redoc` 并知道各自是什么
+- [ ] 知道返回值自动转 JSON
