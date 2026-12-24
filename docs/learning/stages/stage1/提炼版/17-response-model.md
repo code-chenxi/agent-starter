@@ -2,9 +2,7 @@
 
 清单：[阶段1 17-response-model](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/response-model/
-
-响应模型决定「出去什么」：声明返回结构，FastAPI 按它过滤、校验、生成文档。内部对象多带密码字段也不会泄露，前提是响应模型里没写它。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/response-model/
 
 ## 本节目标
 
@@ -14,6 +12,8 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **两种声明方式**：装饰器 `response_model=UserOut`，或函数返回注解 `-> UserOut`；新版推荐返回注解，编辑器也能检查。
 - **过滤是核心价值**：函数返回含 password 的 dict/对象，响应模型没声明 password 就不会出现在 JSON 里，防敏感字段泄露。
 - **响应也会被校验**：返回数据不符合响应模型（如缺字段、类型错）会 500 而不是把坏数据发出去——这是保护调用方。
@@ -21,6 +21,8 @@
 - **列表响应用 `list[UserOut]`**；多形态响应用 Union（如 `Cat | Dog`），按字段匹配对应模型。
 - **请求模型与响应模型要分开**：入参含密码、出参不含，是两个模型，不要共用一个图省事。
 - **响应模型进 OpenAPI**：调用方在 /docs 就能看到准确返回结构，不用猜字段。
+
+</details>
 
 ## 最小示例
 
@@ -67,7 +69,7 @@ def create_user(user: UserIn):<br>
 - 以后用户体系里密码、API Key 只进请求模型，响应模型绝不声明，这是防泄露的硬规矩。
 - health 接口也可声明响应模型，让监控方有稳定契约。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 返回对象含 password 但响应模型没声明，会泄露吗？
    <details><summary>看答案</summary>
@@ -81,6 +83,11 @@ def create_user(user: UserIn):<br>
    <details><summary>看答案</summary>
    入参含敏感/可写字段，出参只含可公开字段，职责与安全边界不同。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

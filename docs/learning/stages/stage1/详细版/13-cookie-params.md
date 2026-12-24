@@ -2,9 +2,7 @@
 
 清单：[阶段1 13-cookie-params](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/cookie-params/
-
-读请求 Cookie 和读查询参数一样简单：`Annotated[str | None, Cookie()] = None`。区别只在数据来源是 Cookie 头而非 URL。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/cookie-params/
 
 ## 本节目标
 
@@ -14,6 +12,8 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **`Cookie()` 标注参数来源是 Cookie**：`session_id: Annotated[str | None, Cookie()] = None`，不写 Cookie() 会被当查询参数。
 - **Cookie 参数通常设可选**：浏览器可能没带，默认 None 后在函数里判断，没登录就走匿名或 401。
 - **必填 Cookie 缺失返回 422**，但认证场景更推荐自己判断后抛 401，语义更准。
@@ -21,13 +21,77 @@
 - **写 Cookie 不在这一节**：响应里 Set-Cookie 用 Response.set_cookie（进阶第7节），本节只读。
 - **Cookie 适合会话标识、偏好设置**；API 令牌更常见放 Authorization 头（安全章节），别混用。
 
-## 1. 读取与可选处理
+</details>
 
-浏览器把 Cookie 放在 Cookie 头里以 name=value; name2=value2 形式发送，FastAPI 解析后按参数名匹配。
+## 官方教程原文
 
-参数名与 Cookie 名不一致时用 Cookie(alias='session-id') 映射，和 Query alias 同理。
+> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
-多个 Cookie 参数逐个声明即可；成组时用 Cookie 模型（第15节）。
+定义 `Cookie` 参数与定义 `Query` 和 `Path` 参数一样。
+
+### 导入 `Cookie` { #import-cookie }
+
+首先，导入 `Cookie`：
+
+```python
+from typing import Annotated
+
+from fastapi import Cookie, FastAPI
+
+app = FastAPI()
+
+@app.get("/items/")
+async def read_items(ads_id: Annotated[str | None, Cookie()] = None):
+    return {"ads_id": ads_id}
+```
+
+### 声明 `Cookie` 参数 { #declare-cookie-parameters }
+
+声明 `Cookie` 参数的方式与声明 `Query` 和 `Path` 参数相同。
+
+你可以定义默认值，以及所有额外的验证或注解参数：
+
+```python
+from typing import Annotated
+
+from fastapi import Cookie, FastAPI
+
+app = FastAPI()
+
+@app.get("/items/")
+async def read_items(ads_id: Annotated[str | None, Cookie()] = None):
+    return {"ads_id": ads_id}
+```
+
+> **注意：技术细节**
+>
+>
+> `Cookie` 、`Path` 、`Query` 是**兄弟类**，都继承自共用的 `Param` 类。
+>
+> 注意，从 `fastapi` 导入的 `Query`、`Path`、`Cookie` 等对象，实际上是返回特殊类的函数。
+>
+
+> **注意：注意**
+>
+>
+> 必须使用 `Cookie` 声明 cookie 参数，否则该参数会被解释为查询参数。
+>
+
+> **注意：注意**
+>
+>
+> 请注意，由于**浏览器会以特殊方式并在幕后处理 cookies**，它们**不会**轻易允许**JavaScript**访问它们。
+>
+> 如果你前往位于 `/docs` 的**API 文档界面**，你可以看到你的*路径操作*中有关 cookies 的**文档**。
+>
+> 但即使你**填写了数据**并点击 "Execute"，由于文档界面依赖于**JavaScript**工作，cookies 也不会被发送，你会看到一个**错误**消息，好像你没有填写任何值一样。
+>
+
+### 小结 { #recap }
+
+使用 `Cookie` 声明 cookie 参数的方式与 `Query` 和 `Path` 相同。
+
+## 增补：标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -43,24 +107,13 @@ def me(session_id: Annotated[str | None, <span style="border:2.5px dashed #3b82f
 </div>
 </div>
 
+## 增补：一问一答
+
 **问**：不写 Cookie() 会怎样？
 
 <details><summary>看答案</summary>
 参数被当查询参数，从 URL 取值，Cookie 里传了也不生效。
 </details>
-
-## 2. 校验与安全注意
-
-Cookie 值来自客户端，可被篡改：会话 id 要在服务端查证，不能因为带了就信任其内容。
-
-敏感 Cookie 应设 HttpOnly（防 JS 读取）、Secure（仅 HTTPS）、SameSite（防 CSRF），这些在 set_cookie 时配置。
-
-校验 pattern 只能挡格式，挡不住伪造，认证逻辑必须服务端验证。
-
-```python
-session_id: Annotated[str | None, Cookie()] = None
-# 拿到后去服务端会话表查证, 不能直接信任
-```
 
 **问**：Cookie 参数为什么通常可选？
 
@@ -68,43 +121,22 @@ session_id: Annotated[str | None, Cookie()] = None
 客户端可能没带；设默认 None 后业务层决定匿名还是 401。
 </details>
 
-## 3. 与 Header 的关系
-
-Cookie 本质是特殊的请求头，FastAPI 单独给 Cookie() 是为了语义清晰和文档正确分类。
-
-读普通头用 Header()（下一节），读 Cookie 用 Cookie()，不要用 Header 硬读 Cookie 头。
-
 **问**：怎么写 Cookie 给浏览器？
 
 <details><summary>看答案</summary>
 响应对象 set_cookie，进阶主题；本节只读。
 </details>
 
-## 4. 完整示例
-
-运行 `examples/stage1/13_cookie_params.py`，它用 TestClient 自测并打印结果，核心片段：
-
-```python
-from typing import Annotated
-from fastapi import Cookie
-
-@app.get("/me")
-def me(session_id: Annotated[str | None, Cookie()] = None):
-    return {"session_id": session_id, "logged_in": session_id is not None}
-```
-
-## 5. 常见坑
-
-- 忘了 Cookie() 参数变查询参数。
-- 信任 Cookie 内容不做服务端查证。
-- 必填 Cookie 缺失给 422 而非 401，语义错位。
-- 把 API 令牌塞 Cookie 又不设 HttpOnly/SameSite。
-
-## 6. 项目对照（agent-starter）
+## 增补：项目对照（agent-starter）
 
 - Agent 若做网页版登录态，会话 id 放 Cookie 里随请求自动带上，接口用 Cookie() 读。
 - 用户偏好如主题、默认模型可存 Cookie，接口读出来决定默认行为。
 - 纯 API 调用（curl/程序）不带 Cookie，所以 /agent 本身别依赖 Cookie 才能工作。
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

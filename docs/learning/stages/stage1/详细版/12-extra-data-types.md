@@ -2,9 +2,7 @@
 
 清单：[阶段1 12-extra-data-types](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/extra-data-types/
-
-除了 str/int/float，字段还能直接标 UUID、datetime、date、timedelta、Decimal 等类型，解析与序列化全自动，非法格式 422。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/extra-data-types/
 
 ## 本节目标
 
@@ -14,6 +12,8 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **`UUID` 字段**：校验 UUID 格式并转 UUID 对象，做资源 id 比 str 严谨；传非法串 422。
 - **`datetime` / `date` / `time`**：接受 ISO 8601 字符串（如 2026-12-18T10:00:00），转成时间对象，返回时自动转回 ISO 字符串。
 - **`timedelta`**：接受秒数或 ISO 8601 时长（如 PT1H30M），适合超时、有效期字段。
@@ -22,13 +22,130 @@
 - **`frozenset` / `set`**：集合字段去重（第10节）；**`Path`** 类型可表示文件路径（注意与 fastapi.Path 撞名，导入时改名）。
 - **这些类型在路径/查询/请求体/响应里通用**，规则一致，学会一处处处可用。
 
-## 1. 时间类类型
+</details>
 
-datetime 带时区信息时保留 tzinfo；不带时区是 naive 时间，跨系统传输建议统一带时区（UTC）。
+## 官方教程原文
 
-date 只到天、time 只到时刻，选粒度匹配业务，别全用 datetime 硬凑。
+> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
-timedelta 序列化为秒数（float）或 ISO 时长，取决于配置；读文档确认调用方预期。
+到目前为止，你一直在使用常见的数据类型，如:
+
+* `int`
+* `float`
+* `str`
+* `bool`
+
+但是你也可以使用更复杂的数据类型。
+
+你仍然会拥有现在已经看到的相同的特性:
+
+* 很棒的编辑器支持。
+* 传入请求的数据转换。
+* 响应数据转换。
+* 数据验证。
+* 自动注解和文档。
+
+### 其他数据类型 { #other-data-types }
+
+下面是一些你可以使用的其他数据类型:
+
+* `UUID`:
+    * 一种标准的 "通用唯一标识符" ，在许多数据库和系统中用作ID。
+    * 在请求和响应中将以 `str` 表示。
+* `datetime.datetime`:
+    * 一个 Python `datetime.datetime`.
+    * 在请求和响应中将表示为 ISO 8601 格式的 `str` ，比如: `2008-09-15T15:53:00+05:00`.
+* `datetime.date`:
+    * Python `datetime.date`.
+    * 在请求和响应中将表示为 ISO 8601 格式的 `str` ，比如: `2008-09-15`.
+* `datetime.time`:
+    * 一个 Python `datetime.time`.
+    * 在请求和响应中将表示为 ISO 8601 格式的 `str` ，比如:  `14:23:55.003`.
+* `datetime.timedelta`:
+    * 一个 Python `datetime.timedelta`.
+    * 在请求和响应中将表示为 `float` 代表总秒数。
+    * Pydantic 也允许将其表示为 "ISO 8601 时间差异编码", [查看文档了解更多信息](https://pydantic.dev/docs/validation/latest/concepts/serialization/#custom-serializers)。
+* `frozenset`:
+    * 在请求和响应中，作为 `set` 对待：
+        * 在请求中，列表将被读取，消除重复，并将其转换为一个 `set`。
+        * 在响应中 `set` 将被转换为 `list` 。
+        * 产生的模式将指定那些 `set` 的值是唯一的 (使用 JSON Schema 的 `uniqueItems`)。
+* `bytes`:
+    * 标准的 Python `bytes`。
+    * 在请求和响应中被当作 `str` 处理。
+    * 生成的模式将指定这个 `str` 是 `binary` "格式"。
+* `Decimal`:
+    * 标准的 Python `Decimal`。
+    * 在请求和响应中被当做 `float` 一样处理。
+* 你可以在这里检查所有有效的 Pydantic 数据类型: [Pydantic 数据类型](https://pydantic.dev/docs/validation/latest/concepts/types/)。
+
+### 例子 { #example }
+
+下面是一个*路径操作*的示例，其中的参数使用了上面的一些类型。
+
+```python
+from datetime import datetime, time, timedelta
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import Body, FastAPI
+
+app = FastAPI()
+
+@app.put("/items/{item_id}")
+async def read_items(
+    item_id: UUID,
+    start_datetime: Annotated[datetime, Body()],
+    end_datetime: Annotated[datetime, Body()],
+    process_after: Annotated[timedelta, Body()],
+    repeat_at: Annotated[time | None, Body()] = None,
+):
+    start_process = start_datetime + process_after
+    duration = end_datetime - start_process
+    return {
+        "item_id": item_id,
+        "start_datetime": start_datetime,
+        "end_datetime": end_datetime,
+        "process_after": process_after,
+        "repeat_at": repeat_at,
+        "start_process": start_process,
+        "duration": duration,
+    }
+```
+
+注意，函数内的参数有原生的数据类型，你可以，例如，执行正常的日期操作，如:
+
+```python
+from datetime import datetime, time, timedelta
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import Body, FastAPI
+
+app = FastAPI()
+
+@app.put("/items/{item_id}")
+async def read_items(
+    item_id: UUID,
+    start_datetime: Annotated[datetime, Body()],
+    end_datetime: Annotated[datetime, Body()],
+    process_after: Annotated[timedelta, Body()],
+    repeat_at: Annotated[time | None, Body()] = None,
+):
+    start_process = start_datetime + process_after
+    duration = end_datetime - start_process
+    return {
+        "item_id": item_id,
+        "start_datetime": start_datetime,
+        "end_datetime": end_datetime,
+        "process_after": process_after,
+        "repeat_at": repeat_at,
+        "start_process": start_process,
+        "duration": duration,
+    }
+```
+
+## 增补：标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -48,24 +165,13 @@ def create(rec: CallRecord):<br>
 </div>
 </div>
 
+## 增补：一问一答
+
 **问**：datetime 字段传什么格式？
 
 <details><summary>看答案</summary>
 ISO 8601 字符串，如 2026-12-18T10:00:00，非法格式 422。
 </details>
-
-## 2. 标识与数值类
-
-UUID 字段在路径参数里同样可用：`/calls/{call_id}` 标 UUID，格式不对直接 422，连数据库都不用查。
-
-Decimal 从字符串解析最精确；传 JSON 数字会先经 float 可能引入误差，金额接口约定传字符串。
-
-大整数超出 JS 安全范围时，前端会丢精度，这类 id 用字符串传输（UUID 天然是字符串）。
-
-```python
-@app.get('/calls/{call_id}')
-def get_call(call_id: UUID): ...  # 格式非法直接 422
-```
 
 **问**：金额为什么用 Decimal 不用 float？
 
@@ -73,51 +179,22 @@ def get_call(call_id: UUID): ...  # 格式非法直接 422
 float 二进制浮点有精度误差，Decimal 十进制精确。
 </details>
 
-## 3. 字节与集合类
-
-bytes 字段在 JSON 里是字符串（按 utf-8 编码），适合小段文本型字节；真二进制走 multipart 上传。
-
-set/frozenset 去重且无序；需要保序去重自己在 validator 里处理。
-
-类型选得越精确，校验越靠前：能在声明层挡掉的非法数据，不要拖到业务层。
-
 **问**：timedelta 能传哪些写法？
 
 <details><summary>看答案</summary>
 秒数数字或 ISO 8601 时长字符串如 PT1H30M。
 </details>
 
-## 4. 完整示例
-
-运行 `examples/stage1/12_extra_data_types.py`，它用 TestClient 自测并打印结果，核心片段：
-
-```python
-from datetime import datetime, timedelta
-from uuid import UUID
-from pydantic import BaseModel
-
-class CallRecord(BaseModel):
-    call_id: UUID
-    started_at: datetime
-    timeout: timedelta = timedelta(seconds=30)
-
-@app.post("/calls")
-def create(rec: CallRecord):
-    return {"call_id": str(rec.call_id), "started_at": rec.started_at.isoformat()}
-```
-
-## 5. 常见坑
-
-- datetime 不带时区跨系统对时出错。
-- 金额用 float 算出 0.30000000004。
-- bytes 字段传大文件把 JSON 撑爆。
-- pathlib.Path 与 fastapi.Path 撞名导入混淆。
-
-## 6. 项目对照（agent-starter）
+## 增补：项目对照（agent-starter）
 
 - 调用记录 id 用 UUID、开始时间用 datetime、LLM 超时用 timedelta，都是这一节的直接应用。
 - 会话过期时间、token 有效期用 timedelta 表达，比裸 int 秒数自带单位、不易误读。
 - 以后算费用/额度用 Decimal，避免 float 的 0.1+0.2 精度坑。
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

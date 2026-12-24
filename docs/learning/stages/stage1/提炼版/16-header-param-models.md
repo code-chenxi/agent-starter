@@ -2,9 +2,7 @@
 
 清单：[阶段1 16-header-param-models](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/header-param-models/
-
-请求头成组出现时收进模型：`Annotated[Headers, Header()]`。与 Cookie 模型同构，注意头名下划线转换在模型字段上同样生效。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/header-param-models/
 
 ## 本节目标
 
@@ -13,11 +11,15 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **Header 模型 = BaseModel + `Annotated[Model, Header()]`**，字段即头名（下划线转连字符）。
 - **同样慎用 extra='forbid'**：浏览器/代理会带大量标准头，forbid 必误杀。
 - **字段默认值处理缺失头**：追踪 ID 可选、User-Agent 可选，都给 None 默认。
 - **约束照常**：Field(min_length=...) 校验 API Key 格式等。
 - **复用价值**：追踪+鉴权+客户端信息一组头，多个接口共用同一模型，日志字段统一。
+
+</details>
 
 ## 最小示例
 
@@ -61,7 +63,7 @@ def ping(headers: <span style="border:2.5px dashed #22c55e;border-radius:7px;pad
 - X-API-Key 若做简单鉴权可放进头模型并校验格式，正式鉴权走安全章节依赖。
 - 头模型字段全可选，保证 curl 裸调不带头也能通。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. Header 模型字段 x_request_id 匹配哪个头？
    <details><summary>看答案</summary>
@@ -75,6 +77,11 @@ def ping(headers: <span style="border:2.5px dashed #22c55e;border-radius:7px;pad
    <details><summary>看答案</summary>
    来源标注 Header() vs Cookie()，其余同构。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
