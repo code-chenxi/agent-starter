@@ -6,11 +6,11 @@
 
 ## 本节目标
 
-- 能在 Windows 上用 uv 装好 FastAPI 并用 uv run fastapi dev 跑起官方最小示例
-- 能独立写出最小应用并用 TestClient 调通
-- 能解释 uvicorn app:app 的含义
-- 知道返回值自动转 JSON 的规则
-- 能按状态码判断问题出在匹配/校验/函数哪一环
+- 能在 Windows 上用 uv 装好 FastAPI 并用 `uv run fastapi dev` 跑起官方最小示例
+- 能装 FastAPI 技能并验证
+- 知道 `@app.get` 路径操作装饰器与函数的对应关系
+- 能在浏览器查看 `/`、`/docs`、`/redoc` 并知道各自是什么
+- 知道返回值自动转 JSON
 
 ## 核心要点速览
 
@@ -727,7 +727,8 @@ FastAPI/Starlette 自动序列化并设置 application/json，不用手写。
 
 ## 本章自检
 
-- [ ] 能独立写出最小应用并用 TestClient 调通
-- [ ] 能解释 uvicorn app:app 的含义
-- [ ] 知道返回值自动转 JSON 的规则
-- [ ] 能按状态码判断问题出在匹配/校验/函数哪一环
+- [ ] 能在 Windows 上用 uv 装好 FastAPI 并用 `uv run fastapi dev` 跑起官方最小示例
+- [ ] 能装 FastAPI 技能并验证
+- [ ] 知道 `@app.get` 路径操作装饰器与函数的对应关系
+- [ ] 能在浏览器查看 `/`、`/docs`、`/redoc` 并知道各自是什么
+- [ ] 知道返回值自动转 JSON
