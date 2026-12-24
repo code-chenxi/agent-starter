@@ -461,9 +461,21 @@ class _Renderer:
                     size = _image_size(_REPO_ROOT.joinpath(*parts))
                     if size:
                         dims = f' width="{size[0]}" height="{size[1]}"'
+                caption = match.group(3).strip()
+                if caption in ("", "官方示意图", "示意图", "图片"):
+                    stem = PurePosixPath(
+                        unquote(target.partition("#")[0])
+                    ).stem
+                    stem = re.sub(r"^\d+-", "", stem)
+                    stem = re.sub(r"-?official-?", " ", stem)
+                    stem = re.sub(r"[-_]+", " ", stem).strip()
+                    caption = stem or "示意图"
                 out.append(
+                    f'<span class="doc-figure">'
                     f'<img src="{src}" alt="{alt}"{dims} '
                     f'loading="lazy" decoding="async">'
+                    f'<span class="fig-caption">'
+                    f"{html.escape(caption)}</span></span>"
                 )
             elif match.group(6) is not None:
                 href = html.escape(self.resolve(match.group(6)), quote=True)
@@ -569,7 +581,7 @@ class _Renderer:
                     self._slugs[slug] = self._slugs.get(slug, 0) + 1
                 else:
                     slug = _slug(title, self._slugs)
-                if level <= 4:
+                if level <= 5:
                     self.toc.append((level, title, slug))
                 blocks.append(
                     f'<h{level} id="{slug}">'
@@ -675,7 +687,11 @@ class _Renderer:
             + "</tr>"
             for row in rows
         )
+        caption = " · ".join(
+            re.sub(r"[*`]", "", c) for c in head if c
+        )
         return (
+            f'<div class="table-caption">{html.escape(caption)}</div>'
             f'<div class="table-wrap"><table><thead><tr>{thead}</tr>'
             f"</thead><tbody>{body}</tbody></table></div>",
             i,
@@ -1240,7 +1256,18 @@ background:var(--quote-bg);border-left:3px solid var(--accent);
 border-radius:0 10px 10px 0}
 article blockquote p:last-child{margin-bottom:0}
 article img{max-width:100%;height:auto;border-radius:10px;
-border:1px solid var(--border)}
+border:1px solid var(--border);display:block;margin:0 auto;cursor:zoom-in}
+.img-lightbox{position:fixed;inset:0;z-index:200;display:none;
+align-items:center;justify-content:center;background:rgba(0,0,0,.82);
+cursor:zoom-out;padding:24px}
+.img-lightbox.open{display:flex}
+.img-lightbox img{max-width:96vw;max-height:92vh;width:auto;height:auto;
+border-radius:10px}
+.doc-figure{display:block;text-align:center;margin:0 0 18px}
+.fig-caption{display:block;text-align:center;color:var(--muted);
+font-size:12.5px;margin-top:8px;line-height:1.5}
+.table-caption{text-align:center;font-weight:600;font-size:13.5px;
+margin:0 0 8px}
 article hr{border:none;border-top:1px solid var(--border);margin:32px 0}
 article details{border:1px solid var(--border);border-radius:12px;
 padding:12px 18px;margin:0 0 16px;background:var(--surface);
@@ -1579,6 +1606,7 @@ border-left:2px solid var(--border);border-radius:0 8px 8px 0}
 border-left-color:transparent}
 .toc .lvl3>a{padding-left:30px;font-size:12.5px}
 .toc .lvl4>a{padding-left:44px;font-size:12px}
+.toc .lvl5>a{padding-left:58px;font-size:12px}
 .toc li.has-fold>a{padding-left:28px}
 .toc .lvl3.has-fold>a{padding-left:44px}
 .toc-fold{left:4px;top:6px;padding:2px 5px;border-radius:5px}
@@ -1724,6 +1752,18 @@ document.querySelectorAll('.side-nav a').forEach(function(a){
     document.body.classList.remove('nav-open');});});
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape')document.body.classList.remove('nav-open');});
+var lightbox=document.createElement('div');
+lightbox.className='img-lightbox';
+lightbox.innerHTML='<img alt="">';
+document.body.appendChild(lightbox);
+lightbox.onclick=function(){lightbox.classList.remove('open');};
+document.querySelectorAll('article img').forEach(function(img){
+  img.addEventListener('click',function(){
+    lightbox.querySelector('img').src=img.currentSrc||img.src;
+    lightbox.querySelector('img').alt=img.alt||'';
+    lightbox.classList.add('open');});});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')lightbox.classList.remove('open');});
 var active=document.querySelector('.side-nav a.active');
 if(active&&innerWidth>900){var nav=document.getElementById('side-nav');
   if(nav)nav.scrollTop+=active.getBoundingClientRect().top-
@@ -2070,7 +2110,7 @@ if(tocRail)tocRail.onclick=function(){
   function childrenOf(idx){
     var out=[];
     for(var j=idx+1;j<items.length;j++){
-      if(items[j].classList.contains('lvl3')||items[j].classList.contains('lvl4'))out.push(items[j]);
+      if(items[j].classList.contains('lvl3')||items[j].classList.contains('lvl4')||items[j].classList.contains('lvl5'))out.push(items[j]);
       else break;
     }
     return out;
