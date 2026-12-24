@@ -6,8 +6,45 @@
 
 最小 FastAPI 应用就三件事：建 `FastAPI()` 实例、用装饰器把函数绑到路径+方法、返回能转 JSON 的值。剩下全是往这骨架上加参数与校验。
 
+## 前置准备（Windows）
+
+按官方文档先装好跑起来（pip + 虚拟环境路线，[官方安装说明](https://fastapi.tiangolo.com/tutorial/#install-fastapi)）：
+
+```powershell
+python --version          # 当前版 FastAPI 要求 Python 3.11+
+mkdir fastapi-hello
+cd fastapi-hello
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install "fastapi[standard]"
+```
+
+激活被执行策略拦住时，先运行 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`。`[standard]` 含 Uvicorn 和 `fastapi` 命令，引号不要省。
+
+新建 `main.py` 写官方最小示例：
+
+```python
+from fastapi import FastAPI
+
+app = FastAPI()
+
+
+@app.get("/")
+async def root():
+    return {"message": "Hello World"}
+```
+
+启动并验证：
+
+```powershell
+fastapi dev main.py
+```
+
+浏览器开 http://127.0.0.1:8000 看 `{"message":"Hello World"}`，再开 /docs（Swagger UI）和 /redoc。停服务按 `Ctrl+C`。
+
 ## 本节目标
 
+- 能在 Windows 上装好 FastAPI 并用 fastapi dev 跑起官方最小示例
 - 能独立写出最小应用并用 TestClient 调通
 - 能解释 uvicorn app:app 的含义
 - 知道返回值自动转 JSON，能按状态码定位问题环节
