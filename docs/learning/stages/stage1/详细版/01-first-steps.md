@@ -6,7 +6,7 @@
 
 ## 本节目标
 
-- 能在 Windows 上装好 FastAPI 并用 fastapi dev 跑起官方最小示例
+- 能在 Windows 上用 uv 装好 FastAPI 并用 uv run fastapi dev 跑起官方最小示例
 - 能独立写出最小应用并用 TestClient 调通
 - 能解释 uvicorn app:app 的含义
 - 知道返回值自动转 JSON 的规则
@@ -28,34 +28,38 @@
 
 ## 前置准备（Windows）
 
-这一节全部按官方文档来，先在自己电脑上把 FastAPI 装好、跑起来，再看后面的讲解。官方教程的安装方式以 `uv` 为主，下面用的是官方同样支持的 pip + 虚拟环境路线（[官方安装说明](https://fastapi.tiangolo.com/tutorial/#install-fastapi)）。
+这一节全部按官方文档来，先在自己电脑上把 FastAPI 装好、跑起来，再看后面的讲解。官方教程用 `uv` 管理项目和依赖（[官方安装说明](https://fastapi.tiangolo.com/zh/tutorial/#install-fastapi)），下面就按 uv 路线走。
 
-**第 1 步：确认 Python 版本。** 打开 PowerShell，运行：
-
-```powershell
-python --version
-```
-
-当前版 FastAPI 要求 Python 3.11 以上。版本不够就先去 python.org 装新版，安装时勾选「Add python.exe to PATH」。
-
-**第 2 步：建项目文件夹和虚拟环境。**
+**第 1 步：安装 uv。** 打开 PowerShell，运行官方安装命令：
 
 ```powershell
-mkdir fastapi-hello
-cd fastapi-hello
-python -m venv .venv
-.venv\Scripts\Activate.ps1
+irm https://astral.sh/uv/install.ps1 | iex
 ```
 
-激活成功后，命令行前面会出现 `(.venv)`。如果 PowerShell 报「无法加载文件，因为在此系统上禁止运行脚本」，先运行 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` 再激活。
-
-**第 3 步：安装 FastAPI。**
+装完关掉 PowerShell 重新打开，验证：
 
 ```powershell
-pip install "fastapi[standard]"
+uv --version
 ```
 
-`[standard]` 是官方推荐的标准依赖，里面包含 Uvicorn 服务器和 `fastapi` 命令行工具，后面启动就靠它。引号不要省，官方特别提醒加引号才能在所有终端里正常工作。
+能输出版本号就装好了。uv 的安装、更新和常见问题，站内有专门一篇：[uv 安装与更新（Windows）](../../../reference/windows-fastapi-setup/01-uv安装与更新-Windows.md)，装不上先看它。
+
+**第 2 步：用 uv 创建项目。**
+
+```powershell
+uv init awesome-project --bare
+cd awesome-project
+```
+
+`uv init` 创建一个新的 Python 项目，`awesome-project` 是项目目录名，`--bare` 只生成最小的 `pyproject.toml`，不带示例文件，后面自己写。
+
+**第 3 步：添加 FastAPI。**
+
+```powershell
+uv add "fastapi[standard]"
+```
+
+`uv add` 会在 `.venv` 里创建项目虚拟环境，把 FastAPI 写进 `pyproject.toml` 并生成 `uv.lock` 锁定版本。`[standard]` 是官方推荐的标准依赖，包含 `fastapi` 命令行工具，后面启动就靠它；引号不要省。uv 会用系统里兼容的 Python 版本，没有合适的会自己下载，不用先手动装 Python。
 
 **第 4 步：新建 `main.py`，写官方最小示例。**
 
@@ -73,7 +77,7 @@ async def root():
 **第 5 步：启动，浏览器验证。**
 
 ```powershell
-fastapi dev main.py
+uv run fastapi dev main.py
 ```
 
 看到 `Uvicorn running on http://127.0.0.1:8000` 就说明服务起来了。依次打开三个地址：
@@ -92,6 +96,8 @@ Test-Path .agents\skills\fastapi
 ```
 
 `--copy` 是 Windows 关键：默认符号链接在 Windows 上常因权限失败，`--copy` 直接复制文件绕开。`Test-Path` 返回 `True` 说明技能装好了。详细排障见参考文档：[FastAPI 技能安装与排障（Windows）](https://code-chenxi.github.io/agent-starter/docs/learning/reference/windows-fastapi-setup/02-fastapi-skills-install-troubleshoot-windows.html)。
+
+> 不用 uv 也可以：手动建虚拟环境后 `pip install "fastapi[standard]"`，官方同样支持，只是本教程后面都按 uv 写。
 
 最简单的 FastAPI 文件可能像下面这样：
 
