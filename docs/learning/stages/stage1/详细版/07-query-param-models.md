@@ -4,8 +4,6 @@
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/query-param-models/
 
-查询参数一多（分页+过滤+排序七八个），逐个写在函数签名里又长又难复用。把它们收进一个 BaseModel，用 `Annotated[Model, Query()]` 一次注入。
-
 ## 本节目标
 
 - 能定义并注入查询参数模型
