@@ -2,9 +2,7 @@
 
 清单：[阶段1 15-cookie-param-models](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/cookie-param-models/
-
-Cookie 一多同样收进模型：`Annotated[Cookies, Cookie()]`，和查询参数模型（第7节）完全同构，只是来源换成 Cookie。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/cookie-param-models/
 
 ## 本节目标
 
@@ -13,11 +11,15 @@ Cookie 一多同样收进模型：`Annotated[Cookies, Cookie()]`，和查询参�
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **Cookie 模型 = BaseModel + `Annotated[Model, Cookie()]`**，字段即 Cookie 名，默认值即缺失时的取值。
 - **`extra='forbid'` 在 Cookie 模型上要慎用**：浏览器会带一堆无关 Cookie（统计、广告），forbid 会把正常请求全 422。
 - **字段约束照常可用**：Field(pattern=...) 校验会话 id 格式等。
 - **模型复用**：多个接口共用同一组 Cookie（会话+主题+语言），定义一次处处注入。
 - **与查询模型的区别只有来源**：Query() 换 Cookie()，其余写法、校验、文档生成一致。
+
+</details>
 
 ## 最小示例
 
@@ -62,7 +64,7 @@ def me(cookies: <span style="border:2.5px dashed #a855f7;border-radius:7px;paddi
 - 切记别对 Cookie 模型开 extra='forbid'，浏览器杂 Cookie 会误伤。
 - 模型字段给默认值，匿名访问（无 Cookie）也能正常走默认主题/语言。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. Cookie 模型怎么注入？
    <details><summary>看答案</summary>
@@ -76,6 +78,11 @@ def me(cookies: <span style="border:2.5px dashed #a855f7;border-radius:7px;paddi
    <details><summary>看答案</summary>
    只有来源标注不同（Cookie() vs Query()），其余同构。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

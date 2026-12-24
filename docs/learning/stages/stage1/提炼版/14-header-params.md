@@ -2,9 +2,7 @@
 
 清单：[阶段1 14-header-params](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/header-params/
-
-读请求头用 `Header()`：API Key、User-Agent、追踪 ID 都在头里。注意连字符与下划线的自动转换规则。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/header-params/
 
 ## 本节目标
 
@@ -14,12 +12,16 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **`Header()` 标注来源是请求头**：`user_agent: Annotated[str | None, Header()] = None` 读 User-Agent 头。
 - **下划线自动转连字符**：参数名 user_agent 对应头名 User-Agent（大小写不敏感），这是 HTTP 头命名习惯的适配。
 - **不想转换用 `convert_underscores=False`**：Header(convert_underscores=False) 后按参数名原样匹配（少用）。
 - **重复头用 list[str]**：同一头出现多次（如 X-Token 传两遍）时标 list 接收全部值。
 - **校验同构**：Header(min_length=...) 等规则与 Query 一致；必填头缺失 422。
 - **认证头别手读**：Authorization 的标准处理在安全章节（OAuth2/API Key 依赖），手读易漏校验。
+
+</details>
 
 ## 最小示例
 
@@ -55,7 +57,7 @@ def whoami(<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2p
 - 将来接 API Key 鉴权时，key 放 X-API-Key 头，用 Header 读或走安全依赖。
 - 读 User-Agent 区分调用方是浏览器还是脚本，统计与限流策略可不同。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 参数 x_request_id 对应哪个头？
    <details><summary>看答案</summary>
@@ -69,6 +71,11 @@ def whoami(<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2p
    <details><summary>看答案</summary>
    不推荐，用安全章节的标准依赖处理。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
