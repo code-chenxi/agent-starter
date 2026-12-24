@@ -2,9 +2,7 @@
 
 清单：[阶段1 27-body-updates](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/body-updates/
-
-**PUT 是全量替换（请求体即新对象完整状态），PATCH 是部分更新（只改传了的字段）**，PATCH 的关键是 `exclude_unset=True`。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/body-updates/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 理解「没传」与「传了 null」的区别及测试覆盖点。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - PUT 入参用完整模型：必填字段缺失 422，可选字段没传就回默认值，旧值被冲掉——这是替换语义，不是 bug。
 - PATCH 入参用全可选模型：所有字段 `| None = None`，客户端只传要改的。
@@ -23,6 +23,8 @@
 - 更新不存在的资源：PATCH 回 404；PUT 可按约定创建（upsert）或 404，团队内统一并写进文档。
 - 并发更新防覆盖：进阶可加版本号/ETag，本节先掌握语义区别。
 - 类比 Spring：PUT/PATCH 语义与框架无关，是 HTTP 约定；FastAPI 提供的是 `exclude_unset` 这把钥匙。
+
+</details>
 
 ## 最小示例
 
@@ -65,7 +67,7 @@ def patch_task(task_id: int, patch: TaskPatch):<br>
 - Agent 工具若提供 update 类操作，参数设计应区分全量与部分，语义写清防模型误用。
 - 测试要覆盖三例：只改一字段其余不变、显式 null 清空、PUT 冲掉旧值，示例已含。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. PUT 没传可选字段会怎样？
    <details><summary>看答案</summary>
@@ -79,6 +81,11 @@ def patch_task(task_id: int, patch: TaskPatch):<br>
    <details><summary>看答案</summary>
    生成新对象更干净，避免原对象被多处引用时改一处动全身，也方便校验后整体存回。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
