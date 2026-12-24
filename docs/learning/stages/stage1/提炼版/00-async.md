@@ -1,10 +1,18 @@
-# 异步入门 async/await（清单 阶段1 00-async） ⭐
+# 异步入门 async/await ⭐
+
+清单：[阶段1 00-async](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
 官方链接：https://fastapi.tiangolo.com/async/
 
 FastAPI 路径操作可以写普通 `def`，也可以写 `async def`。选哪种不看潮流，看函数体里等待的是什么：等网络/数据库用 async，跑阻塞代码用 def。
 
-## 核心要点
+## 本节目标
+
+- 能解释协程为什么调用了却不执行
+- 能说清 def 在线程池、async def 在事件循环
+- 能并发两个异步调用并处理失败，看到阻塞调用能判断改法
+
+## 核心要点速览
 
 - **`async def` 定义协程函数**：调用它只得到协程对象，必须 `await`（或交给事件循环）才会真正执行。
 - **`await` 只能出现在 `async def` 里**，且只能 await 协程、Task、Future 这类可等待对象，`await 123` 直接报错。
@@ -72,3 +80,7 @@ async def parallel():
    <details><summary>看答案</summary>
    用普通 def，FastAPI 会把它放线程池，不堵事件循环。
    </details>
+
+## 总结
+
+一句话：**async 解决「等」，不解决「算」**。要 await 别的库用 `async def`，只有同步阻塞用普通 `def`，async 里混同步库用 `run_in_threadpool`，多个调用同时等用 `gather`。
