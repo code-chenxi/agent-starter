@@ -45,6 +45,10 @@ def me(cookies: <span style="border:2.5px dashed #a855f7;border-radius:7px;paddi
 </div>
 </div>
 
+![FastAPI 官方文档示意图](../assets/15-cookie-param-models-image01.png)
+
+<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/cookie-param-models/)（MIT 许可）</small>
+
 **问**：Cookie 模型怎么注入？
 
 <details><summary>看答案</summary>
