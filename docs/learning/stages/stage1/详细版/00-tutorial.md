@@ -2,7 +2,7 @@
 
 清单：[阶段1 00-tutorial](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/tutorial/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/
 
 这一节没有新语法，是官方教程的地图：告诉你教程按什么顺序展开、每节默认你已会什么、以及怎么用自带文档页边学边试。
 
@@ -15,6 +15,8 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **官方教程（tutorial）是主线，进阶（advanced）在其后**：先把 tutorial 51 节按序过完，再碰 advanced。
 - **教程默认你会 Python 类型注解**：`def f(x: int) -> str` 这种写法贯穿全程，不熟先补阶段 0 的 0.2。
 - **每个应用自带三件套文档**：`/docs`（Swagger UI，可在线试调）、`/redoc`（ReDoc，只读排版）、`/openapi.json`（机器可读的接口描述）。
@@ -23,13 +25,147 @@
 - **⭐ 标记是本项目筛过的必学项**：非 ⭐ 先理解概念、用到再深挖，不必每节都落代码进仓库。
 - **查证以官网为准**：仓库里的离线副本只是备份，版本差异时以 fastapi.tiangolo.com 当前页面为准。
 
-## 1. 教程的组织方式
+</details>
 
-官方教程按「先请求、后响应、再依赖与安全、最后数据库与部署衔接」的顺序排：路径/查询/请求体在前，响应模型、错误处理居中，依赖注入和安全靠后。
+## 官方教程原文
 
-这种顺序意味着后面的章节默认你会前面的写法，例如依赖注入一节直接用请求体模型，不再解释 BaseModel。
+> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
-本清单阶段 1 的编号与官方教程顺序一一对应（00 是 async 与总览两个前置页），按编号学就不会跳步。
+本教程将一步步向你展示如何使用 **FastAPI** 的绝大部分特性。
+
+各个章节的内容循序渐进，但是又围绕着单独的主题，所以你可以直接跳转到某个章节以解决你的特定 API 需求。
+
+本教程同样可以作为将来的参考手册，所以你可以随时回到本教程并查阅你需要的内容。
+
+### 运行代码 { #run-the-code }
+
+所有代码片段都可以复制后直接使用（它们实际上是经过测试的 Python 文件）。
+
+要运行任何示例，请将代码复制到 `main.py` 文件中，然后使用 `uv run` 启动 `fastapi dev`：
+
+```console
+$ uv run fastapi dev
+
+   FastAPI   Starting development server 🚀
+
+             Searching for package file structure from directories
+             with __init__.py files
+             Importing from /home/user/code/awesomeapp
+
+    module   🐍 main.py
+
+      code   Importing the FastAPI app object from the module with
+             the following code:
+
+             from main import app
+
+       app   Using import string: main:app
+
+    server   Server started at http://127.0.0.1:8000
+    server   Documentation at http://127.0.0.1:8000/docs
+
+       tip   Running in development mode, for production use:
+             fastapi run
+
+             Logs:
+
+      INFO   Will watch for changes in these directories:
+             ['/home/user/code/awesomeapp']
+      INFO   Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C
+             to quit)
+      INFO   Started reloader process [383138] using WatchFiles
+      INFO   Started server process [383153]
+      INFO   Waiting for application startup.
+      INFO   Application startup complete.
+```
+
+**强烈建议**你在本地编写或复制代码，对其进行编辑并运行。
+
+在编辑器中使用 FastAPI 会真正地展现出它的优势：只需要编写很少的代码，所有的类型检查，代码补全等等。
+
+---
+
+### 安装 FastAPI { #install-fastapi }
+
+第一步是设置你的项目并添加 FastAPI。
+
+安装 [`uv`](https://docs.astral.sh/uv/getting-started/installation/)，然后创建一个项目并添加 FastAPI：
+
+```console
+$ uv init awesome-project --bare
+$ cd awesome-project
+$ uv add "fastapi[standard]"
+
+---> 100%
+```
+
+`uv add` 会在 `.venv` 中创建项目的虚拟环境，将 FastAPI 添加到 `pyproject.toml`，并创建 `uv.lock`，以便稍后可以安装相同的包版本。
+
+> **详情：这些命令的作用**
+>
+>
+> * `uv init`：创建一个新的 Python 项目。
+> * `awesome-project`：在一个使用此名称的新目录中创建项目。
+> * `--bare`：只创建最小的 `pyproject.toml` 文件，不生成示例 `main.py`、`README.md` 或其他文件。你将在本教程的后续步骤中自己创建应用程序文件。
+>
+> 然后，`cd awesome-project` 会在添加 FastAPI 之前进入新的项目目录。
+>
+> `uv` 会使用系统中已安装的兼容 Python 版本，或者在需要时下载一个。
+>
+> 当你运行 `uv add` 时，它会选择 FastAPI 以及 FastAPI 依赖的所有包的兼容版本。它会把确切版本记录到 `uv.lock` 中，从而可以稍后在另一台计算机上或部署应用程序时安装相同的包版本。
+>
+> 创建或更新此文件称为[**锁定**项目依赖项](https://docs.astral.sh/uv/concepts/projects/sync/)。当你添加包时，`uv` 会自动执行此操作。
+>
+
+> **详情：FastAPI 安装选项**
+>
+>
+> 当你使用 `uv add "fastapi[standard]"` 安装时，它会附带一些默认的可选标准依赖项，其中包括 `fastapi-cloud-cli`，它可以让你部署到 [FastAPI Cloud](https://fastapicloud.com)。
+>
+> 如果你不想安装这些可选依赖，可以选择安装 `uv add fastapi`。
+>
+> 如果你想安装标准依赖但不包含 `fastapi-cloud-cli`，可以使用 `uv add "fastapi[standard-no-fastapi-cloud-cli]"` 安装。
+>
+
+> **详情：改用 `pip`**
+>
+>
+> 如果你更喜欢手动管理虚拟环境和包，请创建并激活一个虚拟环境，然后使用 `pip install "fastapi[standard]"` 安装 FastAPI。
+>
+> 阅读[虚拟环境指南](https://tiangolo.com/guides/virtual-environments/)了解详细步骤。
+>
+
+### AI Agent 技能 { #ai-agent-skills }
+
+FastAPI 为 AI coding agent 提供了一个官方 skill。它随包一起提供，因此它的指导会与你项目中安装的 FastAPI 版本保持一致，并在你更新 FastAPI 时随之更新。
+
+在你的项目中安装 FastAPI 后，你可以使用 <a href="https://library-skills.io">Library Skills</a> 安装该 skill：
+
+```bash
+uvx library-skills
+```
+
+> **注意：注意**
+>
+>
+> `uvx` 是 `uv tool run` 的别名。它会在一个临时、隔离的环境中运行 Library Skills，同时 Library Skills 会扫描你项目中安装的包。
+>
+
+该 skill 与 Codex、Claude Code、Cursor、GitHub Copilot、Gemini CLI、Pi、OpenCode 以及大多数其他 coding agent 兼容。对于 Claude Code，当被询问要将该 skill 安装到哪里时，选择 `.claude/skills`。
+
+更多详情请参阅[使用 AI 开发](https://fastapi.tiangolo.com/zh/tutorial/.ai-development/)。
+
+### 进阶用户指南 { #advanced-user-guide }
+
+在本**教程-用户指南**之后，你可以阅读**进阶用户指南**。
+
+**进阶用户指南**以本教程为基础，使用相同的概念，并教授一些额外的特性。
+
+但是你应该先阅读**教程-用户指南**（即你现在正在阅读的内容）。
+
+教程经过精心设计，使你可以仅通过**教程-用户指南**来开发一个完整的应用程序，然后根据你的需要，使用**进阶用户指南**中的一些其他概念，以不同的方式来扩展它。
+
+## 增补：标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -46,26 +182,13 @@ def health() -&gt; dict:<br>
 </div>
 </div>
 
+## 增补：一问一答
+
 **问**：/docs、/redoc、/openapi.json 分别是什么？
 
 <details><summary>看答案</summary>
 /docs 是可交互试调的 Swagger UI；/redoc 是只读文档页；/openapi.json 是生成前两者的原始 OpenAPI 描述。
 </details>
-
-## 2. 自带文档三件套怎么用
-
-`/docs` 里每个接口可展开点 Try it out，填参数直接发请求，返回状态码和 JSON 都能看，省去先写 curl。
-
-参数校验失败时 /docs 会展示 422 的 detail 结构，正好用来理解 loc/msg/type 三个字段的含义。
-
-`/openapi.json` 是给工具用的：生成客户端代码、导入 Postman/Apifox、给 LLM 当工具描述，都从它出发。
-
-生产环境可关文档：`FastAPI(docs_url=None, redoc_url=None)`，但学习阶段务必开着。
-
-```python
-app = FastAPI(title='Mock Agent', version='0.1.0')
-# title/version 会显示在 /docs 顶部
-```
 
 **问**：文档页里的参数类型是从哪来的？
 
@@ -73,53 +196,22 @@ app = FastAPI(title='Mock Agent', version='0.1.0')
 从路径操作函数的类型注解和参数声明自动推导，不需要另外维护文档。
 </details>
 
-## 3. 学法建议（配合本仓库）
-
-每节先跑 examples/stage1/ 对应示例，改一个参数看报错，再读详细版，最后做自测题。
-
-⭐ 节学完要能指出 agent-starter 里哪行代码用了它；指不出说明还没落到项目，回去对照 app.py。
-
-非 ⭐ 节（如 Cookie 模型）先知道「有这回事、长什么样」，真用到时再回来细看，不阻塞主线。
-
 **问**：教程和进阶（advanced）的先后关系？
 
 <details><summary>看答案</summary>
 先 tutorial 主线，后 advanced；advanced 假设你已掌握 tutorial。
 </details>
 
-## 4. 版本与查证
-
-FastAPI 迭代快，旧博客里的写法（如 `regex=` 参数）可能已被新版改名（`pattern=`），照抄报错时先查官网对应节。
-
-本仓库学习环境 .venv-learning 里装的版本可用 `python -c "import fastapi; print(fastapi.__version__)"` 查看，示例都按该版本验证过。
-
-## 5. 完整示例
-
-运行 `examples/stage1/00_tutorial.py`，它用 TestClient 自测并打印结果，核心片段：
-
-```python
-from fastapi import FastAPI
-
-app = FastAPI(title="Mock Agent")
-
-@app.get("/health")
-def health() -> dict:
-    return {"status": "ok"}
-# 启动后浏览器开 /docs 就能看到并试调这个接口
-```
-
-## 6. 常见坑
-
-- 跳过类型注解直接学，教程代码看不懂为什么这样写。
-- 只看不跑：校验类章节不亲手触发 422，很难记住 detail 结构。
-- 拿旧博客代码对照新版官网，参数名对不上还以为自己写错。
-- 把 /docs 当摆设——它其实是最快的接口调试工具。
-
-## 7. 项目对照（agent-starter）
+## 增补：项目对照（agent-starter）
 
 - agent-starter 的 app.py 已经能开 /docs：AgentRequest 的字段、/agent 的请求体结构都是自动生成的。
 - 学每一节时先在示例文件里试，再对照 app.py 看项目里对应写法在哪（如 Field 校验、HTTPException）。
 - 以后给 /agent 加参数时，先想「/docs 里会长什么样」，注解和描述写清楚，前端/调用方就少猜。
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

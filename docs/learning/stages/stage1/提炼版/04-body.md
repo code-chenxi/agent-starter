@@ -2,7 +2,7 @@
 
 清单：[阶段1 04-body](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/body/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/body/
 
 POST/PUT 传结构化 JSON 数据时，把数据形状声明成 Pydantic `BaseModel`，函数参数标这个模型，FastAPI 自动解析+校验+转成对象。
 
@@ -15,6 +15,8 @@ POST/PUT 传结构化 JSON 数据时，把数据形状声明成 Pydantic `BaseMo
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **请求体 = BaseModel 子类**：字段即 JSON 的键，类型注解即校验规则；参数标模型类型就自动从请求体取数。
 - **字段无默认值 = 必填，缺失或类型不对返回 422**，detail 精确到字段名，函数不执行。
 - **字段有默认值 = 可选**：`description: str | None = None` 不传就是 None。
@@ -22,6 +24,8 @@ POST/PUT 传结构化 JSON 数据时，把数据形状声明成 Pydantic `BaseMo
 - **请求体与路径/查询参数可同接口共存**：PUT /sessions/{id}?notify=true + JSON 体，FastAPI 自动分拣。
 - **数字字段传字符串数字会被转换**（如 price 传 "9.9" 转 float），这是 Pydantic 的宽松模式；要严格拒绝需另配。
 - **和 Spring 对照**：BaseModel ≈ DTO 类，参数标模型 ≈ `@RequestBody`，校验失败 422 ≈ `@Valid` 失败的 400（状态码不同）。
+
+</details>
 
 ## 最小示例
 
@@ -63,7 +67,7 @@ def agent(<span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px
 - ToolCall 模型校验 mock_llm 的输出，说明 BaseModel 不只校验 HTTP 请求，任何 dict 都能 model_validate。
 - 以后加 temperature、max_tokens 等生成参数，就往 AgentRequest 加带默认值的字段，老调用方不受影响。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 请求体缺必填字段返回什么？
    <details><summary>看答案</summary>
@@ -77,6 +81,11 @@ def agent(<span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px
    <details><summary>看答案</summary>
    被 Pydantic 转换为 9.9 通过校验（宽松模式）。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
