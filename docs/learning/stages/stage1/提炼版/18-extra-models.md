@@ -2,9 +2,7 @@
 
 清单：[阶段1 18-extra-models](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/extra-models/
-
-**同一个资源按用途拆多个模型：入参收密码、出参不露密码、存库只存哈希**，靠 `response_model` 做最后一道过滤。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/extra-models/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 理解 `response_model` 的过滤是安全边界，并能落到 agent-starter。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - **入参、出参、存库三模型分离**：`UserIn`（含 `password`）、`UserOut`（无密码）、`UserInDB`（含 `hashed_password`），不要一个模型走天下。
 - **继承消重复**：公共字段放 `UserBase`，子类只加差异字段；改公共字段只改一处。
@@ -23,6 +23,8 @@
 - 返回字典或模型对象都可以，过滤逻辑相同；**过滤是安全边界，不是装饰**，别指望前端自己藏字段。
 - `response_model` 同时决定 OpenAPI 文档里展示的响应结构，文档与实际返回不会脱节。
 - 出参模型里没声明的字段永远出不去；想新增对外字段，必须先加进出参模型，这是刻意的显式放行。
+
+</details>
 
 ## 最小示例
 
@@ -72,7 +74,7 @@ def create_user(user: UserIn): ...
 - Agent 回复可能是「文本」或「工具调用」两种结构，正适合 Union 响应 + `Literal` 判别字段。
 - 类比 Spring：入参 DTO、出参 VO、实体 Entity 三分，`response_model` 相当于框架自动做的 VO 转换。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 函数返回的对象带 `hashed_password`，但 `response_model=UserOut` 没这个字段，响应里会有它吗？
    <details><summary>看答案</summary>
@@ -86,6 +88,11 @@ def create_user(user: UserIn): ...
    <details><summary>看答案</summary>
    给每个模型加 `Literal` 判别字段（如 `pet_type: Literal["cat"]`），按判别值精确匹配。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
