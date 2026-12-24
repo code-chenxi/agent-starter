@@ -97,14 +97,6 @@ winget upgrade --id=astral-sh.uv -e
 
 参考：[官方更新说明](https://docs.astral.sh/uv/getting-started/installation/#upgrading-uv)
 
-#### ⑤官方链接汇总
-
-- [uv 安装文档](https://docs.astral.sh/uv/getting-started/installation/)
-- [官方独立安装脚本说明](https://docs.astral.sh/uv/getting-started/installation/#standalone-installer)
-- [Windows PowerShell 安装脚本](https://astral.sh/uv/install.ps1)
-- [官方 WinGet 安装说明](https://docs.astral.sh/uv/getting-started/installation/#winget)
-- [官方更新说明](https://docs.astral.sh/uv/getting-started/installation/#upgrading-uv)
-
 ### 第 2 步：用 uv 创建项目
 
 ```powershell
@@ -112,7 +104,17 @@ uv init awesome-project --bare
 cd awesome-project
 ```
 
-`uv init` 创建一个新的 Python 项目，`awesome-project` 是项目目录名，`--bare` 只生成最小的 `pyproject.toml`，不带示例文件，后面自己写。
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">uv init</span> <span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">awesome-project</span> <span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(249,115,22,.16);color:#f97316">--bare</span><br>
+cd awesome-project
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">uv init</b>：创建一个新的 Python 项目。</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">awesome-project</b>：项目目录名。</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #f97316;border-radius:5px;margin-top:4px;background:rgba(249,115,22,.25)"></span><span><b style="color:#f97316">--bare</b>：只生成最小的 <code>pyproject.toml</code>，不带示例文件，后面自己写。</span></div>
+</div>
+</div>
 
 ### 第 3 步：添加 FastAPI
 
