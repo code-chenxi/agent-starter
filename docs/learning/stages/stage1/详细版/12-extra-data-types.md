@@ -2,7 +2,7 @@
 
 清单：[阶段1 12-extra-data-types](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/extra-data-types/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/extra-data-types/（MIT 许可）
 
 ## 本节目标
 
@@ -23,10 +23,6 @@
 - **这些类型在路径/查询/请求体/响应里通用**，规则一致，学会一处处处可用。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 到目前为止，你一直在使用常见的数据类型，如:
 
@@ -145,7 +141,7 @@ async def read_items(
     }
 ```
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -165,7 +161,7 @@ def create(rec: CallRecord):<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：datetime 字段传什么格式？
 
@@ -185,13 +181,13 @@ float 二进制浮点有精度误差，Decimal 十进制精确。
 秒数数字或 ISO 8601 时长字符串如 PT1H30M。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 调用记录 id 用 UUID、开始时间用 datetime、LLM 超时用 timedelta，都是这一节的直接应用。
 - 会话过期时间、token 有效期用 timedelta 表达，比裸 int 秒数自带单位、不易误读。
 - 以后算费用/额度用 Decimal，避免 float 的 0.1+0.2 精度坑。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

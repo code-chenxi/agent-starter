@@ -71,7 +71,7 @@ def chat(req: ChatRequest):<br>
 - ToolCall 的 args 是 dict 型动态参数；工具参数结构固定后，可升级成每个工具自己的嵌套参数模型。
 - 会话历史存取时，Session 模型嵌 list[Message]，一次校验整棵树。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. list[Message] 里第二个元素非法，loc 长什么样？
    <details><summary>看答案</summary>
@@ -86,7 +86,7 @@ def chat(req: ChatRequest):<br>
    所有键为字符串、值能转 float，否则 422。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

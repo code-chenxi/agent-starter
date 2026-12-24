@@ -2,7 +2,7 @@
 
 清单：[阶段1 32-dependencies-global-dependencies](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/global-dependencies/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/global-dependencies/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 类比 Spring：全局过滤器/拦截器管全部请求，路由器级像按路径配置的拦截器链。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 有时，我们要为整个应用添加依赖项。
 
@@ -67,7 +63,7 @@ async def read_users():
 
 稍后，[大型应用 - 多文件](https://fastapi.tiangolo.com/zh/tutorial/..tutorial/bigger-applications/)一章中会介绍如何使用多个文件创建大型应用程序，在这一章中，你将了解到如何为一组*路径操作*声明单个 `dependencies` 参数。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -86,7 +82,7 @@ async def read_items(): ...
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：全局依赖对未单独声明的接口生效吗？
 
@@ -106,14 +102,14 @@ async def read_items(): ...
 自外向内：全局 → 路由器 → 接口装饰器 → 参数依赖链。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 服务对内时：全局鉴权一处声明，`/agent`、会话、工具接口全受保护。
 - `/health` 必须公开给探活，登录接口必须公开给未登录用户——按第 3 节分域：公开路由器不挂、用户路由器挂鉴权、admin 路由器再叠一层。
 - 配额检查不适合全局：它依赖当前用户且只管 Agent 类接口，放参数依赖链（30 节）更准。
 - 测试时用 dependency_overrides 替换全局鉴权（阶段2 testing-dependencies），接口测试不必带真实 token。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

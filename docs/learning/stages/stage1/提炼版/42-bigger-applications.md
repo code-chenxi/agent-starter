@@ -71,7 +71,7 @@ app.include_router(users.router)<br>
 </div>
 </div>
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. router 级 dependencies 有什么用？
    <details><summary>看答案</summary>
@@ -86,7 +86,7 @@ app.include_router(users.router)<br>
    避免 router 之间互相 import 造成循环导入。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

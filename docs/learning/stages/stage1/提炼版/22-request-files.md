@@ -63,7 +63,7 @@ async def upload_many(files: list[UploadFile]):
 - 类比 Spring：`MultipartFile` 对应 `UploadFile`，`getOriginalFilename()` 同样不可信，处理原则一致。
 - 示例用内存字节自测，不落盘；真实落盘要写到受控目录并生成随机文件名。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. `UploadFile` 和 `bytes` 怎么选？
    <details><summary>看答案</summary>
@@ -78,7 +78,7 @@ async def upload_many(files: list[UploadFile]):
    同名字段重复发送，TestClient 用列表 of 三元组，字段名与参数名一致。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

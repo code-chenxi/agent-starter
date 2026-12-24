@@ -2,7 +2,7 @@
 
 清单：[阶段1 10-body-nested-models](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/body-nested-models/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/body-nested-models/（MIT 许可）
 
 ## 本节目标
 
@@ -23,10 +23,6 @@
 - **深层嵌套别过度**：超过三层考虑拆接口或扁平化，调用方组装和报错定位都会变难。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 使用 **FastAPI**，你可以定义、校验、记录文档并使用任意深度嵌套的模型（归功于Pydantic）。
 
@@ -434,7 +430,7 @@ async def create_index_weights(weights: dict[int, float]):
 * 模式文档
 * 自动生成的文档
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -457,7 +453,7 @@ def chat(req: ChatRequest):<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：list[Message] 里第二个元素非法，loc 长什么样？
 
@@ -477,14 +473,14 @@ def chat(req: ChatRequest):<br>
 所有键为字符串、值能转 float，否则 422。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 接真实 LLM 的 Chat Completions 时，请求就是 messages: list[Message]，每条含 role/content，正是嵌套模型。
 - ToolCall 的 args 是 dict 型动态参数；工具参数结构固定后，可升级成每个工具自己的嵌套参数模型。
 - 会话历史存取时，Session 模型嵌 list[Message]，一次校验整棵树。
 - ⭐ 项要求落进项目：学完本节后，对照 app.py 找到对应代码行，能讲清它为什么这样写、改错会怎样，才算过关。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

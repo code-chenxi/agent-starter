@@ -81,7 +81,7 @@ def create_user(user: UserCreate,<br>
 </div>
 </div>
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 为什么每请求一个 Session 而不是全局共用？
    <details><summary>看答案</summary>
@@ -96,7 +96,7 @@ def create_user(user: UserCreate,<br>
    表结构与接口形状演进节奏不同，且防敏感列被直接暴露。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 按官方示例建表并用 /docs 创建一条记录再查出来。
 2. 把数据库文件删掉重启，看表是否自动重建。

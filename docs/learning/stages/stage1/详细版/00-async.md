@@ -2,7 +2,7 @@
 
 清单：[阶段1 00-async](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/async/
+官方链接：https://fastapi.tiangolo.com/zh/async/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - **CPU 密集计算 async 帮不上忙**：事件循环是单线程协作式，算得久照样堵；这类活要放线程池/进程池或后台任务。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 有关路径操作函数的 `async def` 语法以及异步代码、并发和并行的一些背景知识。
 
@@ -473,13 +469,13 @@ Starlette（和 **FastAPI**）是基于 [AnyIO](https://anyio.readthedocs.io/en/
 
 否则，你最好应该遵守的指导原则<a href="#in-a-hurry">赶时间吗？</a>。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px"><div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:92px;flex:none;font-size:13.5px;color:var(--muted);text-align:right">await 等待</div><div style="flex:1;display:flex;gap:3px"><div style="flex:2;background:#2563eb;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">请求A 处理</div><div style="flex:3;background:#16a34a;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">A 等数据库 → 先处理请求B</div><div style="flex:2;background:#2563eb;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">A 继续</div></div></div>
 <div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:92px;flex:none;font-size:13.5px;color:var(--muted);text-align:right">time.sleep</div><div style="flex:1;display:flex;gap:3px"><div style="flex:7;background:#dc2626;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">请求A sleep 5 秒，霸占事件循环</div></div></div>
 <div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:92px;flex:none;font-size:13.5px;color:var(--muted);text-align:right">请求B</div><div style="flex:1;display:flex;gap:3px"><div style="flex:7;background:#71717a;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">排队等…进不来</div></div></div></div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：`async def` 函数直接调用会立即执行函数体吗？
 
@@ -517,7 +513,7 @@ Starlette（和 **FastAPI**）是基于 [AnyIO](https://anyio.readthedocs.io/en/
 因为 mock_llm 和工具都是同步函数，普通 def 进线程池不堵事件循环；接真实 LLM 用 httpx 异步客户端、需要 await 时必须改 async def。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 运行 `examples/stage1/00_async.py`，它用 TestClient 自测并打印结果，核心片段就是上面第 4 段的图。
 
@@ -536,7 +532,7 @@ Starlette（和 **FastAPI**）是基于 [AnyIO](https://anyio.readthedocs.io/en/
 因为 mock_llm 和工具都是同步函数，普通 def 进线程池不堵事件循环；接真实 LLM 用 httpx 异步客户端、需要 await 时必须改 async def。
 </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 把示例里的 `asyncio.sleep` 换成 `time.sleep`，同时开两个请求看第二个是不是被堵住。
 2. 用 gather 并发两个 sleep，掐表对比串行总耗时。

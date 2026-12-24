@@ -2,7 +2,7 @@
 
 清单：[阶段1 30-dependencies-sub-dependencies](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/sub-dependencies/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/sub-dependencies/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 类比 Spring：Bean 之间互相注入是同一思想，FastAPI 是按请求执行的函数链。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 FastAPI 支持创建含**子依赖项**的依赖项。
 
@@ -201,7 +197,7 @@ async def needy_dependency(fresh_value: str = Depends(get_value, use_cache=False
 > 以及这些例子所能节省的代码量。
 >
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -224,7 +220,7 @@ def read_items(final: Annotated[str,<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：同一请求两处依赖 `get_db`，执行几次？怎么强制每次执行？
 
@@ -244,7 +240,7 @@ def read_items(final: Annotated[str,<br>
 会，依赖树参数合并进接口的 OpenAPI 描述。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 规划中的依赖链：
 
@@ -255,7 +251,7 @@ def read_items(final: Annotated[str,<br>
 - 工具权限分层：只读工具普通用户可用，写操作工具走 `require_admin` 同类依赖，Agent 执行前先过权限层。
 接口函数最终只声明最上层依赖，业务代码拿到的是已校验的用户与客户端，不再重复样板判断。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

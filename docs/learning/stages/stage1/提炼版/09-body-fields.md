@@ -61,7 +61,7 @@ class AgentRequest(BaseModel):<br>
 - ToolCall.args 的 default_factory=dict 是标准写法，千万别写 args: dict = {}（共享可变默认值）。
 - 以后加 max_tokens 用 Field(1024, ge=1, le=8192)，把成本上限写进校验层。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. Field(...) 里的省略号表示什么？
    <details><summary>看答案</summary>
@@ -76,7 +76,7 @@ class AgentRequest(BaseModel):<br>
    进 OpenAPI 文档，/docs 展示并可填充试调。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

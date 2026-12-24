@@ -67,7 +67,7 @@ def create(rec: CallRecord):<br>
 - 会话过期时间、token 有效期用 timedelta 表达，比裸 int 秒数自带单位、不易误读。
 - 以后算费用/额度用 Decimal，避免 float 的 0.1+0.2 精度坑。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. datetime 字段传什么格式？
    <details><summary>看答案</summary>
@@ -82,7 +82,7 @@ def create(rec: CallRecord):<br>
    秒数数字或 ISO 8601 时长字符串如 PT1H30M。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

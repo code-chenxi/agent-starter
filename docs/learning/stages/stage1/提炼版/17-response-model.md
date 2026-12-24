@@ -69,7 +69,7 @@ def create_user(user: UserIn):<br>
 - 以后用户体系里密码、API Key 只进请求模型，响应模型绝不声明，这是防泄露的硬规矩。
 - health 接口也可声明响应模型，让监控方有稳定契约。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 返回对象含 password 但响应模型没声明，会泄露吗？
    <details><summary>看答案</summary>
@@ -84,7 +84,7 @@ def create_user(user: UserIn):<br>
    入参含敏感/可写字段，出参只含可公开字段，职责与安全边界不同。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

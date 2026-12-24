@@ -2,7 +2,7 @@
 
 清单：[阶段1 16-header-param-models](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/header-param-models/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/header-param-models/（MIT 许可）
 
 ## 本节目标
 
@@ -20,10 +20,6 @@
 - **复用价值**：追踪+鉴权+客户端信息一组头，多个接口共用同一模型，日志字段统一。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 如果您有一组相关的 **header 参数**，您可以创建一个 **Pydantic 模型**来声明它们。
 
@@ -187,7 +183,7 @@ async def read_items(client: Annotated[ClientHeaders | None, Header()] = None):
 
 您可以使用 **Pydantic 模型**在 **FastAPI** 中声明 **headers**。😎
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -206,7 +202,7 @@ def ping(headers: <span style="border:2.5px dashed #22c55e;border-radius:7px;pad
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：Header 模型字段 x_request_id 匹配哪个头？
 
@@ -226,13 +222,13 @@ X-Request-Id，转换规则与单参数一致。
 来源标注 Header() vs Cookie()，其余同构。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 给所有接口统一注入 TraceHeaders，日志里固定带 request_id 和客户端版本，排查问题有据可查。
 - X-API-Key 若做简单鉴权可放进头模型并校验格式，正式鉴权走安全章节依赖。
 - 头模型字段全可选，保证 curl 裸调不带头也能通。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
