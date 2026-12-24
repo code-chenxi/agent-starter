@@ -22,7 +22,7 @@
 
 ## 阶段 1：官方教程
 
-- [ ] 00-async 异步入门 async/await ⭐（https://fastapi.tiangolo.com/tutorial/async/）
+- [ ] 00-async 异步入门 async/await ⭐（https://fastapi.tiangolo.com/async/）
 - [ ] 00-tutorial 教程总览（https://fastapi.tiangolo.com/tutorial/tutorial/）
 - [ ] 01-first-steps 第一步：创建应用与第一个接口 ⭐ ✅（https://fastapi.tiangolo.com/tutorial/first-steps/）
 - [ ] 02-path-params 路径参数 ⭐ ✅（https://fastapi.tiangolo.com/tutorial/path-params/）
