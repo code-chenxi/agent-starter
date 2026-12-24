@@ -55,6 +55,12 @@ def agent(<span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px
 </div>
 </div>
 
+![FastAPI 官方文档示意图](../assets/04-body-image01.png)
+
+![FastAPI 官方文档示意图](../assets/04-body-image02.png)
+
+<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/body/)（MIT 许可）</small>
+
 **问**：请求体缺必填字段返回什么？
 
 <details><summary>看答案</summary>

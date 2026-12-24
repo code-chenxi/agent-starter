@@ -44,6 +44,12 @@ class AgentRequest(BaseModel):<br>
 </div>
 </div>
 
+![FastAPI 官方文档示意图](../assets/11-schema-extra-example-image01.png)
+
+![FastAPI 官方文档示意图](../assets/11-schema-extra-example-image02.png)
+
+<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/schema-extra-example/)（MIT 许可）</small>
+
 **问**：模型级示例写在哪？
 
 <details><summary>看答案</summary>
