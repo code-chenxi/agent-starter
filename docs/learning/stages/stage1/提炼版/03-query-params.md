@@ -4,8 +4,6 @@
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/query-params/
 
-URL 问号后面的 `?limit=10&offset=0` 就是查询参数。函数参数只要不在路径模板里、又是简单类型，FastAPI 自动把它当查询参数。
-
 ## 本节目标
 
 - 能区分路径/查询/请求体参数的判定规则

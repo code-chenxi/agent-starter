@@ -4,8 +4,6 @@
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/path-params-numeric-validations/
 
-路径参数除了转类型，还能限定数值范围：id 必须为正、页码不能为 0。用 `Annotated[int, Path(gt=0)]` 把范围校验写进声明。
-
 ## 本节目标
 
 - 能用 Path 写数值范围校验并预判边界
