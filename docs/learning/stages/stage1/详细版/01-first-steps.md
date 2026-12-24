@@ -187,7 +187,9 @@ uv run fastapi dev main.py
 - http://127.0.0.1:8000/docs —— Swagger UI 交互式 API 文档（下文有官方图）
 - http://127.0.0.1:8000/redoc —— ReDoc 备选 API 文档
 
-`fastapi dev` 是开发模式，改代码会自动重启；停服务按 `Ctrl+C`。三个地址都打开了，前置准备完成，接着往下学。
+`fastapi dev` 是开发模式，改代码会自动重启；停服务按 `Ctrl+C`。
+
+三个地址都打开了，前置准备完成，接着往下学。
 
 ### 第 6 步：安装 FastAPI 技能（AI Agent 技能）
 
