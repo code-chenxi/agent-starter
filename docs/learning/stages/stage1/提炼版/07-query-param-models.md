@@ -2,7 +2,7 @@
 
 清单：[阶段1 07-query-param-models](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/query-param-models/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/query-param-models/
 
 查询参数一多（分页+过滤+排序七八个），逐个写在函数签名里又长又难复用。把它们收进一个 BaseModel，用 `Annotated[Model, Query()]` 一次注入。
 
@@ -14,6 +14,8 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **查询参数模型 = 普通 BaseModel + `Annotated[FilterParams, Query()]`**，字段即查询参数，默认值/校验规则写在模型里。
 - **模型里可用 Field 加约束**：`limit: int = Field(10, ge=1, le=100)`，和请求体字段同一套写法。
 - **`model_config = ConfigDict(extra='forbid')`** 让未知查询参数直接 422，拼错参数名不再被静默忽略。
@@ -21,6 +23,8 @@
 - **函数里拿到的是模型对象**：`params.limit`、`params.offset` 属性访问，有补全。
 - **与逐个参数的取舍**：参数 ≤3 个逐个写更直白；成组出现、要复用、要 forbid 未知参数时用模型。
 - **字段名即参数名**，要别名（如 order-by）用 Field(alias=...) 并配 populate_by_name。
+
+</details>
 
 ## 最小示例
 
@@ -67,7 +71,7 @@ def list_calls(params: <span style="border:2.5px dashed #a855f7;border-radius:7p
 - extra='forbid' 能抓出调用方把 limit 拼成 limt 的错误，而不是默默返回默认 10 条让人困惑。
 - 排序字段 order_by 若限定取值，可在模型里用 Literal['time','tool'] 约束。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 查询参数模型怎么注入函数？
    <details><summary>看答案</summary>
@@ -81,6 +85,11 @@ def list_calls(params: <span style="border:2.5px dashed #a855f7;border-radius:7p
    <details><summary>看答案</summary>
    参数很少且不复用时，逐个写更直白。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
