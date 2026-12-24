@@ -1,10 +1,18 @@
-# Cookie 参数（清单 阶段1 13-cookie-params）
+# Cookie 参数
+
+清单：[阶段1 13-cookie-params](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
 官方链接：https://fastapi.tiangolo.com/tutorial/cookie-params/
 
 读请求 Cookie 和读查询参数一样简单：`Annotated[str | None, Cookie()] = None`。区别只在数据来源是 Cookie 头而非 URL。
 
-## 核心要点
+## 本节目标
+
+- 能用 Cookie() 读可选 Cookie
+- 知道 Cookie 不可信需服务端查证
+- 知道写 Cookie 在进阶主题
+
+## 核心要点速览
 
 - **`Cookie()` 标注参数来源是 Cookie**：`session_id: Annotated[str | None, Cookie()] = None`，不写 Cookie() 会被当查询参数。
 - **Cookie 参数通常设可选**：浏览器可能没带，默认 None 后在函数里判断，没登录就走匿名或 401。
@@ -26,6 +34,20 @@ def me(session_id: Annotated[str | None, Cookie()] = None):
 
 完整可运行示例：`examples/stage1/13_cookie_params.py`（TestClient 自测，直接运行看输出）。
 
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+@app.get(&quot;/me&quot;)<br>
+def me(session_id: Annotated[str | None, <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">Cookie()</span>] = None):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return {&quot;session_id&quot;: session_id,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&quot;logged_in&quot;: <span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">session_id is not None</span>}
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">Cookie()</b>：声明从 Cookie 头取数，约等于 Spring 的 @CookieValue</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">可选 Cookie</b>：没带 Cookie 不报错，拿到 None 自己判断登录态</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">别直接信任</b>：Cookie 可伪造，拿到后要去服务端会话表查证</span></div>
+</div>
+</div>
+
 ## 项目对照（agent-starter）
 
 - Agent 若做网页版登录态，会话 id 放 Cookie 里随请求自动带上，接口用 Cookie() 读。
@@ -46,3 +68,7 @@ def me(session_id: Annotated[str | None, Cookie()] = None):
    <details><summary>看答案</summary>
    响应对象 set_cookie，进阶主题；本节只读。
    </details>
+
+## 总结
+
+一句话：**Cookie 参数用 Annotated[..., Cookie()] 声明**。可选写法避免没带就 422，值本身不可信、必须服务端查证。
