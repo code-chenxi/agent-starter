@@ -2,10 +2,7 @@
 
 清单：[阶段1 38-security-oauth2-jwt](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/security-oauth2-jwt/
-
-JWT 解决上一节的伪造洞：token 里装着用户名和过期时间，并用**只有服务端知道的密钥签名**，改任何一处签名就对不上。
-服务端不用存 token，验签通过就认人——这叫无状态认证，横向扩容时不用共享会话存储。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/oauth2-jwt/
 
 ## 本节目标
 
@@ -15,6 +12,8 @@ JWT 解决上一节的伪造洞：token 里装着用户名和过期时间，并�
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **JWT 三段结构**：`header.payload.signature`，前两段是 base64 编码的 JSON（谁都能解码看），第三段是密钥签名。**JWT 不是加密，别往里放敏感信息。**
 - **sub 与 exp**：payload 里 `sub` 是主体（用户名），`exp` 是过期时间戳。登录时写入，校验时读出并检查过期。
 - **PyJWT 编解码**：`jwt.encode(payload, SECRET_KEY, algorithm="HS256")` 签发；`jwt.decode(token, SECRET_KEY, algorithms=["HS256"])` 验签加验过期，失败抛 `InvalidTokenError`。
@@ -23,30 +22,817 @@ JWT 解决上一节的伪造洞：token 里装着用户名和过期时间，并�
 - **过期要短**：access token 一般几十分钟到几小时。过期后客户端重新登录（或用 refresh token 换新，进阶话题）。
 - **校验失败统一 401**：签名不对、过期、sub 缺失、用户不存在，全部同一个 401，不给攻击者区分失败原因的机会。
 
-## 1. 代码骨架（与配套示例对应）
+</details>
 
-先看骨架再逐节拆解；完整可运行版在配套示例里，含断言验证。
+## 官方教程原文
+
+> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
+
+现在我们已经有了完整的安全流程，接下来用 <abbr title="JSON Web Tokens - JSON Web 令牌">JWT</abbr> 令牌和安全的密码哈希，让应用真正安全起来。
+
+这些代码可以直接用于你的应用，你可以把密码哈希保存到数据库中，等等。
+
+我们将从上一章结束的地方继续，逐步完善。
+
+### 关于 JWT { #about-jwt }
+
+JWT 意为 “JSON Web Tokens”。
+
+它是一种标准，把一个 JSON 对象编码成没有空格、很密集的一长串字符串。看起来像这样：
+
+```
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
+```
+
+它不是加密的，所以任何人都可以从内容中恢复信息。
+
+但它是“签名”的。因此，当你收到一个自己签发的令牌时，你可以验证它确实是你签发的。
+
+这样你就可以创建一个例如有效期为 1 周的令牌。然后当用户第二天带着这个令牌回来时，你能知道该用户仍然处于登录状态。
+
+一周后令牌过期，用户将不再被授权，需要重新登录以获取新令牌。而如果用户（或第三方）尝试修改令牌来更改过期时间，你也能发现，因为签名将不匹配。
+
+如果你想动手体验 JWT 令牌并了解它的工作方式，请访问 [https://jwt.io](https://jwt.io/)。
+
+### 安装 `PyJWT` { #install-pyjwt }
+
+我们需要安装 `PyJWT`，以便在 Python 中生成和校验 JWT 令牌。
+
+将 `pyjwt` 添加到你的项目：
+
+```console
+$ uv add pyjwt
+
+---> 100%
+```
+
+> **注意：注意**
+>
+>
+> 如果你计划使用类似 RSA 或 ECDSA 的数字签名算法，你应该安装加密库依赖项 `pyjwt[crypto]`。
+>
+> 可以在 [PyJWT 安装文档](https://pyjwt.readthedocs.io/en/latest/installation.html)中了解更多。
+>
+
+### 密码哈希 { #password-hashing }
+
+“哈希”是指把一些内容（这里是密码）转换成看起来像乱码的一串字节（其实就是字符串）。
+
+当你每次传入完全相同的内容（完全相同的密码）时，都会得到完全相同的“乱码”。
+
+但你无法从这个“乱码”反向还原出密码。
+
+#### 为什么使用密码哈希 { #why-use-password-hashing }
+
+如果你的数据库被盗，窃贼拿到的不会是用户的明文密码，而只是哈希值。
+
+因此，窃贼无法把该密码拿去尝试登录另一个系统（很多用户在各处都用相同的密码，这将非常危险）。
+
+### 安装 `pwdlib` { #install-pwdlib }
+
+pwdlib 是一个用于处理密码哈希的优秀 Python 包。
+
+它支持多种安全的哈希算法以及相关工具。
+
+推荐的算法是 “Argon2”。
+
+将带 Argon2 的 `pwdlib` 添加到你的项目：
+
+```console
+$ uv add "pwdlib[argon2]"
+
+---> 100%
+```
+
+> **提示：提示**
+>
+>
+> 使用 `pwdlib`，你甚至可以把它配置为能够读取由 **Django**、**Flask** 安全插件或其他许多工具创建的密码。
+>
+> 例如，你可以在数据库中让一个 Django 应用和一个 FastAPI 应用共享同一份数据。或者在使用同一个数据库的前提下，逐步迁移一个 Django 应用到 FastAPI。
+>
+> 同时，你的用户既可以从 Django 应用登录，也可以从 **FastAPI** 应用登录。
+>
+
+### 哈希并校验密码 { #hash-and-verify-the-passwords }
+
+从 `pwdlib` 导入所需工具。
+
+用推荐设置创建一个 PasswordHash 实例——它将用于哈希与校验密码。
+
+> **提示：提示**
+>
+>
+> pwdlib 也支持 bcrypt 哈希算法，但不包含遗留算法——如果需要处理过时的哈希，建议使用 passlib 库。
+>
+> 例如，你可以用它读取并校验其他系统（如 Django）生成的密码，但对任何新密码使用不同的算法（如 Argon2 或 Bcrypt）进行哈希。
+>
+> 并且能够同时与它们全部兼容。
+>
+
+创建一个工具函数来哈希用户传入的密码。
+
+再创建一个工具函数来校验接收的密码是否匹配已存储的哈希。
+
+再创建一个工具函数来进行身份验证并返回用户。
 
 ```python
+from datetime import UTC, datetime, timedelta
+from typing import Annotated
+
 import jwt
-from datetime import datetime, timedelta, timezone
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from jwt.exceptions import InvalidTokenError
+from pwdlib import PasswordHash
+from pydantic import BaseModel
 
-SECRET_KEY = "本地演示密钥-生产从环境变量读"
+# to get a string like this run:
+# openssl rand -hex 32
+SECRET_KEY = "09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7"
 ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
-def create_access_token(username: str) -> str:
-    expire = datetime.now(timezone.utc) + timedelta(minutes=30)
-    return jwt.encode({"sub": username, "exp": expire}, SECRET_KEY, algorithm=ALGORITHM)
+fake_users_db = {
+    "johndoe": {
+        "username": "johndoe",
+        "full_name": "John Doe",
+        "email": "johndoe@example.com",
+        "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$wagCPXjifgvUFBzq4hqe3w$CYaIb8sB+wtD+Vu/P4uod1+Qof8h+1g7bbDlBID48Rc",
+        "disabled": False,
+    }
+}
 
-async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]) -> User:
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+class TokenData(BaseModel):
+    username: str | None = None
+
+class User(BaseModel):
+    username: str
+    email: str | None = None
+    full_name: str | None = None
+    disabled: bool | None = None
+
+class UserInDB(User):
+    hashed_password: str
+
+password_hash = PasswordHash.recommended()
+
+DUMMY_HASH = password_hash.hash("dummypassword")
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+app = FastAPI()
+
+def verify_password(plain_password, hashed_password):
+    return password_hash.verify(plain_password, hashed_password)
+
+def get_password_hash(password):
+    return password_hash.hash(password)
+
+def get_user(db, username: str):
+    if username in db:
+        user_dict = db[username]
+        return UserInDB(**user_dict)
+
+def authenticate_user(fake_db, username: str, password: str):
+    user = get_user(fake_db, username)
+    if not user:
+        verify_password(password, DUMMY_HASH)
+        return False
+    if not verify_password(password, user.hashed_password):
+        return False
+    return user
+
+def create_access_token(data: dict, expires_delta: timedelta | None = None):
+    to_encode = data.copy()
+    if expires_delta:
+        expire = datetime.now(UTC) + expires_delta
+    else:
+        expire = datetime.now(UTC) + timedelta(minutes=15)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         username = payload.get("sub")
-    except jwt.InvalidTokenError:
-        raise HTTPException(401, "无效的认证凭据",
-                            headers={"WWW-Authenticate": "Bearer"})
-    ...
+        if username is None:
+            raise credentials_exception
+        token_data = TokenData(username=username)
+    except InvalidTokenError:
+        raise credentials_exception
+    user = get_user(fake_users_db, username=token_data.username)
+    if user is None:
+        raise credentials_exception
+    return user
+
+async def get_current_active_user(
+    current_user: Annotated[User, Depends(get_current_user)],
+):
+    if current_user.disabled:
+        raise HTTPException(status_code=400, detail="Inactive user")
+    return current_user
+
+@app.post("/token")
+async def login_for_access_token(
+    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+) -> Token:
+    user = authenticate_user(fake_users_db, form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user.username}, expires_delta=access_token_expires
+    )
+    return Token(access_token=access_token, token_type="bearer")
+
+@app.get("/users/me/")
+async def read_users_me(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> User:
+    return current_user
+
+@app.get("/users/me/items/")
+async def read_own_items(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+):
+    return [{"item_id": "Foo", "owner": current_user.username}]
 ```
+
+当使用一个在数据库中不存在的用户名调用 `authenticate_user` 时，我们仍然会针对一个虚拟哈希运行 `verify_password`。
+
+这可以确保无论用户名是否有效，端点的响应时间大致相同，从而防止可用于枚举已存在用户名的**时序攻击**。
+
+> **注意：注意**
+>
+>
+> 如果你查看新的（伪）数据库 `fake_users_db`，现在你会看到哈希后的密码类似这样：`"$argon2id$v=19$m=65536,t=3,p=4$wagCPXjifgvUFBzq4hqe3w$CYaIb8sB+wtD+Vu/P4uod1+Qof8h+1g7bbDlBID48Rc"`。
+>
+
+### 处理 JWT 令牌 { #handle-jwt-tokens }
+
+导入已安装的模块。
+
+创建一个用于对 JWT 令牌进行签名的随机密钥。
+
+使用下列命令生成一个安全的随机密钥：
+
+```console
+$ openssl rand -hex 32
+
+09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7
+```
+
+把输出复制到变量 `SECRET_KEY`（不要使用示例中的那个）。
+
+创建变量 `ALGORITHM`，设置用于签名 JWT 令牌的算法，这里设为 `"HS256"`。
+
+创建一个变量用于设置令牌的过期时间。
+
+定义一个用于令牌端点响应的 Pydantic 模型。
+
+创建一个生成新访问令牌的工具函数。
+
+```python
+from datetime import UTC, datetime, timedelta
+from typing import Annotated
+
+import jwt
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from jwt.exceptions import InvalidTokenError
+from pwdlib import PasswordHash
+from pydantic import BaseModel
+
+# to get a string like this run:
+# openssl rand -hex 32
+SECRET_KEY = "09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7"
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
+
+fake_users_db = {
+    "johndoe": {
+        "username": "johndoe",
+        "full_name": "John Doe",
+        "email": "johndoe@example.com",
+        "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$wagCPXjifgvUFBzq4hqe3w$CYaIb8sB+wtD+Vu/P4uod1+Qof8h+1g7bbDlBID48Rc",
+        "disabled": False,
+    }
+}
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+class TokenData(BaseModel):
+    username: str | None = None
+
+class User(BaseModel):
+    username: str
+    email: str | None = None
+    full_name: str | None = None
+    disabled: bool | None = None
+
+class UserInDB(User):
+    hashed_password: str
+
+password_hash = PasswordHash.recommended()
+
+DUMMY_HASH = password_hash.hash("dummypassword")
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+app = FastAPI()
+
+def verify_password(plain_password, hashed_password):
+    return password_hash.verify(plain_password, hashed_password)
+
+def get_password_hash(password):
+    return password_hash.hash(password)
+
+def get_user(db, username: str):
+    if username in db:
+        user_dict = db[username]
+        return UserInDB(**user_dict)
+
+def authenticate_user(fake_db, username: str, password: str):
+    user = get_user(fake_db, username)
+    if not user:
+        verify_password(password, DUMMY_HASH)
+        return False
+    if not verify_password(password, user.hashed_password):
+        return False
+    return user
+
+def create_access_token(data: dict, expires_delta: timedelta | None = None):
+    to_encode = data.copy()
+    if expires_delta:
+        expire = datetime.now(UTC) + expires_delta
+    else:
+        expire = datetime.now(UTC) + timedelta(minutes=15)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        username = payload.get("sub")
+        if username is None:
+            raise credentials_exception
+        token_data = TokenData(username=username)
+    except InvalidTokenError:
+        raise credentials_exception
+    user = get_user(fake_users_db, username=token_data.username)
+    if user is None:
+        raise credentials_exception
+    return user
+
+async def get_current_active_user(
+    current_user: Annotated[User, Depends(get_current_user)],
+):
+    if current_user.disabled:
+        raise HTTPException(status_code=400, detail="Inactive user")
+    return current_user
+
+@app.post("/token")
+async def login_for_access_token(
+    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+) -> Token:
+    user = authenticate_user(fake_users_db, form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user.username}, expires_delta=access_token_expires
+    )
+    return Token(access_token=access_token, token_type="bearer")
+
+@app.get("/users/me/")
+async def read_users_me(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> User:
+    return current_user
+
+@app.get("/users/me/items/")
+async def read_own_items(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+):
+    return [{"item_id": "Foo", "owner": current_user.username}]
+```
+
+### 更新依赖项 { #update-the-dependencies }
+
+更新 `get_current_user` 以接收与之前相同的令牌，但这次使用的是 JWT 令牌。
+
+解码接收到的令牌，进行校验，并返回当前用户。
+
+如果令牌无效，立即返回一个 HTTP 错误。
+
+```python
+from datetime import UTC, datetime, timedelta
+from typing import Annotated
+
+import jwt
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from jwt.exceptions import InvalidTokenError
+from pwdlib import PasswordHash
+from pydantic import BaseModel
+
+# to get a string like this run:
+# openssl rand -hex 32
+SECRET_KEY = "09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7"
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
+
+fake_users_db = {
+    "johndoe": {
+        "username": "johndoe",
+        "full_name": "John Doe",
+        "email": "johndoe@example.com",
+        "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$wagCPXjifgvUFBzq4hqe3w$CYaIb8sB+wtD+Vu/P4uod1+Qof8h+1g7bbDlBID48Rc",
+        "disabled": False,
+    }
+}
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+class TokenData(BaseModel):
+    username: str | None = None
+
+class User(BaseModel):
+    username: str
+    email: str | None = None
+    full_name: str | None = None
+    disabled: bool | None = None
+
+class UserInDB(User):
+    hashed_password: str
+
+password_hash = PasswordHash.recommended()
+
+DUMMY_HASH = password_hash.hash("dummypassword")
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+app = FastAPI()
+
+def verify_password(plain_password, hashed_password):
+    return password_hash.verify(plain_password, hashed_password)
+
+def get_password_hash(password):
+    return password_hash.hash(password)
+
+def get_user(db, username: str):
+    if username in db:
+        user_dict = db[username]
+        return UserInDB(**user_dict)
+
+def authenticate_user(fake_db, username: str, password: str):
+    user = get_user(fake_db, username)
+    if not user:
+        verify_password(password, DUMMY_HASH)
+        return False
+    if not verify_password(password, user.hashed_password):
+        return False
+    return user
+
+def create_access_token(data: dict, expires_delta: timedelta | None = None):
+    to_encode = data.copy()
+    if expires_delta:
+        expire = datetime.now(UTC) + expires_delta
+    else:
+        expire = datetime.now(UTC) + timedelta(minutes=15)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        username = payload.get("sub")
+        if username is None:
+            raise credentials_exception
+        token_data = TokenData(username=username)
+    except InvalidTokenError:
+        raise credentials_exception
+    user = get_user(fake_users_db, username=token_data.username)
+    if user is None:
+        raise credentials_exception
+    return user
+
+async def get_current_active_user(
+    current_user: Annotated[User, Depends(get_current_user)],
+):
+    if current_user.disabled:
+        raise HTTPException(status_code=400, detail="Inactive user")
+    return current_user
+
+@app.post("/token")
+async def login_for_access_token(
+    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+) -> Token:
+    user = authenticate_user(fake_users_db, form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user.username}, expires_delta=access_token_expires
+    )
+    return Token(access_token=access_token, token_type="bearer")
+
+@app.get("/users/me/")
+async def read_users_me(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> User:
+    return current_user
+
+@app.get("/users/me/items/")
+async def read_own_items(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+):
+    return [{"item_id": "Foo", "owner": current_user.username}]
+```
+
+### 更新 `/token` *路径操作* { #update-the-token-path-operation }
+
+用令牌的过期时间创建一个 `timedelta`。
+
+创建一个真正的 JWT 访问令牌并返回它。
+
+```python
+from datetime import UTC, datetime, timedelta
+from typing import Annotated
+
+import jwt
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from jwt.exceptions import InvalidTokenError
+from pwdlib import PasswordHash
+from pydantic import BaseModel
+
+# to get a string like this run:
+# openssl rand -hex 32
+SECRET_KEY = "09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7"
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
+
+fake_users_db = {
+    "johndoe": {
+        "username": "johndoe",
+        "full_name": "John Doe",
+        "email": "johndoe@example.com",
+        "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$wagCPXjifgvUFBzq4hqe3w$CYaIb8sB+wtD+Vu/P4uod1+Qof8h+1g7bbDlBID48Rc",
+        "disabled": False,
+    }
+}
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+class TokenData(BaseModel):
+    username: str | None = None
+
+class User(BaseModel):
+    username: str
+    email: str | None = None
+    full_name: str | None = None
+    disabled: bool | None = None
+
+class UserInDB(User):
+    hashed_password: str
+
+password_hash = PasswordHash.recommended()
+
+DUMMY_HASH = password_hash.hash("dummypassword")
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+app = FastAPI()
+
+def verify_password(plain_password, hashed_password):
+    return password_hash.verify(plain_password, hashed_password)
+
+def get_password_hash(password):
+    return password_hash.hash(password)
+
+def get_user(db, username: str):
+    if username in db:
+        user_dict = db[username]
+        return UserInDB(**user_dict)
+
+def authenticate_user(fake_db, username: str, password: str):
+    user = get_user(fake_db, username)
+    if not user:
+        verify_password(password, DUMMY_HASH)
+        return False
+    if not verify_password(password, user.hashed_password):
+        return False
+    return user
+
+def create_access_token(data: dict, expires_delta: timedelta | None = None):
+    to_encode = data.copy()
+    if expires_delta:
+        expire = datetime.now(UTC) + expires_delta
+    else:
+        expire = datetime.now(UTC) + timedelta(minutes=15)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        username = payload.get("sub")
+        if username is None:
+            raise credentials_exception
+        token_data = TokenData(username=username)
+    except InvalidTokenError:
+        raise credentials_exception
+    user = get_user(fake_users_db, username=token_data.username)
+    if user is None:
+        raise credentials_exception
+    return user
+
+async def get_current_active_user(
+    current_user: Annotated[User, Depends(get_current_user)],
+):
+    if current_user.disabled:
+        raise HTTPException(status_code=400, detail="Inactive user")
+    return current_user
+
+@app.post("/token")
+async def login_for_access_token(
+    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+) -> Token:
+    user = authenticate_user(fake_users_db, form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user.username}, expires_delta=access_token_expires
+    )
+    return Token(access_token=access_token, token_type="bearer")
+
+@app.get("/users/me/")
+async def read_users_me(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> User:
+    return current_user
+
+@app.get("/users/me/items/")
+async def read_own_items(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+):
+    return [{"item_id": "Foo", "owner": current_user.username}]
+```
+
+#### 关于 JWT “主题” `sub` 的技术细节 { #technical-details-about-the-jwt-subject-sub }
+
+JWT 规范中有一个 `sub` 键，表示令牌的“主题”（subject）。
+
+使用它是可选的，但通常会把用户的标识放在这里，所以本例中我们使用它。
+
+JWT 除了用于识别用户并允许其直接在你的 API 上执行操作之外，还可能用于其他场景。
+
+例如，你可以用它来标识一辆“车”或一篇“博客文章”。
+
+然后你可以为该实体添加权限，比如“drive”（用于车）或“edit”（用于博客）。
+
+接着，你可以把这个 JWT 令牌交给一个用户（或机器人），他们就可以在没有账户的前提下，仅凭你的 API 生成的 JWT 令牌来执行这些操作（开车、编辑文章）。
+
+基于这些想法，JWT 可以用于更复杂的场景。
+
+在这些情况下，多个实体可能会有相同的 ID，比如都叫 `foo`（用户 `foo`、车 `foo`、博客文章 `foo`）。
+
+因此，为了避免 ID 冲突，在为用户创建 JWT 令牌时，你可以给 `sub` 键的值加一个前缀，例如 `username:`。所以在这个例子中，`sub` 的值可以是：`username:johndoe`。
+
+需要牢记的一点是，`sub` 键在整个应用中应该是一个唯一标识符，并且它应该是字符串。
+
+### 检查 { #check-it }
+
+运行服务器并打开文档：[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)。
+
+你会看到这样的用户界面：
+
+![官方示意图](../assets/38-security-oauth2-jwt-official-image07.png)
+
+像之前一样进行授权。
+
+使用以下凭证：
+
+用户名: `johndoe`
+密码: `secret`
+
+> **提示：提示**
+>
+>
+> 注意，代码中的任何地方都没有明文密码 “`secret`”，我们只有它的哈希版本。
+>
+
+![官方示意图](../assets/38-security-oauth2-jwt-official-image08.png)
+
+调用 `/users/me/` 端点，你将得到如下响应：
+
+```JSON
+{
+  "username": "johndoe",
+  "email": "johndoe@example.com",
+  "full_name": "John Doe",
+  "disabled": false
+}
+```
+
+![官方示意图](../assets/38-security-oauth2-jwt-official-image09.png)
+
+如果你打开开发者工具，你会看到发送的数据只包含令牌。密码只会在第一个请求中用于认证用户并获取访问令牌，之后就不会再发送密码了：
+
+![官方示意图](../assets/38-security-oauth2-jwt-official-image10.png)
+
+> **注意：注意**
+>
+>
+> 注意 `Authorization` 请求头，其值以 `Bearer ` 开头。
+>
+
+### 使用 `scopes` 的高级用法 { #advanced-usage-with-scopes }
+
+OAuth2 支持 “scopes”（作用域）。
+
+你可以用它们为 JWT 令牌添加一组特定的权限。
+
+然后你可以把这个令牌直接交给用户或第三方，在一组限制条件下与 API 交互。
+
+在**高级用户指南**中你将学习如何使用它们，以及它们如何集成进 **FastAPI**。
+
+### 小结 { #recap }
+
+通过目前所学内容，你可以使用 OAuth2 和 JWT 等标准来搭建一个安全的 **FastAPI** 应用。
+
+在几乎任何框架中，处理安全问题都会很快变得相当复杂。
+
+许多把安全流程大幅简化的包，往往要在数据模型、数据库和可用特性上做出大量妥协。而有些过度简化的包实际上在底层存在安全隐患。
+
+---
+
+**FastAPI** 不会在任何数据库、数据模型或工具上做妥协。
+
+它给予你完全的灵活性，选择最适合你项目的方案。
+
+而且你可以直接使用许多维护良好、广泛使用的包，比如 `pwdlib` 和 `PyJWT`，因为 **FastAPI** 不需要复杂机制来集成外部包。
+
+同时它也为你提供尽可能简化流程的工具，而不牺牲灵活性、健壮性或安全性。
+
+你可以以相对简单的方式使用和实现像 OAuth2 这样的安全、标准协议。
+
+在**高级用户指南**中，你可以进一步了解如何使用 OAuth2 的 “scopes”，以遵循相同标准实现更细粒度的权限系统。带作用域的 OAuth2 是许多大型身份认证提供商（如 Facebook、Google、GitHub、Microsoft、X（Twitter）等）用来授权第三方应用代表其用户与其 API 交互的机制。
+
+## 增补：标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -70,15 +856,7 @@ username = <span style="border:2.5px dashed #f97316;border-radius:7px;padding:2p
 </div>
 </div>
 
-![授权表单](../assets/38-security-oauth2-jwt-image07.png)
-
-![登录获取 JWT](../assets/38-security-oauth2-jwt-image08.png)
-
-![带 JWT 访问受保护接口](../assets/38-security-oauth2-jwt-image09.png)
-
-![JWT 流程文档展示](../assets/38-security-oauth2-jwt-image10.png)
-
-<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/security-oauth2-jwt/)（MIT 许可）</small>
+## 增补：一问一答
 
 **问**：JWT 三段分别是什么？
 
@@ -86,25 +864,11 @@ username = <span style="border:2.5px dashed #f97316;border-radius:7px;padding:2p
 头部（算法）、载荷（sub/exp 等声明）、签名。
 </details>
 
-## 2. JWT 长什么样
-
-一个 JWT 是三段 base64 用点连接：头部声明算法（如 HS256）、载荷装声明（`sub` 用户名、`exp` 过期时间）、签名是前两段加密钥算出的 HMAC。关键认知：**签名保证没被篡改，不保证内容保密**。把 token 粘到解码工具里 payload 一目了然，所以只放用户标识和过期时间这类非敏感信息。
-
 **问**：验签通过后为什么还要查库？
 
 <details><summary>看答案</summary>
 用户可能已被删除或禁用，token 本身不反映最新状态。
 </details>
-
-## 3. 签发：登录成功时
-
-```python
-def create_access_token(username: str) -> str:
-    expire = datetime.now(timezone.utc) + timedelta(minutes=30)
-    return jwt.encode({"sub": username, "exp": expire}, SECRET_KEY, algorithm="HS256")
-```
-
-时间必须带时区（`timezone.utc`），裸 `datetime.now()` 在不同时区部署时会算错过期。官方教程把过期分钟数做成配置项，方便按环境调整。登录接口其余部分和 37 节相同：查用户、验密码哈希、成功发 token，只是 token 从用户名换成了 JWT。
 
 **问**：JWT 难以吊销怎么缓解？
 
@@ -112,44 +876,15 @@ def create_access_token(username: str) -> str:
 短过期时间，校验时查用户状态，敏感操作重新验密码。
 </details>
 
-## 4. 校验：依赖里验签
-
-```python
-try:
-    payload = jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
-    username: str | None = payload.get("sub")
-    if username is None:
-        raise credentials_exception
-except jwt.InvalidTokenError:
-    raise credentials_exception
-```
-
-`jwt.decode` 一步完成验签和验过期，任何问题抛 `InvalidTokenError` 的子类。`algorithms` 必须显式传列表，防算法混淆攻击。验签通过后再按 `sub` 查用户（用户可能已被删或禁用，所以查库这步不能省）。
-
-## 5. 密码哈希：加盐的真算法
-
-示例用标准库演示真哈希的形状：每个用户随机生成盐，`hashlib.pbkdf2_hmac("sha256", password, salt, 100_000)` 迭代十万次，存 `盐:哈希`；校验时用同样的盐重算，`hmac.compare_digest` 恒定时间比对。生产环境直接用成熟库（如官方教程的 pwdlib + argon2/bcrypt），原理相同：单向、加盐、故意慢。
-
-## 6. 无状态的代价
-
-JWT 不存服务端，好处是扩容简单；代价是**签发后难以吊销**：用户改密码、被封禁，已发 token 在过期前仍然有效（除非校验时查库看状态，示例正是这样兜底的）。所以过期时间要短，敏感操作可要求重新输入密码。需要即时吊销的场景用服务端会话或黑名单，那是进阶取舍。
-
-## 7. 示例验证点
-
-配套示例验证四件事：正确密码登录拿到 JWT 并访问成功；篡改 token 任意字符后 401；用错误密钥签的 token 401；过期 token（示例直接签一个已过期的）401。自己动手改一位字符看它被拒，比读十遍「签名防篡改」管用。
-
-## 8. 常见坑
-
-- 把敏感信息放进 JWT payload，以为签名等于加密。
-- `SECRET_KEY` 硬编码进仓库，泄露后所有 token 可伪造；必须走环境变量且足够随机。
-- 过期时间用无时区的本地时间，换部署时区就误判。
-- `jwt.decode` 不传 `algorithms` 或传错，引入算法混淆风险。
-- token 过期设太长（如 30 天），泄露后长期可用。
-
-## 9. 落到 agent-starter
+## 增补：项目对照（agent-starter）
 
 agent-starter 的完整认证落地方案到此齐了：`.env` 放 `SECRET_KEY` 与用户密码哈希，`/token` 登录签发 30 分钟 JWT，
 `/agent` 与会话接口用 `get_current_user` 依赖验签并查用户状态，`/health` 公开。后续加多用户时用户表进数据库（41 节），依赖链结构不变。
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

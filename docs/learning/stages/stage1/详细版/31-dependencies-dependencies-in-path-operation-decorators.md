@@ -2,7 +2,7 @@
 
 清单：[阶段1 31-dependencies-dependencies-in-path-operation-decorators](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/dependencies-dependencies-in-path-operation-decorators/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/dependencies-in-path-operation-decorators/
 
 ## 本节目标
 
@@ -11,6 +11,8 @@
 - 会用路由器级 dependencies 给一组接口统一加校验。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - 写法：`@app.get("/items/", dependencies=[Depends(verify_token), Depends(verify_key)])`，列表里可放多个。
 - 执行顺序：按列表顺序依次跑，任一抛 `HTTPException` 立即短路，后面的依赖与接口函数都不执行。
@@ -22,26 +24,159 @@
 - 典型用途：token/key 双头校验、IP 白名单、请求日志、维护模式开关。
 - 类比 Spring：像方法上的 `@PreAuthorize` 注解，只管放行与否、不传数据。
 
-## 1. 为什么需要装饰器依赖
+</details>
 
-有些依赖只负责放行判断：token 对不对、key 对不对、IP 在不在白名单。返回值没人用，若写成参数依赖，接口签名里会多出用不上的参数，还容易被误以为业务需要它。
-装饰器写法把这类校验声明在接口头上：
+## 官方教程原文
+
+> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
+
+有时，我们并不需要在*路径操作函数*中使用依赖项的返回值。
+
+或者说，有些依赖项不返回值。
+
+但仍要执行或解析该依赖项。
+
+对于这种情况，不必在声明*路径操作函数*的参数时使用 `Depends`，而是可以在*路径操作装饰器*中添加一个由 `dependencies` 组成的 `list`。
+
+### 在*路径操作装饰器*中添加 `dependencies` 参数 { #add-dependencies-to-the-path-operation-decorator }
+
+*路径操作装饰器*支持可选参数 `dependencies`。
+
+本例使用由 `Depends()` 对象组成的 `list`。
 
 ```python
-def verify_token(x_token: Annotated[str | None, Header()] = None):
-    if x_token != "secret-token":
-        raise HTTPException(status_code=403, detail="X-Token header invalid")
+from typing import Annotated
 
-def verify_key(x_key: Annotated[str | None, Header()] = None):
-    if x_key != "secret-key":
-        raise HTTPException(status_code=403, detail="X-Key header invalid")
+from fastapi import Depends, FastAPI, Header, HTTPException
+
+app = FastAPI()
+
+async def verify_token(x_token: Annotated[str, Header()]):
+    if x_token != "fake-super-secret-token":
+        raise HTTPException(status_code=400, detail="X-Token header invalid")
+
+async def verify_key(x_key: Annotated[str, Header()]):
+    if x_key != "fake-super-secret-key":
+        raise HTTPException(status_code=400, detail="X-Key header invalid")
+    return x_key
 
 @app.get("/items/", dependencies=[Depends(verify_token), Depends(verify_key)])
-def list_items():
-    return [{"name": "item-1"}]
+async def read_items():
+    return [{"item": "Foo"}, {"item": "Bar"}]
 ```
 
-类比 Spring：像方法上的 `@PreAuthorize`，只管放行不传数据。接口签名只剩业务参数，一眼看清接口要什么。
+路径操作装饰器依赖项的执行或解析方式和普通依赖项一样，但就算这些依赖项会返回值，它们的值也不会传递给*路径操作函数*。
+
+如果你已经使用 `VerifiedKey = Annotated[str, Depends(verify_key)]` 作为函数参数类型，就可以向装饰器传入 `dependencies=[Depends(verify_token), VerifiedKey]`。你可以在 FastAPI 接受 `dependencies=` 的任何地方复用同一个别名。
+
+> **提示：提示**
+>
+>
+> 有些编辑器会检查代码中没使用过的函数参数，并显示错误提示。
+>
+> 在*路径操作装饰器*中使用 `dependencies` 参数，可以确保在执行依赖项的同时，避免编辑器/工具报错。
+>
+> 使用路径装饰器依赖项还可以避免开发新人误会代码中包含无用的未使用参数。
+>
+
+> **注意：注意**
+>
+>
+> 本例中，使用的是自定义请求头 `X-Key` 和 `X-Token`。
+>
+> 但实际开发中，尤其是在实现安全措施时，最好使用 FastAPI 内置的[安全工具（下一章）](https://fastapi.tiangolo.com/zh/tutorial/.security/index/)。
+>
+
+### 依赖项错误和返回值 { #dependencies-errors-and-return-values }
+
+路径装饰器依赖项也可以使用普通的依赖项*函数*。
+
+#### 依赖项的需求项 { #dependency-requirements }
+
+路径装饰器依赖项可以声明请求的需求项（比如请求头）或其他子依赖项：
+
+```python
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, Header, HTTPException
+
+app = FastAPI()
+
+async def verify_token(x_token: Annotated[str, Header()]):
+    if x_token != "fake-super-secret-token":
+        raise HTTPException(status_code=400, detail="X-Token header invalid")
+
+async def verify_key(x_key: Annotated[str, Header()]):
+    if x_key != "fake-super-secret-key":
+        raise HTTPException(status_code=400, detail="X-Key header invalid")
+    return x_key
+
+@app.get("/items/", dependencies=[Depends(verify_token), Depends(verify_key)])
+async def read_items():
+    return [{"item": "Foo"}, {"item": "Bar"}]
+```
+
+#### 触发异常 { #raise-exceptions }
+
+路径装饰器依赖项与正常的依赖项一样，可以 `raise` 异常：
+
+```python
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, Header, HTTPException
+
+app = FastAPI()
+
+async def verify_token(x_token: Annotated[str, Header()]):
+    if x_token != "fake-super-secret-token":
+        raise HTTPException(status_code=400, detail="X-Token header invalid")
+
+async def verify_key(x_key: Annotated[str, Header()]):
+    if x_key != "fake-super-secret-key":
+        raise HTTPException(status_code=400, detail="X-Key header invalid")
+    return x_key
+
+@app.get("/items/", dependencies=[Depends(verify_token), Depends(verify_key)])
+async def read_items():
+    return [{"item": "Foo"}, {"item": "Bar"}]
+```
+
+#### 返回值 { #return-values }
+
+无论路径装饰器依赖项是否返回值，路径操作都不会使用这些值。
+
+因此，可以复用在其他位置使用过的、（能返回值的）普通依赖项，即使没有使用这个值，也会执行该依赖项：
+
+```python
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, Header, HTTPException
+
+app = FastAPI()
+
+async def verify_token(x_token: Annotated[str, Header()]):
+    if x_token != "fake-super-secret-token":
+        raise HTTPException(status_code=400, detail="X-Token header invalid")
+
+async def verify_key(x_key: Annotated[str, Header()]):
+    if x_key != "fake-super-secret-key":
+        raise HTTPException(status_code=400, detail="X-Key header invalid")
+    return x_key
+
+@app.get("/items/", dependencies=[Depends(verify_token), Depends(verify_key)])
+async def read_items():
+    return [{"item": "Foo"}, {"item": "Bar"}]
+```
+
+### 为一组路径操作定义依赖项 { #dependencies-for-a-group-of-path-operations }
+
+稍后，[大型应用 - 多文件](https://fastapi.tiangolo.com/zh/tutorial/..tutorial/bigger-applications/)一章中会介绍如何使用多个文件创建大型应用程序，在这一章中，您将了解到如何为一组*路径操作*声明单个 `dependencies` 参数。
+
+### 全局依赖项 { #global-dependencies }
+
+接下来，我们将学习如何为 `FastAPI` 应用程序添加全局依赖项，创建应用于每个*路径操作*的依赖项。
+
+## 增补：标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -61,18 +196,13 @@ async def read_items():<br>
 </div>
 </div>
 
+## 增补：一问一答
+
 **问**：装饰器依赖与参数依赖的核心区别？
 
 <details><summary>看答案</summary>
 装饰器依赖返回值被丢弃、纯校验；参数依赖把返回值注入接口使用。
 </details>
-
-## 2. 执行顺序与短路
-
-- 列表按顺序执行：先 verify_token 再 verify_key，示例验证只有 token 时被第二个依赖拦下并报 X-Key 错误。
-- 任一依赖抛 `HTTPException` 立即短路：后续依赖与接口函数都不执行，错误直接返回。
-- 依赖参数规则不变：Header/Query 声明、校验、进 OpenAPI 文档都照常，调用方在文档里能看到要带哪些头。
-- 与参数依赖同接口并存时，框架统一解析依赖树；同一依赖多处出现仍走缓存只执行一次（30 节）。
 
 **问**：列表里第一个依赖抛错，第二个还执行吗？
 
@@ -80,54 +210,23 @@ async def read_items():<br>
 不执行，抛错即短路，接口函数也不执行。
 </details>
 
-## 3. 与参数依赖的分工
-
-- **要数据**（当前用户、分页参数、数据库连接）：参数依赖，返回值注入使用。
-- **只要放行**（校验、限流、日志、维护开关）：装饰器依赖，返回值丢弃。
-- 拿不准时问一句：接口函数体里会用到这个值吗？会就参数，不会就装饰器。
-- 反模式：装饰器依赖里把结果塞进全局变量给接口读——并发串话且隐蔽，要传数据就老老实实走参数。
-
 **问**：路由器级 dependencies 管哪些接口？
 
 <details><summary>看答案</summary>
 该路由器下全部接口，共享同一组校验。
 </details>
 
-## 4. 路由器级依赖
-
-一组接口共享校验时，声明在路由器上：
-
-```python
-router = APIRouter(prefix="/admin", dependencies=[Depends(verify_token)])
-
-@router.get("/stats")
-def stats():
-    return {"users": 2}
-
-app.include_router(router)
-```
-
-组内每个接口自动带上校验，新增接口不怕漏加。层级关系：应用全局（32 节）管全部，路由器管一组，接口装饰器管单个；三层可叠加，执行顺序自外向内。
-这也是大型应用拆分（42 节 APIRouter）的基础：按域分路由器，每组带自己的校验与标签。
-
-## 5. 落到 agent-starter
+## 增补：项目对照（agent-starter）
 
 - 敏感操作接口（删除会话、改工具配置）加装饰器校验，业务签名不被污染。
 - admin 组用路由器级依赖统一拦，配合 30 节的权限层子依赖做角色判断。
 - `/agent` 若只需校验配额放行用装饰器；需要当前用户数据做个性化时用参数依赖，两者按需组合。
 - 错误码保持分工一致：凭证无效与权限不足按 30 节规则，别每个依赖自创一套。
 
-## 6. 常见坑
+## 增补：动手任务
 
-- **要返回值却放装饰器**：值被丢弃，接口里拿不到，改参数依赖。
-- **顺序依赖没想清**：便宜的校验放前面先短路，贵的查库校验放后面，省资源。
-- **路由器级与接口级重复声明同一依赖**：缓存会去重执行，但代码冗余，留一层即可。
-- **把校验写成中间件硬拦所有路径**：粒度太粗，依赖分层更精确（中间件是 39 节主题）。
-
-## 7. 文档里长什么样
-
-装饰器依赖的参数会出现在接口的 OpenAPI 描述中：`/items/` 的文档里能看到 `X-Token` 与 `X-Key` 两个必填头，调用方照文档带头即可。
-但依赖本身「为什么校验」文档不会自动说明，summary/description 里应写清所需凭证与失败码（25 节配置），避免调用方只看到头名不知道去哪拿。
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
