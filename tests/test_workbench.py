@@ -279,6 +279,31 @@ def test_docs_render_in_site_pages() -> None:
     assert "fastapi-prerequisites.html" in body
 
 
+def test_code_annotation_diagram_renders_as_html() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _Renderer
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    body = renderer.render(
+        "before\n\n"
+        '<div class="code-annot" style="margin:0 0 18px">\n'
+        '<div style="font-family:var(--font-code);font-size:13.5px;'
+        'line-height:2.1">\n'
+        '<span style="border:2.5px dashed #3b82f6">async def</span>\n'
+        "</div>\n"
+        "<div>legend</div>\n"
+        "</div>\n\n"
+        "after\n"
+    )
+    # Diagram passes through as real HTML, not escaped source, and the
+    # surrounding paragraphs stay separate.
+    assert '<div class="code-annot"' in body
+    assert "border:2.5px dashed #3b82f6" in body
+    assert "&lt;div" not in body
+    assert "<p>before</p>" in body and "<p>after</p>" in body
+
+
 def test_doc_code_blocks_use_jetbrains_mono_stack() -> None:
     from app.workbench.docs_render import _DOC_CSS
 
