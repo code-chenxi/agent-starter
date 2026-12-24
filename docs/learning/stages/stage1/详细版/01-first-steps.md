@@ -1,4 +1,6 @@
-# 第一步：创建应用与第一个接口（清单 阶段1 01-first-steps） ⭐（12 周计划必学）
+# 第一步：创建应用与第一个接口 ⭐
+
+清单：[阶段1 01-first-steps](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
 官方链接：https://fastapi.tiangolo.com/tutorial/first-steps/
 
@@ -21,61 +23,13 @@
 - **启动命令 `uvicorn app:app --reload`**：--reload 改代码自动重启，只适合开发；本仓库示例用 TestClient，不起真服务器。
 - **和 Spring 对照**：`@app.get` ≈ `@GetMapping`，返回 dict ≈ 返回对象被 Jackson 序列化，uvicorn ≈ 内嵌 Tomcat。
 
-## 应用实例与路由注册
+## 1. 应用实例与路由注册
 
 `FastAPI()` 构造时可传 title、version、description，这些只影响文档展示，不影响路由行为。
 
 装饰器执行顺序就是注册顺序：请求匹配时按注册顺序找第一个路径+方法都对上的（这点在路径参数一节会咬人，固定路径要写在参数路径前面）。
 
 函数本身还是普通函数，可以直接调用做单元测试；装饰器返回的仍是原函数，不像某些框架会包一层。
-
-## 返回值如何变成响应
-
-返回 dict/list → JSON 对象/数组；返回 str → JSON 字符串（带引号）；返回 Pydantic 模型 → 按字段转 JSON。
-
-默认状态码 200；POST 建资源想返回 201 要在装饰器写 `status_code=201`（第19节）。
-
-返回 None 会得到 `null`；想返回纯文本/HTML 要用专门的 Response 类（进阶主题），默认一律 JSON。
-
-```python
-@app.get('/ping')
-def ping():
-    return {'pong': True}   # 响应体: {"pong": true}
-```
-
-## 运行方式：uvicorn 与 TestClient
-
-开发运行：`uvicorn app:app --reload`，默认 127.0.0.1:8000；加 `--port 8080` 换端口。
-
-学习与测试用 TestClient：进程内直接调应用，不占端口、不起服务器，示例文件全用它自测。
-
-TestClient 基于 httpx，`client.get('/health')` 返回的响应对象有 status_code、json()、headers，和真请求一致。
-
-## 第一个接口的完整心智模型
-
-请求进来 → Starlette 按路径+方法匹配路由 → FastAPI 解析参数并校验 → 调用你的函数 → 返回值序列化为 JSON 响应。
-
-这一节函数没参数，所以跳过解析校验；后面每一节都是在「解析参数」或「序列化响应」环节加规则。
-
-记住这条流水线，后面遇到 422（校验环节）、404（匹配环节）、500（函数内部）就能定位是哪一环出的问题。
-
-## 完整示例
-
-运行 `examples/stage1/01_first_steps.py`，它用 TestClient 自测并打印结果，核心片段：
-
-```python
-from fastapi import FastAPI
-
-app = FastAPI(title="Mock Agent")
-
-@app.get("/health")
-def health() -> dict:
-    return {"status": "ok"}
-
-@app.post("/echo")
-def echo() -> dict:
-    return {"echo": True}
-```
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -99,34 +53,93 @@ def echo() -&gt; dict:<br>
 </div>
 </div>
 
-## 常见坑
+**问**：把函数名 `health` 改成 `abc`，接口路径会变吗？
 
-- uvicorn 命令里模块名/变量名写错，报 Could not import module。
-- 以为函数名决定路径——路径只由装饰器字符串决定。
-- 返回了不可 JSON 化的对象（如 set、自定义类实例）导致 500。
-- --reload 用在生产或以为改了代码没重启是框架问题。
+<details><summary>看答案</summary>
+不会。路径只由装饰器字符串决定，函数名只影响 /docs 里的 operationId 和日志可读性。
+</details>
 
-## 项目对照（agent-starter）
+## 2. 返回值如何变成响应
+
+返回 dict/list → JSON 对象/数组；返回 str → JSON 字符串（带引号）；返回 Pydantic 模型 → 按字段转 JSON。
+
+<div class="code-annot" style="margin:0 0 18px"><div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:92px;flex:none;font-size:13.5px;color:var(--muted);text-align:right">return dict</div><div style="flex:1;display:flex;gap:3px"><div style="flex:3;background:#f97316;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">{"status": "ok"}</div><div style="flex:1;background:#71717a;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">自动序列化</div><div style="flex:3;background:#16a34a;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">JSON 响应 {"status": "ok"}</div></div></div>
+<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:92px;flex:none;font-size:13.5px;color:var(--muted);text-align:right">return str</div><div style="flex:1;display:flex;gap:3px"><div style="flex:3;background:#f97316;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">"ok"</div><div style="flex:1;background:#71717a;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">自动序列化</div><div style="flex:3;background:#16a34a;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">JSON 字符串 "ok"（带引号）</div></div></div></div>
+
+默认状态码 200；POST 建资源想返回 201 要在装饰器写 `status_code=201`（第19节）。
+
+返回 None 会得到 `null`；想返回纯文本/HTML 要用专门的 Response 类（进阶主题），默认一律 JSON。
+
+**问**：路径操作函数返回 dict 后谁负责转 JSON？
+
+<details><summary>看答案</summary>
+FastAPI/Starlette 自动序列化并设置 application/json，不用手写。
+</details>
+
+## 3. 运行方式：uvicorn 与 TestClient
+
+开发运行：`uvicorn app:app --reload`，默认 127.0.0.1:8000；加 `--port 8080` 换端口。
+
+学习与测试用 TestClient：进程内直接调应用，不占端口、不起服务器，示例文件全用它自测。
+
+TestClient 基于 httpx，`client.get('/health')` 返回的响应对象有 status_code、json()、headers，和真请求一致。
+
+**问**：`uvicorn app:app` 两个 app 分别指什么？
+
+<details><summary>看答案</summary>
+第一个是模块名（app.py），第二个是模块里的 FastAPI 实例变量名。
+</details>
+
+## 4. 第一个接口的完整心智模型
+
+请求进来 → Starlette 按路径+方法匹配路由 → FastAPI 解析参数并校验 → 调用你的函数 → 返回值序列化为 JSON 响应。
+
+<div class="code-annot" style="margin:0 0 18px"><div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:92px;flex:none;font-size:13.5px;color:var(--muted);text-align:right">请求流水线</div><div style="flex:1;display:flex;gap:3px"><div style="flex:2;background:#2563eb;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">匹配路由</div><div style="flex:2;background:#a855f7;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">解析+校验参数</div><div style="flex:2;background:#16a34a;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">调用你的函数</div><div style="flex:2;background:#f97316;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">返回值转 JSON</div></div></div>
+<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:92px;flex:none;font-size:13.5px;color:var(--muted);text-align:right">出错定位</div><div style="flex:1;display:flex;gap:3px"><div style="flex:2;background:#dc2626;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">404 匹配环节</div><div style="flex:2;background:#dc2626;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">422 校验环节</div><div style="flex:2;background:#dc2626;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">500 函数内部</div><div style="flex:2;background:#71717a;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">200 正常</div></div></div></div>
+
+这一节函数没参数，所以跳过解析校验；后面每一节都是在「解析参数」或「序列化响应」环节加规则。
+
+记住这条流水线，后面遇到 422（校验环节）、404（匹配环节）、500（函数内部）就能定位是哪一环出的问题。
+
+**问**：接口返回 404、422、500 分别是哪一环出的问题？
+
+<details><summary>看答案</summary>
+404 路由没匹配上，422 参数校验没过，500 函数内部抛了异常。
+</details>
+
+## 5. 完整示例与项目对照
+
+运行 `examples/stage1/01_first_steps.py`，它用 TestClient 自测并打印结果，核心片段就是上面第 1 段的图。
+
+项目对照：
 
 - app.py 里 `app = FastAPI(title="Mock Agent")` 加 `/health`、`/agent` 两个装饰器，就是这一节的全部骨架。
 - 以后拆 APIRouter（阶段1 第42节）时，装饰器从 @app 变成 @router，原理不变。
 - 函数名 health/agent 不影响路由，只影响 /docs 里的 operationId 和日志可读性，起名要有意义。
 - ⭐ 项要求落进项目：学完本节后，对照 app.py 找到对应代码行，能讲清它为什么这样写、改错会怎样，才算过关。
 
-## 本章自检
+**问**：GET 和 POST 同一路径能共存吗？
 
-1. `uvicorn app:app` 两个 app 分别指什么？
-   <details><summary>看答案</summary>
-   第一个是模块名（app.py），第二个是模块里的 FastAPI 实例变量名。
-   </details>
-2. 路径操作函数返回 dict 后谁负责转 JSON？
-   <details><summary>看答案</summary>
-   FastAPI/Starlette 自动序列化并设置 application/json，不用手写。
-   </details>
-3. GET 和 POST 同一路径能共存吗？
-   <details><summary>看答案</summary>
-   能，各写一个函数分别用 @app.get / @app.post 装饰即可。
-   </details>
+<details><summary>看答案</summary>
+能，各写一个函数分别用 @app.get / @app.post 装饰即可。
+</details>
+
+## 6. 常见坑
+
+- uvicorn 命令里模块名/变量名写错，报 Could not import module。
+- 以为函数名决定路径——路径只由装饰器字符串决定。
+- 返回了不可 JSON 化的对象（如 set、自定义类实例）导致 500。
+- --reload 用在生产或以为改了代码没重启是框架问题。
+
+## 总结
+
+最小应用三件事：**建实例、装饰器绑路径、返回能转 JSON 的值**。
+
+- `app = FastAPI()` 是骨架，uvicorn 找的就是它。
+- 路径只看装饰器字符串，函数名随便起（但要有意义）。
+- 返回 dict 自动转 JSON；404/422/500 按流水线定位。
+
+## 本章自检
 
 - [ ] 能独立写出最小应用并用 TestClient 调通
 - [ ] 能解释 uvicorn app:app 的含义
