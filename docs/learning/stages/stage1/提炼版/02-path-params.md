@@ -4,8 +4,6 @@
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/path-params/
 
-把 URL 里的一段变成函数参数：`/sessions/{session_id}`。类型注解决定它被转成 int 还是 str，转换失败自动 422，不用手写校验。
-
 ## 本节目标
 
 - 能写 int 路径参数并预判非法值的 422
