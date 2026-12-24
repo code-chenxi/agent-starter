@@ -2,10 +2,7 @@
 
 清单：[阶段1 40-cors](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/cors/
-
-浏览器同源策略默认禁止网页跨域调接口。CORS 是服务端通过响应头**主动放行**指定来源的机制，只影响浏览器，不影响 curl 和后端调用。
-FastAPI 用内置 `CORSMiddleware` 配置允许的来源、方法、请求头，预检请求由它自动应答。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/cors/
 
 ## 本节目标
 
@@ -15,6 +12,8 @@ FastAPI 用内置 `CORSMiddleware` 配置允许的来源、方法、请求头，
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **跨域只卡浏览器**：前端页面在 `localhost:5173`、API 在 `localhost:8000`，端口不同即跨域。Postman/curl 不受影响，所以「接口测着好好的、前端就是调不通」多半是 CORS。
 - **预检请求 OPTIONS**：带 `Authorization` 头或 JSON 的跨域请求，浏览器先发一个 OPTIONS 预检问服务端许不允许，许可了才发真请求。中间件自动处理预检。
 - **allow_origins 写具体域名**：生产环境列白名单如 `["https://example.com"]`。`["*"]` 全放行只适合公开只读 API 或本地开发。
@@ -22,6 +21,8 @@ FastAPI 用内置 `CORSMiddleware` 配置允许的来源、方法、请求头，
 - **方法与头也要放行**：`allow_methods`、`allow_headers` 控制预检放行范围；图省事可写 `["*"]`，但要清楚自己在放行什么。
 - **响应头默认读不到**：前端 JS 只能读少数简单响应头；要读 `X-Process-Time` 这类自定义头，需 `expose_headers` 显式暴露。
 - **CORS 不是安全防线**：它只约束浏览器里的 JS，攻击者用 curl 照样能调。真正的防线是 35–38 节的认证，CORS 只是兼容性配置。
+
+</details>
 
 ## 最小示例
 
@@ -61,7 +62,7 @@ app.add_middleware(<br>
 </div>
 </div>
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. curl 能调通、浏览器调不通，最可能是什么？
    <details><summary>看答案</summary>
@@ -75,6 +76,11 @@ app.add_middleware(<br>
    <details><summary>看答案</summary>
    不能，它只约束浏览器 JS，防刷靠认证与限流。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
