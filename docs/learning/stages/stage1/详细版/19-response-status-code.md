@@ -2,7 +2,7 @@
 
 清单：[阶段1 19-response-status-code](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/response-status-code/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/response-status-code/
 
 ## 本节目标
 
@@ -11,6 +11,8 @@
 - 理解状态码是契约而非装饰，能落到 agent-starter 的接口设计。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - 默认成功码是 200，但语义不对时要改：**新建资源 201 Created** 是最常见的修正。
 - **202 Accepted**：请求已受理但还没处理完，长任务、异步 Agent 执行适合它，客户端之后再查结果。
@@ -22,11 +24,137 @@
 - 错误码别用这招硬凑：找不到资源抛 `HTTPException(404)`（24 节），校验失败框架自动 422。
 - 2xx 是成功、4xx 是调用方错、5xx 是服务端错；**把业务失败伪装成 200 + `{"ok": false}` 会让监控和重试逻辑全部失效**。
 
-## 1. 为什么默认 200 不够
+</details>
 
-FastAPI 接口默认成功回 200 OK。查询接口回 200 没问题，但「创建了一条新资源」和「查到了已有资源」是两种结果，HTTP 为此准备了不同状态码。
-**状态码是给程序看的信号**：前端框架、监控告警、重试策略、网关日志都按码分发；把所有结果都塞进 200 再靠解析 JSON 里的 `ok` 字段判断，等于把这套基础设施全部绕开。
-类比 Spring：`@ResponseStatus` 声明的正是这件事，FastAPI 把它做成装饰器参数。
+## 官方教程原文
+
+> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
+
+与指定响应模型的方式相同，在以下任意*路径操作*中，可以使用 `status_code` 参数声明用于响应的 HTTP 状态码：
+
+* `@app.get()`
+* `@app.post()`
+* `@app.put()`
+* `@app.delete()`
+* 等。
+
+```python
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.post("/items/", status_code=201)
+async def create_item(name: str):
+    return {"name": name}
+```
+
+> **注意：注意**
+>
+>
+> 注意，`status_code` 是（`get`、`post` 等）**装饰器**方法中的参数。与之前的参数和请求体不同，不是*路径操作函数*的参数。
+>
+
+`status_code` 参数接收表示 HTTP 状态码的数字。
+
+> **注意：注意**
+>
+>
+> `status_code` 还能接收 `IntEnum` 类型，比如 Python 的 [`http.HTTPStatus`](https://docs.python.org/3/library/http.html#http.HTTPStatus)。
+>
+
+它可以：
+
+* 在响应中返回状态码
+* 在 OpenAPI schema（以及用户界面）中将其记录为该状态码：
+
+![官方示意图](../assets/19-response-status-code-official-image01.png)
+
+> **注意：注意**
+>
+>
+> 某些响应状态码表示响应没有响应体（参阅下一节）。
+>
+> FastAPI 可以进行识别，并生成表明无响应体的 OpenAPI 文档。
+>
+
+### 关于 HTTP 状态码 { #about-http-status-codes }
+
+> **注意：注意**
+>
+>
+> 如果已经了解 HTTP 状态码，请跳到下一节。
+>
+
+在 HTTP 协议中，发送 3 位数的数字状态码是响应的一部分。
+
+这些状态码都具有便于识别的关联名称，但是重要的还是数字。
+
+简言之：
+
+* `100 - 199` 用于返回“信息”。这类状态码很少直接使用。具有这些状态码的响应不能包含响应体
+* **`200 - 299`** 用于表示“成功”。这些状态码是最常用的
+    * `200` 是默认状态码，表示一切“OK”
+    * `201` 表示“已创建”，通常在数据库中创建新记录后使用
+    * `204` 是一种特殊的例子，表示“无内容”。该响应在没有为客户端返回内容时使用，因此，该响应不能包含响应体
+* **`300 - 399`** 用于“重定向”。具有这些状态码的响应不一定包含响应体，但 `304`“未修改”是个例外，该响应不得包含响应体
+* **`400 - 499`** 用于表示“客户端错误”。这些可能是第二常用的类型
+    * `404`，用于“未找到”响应
+    * 对于来自客户端的一般错误，可以只使用 `400`
+* `500 - 599` 用于表示服务器端错误。几乎永远不会直接使用这些状态码。应用代码或服务器出现问题时，会自动返回这些状态码
+
+> **提示：提示**
+>
+>
+> 想了解每个状态码的更多信息以及适用场景，请参阅 [<abbr title="Mozilla Developer Network - Mozilla 开发者网络">MDN</abbr> 的 HTTP 状态码文档](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status)。
+>
+
+### 状态码名称快捷方式 { #shortcut-to-remember-the-names }
+
+再看下之前的例子：
+
+```python
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.post("/items/", status_code=201)
+async def create_item(name: str):
+    return {"name": name}
+```
+
+`201` 表示“已创建”的状态码。
+
+但我们没有必要记住所有代码的含义。
+
+可以使用 `fastapi.status` 中的快捷变量。
+
+```python
+from fastapi import FastAPI, status
+
+app = FastAPI()
+
+@app.post("/items/", status_code=status.HTTP_201_CREATED)
+async def create_item(name: str):
+    return {"name": name}
+```
+
+这只是一种快捷方式，具有相同的数字代码，但它可以使用编辑器的自动补全功能：
+
+![官方示意图](../assets/19-response-status-code-official-image02.png)
+
+> **注意：技术细节**
+>
+>
+> 也可以使用 `from starlette import status`。
+>
+> 为了让开发者更方便，**FastAPI** 提供了与 `starlette.status` 完全相同的 `fastapi.status`。但它直接来自于 Starlette。
+>
+
+### 更改默认状态码 { #changing-the-default }
+
+稍后在[高级用户指南](https://fastapi.tiangolo.com/zh/tutorial/.advanced/response-change-status-code/)中，你将看到如何返回与此处声明的默认状态码不同的状态码。
+
+## 增补：标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -47,11 +175,7 @@ def peek_task(task_id: int, <span style="border:2.5px dashed #22c55e;border-radi
 </div>
 </div>
 
-![FastAPI 官方文档示意图](../assets/19-response-status-code-image01.png)
-
-![FastAPI 官方文档示意图](../assets/19-response-status-code-image02.png)
-
-<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/response-status-code/)（MIT 许可）</small>
+## 增补：一问一答
 
 **问**：创建资源成功为什么不用默认的 200？
 
@@ -59,48 +183,11 @@ def peek_task(task_id: int, <span style="border:2.5px dashed #22c55e;border-radi
 201 明确表示「新建了资源」，调用方与监控可据此区分普通成功与创建成功，符合 HTTP 语义。
 </details>
 
-## 2. 三个最常用的成功码
-
-```python
-from fastapi import status
-
-@app.post("/tasks/", status_code=status.HTTP_201_CREATED)
-def create_task(task: TaskIn) -> TaskOut:
-    ...
-
-@app.post("/tasks/{task_id}/run", status_code=status.HTTP_202_ACCEPTED)
-def run_task(task_id: int):
-    return {"task_id": task_id, "state": "queued"}
-
-@app.delete("/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_task(task_id: int):
-    _tasks.pop(task_id, None)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
-```
-
-- **201 Created**：新建资源成功，响应体通常是新建对象（含服务端生成的 id）。
-- **202 Accepted**：已受理、未完成。响应体给任务 id 或状态，客户端之后轮询或等回调。Agent 长任务、导出报表、发邮件都属此类。
-- **204 No Content**：成功且无返回体，DELETE 的标准答案。函数不要 return 数据，示例显式返回空 `Response` 并断言 `r.text == ""`。
-- 其余 2xx 按需：200 查询/更新成功，206 部分内容（断点续传）等，教程阶段先掌握这四个。
-
-写法上**优先 `status.HTTP_201_CREATED` 常量**：裸数字 201 容易和 210 之类打错且无语义，常量名自带说明，IDE 可补全。
-
 **问**：204 响应里能带 JSON 返回体吗？
 
 <details><summary>看答案</summary>
 不能，204 表示无内容，带了也会被忽略或引起客户端解析问题。
 </details>
-
-## 3. 声明位置与文档联动
-
-`status_code=` 写在路径操作装饰器里，与 `response_model=` 并列：
-
-```python
-@app.post("/tasks/", response_model=TaskOut, status_code=status.HTTP_201_CREATED)
-```
-
-它同时进入 OpenAPI 文档：调用方在 `/docs` 里就能看到成功码，不必试错。改码时只改这一处，文档自动同步。
-注意它只声明**成功路径**的码；错误路径的码由 `HTTPException`（24 节）和校验失败的自动 422 决定，想在文档里声明错误码结构是进阶主题（additional responses）。
 
 **问**：动态改状态码又想 return 数据，怎么做？
 
@@ -108,24 +195,7 @@ def delete_task(task_id: int):
 注入 `Response` 参数，改 `response.status_code` 后照常 `return` 数据。
 </details>
 
-## 4. 动态改码：注入 Response
-
-有些接口的成功码取决于运行时情况，例如「查到了回 200，没查到想回 404 但仍带说明体」：
-
-```python
-@app.get("/tasks/{task_id}/peek")
-def peek_task(task_id: int, response: Response):
-    if task_id not in _tasks:
-        response.status_code = status.HTTP_404_NOT_FOUND
-        return {"detail": "task not found"}
-    return _tasks[task_id].model_dump()
-```
-
-- 参数里声明 `response: Response`，FastAPI 注入一个可写的响应对象；改它的 `status_code`（或 headers）后照常 `return` 数据，框架把两者合并。
-- 这种写法适合「改码/加头但保留自动序列化」的场景；若要完全接管响应体，直接 `return Response(...)` 或 `JSONResponse`（进阶主题）。
-- 但**错误情况优先抛 `HTTPException`**：语义更清楚，还能被异常处理器统一加工（24 节）。注入 Response 改错误码是备选，不是首选，示例只是演示机制。
-
-## 5. 落到 agent-starter ⭐
+## 增补：项目对照（agent-starter）
 
 当前 `app.py` 只有 `/health` 与 `/agent`，成功一律 200、失败抛 422。按本节规划后续接口：
 
@@ -134,14 +204,10 @@ def peek_task(task_id: int, response: Response):
 - 失败分界要想清：模型输出结构不合法、未知工具属于调用/模型侧问题，现用 422 合理；工具内部未预料的崩溃应是 **500** 并记录日志，不要一律压成 422 把服务端 bug 藏起来。
 - 前端与测试按码断言：示例里每个接口都断言了状态码，这应成为项目测试的习惯（49-testing 已学）。
 
-## 6. 常见坑
+## 增补：动手任务
 
-- **204 还 return JSON**：内容会被丢弃或让客户端解析报错，删除接口就老老实实无体。
-- **创建接口忘了改 201**：功能没坏，但契约不规范，调用方按文档对接时容易误判。
-- **所有业务失败都 200 + `{"ok": false}`**：监控看不到错误率，HTTP 客户端的重试/熔断全部失效。
-- **裸数字打错**：`status_code=210` 不会报错只会语义全错，用常量避免。
-- **注入 Response 后又 return Response 对象混用**：二选一，要么改注入对象后 return 数据，要么直接 return 完整 Response。
-- **把 401/403 混用**：401 是没认证（不知道你是谁），403 是已认证但没权限（34 节安全总览再分）。
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

@@ -2,9 +2,7 @@
 
 清单：[阶段1 28-dependencies](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/dependencies/
-
-**依赖就是一个普通函数，框架在调用接口前先执行它、把返回值注入参数**；公共参数、鉴权、配置都靠它复用。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 能规划 agent-starter 哪些横切逻辑该做成依赖。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - 声明：`commons: Annotated[dict, Depends(common_params)]`，框架先跑 `common_params`，返回值填进 `commons`。
 - 依赖函数的参数与接口参数同规则：可声明 `Query/Header/Path`、请求体模型、甚至其他依赖（30 节子依赖）。
@@ -23,6 +23,8 @@
 - 依赖的返回值类型就是注入参数类型，写清注解 IDE 才有提示；返回 dict 是演示，正式项目返回模型或对象更稳。
 - 同一请求内同一依赖默认只执行一次、结果复用（30 节细讲缓存语义）。
 - 类比 Spring：`@Autowired`/构造注入是容器装配，FastAPI 依赖是按请求执行的函数链，更轻、更显式。
+
+</details>
 
 ## 最小示例
 
@@ -69,7 +71,7 @@ async def read_items(<span style="border:2.5px dashed #a855f7;border-radius:7px;
 - 鉴权依赖是安全章节的地基：先学会注入，35 节起把 verify_token 换成 OAuth2 正式实现。
 - 测试时可覆盖依赖（阶段2 testing-dependencies），把真实鉴权/模型换成假实现，接口测试不依赖外部服务。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 依赖函数抛 HTTPException 时，接口函数还会执行吗？
    <details><summary>看答案</summary>
@@ -83,6 +85,11 @@ async def read_items(<span style="border:2.5px dashed #a855f7;border-radius:7px;
    <details><summary>看答案</summary>
    定义依赖函数 + Annotated 别名，各接口参数引用别名即可。
    </details>
+
+## 增补：动手任务
+
+1. 写一个公共查询参数依赖，挂到两个接口上验证复用。
+2. 在依赖里故意抛 HTTPException，看接口是否还执行。
 
 ## 总结
 
