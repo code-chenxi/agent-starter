@@ -571,6 +571,22 @@ class _Renderer:
                 blocks.append(stripped)
                 i += 1
                 continue
+            if stripped.startswith('<div class="code-annot"'):
+                # Dashed-box code annotation diagram authored as inline
+                # HTML in the Markdown; pass through until divs balance
+                # so it renders as a diagram, not escaped source.
+                raw: list[str] = []
+                depth = 0
+                while i < len(lines):
+                    raw.append(lines[i])
+                    depth += lines[i].count("<div") - lines[i].count(
+                        "</div>"
+                    )
+                    i += 1
+                    if depth <= 0:
+                        break
+                blocks.append("\n".join(raw))
+                continue
             if stripped.startswith(">"):
                 quote_lines: list[str] = []
                 while i < len(lines) and lines[i].strip().startswith(">"):
@@ -597,7 +613,9 @@ class _Renderer:
                     or re.match(r"^(#{1,6})\s+", cur)
                     or cur.strip().startswith("```")
                     or re.match(r"^\s*([-*+]|\d+[.)])\s+", cur)
-                    or cur.strip().startswith((">", "<details", "</details"))
+                    or cur.strip().startswith(
+                        (">", "<details", "</details", '<div class="code-annot"')
+                    )
                     or self._is_table_start(lines, i)
                 ):
                     break
