@@ -2,7 +2,7 @@
 
 清单：[阶段1 37-security-simple-oauth2](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/simple-oauth2/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/simple-oauth2/（MIT 许可）
 
 ## 本节目标
 
@@ -23,10 +23,6 @@
 - **scope 先不碰**：OAuth2 的权限范围（scope）在进阶阶段讲，本节先把身份认证做对，授权是另一层。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 本章添加上一章示例中欠缺的部分，实现完整的安全流。
 
@@ -741,7 +737,7 @@ async def read_users_me(
 
 下一章你将看到如何使用安全的密码哈希库和 <abbr title="JSON Web Tokens - JSON Web 令牌">JWT</abbr> 令牌。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -767,7 +763,7 @@ async def login(form_data: Annotated[<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：登录校验三步是什么？
 
@@ -787,14 +783,14 @@ async def login(form_data: Annotated[<br>
 bcrypt/argon2 等成熟算法与库，不自创。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 agent-starter 自用阶段可以先上这套：单用户、密码哈希放环境变量，`/agent` 加认证依赖，防的是公网扫描器乱调接口烧额度。
 但只要准备给别人用或绑真实模型 Key，就必须先完成 38 节的 JWT 签名和真哈希，否则 token 伪造等于大门敞开。
 自用阶段也要留意：服务若绑了公网可达的地址，扫描器会来试接口，
 至少把密码设强、服务只监听内网或走隧道，别把演示配置裸奔在公网上。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

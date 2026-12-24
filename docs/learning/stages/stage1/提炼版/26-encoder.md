@@ -61,7 +61,7 @@ stored = <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 
 - 与 `model_dump(mode="json")` 的分工：纯模型用后者，混合结构（dict 里嵌模型、set、UUID）用 jsonable_encoder 更顺手。
 - 不要在每个 return 前手动编码，框架已自动做，重复编码只添乱。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 接口 return 含 datetime 的 dict，为什么不用手动编码？
    <details><summary>看答案</summary>
@@ -76,7 +76,7 @@ stored = <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 
    `Model.model_validate(stored)`，字符串会被校验转换回 datetime/UUID 等类型。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

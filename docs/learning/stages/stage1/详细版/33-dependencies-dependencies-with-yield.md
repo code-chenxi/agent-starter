@@ -2,7 +2,7 @@
 
 清单：[阶段1 33-dependencies-dependencies-with-yield](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/dependencies-with-yield/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/dependencies-with-yield/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 类比 Spring：像 `@Transactional` 的环绕通知，或请求作用域 Bean 的销毁回调。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 FastAPI 支持那些在完成后执行一些<dfn title="有时也称为：“退出代码”、“清理代码”、“拆卸代码”、“关闭代码”、“上下文管理器退出代码”等">额外步骤</dfn>的依赖项。
 
@@ -542,7 +538,7 @@ async def get_db():
         yield db
 ```
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -563,7 +559,7 @@ def read_items(db: Annotated[Session, <span style="border:2.5px dashed #a855f7;b
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：yield 后的代码在什么时候执行？
 
@@ -583,14 +579,14 @@ def read_items(db: Annotated[Session, <span style="border:2.5px dashed #a855f7;b
 成功走 else 提交，异常走 except 回滚，finally 都关连接。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 数据库会话：41 节 SQL 数据库的 `get_db` 正是本节形态，一请求一会话、结束自动关，先学机制再接真库。
 - 模型客户端连接、临时文件、工具执行的工作目录，都用 yield 依赖获取与清理，异常路径不留残留。
 - Agent 事务边界：工具写操作与会话记录同事务，成功提交、失败回滚，避免「工具执行了但记录没存」或反之的半截状态。
 - 测试照示例写事件断言：正常与异常两条路径都验证释放发生，连接泄漏在测试期就暴露。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

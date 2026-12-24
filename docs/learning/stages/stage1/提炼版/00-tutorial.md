@@ -61,7 +61,7 @@ def health() -&gt; dict:<br>
 - 学每一节时先在示例文件里试，再对照 app.py 看项目里对应写法在哪（如 Field 校验、HTTPException）。
 - 以后给 /agent 加参数时，先想「/docs 里会长什么样」，注解和描述写清楚，前端/调用方就少猜。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. /docs、/redoc、/openapi.json 分别是什么？
    <details><summary>看答案</summary>
@@ -76,7 +76,7 @@ def health() -&gt; dict:<br>
    先 tutorial 主线，后 advanced；advanced 假设你已掌握 tutorial。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

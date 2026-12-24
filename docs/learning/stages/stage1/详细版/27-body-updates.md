@@ -2,7 +2,7 @@
 
 清单：[阶段1 27-body-updates](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/body-updates/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/body-updates/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 类比 Spring：PUT/PATCH 语义与框架无关，是 HTTP 约定；FastAPI 提供的是 `exclude_unset` 这把钥匙。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 ### 用 `PUT` 替换式更新 { #update-replacing-with-put }
 
@@ -254,7 +250,7 @@ async def update_item(item_id: str, item: Item) -> Item:
 > 为了区分用于**更新**（全部可选）和用于**创建**（必填）的模型，可以参考[更多模型](https://fastapi.tiangolo.com/zh/tutorial/extra-models/) 中介绍的思路。
 >
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -273,7 +269,7 @@ def patch_task(task_id: int, patch: TaskPatch):<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：PUT 没传可选字段会怎样？
 
@@ -293,14 +289,14 @@ unset 按「传没传」过滤，none 按「值是不是 null」过滤；PATCH �
 生成新对象更干净，避免原对象被多处引用时改一处动全身，也方便校验后整体存回。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 待办任务「标记完成」「改标题」用 PATCH，前端与 Agent 工具都只传变更字段。
 - 会话设置部分更新（标题、模型选项）同理，避免全量回写覆盖并发修改。
 - 若给 Agent 暴露 update 工具，工具参数语义要写明是部分更新，模型才不会把没提的字段传成空值冲掉数据。
 - 测试三例必备：单字段更新其余不变、显式 null 清空、PUT 冲旧值，示例已覆盖，可直接搬进项目测试。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

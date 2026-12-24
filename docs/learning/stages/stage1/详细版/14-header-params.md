@@ -2,7 +2,7 @@
 
 清单：[阶段1 14-header-params](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/header-params/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/header-params/（MIT 许可）
 
 ## 本节目标
 
@@ -22,10 +22,6 @@
 - **认证头别手读**：Authorization 的标准处理在安全章节（OAuth2/API Key 依赖），手读易漏校验。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 定义 `Header` 参数的方式与定义 `Query`、`Path`、`Cookie` 参数相同。
 
@@ -159,7 +155,7 @@ X-Token: bar
 
 不用担心变量中的下划线，**FastAPI** 可以自动转换。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -175,7 +171,7 @@ def whoami(<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2p
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：参数 x_request_id 对应哪个头？
 
@@ -195,13 +191,13 @@ X-Request-Id，下划线自动转连字符、大小写不敏感。
 不推荐，用安全章节的标准依赖处理。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 给 /agent 加 X-Request-Id 头做链路追踪，日志里带上它，排查问题能串起一次调用。
 - 将来接 API Key 鉴权时，key 放 X-API-Key 头，用 Header 读或走安全依赖。
 - 读 User-Agent 区分调用方是浏览器还是脚本，统计与限流策略可不同。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

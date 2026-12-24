@@ -2,7 +2,7 @@
 
 清单：[阶段1 04-body](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/body/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/body/（MIT 许可）
 
 ## 本节目标
 
@@ -24,10 +24,6 @@
 - **和 Spring 对照**：BaseModel ≈ DTO 类，参数标模型 ≈ `@RequestBody`，校验失败 422 ≈ `@Valid` 失败的 400（状态码不同）。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 当你需要从客户端（比如浏览器）向你的 API 发送数据时，会把它作为**请求体**发送。
 
@@ -289,7 +285,7 @@ async def update_item(item_id: int, item: Item, q: str | None = None):
 
 即便不使用 Pydantic 模型也能使用 **Body** 参数。详见[请求体 - 多参数：请求体中的单值](https://fastapi.tiangolo.com/zh/tutorial/body-multiple-params/#singular-values-in-body)。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -309,7 +305,7 @@ def agent(<span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：请求体缺必填字段返回什么？
 
@@ -329,14 +325,14 @@ req.model_dump(exclude_unset=True)。
 被 Pydantic 转换为 9.9 通过校验（宽松模式）。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - app.py 的 AgentRequest 就是这一节的标准用法：text 必填、Field 限长、validator 去空白。
 - ToolCall 模型校验 mock_llm 的输出，说明 BaseModel 不只校验 HTTP 请求，任何 dict 都能 model_validate。
 - 以后加 temperature、max_tokens 等生成参数，就往 AgentRequest 加带默认值的字段，老调用方不受影响。
 - ⭐ 项要求落进项目：学完本节后，对照 app.py 找到对应代码行，能讲清它为什么这样写、改错会怎样，才算过关。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

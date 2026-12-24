@@ -68,7 +68,7 @@ async def parallel():
 - 第 2 周接真实 LLM 时，httpx 异步客户端的调用要 `await`，那时 `/agent` 必须改成 `async def`。
 - 若某个工具是同步阻塞的（如本地计算器还好、同步读大文件不好），在 async 接口里要用 `run_in_threadpool` 包一层，别直接调。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. `async def` 函数直接调用会立即执行函数体吗？
    <details><summary>看答案</summary>
@@ -83,7 +83,7 @@ async def parallel():
    用普通 def，FastAPI 会把它放线程池，不堵事件循环。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 把示例里的 `asyncio.sleep` 换成 `time.sleep`，同时开两个请求看第二个是不是被堵住。
 2. 用 gather 并发两个 sleep，掐表对比串行总耗时。

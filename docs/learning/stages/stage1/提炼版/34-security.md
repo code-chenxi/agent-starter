@@ -67,7 +67,7 @@ def admin(token: Annotated[str,<br>
 - 工具权限（只读/写操作）是授权层，建在认证之上用子依赖实现（30 节）。
 - 类比 Spring Security：方案声明像 `SecurityFilterChain` 配置，依赖注入像 `@AuthenticationPrincipal` 取当前用户。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. OAuth2PasswordBearer 与 HTTPBearer 区别？
    <details><summary>看答案</summary>
@@ -82,7 +82,7 @@ def admin(token: Annotated[str,<br>
    服务间调用；缺用户身份与细粒度权限概念。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 按官方路线图列出本节后面四节各解决什么问题。
 2. 在 /docs 里找到 Authorize 按钮位置（先不用登录）。

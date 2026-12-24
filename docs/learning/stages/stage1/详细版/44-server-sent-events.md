@@ -2,7 +2,7 @@
 
 清单：[阶段1 44-server-sent-events](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/server-sent-events/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/server-sent-events/（MIT 许可）
 
 ## 本节目标
 
@@ -23,10 +23,6 @@
 - **EventSource 的限制**：原生 EventSource 不能自定义请求头（带不了 Authorization），认证要靠 Cookie；需要带 JWT 头时用 fetch 流式读取自己解析。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 你可以使用**服务器发送事件**（SSE）向客户端流式发送数据。
 
@@ -387,7 +383,7 @@ FastAPI 开箱即用地实现了一些 SSE 的最佳实践。
 
 你无需做任何事，它开箱即用。🤓
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -406,7 +402,7 @@ async def stream_items(<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：SSE 心跳用什么形式？
 
@@ -426,12 +422,12 @@ Last-Event-ID，浏览器重连时自动带上。
 聊天类：请求体传 prompt，响应流式推 token。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 agent-starter 流式二选一建议：主聊天接口用 POST + fetch 手读（能带 JWT、能传长 prompt），格式在 JSON Lines 与 SSE 间选一并写进接口文档；
 若后续做「任务完成通知」这类服务端主动推送，再单独上 SSE + EventSource。无论哪种，事件模型（type 区分 text/tool_call/done/error）保持一致，前端渲染层可复用。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

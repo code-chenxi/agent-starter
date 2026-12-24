@@ -2,7 +2,7 @@
 
 清单：[阶段1 06-path-params-numeric-validations](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/path-params-numeric-validations/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/path-params-numeric-validations/（MIT 许可）
 
 ## 本节目标
 
@@ -23,10 +23,6 @@
 - **范围校验不替代业务校验**：id>0 是格式层；id 对应的记录存不存在是业务层，要自己查后抛 404。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 与使用 `Query` 为查询参数声明更多的校验和元数据的方式相同，你也可以使用 `Path` 为路径参数声明相同类型的校验和元数据。
 
@@ -316,7 +312,7 @@ async def read_items(
 > 这样你就可以使用常规的编辑器和编码工具，而不必添加自定义配置来忽略这些错误。
 >
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -335,7 +331,7 @@ def list_calls(limit: Annotated[int, <span style="border:2.5px dashed #22c55e;bo
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：Path(gt=0) 与 Path(ge=0) 区别？
 
@@ -355,14 +351,14 @@ gt 严格大于 0（0 不合法），ge 大于等于 0（0 合法）。
 查询参数用 Query(ge=1, le=100)，规则参数与 Path 相同。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 以后 /calls/{call_id}、/sessions/{session_id} 都应加 Path(gt=0)，负数 id 直接 422 不进业务代码。
 - 历史列表 limit 用 Query(ge=1, le=100) 封顶，这是防滥用的基本功。
 - temperature 若做查询参数，ge=0/le=2 与 LLM 接口的合法范围对齐，非法值在自家接口就拦掉。
 - ⭐ 项要求落进项目：学完本节后，对照 app.py 找到对应代码行，能讲清它为什么这样写、改错会怎样，才算过关。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

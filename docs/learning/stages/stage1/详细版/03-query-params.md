@@ -2,7 +2,7 @@
 
 清单：[阶段1 03-query-params](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/query-params/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/query-params/（MIT 许可）
 
 ## 本节目标
 
@@ -24,10 +24,6 @@
 - **和 Spring 对照**：≈ `@RequestParam`，只是 FastAPI 靠「不在路径里」自动推断，不用逐个标注。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 声明的参数不是路径参数时，路径操作函数会把该参数自动解释为“查询”参数。
 
@@ -293,7 +289,7 @@ async def read_user_item(
 > 还可以像在[路径参数](https://fastapi.tiangolo.com/zh/tutorial/path-params/#predefined-values)中那样使用 `Enum`。
 >
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -309,7 +305,7 @@ def list_messages(<span style="border:2.5px dashed #3b82f6;border-radius:7px;pad
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：参数有默认值和没默认值，调用方不传时分别怎样？
 
@@ -329,14 +325,14 @@ True；bool 解析接受 1/true/on/yes 等。
 查询参数；路径用于定位资源本身。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 给 Agent 加调用历史列表时，`GET /calls?limit=20&tool=calc` 的 limit/tool 就是查询参数。
 - 分页三件套 limit/offset 或 page/size 是查询参数的经典场景，默认值给合理上限防止一次拉爆。
 - 调试开关如 `?debug=true` 也放查询参数，但别把密钥放 URL 里（会进日志）。
 - ⭐ 项要求落进项目：学完本节后，对照 app.py 找到对应代码行，能讲清它为什么这样写、改错会怎样，才算过关。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
