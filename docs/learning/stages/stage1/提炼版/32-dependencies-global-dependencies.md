@@ -2,9 +2,7 @@
 
 清单：[阶段1 32-dependencies-global-dependencies](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/dependencies-global-dependencies/
-
-**应用级全局依赖写在 `FastAPI(dependencies=[...])`，所有接口每个请求先过它**；路由器级再叠一层管组内接口。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/global-dependencies/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 理解全局、路由器、接口三层依赖的执行顺序。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - 写法：`app = FastAPI(dependencies=[Depends(verify_token)])`，未单独声明的接口也受它管，不怕漏加。
 - 执行层级自外向内：全局 → 路由器 → 接口装饰器 → 参数依赖链，任一抛错短路。
@@ -23,6 +23,8 @@
 - 路由器级叠加：admin 组在全局 token 之外再验 key，示例验证了两层都要过。
 - 测试覆盖：全局依赖也可被 `dependency_overrides` 替换，测试时关掉鉴权（阶段2）。
 - 类比 Spring：全局过滤器/拦截器管全部请求，路由器级像按路径配置的拦截器链。
+
+</details>
 
 ## 最小示例
 
@@ -61,7 +63,7 @@ async def read_items(): ...
 - 请求日志/耗时统计做全局依赖，比每个接口手写埋点可靠；但日志类更适合中间件（39 节），按需选。
 - 分层规划先于编码：公开组、用户组、admin 组三层校验强度不同，路由器划分就是权限划分。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 全局依赖对未单独声明的接口生效吗？
    <details><summary>看答案</summary>
@@ -75,6 +77,11 @@ async def read_items(): ...
    <details><summary>看答案</summary>
    自外向内：全局 → 路由器 → 接口装饰器 → 参数依赖链。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

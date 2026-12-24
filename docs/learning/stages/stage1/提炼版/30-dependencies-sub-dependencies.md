@@ -2,9 +2,7 @@
 
 清单：[阶段1 30-dependencies-sub-dependencies](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/dependencies-sub-dependencies/
-
-**依赖可以依赖其他依赖，链式组装出「数据库 → 当前用户 → 管理员」这类分层**；同一请求内同一依赖默认只执行一次。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/sub-dependencies/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 能区分 401/403 并在对应层抛出。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - 子依赖写法与普通依赖相同：依赖函数的参数里写 `Annotated[dict, Depends(get_db)]`，框架递归先执行内层。
 - 典型链：`get_db` 提供连接，`get_current_user` 依赖它 + token 头查用户，`require_admin` 再依赖当前用户查角色。
@@ -23,6 +23,8 @@
 - 依赖树在文档中合并展示：子依赖的查询/请求头参数都会出现在接口的 OpenAPI 描述里。
 - 分层原则：底层依赖管资源（连接、配置），中层管身份（当前用户），上层管权限（角色、配额）。
 - 类比 Spring：Bean 之间互相注入是同一思想，FastAPI 是按请求执行的函数链。
+
+</details>
 
 ## 最小示例
 
@@ -75,7 +77,7 @@ def read_items(final: Annotated[str,<br>
 - 数据库连接依赖会被多层共用，缓存语义保证一请求一连接，不浪费也不串话。
 - 测试时覆盖底层依赖（如假数据库），上层链自动用假数据，覆盖点选在最底层最省事。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 同一请求两处依赖 `get_db`，执行几次？怎么强制每次执行？
    <details><summary>看答案</summary>
@@ -89,6 +91,11 @@ def read_items(final: Annotated[str,<br>
    <details><summary>看答案</summary>
    会，依赖树参数合并进接口的 OpenAPI 描述。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
