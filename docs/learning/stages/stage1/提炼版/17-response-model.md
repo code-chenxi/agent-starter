@@ -1,10 +1,18 @@
-# 响应模型（清单 阶段1 17-response-model） ⭐
+# 响应模型 ⭐
+
+清单：[阶段1 17-response-model](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
 官方链接：https://fastapi.tiangolo.com/tutorial/response-model/
 
 响应模型决定「出去什么」：声明返回结构，FastAPI 按它过滤、校验、生成文档。内部对象多带密码字段也不会泄露，前提是响应模型里没写它。
 
-## 核心要点
+## 本节目标
+
+- 能声明响应模型并验证过滤效果
+- 知道响应校验失败是 500 的原因
+- 能区分请求/响应模型并用 list/Union 响应
+
+## 核心要点速览
 
 - **两种声明方式**：装饰器 `response_model=UserOut`，或函数返回注解 `-> UserOut`；新版推荐返回注解，编辑器也能检查。
 - **过滤是核心价值**：函数返回含 password 的 dict/对象，响应模型没声明 password 就不会出现在 JSON 里，防敏感字段泄露。
@@ -33,6 +41,26 @@ def create_user(user: UserIn):
 
 完整可运行示例：`examples/stage1/17_response_model.py`（TestClient 自测，直接运行看输出）。
 
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+class UserIn(BaseModel):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;name: str<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">password: str</span><br>
+<br>
+<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">class UserOut(BaseModel):</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;name: str<br>
+<br>
+@app.post(&quot;/users&quot;, <span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">response_model=UserOut</span>)<br>
+def create_user(user: UserIn):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return user
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">入参含密码</b>：UserIn 收密码，只进不出</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">出参模型</b>：UserOut 没有 password 字段，想漏都漏不出去</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">response_model</b>：返回值按 UserOut 过滤再序列化，过滤是安全边界</span></div>
+</div>
+</div>
+
 ## 项目对照（agent-starter）
 
 - /agent 的响应应声明 AgentResponse 模型（tool/args/result），内部调试字段不会误发给调用方。
@@ -53,3 +81,7 @@ def create_user(user: UserIn):
    <details><summary>看答案</summary>
    入参含敏感/可写字段，出参只含可公开字段，职责与安全边界不同。
    </details>
+
+## 总结
+
+一句话：**response_model 决定什么能出去**。入参出参分模型，密码这类字段靠类型声明挡住，不靠手动删除。
