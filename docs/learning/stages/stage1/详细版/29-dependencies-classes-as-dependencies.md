@@ -2,7 +2,7 @@
 
 清单：[阶段1 29-dependencies-classes-as-dependencies](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/classes-as-dependencies/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/classes-as-dependencies/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 类比 Spring：方式一像请求作用域 Bean，方式二像带配置的单例组件。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 在深入探究 **依赖注入** 系统之前，让我们升级之前的例子。
 
@@ -441,7 +437,7 @@ async def read_items(commons: Annotated[CommonQueryParams, Depends()]):
 > 这只是一个快捷方式。因为 **FastAPI** 关心的是帮助你减少代码重复。
 >
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -463,7 +459,7 @@ def read_query_check(fixed: Annotated[bool,<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：类作依赖时注入的是什么，参数从哪来？
 
@@ -483,14 +479,14 @@ def read_query_check(fixed: Annotated[bool,<br>
 每进程一份计数，总限额被放大且不准确，正式版要用共享存储。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 分页升级为 `Pagination` 类，会话、工具、历史记录列表共用。
 - Agent 接口演示版限流用可调用类；正式版计数迁共享存储并按用户计，超限回 429 带 Retry-After（24 节）。
 - 工具注册表、模型客户端这类带配置对象，构造时注入配置、作为依赖提供给接口，测试时替换成假实现。
 - 状态类依赖写测试时注意隔离：每个用例新建实例或重置计数。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

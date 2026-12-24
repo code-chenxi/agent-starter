@@ -57,7 +57,7 @@ def whoami(<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2p
 - 将来接 API Key 鉴权时，key 放 X-API-Key 头，用 Header 读或走安全依赖。
 - 读 User-Agent 区分调用方是浏览器还是脚本，统计与限流策略可不同。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 参数 x_request_id 对应哪个头？
    <details><summary>看答案</summary>
@@ -72,7 +72,7 @@ def whoami(<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2p
    不推荐，用安全章节的标准依赖处理。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

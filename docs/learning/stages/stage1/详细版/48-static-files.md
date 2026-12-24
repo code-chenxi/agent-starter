@@ -2,7 +2,7 @@
 
 清单：[阶段1 48-static-files](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/static-files/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/static-files/（MIT 许可）
 
 ## 本节目标
 
@@ -23,10 +23,6 @@
 - **缓存靠文件名哈希**：静态资源长缓存的前提是文件名带内容哈希（如 app.a1b2.js），改内容换文件名；同名文件更新会被浏览器缓存挡住。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 你可以使用 `StaticFiles` 从目录中自动提供静态文件。
 
@@ -82,7 +78,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 更多细节和选项请查阅 [Starlette 的静态文件文档](https://starlette.dev/staticfiles/)。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -102,7 +98,7 @@ async def page(request: Request):<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：mount 为什么要放在 API 路由之后？
 
@@ -122,7 +118,7 @@ async def page(request: Request):<br>
 HTML/SVG 存储型 XSS，或敏感文件被猜名下载。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 agent-starter 静态文件规划：前端构建产物走 47 节 frontend()；用户上传附件单独目录挂 `/files` 并做类型/大小校验与随机命名；
 生成的图表图片等产物放独立输出目录挂载只读。三个目录互不混放，挂载前逐个确认里面没有不该公开的文件。
@@ -135,7 +131,7 @@ agent-starter 静态文件规划：前端构建产物走 47 节 frontend()；用
 但删除前先记录清单，误删能追溯。
 清理结果写日志，异常时能定位是哪一轮删的。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

@@ -77,7 +77,7 @@ def read_items(final: Annotated[str,<br>
 - 数据库连接依赖会被多层共用，缓存语义保证一请求一连接，不浪费也不串话。
 - 测试时覆盖底层依赖（如假数据库），上层链自动用假数据，覆盖点选在最底层最省事。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 同一请求两处依赖 `get_db`，执行几次？怎么强制每次执行？
    <details><summary>看答案</summary>
@@ -92,7 +92,7 @@ def read_items(final: Annotated[str,<br>
    会，依赖树参数合并进接口的 OpenAPI 描述。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

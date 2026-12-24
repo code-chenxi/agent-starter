@@ -2,7 +2,7 @@
 
 清单：[阶段1 17-response-model](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/response-model/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/response-model/（MIT 许可）
 
 ## 本节目标
 
@@ -23,10 +23,6 @@
 - **响应模型进 OpenAPI**：调用方在 /docs 就能看到准确返回结构，不用猜字段。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 你可以通过为*路径操作函数*的**返回类型**添加注解来声明用于响应的类型。
 
@@ -692,7 +688,7 @@ async def read_item_public_data(item_id: str):
 
 使用 `response_model_exclude_unset` 来仅返回显式设置的值。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -714,7 +710,7 @@ def create_user(user: UserIn):<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：返回对象含 password 但响应模型没声明，会泄露吗？
 
@@ -734,14 +730,14 @@ def create_user(user: UserIn):<br>
 入参含敏感/可写字段，出参只含可公开字段，职责与安全边界不同。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - /agent 的响应应声明 AgentResponse 模型（tool/args/result），内部调试字段不会误发给调用方。
 - 以后用户体系里密码、API Key 只进请求模型，响应模型绝不声明，这是防泄露的硬规矩。
 - health 接口也可声明响应模型，让监控方有稳定契约。
 - ⭐ 项要求落进项目：学完本节后，对照 app.py 找到对应代码行，能讲清它为什么这样写、改错会怎样，才算过关。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

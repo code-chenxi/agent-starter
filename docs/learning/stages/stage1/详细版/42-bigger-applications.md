@@ -2,7 +2,7 @@
 
 清单：[阶段1 42-bigger-applications](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/bigger-applications/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/bigger-applications/（MIT 许可）
 
 ## 本节目标
 
@@ -24,10 +24,6 @@
 - **共享代码放 dependencies 模块**：`get_db`、`get_current_user` 这类跨模块依赖放独立文件，router 们共同 import，避免循环导入。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 如果你正在开发一个应用程序或 Web API，很少会将所有的内容都放在一个文件中。
 
@@ -859,7 +855,7 @@ router.include_router(other_router)
 > 将 `router.routes` 视为较低层级的路由树，它可以包含路由定义和被包含的路由器；避免把它当作最终路径操作的扁平列表来依赖。
 >
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -880,7 +876,7 @@ app.include_router(users.router)<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：拆分按什么标准？
 
@@ -900,12 +896,12 @@ app.include_router(users.router)<br>
 不会，同一请求内依赖结果被缓存。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 agent-starter 拆分落地方案：`app.py` 瘦身为组装层（建 app、CORS/日志中间件、include 三个 router）；
 `routers/auth.py` 放 `/token`（38 节），`routers/agent.py` 放 `/agent` 并在 router 级挂登录依赖，`routers/conversations.py` 放会话与消息 CRUD（41 节），`dependencies.py` 放 get_db 与 get_current_user，`schemas.py` 放 AgentRequest 等模型，`/health` 留在组装层或单独 system router 且不挂认证。拆的时候先原样搬运、跑通现有测试，再加新接口——重构和新功能别混在一个提交里。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

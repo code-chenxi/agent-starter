@@ -77,7 +77,7 @@ def read_items(db: Annotated[Session, <span style="border:2.5px dashed #a855f7;b
 - 示例用事件列表验证顺序：opened → handler → closed，异常路径同样 closed，可搬进项目测试。
 - 与 41 节 SQL 数据库衔接：那里的 `get_db` 正是本节形态，先学机制再接真库。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. yield 后的代码在什么时候执行？
    <details><summary>看答案</summary>
@@ -92,7 +92,7 @@ def read_items(db: Annotated[Session, <span style="border:2.5px dashed #a855f7;b
    成功走 else 提交，异常走 except 回滚，finally 都关连接。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

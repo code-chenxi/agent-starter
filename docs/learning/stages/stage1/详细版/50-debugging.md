@@ -2,7 +2,7 @@
 
 清单：[阶段1 50-debugging](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/debugging/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/debugging/（MIT 许可）
 
 ## 本节目标
 
@@ -24,10 +24,6 @@
 - **文档页在线试调**：`/docs` 里直接发请求看真实响应与校验提示，排查参数形状问题最快。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 你可以在编辑器中连接调试器，例如使用 Visual Studio Code 或 PyCharm。
 
@@ -147,7 +143,7 @@ from myapp import app
 
 ![官方示意图](../assets/50-debugging-official-image02.png)
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -166,7 +162,7 @@ def agent(req: AgentRequest):<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：500 先看什么？
 
@@ -186,12 +182,12 @@ def agent(req: AgentRequest):<br>
 密码、token、API Key 等凭据。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 agent-starter 调试落地方案：openidea 里配两个运行配置——uvicorn --reload 日常开发、Debug 模式断点调试；
 logging 统一格式（时间+级别+模块），/agent 记录工具名与耗时不记录敏感原文；每个 bug 修复附带回归用例。接真实模型后，模型原始输出在 DEBUG 级别记录，排查结构化输出解析失败时打开。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

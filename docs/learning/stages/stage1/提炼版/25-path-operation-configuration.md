@@ -64,7 +64,7 @@ def read_items():<br>
 - 旧版接口迁移时先标 deprecated 给调用方缓冲期，而不是直接删。
 - 类比 Spring：Swagger 注解 `@Operation/@Tag` 就是这组参数，FastAPI 把它们收进装饰器。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. summary 与 description 分工是什么？
    <details><summary>看答案</summary>
@@ -79,7 +79,7 @@ def read_items():<br>
    不能，只是不进文档，知道路径的人照样能调，鉴权要另做。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

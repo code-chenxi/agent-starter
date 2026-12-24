@@ -68,7 +68,7 @@ def get_tool(<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:
 - 工具名若放路径里，用 Enum 限定 calc/search 等合法工具，比拿到字符串再查 TOOLS 字典更早拦截非法值。
 - app.py 现在没有路径参数；加「查某次调用记录 /calls/{call_id}」时 call_id 标 int，非法 id 自动 422。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. GET /sessions/abc 而 session_id: int，会发生什么？
    <details><summary>看答案</summary>
@@ -83,7 +83,7 @@ def get_tool(<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:
    不能；路径段不存在则路由不匹配 404。可选参数用查询参数。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 写 /items/{item_id} int 参数，分别访问 /items/3、/items/foo 看 200 与 422。
 2. 把固定路径 /items/me 写到参数路径后面，观察是否被吞。

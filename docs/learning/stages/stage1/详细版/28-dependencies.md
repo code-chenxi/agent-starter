@@ -2,7 +2,7 @@
 
 清单：[阶段1 28-dependencies](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 类比 Spring：`@Autowired`/构造注入是容器装配，FastAPI 依赖是按请求执行的函数链，更轻、更显式。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 **FastAPI** 提供了简单直观但功能强大的**<dfn title="也称为：组件、资源、提供者、服务、可注入项">依赖注入</dfn>**系统。
 
@@ -349,7 +345,7 @@ paying_user --> pro_items
 
 **FastAPI** 会负责把这些全部添加到 OpenAPI 模式中，以便它们显示在交互式文档系统里。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -369,7 +365,7 @@ async def read_items(<span style="border:2.5px dashed #a855f7;border-radius:7px;
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：依赖函数抛 HTTPException 时，接口函数还会执行吗？
 
@@ -389,7 +385,7 @@ async def read_items(<span style="border:2.5px dashed #a855f7;border-radius:7px;
 定义依赖函数 + Annotated 别名，各接口参数引用别名即可。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 当前 `app.py` 接口少、逻辑直写没问题。增长后按依赖拆分：
 
@@ -399,7 +395,7 @@ async def read_items(<span style="border:2.5px dashed #a855f7;border-radius:7px;
 - 工具执行前的配额/限流检查做成依赖，拦截在 Agent 逻辑之前，超限回 429（24 节错误码分工）。
 - 接口函数因此只剩业务：取参数、调模型、执行工具、拼响应，横切逻辑全在依赖里，测试可单独测依赖、也可覆盖依赖测接口。
 
-## 增补：动手任务
+## 动手任务
 
 1. 写一个公共查询参数依赖，挂到两个接口上验证复用。
 2. 在依赖里故意抛 HTTPException，看接口是否还执行。

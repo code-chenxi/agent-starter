@@ -69,7 +69,7 @@ username = <span style="border:2.5px dashed #f97316;border-radius:7px;padding:2p
 </div>
 </div>
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. JWT 的 payload 能放密码吗？为什么？
    <details><summary>看答案</summary>
@@ -84,7 +84,7 @@ username = <span style="border:2.5px dashed #f97316;border-radius:7px;padding:2p
    任何人可签发任意用户的有效 token，认证完全失效。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

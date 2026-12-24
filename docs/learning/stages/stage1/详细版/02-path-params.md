@@ -2,7 +2,7 @@
 
 清单：[阶段1 02-path-params](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/path-params/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/path-params/（MIT 许可）
 
 ## 本节目标
 
@@ -24,10 +24,6 @@
 - **和 Spring 对照**：`{session_id}` + 参数 ≈ `@GetMapping("/sessions/{id}")` + `@PathVariable`，只是 FastAPI 靠同名自动绑定。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 你可以使用与 Python 字符串格式化相同的语法声明路径“参数”或“变量”：
 
@@ -432,7 +428,7 @@ async def read_file(file_path: str):
 
 这可能是除了性能以外，**FastAPI** 与其它框架相比的主要优势。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -451,7 +447,7 @@ def get_tool(<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：GET /sessions/abc 而 session_id: int，会发生什么？
 
@@ -471,14 +467,14 @@ def get_tool(<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:
 不能；路径段不存在则路由不匹配 404。可选参数用查询参数。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 以后 Agent 要支持多会话时，`/sessions/{session_id}/messages` 就是典型路径参数用法。
 - 工具名若放路径里，用 Enum 限定 calc/search 等合法工具，比拿到字符串再查 TOOLS 字典更早拦截非法值。
 - app.py 现在没有路径参数；加「查某次调用记录 /calls/{call_id}」时 call_id 标 int，非法 id 自动 422。
 - ⭐ 项要求落进项目：学完本节后，对照 app.py 找到对应代码行，能讲清它为什么这样写、改错会怎样，才算过关。
 
-## 增补：动手任务
+## 动手任务
 
 1. 写 /items/{item_id} int 参数，分别访问 /items/3、/items/foo 看 200 与 422。
 2. 把固定路径 /items/me 写到参数路径后面，观察是否被吞。
