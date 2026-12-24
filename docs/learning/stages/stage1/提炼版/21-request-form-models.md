@@ -2,9 +2,7 @@
 
 清单：[阶段1 21-request-form-models](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/request-form-models/
-
-**表单字段多了就收进 Pydantic 模型，用 `Annotated[模型, Form()]` 声明**，校验、默认值、文档都回到模型里统一管。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/request-form-models/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 能判断什么时候用散字段、什么时候用模型。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - 写法核心：`data: Annotated[FeedbackForm, Form()]`，模型每个字段就是一个表单字段。
 - 约束写在模型里：`Field(min_length=2)`、`Field(ge=1, le=5)`，与 JSON 请求体模型完全同一套。
@@ -23,6 +23,8 @@
 - 函数签名只剩一个参数，字段增删只动模型，不动签名，接口层更干净。
 - 客户端发送不变：`data=` 传字典，列表值自动展开成同名多值。
 - 嵌套模型在表单里基本用不了：表单是扁平键值，需要嵌套就改 JSON。
+
+</details>
 
 ## 最小示例
 
@@ -63,7 +65,7 @@ def feedback(form: <span style="border:2.5px dashed #a855f7;border-radius:7px;pa
 - 类比 Spring：`@ModelAttribute` 绑定的表单对象就是这个角色，FastAPI 额外给了 Pydantic 校验。
 - 判断标准：字段 ≤3 个散写 `Form()` 即可，更多或要复用就上模型。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 表单模型和 JSON 请求体模型，声明写法差在哪？
    <details><summary>看答案</summary>
@@ -77,6 +79,11 @@ def feedback(form: <span style="border:2.5px dashed #a855f7;border-radius:7px;pa
    <details><summary>看答案</summary>
    基本不能，表单编码是扁平键值，没有嵌套结构，复杂数据改 JSON。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

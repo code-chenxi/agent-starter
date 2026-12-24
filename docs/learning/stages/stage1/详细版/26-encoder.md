@@ -2,7 +2,7 @@
 
 清单：[阶段1 26-encoder](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/encoder/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/encoder/
 
 ## 本节目标
 
@@ -11,6 +11,8 @@
 - 理解编码单向性与读回还原的方式，留意 Decimal 精度细节。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - JSON 只认 dict/list/str/int/float/bool/None；`datetime`、`UUID`、`Decimal`、`set`、Pydantic 模型都不能直接 `json.dumps`。
 - `jsonable_encoder(obj)` 递归转换：datetime→ISO 字符串、UUID→字符串、set→list、模型→dict，嵌套结构一并处理。
@@ -22,10 +24,67 @@
 - 它解决的是「类型兼容」不是「校验」：数据合不合法仍靠 Pydantic 模型把关。
 - 类比 Java：Jackson 的 `ObjectMapper.convertValue` 把对象转 Map，思路相同。
 
-## 1. 问题：JSON 只认少数类型
+</details>
 
-`json.dumps` 只接受 dict、list、str、int、float、bool、None。业务代码里却到处是 `datetime`、`UUID`、`Decimal`、`set`、Pydantic 模型，直接 dumps 会抛 `TypeError: Object of type datetime is not JSON serializable`。
-接口 `return` 时你没遇到这问题，是因为 FastAPI 的响应通道替你编码了。一旦数据不走响应通道——存数据库、写文件、打日志——就得自己处理。
+## 官方教程原文
+
+> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
+
+在某些情况下，您可能需要将数据类型（如Pydantic模型）转换为与JSON兼容的数据类型（如`dict`、`list`等）。
+
+比如，如果您需要将其存储在数据库中。
+
+对于这种要求， **FastAPI**提供了`jsonable_encoder()`函数。
+
+### 使用`jsonable_encoder` { #using-the-jsonable-encoder }
+
+让我们假设你有一个数据库名为`fake_db`，它只能接收与JSON兼容的数据。
+
+例如，它不接收`datetime`这类的对象，因为这些对象与JSON不兼容。
+
+因此，`datetime`对象必须转换为包含[ISO 格式](https://en.wikipedia.org/wiki/ISO_8601)的`str`类型对象。
+
+同样，这个数据库也不会接收Pydantic模型（带有属性的对象），而只接收`dict`。
+
+对此你可以使用`jsonable_encoder`。
+
+它接收一个对象，比如Pydantic模型，并会返回一个JSON兼容的版本：
+
+```python
+from datetime import datetime
+
+from fastapi import FastAPI
+from fastapi.encoders import jsonable_encoder
+from pydantic import BaseModel
+
+fake_db = {}
+
+class Item(BaseModel):
+    title: str
+    timestamp: datetime
+    description: str | None = None
+
+app = FastAPI()
+
+@app.put("/items/{id}")
+def update_item(id: str, item: Item):
+    json_compatible_item_data = jsonable_encoder(item)
+    fake_db[id] = json_compatible_item_data
+```
+
+在这个例子中，它将Pydantic模型转换为`dict`，并将`datetime`转换为`str`。
+
+调用它的结果后就可以使用Python标准编码中的[`json.dumps()`](https://docs.python.org/3/library/json.html#json.dumps)。
+
+这个操作不会返回一个包含JSON格式（作为字符串）数据的庞大的`str`。它将返回一个Python标准数据结构（例如`dict`），其值和子值都与JSON兼容。
+
+> **注意：注意**
+>
+>
+> `jsonable_encoder`实际上是**FastAPI**内部用来转换数据的。但是它在许多其他场景中也很有用。
+>
+
+## 增补：标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -43,28 +102,13 @@ stored = <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 
 </div>
 </div>
 
+## 增补：一问一答
+
 **问**：接口 return 含 datetime 的 dict，为什么不用手动编码？
 
 <details><summary>看答案</summary>
 框架响应通道自动做 JSON 编码，手动调是重复劳动。
 </details>
-
-## 2. jsonable_encoder 做什么
-
-```python
-from fastapi.encoders import jsonable_encoder
-
-raw = {"when": datetime(2026, 12, 18, 9, 30, tzinfo=timezone.utc),
-       "id": uuid.UUID("12345678-1234-5678-1234-567812345678"),
-       "amount": Decimal("3.14"), "tags": {"b", "a"}}
-encoded = jsonable_encoder(raw)
-# {'when': '2026-12-18T09:30:00+00:00', 'id': '12345678-...',
-#  'amount': 3.14, 'tags': ['a', 'b']}
-```
-
-- 递归转换：嵌套 dict/list 里的特殊类型一并处理，Pydantic 模型转 dict 后继续递归。
-- 常见映射：datetime/date→ISO 字符串，UUID→字符串，set/frozenset→list，Enum→其值，bytes→字符串，dataclass→dict。
-- 可传 `exclude`、`exclude_unset`、`by_alias` 等参数，语义与 `model_dump` 对应选项相通。
 
 **问**：什么场合必须手动调 jsonable_encoder？
 
@@ -72,60 +116,22 @@ encoded = jsonable_encoder(raw)
 不经响应通道时：存 JSON 型存储、写文件、拼日志、传下游。
 </details>
 
-## 3. Decimal 的精度细节
-
-示例里有个值得注意的差别：裸 dict 里的 `Decimal("3.14")` 编成 float `3.14`，而模型字段 `price: Decimal("19.90")` 编成字符串 `"19.90"`。
-float 是二进制浮点，金额转 float 会丢精度（如 19.90 变 19.9 甚至长尾小数）；模型路径保留字符串更安全。
-**金额类数据**要么走模型字段，要么自己决定编码方式，别默认裸 Decimal 转 float 后再当精确值用。
-
 **问**：编码后的数据读回来怎么还原成模型？
 
 <details><summary>看答案</summary>
 `Model.model_validate(stored)`，字符串会被校验转换回 datetime/UUID 等类型。
 </details>
 
-## 4. 典型场景：存进 JSON 型存储
-
-```python
-class Task(BaseModel):
-    id: uuid.UUID
-    title: str
-    created_at: datetime
-    price: Decimal
-    tags: set[str]
-
-@app.post("/tasks/")
-def create_task(title: str):
-    task = Task(id=uuid.uuid4(), title=title,
-                created_at=datetime.now(timezone.utc),
-                price=Decimal("19.90"), tags={"work", "urgent"})
-    stored = jsonable_encoder(task)
-    fake_db[stored["id"]] = stored
-    return stored
-```
-
-文档型/NoSQL 存储、JSON 文件、缓存只接受 JSON 兼容类型，落盘前先编码。示例断言了存入的 `fake_db` 可直接 `json.dumps`。
-读回来时反向靠模型：`Task.model_validate(stored)`，ISO 字符串转回 datetime、字符串转回 UUID、list 转回 set，校验同时完成。
-
-## 5. 与 model_dump(mode="json") 的分工
-
-- 纯 Pydantic 模型：`task.model_dump(mode="json")` 就够，效果与 jsonable_encoder(task) 基本一致。
-- 混合结构：dict 里嵌模型、set、UUID、dataclass 混杂时，jsonable_encoder 一把处理，不必逐层拆。
-- 两者都不做校验：数据合不合法是模型构造/校验阶段的事，编码只管类型兼容。
-
-## 6. 落到 agent-starter
+## 增补：项目对照（agent-starter）
 
 - 会话与任务记录若存 JSON 文件：写入前 jsonable_encoder，读回 model_validate，格式稳定可迁移。
 - 工具执行结果写日志时先编码，避免日志代码因 datetime/Decimal 报错反而掩盖业务问题。
 - 接口 return 不要手动编码，框架自动做；只在落盘、日志、下游传递处手动调，职责清楚。
 
-## 7. 常见坑
+## 增补：动手任务
 
-- **每个 return 前手动编码**：重复劳动，还可能绕过 response_model 过滤（18 节）把敏感字段放出去。
-- **金额裸 Decimal 转 float**：精度丢失，见第 3 节。
-- **编码后以为还能当模型用**：已是纯 dict，属性访问失效，要么编码前用、要么 model_validate 还原。
-- **set 编成 list 后顺序不确定**：需要稳定顺序时编码前先 sorted。
-- **用编码代替校验**：脏数据编得再顺也是脏数据，先模型校验再编码。
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
