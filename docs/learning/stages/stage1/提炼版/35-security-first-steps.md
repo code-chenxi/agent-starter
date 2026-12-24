@@ -2,10 +2,7 @@
 
 清单：[阶段1 35-security-first-steps](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/security-first-steps/
-
-这一节先不验真假，只把 OAuth2 密码模式的**形状**搭出来：客户端拿用户名密码换 token，之后每个请求在请求头里带 token。
-理解形状之后，后面三节才逐步把假 token 换成真校验、真哈希、真 JWT。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/first-steps/
 
 ## 本节目标
 
@@ -15,6 +12,8 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **OAuth2PasswordBearer 声明 token 从哪来**：`OAuth2PasswordBearer(tokenUrl="token")` 告诉 FastAPI 和文档页：登录接口在 `/token`，token 放在 `Authorization: Bearer <token>` 头里。
 - **它本身是一个依赖**：把 `token: Annotated[str, Depends(oauth2_scheme)]` 写进路由参数，FastAPI 自动从请求头抽 token；没带头直接 401，路由函数根本不执行。
 - **登录接口收的是表单不是 JSON**：`/token` 用 `OAuth2PasswordRequestForm`，字段固定叫 `username`、`password`，按 `application/x-www-form-urlencoded` 提交，这是 OAuth2 规范定的，别改名。
@@ -22,6 +21,8 @@
 - **本节 token 是假的**：示例里直接把用户名当 token 发回去，纯粹演示流程；任何人猜到用户名就能冒充，绝不能这样上线。
 - **文档页能直接试**：打开 `/docs` 点 Authorize，填用户名密码，Swagger UI 会自动调 `/token` 并给后续请求带上头——这正是 `tokenUrl` 声明的作用。
 - **401 与 WWW-Authenticate**：没带或带错 token 时返回 401，并带 `WWW-Authenticate: Bearer` 头告诉客户端该用什么方式认证。
+
+</details>
 
 ## 最小示例
 
@@ -65,7 +66,7 @@ async def read_items(token: Annotated[str,<br>
 </div>
 </div>
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. `/token` 为什么收表单而不是 JSON？
    <details><summary>看答案</summary>
@@ -79,6 +80,11 @@ async def read_items(token: Annotated[str,<br>
    <details><summary>看答案</summary>
    token 可猜测、可伪造，等于没有认证，只能演示流程。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

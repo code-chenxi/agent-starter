@@ -2,7 +2,7 @@
 
 清单：[阶段1 30-dependencies-sub-dependencies](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/dependencies-sub-dependencies/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/sub-dependencies/
 
 ## 本节目标
 
@@ -11,6 +11,8 @@
 - 能区分 401/403 并在对应层抛出。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - 子依赖写法与普通依赖相同：依赖函数的参数里写 `Annotated[dict, Depends(get_db)]`，框架递归先执行内层。
 - 典型链：`get_db` 提供连接，`get_current_user` 依赖它 + token 头查用户，`require_admin` 再依赖当前用户查角色。
@@ -22,33 +24,184 @@
 - 分层原则：底层依赖管资源（连接、配置），中层管身份（当前用户），上层管权限（角色、配额）。
 - 类比 Spring：Bean 之间互相注入是同一思想，FastAPI 是按请求执行的函数链。
 
-## 1. 依赖套依赖
+</details>
 
-依赖函数的参数同样可以是依赖，框架递归解析整棵依赖树，自底向上执行：
+## 官方教程原文
+
+> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
+
+FastAPI 支持创建含**子依赖项**的依赖项。
+
+并且，可以按需声明任意**深度**的子依赖项嵌套层级。
+
+**FastAPI** 负责处理解析不同深度的子依赖项。
+
+### 第一层依赖项 “dependable” { #first-dependency-dependable }
+
+你可以创建一个第一层依赖项（“dependable”），如下：
 
 ```python
-def get_db() -> dict:
-    return {"users": USERS}
+from typing import Annotated
 
-def get_current_user(db: Annotated[dict, Depends(get_db)],
-                     x_token: Annotated[str | None, Header()] = None) -> dict:
-    user = db["users"].get(x_token or "")
-    if user is None:
-        raise HTTPException(status_code=401, detail="invalid token")
-    return user
+from fastapi import Cookie, Depends, FastAPI
 
-def require_admin(user: Annotated[dict, Depends(get_current_user)]) -> dict:
-    if user["role"] != "admin":
-        raise HTTPException(status_code=403, detail="admin only")
-    return user
+app = FastAPI()
 
-@app.get("/admin")
-def admin(user: Annotated[dict, Depends(require_admin)]):
-    return {"hello": user["name"]}
+def query_extractor(q: str | None = None):
+    return q
+
+def query_or_cookie_extractor(
+    q: Annotated[str, Depends(query_extractor)],
+    last_query: Annotated[str | None, Cookie()] = None,
+):
+    if not q:
+        return last_query
+    return q
+
+@app.get("/items/")
+async def read_query(
+    query_or_default: Annotated[str, Depends(query_or_cookie_extractor)],
+):
+    return {"q_or_cookie": query_or_default}
 ```
 
-接口只声明最上层 `require_admin`，框架自动先跑 `get_db`、再 `get_current_user`、最后 `require_admin`。
-类比 Spring：Bean 互相注入组装对象图；FastAPI 是按请求执行的函数链，每层可抛错短路整条链。
+这段代码声明了类型为 `str` 的可选查询参数 `q`，然后返回这个查询参数。
+
+这个函数很简单（不过也没什么用），但却有助于让我们专注于了解子依赖项的工作方式。
+
+### 第二层依赖项，“dependable”和“dependant” { #second-dependency-dependable-and-dependant }
+
+接下来，创建另一个依赖项函数（一个“dependable”），并同时为它自身再声明一个依赖项（因此它同时也是一个“dependant”）：
+
+```python
+from typing import Annotated
+
+from fastapi import Cookie, Depends, FastAPI
+
+app = FastAPI()
+
+def query_extractor(q: str | None = None):
+    return q
+
+def query_or_cookie_extractor(
+    q: Annotated[str, Depends(query_extractor)],
+    last_query: Annotated[str | None, Cookie()] = None,
+):
+    if not q:
+        return last_query
+    return q
+
+@app.get("/items/")
+async def read_query(
+    query_or_default: Annotated[str, Depends(query_or_cookie_extractor)],
+):
+    return {"q_or_cookie": query_or_default}
+```
+
+这里重点说明一下声明的参数：
+
+* 尽管该函数自身是依赖项（“dependable”），但还声明了另一个依赖项（它“依赖”于其他对象）
+    * 该函数依赖 `query_extractor`, 并把 `query_extractor` 的返回值赋给参数 `q`
+* 同时，该函数还声明了类型是 `str` 的可选 cookie（`last_query`）
+    * 用户未提供查询参数 `q` 时，则使用上次使用后保存在 cookie 中的查询
+
+### 使用依赖项 { #use-the-dependency }
+
+接下来，就可以使用依赖项：
+
+```python
+from typing import Annotated
+
+from fastapi import Cookie, Depends, FastAPI
+
+app = FastAPI()
+
+def query_extractor(q: str | None = None):
+    return q
+
+def query_or_cookie_extractor(
+    q: Annotated[str, Depends(query_extractor)],
+    last_query: Annotated[str | None, Cookie()] = None,
+):
+    if not q:
+        return last_query
+    return q
+
+@app.get("/items/")
+async def read_query(
+    query_or_default: Annotated[str, Depends(query_or_cookie_extractor)],
+):
+    return {"q_or_cookie": query_or_default}
+```
+
+> **注意：注意**
+>
+>
+> 注意，这里在*路径操作函数*中只声明了一个依赖项，即 `query_or_cookie_extractor` 。
+>
+> 但 **FastAPI** 必须先处理 `query_extractor`，以便在调用 `query_or_cookie_extractor` 时使用 `query_extractor` 返回的结果。
+>
+
+```mermaid
+graph TB
+
+query_extractor(["query_extractor"])
+query_or_cookie_extractor(["query_or_cookie_extractor"])
+
+read_query["/items/"]
+
+query_extractor --> query_or_cookie_extractor --> read_query
+```
+
+### 多次使用同一个依赖项 { #using-the-same-dependency-multiple-times }
+
+如果在同一个*路径操作* 多次声明了同一个依赖项，例如，多个依赖项共用一个子依赖项，**FastAPI** 在处理同一请求时，只调用一次该子依赖项。
+
+FastAPI 不会为同一个请求多次调用同一个依赖项，而是把依赖项的返回值进行<dfn title="用于存储已计算/生成的值，以便复用而无需再次计算的实用工具/系统">「缓存」</dfn>，并把它传递给同一请求中所有需要使用该返回值的「依赖方」。
+
+在高级使用场景中，如果不想使用「缓存」值，而是需要在同一请求的每一步操作（可能多次）中都实际调用依赖项，可以在使用 `Depends` 时设置参数 `use_cache=False`：
+
+**Python**
+
+```Python hl_lines="2"
+async def needy_dependency(
+    fresh_value: Annotated[str, Depends(get_value, use_cache=False)],
+):
+    return {"fresh_value": fresh_value}
+```
+
+**Python 非 Annotated**
+
+/// tip | 提示
+
+尽可能优先使用 `Annotated` 版本。
+
+///
+
+```Python hl_lines="1"
+async def needy_dependency(fresh_value: str = Depends(get_value, use_cache=False)):
+    return {"fresh_value": fresh_value}
+```
+
+### 小结 { #recap }
+
+千万别被本章里这些花里胡哨的词藻吓倒了，其实**依赖注入**系统非常简单。
+
+依赖注入无非是与*路径操作函数*一样的函数罢了。
+
+但它依然非常强大，能够声明任意嵌套深度的「图」或树状的依赖结构。
+
+> **提示：提示**
+>
+>
+> 这些简单的例子现在看上去虽然没有什么实用价值，
+>
+> 但在**安全**一章中，您会了解到这些例子的用途，
+>
+> 以及这些例子所能节省的代码量。
+>
+
+## 增补：标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -71,19 +224,13 @@ def read_items(final: Annotated[str,<br>
 </div>
 </div>
 
+## 增补：一问一答
+
 **问**：同一请求两处依赖 `get_db`，执行几次？怎么强制每次执行？
 
 <details><summary>看答案</summary>
 默认一次、结果复用；`use_cache=False` 强制每次执行。
 </details>
-
-## 2. 分层原则与 401/403
-
-- **资源层**（`get_db`、配置、模型客户端）：提供基础设施，不关心谁在调用。
-- **身份层**（`get_current_user`）：凭证换用户，查不到抛 **401**（不知道你是谁）。
-- **权限层**（`require_admin`、配额检查）：已知身份判资格，不足抛 **403**（知道你是谁但不许）。
-示例验证：lin 访问 `/admin` 得 403，无 token 访问 `/me` 得 401。分层让错误码语义天然正确，不必在接口里写嵌套判断。
-每层只依赖下一层、不跨层乱抓，链才好测：测权限层时覆盖身份层返回假用户即可。
 
 **问**：401 与 403 在子依赖链里各由哪层抛？
 
@@ -91,33 +238,13 @@ def read_items(final: Annotated[str,<br>
 身份层（查不到用户）抛 401，权限层（角色不足）抛 403。
 </details>
 
-## 3. 结果缓存：一请求一执行
-
-同一请求内多处依赖同一函数，框架默认只执行一次并复用结果。示例用计数器验证：`/both` 同时依赖 `get_db` 与 `get_current_user`（内部也依赖 `get_db`），`get_db` 只跑了一次。
-这对开连接、查用户这类操作至关重要：不必担心声明处多了就重复查库。
-需要每次新鲜结果时显式关缓存：
-
-```python
-@app.get("/fresh")
-def fresh(a: Annotated[dict, Depends(get_db, use_cache=False)],
-          b: Annotated[dict, Depends(get_db, use_cache=False)]):
-    return {"a": a["conn_id"], "b": b["conn_id"]}  # 两次执行，id 不同
-```
-
-适用：随机值、时间戳、必须独立的连接。默认开缓存是正确选择，关缓存要有明确理由。
-
 **问**：子依赖的参数会出现在接口文档里吗？
 
 <details><summary>看答案</summary>
 会，依赖树参数合并进接口的 OpenAPI 描述。
 </details>
 
-## 4. 文档与参数合并
-
-依赖树的参数（查询、请求头等）合并进接口的 OpenAPI 描述：`/admin` 文档里能看到 `X-Token` 头，尽管接口函数签名里没有它。
-好处是调用方看文档就知道要带什么；代价是依赖链深时参数来源不直观，命名要自解释，冲突的同名参数要确认语义一致。
-
-## 5. 落到 agent-starter ⭐
+## 增补：项目对照（agent-starter）
 
 规划中的依赖链：
 
@@ -128,13 +255,10 @@ def fresh(a: Annotated[dict, Depends(get_db, use_cache=False)],
 - 工具权限分层：只读工具普通用户可用，写操作工具走 `require_admin` 同类依赖，Agent 执行前先过权限层。
 接口函数最终只声明最上层依赖，业务代码拿到的是已校验的用户与客户端，不再重复样板判断。
 
-## 6. 常见坑
+## 增补：动手任务
 
-- **链太深**：五六层以上排查困难，能合并的相邻层合并，保持资源/身份/权限三层左右。
-- **底层依赖做重活又关缓存**：每请求重复查库开连接，性能悄悄崩。
-- **401/403 混抛**：身份问题抛 403 会让客户端误判，严格按层分工。
-- **依赖里存请求级状态到全局**：并发串话，状态走返回值传递。
-- **同名参数语义不同**：依赖树合并参数时冲突，改名区分。
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
