@@ -2,7 +2,7 @@
 
 清单：[阶段1 20-request-forms](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/request-forms/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/request-forms/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 密码字段照样只进不出：响应、日志里都不回显，示例用断言验证了这一点。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 当你需要接收表单字段而不是 JSON 时，可以使用 `Form`。
 
@@ -150,7 +146,7 @@ HTML 表单（`<form></form>`）向服务器发送数据时通常会对数据使
 
 使用 `Form` 来声明表单数据输入参数。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -167,7 +163,7 @@ def login(username: Annotated[str, <span style="border:2.5px dashed #3b82f6;bord
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：表单接口用 `json=` 发送会怎样，为什么？
 
@@ -187,14 +183,14 @@ def login(username: Annotated[str, <span style="border:2.5px dashed #3b82f6;bord
 JSON 支持嵌套结构与明确类型，表单只有扁平字符串键值。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - `/agent` 保持 JSON 不变，`AgentRequest` 模型就是正确形态。
 - 将来加登录鉴权时，`POST /login` 必须按 OAuth2 规范收表单，本节的 `login` 示例就是雏形；真实实现要查库验哈希、发 token，密码绝不回显（示例断言了响应不含密码）。
 - 若想做个零构建的调试页（原生 `<form>` 直接提交 prompt），后端需要一个表单版入口；但正式前端走 JSON，不要为调试页污染主接口。
 - 字段超过四五个就升级到表单模型（21 节），签名保持干净。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

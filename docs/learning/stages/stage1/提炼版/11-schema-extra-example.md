@@ -57,7 +57,7 @@ class AgentRequest(BaseModel):<br>
 - 以后工具参数模型各配一个示例，等于给每个工具写了最小用法说明。
 - 示例数据用假数据：text 用 calc 表达式，别把真实对话粘进去。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 模型级示例写在哪？
    <details><summary>看答案</summary>
@@ -72,7 +72,7 @@ class AgentRequest(BaseModel):<br>
    参数的 openapi_examples，可命名并加 summary/description。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

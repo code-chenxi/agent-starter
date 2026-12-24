@@ -59,7 +59,7 @@ def run(<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6
 - 只加一个标量开关（如 stream: bool）时，用 Body() 标注它进请求体，避免被当查询参数。
 - 更常见做法是把标量直接加进 AgentRequest 字段，结构更扁平；多参数是备选不是首选。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 两个模型参数时请求体长什么样？
    <details><summary>看答案</summary>
@@ -74,7 +74,7 @@ def run(<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6
    Annotated[int, Body()]，否则会被当查询参数。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

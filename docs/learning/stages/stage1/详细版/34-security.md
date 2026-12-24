@@ -2,7 +2,7 @@
 
 清单：[阶段1 34-security](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 密码与 token 底线：密码存慢哈希、token 有过期、传输走 HTTPS、凭证不进日志。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 有许多方法可以处理安全性、身份认证和授权等问题。
 
@@ -134,7 +130,7 @@ FastAPI 在 `fastapi.security` 模块中为每个安全方案提供了几种工�
 
 而且你还将看到它如何自动地被集成到交互式文档系统中。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -152,7 +148,7 @@ def admin(token: Annotated[str,<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：OAuth2PasswordBearer 与 HTTPBearer 区别？
 
@@ -172,14 +168,14 @@ def admin(token: Annotated[str,<br>
 服务间调用；缺用户身份与细粒度权限概念。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 当前 `/agent` 无鉴权，只适合本地演示；对外前按 OAuth2 + JWT 路线加登录与当前用户，配额与工具权限建在身份之上。
 - 若 Agent 被其他服务调用，另开 API Key 通道并限权限范围，别把用户 token 当服务凭证混用。
 - 工具授权分层：只读工具登录可用，写操作工具加权限层依赖（30 节），高危工具再加确认流程。
 - 本节示例的 `check_token` 是演示校验，38 节换成 JWT 验签后才是正式形态。
 
-## 增补：动手任务
+## 动手任务
 
 1. 按官方路线图列出本节后面四节各解决什么问题。
 2. 在 /docs 里找到 Authorize 按钮位置（先不用登录）。

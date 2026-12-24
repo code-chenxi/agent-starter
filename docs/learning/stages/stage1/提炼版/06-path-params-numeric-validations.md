@@ -64,7 +64,7 @@ def list_calls(limit: Annotated[int, <span style="border:2.5px dashed #22c55e;bo
 - 历史列表 limit 用 Query(ge=1, le=100) 封顶，这是防滥用的基本功。
 - temperature 若做查询参数，ge=0/le=2 与 LLM 接口的合法范围对齐，非法值在自家接口就拦掉。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. Path(gt=0) 与 Path(ge=0) 区别？
    <details><summary>看答案</summary>
@@ -79,7 +79,7 @@ def list_calls(limit: Annotated[int, <span style="border:2.5px dashed #22c55e;bo
    查询参数用 Query(ge=1, le=100)，规则参数与 Path 相同。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

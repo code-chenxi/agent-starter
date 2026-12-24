@@ -2,7 +2,7 @@
 
 清单：[阶段1 01-first-steps](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/first-steps/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/first-steps/（MIT 许可）
 
 ## 本节目标
 
@@ -26,7 +26,7 @@
 
 </details>
 
-## 增补：前置准备（Windows）
+## 前置准备（Windows）
 
 这一节全部按官方文档来，先在自己电脑上把 FastAPI 装好、跑起来，再看后面的讲解。官方教程的安装方式以 `uv` 为主，下面用的是官方同样支持的 pip + 虚拟环境路线（[官方安装说明](https://fastapi.tiangolo.com/tutorial/#install-fastapi)）。
 
@@ -84,7 +84,7 @@ fastapi dev main.py
 
 `fastapi dev` 是开发模式，改代码会自动重启；停服务按 `Ctrl+C`。三个地址都打开了，前置准备完成，接着往下学。
 
-**第 6 步（增补）：安装 FastAPI 技能（AI Agent 技能）。** 官方第一步还提到给 AI 编程助手装 FastAPI 技能，装完 FastAPI 后在项目目录运行：
+**第 6 步：安装 FastAPI 技能（AI Agent 技能）。** 官方第一步还提到给 AI 编程助手装 FastAPI 技能，装完 FastAPI 后在项目目录运行：
 
 ```powershell
 uvx library-skills --copy
@@ -92,10 +92,6 @@ Test-Path .agents\skills\fastapi
 ```
 
 `--copy` 是 Windows 关键：默认符号链接在 Windows 上常因权限失败，`--copy` 直接复制文件绕开。`Test-Path` 返回 `True` 说明技能装好了。详细排障见参考文档：[FastAPI 技能安装与排障（Windows）](https://code-chenxi.github.io/agent-starter/docs/learning/reference/windows-fastapi-setup/02-fastapi-skills-install-troubleshoot-windows.html)。
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 最简单的 FastAPI 文件可能像下面这样：
 
@@ -569,7 +565,7 @@ FastAPI 是开源并基于标准的。你可以将 FastAPI 应用部署到你选
 * 使用命令 `fastapi dev` 运行开发服务器。
 * 可选：使用 `fastapi deploy` 部署你的应用。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -593,7 +589,7 @@ def echo() -&gt; dict:<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：把函数名 `health` 改成 `abc`，接口路径会变吗？
 
@@ -625,7 +621,7 @@ FastAPI/Starlette 自动序列化并设置 application/json，不用手写。
 能，各写一个函数分别用 @app.get / @app.post 装饰即可。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 运行 `examples/stage1/01_first_steps.py`，它用 TestClient 自测并打印结果，核心片段就是上面第 1 段的图。
 
@@ -642,7 +638,7 @@ FastAPI/Starlette 自动序列化并设置 application/json，不用手写。
 能，各写一个函数分别用 @app.get / @app.post 装饰即可。
 </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上建 main.py 写官方最小示例，fastapi dev 跑起来，浏览器开 127.0.0.1:8000 和 /docs。
 2. 把函数名改掉、再把路径改掉，分别看路径变不变。

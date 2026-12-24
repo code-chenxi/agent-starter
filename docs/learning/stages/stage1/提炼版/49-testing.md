@@ -69,7 +69,7 @@ def test_blank_rejected(text):<br>
 </div>
 </div>
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 为什么测试里要 mock 模型 API？
    <details><summary>看答案</summary>
@@ -84,7 +84,7 @@ def test_blank_rejected(text):<br>
    想断言 500 响应本身而不是让异常抛进测试时。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 用 TestClient 写一个断言状态码和响应体的测试并跑通。
 2. 故意改错断言，看失败输出长什么样。

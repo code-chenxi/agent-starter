@@ -67,7 +67,7 @@ def patch_task(task_id: int, patch: TaskPatch):<br>
 - Agent 工具若提供 update 类操作，参数设计应区分全量与部分，语义写清防模型误用。
 - 测试要覆盖三例：只改一字段其余不变、显式 null 清空、PUT 冲掉旧值，示例已含。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. PUT 没传可选字段会怎样？
    <details><summary>看答案</summary>
@@ -82,7 +82,7 @@ def patch_task(task_id: int, patch: TaskPatch):<br>
    生成新对象更干净，避免原对象被多处引用时改一处动全身，也方便校验后整体存回。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

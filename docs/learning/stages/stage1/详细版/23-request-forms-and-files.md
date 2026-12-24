@@ -2,7 +2,7 @@
 
 清单：[阶段1 23-request-forms-and-files](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/request-forms-and-files/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/request-forms-and-files/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 依赖仍是 python-multipart，与纯表单、纯文件同一套解析。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 FastAPI 支持同时使用 `File` 和 `Form` 定义文件和表单字段。
 
@@ -106,7 +102,7 @@ async def create_file(
 
 在同一个请求中接收数据和文件时，应同时使用 `File` 和 `Form`。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -124,7 +120,7 @@ async def create_document(<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：有文件时普通字段为什么必须写 `Form()`？
 
@@ -144,13 +140,13 @@ async def create_document(<br>
 `data=` 放普通字段、`files=` 放文件，库自动拼 multipart。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 「上传文档 + 提问」接口：`question: Form()` + `file: UploadFile` 同传，一次请求带齐，适合演示与小工具形态。
 - 若之后加模型选项、温度、工具开关等一堆配置，改两步走：先 JSON 建会话/任务，再传文件，避免表单字段膨胀。
 - 文件侧规则不变：限大小、验类型、落盘名自生成、内容进 prompt 前防注入。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

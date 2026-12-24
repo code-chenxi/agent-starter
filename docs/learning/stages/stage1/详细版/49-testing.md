@@ -2,7 +2,7 @@
 
 清单：[阶段1 49-testing](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/testing/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/testing/（MIT 许可）
 
 ## 本节目标
 
@@ -24,10 +24,6 @@
 - **流式与后台任务可测**：流式响应读全文按行断言（43 节）；后台任务在 TestClient 下会执行完再返回，可直接断言副作用（45 节）。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 感谢 [Starlette](https://starlette.dev/testclient/)，测试**FastAPI** 应用轻松又愉快。
 
@@ -341,7 +337,7 @@ test_main.py ......                            [100%]
 ================= 1 passed in 0.03s =================
 ```
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -364,7 +360,7 @@ def test_blank_rejected(text):<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：一个接口至少配哪三类用例？
 
@@ -384,12 +380,12 @@ dependency_overrides 把 get_db 换成测试库。
 状态码加关键字段，不逐字锁死含随机值的整包。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 agent-starter 测试演进路线：现有 test_app.py 锁住 mock Agent 行为；加认证（38 节）补 401/登录用例；
 加落库（41 节）用 dependency_overrides 换内存库测 CRUD；加流式（43 节）按行解析断言事件序列；接真实模型时 mock 模型层，保留一组手动冒烟用例验证真接口。每周任务的验收标准里写明新增用例，推送前全量绿灯。
 
-## 增补：动手任务
+## 动手任务
 
 1. 用 TestClient 写一个断言状态码和响应体的测试并跑通。
 2. 故意改错断言，看失败输出长什么样。

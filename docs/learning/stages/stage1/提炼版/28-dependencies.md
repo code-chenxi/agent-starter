@@ -71,7 +71,7 @@ async def read_items(<span style="border:2.5px dashed #a855f7;border-radius:7px;
 - 鉴权依赖是安全章节的地基：先学会注入，35 节起把 verify_token 换成 OAuth2 正式实现。
 - 测试时可覆盖依赖（阶段2 testing-dependencies），把真实鉴权/模型换成假实现，接口测试不依赖外部服务。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 依赖函数抛 HTTPException 时，接口函数还会执行吗？
    <details><summary>看答案</summary>
@@ -86,7 +86,7 @@ async def read_items(<span style="border:2.5px dashed #a855f7;border-radius:7px;
    定义依赖函数 + Annotated 别名，各接口参数引用别名即可。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 写一个公共查询参数依赖，挂到两个接口上验证复用。
 2. 在依赖里故意抛 HTTPException，看接口是否还执行。

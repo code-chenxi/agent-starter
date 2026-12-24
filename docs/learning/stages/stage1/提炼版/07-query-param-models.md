@@ -69,7 +69,7 @@ def list_calls(params: <span style="border:2.5px dashed #a855f7;border-radius:7p
 - extra='forbid' 能抓出调用方把 limit 拼成 limt 的错误，而不是默默返回默认 10 条让人困惑。
 - 排序字段 order_by 若限定取值，可在模型里用 Literal['time','tool'] 约束。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 查询参数模型怎么注入函数？
    <details><summary>看答案</summary>
@@ -84,7 +84,7 @@ def list_calls(params: <span style="border:2.5px dashed #a855f7;border-radius:7p
    参数很少且不复用时，逐个写更直白。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

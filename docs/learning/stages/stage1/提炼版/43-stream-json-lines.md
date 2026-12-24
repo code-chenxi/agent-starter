@@ -58,7 +58,7 @@ async def stream_agent(req: AgentRequest) -&gt; <span style="border:2.5px dashed
 </div>
 </div>
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. JSON Lines 和普通 JSON 数组响应区别？
    <details><summary>看答案</summary>
@@ -73,7 +73,7 @@ async def stream_agent(req: AgentRequest) -&gt; <span style="border:2.5px dashed
    让 FastAPI 逐条校验、过滤、序列化并生成文档。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

@@ -2,7 +2,7 @@
 
 清单：[阶段1 22-request-files](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/request-files/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/request-files/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 大小限制框架不默认管：读的时候累计字节数，超限抛 413，别等整份读完才发现。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 你可以使用 `File` 定义由客户端上传的文件。
 
@@ -351,7 +347,7 @@ async def main():
 
 使用 `File`、`bytes` 和 `UploadFile` 来声明在请求中上传的文件，它们以表单数据发送。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -370,7 +366,7 @@ async def main():
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：`UploadFile` 和 `bytes` 怎么选？
 
@@ -390,13 +386,13 @@ async def main():
 同名字段重复发送，TestClient 用列表 of 三元组，字段名与参数名一致。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - Agent 支持「上传文档让它读」时：`UploadFile` 收文件 → 限大小/类型 → 解码文本 → 切分后喂模型；超限或类型不对回明确错误码，不要让模型去猜。
 - 上传内容是不可信输入，拼进 prompt 前注意提示注入风险，至少把文档内容与系统指令分段隔离。
 - 示例用内存字节自测不落盘；项目里真落盘按上面规则生成存储名。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

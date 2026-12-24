@@ -2,7 +2,7 @@
 
 清单：[阶段1 39-middleware](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/middleware/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/middleware/（MIT 许可）
 
 ## 本节目标
 
@@ -23,10 +23,6 @@
 - **注意流式响应**：`BaseHTTPMiddleware` 会缓冲响应体，可能破坏流式/SSE 的逐块发送；流式场景用纯 ASGI 中间件或避开这一层。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 你可以向 **FastAPI** 应用添加中间件。
 
@@ -150,7 +146,7 @@ app.add_middleware(MiddlewareB)
 
 你将在下一节中了解如何使用中间件处理 <abbr title="Cross-Origin Resource Sharing - 跨域资源共享">CORS</abbr>。
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -170,7 +166,7 @@ async def add_process_time_header(request: Request,<br>
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：`call_next` 代表什么？
 
@@ -190,12 +186,12 @@ async def add_process_time_header(request: Request,<br>
 需要进 OpenAPI、按路由开关、抛语义化 401。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 agent-starter 的中间件规划：最外层请求 ID + 计时日志（记录路径、状态码、耗时，后续接 token 用量），
 CORS 按 40 节配置（前端联调时开）。`/agent` 的流式版本上线后，要验证日志中间件没有缓冲流式响应——这是 43、44 节和本节的交叉点，测试时专门用流式接口回归。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

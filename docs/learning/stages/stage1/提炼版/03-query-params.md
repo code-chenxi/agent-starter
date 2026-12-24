@@ -56,7 +56,7 @@ def list_messages(<span style="border:2.5px dashed #3b82f6;border-radius:7px;pad
 - 分页三件套 limit/offset 或 page/size 是查询参数的经典场景，默认值给合理上限防止一次拉爆。
 - 调试开关如 `?debug=true` 也放查询参数，但别把密钥放 URL 里（会进日志）。
 
-## 增补：一问一答（自测题）
+## 一问一答（自测题）
 
 1. 参数有默认值和没默认值，调用方不传时分别怎样？
    <details><summary>看答案</summary>
@@ -71,7 +71,7 @@ def list_messages(<span style="border:2.5px dashed #3b82f6;border-radius:7px;pad
    查询参数；路径用于定位资源本身。
    </details>
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。

@@ -2,7 +2,7 @@
 
 清单：[阶段1 26-encoder](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/zh/tutorial/encoder/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/encoder/（MIT 许可）
 
 ## 本节目标
 
@@ -25,10 +25,6 @@
 - 类比 Java：Jackson 的 `ObjectMapper.convertValue` 把对象转 Map，思路相同。
 
 </details>
-
-## 官方教程原文
-
-> 以下为 FastAPI 官方中文教程原文（MIT 许可），章节顺序、讲解、代码示例与图片均以官方为准。
 
 在某些情况下，您可能需要将数据类型（如Pydantic模型）转换为与JSON兼容的数据类型（如`dict`、`list`等）。
 
@@ -84,7 +80,7 @@ def update_item(id: str, item: Item):
 > `jsonable_encoder`实际上是**FastAPI**内部用来转换数据的。但是它在许多其他场景中也很有用。
 >
 
-## 增补：标注图
+## 标注图
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
@@ -102,7 +98,7 @@ stored = <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 
 </div>
 </div>
 
-## 增补：一问一答
+## 一问一答
 
 **问**：接口 return 含 datetime 的 dict，为什么不用手动编码？
 
@@ -122,13 +118,13 @@ stored = <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 
 `Model.model_validate(stored)`，字符串会被校验转换回 datetime/UUID 等类型。
 </details>
 
-## 增补：项目对照（agent-starter）
+## 项目对照（agent-starter）
 
 - 会话与任务记录若存 JSON 文件：写入前 jsonable_encoder，读回 model_validate，格式稳定可迁移。
 - 工具执行结果写日志时先编码，避免日志代码因 datetime/Decimal 报错反而掩盖业务问题。
 - 接口 return 不要手动编码，框架自动做；只在落盘、日志、下游传递处手动调，职责清楚。
 
-## 增补：动手任务
+## 动手任务
 
 1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
 2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
