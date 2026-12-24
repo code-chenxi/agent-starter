@@ -1,13 +1,19 @@
-# 大型应用拆分：APIRouter 分模块（清单 阶段1 42-bigger-applications） ⭐
+# 大型应用拆分：APIRouter 分模块 ⭐
 
-提炼版。官方教程：https://fastapi.tiangolo.com/tutorial/bigger-applications/ 。配套示例：`examples/stage1/42_bigger_applications.py`，详细版见 `../详细版/42-bigger-applications.md`。
+清单：[阶段1 42-bigger-applications](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-## 一句话理解
+官方链接：https://fastapi.tiangolo.com/tutorial/bigger-applications/
 
 路由全挤在 `app.py` 里迟早失控。`APIRouter` 把接口按业务拆到不同模块，每个模块管自己的前缀、标签和依赖，主文件只负责组装。
 类比 Spring 的多个 `@RestController`：每个类管一个资源，框架统一注册。FastAPI 里这个注册动作叫 `include_router`。
 
-## 核心要点
+## 本节目标
+
+- 能判断单文件何时该拆 APIRouter
+- 会用 prefix/tags/dependencies 配置路由器并 include_router
+- 知道循环导入怎么避
+
+## 核心要点速览
 
 - **APIRouter 是迷你 FastAPI**：`router = APIRouter(prefix="/users", tags=["users"])`，路由装饰器用法与 app 完全相同，写完在主文件 `app.include_router(router)`。
 - **prefix 统一加路径前缀**：模块内只写 `/me`、`/{id}`，拼上 prefix 成 `/users/me`。改前缀只改一处。
@@ -18,7 +24,7 @@
 - **主文件只做组装**：`main.py` 创建 app、加中间件、include 各 router，不写业务路由。看到主文件就知道应用由哪些模块构成。
 - **共享代码放 dependencies 模块**：`get_db`、`get_current_user` 这类跨模块依赖放独立文件，router 们共同 import，避免循环导入。
 
-## 最小例子
+## 最小示例
 
 ```python
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
@@ -45,21 +51,40 @@ app.include_router(users)
 app.include_router(items)
 ```
 
-## 和 agent-starter 的关系
-
-agent-starter 现在 `app.py` 只有两个接口还撑得住；加认证、会话、历史、评估接口后必须拆。
-建议结构：`routers/agent.py`、`routers/conversations.py`、`routers/auth.py`、`dependencies.py`（get_db/current_user）、`schemas.py`，主文件只组装。
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+router = <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">APIRouter(prefix=&quot;/items&quot;, tags=[&quot;items&quot;],</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">dependencies=[Depends(get_token_header)]</span>)<br>
+<br>
+@router.get(&quot;/&quot;)<br>
+def read_items(): ...<br>
+<br>
+# main.py<br>
+app.include_router(users.router)<br>
+<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">app.include_router(items.router, prefix=&quot;/api/v1&quot;)</span>
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">APIRouter</b>：官方：路由器自带前缀和分组，约等于 Spring 的 @RequestMapping 类级路径</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">路由器级依赖</b>：整组接口统一校验，不用每个接口重复写</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">include_router</b>：挂载时还能再叠前缀，版本管理靠它</span></div>
+</div>
+</div>
 
 ## 自测题
 
 1. router 级 dependencies 有什么用？
+   <details><summary>看答案</summary>
+   整组接口共享认证等依赖，不用逐路由重复声明。
+   </details>
 2. include_router 时加 prefix 会怎样？
+   <details><summary>看答案</summary>
+   与 router 自带 prefix 叠加，如 /api/v1 + /users。
+   </details>
 3. 共享依赖为什么放独立模块？
+   <details><summary>看答案</summary>
+   避免 router 之间互相 import 造成循环导入。
+   </details>
 
-<details><summary>答案</summary>
+## 总结
 
-1. 整组接口共享认证等依赖，不用逐路由重复声明。
-2. 与 router 自带 prefix 叠加，如 /api/v1 + /users。
-3. 避免 router 之间互相 import 造成循环导入。
-
-</details>
+一句话：**APIRouter 按模块拆文件，include_router 挂回主应用**。prefix/tags/dependencies 在路由器层统一配。

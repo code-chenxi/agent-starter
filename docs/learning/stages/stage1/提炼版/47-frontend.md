@@ -1,13 +1,19 @@
-# 前端集成：把构建产物挂进 FastAPI（清单 阶段1 47-frontend）
+# 前端集成：把构建产物挂进 FastAPI
 
-提炼版。官方教程：https://fastapi.tiangolo.com/tutorial/frontend/ 。配套示例：`examples/stage1/47_frontend.py`，详细版见 `../详细版/47-frontend.md`。
+清单：[阶段1 47-frontend](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-## 一句话理解
+官方链接：https://fastapi.tiangolo.com/tutorial/frontend/
 
 前端框架（Vue/React + Vite 等）构建后产出一堆静态文件。`app.frontend()` 把这个目录挂到 FastAPI 上，**一个进程同时 serve 页面和 API**。
 API 路由优先匹配，匹配不到才去找前端文件；SPA 的前端路由靠 fallback 回退到 `index.html`。
 
-## 核心要点
+## 本节目标
+
+- 能区分开发与生产两种前端形态
+- 会用 app.frontend 挂构建产物并选 fallback 模式
+- 知道缓存策略为什么 index 与带哈希资源分开
+
+## 核心要点速览
 
 - **app.frontend 挂目录**：`app.frontend("/", directory="dist")`，请求 `/assets/app.js` 就返回 `dist/assets/app.js`。
 - **API 路由优先**：FastAPI 先匹配正常路由，匹配不到才查前端文件，所以 API 路径不会被静态文件抢走。
@@ -17,7 +23,7 @@ API 路由优先匹配，匹配不到才去找前端文件；SPA 的前端路由
 - **check_dir 控制启动检查**：默认 auto：开发环境目录缺失只警告，生产直接报错。构建产物后到时可 `check_dir=False`，但请求时目录仍缺会报错。
 - **同域免 CORS**：页面与 API 同域后，40 节的跨域配置在生产可去掉；开发期仍用 Vite dev server + 代理或 CORS 联调。
 
-## 最小例子
+## 最小示例
 
 ```python
 from fastapi import FastAPI
@@ -32,21 +38,39 @@ async def health():
 app.frontend("/", directory="dist", fallback="index.html")
 ```
 
-## 和 agent-starter 的关系
-
-agent-starter 将来做网页聊天界面：前端构建出 dist，FastAPI 一挂，部署只剩一个进程一个端口。
-开发期前端用 Vite 热更新、API 单独跑，靠代理转发 `/api`；上线切到 frontend() 同域 serving，代码不用改。
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+app = FastAPI()<br>
+<br>
+<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">@app.get(&quot;/api/health&quot;)</span><br>
+async def health():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return {&quot;status&quot;: &quot;ok&quot;}<br>
+<br>
+<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">app.frontend(&quot;/&quot;, directory=&quot;dist&quot;,</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">fallback=&quot;index.html&quot;</span>)
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">API 路由先注册</b>：接口路径和前端页面路径分开，/api 前缀防冲突</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">app.frontend</b>：官方：把前端构建产物挂进 FastAPI，一个进程发全站</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">fallback</b>：SPA 路由刷新不 404，未匹配路径回 index.html</span></div>
+</div>
+</div>
 
 ## 自测题
 
 1. 访问前端路由 /dashboard/settings 返回什么？
+   <details><summary>看答案</summary>
+   fallback 的 index.html，由前端框架渲染对应页面。
+   </details>
 2. 缺失的 JS 文件会回退 index.html 吗？
+   <details><summary>看答案</summary>
+   不会，只有接受 HTML 的 GET/HEAD 导航请求才回退，静态资源缺失仍 404。
+   </details>
 3. API 与前端文件同名路径谁优先？
+   <details><summary>看答案</summary>
+   API 路由优先匹配。
+   </details>
 
-<details><summary>答案</summary>
+## 总结
 
-1. fallback 的 index.html，由前端框架渲染对应页面。
-2. 不会，只有接受 HTML 的 GET/HEAD 导航请求才回退，静态资源缺失仍 404。
-3. API 路由优先匹配。
-
-</details>
+一句话：**app.frontend 把构建产物挂进 FastAPI**。fallback 处理 SPA 路由，index 不缓存、带哈希资源长缓存。
