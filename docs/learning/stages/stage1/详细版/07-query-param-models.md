@@ -56,6 +56,10 @@ def list_calls(params: <span style="border:2.5px dashed #a855f7;border-radius:7p
 </div>
 </div>
 
+![FastAPI 官方文档示意图](../assets/07-query-param-models-image01.png)
+
+<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/query-param-models/)（MIT 许可）</small>
+
 **问**：查询参数模型怎么注入函数？
 
 <details><summary>看答案</summary>
