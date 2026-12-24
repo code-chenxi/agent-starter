@@ -302,6 +302,12 @@ def test_code_annotation_diagram_renders_as_html() -> None:
     assert "border:2.5px dashed #3b82f6" in body
     assert "&lt;div" not in body
     assert "<p>before</p>" in body and "<p>after</p>" in body
+    # Window card frame: three dots, figure name top-right, and no
+    # caption below the annotation diagram.
+    assert 'class="annot-card"' in body
+    assert body.count('class="annot-dot"') == 3
+    assert 'class="annot-name"' in body
+    assert "图：" not in body
 
 
 def test_hl_lines_fence_and_official_headings_reach_toc() -> None:

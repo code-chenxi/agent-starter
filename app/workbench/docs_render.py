@@ -361,6 +361,9 @@ class _Renderer:
         self.images: set[Path] = set()
         self.has_mermaid = False
         self._stage = -1
+        self._doc_title = ""
+        self._last_heading = ""
+        self._in_annot_section = False
         self._is_checklist = (
             source.as_posix()
             == "docs/learning/fastapi-prerequisites.md"
@@ -581,6 +584,11 @@ class _Renderer:
                     self._slugs[slug] = self._slugs.get(slug, 0) + 1
                 else:
                     slug = _slug(title, self._slugs)
+                if level == 1 and not self._doc_title:
+                    self._doc_title = title
+                self._in_annot_section = title == "标注图"
+                if title != "标注图":
+                    self._last_heading = title
                 if level <= 5:
                     self.toc.append((level, title, slug))
                 blocks.append(
@@ -616,7 +624,7 @@ class _Renderer:
                     i += 1
                     if depth <= 0:
                         break
-                blocks.append("\n".join(raw))
+                blocks.append(self._annot_card("\n".join(raw)))
                 continue
             if stripped.startswith(">"):
                 quote_lines: list[str] = []
@@ -665,6 +673,54 @@ class _Renderer:
                 blocks.append(f"<p>{self.inline(stripped)}</p>")
                 i += 1
         return "\n".join(blocks)
+
+    def _annot_card(self, raw: str) -> str:
+        """Window-card frame for annotation diagrams.
+
+        Figure name sits top-right of the card header; annotation
+        diagrams carry no caption below (image captions stay).
+        """
+        # Drop any bottom caption line authored inside the diagram.
+        caption = ""
+        cap = re.search(
+            r'<div[^>]*>\s*图[：:]\s*([^<]+)</div>', raw
+        )
+        if cap:
+            caption = cap.group(1).strip()
+            raw = raw[: cap.start()] + raw[cap.end():]
+        if 'class="project-tree"' in raw:
+            # Already a window card: move the figure name top-right,
+            # replacing the generic header note.
+            name = caption or "项目目录结构"
+            raw = re.sub(
+                r'(<span style="margin-left:auto[^"]*">)[^<]*(</span>)',
+                lambda m: m.group(1) + html.escape(name) + m.group(2),
+                raw,
+                count=1,
+            )
+            return raw
+        heading = self._last_heading
+        if self._in_annot_section:
+            heading = ""
+        if heading and heading != self._doc_title:
+            name = caption or heading
+        else:
+            name = caption or (
+                f"{self._doc_title}标注图" if self._doc_title
+                else "标注图"
+            )
+        name = re.sub(r"^第\s*\d+\s*步[：:]\s*", "", name)
+        dots = "".join(
+            f'<span class="annot-dot" style="background:{c}"></span>'
+            for c in ("#ef4444", "#f59e0b", "#22c55e")
+        )
+        return (
+            '<div class="annot-card">'
+            f'<div class="annot-head">{dots}'
+            f'<span class="annot-name">{html.escape(name)}</span>'
+            "</div>"
+            f'<div class="annot-body">{raw}</div></div>'
+        )
 
     def _is_table_start(self, lines: list[str], i: int) -> bool:
         if i + 1 >= len(lines) or "|" not in lines[i]:
@@ -1277,6 +1333,24 @@ border-radius:10px}
 font-size:12.5px;margin-top:8px;line-height:1.5}
 .table-caption{text-align:center;font-weight:600;font-size:13.5px;
 margin:0 0 8px}
+.annot-card{margin:0 0 18px;background:var(--surface);
+border:1px solid var(--border);border-radius:14px;overflow:hidden;
+box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.annot-head{display:flex;align-items:center;gap:8px;
+padding:10px 14px;background:var(--code-bg);
+border-bottom:1px solid var(--border)}
+.annot-dot{width:12px;height:12px;border-radius:50%;flex:none}
+.annot-name{margin-left:auto;font-size:12px;color:var(--muted);
+text-align:right}
+.annot-body{padding:16px 18px 4px}
+.annot-body .code-annot{margin:0 0 14px!important}
+.annot-body .code-annot>div:first-child{border:none!important;
+background:transparent!important;padding:2px 0!important}
+.annot-body .code-annot>div:last-child>div{padding:5px 10px;
+border:1px solid var(--border);border-radius:10px;
+background:var(--code-bg)}
+.annot-body .code-annot b{border:1.5px dashed currentColor;
+border-radius:999px;padding:0 9px;white-space:nowrap}
 article hr{border:none;border-top:1px solid var(--border);margin:32px 0}
 article details{border:1px solid var(--border);border-radius:12px;
 padding:12px 18px;margin:0 0 16px;background:var(--surface);
