@@ -47,6 +47,12 @@ def peek_task(task_id: int, <span style="border:2.5px dashed #22c55e;border-radi
 </div>
 </div>
 
+![FastAPI 官方文档示意图](../assets/19-response-status-code-image01.png)
+
+![FastAPI 官方文档示意图](../assets/19-response-status-code-image02.png)
+
+<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/response-status-code/)（MIT 许可）</small>
+
 **问**：创建资源成功为什么不用默认的 200？
 
 <details><summary>看答案</summary>

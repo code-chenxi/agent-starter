@@ -44,6 +44,10 @@ def ping(headers: <span style="border:2.5px dashed #22c55e;border-radius:7px;pad
 </div>
 </div>
 
+![FastAPI 官方文档示意图](../assets/16-header-param-models-image01.png)
+
+<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/header-param-models/)（MIT 许可）</small>
+
 **问**：Header 模型字段 x_request_id 匹配哪个头？
 
 <details><summary>看答案</summary>

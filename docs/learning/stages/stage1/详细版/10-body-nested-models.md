@@ -51,6 +51,10 @@ def chat(req: ChatRequest):<br>
 </div>
 </div>
 
+![FastAPI 官方文档示意图](../assets/10-body-nested-models-image01.png)
+
+<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/body-nested-models/)（MIT 许可）</small>
+
 **问**：list[Message] 里第二个元素非法，loc 长什么样？
 
 <details><summary>看答案</summary>
