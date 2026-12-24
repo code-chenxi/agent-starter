@@ -2,7 +2,7 @@
 
 清单：[阶段1 01-first-steps](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/first-steps/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/first-steps/
 
 最小 FastAPI 应用就三件事：建 `FastAPI()` 实例、用装饰器把函数绑到路径+方法、返回能转 JSON 的值。剩下全是往这骨架上加参数与校验。
 
@@ -51,6 +51,8 @@ fastapi dev main.py
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **`app = FastAPI()` 是应用实例**，所有路由都挂在它上面；uvicorn 启动时找的就是这个变量（`uvicorn app:app` 前一个是模块、后一个是变量名）。
 - **`@app.get("/health")` 是路径操作装饰器**：get/post/put/delete 对应 HTTP 方法，括号里是路径；被装饰的函数叫路径操作函数。
 - **返回 dict/list/str/int 都会自动转 JSON**，不用自己 json.dumps，也不用设 Content-Type。
@@ -58,6 +60,8 @@ fastapi dev main.py
 - **同一路径不同方法可以各写一个函数**，如 GET /items 查、POST /items 建，互不干扰。
 - **启动命令 `uvicorn app:app --reload`**：--reload 改代码自动重启，只适合开发；本仓库示例用 TestClient，不起真服务器。
 - **和 Spring 对照**：`@app.get` ≈ `@GetMapping`，返回 dict ≈ 返回对象被 Jackson 序列化，uvicorn ≈ 内嵌 Tomcat。
+
+</details>
 
 ## 最小示例
 
@@ -105,7 +109,7 @@ def echo() -&gt; dict:<br>
 - 以后拆 APIRouter（阶段1 第42节）时，装饰器从 @app 变成 @router，原理不变。
 - 函数名 health/agent 不影响路由，只影响 /docs 里的 operationId 和日志可读性，起名要有意义。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. `uvicorn app:app` 两个 app 分别指什么？
    <details><summary>看答案</summary>
@@ -119,6 +123,11 @@ def echo() -&gt; dict:<br>
    <details><summary>看答案</summary>
    能，各写一个函数分别用 @app.get / @app.post 装饰即可。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上建 main.py 写官方最小示例，fastapi dev 跑起来，浏览器开 127.0.0.1:8000 和 /docs。
+2. 把函数名改掉、再把路径改掉，分别看路径变不变。
 
 ## 总结
 

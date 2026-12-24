@@ -2,7 +2,7 @@
 
 清单：[阶段1 00-async](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/async/
+官方链接：https://fastapi.tiangolo.com/zh/async/
 
 FastAPI 路径操作可以写普通 `def`，也可以写 `async def`。选哪种不看潮流，看函数体里等待的是什么：等网络/数据库用 async，跑阻塞代码用 def。
 
@@ -14,6 +14,8 @@ FastAPI 路径操作可以写普通 `def`，也可以写 `async def`。选哪种
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **`async def` 定义协程函数**：调用它只得到协程对象，必须 `await`（或交给事件循环）才会真正执行。
 - **`await` 只能出现在 `async def` 里**，且只能 await 协程、Task、Future 这类可等待对象，`await 123` 直接报错。
 - **async 的收益是等待时让出执行权**：等 LLM 接口返回的几秒里，事件循环能去处理别的请求，而不是整进程干等。
@@ -22,6 +24,8 @@ FastAPI 路径操作可以写普通 `def`，也可以写 `async def`。选哪种
 - **并发多个异步调用用 `asyncio.gather()`**：同时等多个工具/接口，总耗时约等于最慢的那个，而不是逐个相加。
 - **判断口诀**：要 `await` 别的库就 `async def`；只有同步阻塞调用就 `def`；两者都不沾（纯计算小逻辑）随便，`def` 更简单。
 - **CPU 密集计算 async 帮不上忙**：事件循环是单线程协作式，算得久照样堵；这类活要放线程池/进程池或后台任务。
+
+</details>
 
 ## 最小示例
 
@@ -66,7 +70,7 @@ async def parallel():
 - 第 2 周接真实 LLM 时，httpx 异步客户端的调用要 `await`，那时 `/agent` 必须改成 `async def`。
 - 若某个工具是同步阻塞的（如本地计算器还好、同步读大文件不好），在 async 接口里要用 `run_in_threadpool` 包一层，别直接调。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. `async def` 函数直接调用会立即执行函数体吗？
    <details><summary>看答案</summary>
@@ -80,6 +84,11 @@ async def parallel():
    <details><summary>看答案</summary>
    用普通 def，FastAPI 会把它放线程池，不堵事件循环。
    </details>
+
+## 增补：动手任务
+
+1. 把示例里的 `asyncio.sleep` 换成 `time.sleep`，同时开两个请求看第二个是不是被堵住。
+2. 用 gather 并发两个 sleep，掐表对比串行总耗时。
 
 ## 总结
 
