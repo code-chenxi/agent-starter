@@ -2,10 +2,7 @@
 
 清单：[阶段1 47-frontend](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/frontend/
-
-前端框架（Vue/React + Vite 等）构建后产出一堆静态文件。`app.frontend()` 把这个目录挂到 FastAPI 上，**一个进程同时 serve 页面和 API**。
-API 路由优先匹配，匹配不到才去找前端文件；SPA 的前端路由靠 fallback 回退到 `index.html`。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/frontend/
 
 ## 本节目标
 
@@ -15,6 +12,8 @@ API 路由优先匹配，匹配不到才去找前端文件；SPA 的前端路由
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **app.frontend 挂目录**：`app.frontend("/", directory="dist")`，请求 `/assets/app.js` 就返回 `dist/assets/app.js`。
 - **API 路由优先**：FastAPI 先匹配正常路由，匹配不到才查前端文件，所以 API 路径不会被静态文件抢走。
 - **SPA fallback**：`fallback="index.html"`（默认 auto 多数情况自动处理）：访问 `/dashboard/settings` 这种前端路由时返回 index.html，由前端框架接管渲染。
@@ -22,6 +21,8 @@ API 路由优先匹配，匹配不到才去找前端文件；SPA 的前端路由
 - **404.html 自动识别**：目录里有 `404.html` 时 auto 模式用它做未找到页面并保持 404 状态，适合静态站生成器。
 - **check_dir 控制启动检查**：默认 auto：开发环境目录缺失只警告，生产直接报错。构建产物后到时可 `check_dir=False`，但请求时目录仍缺会报错。
 - **同域免 CORS**：页面与 API 同域后，40 节的跨域配置在生产可去掉；开发期仍用 Vite dev server + 代理或 CORS 联调。
+
+</details>
 
 ## 最小示例
 
@@ -56,7 +57,7 @@ async def health():<br>
 </div>
 </div>
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 访问前端路由 /dashboard/settings 返回什么？
    <details><summary>看答案</summary>
@@ -70,6 +71,11 @@ async def health():<br>
    <details><summary>看答案</summary>
    API 路由优先匹配。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
