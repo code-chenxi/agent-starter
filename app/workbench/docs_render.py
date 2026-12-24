@@ -1347,11 +1347,13 @@ background:none;border:1px solid var(--border);border-radius:7px;
 padding:3px 8px;cursor:pointer;flex:none;margin-bottom:10px}
 .rail-toggle:hover{color:var(--text);background:var(--surface-2)}
 .toc li{position:relative}
-.toc li.has-fold>a{padding-left:30px}
-.toc-fold{position:absolute;left:2px;top:5px;font:inherit;font-size:12px;
-line-height:1;color:var(--muted);background:none;border:none;
-padding:2px 4px;cursor:pointer;transition:transform .15s ease}
-.toc li.folded .toc-fold{transform:rotate(-90deg)}
+.toc-fold{position:absolute;left:6px;top:50%;width:18px;height:18px;
+display:inline-flex;align-items:center;justify-content:center;
+transform:translateY(-50%);transform-origin:center;
+font:inherit;font-size:11px;line-height:1;color:var(--muted);
+background:none;border:none;padding:0;cursor:pointer;
+transition:transform .15s ease}
+.toc li.folded .toc-fold{transform:translateY(-50%) rotate(-90deg)}
 .toc li.toc-hidden{display:none}
 html[data-nav-collapsed="1"] .layout{
 grid-template-columns:38px minmax(0,960px) 292px}
@@ -1618,10 +1620,10 @@ border-left-color:transparent}
 .toc .lvl3>a{padding-left:44px;font-size:12.5px}
 .toc .lvl4>a{padding-left:58px;font-size:12px}
 .toc .lvl5>a{padding-left:72px;font-size:12px}
-.toc-fold{left:4px;top:6px;padding:2px 5px;border-radius:5px}
-.toc .lvl3>.toc-fold{left:18px}
-.toc .lvl4>.toc-fold{left:32px}
-.toc .lvl5>.toc-fold{left:46px}
+.toc-fold{border-radius:5px}
+.toc .lvl3>.toc-fold{left:22px}
+.toc .lvl4>.toc-fold{left:36px}
+.toc .lvl5>.toc-fold{left:50px}
 .toc-fold:hover{background:var(--surface-2);color:var(--text)}
 .toc a:hover{background:var(--surface-2)}
 .toc a.active{color:var(--accent);font-weight:700;
