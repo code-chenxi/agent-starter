@@ -70,6 +70,16 @@ username = <span style="border:2.5px dashed #f97316;border-radius:7px;padding:2p
 </div>
 </div>
 
+![授权表单](../assets/38-security-oauth2-jwt-image07.png)
+
+![登录获取 JWT](../assets/38-security-oauth2-jwt-image08.png)
+
+![带 JWT 访问受保护接口](../assets/38-security-oauth2-jwt-image09.png)
+
+![JWT 流程文档展示](../assets/38-security-oauth2-jwt-image10.png)
+
+<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/security-oauth2-jwt/)（MIT 许可）</small>
+
 **问**：JWT 三段分别是什么？
 
 <details><summary>看答案</summary>
