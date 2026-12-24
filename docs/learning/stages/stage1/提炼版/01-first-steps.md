@@ -1,10 +1,18 @@
-# 第一步：创建应用与第一个接口（清单 阶段1 01-first-steps） ⭐
+# 第一步：创建应用与第一个接口 ⭐
+
+清单：[阶段1 01-first-steps](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
 官方链接：https://fastapi.tiangolo.com/tutorial/first-steps/
 
 最小 FastAPI 应用就三件事：建 `FastAPI()` 实例、用装饰器把函数绑到路径+方法、返回能转 JSON 的值。剩下全是往这骨架上加参数与校验。
 
-## 核心要点
+## 本节目标
+
+- 能独立写出最小应用并用 TestClient 调通
+- 能解释 uvicorn app:app 的含义
+- 知道返回值自动转 JSON，能按状态码定位问题环节
+
+## 核心要点速览
 
 - **`app = FastAPI()` 是应用实例**，所有路由都挂在它上面；uvicorn 启动时找的就是这个变量（`uvicorn app:app` 前一个是模块、后一个是变量名）。
 - **`@app.get("/health")` 是路径操作装饰器**：get/post/put/delete 对应 HTTP 方法，括号里是路径；被装饰的函数叫路径操作函数。
@@ -74,3 +82,7 @@ def echo() -&gt; dict:<br>
    <details><summary>看答案</summary>
    能，各写一个函数分别用 @app.get / @app.post 装饰即可。
    </details>
+
+## 总结
+
+最小应用三件事：**建实例、装饰器绑路径、返回能转 JSON 的值**。路径只看装饰器字符串；404 匹配、422 校验、500 函数内部，按流水线定位。
