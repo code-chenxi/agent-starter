@@ -50,6 +50,12 @@ def list_calls(tag: Annotated[<span style="border:2.5px dashed #f97316;border-ra
 </div>
 </div>
 
+![FastAPI 官方文档示意图](../assets/05-query-params-str-validations-image01.png)
+
+![FastAPI 官方文档示意图](../assets/05-query-params-str-validations-image02.png)
+
+<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/query-params-str-validations/)（MIT 许可）</small>
+
 **问**：Annotated 里 Query 的位置和默认值位置分别是？
 
 <details><summary>看答案</summary>
