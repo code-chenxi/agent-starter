@@ -2,9 +2,7 @@
 
 清单：[阶段1 25-path-operation-configuration](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/path-operation-configuration/
-
-**装饰器参数决定接口在 OpenAPI 文档里的样子：分组、标题、说明、弃用、是否展示**，配置与实现同处一地，文档永不脱节。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/path-operation-configuration/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 知道 operation_id 对生成客户端的意义。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - `tags=["tasks"]`：文档里按组折叠，接口多了靠它找；一个接口可挂多个 tag。
 - `summary` 是短标题，`description` 是长说明；不写 summary 时默认由函数名生成，往往是英文蛇形，不好看。
@@ -23,6 +23,8 @@
 - `operation_id`：生成客户端代码时的方法名，默认自动生成，跨语言对接时显式指定更稳。
 - 这些配置只影响文档与生成代码，不改变接口行为；改配置不用改实现。
 - 文档质量就是对接效率：summary 写人话、description 写清边界与错误情况，比事后补 wiki 可靠。
+
+</details>
 
 ## 最小示例
 
@@ -62,7 +64,7 @@ def read_items():<br>
 - 旧版接口迁移时先标 deprecated 给调用方缓冲期，而不是直接删。
 - 类比 Spring：Swagger 注解 `@Operation/@Tag` 就是这组参数，FastAPI 把它们收进装饰器。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. summary 与 description 分工是什么？
    <details><summary>看答案</summary>
@@ -76,6 +78,11 @@ def read_items():<br>
    <details><summary>看答案</summary>
    不能，只是不进文档，知道路径的人照样能调，鉴权要另做。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

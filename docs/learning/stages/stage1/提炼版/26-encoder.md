@@ -2,9 +2,7 @@
 
 清单：[阶段1 26-encoder](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/encoder/
-
-**`jsonable_encoder` 把模型、datetime、UUID、Decimal、set 等递归转成 JSON 兼容类型**，存进只认 JSON 的存储前先过一遍它。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/encoder/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 理解编码单向性与读回还原的方式，留意 Decimal 精度细节。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - JSON 只认 dict/list/str/int/float/bool/None；`datetime`、`UUID`、`Decimal`、`set`、Pydantic 模型都不能直接 `json.dumps`。
 - `jsonable_encoder(obj)` 递归转换：datetime→ISO 字符串、UUID→字符串、set→list、模型→dict，嵌套结构一并处理。
@@ -23,6 +23,8 @@
 - 可传 `exclude`/`by_alias` 等参数控制字段，与 `model_dump` 的选项相通。
 - 它解决的是「类型兼容」不是「校验」：数据合不合法仍靠 Pydantic 模型把关。
 - 类比 Java：Jackson 的 `ObjectMapper.convertValue` 把对象转 Map，思路相同。
+
+</details>
 
 ## 最小示例
 
@@ -59,7 +61,7 @@ stored = <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 
 - 与 `model_dump(mode="json")` 的分工：纯模型用后者，混合结构（dict 里嵌模型、set、UUID）用 jsonable_encoder 更顺手。
 - 不要在每个 return 前手动编码，框架已自动做，重复编码只添乱。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 接口 return 含 datetime 的 dict，为什么不用手动编码？
    <details><summary>看答案</summary>
@@ -73,6 +75,11 @@ stored = <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 
    <details><summary>看答案</summary>
    `Model.model_validate(stored)`，字符串会被校验转换回 datetime/UUID 等类型。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
