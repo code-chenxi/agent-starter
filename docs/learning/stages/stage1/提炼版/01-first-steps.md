@@ -6,7 +6,7 @@
 
 ## 本节目标
 
-- 能在 Windows 上装好 FastAPI 并用 fastapi dev 跑起官方最小示例
+- 能在 Windows 上用 uv 装好 FastAPI 并用 uv run fastapi dev 跑起官方最小示例
 - 能独立写出最小应用并用 TestClient 调通
 - 能解释 uvicorn app:app 的含义
 - 知道返回值自动转 JSON，能按状态码定位问题环节
@@ -25,14 +25,22 @@
 
 </details>
 
-**安装 FastAPI 技能（AI Agent 技能）。** 装完 FastAPI 后在项目目录运行：
+## 前置准备（Windows）
+
+官方用 uv 管理项目，PowerShell 依次运行：
 
 ```powershell
-uvx library-skills --copy
-Test-Path .agents\skills\fastapi
+irm https://astral.sh/uv/install.ps1 | iex   # 装 uv，装完重开终端
+uv --version                                 # 验证
+uv init awesome-project --bare               # 建项目
+cd awesome-project
+uv add "fastapi[standard]"                   # 加 FastAPI（自动建 .venv 并锁版本）
+uv run fastapi dev main.py                   # 写好 main.py 后启动
+uvx library-skills --copy                    # 装 FastAPI 技能
+Test-Path .agents\skills\fastapi            # 返回 True 即装好
 ```
 
-`--copy` 绕开 Windows 符号链接权限坑，`Test-Path` 返回 `True` 即装好。排障见[参考文档](https://code-chenxi.github.io/agent-starter/docs/learning/reference/windows-fastapi-setup/02-fastapi-skills-install-troubleshoot-windows.html)。
+浏览器验 http://127.0.0.1:8000 、/docs、/redoc 三个地址。uv 安装更新细节见站内参考：[uv 安装与更新（Windows）](../../../reference/windows-fastapi-setup/01-uv安装与更新-Windows.md)；技能排障见[参考文档](https://code-chenxi.github.io/agent-starter/docs/learning/reference/windows-fastapi-setup/02-fastapi-skills-install-troubleshoot-windows.html)。不用 uv 时手动建虚拟环境 `pip install "fastapi[standard]"` 也行，官方同样支持。
 
 ## 最小示例
 
