@@ -26,7 +26,7 @@
 
 </details>
 
-## 安装与环境准备（Windows）
+## 安装与环境准备
 
 这一节全部按官方文档来，先在自己电脑上把 FastAPI 装好、跑起来，再看后面的讲解。官方教程用 `uv` 管理项目和依赖（[官方安装说明](https://fastapi.tiangolo.com/zh/tutorial/#install-fastapi)），下面就按 uv 路线走。
 
