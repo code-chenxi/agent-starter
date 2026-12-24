@@ -1,14 +1,26 @@
-# 错误处理（清单 阶段1 24-handling-errors）⭐
+# 错误处理⭐
 
-详细版。提炼版见 `../提炼版/24-handling-errors.md`。
-配套代码：`examples/stage1/24_handling_errors.py`（TestClient 自测，直接运行）。
+清单：[阶段1 24-handling-errors](../../../fastapi-prerequisites.md#阶段-1官方教程)
+
 官方链接：https://fastapi.tiangolo.com/tutorial/handling-errors/
 
-## 学习目标
+## 本节目标
 
 - 会用 `HTTPException` 抛带结构化 detail 与 headers 的错误。
 - 会用自定义异常 + 处理器把领域错误统一映射成 HTTP 响应。
 - 能覆盖校验错误格式，并为 agent-starter 设计错误码分工。
+
+## 核心要点速览
+
+- `raise HTTPException(status_code=404, detail="未知工具: x")`，响应体是 `{"detail": ...}`，这是 FastAPI 的标准错误形状。
+- `detail` 可以是 dict：带上 `code` 字段给前端分发，如 `{"code": "unknown_tool", "available": [...]}`，比解析文案可靠。
+- `HTTPException` 可带 `headers`：401 必须带 `WWW-Authenticate: Bearer`，规范要求、客户端靠它判断认证方式。
+- **自定义异常 + `@app.exception_handler`**：业务层抛 `QuotaExceeded`，处理器统一转 429，领域代码不感知 HTTP。
+- 校验错误可覆盖：注册 `RequestValidationError` 处理器，把默认的 detail 列表改成自家统一信封（如带 `code: validation_error`）。
+- 不要捕获所有异常再回 200：未预料的 bug 应是 500 并留日志，藏起来只会让问题更难查。
+- 错误码分工：404 找不到、401 没认证、403 没权限、409 冲突、422 参数/语义不合法、429 限流、500 服务端 bug。
+- 抛错信息给人看、错误码给程序看，两者都给；敏感内部细节（堆栈、SQL、密钥）绝不进 detail。
+- 处理器注册在 app 上全局生效，注册顺序与异常类型匹配：更具体的异常类优先于父类。
 
 ## 1. HTTPException：业务错误的标准抛法
 
@@ -24,6 +36,28 @@ def get_tool(name: str):
 - 它是异常不是返回值：深层函数里也能抛，不必层层 return 错误码，调用链自动短路。
 - 类比 Spring：近似 `ResponseStatusException`；而统一处理则对应 `@ControllerAdvice`（见第 3 节）。
 
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+@app.get(&quot;/items/{item_id}&quot;)<br>
+def read_item(item_id: str):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;if item_id not in items:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">raise HTTPException</span>(<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">status_code=404</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">detail=&quot;Item not found&quot;</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return {&quot;item&quot;: items[item_id]}
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">raise HTTPException</b>：官方标准抛法：raise 不是 return，框架接住转成响应</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">status_code</b>：错误状态码：404 不存在、400 请求不对、401 未认证</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">detail</b>：错误信息放 detail，响应体 {"detail": ...}，也可放结构化 dict</span></div>
+</div>
+</div>
+
+**问**：`detail` 用 dict 比纯字符串好在哪？
+
+<details><summary>看答案</summary>
+带 `code` 等结构化字段，前端按码分发，不必解析中文文案。
+</details>
+
 ## 2. detail 结构化与 headers
 
 ```python
@@ -38,6 +72,12 @@ raise HTTPException(status_code=401, detail="未登录",
 - 附带上下文（如可用工具列表）能让调用方自助纠错，少一轮往返。
 - `headers` 用于规范要求的响应头：401 的 `WWW-Authenticate`、429 的 `Retry-After`、405 的 `Allow` 等。
 - detail 里只放可公开信息：堆栈、SQL、文件路径、密钥片段绝不进去，内部细节进日志。
+
+**问**：自定义异常处理器解决什么问题？
+
+<details><summary>看答案</summary>
+业务层只抛领域异常，HTTP 状态码与格式在处理器一处统一映射，解耦且一致。
+</details>
 
 ## 3. 自定义异常 + 处理器
 
@@ -63,6 +103,12 @@ def quota_demo():
 - 处理器签名 `(request, exc)`，返回任意 Response；可按异常类型注册多个，更具体的子类优先匹配。
 - 适合：配额/限流（429）、资源冲突（409）、下游超时（504）等有明确领域含义的错误。
 - 简单的一次性 404 直接抛 HTTPException 即可，不必为每个错误都建异常类——**重复出现或跨层抛的才值得建模**。
+
+**问**：为什么未预料的 bug 不该捕获后回 200？
+
+<details><summary>看答案</summary>
+监控看不到错误、日志定位困难，等于把 bug 藏起来；应回 500 并记录。
+</details>
 
 ## 4. 覆盖校验错误格式
 
@@ -104,11 +150,13 @@ async def validation_handler(request: Request, exc: RequestValidationError):
 - **覆盖校验格式时丢字段信息**：只回「参数错误」会让调用方无从下手。
 - **为每个 404 建异常类**：过度建模；跨层重复出现的领域错误才建。
 
+## 总结
+
+一句话：**业务错误 raise HTTPException(status_code, detail)**。校验错误 422 框架自动给，自定义异常用 exception_handler。
+
 ## 本章自检
 
 - [ ] 能写出带 dict detail 与 headers 的 HTTPException。
 - [ ] 能定义领域异常并注册处理器映射状态码。
 - [ ] 能说清 agent-starter 三类 422 的 code 设计与分层。
 - [ ] 运行示例，确认 404/422/429/校验信封/401 五处断言通过。
-
-官方链接：https://fastapi.tiangolo.com/tutorial/handling-errors/

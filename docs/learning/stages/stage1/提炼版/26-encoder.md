@@ -1,14 +1,18 @@
-# JSON 编码器 jsonable_encoder（清单 阶段1 26-encoder）
+# JSON 编码器 jsonable_encoder
 
-提炼版。详细版见 `../详细版/26-encoder.md`。
-配套代码：`examples/stage1/26_encoder.py`（TestClient 自测，直接运行）。
+清单：[阶段1 26-encoder](../../../fastapi-prerequisites.md#阶段-1官方教程)
+
 官方链接：https://fastapi.tiangolo.com/tutorial/encoder/
-
-## 一句话
 
 **`jsonable_encoder` 把模型、datetime、UUID、Decimal、set 等递归转成 JSON 兼容类型**，存进只认 JSON 的存储前先过一遍它。
 
-## 要点
+## 本节目标
+
+- 能说清哪些类型不能直接 JSON 序列化，jsonable_encoder 如何处理。
+- 知道什么时候框架自动编码、什么时候必须手动调。
+- 理解编码单向性与读回还原的方式，留意 Decimal 精度细节。
+
+## 核心要点速览
 
 - JSON 只认 dict/list/str/int/float/bool/None；`datetime`、`UUID`、`Decimal`、`set`、Pydantic 模型都不能直接 `json.dumps`。
 - `jsonable_encoder(obj)` 递归转换：datetime→ISO 字符串、UUID→字符串、set→list、模型→dict，嵌套结构一并处理。
@@ -20,7 +24,7 @@
 - 它解决的是「类型兼容」不是「校验」：数据合不合法仍靠 Pydantic 模型把关。
 - 类比 Java：Jackson 的 `ObjectMapper.convertValue` 把对象转 Map，思路相同。
 
-## 最小代码
+## 最小示例
 
 ```python
 from fastapi.encoders import jsonable_encoder
@@ -32,6 +36,22 @@ stored = jsonable_encoder(task)   # 纯 dict/str/list，可 json.dumps
 fake_db[stored["id"]] = stored
 ```
 
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+from fastapi.encoders import jsonable_encoder<br>
+<br>
+task = Task(id=uuid.uuid4(), created_at=datetime.now(),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;price=<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">Decimal(&quot;19.90&quot;)</span>, tags={&quot;work&quot;})<br>
+stored = <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">jsonable_encoder(task)</span><br>
+<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">fake_db[stored[&quot;id&quot;]] = stored</span>
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">jsonable_encoder</b>：官方：把模型/UUID/datetime/Decimal/set 转成 JSON 兼容的 dict</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">Decimal</b>：转成 float，注意精度；金额敏感场景自己处理</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">存 JSON 型存储</b>：典型场景：存进只认 JSON 的存储前先编码</span></div>
+</div>
+</div>
+
 ## 项目对照（agent-starter）
 
 - Agent 会话/任务若存 JSON 文件或文档型存储，落盘前用它编码，读回用模型 `model_validate` 还原。
@@ -42,18 +62,22 @@ fake_db[stored["id"]] = stored
 ## 自测题
 
 1. 接口 return 含 datetime 的 dict，为什么不用手动编码？
+   <details><summary>看答案</summary>
+   框架响应通道自动做 JSON 编码，手动调是重复劳动。
+   </details>
 2. 什么场合必须手动调 jsonable_encoder？
+   <details><summary>看答案</summary>
+   不经响应通道时：存 JSON 型存储、写文件、拼日志、传下游。
+   </details>
 3. 编码后的数据读回来怎么还原成模型？
+   <details><summary>看答案</summary>
+   `Model.model_validate(stored)`，字符串会被校验转换回 datetime/UUID 等类型。
+   </details>
 
-<details><summary>答案</summary>
+## 总结
 
-1. 框架响应通道自动做 JSON 编码，手动调是重复劳动。
-2. 不经响应通道时：存 JSON 型存储、写文件、拼日志、传下游。
-3. `Model.model_validate(stored)`，字符串会被校验转换回 datetime/UUID 等类型。
-
-</details>
+一句话：**jsonable_encoder 把任意对象转成 JSON 兼容结构**。响应返回框架自动做，手动存存储时才需要它。
 
 ## 延伸
 
-官方链接：https://fastapi.tiangolo.com/tutorial/encoder/
 下一节 27 讲 PUT 全量替换与 PATCH 部分更新的区别。
