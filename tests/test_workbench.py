@@ -625,6 +625,11 @@ def test_pyodide_fastapi_stub_and_collapsible_sidebars() -> None:
     assert "workbench-toc-collapsed" in _DOC_JS
     assert "workbench-nav-groups" in _DOC_JS
     assert "workbench-toc-folds" in _DOC_JS
+    # Multi-level TOC folding: every parent folds its subtree,
+    # default expanded down to the current reading position.
+    assert "__workbenchTocExpand" in _DOC_JS
+    assert "ancestorsOf" in _DOC_JS and "hasKids" in _DOC_JS
+    assert ".toc .lvl4>.toc-fold" in _DOC_CSS
     assert 'data-nav-collapsed="1"' in _DOC_CSS
     assert 'data-toc-collapsed="1"' in _DOC_CSS
     assert "1080px" in _DOC_CSS  # body widens with both collapsed
