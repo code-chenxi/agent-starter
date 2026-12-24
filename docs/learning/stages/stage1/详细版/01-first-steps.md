@@ -4,8 +4,6 @@
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/first-steps/
 
-最小 FastAPI 应用就三件事：建 `FastAPI()` 实例、用装饰器把函数绑到路径+方法、返回能转 JSON 的值。剩下全是往这骨架上加参数与校验。
-
 ## 本节目标
 
 - 能在 Windows 上装好 FastAPI 并用 fastapi dev 跑起官方最小示例
@@ -85,6 +83,15 @@ fastapi dev main.py
 - http://127.0.0.1:8000/redoc —— ReDoc 备选 API 文档
 
 `fastapi dev` 是开发模式，改代码会自动重启；停服务按 `Ctrl+C`。三个地址都打开了，前置准备完成，接着往下学。
+
+**第 6 步（增补）：安装 FastAPI 技能（AI Agent 技能）。** 官方第一步还提到给 AI 编程助手装 FastAPI 技能，装完 FastAPI 后在项目目录运行：
+
+```powershell
+uvx library-skills --copy
+Test-Path .agents\skills\fastapi
+```
+
+`--copy` 是 Windows 关键：默认符号链接在 Windows 上常因权限失败，`--copy` 直接复制文件绕开。`Test-Path` 返回 `True` 说明技能装好了。详细排障见参考文档：[FastAPI 技能安装与排障（Windows）](https://code-chenxi.github.io/agent-starter/docs/learning/reference/windows-fastapi-setup/02-fastapi-skills-install-troubleshoot-windows.html)。
 
 ## 官方教程原文
 

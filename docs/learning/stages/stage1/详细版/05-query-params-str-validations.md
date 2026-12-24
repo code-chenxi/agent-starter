@@ -4,8 +4,6 @@
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/query-params-str-validations/
 
-光有类型不够：搜索词不能太长、不能全是空格、格式要合规。用 `Annotated[str, Query(...)]` 给查询参数加长度、正则、别名等校验与文档信息。
-
 ## 本节目标
 
 - 能用 Annotated + Query 写限长校验

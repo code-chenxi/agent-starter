@@ -4,8 +4,6 @@
 
 官方链接：https://fastapi.tiangolo.com/zh/async/
 
-FastAPI 路径操作可以写普通 `def`，也可以写 `async def`。选哪种不看潮流，看函数体里等待的是什么：等网络/数据库用 async，跑阻塞代码用 def。
-
 ## 本节目标
 
 - 能解释协程为什么调用了却不执行
