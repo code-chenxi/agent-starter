@@ -48,7 +48,7 @@ Windows 下可以使用官方安装脚本或 WinGet 安装，选择其中一种�
 | 官方独立安装脚本 | 见下一节 PowerShell 命令                    | `uv self update`                      |
 | WinGet   | `winget install --id=astral-sh.uv -e` | `winget upgrade --id=astral-sh.uv -e` |
 
-#### 二、方式一：使用官方安装脚本
+#### ①使用官方安装脚本
 
 打开 PowerShell，执行：
 
@@ -64,11 +64,13 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 uv --version
 ```
 
+![uv --version 输出示例](../assets/01-first-steps-uv-version.png)
+
 如果显示 `uv x.x.x` 形式的版本号，说明当前终端已能找到并运行 uv。这里的 `x.x.x` 是版本号占位符，以实际输出为准。
 
 参考：[官方独立安装脚本说明](https://docs.astral.sh/uv/getting-started/installation/#standalone-installer)
 
-#### 三、方式二：使用 WinGet
+#### ②使用 WinGet
 
 如果电脑已能使用 `winget`，也可以在 PowerShell 中执行：
 
