@@ -53,6 +53,12 @@ def echo() -&gt; dict:<br>
 </div>
 </div>
 
+![交互式 API 文档（Swagger UI，/docs）](../assets/01-first-steps-image01.png)
+
+![备选 API 文档（ReDoc，/redoc）](../assets/01-first-steps-image02.png)
+
+<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/first-steps/)（MIT 许可）</small>
+
 **问**：把函数名 `health` 改成 `abc`，接口路径会变吗？
 
 <details><summary>看答案</summary>

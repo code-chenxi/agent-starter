@@ -63,6 +63,14 @@ async def login(form_data: Annotated[<br>
 </div>
 </div>
 
+![授权表单](../assets/37-security-simple-oauth2-image04.png)
+
+![登录获取 token](../assets/37-security-simple-oauth2-image05.png)
+
+![带 token 访问 /users/me](../assets/37-security-simple-oauth2-image06.png)
+
+<small>图源：[FastAPI 官方文档](https://fastapi.tiangolo.com/tutorial/security-simple-oauth2/)（MIT 许可）</small>
+
 **问**：登录校验三步是什么？
 
 <details><summary>看答案</summary>
