@@ -2,10 +2,7 @@
 
 清单：[阶段1 38-security-oauth2-jwt](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/security-oauth2-jwt/
-
-JWT 解决上一节的伪造洞：token 里装着用户名和过期时间，并用**只有服务端知道的密钥签名**，改任何一处签名就对不上。
-服务端不用存 token，验签通过就认人——这叫无状态认证，横向扩容时不用共享会话存储。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/oauth2-jwt/
 
 ## 本节目标
 
@@ -15,6 +12,8 @@ JWT 解决上一节的伪造洞：token 里装着用户名和过期时间，并�
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **JWT 三段结构**：`header.payload.signature`，前两段是 base64 编码的 JSON（谁都能解码看），第三段是密钥签名。**JWT 不是加密，别往里放敏感信息。**
 - **sub 与 exp**：payload 里 `sub` 是主体（用户名），`exp` 是过期时间戳。登录时写入，校验时读出并检查过期。
 - **PyJWT 编解码**：`jwt.encode(payload, SECRET_KEY, algorithm="HS256")` 签发；`jwt.decode(token, SECRET_KEY, algorithms=["HS256"])` 验签加验过期，失败抛 `InvalidTokenError`。
@@ -22,6 +21,8 @@ JWT 解决上一节的伪造洞：token 里装着用户名和过期时间，并�
 - **密码哈希换真算法**：示例用标准库 `hashlib.pbkdf2_hmac` 加随机盐存哈希，`hmac.compare_digest` 恒定时间比对；生产可用官方推荐的 pwdlib 等库。
 - **过期要短**：access token 一般几十分钟到几小时。过期后客户端重新登录（或用 refresh token 换新，进阶话题）。
 - **校验失败统一 401**：签名不对、过期、sub 缺失、用户不存在，全部同一个 401，不给攻击者区分失败原因的机会。
+
+</details>
 
 ## 最小示例
 
@@ -68,7 +69,7 @@ username = <span style="border:2.5px dashed #f97316;border-radius:7px;padding:2p
 </div>
 </div>
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. JWT 的 payload 能放密码吗？为什么？
    <details><summary>看答案</summary>
@@ -82,6 +83,11 @@ username = <span style="border:2.5px dashed #f97316;border-radius:7px;padding:2p
    <details><summary>看答案</summary>
    任何人可签发任意用户的有效 token，认证完全失效。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

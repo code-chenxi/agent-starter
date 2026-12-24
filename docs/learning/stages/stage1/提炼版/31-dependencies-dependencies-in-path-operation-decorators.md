@@ -2,9 +2,7 @@
 
 清单：[阶段1 31-dependencies-dependencies-in-path-operation-decorators](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/dependencies-dependencies-in-path-operation-decorators/
-
-**只校验、不要返回值的依赖放进装饰器 `dependencies=[...]` 列表**，接口签名保持干净，校验照常拦截。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/dependencies-in-path-operation-decorators/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 会用路由器级 dependencies 给一组接口统一加校验。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - 写法：`@app.get("/items/", dependencies=[Depends(verify_token), Depends(verify_key)])`，列表里可放多个。
 - 执行顺序：按列表顺序依次跑，任一抛 `HTTPException` 立即短路，后面的依赖与接口函数都不执行。
@@ -23,6 +23,8 @@
 - 三个层级别混：接口装饰器管单个、路由器管一组、应用全局管全部（32 节）。
 - 典型用途：token/key 双头校验、IP 白名单、请求日志、维护模式开关。
 - 类比 Spring：像方法上的 `@PreAuthorize` 注解，只管放行与否、不传数据。
+
+</details>
 
 ## 最小示例
 
@@ -65,7 +67,7 @@ async def read_items():<br>
 - 需要当前用户数据的接口仍用参数依赖；只判放行的用装饰器，两者可同接口并存。
 - 校验错误码保持一致：凭证问题 401/403 按 30 节分工，别每个依赖自创。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 装饰器依赖与参数依赖的核心区别？
    <details><summary>看答案</summary>
@@ -79,6 +81,11 @@ async def read_items():<br>
    <details><summary>看答案</summary>
    该路由器下全部接口，共享同一组校验。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
