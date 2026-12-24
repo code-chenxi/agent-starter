@@ -32,7 +32,7 @@
 
 ### 第 1 步：安装 uv
 
-#### uv 安装与更新（Windows / PowerShell）
+> uv 安装与更新
 
 - 整理日期：2026-12-07
 - 适用环境：Windows、PowerShell
