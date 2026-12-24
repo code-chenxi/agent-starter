@@ -2,10 +2,7 @@
 
 清单：[阶段1 49-testing](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/testing/
-
-`TestClient` 在进程内直接调 ASGI 应用，不用起服务器、不用占端口，请求响应和真 HTTP 一致。接口测试就靠它加 pytest 断言。
-项目已有 `tests/test_app.py` 在用这套。本节把写法系统化：测什么、怎么组织、外部依赖怎么隔离。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/testing/
 
 ## 本节目标
 
@@ -15,6 +12,8 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **TestClient 免起服务**：`client = TestClient(app)` 后 `client.get/post` 直接发请求，返回带 `status_code`、`json()`、`headers` 的响应对象。
 - **断言状态码加响应体**：只测 200 不够：响应 JSON 的关键字段、错误时的 detail、响应头都要断言，行为才算锁住。
 - **错误路径同样要测**：422 校验失败、401 未认证、404 不存在——错误分支是最容易在重构时被改坏的。
@@ -23,6 +22,8 @@
 - **测试数据库独立**：用内存 SQLite 或临时库，`app.dependency_overrides[get_db]` 换掉真库依赖（进阶 25 节细讲），测完即弃。
 - **raise_server_exceptions**：默认 True：服务端未捕获异常直接在测试里抛出方便定位；想断言 500 响应时设 False。
 - **流式与后台任务可测**：流式响应读全文按行断言（43 节）；后台任务在 TestClient 下会执行完再返回，可直接断言副作用（45 节）。
+
+</details>
 
 ## 最小示例
 
@@ -68,7 +69,7 @@ def test_blank_rejected(text):<br>
 </div>
 </div>
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 为什么测试里要 mock 模型 API？
    <details><summary>看答案</summary>
@@ -82,6 +83,11 @@ def test_blank_rejected(text):<br>
    <details><summary>看答案</summary>
    想断言 500 响应本身而不是让异常抛进测试时。
    </details>
+
+## 增补：动手任务
+
+1. 用 TestClient 写一个断言状态码和响应体的测试并跑通。
+2. 故意改错断言，看失败输出长什么样。
 
 ## 总结
 
