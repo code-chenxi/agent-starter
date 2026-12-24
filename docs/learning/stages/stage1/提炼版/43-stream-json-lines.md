@@ -1,13 +1,19 @@
-# 流式 JSON Lines：逐条推送结构化数据（清单 阶段1 43-stream-json-lines） ⭐
+# 流式 JSON Lines：逐条推送结构化数据 ⭐
 
-提炼版。官方教程：https://fastapi.tiangolo.com/tutorial/stream-json-lines/ 。配套示例：`examples/stage1/43_stream_json_lines.py`，详细版见 `../详细版/43-stream-json-lines.md`。
+清单：[阶段1 43-stream-json-lines](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-## 一句话理解
+官方链接：https://fastapi.tiangolo.com/tutorial/stream-json-lines/
 
 模型生成回复是逐 token 出的，等全部生成完再返回，用户要干等。流式响应让服务端**边产生边发送**，客户端边收边显示。
 JSON Lines 格式：一行一个完整 JSON 对象，Content-Type 为 `application/jsonl`。FastAPI 0.134 起原生支持，路由里用 `yield` 代替 `return`。
 
-## 核心要点
+## 本节目标
+
+- 能说清 Agent 为什么必须流式输出
+- 会用 yield + AsyncIterable 写 JSON Lines 流
+- 知道中途出错与客户端断开怎么处理
+
+## 核心要点速览
 
 - **yield 即流式**：路由函数里用 `yield` 逐个产出条目，FastAPI 自动组装成流式响应；函数因此成为生成器（async 版是异步生成器）。
 - **返回注解写 AsyncIterable[模型]**：`async def stream() -> AsyncIterable[Chunk]`，FastAPI 按模型校验、过滤、序列化每个条目，并写进 OpenAPI 文档。
@@ -17,7 +23,7 @@ JSON Lines 格式：一行一个完整 JSON 对象，Content-Type 为 `applicati
 - **状态码在首块前定死**：流一旦开始发送，HTTP 状态码和响应头已发出，中途出错不能改成 500，只能在流里发错误条目或直接断开。
 - **适合机器消费**：JSON Lines 是给程序读的（httpx、fetch 流式读取）；浏览器原生 EventSource 读的是下一节的 SSE 格式。
 
-## 最小例子
+## 最小示例
 
 ```python
 from collections.abc import AsyncIterable
@@ -36,21 +42,36 @@ async def stream_reply() -> AsyncIterable[Chunk]:
         yield Chunk(seq=i, text=piece)   # 产出一个就发一个
 ```
 
-## 和 agent-starter 的关系
-
-agent-starter 接流式模型接口后，`/agent/stream` 逐块 yield 文本片段，前端打字机式显示，首字延迟从「整段生成完」降到「第一个 token」。
-工具调用事件也能混在流里：`{"type": "tool_call", ...}` 与 `{"type": "text", ...}` 用 type 字段区分，前端分别渲染。
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+@app.post(&quot;/agent/stream&quot;)<br>
+async def stream_agent(req: AgentRequest) -&gt; <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">AsyncIterable[Chunk]</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;async for chunk in run_agent(req):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">yield Chunk(text=chunk)</span><br>
+# 每行一个 JSON: <span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">{&quot;text&quot;: &quot;...&quot;}\n</span>
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">AsyncIterable 注解</b>：官方：返回类型标异步可迭代，框架逐条序列化成一行 JSON</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">yield 逐条推</b>：生成一条推一条，客户端不用等全部完成</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">JSON Lines</b>：每行一个完整 JSON 对象，换行分隔，客户端逐行解析</span></div>
+</div>
+</div>
 
 ## 自测题
 
 1. JSON Lines 和普通 JSON 数组响应区别？
+   <details><summary>看答案</summary>
+   每行一个独立 JSON 对象、无外层括号逗号，可逐行解析、边收边处理。
+   </details>
 2. 流中途模型报错能改状态码吗？
+   <details><summary>看答案</summary>
+   不能，响应头已发出，只能发错误条目或断开连接。
+   </details>
 3. 返回注解 AsyncIterable[Chunk] 的作用？
+   <details><summary>看答案</summary>
+   让 FastAPI 逐条校验、过滤、序列化并生成文档。
+   </details>
 
-<details><summary>答案</summary>
+## 总结
 
-1. 每行一个独立 JSON 对象、无外层括号逗号，可逐行解析、边收边处理。
-2. 不能，响应头已发出，只能发错误条目或断开连接。
-3. 让 FastAPI 逐条校验、过滤、序列化并生成文档。
-
-</details>
+一句话：**yield + AsyncIterable 就是 JSON Lines 流式**。逐条推送结构化数据，Agent 打字机效果靠它。
