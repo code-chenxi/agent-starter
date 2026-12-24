@@ -1609,7 +1609,12 @@ border-left-color:transparent}
 .toc .lvl5>a{padding-left:58px;font-size:12px}
 .toc li.has-fold>a{padding-left:28px}
 .toc .lvl3.has-fold>a{padding-left:44px}
+.toc .lvl4.has-fold>a{padding-left:58px}
+.toc .lvl5.has-fold>a{padding-left:72px}
 .toc-fold{left:4px;top:6px;padding:2px 5px;border-radius:5px}
+.toc .lvl3>.toc-fold{left:18px}
+.toc .lvl4>.toc-fold{left:32px}
+.toc .lvl5>.toc-fold{left:46px}
 .toc-fold:hover{background:var(--surface-2);color:var(--text)}
 .toc a:hover{background:var(--surface-2)}
 .toc a.active{color:var(--accent);font-weight:700;
@@ -1782,6 +1787,8 @@ if(tocHeadings.length&&'IntersectionObserver' in window){
       var link=tocLinks[entry.target.id];
       if(link){link.classList.add('active');
         link.setAttribute('aria-current','true');
+        if(window.__workbenchTocExpand)
+          window.__workbenchTocExpand(entry.target.id);
         var toc=document.getElementById('toc');
         if(toc){var lr=link.getBoundingClientRect();
           var tr=toc.getBoundingClientRect();
@@ -2099,47 +2106,111 @@ if(tocRail)tocRail.onclick=function(){
   });
   restoring=false;
 })();
-// Right TOC: level-2 entries fold their level-3 children,
-// remembered per page + heading.
+// Right TOC: every parent entry (levels 2-4) folds its subtree,
+// nested, remembered per page + heading. Branches start collapsed
+// except the path down to the current reading position; scrolling
+// auto-expands ancestors of the active heading.
 (function(){
   var items=[].slice.call(document.querySelectorAll('.toc li'));
   if(!items.length)return;
   var saved={};
   try{saved=JSON.parse(localStorage.getItem(
     'workbench-toc-folds')||'{}');}catch(e){}
-  function childrenOf(idx){
-    var out=[];
-    for(var j=idx+1;j<items.length;j++){
-      if(items[j].classList.contains('lvl3')||items[j].classList.contains('lvl4')||items[j].classList.contains('lvl5'))out.push(items[j]);
-      else break;
-    }
+  function levelOf(li){
+    for(var n=2;n<=6;n++)
+      if(li.classList.contains('lvl'+n))return n;
+    return 2;
+  }
+  var levels=items.map(levelOf);
+  var parents=[];var stack=[];
+  items.forEach(function(li,idx){
+    while(stack.length&&levels[stack[stack.length-1]]>=levels[idx])
+      stack.pop();
+    parents[idx]=stack.length?stack[stack.length-1]:-1;
+    stack.push(idx);
+  });
+  var hasKids=items.map(function(_,idx){
+    return idx+1<items.length&&levels[idx+1]>levels[idx];});
+  var folded=items.map(function(){return false;});
+  var keys=items.map(function(li,idx){
+    var link=li.querySelector('a');
+    return location.pathname+'#'+(link?
+      link.getAttribute('href').slice(1):idx);});
+  var btns={};
+  function refresh(){
+    items.forEach(function(li,idx){
+      var hidden=false;var p=parents[idx];
+      while(p>=0){if(folded[p]){hidden=true;break;}p=parents[p];}
+      li.classList.toggle('toc-hidden',hidden);
+      li.classList.toggle('folded',!!folded[idx]);
+      if(btns[idx])btns[idx].setAttribute('aria-expanded',
+        folded[idx]?'false':'true');
+    });
+  }
+  function persist(){
+    try{localStorage.setItem('workbench-toc-folds',
+      JSON.stringify(saved));}catch(e){}
+  }
+  function ancestorsOf(idx){
+    var out=[];var p=parents[idx];
+    while(p>=0){out.push(p);p=parents[p];}
     return out;
   }
+  function indexOfId(id){
+    for(var i=0;i<items.length;i++){
+      var link=items[i].querySelector('a');
+      if(link&&decodeURIComponent(
+        link.getAttribute('href').slice(1))===id)return i;
+    }
+    return -1;
+  }
+  function expandTo(id){
+    var idx=indexOfId(id);
+    if(idx<0)return;
+    ancestorsOf(idx).forEach(function(p){folded[p]=false;});
+    if(hasKids[idx])folded[idx]=false;
+    refresh();
+  }
+  window.__workbenchTocExpand=expandTo;
   items.forEach(function(li,idx){
-    if(!li.classList.contains('lvl2'))return;
-    var kids=childrenOf(idx);
-    if(!kids.length)return;
+    if(!hasKids[idx])return;
     li.classList.add('has-fold');
-    var link=li.querySelector('a');
-    var key=location.pathname+'#'+(link?
-      link.getAttribute('href').slice(1):idx);
     var btn=document.createElement('button');
     btn.type='button';btn.className='toc-fold';btn.textContent='▾';
     btn.setAttribute('aria-label',STR[lang].collapseToc);
     li.insertBefore(btn,li.firstChild);
-    function setFolded(folded){
-      li.classList.toggle('folded',folded);
-      kids.forEach(function(k){
-        k.classList.toggle('toc-hidden',folded);});
-      btn.setAttribute('aria-expanded',folded?'false':'true');
-    }
-    setFolded(!!saved[key]);
+    btns[idx]=btn;
     btn.onclick=function(){
-      var folded=!li.classList.contains('folded');
-      setFolded(folded);saved[key]=folded;
-      try{localStorage.setItem('workbench-toc-folds',
-        JSON.stringify(saved));}catch(e){}
+      folded[idx]=!folded[idx];
+      saved[keys[idx]]=folded[idx];persist();refresh();
     };
+  });
+  // Default: collapsed, except saved-open branches and the path to
+  // the current position (hash first, else last heading passed).
+  items.forEach(function(li,idx){
+    if(hasKids[idx])folded[idx]=keys[idx] in saved?
+      !!saved[keys[idx]]:true;
+  });
+  var currentId='';
+  if(location.hash){
+    try{currentId=decodeURIComponent(location.hash.slice(1));}
+    catch(e){}
+  }
+  if(!currentId||indexOfId(currentId)<0){
+    currentId='';
+    items.forEach(function(li){
+      var link=li.querySelector('a');if(!link)return;
+      var id=decodeURIComponent(link.getAttribute('href').slice(1));
+      var el=document.getElementById(id);
+      if(el&&el.getBoundingClientRect().top<=120)currentId=id;
+    });
+  }
+  if(currentId)expandTo(currentId);else refresh();
+  items.forEach(function(li){
+    var link=li.querySelector('a');if(!link)return;
+    link.addEventListener('click',function(){
+      expandTo(decodeURIComponent(
+        link.getAttribute('href').slice(1)));});
   });
 })();
 railLabels();
