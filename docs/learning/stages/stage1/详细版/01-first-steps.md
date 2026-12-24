@@ -165,7 +165,7 @@ Test-Path .agents\skills\fastapi
 
 > 不用 uv 也可以：手动建虚拟环境后 `pip install "fastapi[standard]"`，官方同样支持，只是本教程后面都按 uv 写。
 
-## 第一步
+## 官方教程
 
 最简单的 FastAPI 文件可能像下面这样：
 
