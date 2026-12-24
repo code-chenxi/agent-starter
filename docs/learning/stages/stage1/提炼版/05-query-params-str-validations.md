@@ -2,7 +2,7 @@
 
 清单：[阶段1 05-query-params-str-validations](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/query-params-str-validations/
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/query-params-str-validations/
 
 光有类型不够：搜索词不能太长、不能全是空格、格式要合规。用 `Annotated[str, Query(...)]` 给查询参数加长度、正则、别名等校验与文档信息。
 
@@ -15,6 +15,8 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **现代写法 `Annotated[str | None, Query(max_length=50)] = None`**：类型和校验规则分开写，默认值仍在等号后。
 - **字符串校验三件套**：`min_length`、`max_length`、`pattern`（正则，旧版叫 regex）；不满足返回 422。
 - **`Query()` 还能带文档信息**：title、description、examples 会进 /docs，让调用方知道怎么传。
@@ -22,6 +24,8 @@
 - **列表查询参数**：`Annotated[list[str], Query()] = []` 对应 `?tag=a&tag=b`，同名参数重复出现收成列表。
 - **deprecated=True** 标记参数已弃用，文档里划线提示，适合接口演进时过渡。
 - **校验写在参数声明处而非函数体里**：非法请求在进函数前就被 422 挡掉，函数只处理合法数据。
+
+</details>
 
 ## 最小示例
 
@@ -65,7 +69,7 @@ def list_calls(tag: Annotated[<span style="border:2.5px dashed #f97316;border-ra
 - 工具名过滤参数若用查询参数，可用 pattern 限定字符集，或更推荐 Enum（第2节思路）。
 - app.py 的 text 限长用的是 Field（请求体版），Query 是查询参数版，规则参数名一致、学一套通两处。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. Annotated 里 Query 的位置和默认值位置分别是？
    <details><summary>看答案</summary>
@@ -79,6 +83,11 @@ def list_calls(tag: Annotated[<span style="border:2.5px dashed #f97316;border-ra
    <details><summary>看答案</summary>
    Annotated[list[str], Query()]，得到 ['a','b']。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
