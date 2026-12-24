@@ -2,9 +2,7 @@
 
 清单：[阶段1 29-dependencies-classes-as-dependencies](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/dependencies-classes-as-dependencies/
-
-**类也能作依赖：`__init__` 参数即依赖参数、注入的是实例；可调用类实例还能带配置与状态**，适合分页对象、限流器这类东西。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/classes-as-dependencies/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 理解实例状态的作用域与多进程部署的限制。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - 方式一类本身作依赖：`page: Annotated[Pagination, Depends(Pagination)]`，框架用查询参数构造实例注入。
 - 简写 `Annotated[Pagination, Depends()]` 省略类名，框架按类型推断，签名更干净。
@@ -23,6 +23,8 @@
 - 固定配置查询同理：`FixedContentQuery("open-sesame")` 把期望值在构造时定死，`__call__` 只收请求参数。
 - 选型：参数打包成对象用方式一；带配置/状态的行为用方式二；无状态纯逻辑用普通函数依赖即可。
 - 类比 Spring：方式一像请求作用域 Bean，方式二像带配置的单例组件。
+
+</details>
 
 ## 最小示例
 
@@ -75,7 +77,7 @@ def read_query_check(fixed: Annotated[bool,<br>
 - 模型配置、工具注册表这类带配置的对象，适合构造时注入配置、调用时处理请求。
 - 注意状态类依赖的测试隔离：计数跨用例残留，测试里要重置或新建实例。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 类作依赖时注入的是什么，参数从哪来？
    <details><summary>看答案</summary>
@@ -89,6 +91,11 @@ def read_query_check(fixed: Annotated[bool,<br>
    <details><summary>看答案</summary>
    每进程一份计数，总限额被放大且不准确，正式版要用共享存储。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
