@@ -2,10 +2,7 @@
 
 清单：[阶段1 36-security-get-current-user](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/security-get-current-user/
-
-上一节路由只拿到 token 字符串。这一节把字符串翻译成**当前用户对象**，业务代码直接用 `current_user`，不用每个接口自己查用户。
-做法是再写一层依赖：它依赖上一节的 `oauth2_scheme`，查假用户库，查不到抛 401。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/get-current-user/
 
 ## 本节目标
 
@@ -15,6 +12,8 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **依赖可以套依赖**：`get_current_user` 自己声明 `Depends(oauth2_scheme)`，路由只声明 `Depends(get_current_user)`，FastAPI 按链依次执行。
 - **用户模型与数据库模型分开**：对外返回的 `User` 不含密码字段；库里存的 `UserInDB` 多一个 `hashed_password`。响应模型过滤掉敏感字段，避免把密码哈希漏出去。
 - **查不到用户抛 401**：token 对应用户不存在时抛 `HTTPException(401, detail="...", headers={"WWW-Authenticate": "Bearer"})`，不要返回 None 让路由自己判断。
@@ -22,6 +21,8 @@
 - **路由签名变干净**：`current_user: Annotated[User, Depends(get_current_active_user)]` 一行，认证、查用户、查状态全在依赖链里完成。
 - **本节 token 仍是假的**：token 还是用户名本身，查库只是拿它当 key。真伪校验在 37、38 节补上，但依赖链的结构从此定型。
 - **类型标注让编辑器帮忙**：依赖函数标注返回 `User`，路由里 `current_user.username` 有补全和类型检查，和 Spring 里注入 Principal 的体验类似。
+
+</details>
 
 ## 最小示例
 
@@ -67,7 +68,7 @@ async def read_users_me(current_user: Annotated[User,<br>
 </div>
 </div>
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 为什么 User 和 UserInDB 要分两个模型？
    <details><summary>看答案</summary>
@@ -81,6 +82,11 @@ async def read_users_me(current_user: Annotated[User,<br>
    <details><summary>看答案</summary>
    状态检查与身份识别分离，需要时组合，不需要的接口不背这个限制。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

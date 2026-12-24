@@ -2,9 +2,7 @@
 
 清单：[阶段1 33-dependencies-dependencies-with-yield](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/dependencies-dependencies-with-yield/
-
-**yield 依赖把「获取资源 → 注入接口 → 释放资源」写成一个函数：yield 前获取、yield 值注入、yield 后在响应发出后释放**，异常时也保证释放。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/dependencies-with-yield/
 
 ## 本节目标
 
@@ -13,6 +11,8 @@
 - 会写事务型依赖（成功提交、失败回滚）。
 
 ## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
 
 - 结构：`db = get_conn(); try: yield db; finally: db.close()`，与 `with` 上下文管理器同一思想。
 - 时机：yield 前在接口执行前跑，yield 后在**响应发出之后**跑，接口里拿到的资源在整个处理期间有效。
@@ -23,6 +23,8 @@
 - 子依赖链中每层可各自 yield，释放顺序与获取相反（内层先释放），像栈一样。
 - 释放阶段抛错要小心：响应已发出，此时异常只能记录日志，改不了已返回的结果。
 - 类比 Spring：像 `@Transactional` 的环绕通知，或请求作用域 Bean 的销毁回调。
+
+</details>
 
 ## 最小示例
 
@@ -75,7 +77,7 @@ def read_items(db: Annotated[Session, <span style="border:2.5px dashed #a855f7;b
 - 示例用事件列表验证顺序：opened → handler → closed，异常路径同样 closed，可搬进项目测试。
 - 与 41 节 SQL 数据库衔接：那里的 `get_db` 正是本节形态，先学机制再接真库。
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. yield 后的代码在什么时候执行？
    <details><summary>看答案</summary>
@@ -89,6 +91,11 @@ def read_items(db: Annotated[Session, <span style="border:2.5px dashed #a855f7;b
    <details><summary>看答案</summary>
    成功走 else 提交，异常走 except 回滚，finally 都关连接。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 

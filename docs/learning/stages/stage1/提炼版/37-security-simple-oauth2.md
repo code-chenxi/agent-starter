@@ -2,10 +2,7 @@
 
 清单：[阶段1 37-security-simple-oauth2](../../../fastapi-prerequisites.md#阶段-1官方教程)
 
-官方链接：https://fastapi.tiangolo.com/tutorial/security-simple-oauth2/
-
-前两节的登录接口来者不拒。这一节把 35 的发 token 和 36 的查用户拼起来，并加上**密码校验**：密码不对不发 token。
-密码在库里只存哈希，登录时把输入哈希后比对——本节用假哈希演示流程，38 节换真算法。
+官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/simple-oauth2/
 
 ## 本节目标
 
@@ -15,6 +12,8 @@
 
 ## 核心要点速览
 
+<details><summary>点击展开核心要点速览</summary>
+
 - **登录三步**：按用户名查库 → 校验密码哈希 → 都对才发 token。任何一步失败都返回同样的错误，不泄露是哪一步错。
 - **密码只存哈希**：库里存 `hashed_password`，永远不存明文。即使数据库泄露，攻击者拿到的也不是能直接登录的密码。
 - **本节哈希是假的**：`fake_hash_password` 只是加前缀，毫无安全性，纯粹演示「存哈希、比哈希」的形状。真项目用 bcrypt/argon2 类算法（38 节）。
@@ -22,6 +21,8 @@
 - **token 仍是用户名**：发出去的 token 还是用户名本身，所以知道用户名就能绕过登录直接伪造——这是本节故意留的洞，38 节用 JWT 签名堵上。
 - **完整链路跑通**：登录拿 token → 带头访问 `/users/me` → 依赖链查用户查状态。至此认证的骨架和血肉齐了，只差 token 防伪。
 - **scope 先不碰**：OAuth2 的权限范围（scope）在进阶阶段讲，本节先把身份认证做对，授权是另一层。
+
+</details>
 
 ## 最小示例
 
@@ -61,7 +62,7 @@ async def login(form_data: Annotated[<br>
 </div>
 </div>
 
-## 自测题
+## 增补：一问一答（自测题）
 
 1. 为什么库里只存密码哈希不存明文？
    <details><summary>看答案</summary>
@@ -75,6 +76,11 @@ async def login(form_data: Annotated[<br>
    <details><summary>看答案</summary>
    token 就是用户名，知道用户名即可伪造，绕过登录。
    </details>
+
+## 增补：动手任务
+
+1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
+2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
 
 ## 总结
 
