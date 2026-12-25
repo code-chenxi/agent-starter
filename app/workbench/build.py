@@ -278,7 +278,7 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
     docs_root = _REPO_ROOT / "docs/learning"
     if docs_root.is_dir():
         for doc in sorted(docs_root.rglob("*.md")):
-            if "提炼版" in doc.parts:
+            if "提炼版" in doc.parts or "02-复习版" in doc.parts:
                 continue
             try:
                 head = doc.read_text(encoding="utf-8", errors="ignore")[:2000]

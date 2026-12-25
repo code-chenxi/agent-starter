@@ -199,6 +199,8 @@ _INLINE_RE = re.compile(
 _SEGMENT_SLUGS = {
     "提炼版": "concise",
     "详细版": "detailed",
+    "01-学习版": "01-study",
+    "02-复习版": "02-review",
     "01-uv安装与更新-Windows": "01-uv-install-update-windows",
     "02-FastAPI技能安装与排障-Windows":
         "02-fastapi-skills-install-troubleshoot-windows",
@@ -2556,14 +2558,20 @@ def _build_nav_tree(
     }
     for stage, name in stage_names.items():
         base = f"docs/learning/stages/stage{stage}/"
+        if stage in (2, 3):
+            subgroups = [
+                group("01-学习版", leaves(base + "01-学习版/")),
+                group("02-复习版", leaves(base + "02-复习版/")),
+            ]
+        else:
+            subgroups = [
+                group("提炼版", leaves(base + "提炼版/")),
+                group("详细版", leaves(base + "详细版/")),
+            ]
         tree.append(
             group(
                 name,
-                [
-                    leaf(base + "README.md", "学习计划"),
-                    group("提炼版", leaves(base + "提炼版/")),
-                    group("详细版", leaves(base + "详细版/")),
-                ],
+                [leaf(base + "README.md", "学习计划")] + subgroups,
             )
         )
     tree.append(
