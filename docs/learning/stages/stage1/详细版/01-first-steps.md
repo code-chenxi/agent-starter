@@ -129,38 +129,11 @@ uv add "fastapi[standard]"
 
 `uv add` 会在 `.venv` 中创建项目的虚拟环境，将 FastAPI 添加到 `pyproject.toml`，并创建 `uv.lock`，以便稍后可以安装相同的包版本。`[standard]` 是官方推荐的标准依赖，包含 `fastapi` 命令行工具，后面启动就靠它；引号不要省。
 
-### 第 3 步：新建 `main.py`，写官方最小示例
+### 第 3 步：AI Agent 技能
 
-```python
-from fastapi import FastAPI
+FastAPI 为 AI coding agent 提供了一个官方 skill。它随包一起提供，因此它的指导会与你项目中安装的 FastAPI 版本保持一致，并在你更新 FastAPI 时随之更新。
 
-app = FastAPI()
-
-
-@app.get("/")
-async def root():
-    return {"message": "Hello World"}
-```
-
-### 第 4 步：启动，浏览器验证
-
-```powershell
-uv run fastapi dev main.py
-```
-
-看到 `Uvicorn running on http://127.0.0.1:8000` 就说明服务起来了。依次打开三个地址：
-
-- http://127.0.0.1:8000 —— 应看到 `{"message":"Hello World"}`
-- http://127.0.0.1:8000/docs —— Swagger UI 交互式 API 文档（下文有官方图）
-- http://127.0.0.1:8000/redoc —— ReDoc 备选 API 文档
-
-`fastapi dev` 是开发模式，改代码会自动重启；停服务按 `Ctrl+C`。
-
-三个地址都打开了，前置准备完成，接着往下学。
-
-### 第 5 步：安装 FastAPI 技能（AI Agent 技能）
-
-官方第一步还提到给 AI 编程助手装 FastAPI 技能，装完 FastAPI 后在项目目录运行：
+在你的项目中安装 FastAPI 后，你可以使用 [Library Skills](https://library-skills.io/) 安装该 skill：
 
 ```powershell
 uvx library-skills --copy
