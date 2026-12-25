@@ -278,8 +278,6 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
     docs_root = _REPO_ROOT / "docs/learning"
     if docs_root.is_dir():
         for doc in sorted(docs_root.rglob("*.md")):
-            if "提炼版" in doc.parts or "02-复习版" in doc.parts:
-                continue
             try:
                 head = doc.read_text(encoding="utf-8", errors="ignore")[:2000]
             except OSError:
@@ -463,11 +461,11 @@ def build_workbench_html(data: WorkbenchData) -> str:
         f'<span class="today-desc" data-i18n="{key}Desc">{desc}</span></a></li>'
         for key, name, desc, path in (
             ("todayDec", "装饰器原理（0.4）", "文档 09 · @app.get 的本质",
-             "docs/learning/stages/stage0/详细版/09-decorators.md"),
+             "docs/learning/stages/stage0/09-decorators.md"),
             ("todayPyd", "Pydantic 基础（0.14）", "文档 19 · BaseModel 声明即校验",
-             "docs/learning/stages/stage0/详细版/19-pydantic.md"),
+             "docs/learning/stages/stage0/19-pydantic.md"),
             ("todayAsync", "async/await（0.8）", "文档 13 · 协程与事件循环",
-             "docs/learning/stages/stage0/详细版/13-async.md"),
+             "docs/learning/stages/stage0/13-async.md"),
         )
     )
     _, prereq = _checklist_stats()
@@ -475,13 +473,13 @@ def build_workbench_html(data: WorkbenchData) -> str:
     prereq_items = (
         ("0.4", "prereqDec", "装饰器 0.4 · 文档 09", "todayDecDesc",
          "@app.get 的本质",
-         "docs/learning/stages/stage0/详细版/09-decorators.md"),
+         "docs/learning/stages/stage0/09-decorators.md"),
         ("0.14", "prereqPyd", "Pydantic 0.14 · 文档 19", "todayPydDesc",
          "BaseModel 声明即校验",
-         "docs/learning/stages/stage0/详细版/19-pydantic.md"),
+         "docs/learning/stages/stage0/19-pydantic.md"),
         ("0.8", "prereqAsync", "async/await 0.8 · 文档 13",
          "todayAsyncDesc", "协程与事件循环",
-         "docs/learning/stages/stage0/详细版/13-async.md"),
+         "docs/learning/stages/stage0/13-async.md"),
     )
     prereq_rows = "".join(
         f'<span class="prereq-row{" is-done" if prereq[key] else ""}" '

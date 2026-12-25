@@ -46,7 +46,7 @@ nodesEl.appendChild(el)}
 apply()}
 function select(n){selected=n;document.getElementById('panel').style.display='block';
 document.getElementById('p-title').textContent=n.label+(n.star?' · '+MM[mlang].required:'');
-document.getElementById('p-desc').textContent=n.desc||(n.star?'12 周计划必学项，点开看01-学习版材料。':'点开看01-学习版材料与示例。');
+document.getElementById('p-desc').textContent=n.desc||(n.star?'12 周计划必学项，点开看学习材料。':'点开看学习材料与示例。');
 const a=document.getElementById('p-link');if(n.link){a.href=n.link;a.style.display='inline-block'}else a.style.display='none';render()}
 function apply(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;drawMinimap()}
 function fit(){const{vis}=layout();const w=canvas.clientWidth,h=canvas.clientHeight;
