@@ -600,7 +600,9 @@ class _Renderer:
         out: list[str] = []
         pos = 0
         pattern = re.compile(
-            r"(`+)(.+?)\1"  # code span
+            # linked image [![alt](src)](href) -- inline icon links
+            r"\[!\[([^\]]*)\]\(([^)\s]+)\)\]\(([^)\s]+)\)"
+            r"|(`+)(.+?)\4"  # code span
             r"|!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)"  # image
             r"|\[([^\]]+)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)"  # link
             r"|\*\*([^*]+)\*\*"  # bold
@@ -610,13 +612,25 @@ class _Renderer:
         )
         for match in pattern.finditer(text):
             out.append(_escape_text(text[pos:match.start()]))
-            if match.group(2) is not None:
-                out.append(f"<code>{html.escape(match.group(2))}</code>")
-            elif match.group(4) is not None:
-                src = html.escape(self.resolve(match.group(4)), quote=True)
-                alt = html.escape(match.group(3), quote=True)
+            if match.group(3) is not None:
+                src = html.escape(self.resolve(match.group(2)), quote=True)
+                alt = html.escape(match.group(1), quote=True)
+                href = html.escape(self.resolve(match.group(3)), quote=True)
+                ext = ' target="_blank" rel="noreferrer"' if (
+                    match.group(3).startswith("http")
+                ) else ""
+                out.append(
+                    f'<a href="{href}"{ext} aria-label="{alt}">'
+                    f'<img class="inline-icon" src="{src}" alt="{alt}">'
+                    "</a>"
+                )
+            elif match.group(5) is not None:
+                out.append(f"<code>{html.escape(match.group(5))}</code>")
+            elif match.group(7) is not None:
+                src = html.escape(self.resolve(match.group(7)), quote=True)
+                alt = html.escape(match.group(6), quote=True)
                 dims = ""
-                target = match.group(4)
+                target = match.group(7)
                 if not re.match(r"^[a-z][a-z0-9+.-]*://", target):
                     joined = PurePosixPath(
                         PurePosixPath(self.source).parent,
@@ -632,7 +646,7 @@ class _Renderer:
                     size = _image_size(_REPO_ROOT.joinpath(*parts))
                     if size:
                         dims = f' width="{size[0]}" height="{size[1]}"'
-                caption = match.group(3).strip()
+                caption = match.group(6).strip()
                 if caption in ("", "官方示意图", "示意图", "图片"):
                     stem = PurePosixPath(
                         unquote(target.partition("#")[0])
@@ -648,21 +662,21 @@ class _Renderer:
                     f'<span class="fig-caption">'
                     f"{html.escape(caption)}</span></span>"
                 )
-            elif match.group(6) is not None:
-                href = html.escape(self.resolve(match.group(6)), quote=True)
-                label = self.inline(match.group(5))
+            elif match.group(9) is not None:
+                href = html.escape(self.resolve(match.group(9)), quote=True)
+                label = self.inline(match.group(8))
                 ext = ' target="_blank" rel="noreferrer"' if (
-                    match.group(6).startswith("http")
+                    match.group(9).startswith("http")
                 ) else ""
                 out.append(f'<a href="{href}"{ext}>{label}</a>')
-            elif match.group(7) is not None:
-                out.append(f"<strong>{self.inline(match.group(7))}</strong>")
-            elif match.group(8) is not None:
-                out.append(f"<em>{self.inline(match.group(8))}</em>")
-            elif match.group(9) is not None:
-                out.append(f"<del>{self.inline(match.group(9))}</del>")
             elif match.group(10) is not None:
-                url = html.escape(match.group(10), quote=True)
+                out.append(f"<strong>{self.inline(match.group(10))}</strong>")
+            elif match.group(11) is not None:
+                out.append(f"<em>{self.inline(match.group(11))}</em>")
+            elif match.group(12) is not None:
+                out.append(f"<del>{self.inline(match.group(12))}</del>")
+            elif match.group(13) is not None:
+                url = html.escape(match.group(13), quote=True)
                 out.append(
                     f'<a class="ext-link" href="{url}" target="_blank" '
                     f'rel="noreferrer" title="{url}" '
@@ -1823,6 +1837,9 @@ article blockquote .content-tabs{margin-bottom:6px}
 article li>.content-tabs{margin:8px 0 10px}
 article img{max-width:100%;height:auto;border-radius:10px;
 border:1px solid var(--border);display:block;margin:0 auto;cursor:zoom-in}
+article img.inline-icon{display:inline-block;height:1.45em;width:auto;
+vertical-align:-0.38em;border:none;border-radius:5px;margin:0 1px;
+cursor:pointer}
 .img-lightbox{position:fixed;inset:0;z-index:200;display:none;
 align-items:center;justify-content:center;background:rgba(0,0,0,.82);
 cursor:zoom-out;padding:24px}
@@ -2366,7 +2383,7 @@ lightbox.className='img-lightbox';
 lightbox.innerHTML='<img alt="">';
 document.body.appendChild(lightbox);
 lightbox.onclick=function(){lightbox.classList.remove('open');};
-document.querySelectorAll('article img').forEach(function(img){
+document.querySelectorAll('article img:not(.inline-icon)').forEach(function(img){
   img.addEventListener('click',function(){
     lightbox.querySelector('img').src=img.currentSrc||img.src;
     lightbox.querySelector('img').alt=img.alt||'';
