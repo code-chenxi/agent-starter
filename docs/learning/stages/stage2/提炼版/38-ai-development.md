@@ -1,45 +1,80 @@
-# AI 辅助开发（清单 阶段2 38-ai-development）
+# AI 辅助开发
 
-官方：https://fastapi.tiangolo.com/advanced/ai-development/
-示例：`examples/stage2/38_ai_development.py`（本地生成上下文摘要，未调用任何大模型）
+清单：[阶段2 38-ai-development](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 一句话
-**类型、文档、OpenAPI 写得越规范，AI 工具读懂你项目的成本越低，生成的客户端/测试/代码越准。**
+官方链接：https://fastapi.tiangolo.com/zh/ai-development/（MIT 许可）
 
-## 要点
-- AI 辅助开发的地基是机器可读契约：**OpenAPI schema、类型注解、字段描述与示例**，正是前面各节的产物。
-- 把 `/openapi.json` 或精简摘要喂给 AI，让它生成客户端调用、测试用例、接口文档，再人工审查。
-- 字段 `description`/`examples`、接口 `summary`/`operation_id` 写清，AI 不用猜语义（示例已演示）。
-- **AI 生成代码必须审查与测试**：它会编造不存在的字段/参数，契约越明确编造空间越小。
-- 密钥、内部地址等敏感信息不要喂给外部 AI 工具；schema 本身也要评估是否含敏感路径。
+## 本节目标
 
-## 和本项目对照
-本项目本身就是 Agent 应用，又用 AI 辅助开发——两边都吃契约质量。给 /agent 写清 summary、operation_id、字段示例后，让 AI 生成调用方代码与测试会准得多。示例只生成上下文摘要并打印，没有调用任何大模型。
+- 能列出契约质量清单并自查本项目
+- 知道 schema 全量与精简摘要的取舍
+- 能说清生成代码的审查四步与敏感边界
 
-## 最小骨架
-```python
-class AgentIn(BaseModel):
-    text: str = Field(description="用户输入", examples=["calc 1+1"])
+FastAPI 的 Python 包内附带官方的 **智能体技能（agent skill）**，为你的项目中安装的版本提供指导。
 
-@app.post("/agent", summary="运行 Agent", operation_id="run_agent")
-def run_agent(body: AgentIn):
-    """把自然语言交给 mock 模型，返回工具调用结果。"""
-    ...
+### 安装技能 { #install-the-skill }
+
+[安装 FastAPI](https://fastapi.tiangolo.com/zh/tutorial/index/#install-fastapi) 后，在项目目录中运行 [Library Skills](https://library-skills.io/use/)：
+
+```bash
+uvx library-skills
 ```
 
-## 易错提醒
-- AI 生成的代码先跑测试再用，字段/参数逐个对 schema 核对。
-- 不要把真密钥、生产地址贴进提示词。
+选择 FastAPI 技能，并为 Codex 和大多数智能体选择 `.agents/skills`，或为 Claude Code 选择 `.claude/skills`。你也可以同时选择两者。
 
-## 自测
-1. AI 辅助开发的地基是什么？
-2. 哪些写法能减少 AI 编造？
-3. 生成代码上线前必须做什么？
+之后，你的智能体在处理 FastAPI 代码时就能自动使用该技能。
 
-<details><summary>答案</summary>
+#### 非交互式安装 { #install-without-prompts }
 
-1. 机器可读契约：OpenAPI schema、类型注解、描述与示例。
-2. 写清 description/examples/summary/operation_id 与完整类型。
-3. 人工审查并跑测试，对 schema 核对字段参数。
+对于智能体和脚本，可以使用以下命令，无需交互式提示即可选择 FastAPI 技能：
 
-</details>
+```bash
+uvx library-skills install --skill fastapi --yes
+```
+
+对于 Claude Code，添加 `--claude`，将技能同时安装到 `.claude/skills`：
+
+```bash
+uvx library-skills install --skill fastapi --yes --claude
+```
+
+### 配置应用 { #configure-your-app }
+
+在 `pyproject.toml` 中配置[应用入口点](https://fastapi.tiangolo.com/zh/fastapi-cli/#configure-the-app-entrypoint-in-pyproject-toml)，以便 FastAPI 工具找到你的应用：
+
+```toml
+[tool.fastapi]
+entrypoint = "main:app"
+```
+
+请使用你的应用的模块名和变量名。这里，`main:app` 指的是 `main.py` 中的 `app` 对象。
+
+### 运行应用 { #run-your-app }
+
+使用 [FastAPI CLI](https://fastapi.tiangolo.com/zh/fastapi-cli/) 进行本地开发：
+
+```bash
+uv run fastapi dev
+```
+
+在生产环境中，使用 `uv run fastapi run`。
+
+### 生成 SDK { #generate-an-sdk }
+
+有关前端和 API 客户端开发，请参阅[生成 SDK](https://fastapi.tiangolo.com/zh/advanced/generate-clients/)。
+
+### 部署应用 { #deploy-your-app }
+
+要部署到 FastAPI 团队提供的官方托管部署平台 [FastAPI Cloud](https://fastapi.tiangolo.com/zh/deployment/fastapicloud/)，请运行：
+
+```bash
+uv run fastapi deploy
+```
+
+你也可以[手动部署](https://fastapi.tiangolo.com/zh/deployment/manually/)到其他云服务提供商或你自己的服务器。
+
+### 智能体插件 { #agent-plugins }
+
+[适用于 Codex 和 Claude Code 的 FastAPI Cloud 插件](https://fastapicloud.com/docs/other-resources/coding-agent-plugins/)包含创建项目以及使用依赖项附带的库技能的指导。即使你不使用 FastAPI Cloud，这些插件也很有用。
+
+它们还涵盖 FastAPI Cloud 部署、日志和环境变量。
