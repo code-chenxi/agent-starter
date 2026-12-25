@@ -1030,9 +1030,15 @@ class _Renderer:
         legend = re.sub(
             r"^<div\b", '<div class="annot-legend"', legend, count=1
         )
+        title_match = re.search(
+            r'data-legend-title="([^"]+)"', raw
+        )
+        title = (
+            title_match.group(1) if title_match else "这些命令的作用"
+        )
         folded = (
             '<details class="fold-quote annot-fold">'
-            "<summary>这些命令的作用</summary>"
+            f"<summary>{html.escape(title)}</summary>"
             f"{legend}</details>"
         )
         return raw[:s] + raw[e:], folded
