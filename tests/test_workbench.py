@@ -370,21 +370,22 @@ def test_hl_lines_fence_and_official_headings_reach_toc() -> None:
     assert any(text == "标注图" for _, text, _ in renderer.toc)
 
 
-def test_section_goals_render_as_own_card() -> None:
+def test_section_goals_render_as_fold_quote() -> None:
     from pathlib import Path
 
-    from app.workbench.docs_render import _DOC_CSS, _Renderer
+    from app.workbench.docs_render import _Renderer
 
     renderer = _Renderer(Path("docs/learning/README.md"))
     body = renderer.render(
         "## 本节目标\n\n- 目标一\n- 目标二\n\n官方正文。\n\n## 下一节\n"
     )
-    assert '<section class="goals-card"><h2 id="本节目标">本节目标</h2>' in body
-    assert "<li>目标二</li></ul></section>" in body
-    assert body.index("</section>") < body.index("<p>官方正文。</p>")
+    assert (
+        '<details class="fold-quote goals-fold">'
+        '<summary id="本节目标">本节目标</summary>'
+    ) in body
+    assert "<li>目标二</li></ul></details>" in body
+    assert body.index("</details>") < body.index("<p>官方正文。</p>")
     assert (2, "本节目标", "本节目标") in renderer.toc
-    assert ".goals-card{" in _DOC_CSS
-    assert "color-mix(in srgb,var(--accent)" in _DOC_CSS
 
 
 def test_doc_code_blocks_use_jetbrains_mono_stack() -> None:
