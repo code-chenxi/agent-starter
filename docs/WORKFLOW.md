@@ -16,6 +16,36 @@
 
 Starting in Week 2, each acceptance task in the 12-week plan follows this workflow. Week 1 was pushed directly to `main`, and its Issue and commit links have been backfilled.
 
+## Tags and Releases (proactive, fixed 2026-12-25)
+
+Do not wait to be asked: when accumulated changes are roughly enough
+for a milestone, cut a tag and a GitHub Release on your own
+initiative. "Roughly enough" means any of:
+
+- a stage or milestone is complete (materials, a learning stage, a
+  planned batch);
+- a coherent user-visible batch has landed on `main` — e.g. a docs
+  restructure, new tool documents, or a rendering overhaul — rather
+  than a single small fix;
+- enough smaller changes have piled up since the last release that
+  the release notes would read as a real changelog, not one line.
+
+Rules:
+
+- Not every PR gets a release; small fixes ride along into the next
+  one. When in doubt and the batch is coherent, release — roughly
+  enough is enough.
+- Tag from `main` only, after the merge to `main` and the Pages
+  deployment have succeeded. Never tag `dev`.
+- Version bump: minor (`v0.14.0`) for a feature/content batch, patch
+  (`v0.13.1`) for a fix-only batch, major only on a deliberate
+  decision. Stage-material tags keep the `stageN-vX.Y.Z` form.
+- Release notes list the real changes since the previous tag,
+  grouped by theme, plus the verification result (tests / Pages).
+  Never invent changes or numbers.
+- After releasing, say so in the report (tag, title, what it covers)
+  so it is visible without being asked.
+
 ## Five Steps per Task
 
 1. **Create an Issue**: Include the event ID in the title, for example `[W02-T01] Toggle between mock and real models`, and write acceptance criteria in the body. Backfill the Issue number in the workspace event.
