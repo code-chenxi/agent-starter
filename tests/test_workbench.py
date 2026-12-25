@@ -968,6 +968,7 @@ def test_search_keys_reading_time_and_checklist_sync() -> None:
         _DOC_CSS,
         _DOC_JS,
         _Renderer,
+        _created_dates,
         _reading_stats,
     )
 
@@ -994,6 +995,12 @@ def test_search_keys_reading_time_and_checklist_sync() -> None:
     assert _reading_stats("你" * 800) == (800, 2)
     assert _reading_stats("```python\n" + "x " * 500 + "\n```") == (0, 1)
     assert "readingMeta" in _CHROME_STRINGS["zh"]
+    assert "{c}" in _CHROME_STRINGS["zh"]["readingMeta"]
+    # Created date = first commit (renames carry it); tools doc is new.
+    dates = _created_dates()
+    if dates:  # git history present (CI build uses fetch-depth: 0)
+        assert dates["docs/learning/tools/01-uv-install.md"] == "2026-12-25"
+        assert all(len(v) == 10 for v in dates.values())
     assert "data-i18n-tpl" in _DOC_JS
     # Checklist sync: 123 stable unique keys, localStorage only.
     items = _checklist_items()
