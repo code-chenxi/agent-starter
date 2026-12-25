@@ -1,6 +1,6 @@
 # 请求体多参数
 
-清单：[阶段1 08-body-multiple-params](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 08-body-multiple-params](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/body-multiple-params/（MIT 许可）
 

@@ -1355,7 +1355,7 @@ _CHROME_STRINGS = {
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
         "backCode": "返回代码运行区", "codeList": "文件列表", "learningDoc": "学习文档",
         "runAll": "运行全部", "codeCells": "{a} 个 cell",
-        "stage0": "阶段 0 · 前置基础", "stage1": "阶段 1 · 官方教程",
+        "stage0": "阶段 0 · 前置基础", "stage1": "阶段 1 · 教程-用户指南",
         "stage2": "阶段 2 · 进阶主题", "stage3": "阶段 3 · 部署",
         "stage4": "阶段 4 · 配套知识",
     },
@@ -3200,7 +3200,7 @@ def _build_nav_tree(
     tree.append(group("工具", leaves("docs/learning/tools/")))
     stage_names = {
         0: "阶段 0 前置基础",
-        1: "阶段 1 官方教程",
+        1: "阶段 1 教程-用户指南",
         2: "阶段 2 进阶主题",
         3: "阶段 3 部署",
         4: "阶段 4 配套知识",
@@ -3208,12 +3208,18 @@ def _build_nav_tree(
     for stage, name in stage_names.items():
         base = f"docs/learning/stages/stage{stage}/"
         # Docs sit flat beside the stage README (学习计划); no
-        # version subgroups.  Stage 1 nests 01-50 under the
-        # 教程-用户指南 parent (00-tutorial itself), with 00-async
-        # as its sibling.
+        # version subgroups.  Stage 1 is one flat list under
+        # "阶段 1 教程-用户指南": 学习计划, 00-async, 01-50 all
+        # together; the group title itself links to the standalone
+        # 00-tutorial doc.
         if stage == 1:
             tutorial_rel = base + "00-tutorial.md"
-            tutorial_children = [
+            tutorial_path = by_rel.get(tutorial_rel)
+            children = [
+                leaf(base + "README.md", "学习计划"),
+                leaf(base + "00-async.md"),
+            ]
+            children += [
                 node
                 for rel in sorted(by_rel)
                 if rel.startswith(base)
@@ -3222,24 +3228,19 @@ def _build_nav_tree(
                 for node in [leaf(rel)]
                 if node
             ]
-            tutorial_path = by_rel.get(tutorial_rel)
-            tutorial = None
             if tutorial_path is not None:
                 included.add(tutorial_rel)
-                tutorial = _NavNode(
-                    "教程-用户指南",
+                tree.append(_NavNode(
+                    name,
                     doc_page_relpath(tutorial_rel),
-                    children=tutorial_children,
+                    children=[c for c in children if c],
                     title=titles[tutorial_path],
-                )
-            children = [
-                leaf(base + "README.md", "学习计划"),
-                leaf(base + "00-async.md"),
-                tutorial,
-            ]
-        else:
-            children = [leaf(base + "README.md", "学习计划")]
-            children += leaves(base)
+                ))
+            else:
+                tree.append(group(name, children))
+            continue
+        children = [leaf(base + "README.md", "学习计划")]
+        children += leaves(base)
         tree.append(group(name, children))
     tree.append(
         group(
@@ -3274,8 +3275,8 @@ def _nav_html(tree: list[_NavNode], current_page: str, up: str) -> str:
         opened = " open" if node.contains(current_page) else ""
         children = "".join(render(child) for child in node.children)
         if node.page is not None:
-            # Parent doc (e.g. 教程-用户指南): the summary label links
-            # to the doc itself; the disclosure arrow toggles 01-50.
+            # Parent doc (e.g. 阶段 1 教程-用户指南): the summary
+            # label links to the doc itself; arrow toggles children.
             active = node.page == current_page
             cls = ' class="active" aria-current="page"' if active else ""
             label = (

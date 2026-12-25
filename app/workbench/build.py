@@ -75,7 +75,7 @@ def _asset_version(name: str) -> str:
     except OSError:
         return "0"
     return digest[:10]
-_STAGE_NAMES = ["阶段 0 · 前置基础", "阶段 1 · 官方教程", "阶段 2 · 进阶主题",
+_STAGE_NAMES = ["阶段 0 · 前置基础", "阶段 1 · 教程-用户指南", "阶段 2 · 进阶主题",
                 "阶段 3 · 部署", "阶段 4 · 配套知识"]
 
 
@@ -497,7 +497,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
         (item for item in prereq_items if not prereq[item[0]]), None
     )
     if next_prereq is None:
-        next_i18n, next_label = "entryStage1", "阶段 1 · 官方教程"
+        next_i18n, next_label = "entryStage1", "阶段 1 · 教程-用户指南"
         next_href = _doc_url("docs/learning/stages/stage1/README.md")
     else:
         next_i18n, next_label = next_prereq[1], next_prereq[2]

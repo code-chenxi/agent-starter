@@ -1,6 +1,6 @@
 # 子依赖⭐
 
-清单：[阶段1 30-dependencies-sub-dependencies](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 30-dependencies-sub-dependencies](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/sub-dependencies/（MIT 许可）
 

@@ -1,6 +1,6 @@
 # 测试：用 TestClient 锁住接口行为 ⭐
 
-清单：[阶段1 49-testing](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 49-testing](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/testing/（MIT 许可）
 

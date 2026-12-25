@@ -1,6 +1,6 @@
 # 嵌套模型 ⭐
 
-清单：[阶段1 10-body-nested-models](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 10-body-nested-models](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/body-nested-models/（MIT 许可）
 
