@@ -14,7 +14,11 @@
 
 <details><summary>点击展开核心要点速览</summary>
 
-
+- 写法：`@asynccontextmanager` 包一个 async 函数，**`yield` 之前是启动逻辑，之后是关闭逻辑**，传给 `FastAPI(lifespan=...)`。
+- 资源挂 `app.state.xxx`，接口里用 `request.app.state.xxx` 取；不要用全局变量硬扛（测试时难替换）。
+- **旧的 `@app.on_event("startup")` 已弃用**，新代码一律 lifespan。
+- 启动逻辑失败（连不上数据库）应用就不该起来——让异常往外抛，别吞掉假装健康。
+- **TestClient 只有进 `with` 才触发 lifespan**，裸 `TestClient(app)` 不跑启动逻辑（详见 24-testing-lifespan）。
 
 </details>
 
@@ -143,6 +147,40 @@ async def predict(x: float):
 ### 技术细节 { #technical-details }
 
 应用的启动和关闭是 [ASGI 生命周期协议](https://asgi.readthedocs.io/en/latest/specs/lifespan.html)的一部分。你还可以进一步了解 [Starlette 中的生命周期处理函数](https://starlette.dev/lifespan/)。
+
+## 标注图
+
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+@asynccontextmanager<br>
+async def <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">lifespan</span>(<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">app</span>: FastAPI):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;app.state.llm = make_client()&nbsp;&nbsp; # 启动<br>
+&nbsp;&nbsp;&nbsp;&nbsp;yield<br>
+&nbsp;&nbsp;&nbsp;&nbsp;await app.state.llm.aclose()&nbsp;&nbsp;&nbsp;&nbsp;# 关闭<br>
+<br>
+app = FastAPI(lifespan=lifespan)
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">旧的 `@app.on_event(&quot;startup&quot;)` 已弃用</b>：，新代码一律 lifespan。</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">TestClient 只有进 `with` 才触发 lifespan</b>：，裸 `TestClient(app)` 不跑启动逻辑（详见 24-testing-lifespan）。</span></div>
+</div>
+</div>
+
+## 一问一答
+
+**问**：为什么模型客户端不该在每个请求里新建？
+2. lifespan 里 yield 之后的代码什么时候执行？
+3. 测试时接口报 `app.state` 没有某属性，先怀疑什么？
+
+<details><summary>看答案</summary>
+1. 每次新建等于每次重新建连/握手，无连接池复用，慢且容易耗尽连接。
+2. 应用关闭时（服务器停机或 TestClient 退出 with）。
+3. 测试没用 `with TestClient(app)`，lifespan 没跑，资源没建。
+</details>
+
+## 项目对照（agent-starter）
+
+第 2 周接真模型后，httpx 异步客户端应该在 lifespan 里建一个全局复用（连接池复用、统一超时），而不是 `/agent` 每次请求新建。工具注册表、提示词模板这类启动加载一次的东西也放这里。本项目现在 mock 模式无外部连接，所以还没用上——接真 API 时第一件事就是加 lifespan。
 
 ## 动手任务
 
