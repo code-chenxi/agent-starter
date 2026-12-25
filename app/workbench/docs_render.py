@@ -3212,8 +3212,17 @@ def _build_nav_tree(
         # clickable group title: "阶段 1 教程-用户指南" links to the
         # standalone 00-tutorial doc (学习计划, 00-async, 01-50
         # together), "阶段 2 高级用户指南" links to the standalone
-        # 00-advanced doc (学习计划, 01-38 together).
+        # 00-advanced doc (学习计划, 01-35 together).  Stage 2 docs
+        # 36-38 are pulled out as their own clickable top-level
+        # titles right after the stage 2 group: FastAPI CLI,
+        # 编辑器支持, 使用 AI 开发.
         overview = {1: "00-tutorial.md", 2: "00-advanced.md"}.get(stage)
+        standalone = [
+            ("36-fastapi-cli.md", "FastAPI CLI"),
+            ("37-editor-support.md", "编辑器支持"),
+            ("38-ai-development.md", "使用 AI 开发"),
+        ] if stage == 2 else []
+        standalone_files = {f for f, _ in standalone}
         if overview is not None:
             overview_rel = base + overview
             overview_path = by_rel.get(overview_rel)
@@ -3225,6 +3234,7 @@ def _build_nav_tree(
                 for rel in sorted(by_rel)
                 if rel.startswith(base)
                 and "/" not in rel[len(base):]
+                and rel[len(base):] not in standalone_files
                 and re.match(r"(?:0[1-9]|[1-4]\d|50)-", rel[len(base):])
                 for node in [leaf(rel)]
                 if node
@@ -3239,6 +3249,16 @@ def _build_nav_tree(
                 ))
             else:
                 tree.append(group(name, children))
+            for filename, label in standalone:
+                rel = base + filename
+                path = by_rel.get(rel)
+                if path is not None:
+                    included.add(rel)
+                    tree.append(_NavNode(
+                        label,
+                        doc_page_relpath(rel),
+                        title=titles[path],
+                    ))
             continue
         children = [leaf(base + "README.md", "学习计划")]
         children += leaves(base)
