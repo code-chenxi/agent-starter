@@ -1,6 +1,6 @@
 # 静态文件：挂载图片、CSS 与上传目录
 
-清单：[阶段1 48-static-files](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 48-static-files](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/static-files/（MIT 许可）
 

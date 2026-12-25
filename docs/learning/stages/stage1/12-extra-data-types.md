@@ -1,6 +1,6 @@
 # 额外数据类型
 
-清单：[阶段1 12-extra-data-types](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 12-extra-data-types](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/extra-data-types/（MIT 许可）
 

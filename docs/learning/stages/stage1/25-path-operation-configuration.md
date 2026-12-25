@@ -1,6 +1,6 @@
 # 路径操作配置
 
-清单：[阶段1 25-path-operation-configuration](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 25-path-operation-configuration](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/path-operation-configuration/（MIT 许可）
 

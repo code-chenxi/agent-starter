@@ -1,6 +1,6 @@
 # JSON 编码器 jsonable_encoder
 
-清单：[阶段1 26-encoder](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 26-encoder](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/encoder/（MIT 许可）
 

@@ -1,6 +1,6 @@
 # CORS 跨域：让浏览器前端能调你的 API
 
-清单：[阶段1 40-cors](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 40-cors](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/cors/（MIT 许可）
 
