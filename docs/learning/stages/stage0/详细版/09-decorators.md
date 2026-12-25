@@ -1,6 +1,6 @@
-# 阶段 0-09 详细版：装饰器原理（清单 0.4）
+# 阶段 0-09 01-学习版：装饰器原理（清单 0.4）
 
-提炼版见 `../提炼版/09-decorators.md`。配套代码：`examples/stage0/09_decorators.py`。讲解与例子均为自写。
+02-复习版见 `../提炼版/09-decorators.md`。配套代码：`examples/stage0/09_decorators.py`。讲解与例子均为自写。
 
 ## 前提：函数是一等公民
 

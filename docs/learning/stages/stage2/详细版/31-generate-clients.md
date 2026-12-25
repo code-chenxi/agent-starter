@@ -12,7 +12,7 @@
 - 通用：OpenAPI Generator 支持多语言。
 流程：启动服务或导出 openapi.json → 生成器读取 → 产出代码包 → 调用方像调本地函数一样调接口。CI 里可加一步：schema 变更时重新生成并跑调用方测试，契约漂移立刻可见。
 
-**本机现状**：未装任何生成器。示例导出 schema、打印 operation_id，并手写一个等价迷你客户端（方法名来自 operation_id、入参出参用 Pydantic 模型）演示生成物的形态；没有真运行生成工具。真生成时按提炼版命令装工具跑即可。
+**本机现状**：未装任何生成器。示例导出 schema、打印 operation_id，并手写一个等价迷你客户端（方法名来自 operation_id、入参出参用 Pydantic 模型）演示生成物的形态；没有真运行生成工具。真生成时按02-复习版命令装工具跑即可。
 
 ## 3. schema 质量决定生成质量
 - **operation_id**：生成方法名。缺省规则拼路径与方法，可能长且重名；显式写 `operation_id="run_agent"` 最稳，或用 FastAPI 的 generate_unique_id_function 统一规则。

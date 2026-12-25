@@ -1,6 +1,6 @@
-# 阶段 0-07 详细版：类型注解（清单 0.2）
+# 阶段 0-07 01-学习版：类型注解（清单 0.2）
 
-提炼版见 `../提炼版/07-type-annotations.md`。配套代码：`examples/stage0/07_type_annotations.py`。讲解与例子均为自写。
+02-复习版见 `../提炼版/07-type-annotations.md`。配套代码：`examples/stage0/07_type_annotations.py`。讲解与例子均为自写。
 
 ## 注解长什么样
 

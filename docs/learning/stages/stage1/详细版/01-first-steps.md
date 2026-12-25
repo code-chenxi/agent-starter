@@ -12,20 +12,6 @@
 - 能在浏览器查看 `/`、`/docs`、`/redoc` 并知道各自是什么
 - 知道返回值自动转 JSON
 
-## 核心要点速览
-
-<details><summary>点击展开核心要点速览</summary>
-
-- **`app = FastAPI()` 是应用实例**，所有路由都挂在它上面；uvicorn 启动时找的就是这个变量（`uvicorn app:app` 前一个是模块、后一个是变量名）。
-- **`@app.get("/health")` 是路径操作装饰器**：get/post/put/delete 对应 HTTP 方法，括号里是路径；被装饰的函数叫路径操作函数。
-- **返回 dict/list/str/int 都会自动转 JSON**，不用自己 json.dumps，也不用设 Content-Type。
-- **装饰器在导入时就完成注册**：函数定义处执行 `@app.get(...)` 即把路由登记进 app，请求来了按路径+方法匹配。
-- **同一路径不同方法可以各写一个函数**，如 GET /items 查、POST /items 建，互不干扰。
-- **启动命令 `uvicorn app:app --reload`**：--reload 改代码自动重启，只适合开发；本仓库示例用 TestClient，不起真服务器。
-- **和 Spring 对照**：`@app.get` ≈ `@GetMapping`，返回 dict ≈ 返回对象被 Jackson 序列化，uvicorn ≈ 内嵌 Tomcat。
-
-</details>
-
 ## 安装与环境准备
 
 这一节全部按官方文档来，先在自己电脑上把 FastAPI 装好、跑起来，再看后面的讲解。官方教程用 `uv` 管理项目和依赖（[官方安装说明](https://fastapi.tiangolo.com/zh/tutorial/#install-fastapi)），下面就按 uv 路线走。
@@ -112,24 +98,6 @@ uv add "fastapi[standard]"
 
 `uv add` 会在 `.venv` 中创建项目的虚拟环境，将 FastAPI 添加到 `pyproject.toml`，并创建 `uv.lock`，以便稍后可以安装相同的包版本。`[standard]` 是官方推荐的标准依赖，包含 `fastapi` 命令行工具，后面启动就靠它；引号不要省。
 
-<div class="code-annot" style="margin:0 0 18px;text-align:center">
-<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
-<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">uv init</span> <span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">awesome-project</span> <span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(249,115,22,.16);color:#f97316">--bare</span><br>
-<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">cd</span> <span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">awesome-project</span><br>
-<span style="border:2.5px dashed #ec4899;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(236,72,153,.16);color:#ec4899">uv add "fastapi[standard]"</span>
-</div>
-<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">uv init</b>：创建一个新的 Python 项目。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">awesome-project</b>：在一个使用此名称的新目录中创建项目。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #f97316;border-radius:5px;margin-top:4px;background:rgba(249,115,22,.25)"></span><span><b style="color:#f97316">--bare</b>：只创建最小的 <code>pyproject.toml</code> 文件，不生成示例 <code>main.py</code>、<code>README.md</code> 或其他文件。你将在本教程的后续步骤中自己创建应用程序文件。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">cd awesome-project</b>：会在添加 FastAPI 之前进入新的项目目录。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">uv</b>：会使用系统中已安装的兼容 Python 版本，或者在需要时下载一个。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #ec4899;border-radius:5px;margin-top:4px;background:rgba(236,72,153,.25)"></span><span><b style="color:#ec4899">uv add</b>：会选择 FastAPI 以及 FastAPI 依赖的所有包的兼容版本。它会把确切版本记录到 <code>uv.lock</code> 中，从而可以稍后在另一台计算机上或部署应用程序时安装相同的包版本。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #ec4899;border-radius:5px;margin-top:4px;background:rgba(236,72,153,.25)"></span><span><b style="color:#ec4899">锁定项目依赖项</b>：创建或更新此文件称为<a href="https://docs.astral.sh/uv/concepts/projects/sync/"><b>锁定</b>项目依赖项</a>。当你添加包时，<code>uv</code> 会自动执行此操作。</span></div>
-</div>
-</div>
-
-
 ### 第 3 步：AI Agent 技能
 
 FastAPI 为 AI coding agent 提供了一个官方 skill。它随包一起提供，因此它的指导会与你项目中安装的 FastAPI 版本保持一致，并在你更新 FastAPI 时随之更新。
@@ -140,19 +108,6 @@ FastAPI 为 AI coding agent 提供了一个官方 skill。它随包一起提供�
 uvx library-skills --copy
 Test-Path .agents\skills\fastapi
 ```
-
-<div class="code-annot" style="margin:0 0 18px;text-align:center">
-<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
-<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">uvx</span> <span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">library-skills</span> <span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(249,115,22,.16);color:#f97316">--copy</span><br>
-<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">Test-Path .agents\skills\fastapi</span>
-</div>
-<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">uvx</b>：uv 临时运行工具的命令，不用先把工具装进项目。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">library-skills</b>：安装技能的工具，把 FastAPI 技能装到项目里给 AI 编程助手用。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #f97316;border-radius:5px;margin-top:4px;background:rgba(249,115,22,.25)"></span><span><b style="color:#f97316">--copy</b>：Windows 关键：默认符号链接常因权限失败，--copy 直接复制文件绕开。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">Test-Path .agents\skills\fastapi</b>：验证技能目录在不在，返回 True 说明装好了。</span></div>
-</div>
-</div>
 
 详细排障见参考文档：[FastAPI 技能安装与排障（Windows）](https://code-chenxi.github.io/agent-starter/docs/learning/reference/windows-fastapi-setup/02-fastapi-skills-install-troubleshoot-windows.html)。
 
@@ -171,48 +126,6 @@ async def root():
 ```
 
 将其复制到 `main.py` 文件中。
-
-<div class="code-annot" style="margin:0 0 18px;text-align:center">
-<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
-from fastapi import <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">FastAPI</span><br>
-<br>
-<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">app = FastAPI()</span><br>
-<br>
-<br>
-<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">@app.get("/")</span><br>
-<span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(249,115,22,.16);color:#f97316">async def root</span>():<br>
-&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #ec4899;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(236,72,153,.16);color:#ec4899">return {"message": "Hello World"}</span>
-</div>
-<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">from fastapi import FastAPI</b>：从 fastapi 包导入 FastAPI 类，后面创建应用要用它。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">app = FastAPI()</b>：创建应用实例，所有路由都挂在它上面，启动命令找的也是这个变量。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">@app.get("/")</b>：路径操作装饰器：把下面的函数注册成 GET / 接口，约等于 Spring 的 @GetMapping。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #f97316;border-radius:5px;margin-top:4px;background:rgba(249,115,22,.25)"></span><span><b style="color:#f97316">async def root</b>：路径操作函数，请求进来时执行它；函数名随便起，不决定路径。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #ec4899;border-radius:5px;margin-top:4px;background:rgba(236,72,153,.25)"></span><span><b style="color:#ec4899">return dict</b>：返回的 dict 自动转成 JSON 响应，不用自己序列化。</span></div>
-</div>
-<div>图：新建 main.py，写官方最小示例</div>
-</div>
-
-<div class="project-tree" style="margin:0 0 8px;text-align:center">
-<div style="display:inline-block;text-align:left;max-width:100%;width:560px;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.08)">
-<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--code-bg);border-bottom:1px solid var(--border)">
-<span style="width:12px;height:12px;border-radius:50%;background:#ef4444"></span><span style="width:12px;height:12px;border-radius:50%;background:#f59e0b"></span><span style="width:12px;height:12px;border-radius:50%;background:#22c55e"></span>
-<span style="margin-left:6px;font-family:var(--font-code);font-size:13.5px;font-weight:700;color:var(--text)">awesome-project/</span>
-<span style="margin-left:auto;font-size:12px;color:var(--muted)">项目根目录</span>
-</div>
-<div style="padding:12px 16px;font-family:var(--font-code);font-size:13.5px;line-height:1.7;overflow-x:auto">
-<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">├─ </span><span style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:18px;padding:0 4px;border-radius:5px;background:rgba(59,130,246,.18);color:#3b82f6;font-size:10px;font-weight:700;letter-spacing:.02em">Py</span><span style="font-weight:500;color:var(--text)">main.py</span><span style="margin-left:auto;flex:none;font-size:12px;color:#22c55e;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">你写的</span></div>
-<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">├─ </span><span style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:18px;padding:0 4px;border-radius:5px;background:rgba(168,85,247,.18);color:#a855f7;font-size:10px;font-weight:700;letter-spacing:.02em">TOML</span><span style="font-weight:500;color:var(--text)">pyproject.toml</span><span style="margin-left:auto;flex:none;font-size:12px;color:#a855f7;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">你维护</span></div>
-<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">├─ </span><span style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:18px;padding:0 4px;border-radius:5px;background:rgba(249,115,22,.18);color:#f97316;font-size:10px;font-weight:700;letter-spacing:.02em">LOCK</span><span style="font-weight:500;color:var(--text)">uv.lock</span><span style="margin-left:auto;flex:none;font-size:12px;color:#f97316;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">uv 生成</span></div>
-<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">├─ </span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="flex:none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="rgba(245,158,11,.18)"/></svg><span style="font-weight:700;color:var(--text)">.venv/</span><span style="margin-left:auto;flex:none;font-size:12px;color:#f59e0b;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">虚拟环境</span></div>
-<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">│&nbsp;&nbsp;&nbsp;├─ </span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="flex:none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="rgba(245,158,11,.18)"/></svg><span style="font-weight:500;color:var(--text)">Lib/site-packages/</span><span style="margin-left:auto;flex:none;font-size:12px;color:var(--muted);background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">依赖装这里</span></div>
-<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">│&nbsp;&nbsp;&nbsp;└─ </span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="flex:none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="rgba(245,158,11,.18)"/></svg><span style="font-weight:500;color:var(--text)">Scripts/</span><span style="margin-left:auto;flex:none;font-size:12px;color:var(--muted);background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">可执行文件</span></div>
-<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--muted);white-space:pre">└─ </span><span style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:18px;padding:0 4px;border-radius:5px;background:rgba(236,72,153,.18);color:#ec4899;font-size:10px;font-weight:700;letter-spacing:.02em">VER</span><span style="font-weight:500;color:var(--text)">.python-version</span><span style="margin-left:auto;flex:none;font-size:12px;color:#f97316;background:var(--code-bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px">uv 生成</span></div>
-</div>
-</div>
-<div style="margin-top:8px;text-align:center;font-size:13px;color:var(--muted)">图：uv 项目目录结构</div>
-</div>
-
 
 > **提示：提示**
 >
@@ -672,84 +585,6 @@ FastAPI 是开源并基于标准的。你可以将 FastAPI 应用部署到你选
 * 使用命令 `fastapi dev` 运行开发服务器。
 * 可选：使用 `fastapi deploy` 部署你的应用。
 
-## 标注图
-
-<div class="code-annot" style="margin:0 0 18px;text-align:center">
-<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
-from fastapi import FastAPI<br>
-<br>
-<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">app = FastAPI(title="Mock Agent")</span><br>
-<br>
-<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">@app.get("/health")</span><br>
-def <span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">health</span>() -&gt; dict:<br>
-&nbsp;&nbsp;&nbsp;&nbsp;return <span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(249,115,22,.16);color:#f97316">{{"status": "ok"}}</span><br>
-<br>
-<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">@app.post("/echo")</span><br>
-def echo() -&gt; dict:<br>
-&nbsp;&nbsp;&nbsp;&nbsp;return {"echo": True}
-</div>
-<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">app = FastAPI(...)</b>：应用实例，所有路由挂它上面。uvicorn 启动找的就是这个变量。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">@app.get / @app.post</b>：路径操作装饰器，约等于 @GetMapping / @PostMapping。导入时就完成注册。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">health</b>：函数名随便起，不决定路径。路径只看装饰器里的字符串。</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #f97316;border-radius:5px;margin-top:4px;background:rgba(249,115,22,.25)"></span><span><b style="color:#f97316">return dict</b>：自动转 JSON，不用自己 dumps，约等于 Spring 返回对象被 Jackson 序列化。</span></div>
-</div>
-</div>
-
-## 一问一答
-
-**问**：把函数名 `health` 改成 `abc`，接口路径会变吗？
-
-<details><summary>看答案</summary>
-不会。路径只由装饰器字符串决定，函数名只影响 /docs 里的 operationId 和日志可读性。
-</details>
-
-**问**：路径操作函数返回 dict 后谁负责转 JSON？
-
-<details><summary>看答案</summary>
-FastAPI/Starlette 自动序列化并设置 application/json，不用手写。
-</details>
-
-**问**：`uvicorn app:app` 两个 app 分别指什么？
-
-<details><summary>看答案</summary>
-第一个是模块名（app.py），第二个是模块里的 FastAPI 实例变量名。
-</details>
-
-**问**：接口返回 404、422、500 分别是哪一环出的问题？
-
-<details><summary>看答案</summary>
-404 路由没匹配上，422 参数校验没过，500 函数内部抛了异常。
-</details>
-
-**问**：GET 和 POST 同一路径能共存吗？
-
-<details><summary>看答案</summary>
-能，各写一个函数分别用 @app.get / @app.post 装饰即可。
-</details>
-
-## 项目对照（agent-starter）
-
-运行 `examples/stage1/01_first_steps.py`，它用 TestClient 自测并打印结果，核心片段就是上面第 1 段的图。
-
-项目对照：
-
-- app.py 里 `app = FastAPI(title="Mock Agent")` 加 `/health`、`/agent` 两个装饰器，就是这一节的全部骨架。
-- 以后拆 APIRouter（阶段1 第42节）时，装饰器从 @app 变成 @router，原理不变。
-- 函数名 health/agent 不影响路由，只影响 /docs 里的 operationId 和日志可读性，起名要有意义。
-- ⭐ 项要求落进项目：学完本节后，对照 app.py 找到对应代码行，能讲清它为什么这样写、改错会怎样，才算过关。
-
-**问**：GET 和 POST 同一路径能共存吗？
-
-<details><summary>看答案</summary>
-能，各写一个函数分别用 @app.get / @app.post 装饰即可。
-</details>
-
-## 动手任务
-
-1. 在 Windows 上建 main.py 写官方最小示例，fastapi dev 跑起来，浏览器开 127.0.0.1:8000 和 /docs。
-2. 把函数名改掉、再把路径改掉，分别看路径变不变。
-
 ## 总结
 
 最小应用三件事：**建实例、装饰器绑路径、返回能转 JSON 的值**。
@@ -757,11 +592,3 @@ FastAPI/Starlette 自动序列化并设置 application/json，不用手写。
 - `app = FastAPI()` 是骨架，uvicorn 找的就是它。
 - 路径只看装饰器字符串，函数名随便起（但要有意义）。
 - 返回 dict 自动转 JSON；404/422/500 按流水线定位。
-
-## 本章自检
-
-- [ ] 能在 Windows 上用 uv 装好 FastAPI 并用 `uv run fastapi dev` 跑起官方最小示例
-- [ ] 能装 FastAPI 技能并验证
-- [ ] 知道 `@app.get` 路径操作装饰器与函数的对应关系
-- [ ] 能在浏览器查看 `/`、`/docs`、`/redoc` 并知道各自是什么
-- [ ] 知道返回值自动转 JSON

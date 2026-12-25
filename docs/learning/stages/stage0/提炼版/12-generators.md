@@ -1,6 +1,6 @@
 # 阶段 0-12：生成器与迭代器（清单 0.7）
 
-提炼版。详细版见 `../详细版/12-generators.md`。配套代码：`examples/stage0/12_generators.py`。
+02-复习版。01-学习版见 `../详细版/12-generators.md`。配套代码：`examples/stage0/12_generators.py`。
 
 - **迭代器**是能逐个吐值的对象：`iter()` 拿到，`next()` 取下一个，取完抛 StopIteration。for 循环底层就是它。
 - **生成器**是带 `yield` 的函数：调用不执行，返回生成器对象；每次 next 跑到下一个 yield 暂停并吐值，状态保留。
