@@ -396,6 +396,16 @@ def test_doc_strong_text_is_red_in_both_themes() -> None:
     assert "article strong{font-weight:700;color:var(--strong)}" in _DOC_CSS
 
 
+def test_doc_inline_code_background_is_stronger_only_in_dark_mode() -> None:
+    from app.workbench.docs_render import _DOC_CSS
+
+    assert "--inline-code-bg:#f6f6f7;--inline-code-border:#e4e4e7" in _DOC_CSS
+    assert _DOC_CSS.count("--inline-code-bg:#303038") == 2
+    assert _DOC_CSS.count("--inline-code-border:#4b4b55") == 2
+    assert "article code{background:var(--inline-code-bg);" in _DOC_CSS
+    assert "border:1px solid var(--inline-code-border);" in _DOC_CSS
+
+
 def test_doc_code_blocks_use_jetbrains_mono_stack() -> None:
     from app.workbench.docs_render import _DOC_CSS
 
