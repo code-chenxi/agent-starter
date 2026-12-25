@@ -1,6 +1,6 @@
 # OpenAPI 回调
 
-清单：[阶段2 28-openapi-callbacks](../../fastapi-prerequisites.md#阶段-2进阶主题)
+清单：[阶段2 28-openapi-callbacks](../../fastapi-prerequisites.md#阶段-2高级用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/openapi-callbacks/（MIT 许可）
 
