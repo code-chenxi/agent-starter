@@ -165,6 +165,19 @@ async def read_items() -> list[Item]:
 
 在后续的章节中你可以了解到如何使用/声明这些自定义的 `Response` 的同时还保留自动化的数据转换和文档等。
 
+## 标注图
+
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+from fastapi.responses import <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">JSON</span>Response, PlainTextResponse, RedirectResponse<br>
+return PlainTextResponse(&#x27;hello&#x27;)<br>
+return RedirectResponse(&#x27;/docs&#x27;)
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">适合非 JSON 与特殊格式</b>：纯文本、重定向、文件、已序列化好的字节串都走这条路</span></div>
+</div>
+</div>
+
 ## 一问一答
 
 **问**：直接返回 JSONResponse 还过 response_model 吗？
