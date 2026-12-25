@@ -5,3 +5,8 @@ requires-python = ">=3.11"
 dependencies = [
     "fastapi[standard]>=0.168.4",
 ]
+
+# 独立项目：空 workspace 声明使 ai-lab 不被上级目录的 uv workspace 收编，
+# 依赖与 .venv 都在本目录内。
+[tool.uv.workspace]
+members = []
