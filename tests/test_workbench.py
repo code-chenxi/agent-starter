@@ -813,6 +813,14 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert "阶段 4 配套知识" not in nav
     # Standalone titles turn accent-blue when selected, like stage titles.
     assert ".side-nav a.nav-title.active{color:var(--accent)" in _DOC_CSS
+    # Standalone titles hover like stage titles: accent text on
+    # the same surface-2 background as a hovered summary.
+    assert ".side-nav summary:hover{background:var(--surface-2)}" in _DOC_CSS
+    assert ".side-nav summary a:hover{color:var(--accent)" in _DOC_CSS
+    assert (
+        ".side-nav a.nav-title:hover{color:var(--accent);\n"
+        "background:var(--surface-2);text-decoration:none}"
+    ) in _DOC_CSS
     # Every left-nav title uses the exact stage-title font (family,
     # size, weight, line-height), including 部署/配套知识/周记/参考资料/
     # 其他文档 group summaries and standalone titles.
