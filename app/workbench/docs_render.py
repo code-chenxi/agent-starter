@@ -1396,7 +1396,7 @@ article li{margin:5px 0}
 article li>ul,article li>ol{margin:5px 0 8px}
 article strong{font-weight:700;color:var(--strong)}
 article a{color:var(--link)}
-article a[target="_blank"]:not(.ext-link)::after{content:"↗";
+article a[target="_blank"]:not(.ext-link):not(:has(img))::after{content:"↗";
 font-size:.78em;margin-left:2px;vertical-align:super;line-height:0}
 article code,article kbd,article samp{font-family:var(--font-code);
 font-size:.92em;font-variant-ligatures:contextual}
