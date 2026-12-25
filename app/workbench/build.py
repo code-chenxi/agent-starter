@@ -75,7 +75,7 @@ def _asset_version(name: str) -> str:
     except OSError:
         return "0"
     return digest[:10]
-_STAGE_NAMES = ["阶段 0 · 前置基础", "阶段 1 · 教程-用户指南", "阶段 2 · 进阶主题",
+_STAGE_NAMES = ["阶段 0 · 前置基础", "阶段 1 · 教程-用户指南", "阶段 2 · 高级用户指南",
                 "阶段 3 · 部署", "阶段 4 · 配套知识"]
 
 

@@ -34,7 +34,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 _EXAMPLES_ROOT = _REPO_ROOT / "examples"
 _OUT_ROOT = _REPO_ROOT / "docs" / "workbench" / "code"
 _STAGE_NAMES = [
-    "阶段 0 · 前置基础", "阶段 1 · 教程-用户指南", "阶段 2 · 进阶主题",
+    "阶段 0 · 前置基础", "阶段 1 · 教程-用户指南", "阶段 2 · 高级用户指南",
     "阶段 3 · 部署", "阶段 4 · 配套知识",
 ]
 

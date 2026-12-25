@@ -768,6 +768,16 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert all(not c.children for c in stage1.children)
     assert stage1.children[2].page.endswith("01-first-steps.html")
     assert stage1.children[-1].page.endswith("50-debugging.html")
+    # Stage 2: same shape under clickable "阶段 2 高级用户指南"
+    # (title itself is the standalone 00-advanced doc);
+    # 学习计划 + 01-38 together.
+    stage2 = next(n for n in tree if n.label == "阶段 2 高级用户指南")
+    assert stage2.page.endswith("stage2/00-advanced.html")
+    assert stage2.children[0].label == "学习计划"
+    assert len(stage2.children) == 39
+    assert all(not c.children for c in stage2.children)
+    assert stage2.children[1].page.endswith("01-stream-data.html")
+    assert stage2.children[-1].page.endswith("38-ai-development.html")
     # Other stages are flat: 学习计划 first, then numbered docs.
     stage0 = next(n for n in tree if n.label == "阶段 0 前置基础")
     assert stage0.children[0].label == "学习计划"
