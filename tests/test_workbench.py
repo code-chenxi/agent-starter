@@ -313,6 +313,26 @@ def test_code_annotation_diagram_renders_as_html() -> None:
     assert "<summary>这些命令的作用</summary>" in body
 
 
+def test_01_first_steps_annotation_legend_title() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _Renderer
+
+    path = Path("docs/learning/stages/stage1/01-first-steps.md")
+    text = path.read_text(encoding="utf-8")
+    # Annotation sits right below the simplest FastAPI code block.
+    code = 'return {"message": "Hello World"}\n```'
+    assert text.index(code) < text.index('data-legend-title=')
+    assert text.index('data-legend-title=') < text.index(
+        "将其复制到 `main.py` 文件中。"
+    )
+    body = _Renderer(path).render(text)
+    assert "<summary>这段代码的作用</summary>" in body
+    for color in ("#3b82f6", "#22c55e", "#f97316", "#a855f7", "#ec4899"):
+        # Each dashed box color appears again in its legend entry.
+        assert body.count(f"border:2.5px dashed {color}") >= 2
+
+
 def test_fold_quote_details_renders_collapsible() -> None:
     from pathlib import Path
 
