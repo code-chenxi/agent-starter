@@ -422,6 +422,22 @@ def test_console_progress_block_renders_interactive_terminal() -> None:
     assert "restart" in _DOC_JS
 
 
+def test_single_line_terminal_has_no_fast_or_restart_button() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _Renderer
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    single = renderer.render("```console\n$ uvx library-skills\n```\n")
+    multi = renderer.render(
+        "```console\n$ uv init awesome-project --bare\n"
+        "$ cd awesome-project\n```\n"
+    )
+    assert 'class="term-fast"' not in single
+    assert "restart" not in single
+    assert 'class="term-fast"' in multi
+
+
 def test_doc_strong_text_is_red_in_both_themes() -> None:
     from app.workbench.docs_render import _DOC_CSS
 
