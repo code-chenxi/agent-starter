@@ -1462,3 +1462,9 @@ def test_official_link_bare_url_is_clickable_and_tool_titles_spaced() -> None:
         assert title in renderer.inline(f"![{title}](assets/x.png)")
     for gone in ("1. 空格选中", "2. 安装目标选", "3. 询问是否复制", "4. 完成"):
         assert gone not in skills
+    # Tables render without a caption/title line above them.
+    table_html, _ = renderer._render_table(
+        ["| 终端信息 | 含义 |", "| --- | --- |", "| `new` | 待安装 |"], 0
+    )
+    assert "table-caption" not in table_html
+    assert table_html.startswith('<div class="table-wrap"><table>')
