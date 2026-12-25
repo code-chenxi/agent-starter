@@ -1468,3 +1468,56 @@ def test_official_link_bare_url_is_clickable_and_tool_titles_spaced() -> None:
     )
     assert "table-caption" not in table_html
     assert table_html.startswith('<div class="table-wrap"><table>')
+
+
+def test_dfn_renders_as_tooltip_term() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _DOC_CSS, _Renderer
+
+    renderer = _Renderer(
+        Path("docs/learning/stages/stage1/02-path-params.md")
+    )
+    body = renderer.inline(
+        '数据<dfn title="也称为：序列化、解析、编组">转换</dfn>'
+    )
+    assert (
+        '<dfn class="dfn-tip" tabindex="0" '
+        'data-tip="也称为：序列化、解析、编组">转换</dfn>'
+    ) in body
+    assert "&lt;dfn" not in body
+    # Inner emphasis / bold / <code> keep rendering inside the term.
+    assert "<em>路径操作</em>" in renderer.inline(
+        '<dfn title="路由，端点">*路径操作*</dfn>'
+    )
+    assert "<code>get</code>" in renderer.inline(
+        '<dfn title="一种 HTTP GET 方法"><code>get</code> 操作</dfn>'
+    )
+    assert "dfn.dfn-tip::after" in _DOC_CSS
+    assert "attr(data-tip)" in _DOC_CSS
+
+
+def test_url_label_link_has_no_nested_anchor_or_front_icon() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _DOC_CSS, _Renderer
+
+    renderer = _Renderer(
+        Path("docs/learning/stages/stage1/02-path-params.md")
+    )
+    body = renderer.inline(
+        "访问 [http://127.0.0.1:8000/items/foo]"
+        "(http://127.0.0.1:8000/items/foo)，"
+    )
+    assert body.count("<a ") == 1
+    assert (
+        '>http://127.0.0.1:8000/items/foo</a>' in body
+    )
+    # Quote left border matches the quote background, site-wide.
+    assert "border-left:3px solid var(--quote-bg)" in _DOC_CSS
+    assert (
+        "border-left:3px solid "
+        "color-mix(in srgb,var(--strong) 10%,var(--bg))"
+    ) in _DOC_CSS
+    assert "border-left:3px solid var(--accent)" not in _DOC_CSS
+    assert "border-left:3px solid var(--strong)" not in _DOC_CSS
