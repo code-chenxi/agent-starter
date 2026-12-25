@@ -1444,7 +1444,7 @@ background:none;border:none;border-radius:6px;padding:2px 12px;cursor:pointer}
 .term-dots i:nth-child(2){background:#febc2e}
 .term-dots i:nth-child(3){background:#28c840}
 
-.term-pre{line-height:1.35;padding-top:10px;padding-bottom:10px}
+.code-block .term-pre{line-height:1.35;padding-top:10px;padding-bottom:10px}
 .term-line{display:block;min-height:1.35em;white-space:pre-wrap;word-break:break-all}
 .term-line[data-kind="cmd"]{color:#e6e6eb}
 .term-out{color:#a1a1aa}
