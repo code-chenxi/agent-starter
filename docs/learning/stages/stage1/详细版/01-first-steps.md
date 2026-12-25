@@ -102,7 +102,7 @@ winget upgrade --id=astral-sh.uv -e
 
 参考：[官方更新说明](https://docs.astral.sh/uv/getting-started/installation/#upgrading-uv)
 
-### 第 2 步：用 uv 创建项目
+### 第 2 步：安装 FastAPI
 
 ```powershell
 uv init awesome-project --bare
@@ -127,11 +127,9 @@ uv add "fastapi[standard]"
 </div>
 </div>
 
-### 第 3 步：添加 FastAPI
-
 `uv add` 会在 `.venv` 中创建项目的虚拟环境，将 FastAPI 添加到 `pyproject.toml`，并创建 `uv.lock`，以便稍后可以安装相同的包版本。`[standard]` 是官方推荐的标准依赖，包含 `fastapi` 命令行工具，后面启动就靠它；引号不要省。
 
-### 第 4 步：新建 `main.py`，写官方最小示例
+### 第 3 步：新建 `main.py`，写官方最小示例
 
 ```python
 from fastapi import FastAPI
@@ -144,7 +142,7 @@ async def root():
     return {"message": "Hello World"}
 ```
 
-### 第 5 步：启动，浏览器验证
+### 第 4 步：启动，浏览器验证
 
 ```powershell
 uv run fastapi dev main.py
@@ -160,7 +158,7 @@ uv run fastapi dev main.py
 
 三个地址都打开了，前置准备完成，接着往下学。
 
-### 第 6 步：安装 FastAPI 技能（AI Agent 技能）
+### 第 5 步：安装 FastAPI 技能（AI Agent 技能）
 
 官方第一步还提到给 AI 编程助手装 FastAPI 技能，装完 FastAPI 后在项目目录运行：
 
