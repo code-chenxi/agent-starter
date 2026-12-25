@@ -46,7 +46,7 @@ fastapi[standard]>=0.112.0,<0.113.0
 
 ## 可用版本 { #available-versions }
 
-你可以在[发行说明](https://fastapi.tiangolo.com/zh/.release-notes/)中查看可用版本（例如查看当前最新版本）。
+你可以在[发行说明](https://fastapi.tiangolo.com/zh/release-notes/)中查看可用版本（例如查看当前最新版本）。
 
 ## 关于版本 { #about-versions }
 
@@ -58,7 +58,6 @@ FastAPI 还遵循这样的约定：任何"PATCH"版本更改都是为了bug修�
 >
 >
 > "PATCH"是最后一个数字，例如，在`0.2.3`中，PATCH版本是`3`。
->
 
 因此，你应该能够固定到如下版本：
 
@@ -72,13 +71,12 @@ fastapi>=0.45.0,<0.46.0
 >
 >
 > "MINOR"是中间的数字，例如，在`0.2.3`中，MINOR版本是`2`。
->
 
 ## 升级FastAPI版本 { #upgrading-the-fastapi-versions }
 
 你应该为你的应用程序添加测试。
 
-使用 **FastAPI** 编写测试非常简单（感谢 Starlette），请参考文档：[测试](https://fastapi.tiangolo.com/zh/.tutorial/testing/)
+使用 **FastAPI** 编写测试非常简单（感谢 Starlette），请参考文档：[测试](https://fastapi.tiangolo.com/zh/tutorial/testing/)
 
 添加测试后，你可以将 **FastAPI** 版本升级到更新版本，并通过运行测试来确保所有代码都能正常工作。
 

@@ -37,7 +37,7 @@
 
 ## 安全性 - HTTPS { #security-https }
 
-在[上一章有关 HTTPS](https.md) 中，我们了解了 HTTPS 如何为你的 API 提供加密。
+在[上一章有关 HTTPS](https://fastapi.tiangolo.com/zh/deployment/https/) 中，我们了解了 HTTPS 如何为你的 API 提供加密。
 
 我们还看到，HTTPS 通常由应用程序服务器的**外部**组件（**TLS 终止代理**）提供。
 
@@ -94,7 +94,7 @@
 
 例如，你可能会看到有多个进程运行同一个浏览器程序（Firefox、Chrome、Edge 等）。它们通常每个 tab 运行一个进程，再加上一些其他额外的进程。
 
-<img class="shadow" src="/img/deployment/concepts/image01.png">
+![官方示意图](assets/05-concepts-official-image01.png)
 
 ---
 
@@ -169,7 +169,6 @@
 > ...尽管如果整个应用程序只是**立即崩溃**，那么永远重新启动它可能没有意义。但在这些情况下，你可能会在开发过程中注意到它，或者至少在部署后立即注意到它。
 >
 > 因此，让我们关注主要情况，在**未来**的某些特定情况下，它可能会完全崩溃，但重新启动它仍然有意义。
->
 
 你可能希望让这个负责重新启动你的应用程序的东西作为一个**外部组件**，因为到那时，使用 Uvicorn 和 Python 的同一应用程序已经崩溃了，因此同一应用程序的相同代码中没有任何东西可以对此做什么。
 
@@ -202,7 +201,7 @@
 
 ### 工作进程和端口 { #worker-processes-and-ports }
 
-还记得文档[关于 HTTPS](https.md) 中说的，在服务器中只有一个进程可以侦听端口和 IP 地址的一种组合吗？
+还记得文档[关于 HTTPS](https://fastapi.tiangolo.com/zh/deployment/https/) 中说的，在服务器中只有一个进程可以侦听端口和 IP 地址的一种组合吗？
 
 现在仍然是对的。
 
@@ -256,8 +255,7 @@
 >
 > 如果这些关于**容器**、Docker 或 Kubernetes 的内容还没有多大意义，请不要担心。
 >
-> 我将在以后的章节中向你详细介绍容器镜像、Docker、Kubernetes 等：[容器中的 FastAPI - Docker](https://fastapi.tiangolo.com/zh/docker/)。
->
+> 我将在以后的章节中向你详细介绍容器镜像、Docker、Kubernetes 等：[容器中的 FastAPI - Docker](https://fastapi.tiangolo.com/zh/deployment/docker/)。
 
 ## 启动之前的步骤 { #previous-steps-before-starting }
 
@@ -279,7 +277,6 @@
 > 另外，请记住，根据你的设置，在某些情况下，你在启动应用程序之前**可能甚至不需要任何先前的步骤**。
 >
 > 在这种情况下，你就不必担心这些。 🤷
->
 
 ### 前面步骤策略的示例 { #examples-of-previous-steps-strategies }
 
@@ -294,8 +291,7 @@
 > **提示：提示**
 >
 >
-> 我将在以后的章节中为你提供使用容器执行此操作的更具体示例：[容器中的 FastAPI - Docker](https://fastapi.tiangolo.com/zh/docker/)。
->
+> 我将在以后的章节中为你提供使用容器执行此操作的更具体示例：[容器中的 FastAPI - Docker](https://fastapi.tiangolo.com/zh/deployment/docker/)。
 
 ## 资源利用率 { #resource-utilization }
 

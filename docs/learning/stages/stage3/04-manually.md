@@ -16,35 +16,39 @@
 
 简而言之，使用 `fastapi run` 来运行你的 FastAPI 应用程序：
 
-```console
-$ fastapi run main.py
+<div class="termy">
 
-   FastAPI   Starting production server 🚀
+```console
+$ <font color="#4E9A06">fastapi</font> run <u style="text-decoration-style:solid">main.py</u>
+
+  <span style="background-color:#009485"><font color="#D3D7CF"> FastAPI </font></span>  Starting production server 🚀
 
              Searching for package file structure from directories
-             with __init__.py files
-             Importing from /home/user/code/awesomeapp
+             with <font color="#3465A4">__init__.py</font> files
+             Importing from <font color="#75507B">/home/user/code/</font><font color="#AD7FA8">awesomeapp</font>
 
-    module   🐍 main.py
+   <span style="background-color:#007166"><font color="#D3D7CF"> module </font></span>  🐍 main.py
 
-      code   Importing the FastAPI app object from the module with
+     <span style="background-color:#007166"><font color="#D3D7CF"> code </font></span>  Importing the FastAPI app object from the module with
              the following code:
 
-             from main import app
+             <u style="text-decoration-style:solid">from </u><u style="text-decoration-style:solid"><b>main</b></u><u style="text-decoration-style:solid"> import </u><u style="text-decoration-style:solid"><b>app</b></u>
 
-       app   Using import string: main:app
+      <span style="background-color:#007166"><font color="#D3D7CF"> app </font></span>  Using import string: <font color="#3465A4">main:app</font>
 
-    server   Server started at http://0.0.0.0:8000
-    server   Documentation at http://0.0.0.0:8000/docs
+   <span style="background-color:#007166"><font color="#D3D7CF"> server </font></span>  Server started at <font color="#729FCF"><u style="text-decoration-style:solid">http://0.0.0.0:8000</u></font>
+   <span style="background-color:#007166"><font color="#D3D7CF"> server </font></span>  Documentation at <font color="#729FCF"><u style="text-decoration-style:solid">http://0.0.0.0:8000/docs</u></font>
 
              Logs:
 
-      INFO   Started server process [2306215]
-      INFO   Waiting for application startup.
-      INFO   Application startup complete.
-      INFO   Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C
-             to quit)
+     <span style="background-color:#007166"><font color="#D3D7CF"> INFO </font></span>  Started server process <b>[</b><font color="#34E2E2"><b>2306215</b></font><b>]</b>
+     <span style="background-color:#007166"><font color="#D3D7CF"> INFO </font></span>  Waiting for application startup.
+     <span style="background-color:#007166"><font color="#D3D7CF"> INFO </font></span>  Application startup complete.
+     <span style="background-color:#007166"><font color="#D3D7CF"> INFO </font></span>  Uvicorn running on <font color="#729FCF"><u style="text-decoration-style:solid">http://0.0.0.0:8000</u></font> <b>(</b>Press CTRL+C
+             to quit<b>)</b>
 ```
+
+</div>
 
 这在大多数情况下都能正常运行。😎
 
@@ -85,11 +89,15 @@ FastAPI 使用了一种用于构建 Python Web 框架和服务器的标准，称
 
 例如，要安装 Uvicorn：
 
+<div class="termy">
+
 ```console
 $ uv add "uvicorn[standard]"
 
 ---> 100%
 ```
+
+</div>
 
 类似的流程也适用于任何其他 ASGI 服务器程序。
 
@@ -101,17 +109,20 @@ $ uv add "uvicorn[standard]"
 > 其中包括 `uvloop`，这是 `asyncio` 的高性能替代方案，能够显著提升并发性能。
 >
 > 当你使用类似 `uv add "fastapi[standard]"` 的命令添加 FastAPI 时，也已经会同时得到 `uvicorn[standard]`。
->
 
 ## 运行服务器程序 { #run-the-server-program }
 
 如果你手动安装了 ASGI 服务器，通常需要以特定格式传递一个导入字符串，以便服务器能够正确导入你的 FastAPI 应用：
 
+<div class="termy">
+
 ```console
 $ uv run uvicorn main:app --host 0.0.0.0 --port 80
 
-INFO:     Uvicorn running on http://0.0.0.0:80 (Press CTRL+C to quit)
+<span style="color: green;">INFO</span>:     Uvicorn running on http://0.0.0.0:80 (Press CTRL+C to quit)
 ```
+
+</div>
 
 > **注意：注意**
 >
@@ -126,7 +137,6 @@ INFO:     Uvicorn running on http://0.0.0.0:80 (Press CTRL+C to quit)
 > ```Python
 > from main import app
 > ```
->
 
 每种 ASGI 服务器程序通常都会有类似的命令，你可以在它们的官方文档中找到更多信息。
 
@@ -138,7 +148,6 @@ INFO:     Uvicorn running on http://0.0.0.0:80 (Press CTRL+C to quit)
 > 但 `--reload` 选项会消耗更多资源，且相对不稳定。
 >
 > 它对于**开发阶段**非常有帮助，但在**生产环境**中**不应该**使用。
->
 
 ## 部署概念 { #deployment-concepts }
 

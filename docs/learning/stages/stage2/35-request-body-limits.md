@@ -36,7 +36,6 @@ def small_upload(file: UploadFile):
 
 app.include_router(uploads)
 ```
-
 * `POST /items` 使用应用的限制，即 1 MiB（`1024 * 1024` 字节）。
 * `POST /uploads/` 使用路由器的限制，即 100 MiB。
 * `POST /uploads/small` 有自己的限制，即 10 MiB。
@@ -49,7 +48,7 @@ app.include_router(uploads)
 
 如果你的*路径操作*自行读取请求体，它可能在 FastAPI 知道总大小之前就开始运行。例如，如果你将上传内容以流式方式写入临时文件，请在读取完成后再发布该文件。
 
-使用 [`UploadFile`](https://fastapi.tiangolo.com/zh/.tutorial/request-files/#file-parameters-with-uploadfile) 时，文件可能随着大小增加而从内存转存到磁盘。其内容仍会计入同一个限制。
+使用 [`UploadFile`](https://fastapi.tiangolo.com/zh/tutorial/request-files/#file-parameters-with-uploadfile) 时，文件可能随着大小增加而从内存转存到磁盘。其内容仍会计入同一个限制。
 
 ## 为路由器设置默认值 { #set-a-default-for-a-router }
 
@@ -65,7 +64,6 @@ app.include_router(uploads)
 > 如果中间件将请求传递给挂载的应用，该应用的限制也适用于已经读取的字节。
 >
 > 如果你的中间件需要读取这些上传内容，请将应用的限制设置得足够大，并为需要较小限制的*路径操作*单独设置限制。
->
 
 ## 设置表单字段和文件限制 { #set-limits-for-form-fields-and-files }
 
@@ -88,7 +86,6 @@ async def create_note(text: Annotated[str, Form()]):
 async def create_document(text: Annotated[str, Form()]):
     return {"size": len(text)}
 ```
-
 * `max_fields` 设置文本字段的最大数量。默认值为 1,000。
 * `max_files` 设置 multipart 表单中文件的最大数量。默认值为 1,000。
 * `max_part_size` 设置每个文本字段的最大大小，单位为字节。默认值为 1 MiB。对于 URL 编码的表单，Starlette 会将编码后的字段名和值一起计算。
