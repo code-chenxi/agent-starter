@@ -1,43 +1,69 @@
-# 高级 Python 类型（清单 阶段2 32-advanced-python-types）
+# 高级 Python 类型
 
-官方：https://fastapi.tiangolo.com/advanced/advanced-python-types/
-示例：`examples/stage2/32_advanced_python_types.py`
+清单：[阶段2 32-advanced-python-types](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 一句话
-**Literal、判别联合、TypedDict 这类高级类型能直接进接口定义，校验、文档、编辑器提示一次到位。**
+官方链接：https://fastapi.tiangolo.com/zh/advanced/advanced-python-types/（MIT 许可）
 
-## 要点
-- **Literal**：把取值限定为枚举集合，如 `sort: Literal["asc","desc"]`，非法值自动 422，文档里显示可选值。
-- **判别联合（discriminated union）**：多个模型靠一个 Literal 字段区分（如 tool=calc/search），`Field(discriminator="tool")` 让校验直达对应分支，错误信息也精准。
-- **TypedDict**：给字典定结构，适合 usage 这类固定键的嵌套数据；比裸 dict 有类型、比 BaseModel 轻。
-- Annotated 把校验约束与类型绑一起（阶段1 已用），是高级类型进接口的通用通道。
-- 类型写得越准，OpenAPI 文档、生成客户端（31 节）、AI 辅助开发（38 节）质量越高。
+## 本节目标
 
-## 和本项目对照
-本项目 ToolCall 现在是 `tool: str | None` + 裸 dict args，工具名写错、参数缺失都要运行时手动查。改成判别联合后：每种工具一个模型（CalcCall/SearchCall），非法工具名/参数在校验层就 422，接口里拿到的是类型确定的对象。这正是 Agent 工具调用该有的形态，示例已演示分发。
+- 能用 Literal 限定查询参数并验证 422
+- 能把工具调用改成判别联合并分发
+- 能区分 TypedDict 与 BaseModel 的适用场景
 
-## 最小骨架
+这里有一些在使用 Python 类型时可能有用的额外想法。
+
+### 使用 `Union` 或 `Optional` { #using-union-or-optional }
+
+如果你的代码因为某些原因不能使用 `|`，例如它不是在类型注解里，而是在 `response_model=` 之类的参数中，那么你可以使用 `typing` 中的 `Union` 来代替竖线（`|`）。
+
+例如，你可以声明某个值可以是 `str` 或 `None`：
+
 ```python
-class CalcCall(BaseModel):
-    tool: Literal["calc"] = "calc"
-    expr: str
+from typing import Union
 
-ToolCall = Annotated[Union[CalcCall, SearchCall], Field(discriminator="tool")]
+def say_hi(name: Union[str, None]):
+    print(f"Hi {name}!")
 ```
 
-## 易错提醒
-- 判别字段各分支必须是不同的 Literal 值，否则判别失效。
-- Literal 值改动是契约变更，调用方要同步。
+`typing` 也提供了一个声明“可能为 `None`”的快捷方式：`Optional`。
 
-## 自测
-1. Literal 相比 str+手动校验好在哪？
-2. 判别联合靠什么选分支？
-3. TypedDict 与 BaseModel 怎么选？
+从我非常主观的角度给个小建议：
 
-<details><summary>答案</summary>
+- 🚨 避免使用 `Optional[SomeType]`
+- 改用 ✨`Union[SomeType, None]`✨。
 
-1. 校验、文档、编辑器提示自动生成，非法值统一 422。
-2. 判别字段的 Literal 值，如 tool 字段。
-3. 固定键字典用 TypedDict 轻量；需要校验逻辑/默认值用 BaseModel。
+两者是等价的，底层其实也是一样的。但我更推荐使用 `Union` 而不是 `Optional`，因为单词“optional”（可选）看起来会暗示该值是可选的，而它真正的含义是“它可以是 `None`”，即使它并不是可选的，仍然是必填的。
 
-</details>
+我认为 `Union[SomeType, None]` 更能明确表达其含义。
+
+这只是关于词语和命名的问题，但这些词语会影响你和你的队友如何看待代码。
+
+举个例子，看这段函数：
+
+```python
+from typing import Optional
+
+def say_hi(name: Optional[str]):
+    print(f"Hey {name}!")
+```
+
+参数 `name` 被定义为 `Optional[str]`，但它并不是“可选”的，你不能不传这个参数就调用函数：
+
+```Python
+say_hi()  # 哎呀，这会报错！😱
+```
+
+参数 `name` 仍然是必填的（不是“可选”），因为它没有默认值。不过，`name` 接受 `None` 作为取值：
+
+```Python
+say_hi(name=None)  # 这样可以，None 是有效的 🎉
+```
+
+好消息是，在大多数情况下，你可以直接使用 `|` 来定义类型联合：
+
+```python
+def say_hi(name: str | None):
+    print(f"Hey {name}!")
+```
+
+因此，通常你不必为像 `Optional` 和 `Union` 这样的名字而操心。😎
