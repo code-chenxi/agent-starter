@@ -399,7 +399,8 @@ def test_console_progress_block_renders_interactive_terminal() -> None:
     )
     assert 'class="code-block term-block" data-term' in body
     assert 'class="term-dots"' in body
-    assert '>bash/powershell</span>' in body
+    assert 'class="term-tab active" data-shell="ps"' in body
+    assert 'data-shell="bash"' in body
     assert 'PS&gt; uv add' in body or 'PS> uv add' in body
     assert 'data-copy="uv add &quot;fastapi[standard]&quot;"' in body
     assert 'data-kind="progress"' in body
@@ -458,7 +459,8 @@ def test_doc_code_blocks_syntax_highlighted() -> None:
     assert 'class="tok-c1"' in body
     # Bash renders as interactive terminal; text stays plain/escaped.
     assert 'class="code-block term-block" data-term' in body
-    assert ">bash/powershell</span>" in body
+    assert 'class="term-tab active" data-shell="ps"' in body
+    assert 'data-shell="bash"' in body
     assert "plain &lt;x&gt;" in body
     # Every block gets a language label + copy button header.
     assert body.count('class="code-block') == 3
