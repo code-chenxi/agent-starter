@@ -70,7 +70,7 @@ $ uv run fastapi dev
 
 第一步是设置你的项目并添加 FastAPI。
 
-安装 [`uv`](../../tools/uv-install.md)，然后创建一个项目并添加 FastAPI：
+安装 [![uv](assets/uv-icon.svg)](../../tools/uv-install.md)，然后创建一个项目并添加 FastAPI：
 
 ```console
 $ uv init awesome-project --bare

@@ -332,6 +332,29 @@ def test_fold_quote_details_renders_collapsible() -> None:
     assert "&lt;details" not in body
 
 
+def test_00_tutorial_uv_icon_is_inline_linked_image() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _DOC_CSS, _Renderer
+
+    text = Path(
+        "docs/learning/stages/stage1/00-tutorial.md"
+    ).read_text(encoding="utf-8")
+    assert "[![uv](assets/uv-icon.svg)](../../tools/uv-install.md)" in text
+    assert Path(
+        "docs/learning/stages/stage1/assets/uv-icon.svg"
+    ).is_file()
+    renderer = _Renderer(Path("docs/learning/stages/stage1/00-tutorial.md"))
+    body = renderer.inline(
+        "安装 [![uv](assets/uv-icon.svg)](../../tools/uv-install.md)，然后"
+    )
+    assert 'class="inline-icon"' in body
+    assert "uv-icon.svg" in body
+    assert "tools/uv-install.html" in body
+    assert "doc-figure" not in body
+    assert "article img.inline-icon{display:inline-block" in _DOC_CSS
+
+
 def test_00_tutorial_detail_blocks_are_collapsed_fold_quotes() -> None:
     from pathlib import Path
 
