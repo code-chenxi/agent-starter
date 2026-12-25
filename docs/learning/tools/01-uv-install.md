@@ -1,4 +1,4 @@
-# 01-uv 安装
+# 01 uv 安装
 
 官方链接：https://docs.astral.sh/uv/getting-started/installation/
 
