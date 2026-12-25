@@ -87,7 +87,7 @@ async def read_users():
 
 OpenAPI 概图会自动添加标签，供 API 文档接口使用：
 
-![官方示意图](assets/25-path-operation-configuration-official-image01.png)
+![Swagger UI：接口按标签分组](assets/25-path-operation-configuration-official-image01.png)
 
 ### 使用 Enum 的标签 { #tags-with-enums }
 
@@ -178,7 +178,7 @@ async def create_item(item: Item) -> Item:
 
 它会在交互式文档中使用：
 
-![官方示意图](assets/25-path-operation-configuration-official-image02.png)
+![Swagger UI：接口摘要与说明](assets/25-path-operation-configuration-official-image02.png)
 
 ## 响应描述 { #response-description }
 
@@ -229,7 +229,7 @@ async def create_item(item: Item) -> Item:
 > 如果没有定义响应描述，**FastAPI** 则自动生成内容为 "Successful response" 的响应描述。
 >
 
-![官方示意图](assets/25-path-operation-configuration-official-image03.png)
+![Swagger UI：自定义响应描述](assets/25-path-operation-configuration-official-image03.png)
 
 ## 弃用*路径操作* { #deprecate-a-path-operation }
 
@@ -255,11 +255,11 @@ async def read_elements():
 
 API 文档会把该路径操作标记为弃用：
 
-![官方示意图](assets/25-path-operation-configuration-official-image04.png)
+![Swagger UI：已弃用接口变灰](assets/25-path-operation-configuration-official-image04.png)
 
 下图显示了正常*路径操作*与弃用*路径操作* 的区别：
 
-![官方示意图](assets/25-path-operation-configuration-official-image05.png)
+![Swagger UI：正常与已弃用接口对比](assets/25-path-operation-configuration-official-image05.png)
 
 ## 小结 { #recap }
 

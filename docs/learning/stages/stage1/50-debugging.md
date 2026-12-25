@@ -111,7 +111,7 @@ from myapp import app
 
 看起来可能是这样：
 
-![官方示意图](assets/50-debugging-official-image01.png)
+![VS Code 调试：停在断点处](assets/50-debugging-official-image01.png)
 
 ---
 
@@ -126,7 +126,7 @@ from myapp import app
 
 看起来可能是这样：
 
-![官方示意图](assets/50-debugging-official-image02.png)
+![PyCharm 调试：停在断点处](assets/50-debugging-official-image02.png)
 
 ## 总结
 

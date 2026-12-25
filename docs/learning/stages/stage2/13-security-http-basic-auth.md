@@ -47,7 +47,7 @@ def read_current_user(credentials: Annotated[HTTPBasicCredentials, Depends(secur
 ```
 第一次打开 URL（或在 API 文档中点击 **Execute** 按钮）时，浏览器要求输入用户名与密码：
 
-![官方示意图](assets/13-security-http-basic-auth-official-image12.png)
+![浏览器弹出 HTTP Basic 登录框要求用户名与密码](assets/13-security-http-basic-auth-official-image12.png)
 
 ## 检查用户名 { #check-the-username }
 

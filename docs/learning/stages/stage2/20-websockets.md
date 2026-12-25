@@ -237,19 +237,19 @@ $ uv run fastapi dev
 
 您将看到一个简单的页面，如下所示：
 
-![官方示意图](assets/20-websockets-official-image01.png)
+![WebSocket 聊天页面初始状态](assets/20-websockets-official-image01.png)
 
 您可以在输入框中输入消息并发送：
 
-![官方示意图](assets/20-websockets-official-image02.png)
+![在输入框中输入消息准备发送](assets/20-websockets-official-image02.png)
 
 您的 **FastAPI** 应用程序将通过 WebSockets 回复：
 
-![官方示意图](assets/20-websockets-official-image03.png)
+![FastAPI 通过 WebSocket 回复消息](assets/20-websockets-official-image03.png)
 
 您可以发送（和接收）多条消息：
 
-![官方示意图](assets/20-websockets-official-image04.png)
+![同一 WebSocket 连接收发多条消息](assets/20-websockets-official-image04.png)
 
 所有这些消息都将使用同一个 WebSocket 连接。
 
@@ -393,7 +393,7 @@ $ uv run fastapi dev
 
 通过这样，您可以连接 WebSocket，然后发送和接收消息：
 
-![官方示意图](assets/20-websockets-official-image05.png)
+![带 token 依赖项的 WebSocket 连接与消息回显](assets/20-websockets-official-image05.png)
 
 ## 处理断开连接和多个客户端 { #handling-disconnections-and-multiple-clients }
 

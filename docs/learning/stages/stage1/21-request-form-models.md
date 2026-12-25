@@ -59,7 +59,7 @@ async def login(data: Annotated[FormData, Form()]):
 
 你可以在文档 UI 中验证它，地址为 `/docs`：
 
-![官方示意图](assets/21-request-form-models-official-image01.png)
+![Swagger UI：表单模型字段](assets/21-request-form-models-official-image01.png)
 
 ## 禁止额外的表单字段 { #forbid-extra-form-fields }
 

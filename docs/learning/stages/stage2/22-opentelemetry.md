@@ -58,7 +58,7 @@ async def read_item(item_id: int):
 
 使用 Pro 套餐时，你可以在[指标仪表板](https://fastapicloud.com/docs/monitoring-and-performance/metrics/)中查看请求数、错误率和响应时间。
 
-![官方示意图](assets/22-opentelemetry-official-image01.png)
+![指标仪表板：请求数、错误率、延迟与各路径统计](assets/22-opentelemetry-official-image01.png)
 
 ## 其他监控服务 { #other-monitoring-services }
 

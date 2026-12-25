@@ -703,7 +703,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 然后在 `/docs` UI 中，你能够看到 **FastAPI** 会用这些**模型**来**记录** API，并且还会用它们来**序列化**和**验证**数据。
 
-![官方示意图](assets/41-sql-databases-official-image01.png)
+![Swagger UI：创建 Hero 时请求含 id](assets/41-sql-databases-official-image01.png)
 
 ## 使用多个模型更新应用 { #update-the-app-with-multiple-models }
 
@@ -1732,7 +1732,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 如果你进入 `/docs` API UI，你会看到它现在已经更新，并且在创建 hero 时，它不会再期望从客户端接收 `id` 数据等。
 
-![官方示意图](assets/41-sql-databases-official-image02.png)
+![Swagger UI：创建 Hero 时请求不含 id](assets/41-sql-databases-official-image02.png)
 
 ## 总结 { #recap }
 
