@@ -50,6 +50,8 @@ from fastapi import <span style="border:2.5px dashed #3b82f6;border-radius:7px;p
 >
 > FastAPI 有一个[官方 VS Code 扩展](https://marketplace.visualstudio.com/items?itemName=FastAPILabs.fastapi-vscode)（以及 Cursor），它提供了很多功能，包括路径操作浏览器、路径操作搜索、测试中的 CodeLens 导航（从测试跳转到定义），以及 FastAPI Cloud 部署和日志，全部都可以在你的编辑器中完成。
 >
+> 站内文档：[03 VS Code 安装 Python 扩展](../../tools/03-vscode-python-extension.md)
+>
 
 运行实时服务器：
 
