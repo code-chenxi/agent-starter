@@ -1,6 +1,6 @@
 # 表单请求
 
-清单：[阶段1 20-request-forms](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 20-request-forms](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/request-forms/（MIT 许可）
 

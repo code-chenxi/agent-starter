@@ -1,6 +1,6 @@
 # 请求体更新 PUT/PATCH
 
-清单：[阶段1 27-body-updates](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 27-body-updates](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/body-updates/（MIT 许可）
 

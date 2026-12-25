@@ -1,6 +1,6 @@
 # 异步入门 async/await ⭐
 
-清单：[阶段1 00-async](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 00-async](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/async/（MIT 许可）
 

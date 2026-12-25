@@ -1,6 +1,6 @@
 # 路径参数数值校验 ⭐
 
-清单：[阶段1 06-path-params-numeric-validations](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 06-path-params-numeric-validations](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/path-params-numeric-validations/（MIT 许可）
 

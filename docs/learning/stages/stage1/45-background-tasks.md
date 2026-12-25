@@ -1,6 +1,6 @@
 # 后台任务：响应先走，杂活随后
 
-清单：[阶段1 45-background-tasks](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 45-background-tasks](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/background-tasks/（MIT 许可）
 

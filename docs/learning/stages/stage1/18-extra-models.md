@@ -1,6 +1,6 @@
 # 额外模型⭐
 
-清单：[阶段1 18-extra-models](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 18-extra-models](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/extra-models/（MIT 许可）
 
