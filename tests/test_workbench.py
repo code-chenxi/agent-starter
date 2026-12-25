@@ -388,6 +388,26 @@ def test_section_goals_render_as_fold_quote() -> None:
     assert (2, "本节目标", "本节目标") in renderer.toc
 
 
+def test_console_progress_block_renders_interactive_terminal() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _DOC_JS, _Renderer
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    body = renderer.render(
+        '```console\n$ uv add "fastapi[standard]"\n\n---> 100%\n```\n'
+    )
+    assert 'class="code-block term-block" data-term' in body
+    assert 'class="term-dots"' in body
+    assert '>bash/powershell</span>' in body
+    assert 'PS&gt; uv add' in body or 'PS> uv add' in body
+    assert 'data-copy="uv add &quot;fastapi[standard]&quot;"' in body
+    assert 'data-kind="progress"' in body
+    assert "---> 100%" not in body
+    assert 'class="term-fast"' in body and "fast" in body
+    assert "restart" in _DOC_JS
+
+
 def test_doc_strong_text_is_red_in_both_themes() -> None:
     from app.workbench.docs_render import _DOC_CSS
 
@@ -436,16 +456,17 @@ def test_doc_code_blocks_syntax_highlighted() -> None:
     assert 'class="tok-k"' in body
     assert 'class="tok-s' in body
     assert 'class="tok-c1"' in body
-    # Bash highlighted too; text stays plain and escaped.
-    assert 'class="language-bash"' in body and "tok-" in body
+    # Bash renders as interactive terminal; text stays plain/escaped.
+    assert 'class="code-block term-block" data-term' in body
+    assert ">bash/powershell</span>" in body
     assert "plain &lt;x&gt;" in body
     # Every block gets a language label + copy button header.
-    assert body.count('class="code-block"') == 3
+    assert body.count('class="code-block') == 3
     assert '<span class="code-lang">python</span>' in body
     assert '<span class="code-lang">text</span>' in body
     assert body.count('class="code-copy"') == 3
     # Token colors defined for light and dark themes.
-    assert _DOC_CSS.count("--tok-k:") == 3
+    assert _DOC_CSS.count("--tok-k:") == 4  # + dark code-block palette
     assert "pre .tok-k" in _DOC_CSS
     assert ".code-copy" in _DOC_CSS and "navigator.clipboard" in _DOC_JS
 
