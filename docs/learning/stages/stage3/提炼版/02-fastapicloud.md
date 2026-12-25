@@ -1,45 +1,54 @@
-# FastAPI Cloud（清单 阶段3 02-fastapicloud）
+# FastAPI Cloud
 
-官方链接：https://fastapi.tiangolo.com/deployment/fastapicloud/
+清单：[阶段3 02-fastapicloud](../../../fastapi-prerequisites.md#阶段-3部署)
 
-## 一句话
+官方链接：https://fastapi.tiangolo.com/zh/deployment/fastapicloud/（MIT 许可）
 
-**FastAPI Cloud 是官方托管平台：把代码交上去，它负责构建、运行、HTTPS 与扩缩容**，你只管应用本身。
+## 本节目标
 
-## 要点
+- 能说清托管平台替你做了哪些运维工作；
+- 能列出适合/不适合托管平台的场景各两条；
+- 知道密钥与环境变量的放置纪律；
+- 能说出上线后要验证的四件事。
 
-- **托管平台省掉的是运维**：不用买服务器、不用配 Nginx、不用申请证书，部署命令一条搞定。
-- **代价是平台约束**：冷启动、资源规格、计费方式、数据驻留都按平台规则来，深度定制受限。
-- **配置仍走环境变量**：LLM Key 等密钥在平台控制台/CLI 里设置，绝不写进代码。
-- **入口要规范**：平台需要知道 app 在哪个文件、哪个变量，项目结构别太随意。
-- **先看官方页确认当前状态**：平台功能与价格变化快，动手前以官方链接为准，不凭记忆。
+你可以用**一条命令**将你的 FastAPI 应用部署到 [FastAPI Cloud](https://fastapicloud.com)。🚀
 
-## 项目对照
+```console
+$ uv run fastapi deploy
 
-- 本仓库 starter 结构简单（`app.py` + `pyproject.toml`），正适合托管平台一键部署练手。
-- 12 周计划部署周若选托管路线，重点验证三件事：环境变量注入、健康检查、日志查看。
-- 若以后要跑常驻任务/自建 MQTT 等，托管平台可能不够，再迁云服务器或 Docker。
+Deploying to FastAPI Cloud...
 
-## 常见误解
+✅ Deployment successful!
 
-- 以为托管 = 不用懂部署概念——**Worker、HTTPS、版本这些概念在平台上只是被隐藏了，不是消失了**。
-- 以为免费额度随便用——先看清计费与休眠规则，避免账单惊喜。
+🐔 Ready the chicken! Your app is ready at https://myapp.fastapicloud.dev
+```
 
-## 自测题
+CLI 会自动检测你的 FastAPI 应用并将其部署到云端。如果你尚未登录，浏览器会自动打开以完成认证流程。
 
-1. 托管平台帮你省掉了哪些事？
-2. 用托管平台要接受哪些约束？
-3. 密钥在托管平台上放哪里？
+就这样！现在你可以通过该 URL 访问你的应用。✨
 
-<details>
-<summary>折叠答案</summary>
+### 关于 FastAPI Cloud { #about-fastapi-cloud }
 
-1. 服务器采购、进程守护、反向代理、HTTPS 证书、扩缩容等运维工作。
-2. 冷启动、资源规格、计费规则、定制自由度受平台限制。
-3. 平台的环境变量配置里，不进代码仓库。
+**[FastAPI Cloud](https://fastapicloud.com)** 由 **FastAPI** 背后的作者与团队打造。
 
-</details>
+它让你以最小的投入完成 API 的**构建**、**部署**与**访问**。
 
-## 示例
+它把使用 FastAPI 构建应用时的**开发者体验**，同样带到将应用**部署**到云上的过程。🎉
 
-运行 `examples/stage3/02_fastapicloud.py`：本地模拟生成部署前配置清单并校验 app 入口可导入，不真连任何平台。
+它还会替你处理部署应用时大多数需要的事项，例如：
+
+* HTTPS
+* 副本、基于请求的自动伸缩
+* 等等
+
+FastAPI Cloud 是 *FastAPI and friends* 开源项目的主要赞助方与资金提供者。✨
+
+### 部署到其他云服务商 { #deploy-to-other-cloud-providers }
+
+FastAPI 是开源的，并基于标准。你可以将 FastAPI 应用部署到你选择的任意云服务商。
+
+按照你所选云服务商的指南部署 FastAPI 应用即可。🤓
+
+### 部署到你自己的服务器 { #deploy-your-own-server }
+
+在后面的**部署**指南中，我也会讲解所有细节，帮助你理解幕后发生了什么、需要做什么，以及如何自行部署 FastAPI 应用，包括部署到你自己的服务器。🤓
