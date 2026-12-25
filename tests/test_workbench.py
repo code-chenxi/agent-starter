@@ -388,6 +388,25 @@ def test_section_goals_render_as_fold_quote() -> None:
     assert (2, "本节目标", "本节目标") in renderer.toc
 
 
+def test_console_progress_block_renders_interactive_terminal() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _DOC_JS, _Renderer
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    body = renderer.render(
+        '```console\n$ uv add "fastapi[standard]"\n\n---> 100%\n```\n'
+    )
+    assert 'class="code-block term-block" data-term' in body
+    assert 'class="term-dots"' in body
+    assert '>bash</span>' in body
+    assert 'data-copy="uv add &quot;fastapi[standard]&quot;"' in body
+    assert 'data-kind="progress"' in body
+    assert "---> 100%" not in body
+    assert 'class="term-fast"' in body and "fast" in body
+    assert "restart" in _DOC_JS
+
+
 def test_doc_strong_text_is_red_in_both_themes() -> None:
     from app.workbench.docs_render import _DOC_CSS
 
