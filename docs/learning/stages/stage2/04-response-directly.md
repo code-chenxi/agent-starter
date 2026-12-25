@@ -1,6 +1,6 @@
 # 直接返回响应
 
-清单：[阶段2 04-response-directly](../../fastapi-prerequisites.md#阶段-2进阶主题)
+清单：[阶段2 04-response-directly](../../fastapi-prerequisites.md#阶段-2高级用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/response-directly/（MIT 许可）
 

@@ -1,6 +1,6 @@
 # 路径操作高级配置
 
-清单：[阶段2 02-path-operation-advanced-configuration](../../fastapi-prerequisites.md#阶段-2进阶主题)
+清单：[阶段2 02-path-operation-advanced-configuration](../../fastapi-prerequisites.md#阶段-2高级用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/path-operation-advanced-configuration/（MIT 许可）
 

@@ -1,4 +1,4 @@
-# 阶段 2：进阶主题
+# 阶段 2：高级用户指南
 
 材料已全部生成（2026-12-18），学习顺序按清单编号推进，勾选以自测过关为准、只在总清单 `../../fastapi-prerequisites.md` 打勾。每项一份学习文档（官方底座），与本学习计划同层、同名同编号对应示例代码；示例代码在仓库根 `examples/stage2/` 同编号对应。
 
@@ -42,4 +42,4 @@
 - [35-request-body-limits 请求体大小限制](35-request-body-limits.md)
 - [36-fastapi-cli FastAPI CLI](36-fastapi-cli.md)
 - [37-editor-support 编辑器支持](37-editor-support.md)
-- [38-ai-development AI 辅助开发](38-ai-development.md)
+- [38-ai-development 使用 AI 开发](38-ai-development.md)

@@ -1356,7 +1356,7 @@ _CHROME_STRINGS = {
         "backCode": "返回代码运行区", "codeList": "文件列表", "learningDoc": "学习文档",
         "runAll": "运行全部", "codeCells": "{a} 个 cell",
         "stage0": "阶段 0 · 前置基础", "stage1": "阶段 1 · 教程-用户指南",
-        "stage2": "阶段 2 · 进阶主题", "stage3": "阶段 3 · 部署",
+        "stage2": "阶段 2 · 高级用户指南", "stage3": "阶段 3 · 部署",
         "stage4": "阶段 4 · 配套知识",
     },
     "en": {
@@ -3201,43 +3201,64 @@ def _build_nav_tree(
     stage_names = {
         0: "阶段 0 前置基础",
         1: "阶段 1 教程-用户指南",
-        2: "阶段 2 进阶主题",
+        2: "阶段 2 高级用户指南",
         3: "阶段 3 部署",
         4: "阶段 4 配套知识",
     }
     for stage, name in stage_names.items():
         base = f"docs/learning/stages/stage{stage}/"
         # Docs sit flat beside the stage README (学习计划); no
-        # version subgroups.  Stage 1 is one flat list under
-        # "阶段 1 教程-用户指南": 学习计划, 00-async, 01-50 all
-        # together; the group title itself links to the standalone
-        # 00-tutorial doc.
-        if stage == 1:
-            tutorial_rel = base + "00-tutorial.md"
-            tutorial_path = by_rel.get(tutorial_rel)
-            children = [
-                leaf(base + "README.md", "学习计划"),
-                leaf(base + "00-async.md"),
-            ]
+        # version subgroups.  Stages 1-2 are one flat list under a
+        # clickable group title: "阶段 1 教程-用户指南" links to the
+        # standalone 00-tutorial doc (学习计划, 00-async, 01-50
+        # together), "阶段 2 高级用户指南" links to the standalone
+        # 00-advanced doc (学习计划, 01-35 together).  Stage 2 docs
+        # 36-38 are pulled out as their own clickable top-level
+        # titles right after the stage 2 group: FastAPI CLI,
+        # 编辑器支持, 使用 AI 开发.
+        overview = {1: "00-tutorial.md", 2: "00-advanced.md"}.get(stage)
+        standalone = [
+            ("36-fastapi-cli.md", "FastAPI CLI"),
+            ("37-editor-support.md", "编辑器支持"),
+            ("38-ai-development.md", "使用 AI 开发"),
+        ] if stage == 2 else []
+        standalone_files = {f for f, _ in standalone}
+        if overview is not None:
+            overview_rel = base + overview
+            overview_path = by_rel.get(overview_rel)
+            children = [leaf(base + "README.md", "学习计划")]
+            if stage == 1:
+                children.append(leaf(base + "00-async.md"))
             children += [
                 node
                 for rel in sorted(by_rel)
                 if rel.startswith(base)
                 and "/" not in rel[len(base):]
+                and rel[len(base):] not in standalone_files
                 and re.match(r"(?:0[1-9]|[1-4]\d|50)-", rel[len(base):])
                 for node in [leaf(rel)]
                 if node
             ]
-            if tutorial_path is not None:
-                included.add(tutorial_rel)
+            if overview_path is not None:
+                included.add(overview_rel)
                 tree.append(_NavNode(
                     name,
-                    doc_page_relpath(tutorial_rel),
+                    doc_page_relpath(overview_rel),
                     children=[c for c in children if c],
-                    title=titles[tutorial_path],
+                    title=titles[overview_path],
                 ))
             else:
                 tree.append(group(name, children))
+            for filename, label in standalone:
+                rel = base + filename
+                path = by_rel.get(rel)
+                if path is not None:
+                    included.add(rel)
+                    tree.append(_NavNode(
+                        label,
+                        doc_page_relpath(rel),
+                        title=titles[path],
+                    ))
             continue
         children = [leaf(base + "README.md", "学习计划")]
         children += leaves(base)
