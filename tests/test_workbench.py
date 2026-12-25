@@ -1544,8 +1544,39 @@ def test_dfn_renders_as_tooltip_term() -> None:
     assert "<code>get</code>" in renderer.inline(
         '<dfn title="一种 HTTP GET 方法"><code>get</code> 操作</dfn>'
     )
-    assert "dfn.dfn-tip::after" in _DOC_CSS
+    assert ".dfn-tip::after" in _DOC_CSS
     assert "attr(data-tip)" in _DOC_CSS
+
+
+def test_abbr_and_termy_render_without_raw_tags() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _Renderer
+
+    renderer = _Renderer(
+        Path("docs/learning/stages/stage2/36-fastapi-cli.md")
+    )
+    body = renderer.inline(
+        '**FastAPI <abbr title="command line interface - 命令行接口">'
+        "CLI</abbr>** 是命令行程序"
+    )
+    assert (
+        '<abbr class="dfn-tip" tabindex="0" '
+        'data-tip="command line interface - 命令行接口">CLI</abbr>'
+    ) in body
+    assert "&lt;abbr" not in body
+    term = renderer.render(
+        '<div class="termy">\n\n```console\n'
+        '$ <font color="#4E9A06">fastapi</font> dev\n\n'
+        '<span style="background-color:#009485">'
+        '<font color="#D3D7CF"> FastAPI </font></span>  Starting\n'
+        "```\n\n</div>\n\n正文"
+    )
+    assert "termy" not in term
+    assert "&lt;div" not in term and "&lt;font" not in term
+    assert 'data-copy="fastapi dev"' in term
+    assert 'style="background-color:#009485"' in term
+    assert 'style="color:#D3D7CF"' in term
 
 
 def test_url_label_link_has_no_nested_anchor_or_front_icon() -> None:
