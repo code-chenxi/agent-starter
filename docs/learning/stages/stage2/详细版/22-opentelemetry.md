@@ -1,90 +1,215 @@
-# OpenTelemetry 可观测性（清单 阶段2 22-opentelemetry）
+# OpenTelemetry 可观测性
 
-官方：https://fastapi.tiangolo.com/advanced/opentelemetry/
-示例：`examples/stage2/22_opentelemetry.py`（本地模拟，未真连 collector）
+清单：[阶段2 22-opentelemetry](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 1. 它解决什么问题
-日志回答「发生了什么」，指标回答「整体多慢/错多少」，trace 回答「这一次请求为什么慢、卡在哪一跳」。Agent 应用一次请求要调模型、可能连环调工具，任何一跳慢都会拖住整体；没有 trace 只能靠日志时间戳人肉拼。OpenTelemetry（OTel）是厂商中立的标准：埋点一次，数据可发往 Jaeger、Grafana Tempo、各云厂商 APM，不被某家 SDK 绑死。
+官方链接：https://fastapi.tiangolo.com/zh/advanced/opentelemetry/（MIT 许可）
 
-## 2. 核心概念
-- **Trace**：一次端到端请求的全过程，由唯一 trace_id 标识。
-- **Span**：trace 里的一段操作，有名字、起止时间、状态、属性（key-value），span 之间有父子关系形成树。
-- **上下文传播**：跨进程时把 trace_id/span_id 放进 HTTP 头 `traceparent`（格式 `00-<trace_id>-<span_id>-01`），下游接着建子 span，链就不断。
-- **Exporter / Collector**：span 在进程内产生后由 exporter 发出，通常先到本地 collector 再转发后端存储和查询。
+## 本节目标
 
-## 3. FastAPI 接入方式
-官方文档两条路线：
-1. 零代码：装 `opentelemetry-distro` + exporter，用 `opentelemetry-instrument uvicorn app:app` 启动，自动给 FastAPI 等库埋点。
-2. 代码内：`FastAPIInstrumentor().instrument_app(app)`，并自己配 TracerProvider 与 exporter。
-新版 FastAPI 还带原生 telemetry 配置入口（`FastAPI(telemetry={...})`），但底层仍是 OTel 体系，概念不变。本机环境只有 opentelemetry-api、没有 sdk 和 exporter，所以示例没有真埋点，而是用中间件手动模拟：解析 traceparent、计时、收集 span 字典、回写 x-trace-id。真接入时把这段换成 instrumentor 即可，业务代码不用动。
+- 能解释 trace/span/traceparent 三者关系
+- 能说清零代码与代码内两种接入的区别
+- 能列出本项目该手动埋的 span 及各自属性（且不含敏感数据）
 
-## 4. 手动 span：业务细节靠自己
-自动埋点只知道「POST /agent 200 耗时 3s」，不知道 3s 花在模型还是工具。关键段手动开 span：
-```python
-from opentelemetry import trace
-tracer = trace.get_tracer(__name__)
+## 核心要点速览
 
-with tracer.start_as_current_span("llm.call") as span:
-    span.set_attribute("model", settings.model_name)
-    span.set_attribute("tokens.total", usage.total)
-    ...
+<details><summary>点击展开核心要点速览</summary>
+
+
+
+</details>
+
+当你的 API 运行时，你可能想知道它接收了多少流量、哪些请求较慢，以及何时发生错误。
+
+**遥测**是反映应用行为的数据，可以帮助你回答这些问题。常见类型包括：
+
+- **指标（Metrics）**：可以按时间汇总的测量值，例如响应时间和正在处理的请求数。
+- **追踪（Traces）**：记录单个请求及处理该请求所执行的操作。每个计时的操作称为一个 **span**。
+- **日志（Logs）**：带有时间戳的事件记录，例如应用启动或操作失败。
+
+[**OpenTelemetry**](https://opentelemetry.io/) 是一套用于收集遥测数据并将其发送到监控服务的标准和工具，你可以在监控服务的仪表板中查看这些数据。
+
+**FastAPI 默认提供 OpenTelemetry 支持**，用于 HTTP 请求的追踪、指标和日志。WebSocket 连接也提供追踪和日志。要查看这些数据，请配置监控服务来接收它们。
+
+### 安装 FastAPI { #install-fastapi }
+
+安装 FastAPI 时启用 `standard` 扩展依赖，其中包含发送遥测数据所需的包：
+
+```console
+$ uv add "fastapi[standard]"
+---> 100%
 ```
-属性只放可公开的元数据：模型名、token 数、工具名、状态码。prompt 全文、用户数据、密钥不要进 span——trace 后端通常权限宽、保留久。
 
-## 5. 采样与成本
-全量 trace 在高流量下成本可观，生产常用采样（head-based 按比例、tail-based 按错误/慢请求保留）。学习阶段和本项目这种低流量，全量即可。先想清楚「出问题时我需要哪几跳的信息」，再决定埋点粒度，避免 span 爆炸。
+### 创建应用 { #create-the-app }
 
-## 6. 联系本项目
-第 2 周后 `/agent` 链路：请求 span → 模型调用 span（带 model、tokens、首 token 延迟）→ 每个工具一个 span（带工具名、成败）。排障时按 trace_id 一查就知道慢在模型还是某个工具。响应头回 `x-trace-id`（示例已模拟），用户报问题时给这个 id 就能定位，不用复现。
+创建文件 `main.py`：
 
-## 7. 与日志、指标的分工
-三者别互相替代：日志记事件细节（但带上 trace_id 才能和链路互查），指标看聚合趋势（QPS、错误率、P99），trace 看单次请求内部结构。落地顺序建议：先结构化日志带 trace_id，再自动埋点出 trace，最后按需补手动 span 和业务指标。一上来全套铺满，维护成本先爆。
-
-## 8. 本地怎么验证埋点
-不接后端也能验证：用内存 exporter（sdk 的 InMemorySpanExporter）把 span 收下来断言名字和父子关系——但本机没装 sdk，所以示例退而用中间件模拟收集 span 字典，验证的是「trace_id 传播+计时+回写」这条逻辑。真装 sdk 后，把模拟收集换成内存 exporter，断言方式不变。注意区分：模拟验证的是自己的逻辑，不是 OTel 管道本身通了。
-
-## 9. 命名与属性规范
-span 名字要低基数：用路由模板 `POST /agent` 而不是带具体 id 的 URL，否则后端聚合直接爆炸。属性同样控制基数：model、tool、status 这类枚举可以，user_id、完整 prompt 不行（既是基数问题也是隐私问题）。OTel 有语义约定（semantic conventions）规定常用属性名，跟着用，后端查询和告警模板都省事。
-
-## 10. 手动 span 的完整形态
 ```python
-from opentelemetry import trace
+from fastapi import FastAPI
 
-tracer = trace.get_tracer("agent")
+app = FastAPI()
 
-async def run_agent(text: str):
-    with tracer.start_as_current_span("agent.run") as span:
-        span.set_attribute("input.length", len(text))
-        with tracer.start_as_current_span("llm.call") as llm_span:
-            result = await call_llm(text)
-            llm_span.set_attribute("tokens.total", result.usage.total)
-        if result.tool:
-            with tracer.start_as_current_span(f"tool.{result.tool}"):
-                return await run_tool(result)
-        return result
+@app.get("/items/{item_id}")
+async def read_item(item_id: int):
+    return {"item_id": item_id}
 ```
-父子关系靠上下文自动嵌套，不用手动传 span。异常时 span 会自动记 exception 事件并标错误状态，前提是异常穿过 with 往外抛；把异常吞掉又不记录，trace 里就是一片绿，排障时最坑。
 
-## 11. 成本与隐私清单
-上线前逐项确认：采样率定了没、span 属性有没有 prompt/密钥/个人信息、trace 后端谁能看、保留多久、trace_id 有没有回写响应头和日志。五项有一项没定，就先别开全量。
+你无需编写任何自定义代码即可收集遥测数据。
 
-## 12. 从模拟到真接入的迁移路径
-1. 装 sdk 与 OTLP exporter，配 TracerProvider 指向本地 collector（如 Jaeger all-in-one）。
-2. 用 FastAPIInstrumentor 或 opentelemetry-instrument 替换示例的手动中间件。
-3. 保留 x-trace-id 回写与业务手动 span，删掉模拟收集逻辑。
-4. 本地发一次请求，在 Jaeger UI 按 trace_id 查到完整链路，才算真通。
-每一步都可独立验证，不要一次性全换完再猜哪步坏了。
+### FastAPI Cloud { #fastapi-cloud }
 
-## 13. 先埋哪三跳
-请求入口、模型调用、工具执行——本项目先埋这三跳就够定位绝大多数慢/错问题，其余等真有排障需求再加。
+使用 `fastapi[standard]` 部署到 [FastAPI Cloud](https://fastapicloud.com) 时，指标功能会自动工作。你无需进行其他配置。
 
-## 常见坑
-- 只装 api 不装 sdk/exporter，以为埋了其实什么都没记录。
-- span 属性塞敏感数据，等于把密钥抄进另一套系统。
-- 异步代码里手动传 context 搞错，span 父子关系断裂（优先用自动埋点+`start_as_current_span`）。
-- 把 trace 当日志用，事无巨细全埋，成本和噪音一起爆。
+使用 Pro 套餐时，你可以在[指标仪表板](https://fastapicloud.com/docs/monitoring-and-performance/metrics/)中查看请求数、错误率和响应时间。
+
+![官方示意图](../assets/22-opentelemetry-official-image01.png)
+
+### 其他监控服务 { #other-monitoring-services }
+
+要将遥测数据发送到其他监控服务，请配置一个接受 **OTLP** 的端点，OTLP 是 OpenTelemetry 用于发送遥测数据的协议。请使用该服务的 HTTP/protobuf 基础端点。
+
+设置以下环境变量，将示例 URL 替换为你的端点：
+
+```bash
+export FASTAPI_OTEL_AUTO_CONFIGURE=true
+export OTEL_SERVICE_NAME=my-api
+export OTEL_EXPORTER_OTLP_ENDPOINT=https://collector.example.com
+```
+
+`FASTAPI_OTEL_AUTO_CONFIGURE=true` 启用 FastAPI 的 exporter 自动配置。`OTEL_SERVICE_NAME` 用于在监控服务中标识你的应用。端点是接收数据的基础 URL。追踪会发送到该 URL 下的 `/v1/traces`，指标发送到 `/v1/metrics`，日志发送到 `/v1/logs`。
+
+如果你的服务需要身份验证，请将 `OTEL_EXPORTER_OTLP_HEADERS` 设置为该服务指定的请求头，例如 `api-key=YOUR_API_KEY`。
+
+### 运行应用 { #run-the-app }
+
+在同一个终端中启动应用：
+
+```console
+$ uv run fastapi run
+```
+
+在另一个终端中发送请求：
+
+```console
+$ curl http://127.0.0.1:8000/items/1
+{"item_id":1}
+```
+
+打开你的监控服务，找到 `my-api`。下一次导出后，你就能看到一条包含 `GET /items/{item_id}` span 的追踪，以及请求数、响应耗时和活跃请求数的指标。
+
+### 自定义遥测 { #customize-telemetry }
+
+#### 配置 provider 和 exporter { #configure-providers-and-exporters }
+
+**provider** 提供用于记录追踪、指标或日志的对象。其配置决定了这些数据的处理和导出方式。
+
+遥测库可以配置 OpenTelemetry 的全局 provider。在应用启动之前配置好该库，FastAPI 就会自动使用这些 provider。
+
+默认情况下，FastAPI 使用已配置的 provider，不会添加 exporter。当启用自动配置且环境中设置了 OTLP 端点时，FastAPI 会为每个已启用的 provider 添加一个向该目标发送数据的 exporter。现有的 exporter 会继续向各自的目标发送数据。
+
+如果另一个库已经配置了向同一目标导出数据，请不要设置 `FASTAPI_OTEL_AUTO_CONFIGURE`，或将其设置为 `false`，以避免遥测数据重复。
+
+你也可以直接在 `telemetry` 字典中传入 provider。例如，下面的 provider 使用 OpenTelemetry 的控制台 exporter，在终端中打印请求 span：
+
+```python
+from fastapi import FastAPI
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter
+
+tracer_provider = TracerProvider()
+tracer_provider.add_span_processor(BatchSpanProcessor(ConsoleSpanExporter()))
+
+app = FastAPI(telemetry={"tracer_provider": tracer_provider})
+
+@app.get("/items/{item_id}")
+async def read_item(item_id: int):
+    return {"item_id": item_id}
+```
+
+**exporter** 将 span 发送到目标位置。`BatchSpanProcessor` 将 span 分组，并在后台发送。要使用监控库的目标位置，请将控制台 exporter 替换为该库提供的 exporter。更多配置选项请参阅 [OpenTelemetry 的 Python 插桩指南](https://opentelemetry.io/docs/languages/python/instrumentation/)。
+
+在同一个字典中使用 `meter_provider` 或 `logger_provider` 来提供指标或日志 provider。创建 provider 的应用或库负责管理其关闭过程。FastAPI 负责管理它所添加的导出组件。
+
+> **警告：警告**
+>
+>
+> OpenTelemetry 默认使用全局 provider。不保证[挂载的子应用](https://fastapi.tiangolo.com/zh/sub-applications/)可以拥有独立的遥测配置。
+>
+
+#### 追踪请求操作 { #trace-request-operations }
+
+默认情况下，请求追踪包含以下操作的 span：解析依赖项、运行路径操作函数、序列化响应，以及运行 FastAPI 的 `BackgroundTasks` 中的每个任务。这些 span 使用相同的 provider 和 exporter。
+
+后台任务的 span 仍属于该请求的追踪。它们在 HTTP 响应 span 结束后运行，因此不会增加测得的响应时间。
+
+要仅记录 HTTP 请求 span，请将 `operation_spans` 设置为 `False`：
+
+```python
+from fastapi import FastAPI
+
+app = FastAPI(telemetry={"operation_spans": False})
+
+@app.get("/items/{item_id}")
+async def read_item(item_id: int):
+    return {"item_id": item_id}
+```
+
+#### 追踪 WebSocket 连接 { #trace-websocket-connections }
+
+每个 WebSocket 连接都有一个类似 `WS /ws/{room}` 的 span，涵盖处理函数和依赖项清理过程。它使用相同的 provider 和设置，包括用于依赖项解析和端点执行的 `operation_spans`。
+
+HTTP 请求指标仅涵盖 HTTP 请求。使用代码 `1000` 或 `1001` 正常断开的 WebSocket 连接不会产生日志错误。
+
+#### 检查错误 { #inspect-errors }
+
+FastAPI 将未处理的异常记录为 OpenTelemetry 日志，并关联到请求或连接的追踪。即使追踪未被采样，也会记录错误日志。
+
+异常日志包含异常类型、消息和堆栈追踪。消息和堆栈追踪可能包含敏感信息。请使用 provider 的日志处理器对其进行过滤或脱敏，或将 `logs` 设置为 `False` 来禁用这些日志。
+
+FastAPI 还会将请求验证失败记录为警告日志，其中包含路由和错误数量。这些日志不包含无效的输入。
+
+### 选择要记录的内容 { #choose-what-to-record }
+
+`telemetry` 字典还接受以下设置：
+
+| 设置 | 用途 | 默认值 |
+| --- | --- | --- |
+| `tracing` | 记录 HTTP 请求和 WebSocket 连接的 span | `True` |
+| `metrics` | 记录 HTTP 请求指标 | `True` |
+| `logs` | 记录验证失败和未处理的异常 | `True` |
+| `operation_spans` | 为请求操作添加 span | `True` |
+| `exclude` | 当接收 ASGI scope 的函数返回 `True` 时跳过请求 | `None` |
+| `auto_configure` | 为环境变量中设置的端点添加 exporter | 若 `FASTAPI_OTEL_AUTO_CONFIGURE=true` 则为 `True`，否则为 `False` |
+
+例如，要收集指标，同时排除健康检查：
+
+```python
+from fastapi import FastAPI
+
+app = FastAPI(
+    telemetry={
+        "tracing": False,
+        "exclude": lambda scope: scope["path"] == "/health",
+    }
+)
+```
+
+在 `telemetry` 字典中显式设置的 `auto_configure` 值会覆盖 `FASTAPI_OTEL_AUTO_CONFIGURE`。使用 `telemetry={"auto_configure": True}` 在代码中启用自动配置，或使用 `telemetry={"auto_configure": False}` 为某个应用禁用自动配置，即使环境变量已启用它。
+
+## 动手任务
+
+1. 按官方示例在 Windows 上把本节代码跑起来，在 /docs 或浏览器里验证本节行为。
+2. 改一处本节核心代码，先预测结果再刷新验证；对照示例 `examples/stage2/` 同编号文件。
+
+## 总结
+
+**OpenTelemetry 给一次请求一条 trace_id，把它经过的每个环节串成 span 链，慢在哪、错在哪一眼可见。**
+
+- 本机只有 opentelemetry-api、没有 sdk/exporter，示例是手动模拟 span，**没有真连 collector**，别把模拟输出当真实链路数据。
+- 新版 FastAPI 有原生 `telemetry=` 配置入口，但概念仍是 OTel 的 trace/span/传播那一套。
+- 先有 trace_id 回写响应头（x-trace-id），排障时用户报 id 就能查，不用复现问题。
 
 ## 本章自检
+
 - [ ] 能解释 trace/span/traceparent 三者关系
 - [ ] 能说清零代码与代码内两种接入的区别
 - [ ] 能列出本项目该手动埋的 span 及各自属性（且不含敏感数据）
