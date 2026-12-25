@@ -6,9 +6,10 @@
 
 ## 本节目标
 
-- 会用 StaticFiles 挂载静态目录
-- 知道 html 模式与 url_for 生成地址
-- 能说清静态文件的安全边界
+- 会用 app.mount() 把 StaticFiles 挂载到指定路径提供静态文件。
+- 能说清挂载是添加独立子应用处理全部子路径，不进主应用的 OpenAPI 文档。
+- 知道 directory、name 等参数可按应用需求调整。
+- 知道托管前端时改用 app.frontend()，它底层也是 StaticFiles。
 
 你可以使用 `StaticFiles` 从目录中自动提供静态文件。
 

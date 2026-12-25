@@ -6,6 +6,7 @@
 
 ## 本节目标
 
-- 能写带 scopes 的 Security 依赖
-- 分清 401/403
-- 知道 scope 授予时要取交集
+- 能在 OAuth2PasswordBearer 里声明 scopes 及说明
+- 能用 Security(..., scopes=[...]) 给依赖要求作用域
+- 能用 SecurityScopes 在依赖里拿到所需作用域并校验 token
+- 知道作用域只是表示权限的字符串并会进 OpenAPI 文档

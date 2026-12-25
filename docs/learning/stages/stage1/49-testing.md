@@ -6,9 +6,10 @@
 
 ## 本节目标
 
-- 会用 TestClient 测接口三类用例
-- 会用 parametrize 与 fixture 组织用例
-- 知道依赖覆盖隔离外部依赖
+- 会用 TestClient 创建测试客户端，像 httpx 一样发请求。
+- 会用 assert 断言状态码和响应 JSON，写 test_ 开头的测试函数。
+- 会分文件组织应用代码与测试代码。
+- 会测正常、坏 token、资源不存在、重复创建等成功与错误用例。
 
 感谢 [Starlette](https://starlette.dev/testclient/)，测试**FastAPI** 应用轻松又愉快。
 

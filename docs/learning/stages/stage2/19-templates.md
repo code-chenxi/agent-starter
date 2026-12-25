@@ -6,6 +6,8 @@
 
 ## 本节目标
 
-- 能渲染带变量与循环的模板
-- 知道自动转义与 |safe 风险
-- 会用 extends 继承骨架
+- 能用 Jinja2Templates 加 TemplateResponse 渲染模板
+- 知道路径操作要声明 Request 参数并传 context 字典
+- 能在模板里用 url_for 生成链接、加 .path 只取路径
+- 能挂载 StaticFiles 并在模板里引用静态文件
+- 知道 response_class=HTMLResponse 让文档知道返 HTML

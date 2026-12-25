@@ -6,9 +6,11 @@
 
 ## 本节目标
 
-- 能说清生成流程与工具选型
-- 知道 operation_id/响应模型对生成质量的影响
-- 能判断本项目现在该不该引入生成器
+- 能说清基于 OpenAPI 生成客户端 SDK 的流程
+- 知道 OpenAPI Generator 与 Hey API 等生成器选型
+- 能用 Hey API 从 openapi.json 生成 TypeScript SDK
+- 知道标签会拆分客户端、operation_id 决定生成的方法名
+- 能自定义 generate_unique_id_function 并预处理 OpenAPI 简化方法名
 
 因为 **FastAPI** 基于 **OpenAPI** 规范，它的 API 可以用许多工具都能理解的标准格式来描述。
 

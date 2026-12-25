@@ -6,6 +6,7 @@
 
 ## 本节目标
 
-- 能种 httponly 登录 Cookie 并删除
-- 说清三个安全开关各防什么
-- 知道 Cookie 只放不透明值
+- 能用 Response 参数的 set_cookie 种 Cookie 并照常返回对象
+- 知道临时 Response 的 Cookie 会并入最终响应且 response_model 仍过滤
+- 能在依赖项里声明 Response 参数设置 Cookie
+- 能直接返回带 Cookie 的 JSONResponse 并自担数据正确性

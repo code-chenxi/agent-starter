@@ -6,10 +6,11 @@
 
 ## 本节目标
 
-- 能按顺序说出手动部署的七个步骤；
-- 能写出 systemd unit 的关键字段并解释 Restart/EnvironmentFile；
-- 知道防火墙只放行哪些端口、为什么；
-- 能按分层顺序排查服务打不开。
+- 会用 `fastapi run` 启动生产服务器；
+- 能说清 FastAPI 是 ASGI 框架、Uvicorn 是默认 ASGI 服务器，并列出其他选项；
+- 能区分服务器主机与服务器程序两种「服务器」含义；
+- 会安装 Uvicorn 并用 `uvicorn main:app --host 0.0.0.0 --port 80` 运行；
+- 知道生产环境不要用 `--reload`，以及后续要处理 HTTPS、重启、复制等部署概念。
 
 ## 使用 `fastapi run` 命令 { #use-the-fastapi-run-command }
 

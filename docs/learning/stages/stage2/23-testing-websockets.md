@@ -6,6 +6,6 @@
 
 ## 本节目标
 
-- 能写回声往返、拒绝连接、多连接广播三类测试
-- 知道 receive 阻塞的后果及防挂死手段
-- 能列出本项目流式通道上线前要测的四种情况
+- 能用 TestClient 的 websocket_connect 连上端点测试
+- 能在连接里 send_text 并断言 receive_text 的回复
+- 知道 WebSocket 测试用 TestClient 即可、不必起真实服务器
