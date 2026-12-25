@@ -18,7 +18,7 @@ and the test suite needs no API key.
 [Releases](https://github.com/code-chenxi/agent-starter/releases)
 
 Status: the 12-week plan is complete (latest release `v0.14.0`); the full
-offline test suite currently passes **1193 tests**.
+offline test suite currently passes **1210 tests**.
 
 ## Learning workbench
 
@@ -106,7 +106,7 @@ Docker Compose is also supported: `docker compose up -d` binds
 Run the tests (offline, no API key needed):
 
 ```bash
-.venv/bin/python -m pytest -q   # 1193 passed
+.venv/bin/python -m pytest -q   # 1210 passed
 ```
 
 ## What's inside
@@ -136,7 +136,7 @@ docs/workbench/      Learning workbench source data and static pages
 examples/            Runnable examples per learning stage
 evaluation/          Fixed evaluation tasks and question sets
 knowledge/           Default local Markdown corpus
-tests/               Offline pytest suite (1193 tests)
+tests/               Offline pytest suite (1210 tests)
 ```
 
 ## Detailed reference
@@ -237,7 +237,7 @@ no backend and no external CDN.
   response models); when a Token is configured, a Bearer security scheme is
   declared and Swagger UI's Authorize can debug directly with the Token (see
   "Running locally" below).
-- Tests: 1193 offline pytest cases using injected models and Mock HTTP
+- Tests: 1210 offline pytest cases using injected models and Mock HTTP
   transport.
 
 ## Directory structure
@@ -1107,7 +1107,7 @@ Full offline test suite:
 .venv/bin/python -m pytest -q
 ```
 
-Current expectation: `1193 passed`.
+Current expectation: `1210 passed`.
 
 Fixed 25-task evaluation:
 
