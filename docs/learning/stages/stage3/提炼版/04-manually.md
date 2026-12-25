@@ -1,45 +1,155 @@
-# 手动部署（清单 阶段3 04-manually）
+# 手动部署
 
-官方链接：https://fastapi.tiangolo.com/deployment/manually/
+清单：[阶段3 04-manually](../../../fastapi-prerequisites.md#阶段-3部署)
 
-## 一句话
+官方链接：https://fastapi.tiangolo.com/zh/deployment/manually/（MIT 许可）
 
-**手动部署 = 自己在一台服务器上装环境、起进程、配守护与反向代理**，最费劲但最能看清部署的每一层。
+## 本节目标
 
-## 要点
+- 能按顺序说出手动部署的七个步骤；
+- 能写出 systemd unit 的关键字段并解释 Restart/EnvironmentFile；
+- 知道防火墙只放行哪些端口、为什么；
+- 能按分层顺序排查服务打不开。
 
-- **标准四件套**：系统包/Python 环境 → 代码与依赖 → systemd 守护 Uvicorn → Nginx/Caddy 反向代理 + HTTPS。
-- **进程必须被守护**：用 systemd unit 管理，崩溃自动重启、开机自启，日志进 journald。
-- **应用只绑本机端口**：Uvicorn 听 `127.0.0.1:8000`，公网只暴露代理的 80/443，攻击面最小。
-- **专用低权限用户跑应用**，不要用 root 直接跑 Web 服务。
-- **更新流程固定**：拉代码 → 装依赖 → 跑测试/迁移 → 重启服务 → 看日志确认。
+### 使用 `fastapi run` 命令 { #use-the-fastapi-run-command }
 
-## 项目对照
+简而言之，使用 `fastapi run` 来运行你的 FastAPI 应用程序：
 
-- 本仓库 starter 手动部署就是把 `app.py` 放到服务器，systemd 里写 `uvicorn app:app` 启动命令。
-- 以后车联网项目若自建 MQTT + FastAPI，手动部署/云服务器是绕不开的路线。
-- 练一次手动部署，再用托管平台/Docker 时才知道它们替你省了什么。
+```console
+$ fastapi run main.py
 
-## 常见误解
+   FastAPI   Starting production server 🚀
 
-- 以为 SSH 上去 `nohup uvicorn ... &` 就算部署——**机器重启、进程崩溃、日志轮转全没人管**。
-- 以为端口直接暴露 8000 给公网没问题——少了代理层就没有 HTTPS 与统一入口。
+             Searching for package file structure from directories
+             with __init__.py files
+             Importing from /home/user/code/awesomeapp
 
-## 自测题
+    module   🐍 main.py
 
-1. 手动部署的标准四件套是什么？
-2. 为什么用 systemd 守护而不是 nohup？
-3. 为什么应用只绑 127.0.0.1？
+      code   Importing the FastAPI app object from the module with
+             the following code:
 
-<details>
-<summary>折叠答案</summary>
+             from main import app
 
-1. 运行环境、代码与依赖、systemd 守护进程、反向代理+HTTPS。
-2. systemd 提供崩溃自动重启、开机自启、统一日志与状态管理。
-3. 公网只暴露代理的 80/443，应用端口不直接对外，缩小攻击面。
+       app   Using import string: main:app
 
-</details>
+    server   Server started at http://0.0.0.0:8000
+    server   Documentation at http://0.0.0.0:8000/docs
 
-## 示例
+             Logs:
 
-运行 `examples/stage3/04_manually.py`：本地模拟生成 systemd unit 与部署步骤清单并校验关键字段，不连接任何服务器。
+      INFO   Started server process [2306215]
+      INFO   Waiting for application startup.
+      INFO   Application startup complete.
+      INFO   Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C
+             to quit)
+```
+
+这在大多数情况下都能正常运行。😎
+
+例如，你可以使用该命令在容器、服务器等环境中启动你的 **FastAPI** 应用。
+
+### ASGI 服务器 { #asgi-servers }
+
+让我们深入了解一些细节。
+
+FastAPI 使用了一种用于构建 Python Web 框架和服务器的标准，称为 <abbr title="Asynchronous Server Gateway Interface - 异步服务器网关接口">ASGI</abbr>。FastAPI 本质上是一个 ASGI Web 框架。
+
+要在远程服务器上运行 **FastAPI** 应用（或任何其他 ASGI 应用），你需要一个 ASGI 服务器程序，例如 **Uvicorn**。它是 `fastapi` 命令默认使用的 ASGI 服务器。
+
+除此之外，还有其他一些可选的 ASGI 服务器，例如：
+
+* [Uvicorn](https://uvicorn.dev): 高性能 ASGI 服务器。
+* [Hypercorn](https://hypercorn.readthedocs.io/): 与 HTTP/2 和 Trio 等兼容的 ASGI 服务器。
+* [Daphne](https://github.com/django/daphne): 为 Django Channels 构建的 ASGI 服务器。
+* [Granian](https://github.com/emmett-framework/granian): 基于 Rust 的 HTTP 服务器，专为 Python 应用设计。
+
+### 服务器主机和服务器程序 { #server-machine-and-server-program }
+
+关于名称，有一个小细节需要记住。 💡
+
+“**服务器**”一词通常用于指远程/云计算机（物理机或虚拟机）以及在该计算机上运行的程序（例如 Uvicorn）。
+
+请记住，当你一般读到“服务器”这个名词时，它可能指的是这两者之一。
+
+当提到远程主机时，通常将其称为**服务器**，但也称为**机器**(machine)、**VM**（虚拟机）、**节点**。 这些都是指某种类型的远程计算机，通常运行 Linux，你可以在其中运行程序。
+
+### 安装服务器程序 { #install-the-server-program }
+
+当你安装 FastAPI 时，它自带一个生产环境服务器——Uvicorn，并且你可以使用 `fastapi run` 命令来启动它。
+
+不过，你也可以手动安装 ASGI 服务器。
+
+将服务器应用程序添加到你的项目中。
+
+例如，要安装 Uvicorn：
+
+```console
+$ uv add "uvicorn[standard]"
+
+---> 100%
+```
+
+类似的流程也适用于任何其他 ASGI 服务器程序。
+
+> **提示：提示**
+>
+>
+> 通过添加 `standard`，Uvicorn 将安装并使用一些推荐的额外依赖项。
+>
+> 其中包括 `uvloop`，这是 `asyncio` 的高性能替代方案，能够显著提升并发性能。
+>
+> 当你使用类似 `uv add "fastapi[standard]"` 的命令添加 FastAPI 时，也已经会同时得到 `uvicorn[standard]`。
+>
+
+### 运行服务器程序 { #run-the-server-program }
+
+如果你手动安装了 ASGI 服务器，通常需要以特定格式传递一个导入字符串，以便服务器能够正确导入你的 FastAPI 应用：
+
+```console
+$ uv run uvicorn main:app --host 0.0.0.0 --port 80
+
+INFO:     Uvicorn running on http://0.0.0.0:80 (Press CTRL+C to quit)
+```
+
+> **注意：注意**
+>
+>
+> 命令 `uvicorn main:app` 的含义如下：
+>
+> * `main`：指的是 `main.py` 文件（即 Python “模块”）。
+> * `app`：指的是 `main.py` 文件中通过 `app = FastAPI()` 创建的对象。
+>
+> 它等价于以下导入语句：
+>
+> ```Python
+> from main import app
+> ```
+>
+
+每种 ASGI 服务器程序通常都会有类似的命令，你可以在它们的官方文档中找到更多信息。
+
+> **警告：警告**
+>
+>
+> Uvicorn 和其他服务器支持 `--reload` 选项，该选项在开发过程中非常有用。
+>
+> 但 `--reload` 选项会消耗更多资源，且相对不稳定。
+>
+> 它对于**开发阶段**非常有帮助，但在**生产环境**中**不应该**使用。
+>
+
+### 部署概念 { #deployment-concepts }
+
+这些示例运行服务器程序（例如 Uvicorn），启动**单个进程**，在所有 IP（`0.0.0.0`）上监听预定义端口（例如`80`）。
+
+这是基本思路。 但你可能需要处理一些其他事情，例如：
+
+* 安全性 - HTTPS
+* 启动时运行
+* 重新启动
+* 复制（运行的进程数）
+* 内存
+* 开始前的步骤
+
+在接下来的章节中，我将向你详细介绍每个概念、如何思考它们，以及一些具体示例以及处理它们的策略。 🚀
