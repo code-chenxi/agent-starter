@@ -1,4 +1,4 @@
-# 安装 AI Agent 技能
+# 02-安装 AI Agent 技能
 
 FastAPI 为 AI coding agent 提供了一个官方 skill。它随包一起提供，因此它的指导会与你项目中安装的 FastAPI 版本保持一致，并在你更新 FastAPI 时随之更新。
 
