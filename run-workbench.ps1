@@ -4,7 +4,7 @@
 #         .\run-workbench.ps1 -Port 8080
 #
 # Watch mode: start it once and leave it running.
-#   - check the remote branch HEAD every minute (git ls-remote, no pull);
+#   - check the remote branch HEAD every 5 seconds (git ls-remote, no pull);
 #     only when a new commit appears does it pull + rebuild, otherwise idle
 #   - rebuild automatically when local source files change
 #   - the HTTP server keeps running; just refresh the browser
@@ -12,7 +12,7 @@
 param(
     [switch]$SkipPull,
     [int]$Port = 8000,
-    [int]$PullIntervalSeconds = 60
+    [int]$PullIntervalSeconds = 5
 )
 
 $ErrorActionPreference = "Stop"
