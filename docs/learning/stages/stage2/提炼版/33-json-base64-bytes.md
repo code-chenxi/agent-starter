@@ -1,42 +1,114 @@
-# JSON 中的 base64 字节（清单 阶段2 33-json-base64-bytes）
+# JSON 中的 base64 字节
 
-官方：https://fastapi.tiangolo.com/advanced/json-base64-bytes/
-示例：`examples/stage2/33_json_base64_bytes.py`
+清单：[阶段2 33-json-base64-bytes](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 一句话
-**JSON 不能直接放二进制，图片/音频进 JSON 要 base64 编码；Pydantic 的 Base64Bytes 自动编解码。**
+官方链接：https://fastapi.tiangolo.com/zh/advanced/json-base64-bytes/（MIT 许可）
 
-## 要点
-- **普通 `bytes` 字段不会做 base64 解码**：传 "aGVsbG8=" 进去，拿到的是这串字符本身的字节，不是解码后的 hello——实测确认，是大坑。
-- 用 `from pydantic import Base64Bytes`：入参 JSON 里是 base64 字符串，函数里是真 bytes；出参自动编码回 base64。
-- 返回时给模型实例（data 为编码后值）或按示例构造，避免响应校验把真 bytes 当 base64 再解一遍报错。
-- **非法字符会被忽略**：传 "!!!" 解码成空字节不报错；长度非法（如 "a"）才 422。校验图片要另外查文件头/大小。
-- base64 体积膨胀约 33%，大文件走 multipart 上传（阶段1 22）或对象存储直传，别塞 JSON。
+## 本节目标
 
-## 和本项目对照
-以后给多模态模型传图片，接口收 Base64Bytes 或收图片 URL 二选一；模型 API 本身也常用 base64 data URL。示例演示了 PNG 假数据往返与非法长度 422。注意请求体大小限制（35 节）要给 base64 图片留足额度。
+- 能说清 bytes 与 Base64Bytes 的实测区别
+- 能写图片往返接口并处理返回构造
+- 知道 base64 校验的边界与业务层补查
 
-## 最小骨架
+如果你的应用需要接收和发送 JSON 数据，但其中需要包含二进制数据，可以将其编码为 base64。
+
+### Base64 与文件 { #base64-vs-files }
+
+请先考虑是否可以使用 [请求文件](https://fastapi.tiangolo.com/zh/.tutorial/request-files/) 来上传二进制数据，并使用 [自定义响应 - FileResponse](https://fastapi.tiangolo.com/zh/custom-response/#fileresponse) 来发送二进制数据，而不是把它编码进 JSON。
+
+JSON 只能包含 UTF-8 编码的字符串，因此无法直接包含原始字节。
+
+Base64 可以把二进制数据编码为字符串，但为此会使用比原始二进制更多的字符，因此通常比直接使用文件的效率更低。
+
+仅当你确实需要在 JSON 中包含二进制数据且无法使用文件时，才使用 base64。
+
+### Pydantic `bytes` { #pydantic-bytes }
+
+你可以声明带有 `bytes` 字段的 Pydantic 模型，然后在模型配置中使用 `val_json_bytes` 指定用 base64 来*验证*输入的 JSON 数据；作为验证的一部分，它会将该 base64 字符串解码为字节。
+
 ```python
-from pydantic import Base64Bytes, BaseModel
+from fastapi import FastAPI
+from pydantic import BaseModel
 
-class ImageIn(BaseModel):
-    data: Base64Bytes
+class DataInput(BaseModel):
+    description: str
+    data: bytes
+
+    model_config = {"val_json_bytes": "base64"}
+app = FastAPI()
+
+@app.post("/data")
+def post_data(body: DataInput):
+    content = body.data.decode("utf-8")
+    return {"description": body.description, "content": content}
 ```
 
-## 易错提醒
-- 用 bytes 字段以为自动解码，实际原样存字符串。
-- 只靠 base64 校验判图片合法性不够，非法字符被忽略成空数据。
+查看 `/docs` 时，你会看到字段 `data` 期望接收 base64 编码的字节：
 
-## 自测
-1. bytes 与 Base64Bytes 字段处理 "aGVsbG8=" 有何不同？
-2. 传 "!!!" 为什么不报错？
-3. 大文件为什么不走 base64 JSON？
+![官方示意图](../assets/33-json-base64-bytes-official-image01.png)
 
-<details><summary>答案</summary>
+你可以发送如下请求：
 
-1. bytes 原样存 8 个字符的字节；Base64Bytes 解码成 5 字节 hello。
-2. 解码忽略非字母表字符，结果为空字节；长度非法才报错。
-3. 体积膨胀约 33% 且全量进内存，上传/直传更合适。
+```json
+{
+    "description": "Some data",
+    "data": "aGVsbG8="
+}
+```
 
-</details>
+> **提示：提示**
+>
+>
+> `aGVsbG8=` 是 `hello` 的 base64 编码。
+>
+
+随后 Pydantic 会解码该 base64 字符串，并在模型的 `data` 字段中提供原始字节。
+
+你将会收到类似的响应：
+
+```json
+{
+  "description": "Some data",
+  "content": "hello"
+}
+```
+
+### 用于输出数据的 Pydantic `bytes` { #pydantic-bytes-for-output-data }
+
+对于输出数据，你也可以在模型配置中为 `bytes` 字段使用 `ser_json_bytes`，Pydantic 会在生成 JSON 响应时将字节以 base64 进行*序列化*。
+
+```python
+from fastapi import FastAPI
+from pydantic import BaseModel
+class DataOutput(BaseModel):
+    description: str
+    data: bytes
+
+    model_config = {"ser_json_bytes": "base64"}
+app = FastAPI()
+@app.get("/data")
+def get_data() -> DataOutput:
+    data = "hello".encode("utf-8")
+    return DataOutput(description="A plumbus", data=data)
+```
+
+### 用于输入和输出数据的 Pydantic `bytes` { #pydantic-bytes-for-input-and-output-data }
+
+当然，你也可以使用同一个配置了 base64 的模型，在接收和发送 JSON 数据时，同时处理输入（使用 `val_json_bytes` 进行*验证*）和输出（使用 `ser_json_bytes` 进行*序列化*）。
+
+```python
+from fastapi import FastAPI
+from pydantic import BaseModel
+class DataInputOutput(BaseModel):
+    description: str
+    data: bytes
+
+    model_config = {
+        "val_json_bytes": "base64",
+        "ser_json_bytes": "base64",
+    }
+app = FastAPI()
+@app.post("/data-in-out")
+def post_data_in_out(body: DataInputOutput) -> DataInputOutput:
+    return body
+```

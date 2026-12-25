@@ -1,93 +1,80 @@
-# AI 辅助开发（清单 阶段2 38-ai-development）
+# AI 辅助开发
 
-官方：https://fastapi.tiangolo.com/advanced/ai-development/
-示例：`examples/stage2/38_ai_development.py`（本地模拟，未调用任何大模型）
+清单：[阶段2 38-ai-development](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 1. 核心观点
-官方这节的立场很明确：FastAPI 的类型+OpenAPI 设计天然适合 AI 辅助开发。AI 工具（代码助手、Agent）理解项目的靠谱程度，取决于项目给它的机器可读信息质量。类型齐全、文档规范的 FastAPI 项目，AI 能准确生成客户端、测试、迁移代码；满篇 dict、字段无描述的项目，AI 只能猜，猜错就是编造。
+官方链接：https://fastapi.tiangolo.com/zh/ai-development/（MIT 许可）
 
-## 2. 契约质量清单
-喂给 AI 前先自查：
-- 接口有 summary 与稳定的 operation_id（31 节）。
-- 请求/响应模型字段齐全，description 写清语义，examples 给真实样例。
-- 错误响应有声明（responses），AI 才知道失败长什么样。
-- 类型写准：Literal、判别联合（32 节）让 AI 知道取值范围与分支。
-这份清单和生成客户端、编辑器支持的要求完全一致——契约质量一处投入、多处受益，AI 只是最新受益方。
+## 本节目标
 
-## 3. 把 schema 喂给 AI 的方式
-- 直接给 /openapi.json：信息最全，但体积大，长上下文成本高。
-- 精简摘要：只抽路径、方法、operation_id、summary 与关键模型，示例演示了这种摘要生成。
-- 给代码本身：类型注解齐全时代码即契约，AI 读 app.py 就能理解接口。
-按任务选：生成调用代码给 schema，改实现给代码，写测试给两者加现有测试样例。
+- 能列出契约质量清单并自查本项目
+- 知道 schema 全量与精简摘要的取舍
+- 能说清生成代码的审查四步与敏感边界
 
-## 4. 适合让 AI 做的事
-- 生成客户端调用代码与类型定义（与 31 节生成器互补：生成器管确定性，AI 管灵活胶水）。
-- 生成测试用例骨架：正常、边界、错误分支，再人工补断言强度。
-- 写接口文档、迁移说明、变更日志草稿。
-- 解释报错、定位契约不一致。
-不适合放手的事：鉴权/密钥处理、安全边界、数据删除类逻辑——AI 可以起草，人必须逐行审。
+FastAPI 的 Python 包内附带官方的 **智能体技能（agent skill）**，为你的项目中安装的版本提供指导。
 
-## 5. 审查与验证
-AI 生成代码的典型问题：编造字段/参数、用了不存在的库函数、错误处理想当然、把示例值当真值。防线：
-1. 对 schema 核对每个字段与参数。
-2. 跑现有测试+新写测试，不绿不用。
-3. 安全敏感处逐行审（鉴权、SSRF、密钥、删除）。
-4. 生成代码进版本管理，diff 可评审，不直接上生产。
-契约越明确，编造空间越小，但审查不能省。
+### 安装技能 { #install-the-skill }
 
-## 6. 敏感信息边界
-不要把真密钥、生产地址、用户数据贴进提示词。schema 本身也可能含内部路径与字段名，对外分享前评估。本地/私有部署的 AI 工具与公共云服务的数据边界不同，按公司/个人规范选。本项目示例只生成本地摘要、未调用任何模型，就是守这条线。
+[安装 FastAPI](https://fastapi.tiangolo.com/zh/tutorial/index/#install-fastapi) 后，在项目目录中运行 [Library Skills](https://library-skills.io/use/)：
 
-## 7. 联系本项目
-本项目双重相关：一是开发过程用 AI 辅助（写材料、生成测试），二是产品本身是 Agent。两边共同纪律：契约写清、输出校验、不盲信生成结果——/agent 对模型输出做 ToolCall 校验（现有代码）与人对 AI 生成代码做审查，是同一思想在不同层面的应用。第 2 周起给接口补 summary/operation_id/字段示例，开发与产品同时受益。
-
-## 8. 提示词里给什么
-给 AI 的上下文按「契约+样例+约束」组织：schema 摘要、一个现有接口的完整写法、明确约束（不许编造字段、错误格式照现有、测试用 TestClient）。样例比形容词管用：给一份好代码当模板，生成质量明显高于纯文字描述。
-
-## 9. 长期维护
-接口变更时同步更新 description/examples，AI 上下文才不会过期。把「契约质量清单」放进 PR 检查：新接口没 summary/示例不合并。工具会换代，契约资产留下来。
-
-## 10. 记忆句
-契约写清，AI 才不编；生成必审，测试必跑；密钥不进提示词。
-
-## 11. 生成测试的验收
-让 AI 生成测试时，验收标准不是「能跑」而是「能抓 bug」：故意改坏一处实现，生成测试应变红。只断言状态码 200 的测试价值低，要求断言响应体关键字段与错误分支。把现有好测试当样例喂给 AI，生成风格与强度对齐。
-
-## 12. 契约资产的复利
-summary、operation_id、字段描述、示例、类型——这些投入同时服务文档、编辑器、生成客户端与 AI 辅助。项目越久复利越大。反之契约欠债也会在每个受益方那里重复付利息。阶段2 学到这里，应该能把这条线串起来了。
-
-## 13. 本项目落地顺序
-1. 给现有接口补 summary/operation_id/字段示例。
-2. 用 schema 摘要让 AI 生成调用方示例与测试骨架，人工审查后入库。
-3. 把契约质量清单加进 PR 检查，新接口照此写。
-三步做完，AI 辅助从「偶尔好用」变成稳定流程，且不依赖某个具体工具。
-
-## 14. 反模式清单
-- 把整个仓库无筛选喂给 AI，上下文噪音淹没契约。
-- 让 AI 自由发挥错误格式，与现有接口不一致。
-- 生成代码不跑测试直接合并。
-- 用 AI 写的文档描述不存在的接口。
-每条反模式对应一条纪律：给精简契约、给样例模板、跑测试、对 schema 核对。
-
-## 15. 与阶段2的收束
-阶段2 从 WebSocket、lifespan 一路到 AI 辅助开发，主线是把应用做规范：资源有生命周期、测试可隔离、配置可管理、契约机器可读。AI 辅助是这条主线的自然终点。
-
-## 16. 提示词模板（生成测试时）
-```text
-这是接口契约摘要：<粘贴 schema 摘要>
-这是现有测试样例：<粘贴一条好测试>
-请生成覆盖正常、边界、错误分支的测试，断言响应体关键字段，
-不要编造契约里没有的字段，风格与样例一致。
+```bash
+uvx library-skills
 ```
-模板固定后，每次生成质量稳定，审查也有对照基准。
 
-## 常见坑
-- 把 AI 生成代码直接用，编造字段运行时才爆。
-- schema 无描述无示例，AI 靠猜语义。
-- 真密钥/生产信息贴进提示词。
-- 只让 AI 写新代码，不让它对齐现有契约与风格。
+选择 FastAPI 技能，并为 Codex 和大多数智能体选择 `.agents/skills`，或为 Claude Code 选择 `.claude/skills`。你也可以同时选择两者。
 
-## 本章自检
-- [ ] 能列出契约质量清单并自查本项目
-- [ ] 知道 schema 全量与精简摘要的取舍
-- [ ] 能说清生成代码的审查四步与敏感边界
+之后，你的智能体在处理 FastAPI 代码时就能自动使用该技能。
+
+#### 非交互式安装 { #install-without-prompts }
+
+对于智能体和脚本，可以使用以下命令，无需交互式提示即可选择 FastAPI 技能：
+
+```bash
+uvx library-skills install --skill fastapi --yes
+```
+
+对于 Claude Code，添加 `--claude`，将技能同时安装到 `.claude/skills`：
+
+```bash
+uvx library-skills install --skill fastapi --yes --claude
+```
+
+### 配置应用 { #configure-your-app }
+
+在 `pyproject.toml` 中配置[应用入口点](https://fastapi.tiangolo.com/zh/fastapi-cli/#configure-the-app-entrypoint-in-pyproject-toml)，以便 FastAPI 工具找到你的应用：
+
+```toml
+[tool.fastapi]
+entrypoint = "main:app"
+```
+
+请使用你的应用的模块名和变量名。这里，`main:app` 指的是 `main.py` 中的 `app` 对象。
+
+### 运行应用 { #run-your-app }
+
+使用 [FastAPI CLI](https://fastapi.tiangolo.com/zh/fastapi-cli/) 进行本地开发：
+
+```bash
+uv run fastapi dev
+```
+
+在生产环境中，使用 `uv run fastapi run`。
+
+### 生成 SDK { #generate-an-sdk }
+
+有关前端和 API 客户端开发，请参阅[生成 SDK](https://fastapi.tiangolo.com/zh/advanced/generate-clients/)。
+
+### 部署应用 { #deploy-your-app }
+
+要部署到 FastAPI 团队提供的官方托管部署平台 [FastAPI Cloud](https://fastapi.tiangolo.com/zh/deployment/fastapicloud/)，请运行：
+
+```bash
+uv run fastapi deploy
+```
+
+你也可以[手动部署](https://fastapi.tiangolo.com/zh/deployment/manually/)到其他云服务提供商或你自己的服务器。
+
+### 智能体插件 { #agent-plugins }
+
+[适用于 Codex 和 Claude Code 的 FastAPI Cloud 插件](https://fastapicloud.com/docs/other-resources/coding-agent-plugins/)包含创建项目以及使用依赖项附带的库技能的指导。即使你不使用 FastAPI Cloud，这些插件也很有用。
+
+它们还涵盖 FastAPI Cloud 部署、日志和环境变量。

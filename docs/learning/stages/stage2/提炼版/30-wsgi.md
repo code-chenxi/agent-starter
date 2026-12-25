@@ -1,40 +1,81 @@
-# WSGI 兼容（清单 阶段2 30-wsgi）
+# WSGI 兼容
 
-官方：https://fastapi.tiangolo.com/advanced/wsgi/
-示例：`examples/stage2/30_wsgi.py`（本地模拟 WSGI callable，未装 a2wsgi、未真挂载）
+清单：[阶段2 30-wsgi](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 一句话
-**老 Flask/Django（WSGI 同步协议）可以挂进 FastAPI（ASGI 异步协议）共存，靠 a2wsgi 桥接，适合渐进迁移。**
+官方链接：https://fastapi.tiangolo.com/zh/advanced/wsgi/（MIT 许可）
 
-## 要点
-- 两种协议：**WSGI 是同步的**（environ 字典进、字节迭代器出），**ASGI 是异步的**（scope/receive/send），FastAPI 本体是 ASGI。
-- 官方做法：`pip install a2wsgi`，`app.mount("/old", WSGIMiddleware(flask_app))`，旧应用挂在子路径下。
-- **本机未装 a2wsgi**，示例手写最小 WSGI callable 直接调用演示协议，并打印真挂载写法，没有真跑 Flask/Django。
-- WSGI 部分是同步阻塞的，桥接层放线程池执行；旧代码慢会占线程，但不堵事件循环。
-- 挂载后旧应用的路由、中间件、会话都还是它自己的，两边共享同一进程与端口。
+## 本节目标
 
-## 和本项目对照
-本项目是全新 FastAPI，无历史包袱，用不上 WSGI 挂载。知道这条路存在即可：将来若接手老 Flask 服务要加 Agent 接口，可以先挂载共存、再逐步把路由迁到 FastAPI，而不是推倒重写。
+- 能说清 WSGI/ASGI 区别与桥接原理
+- 能写挂载三行并解释子路径处理
+- 知道本项目为何用不上、什么场景才用
 
-## 最小骨架（真实挂载，未在本机运行）
+您可以挂载 WSGI 应用，正如您在 [子应用 - 挂载](https://fastapi.tiangolo.com/zh/sub-applications/)、[在代理之后](https://fastapi.tiangolo.com/zh/behind-a-proxy/) 中所看到的那样。
+
+为此, 您可以使用 `WSGIMiddleware` 来包装你的 WSGI 应用，如：Flask，Django，等等。
+
+### 使用 `WSGIMiddleware` { #using-wsgimiddleware }
+
+> **注意：注意**
+>
+>
+> 这需要将 `a2wsgi` 添加到你的项目中，例如使用 `uv add a2wsgi`。
+>
+
+您需要从 `a2wsgi` 导入 `WSGIMiddleware`。
+
+然后使用该中间件包装 WSGI 应用（例如 Flask）。
+
+之后将其挂载到某一个路径下。
+
 ```python
 from a2wsgi import WSGIMiddleware
-app.mount("/old", WSGIMiddleware(flask_app))
+from fastapi import FastAPI
+from flask import Flask, request
+from markupsafe import escape
+
+flask_app = Flask(__name__)
+
+@flask_app.route("/")
+def flask_main():
+    name = request.args.get("name", "World")
+    return f"Hello, {escape(name)} from Flask!"
+
+app = FastAPI()
+
+@app.get("/v2")
+def read_main():
+    return {"message": "Hello World"}
+
+app.mount("/v1", WSGIMiddleware(flask_app))
 ```
 
-## 易错提醒
-- mount 的子路径要在旧应用里考虑：它看到的 PATH_INFO 不含挂载前缀，生成 URL 时注意 root_path。
-- 两边鉴权/会话不自动共享，跨界跳转要自己处理。
+> **注意：注意**
+>
+>
+> 之前推荐使用 `fastapi.middleware.wsgi` 中的 `WSGIMiddleware`，但它现在已被弃用。
+>
+> 建议改用 `a2wsgi` 包，使用方式保持不变。
+>
+> 只要确保已安装 `a2wsgi` 包，并且从 `a2wsgi` 正确导入 `WSGIMiddleware` 即可。
+>
 
-## 自测
-1. WSGI 与 ASGI 的根本区别？
-2. 为什么 WSGI 代码不堵事件循环？
-3. 什么场景才值得挂载共存？
+### 检查 { #check-it }
 
-<details><summary>答案</summary>
+现在，所有定义在 `/v1/` 路径下的请求将会被 Flask 应用处理。
 
-1. WSGI 同步阻塞式调用，ASGI 异步事件式（支持 WebSocket 等长连接）。
-2. 桥接层把同步 WSGI 放线程池执行。
-3. 老系统渐进迁移：新接口用 FastAPI、旧路由暂留，逐步搬。
+其余的请求则会被 **FastAPI** 处理。
 
-</details>
+如果你运行它并访问 [http://localhost:8000/v1/](http://localhost:8000/v1/)，你将会看到由 Flask 返回的响应：
+
+```txt
+Hello, World from Flask!
+```
+
+如果你访问 [http://localhost:8000/v2](http://localhost:8000/v2)，你将会看到由 FastAPI 返回的响应：
+
+```JSON
+{
+    "message": "Hello World"
+}
+```
