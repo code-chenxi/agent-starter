@@ -18,7 +18,7 @@
 > 注意：以下参数应直接传递给*路径操作装饰器*，不能传递给*路径操作函数*。
 >
 
-### 响应状态码 { #response-status-code }
+## 响应状态码 { #response-status-code }
 
 可以在*路径操作*的响应中定义（HTTP）`status_code`。
 
@@ -54,7 +54,7 @@ async def create_item(item: Item) -> Item:
 > **FastAPI** 提供的 `fastapi.status` 与 `starlette.status` 相同，方便你作为开发者使用。实际上它直接来自 Starlette。
 >
 
-### 标签 { #tags }
+## 标签 { #tags }
 
 可以通过传入由 `str` 组成的 `list`（通常只有一个 `str`）的参数 `tags`，为*路径操作*添加标签：
 
@@ -88,7 +88,7 @@ OpenAPI 概图会自动添加标签，供 API 文档接口使用：
 
 ![官方示意图](../assets/25-path-operation-configuration-official-image01.png)
 
-#### 使用 Enum 的标签 { #tags-with-enums }
+### 使用 Enum 的标签 { #tags-with-enums }
 
 如果你的应用很大，可能会积累出很多标签，你会希望确保相关的*路径操作*始终使用相同的标签。
 
@@ -116,7 +116,7 @@ async def read_users():
     return ["Rick", "Morty"]
 ```
 
-### 摘要和描述 { #summary-and-description }
+## 摘要和描述 { #summary-and-description }
 
 可以添加 `summary` 和 `description`：
 
@@ -142,7 +142,7 @@ async def create_item(item: Item) -> Item:
     return item
 ```
 
-### 从 docstring 获取描述 { #description-from-docstring }
+## 从 docstring 获取描述 { #description-from-docstring }
 
 描述内容比较长且占用多行时，可以在函数的 <dfn title="作为函数内部的第一个表达式（不赋给任何变量）的多行字符串，用于文档用途">文档字符串</dfn> 中声明*路径操作*的描述，**FastAPI** 会从中读取。
 
@@ -179,7 +179,7 @@ async def create_item(item: Item) -> Item:
 
 ![官方示意图](../assets/25-path-operation-configuration-official-image02.png)
 
-### 响应描述 { #response-description }
+## 响应描述 { #response-description }
 
 `response_description` 参数用于定义响应的描述说明：
 
@@ -230,7 +230,7 @@ async def create_item(item: Item) -> Item:
 
 ![官方示意图](../assets/25-path-operation-configuration-official-image03.png)
 
-### 弃用*路径操作* { #deprecate-a-path-operation }
+## 弃用*路径操作* { #deprecate-a-path-operation }
 
 如果需要把*路径操作*标记为<dfn title="过时，建议不要使用">弃用</dfn>，但不删除它，可以传入 `deprecated` 参数：
 
@@ -260,7 +260,7 @@ API 文档会把该路径操作标记为弃用：
 
 ![官方示意图](../assets/25-path-operation-configuration-official-image05.png)
 
-### 小结 { #recap }
+## 小结 { #recap }
 
 通过传递参数给*路径操作装饰器*，即可轻松地配置*路径操作*、添加元数据。
 

@@ -11,7 +11,7 @@
 - 知道防火墙只放行哪些端口、为什么；
 - 能按分层顺序排查服务打不开。
 
-### 使用 `fastapi run` 命令 { #use-the-fastapi-run-command }
+## 使用 `fastapi run` 命令 { #use-the-fastapi-run-command }
 
 简而言之，使用 `fastapi run` 来运行你的 FastAPI 应用程序：
 
@@ -49,7 +49,7 @@ $ fastapi run main.py
 
 例如，你可以使用该命令在容器、服务器等环境中启动你的 **FastAPI** 应用。
 
-### ASGI 服务器 { #asgi-servers }
+## ASGI 服务器 { #asgi-servers }
 
 让我们深入了解一些细节。
 
@@ -64,7 +64,7 @@ FastAPI 使用了一种用于构建 Python Web 框架和服务器的标准，称
 * [Daphne](https://github.com/django/daphne): 为 Django Channels 构建的 ASGI 服务器。
 * [Granian](https://github.com/emmett-framework/granian): 基于 Rust 的 HTTP 服务器，专为 Python 应用设计。
 
-### 服务器主机和服务器程序 { #server-machine-and-server-program }
+## 服务器主机和服务器程序 { #server-machine-and-server-program }
 
 关于名称，有一个小细节需要记住。 💡
 
@@ -74,7 +74,7 @@ FastAPI 使用了一种用于构建 Python Web 框架和服务器的标准，称
 
 当提到远程主机时，通常将其称为**服务器**，但也称为**机器**(machine)、**VM**（虚拟机）、**节点**。 这些都是指某种类型的远程计算机，通常运行 Linux，你可以在其中运行程序。
 
-### 安装服务器程序 { #install-the-server-program }
+## 安装服务器程序 { #install-the-server-program }
 
 当你安装 FastAPI 时，它自带一个生产环境服务器——Uvicorn，并且你可以使用 `fastapi run` 命令来启动它。
 
@@ -102,7 +102,7 @@ $ uv add "uvicorn[standard]"
 > 当你使用类似 `uv add "fastapi[standard]"` 的命令添加 FastAPI 时，也已经会同时得到 `uvicorn[standard]`。
 >
 
-### 运行服务器程序 { #run-the-server-program }
+## 运行服务器程序 { #run-the-server-program }
 
 如果你手动安装了 ASGI 服务器，通常需要以特定格式传递一个导入字符串，以便服务器能够正确导入你的 FastAPI 应用：
 
@@ -139,7 +139,7 @@ INFO:     Uvicorn running on http://0.0.0.0:80 (Press CTRL+C to quit)
 > 它对于**开发阶段**非常有帮助，但在**生产环境**中**不应该**使用。
 >
 
-### 部署概念 { #deployment-concepts }
+## 部署概念 { #deployment-concepts }
 
 这些示例运行服务器程序（例如 Uvicorn），启动**单个进程**，在所有 IP（`0.0.0.0`）上监听预定义端口（例如`80`）。
 

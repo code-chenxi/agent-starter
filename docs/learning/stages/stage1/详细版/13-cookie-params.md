@@ -12,7 +12,7 @@
 
 定义 `Cookie` 参数与定义 `Query` 和 `Path` 参数一样。
 
-### 导入 `Cookie` { #import-cookie }
+## 导入 `Cookie` { #import-cookie }
 
 首先，导入 `Cookie`：
 
@@ -28,7 +28,7 @@ async def read_items(ads_id: Annotated[str | None, Cookie()] = None):
     return {"ads_id": ads_id}
 ```
 
-### 声明 `Cookie` 参数 { #declare-cookie-parameters }
+## 声明 `Cookie` 参数 { #declare-cookie-parameters }
 
 声明 `Cookie` 参数的方式与声明 `Query` 和 `Path` 参数相同。
 
@@ -70,7 +70,7 @@ async def read_items(ads_id: Annotated[str | None, Cookie()] = None):
 > 但即使你**填写了数据**并点击 "Execute"，由于文档界面依赖于**JavaScript**工作，cookies 也不会被发送，你会看到一个**错误**消息，好像你没有填写任何值一样。
 >
 
-### 小结 { #recap }
+## 小结 { #recap }
 
 使用 `Cookie` 声明 cookie 参数的方式与 `Query` 和 `Path` 相同。
 

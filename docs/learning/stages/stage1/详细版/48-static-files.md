@@ -20,7 +20,7 @@
 > `app.frontend()` 底层使用 `StaticFiles`，并为前端提供了几个额外优势，例如处理客户端路由。
 >
 
-### 使用 `StaticFiles` { #use-staticfiles }
+## 使用 `StaticFiles` { #use-staticfiles }
 
 * 导入 `StaticFiles`。
 * 将一个 `StaticFiles()` 实例“挂载”（Mount）到指定路径。
@@ -42,7 +42,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 > **FastAPI** 提供了和 `starlette.staticfiles` 相同的 `fastapi.staticfiles`，只是为了方便你这个开发者。但它确实直接来自 Starlette。
 >
 
-#### 什么是“挂载”（Mounting） { #what-is-mounting }
+### 什么是“挂载”（Mounting） { #what-is-mounting }
 
 “挂载”表示在特定路径添加一个完全“独立”的应用，然后负责处理所有子路径。
 
@@ -50,7 +50,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 你可以在[高级用户指南](https://fastapi.tiangolo.com/zh/tutorial/.advanced/index/)中了解更多。
 
-### 细节 { #details }
+## 细节 { #details }
 
 第一个 `"/static"` 指的是这个“子应用”将被“挂载”到的子路径。因此，任何以 `"/static"` 开头的路径都会由它处理。
 
@@ -60,7 +60,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 这些参数都可以不是“`static`”，请根据你的应用需求和具体细节进行调整。
 
-### 更多信息 { #more-info }
+## 更多信息 { #more-info }
 
 更多细节和选项请查阅 [Starlette 的静态文件文档](https://starlette.dev/staticfiles/)。
 

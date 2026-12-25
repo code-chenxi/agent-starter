@@ -12,7 +12,7 @@
 
 定义 `Header` 参数的方式与定义 `Query`、`Path`、`Cookie` 参数相同。
 
-### 导入 `Header` { #import-header }
+## 导入 `Header` { #import-header }
 
 首先，导入 `Header`：
 
@@ -28,7 +28,7 @@ async def read_items(user_agent: Annotated[str | None, Header()] = None):
     return {"User-Agent": user_agent}
 ```
 
-### 声明 `Header` 参数 { #declare-header-parameters }
+## 声明 `Header` 参数 { #declare-header-parameters }
 
 然后，使用和 `Path`、`Query`、`Cookie` 一样的结构定义 header 参数。
 
@@ -60,7 +60,7 @@ async def read_items(user_agent: Annotated[str | None, Header()] = None):
 > 必须使用 `Header` 声明 header 参数，否则该参数会被解释为查询参数。
 >
 
-### 自动转换 { #automatic-conversion }
+## 自动转换 { #automatic-conversion }
 
 `Header` 比 `Path`、`Query` 和 `Cookie` 提供了更多功能。
 
@@ -96,7 +96,7 @@ async def read_items(
 > 注意，使用 `convert_underscores = False` 要慎重，有些 HTTP 代理和服务器不支持使用带有下划线的请求头。
 >
 
-### 重复的请求头 { #duplicate-headers }
+## 重复的请求头 { #duplicate-headers }
 
 有时，可能需要接收重复的请求头。即同一个请求头有多个值。
 
@@ -136,7 +136,7 @@ X-Token: bar
 }
 ```
 
-### 小结 { #recap }
+## 小结 { #recap }
 
 使用 `Header` 声明请求头的方式与 `Query`、`Path` 、`Cookie` 相同。
 

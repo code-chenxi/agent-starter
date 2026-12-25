@@ -57,7 +57,7 @@ async def create_item(name: str):
 > FastAPI 可以进行识别，并生成表明无响应体的 OpenAPI 文档。
 >
 
-### 关于 HTTP 状态码 { #about-http-status-codes }
+## 关于 HTTP 状态码 { #about-http-status-codes }
 
 > **注意：注意**
 >
@@ -88,7 +88,7 @@ async def create_item(name: str):
 > 想了解每个状态码的更多信息以及适用场景，请参阅 [<abbr title="Mozilla Developer Network - Mozilla 开发者网络">MDN</abbr> 的 HTTP 状态码文档](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status)。
 >
 
-### 状态码名称快捷方式 { #shortcut-to-remember-the-names }
+## 状态码名称快捷方式 { #shortcut-to-remember-the-names }
 
 再看下之前的例子：
 
@@ -130,7 +130,7 @@ async def create_item(name: str):
 > 为了让开发者更方便，**FastAPI** 提供了与 `starlette.status` 完全相同的 `fastapi.status`。但它直接来自于 Starlette。
 >
 
-### 更改默认状态码 { #changing-the-default }
+## 更改默认状态码 { #changing-the-default }
 
 稍后在[高级用户指南](https://fastapi.tiangolo.com/zh/tutorial/.advanced/response-change-status-code/)中，你将看到如何返回与此处声明的默认状态码不同的状态码。
 

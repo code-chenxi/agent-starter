@@ -24,11 +24,11 @@
 > 浏览器可以在不进行 CORS 预检的情况下跨源发送纯文本请求。即使浏览器阻止发送请求的页面读取响应，该端点仍可能改变状态。
 >
 
-### CSRF 风险 { #csrf-risk }
+## CSRF 风险 { #csrf-risk }
 
 当应用运行在 `localhost` 或内网中，并且无需认证就信任来自该网络的请求时，严格的 Content-Type 检查有助于保护 JSON 端点免受**跨站请求伪造（CSRF）**攻击。
 
-### 攻击示例 { #example-attack }
+## 攻击示例 { #example-attack }
 
 假设你构建了一个本地运行的 AI 代理。
 
@@ -72,7 +72,7 @@ http://localhost:8000/v1/agents/multivac
 
 于是，该恶意网站就可能让本地 AI 代理替用户向前老板发送愤怒消息...甚至更糟。😅
 
-### 开放的互联网 { #open-internet }
+## 开放的互联网 { #open-internet }
 
 如果你的应用部署在开放的互联网，你不会“信任网络”，也不会允许任何人不经认证就发送特权请求。
 
@@ -80,7 +80,7 @@ http://localhost:8000/v1/agents/multivac
 
 上面的示例依赖于一个前提：本地网络是应用唯一的保护措施。
 
-### 允许无 Content-Type 的请求 { #allowing-requests-without-content-type }
+## 允许无 Content-Type 的请求 { #allowing-requests-without-content-type }
 
 如果你需要兼容不发送 `Content-Type` 头的客户端，可以通过设置 `strict_content_type=False` 来关闭严格检查：
 

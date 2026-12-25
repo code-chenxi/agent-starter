@@ -43,7 +43,7 @@ CMD ["fastapi", "run", "app/main.py", "--port", "80"]
 
 </details>
 
-### 什么是容器 { #what-is-a-container }
+## 什么是容器 { #what-is-a-container }
 
 容器（主要是 Linux 容器）是一种非常**轻量**的方式，用来打包应用及其所有依赖和必要文件，并让它们与同一系统中的其他容器（其他应用或组件）相互隔离。
 
@@ -53,7 +53,7 @@ Linux 容器复用宿主机（物理机、虚拟机、云服务器等）的同�
 
 容器还拥有各自**隔离**的运行进程（通常只有一个）、文件系统和网络，简化了部署、安全、开发等。
 
-### 什么是容器镜像 { #what-is-a-container-image }
+## 什么是容器镜像 { #what-is-a-container-image }
 
 **容器**是从**容器镜像**运行的。
 
@@ -67,7 +67,7 @@ Linux 容器复用宿主机（物理机、虚拟机、云服务器等）的同�
 
 而**容器**本身（相对**容器镜像**）就是该镜像的实际运行实例，可类比为**进程**。事实上，容器只有在有**进程在运行**时才处于运行状态（通常只有一个进程）。当容器中没有任何进程在运行时，容器就会停止。
 
-### 容器镜像 { #container-images }
+## 容器镜像 { #container-images }
 
 Docker 一直是创建和管理**容器镜像**与**容器**的主要工具之一。
 
@@ -90,7 +90,7 @@ Docker 一直是创建和管理**容器镜像**与**容器**的主要工具之�
 
 所有容器管理系统（如 Docker 或 Kubernetes）都内置了这些网络功能。
 
-### 容器与进程 { #containers-and-processes }
+## 容器与进程 { #containers-and-processes }
 
 **容器镜像**通常在其元数据中包含在**容器**启动时应运行的默认程序或命令以及要传递给该程序的参数。这与命令行中做的事情非常相似。
 
@@ -102,7 +102,7 @@ Docker 一直是创建和管理**容器镜像**与**容器**的主要工具之�
 
 但不可能在没有**至少一个运行中的进程**的情况下让容器保持运行。如果主进程停止，容器也会停止。
 
-### 为 FastAPI 构建 Docker 镜像 { #build-a-docker-image-for-fastapi }
+## 为 FastAPI 构建 Docker 镜像 { #build-a-docker-image-for-fastapi }
 
 好啦，现在动手构建点东西！🚀
 
@@ -114,7 +114,7 @@ Docker 一直是创建和管理**容器镜像**与**容器**的主要工具之�
 * 运行在 **Raspberry Pi**
 * 使用某个为你运行容器镜像的云服务，等等
 
-#### 包依赖 { #package-requirements }
+### 包依赖 { #package-requirements }
 
 当你使用 `uv` 管理项目时，它的直接依赖会声明在 `pyproject.toml` 中，而精确解析出的版本会存储在 `uv.lock` 中。
 
@@ -141,7 +141,7 @@ $ uv add "fastapi[standard]" pydantic
 > 生成的 `requirements.txt` 是用于容器构建的导出文件。继续使用 `uv add` 管理依赖，并在 `uv.lock` 变化时重新生成它。
 >
 
-#### 编写 **FastAPI** 代码 { #create-the-fastapi-code }
+### 编写 **FastAPI** 代码 { #create-the-fastapi-code }
 
 * 创建 `app` 目录并进入
 * 创建空文件 `__init__.py`
@@ -161,7 +161,7 @@ def read_item(item_id: int, q: str | None = None):
     return {"item_id": item_id, "q": q}
 ```
 
-#### Dockerfile { #dockerfile }
+### Dockerfile { #dockerfile }
 
 现在在同一个项目目录下创建 `Dockerfile` 文件：
 
@@ -237,7 +237,7 @@ CMD ["fastapi", "run", "app/main.py", "--port", "80"]
 > 务必**始终**使用 `CMD` 指令的**exec 形式**，如下所述。
 >
 
-##### 使用 `CMD` - Exec 形式 { #use-cmd-exec-form }
+#### 使用 `CMD` - Exec 形式 { #use-cmd-exec-form }
 
 [`CMD`](https://docs.docker.com/reference/dockerfile/#cmd) 指令有两种写法：
 
@@ -261,7 +261,7 @@ CMD fastapi run app/main.py --port 80
 
 在使用 `docker compose` 时这一点尤为明显。更多技术细节参见该 FAQ：[为什么我的服务需要 10 秒才能重新创建或停止？](https://docs.docker.com/compose/faq/#why-do-my-services-take-10-seconds-to-recreate-or-stop)
 
-##### 目录结构 { #directory-structure }
+#### 目录结构 { #directory-structure }
 
 此时你的目录结构应类似：
 
@@ -274,7 +274,7 @@ CMD fastapi run app/main.py --port 80
 └── requirements.txt
 ```
 
-##### 在 TLS 终止代理后面 { #behind-a-tls-termination-proxy }
+#### 在 TLS 终止代理后面 { #behind-a-tls-termination-proxy }
 
 如果你在 Nginx 或 Traefik 等 TLS 终止代理（负载均衡器）后面运行容器，请添加 `--proxy-headers` 选项，这会通过 FastAPI CLI 告诉 Uvicorn 信任该代理发送的标头，表明应用运行在 HTTPS 后等。
 
@@ -282,7 +282,7 @@ CMD fastapi run app/main.py --port 80
 CMD ["fastapi", "run", "app/main.py", "--proxy-headers", "--port", "80"]
 ```
 
-##### Docker 缓存 { #docker-cache }
+#### Docker 缓存 { #docker-cache }
 
 这个 `Dockerfile` 里有个重要技巧：我们先**只复制依赖文件**，而不是其他代码。原因如下：
 
@@ -314,7 +314,7 @@ RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
 COPY ./app /code/app
 ```
 
-#### 构建 Docker 镜像 { #build-the-docker-image }
+### 构建 Docker 镜像 { #build-the-docker-image }
 
 现在所有文件都就位了，开始构建容器镜像。
 
@@ -335,7 +335,7 @@ $ docker build -t myimage .
 > 此处就是当前目录（`.`）。
 >
 
-#### 启动 Docker 容器 { #start-the-docker-container }
+### 启动 Docker 容器 { #start-the-docker-container }
 
 * 基于你的镜像运行一个容器：
 
@@ -343,7 +343,7 @@ $ docker build -t myimage .
 $ docker run -d --name mycontainer -p 80:80 myimage
 ```
 
-### 检查一下 { #check-it }
+## 检查一下 { #check-it }
 
 你应该能在容器暴露的 URL 访问它，例如：[http://192.168.99.100/items/5?q=somequery](http://192.168.99.100/items/5?q=somequery) 或 [http://127.0.0.1/items/5?q=somequery](http://127.0.0.1/items/5?q=somequery)（或其他等价地址，取决于你的 Docker 主机）。
 
@@ -353,7 +353,7 @@ $ docker run -d --name mycontainer -p 80:80 myimage
 {"item_id": 5, "q": "somequery"}
 ```
 
-### 交互式 API 文档 { #interactive-api-docs }
+## 交互式 API 文档 { #interactive-api-docs }
 
 现在你可以访问 [http://192.168.99.100/docs](http://192.168.99.100/docs) 或 [http://127.0.0.1/docs](http://127.0.0.1/docs)（或其他等价地址，取决于你的 Docker 主机）。
 
@@ -361,7 +361,7 @@ $ docker run -d --name mycontainer -p 80:80 myimage
 
 ![官方示意图](../assets/08-docker-official-index-01-swagger-ui-simple.png)
 
-### 备选 API 文档 { #alternative-api-docs }
+## 备选 API 文档 { #alternative-api-docs }
 
 你还可以访问 [http://192.168.99.100/redoc](http://192.168.99.100/redoc) 或 [http://127.0.0.1/redoc](http://127.0.0.1/redoc)（或其他等价地址，取决于你的 Docker 主机）。
 
@@ -369,7 +369,7 @@ $ docker run -d --name mycontainer -p 80:80 myimage
 
 ![官方示意图](../assets/08-docker-official-index-02-redoc-simple.png)
 
-### 使用单文件 FastAPI 构建 Docker 镜像 { #build-a-docker-image-with-a-single-file-fastapi }
+## 使用单文件 FastAPI 构建 Docker 镜像 { #build-a-docker-image-with-a-single-file-fastapi }
 
 如果你的 FastAPI 是单个文件，例如没有 `./app` 目录、只有 `main.py`，你的文件结构可能如下：
 
@@ -404,7 +404,7 @@ CMD ["fastapi", "run", "main.py", "--port", "80"]
 
 当你把文件传给 `fastapi run` 时，它会自动检测这是一个单文件而不是包，并知道如何导入并服务你的 FastAPI 应用。😎
 
-### 部署概念 { #deployment-concepts }
+## 部署概念 { #deployment-concepts }
 
 我们再从容器的角度讨论一些相同的[部署概念](https://fastapi.tiangolo.com/zh/concepts/)。
 
@@ -421,7 +421,7 @@ CMD ["fastapi", "run", "main.py", "--port", "80"]
 * 内存
 * 启动前的前置步骤
 
-### HTTPS { #https }
+## HTTPS { #https }
 
 如果我们只关注 FastAPI 应用的**容器镜像**（以及后续运行的**容器**），HTTPS 通常由**外部**的其他工具处理。
 
@@ -435,7 +435,7 @@ CMD ["fastapi", "run", "main.py", "--port", "80"]
 
 或者，HTTPS 也可能由云服务商作为其服务之一提供（应用仍运行在容器中）。
 
-### 启动时运行与重启 { #running-on-startup-and-restarts }
+## 启动时运行与重启 { #running-on-startup-and-restarts }
 
 通常会有另一个工具负责**启动并运行**你的容器。
 
@@ -445,7 +445,7 @@ CMD ["fastapi", "run", "main.py", "--port", "80"]
 
 如果不使用容器，要让应用开机自启并带重启可能繁琐且困难。但在**容器**场景下，这种功能通常默认就包含了。✨
 
-### 复制 - 进程数 { #replication-number-of-processes }
+## 复制 - 进程数 { #replication-number-of-processes }
 
 如果你有一个由 **Kubernetes**、Docker Swarm Mode、Nomad 或其他类似的复杂系统管理的、在多台机器上运行的分布式容器<dfn title="被配置为以某种方式连接并协同工作的多台机器">集群</dfn>，那么你很可能会希望在**集群层面**来**处理复制**，而不是在每个容器中使用**进程管理**（比如让 Uvicorn 运行多个 workers）。
 
@@ -453,7 +453,7 @@ CMD ["fastapi", "run", "main.py", "--port", "80"]
 
 在这些情况下，你可能希望如[上文所述](#dockerfile)那样**从头构建 Docker 镜像**，安装依赖，并仅运行**单个 Uvicorn 进程**，而不是使用多个 Uvicorn workers。
 
-#### 负载均衡器 { #load-balancer }
+### 负载均衡器 { #load-balancer }
 
 使用容器时，通常会有某个组件**监听主端口**。它可能是另一个同时充当 **TLS 终止代理**以处理 **HTTPS** 的容器，或类似工具。
 
@@ -467,7 +467,7 @@ CMD ["fastapi", "run", "main.py", "--port", "80"]
 
 使用容器时，你用来启动和管理容器的系统本身就已有内部工具，将来自该**负载均衡器**（也可能是**TLS 终止代理**）的**网络通信**（例如 HTTP 请求）传递到你的应用容器中。
 
-#### 一个负载均衡器 - 多个 worker 容器 { #one-load-balancer-multiple-worker-containers }
+### 一个负载均衡器 - 多个 worker 容器 { #one-load-balancer-multiple-worker-containers }
 
 在 **Kubernetes** 等分布式容器管理系统中，使用其内部网络机制，允许在主**端口**上监听的单个**负载均衡器**将通信（请求）转发给可能**多个**运行你应用的容器。
 
@@ -477,7 +477,7 @@ CMD ["fastapi", "run", "main.py", "--port", "80"]
 
 通常，这个**负载均衡器**还能处理发往集群中*其他*应用的请求（例如不同域名，或不同的 URL 路径前缀），并将通信转发到运行*那个其他*应用的正确容器。
 
-#### 每个容器一个进程 { #one-process-per-container }
+### 每个容器一个进程 { #one-process-per-container }
 
 在这种场景下，你大概率希望**每个容器只有一个（Uvicorn）进程**，因为你已经在集群层面处理了复制。
 
@@ -485,7 +485,7 @@ CMD ["fastapi", "run", "main.py", "--port", "80"]
 
 在容器内再放一个进程管理器（就像启多个 workers 一样）只会引入**不必要的复杂性**，而这些你很可能已经在集群系统中处理了。
 
-#### 具有多个进程和特殊情况的容器 { #containers-with-multiple-processes-and-special-cases }
+### 具有多个进程和特殊情况的容器 { #containers-with-multiple-processes-and-special-cases }
 
 当然，也有一些**特殊情况**，你可能希望让**一个容器**里运行多个 **Uvicorn worker 进程**。
 
@@ -510,11 +510,11 @@ CMD ["fastapi", "run", "app/main.py", "--port", "80", "--workers", "4"]
 
 以下是这种做法可能合理的一些示例：
 
-##### 一个简单的应用 { #a-simple-app }
+#### 一个简单的应用 { #a-simple-app }
 
 如果你的应用**足够简单**，可以在**单台服务器**（不是集群）上运行，你可能会希望在容器内有一个进程管理器。
 
-##### Docker Compose { #docker-compose }
+#### Docker Compose { #docker-compose }
 
 如果你使用 **Docker Compose** 部署到**单台服务器**（不是集群），那么你不会有一个简单的方法在保留共享网络与**负载均衡**的同时管理容器复制（通过 Docker Compose）。
 
@@ -531,7 +531,7 @@ CMD ["fastapi", "run", "app/main.py", "--port", "80", "--workers", "4"]
 * 内存
 * 启动前的前置步骤
 
-### 内存 { #memory }
+## 内存 { #memory }
 
 如果你**每个容器只运行一个进程**，那么每个容器消耗的内存将更容易定义、较为稳定且有限（如果有复制则为多个容器）。
 
@@ -541,11 +541,11 @@ CMD ["fastapi", "run", "app/main.py", "--port", "80", "--workers", "4"]
 
 如果你**每个容器运行多个进程**，你需要确保启动的进程数量不会**消耗超过可用的内存**。
 
-### 启动前的前置步骤与容器 { #previous-steps-before-starting-and-containers }
+## 启动前的前置步骤与容器 { #previous-steps-before-starting-and-containers }
 
 如果你在使用容器（如 Docker、Kubernetes），你可以采用两种主要方式。
 
-#### 多个容器 { #multiple-containers }
+### 多个容器 { #multiple-containers }
 
 如果你有**多个容器**，可能每个容器运行一个**单独进程**（例如在 **Kubernetes** 集群中），那么你可能希望使用一个**单独的容器**来执行**前置步骤**，在一个容器中运行一个进程，**在**启动那些复制的 worker 容器**之前**完成。
 
@@ -557,11 +557,11 @@ CMD ["fastapi", "run", "app/main.py", "--port", "80", "--workers", "4"]
 
 如果在你的用例中，**并行多次**运行这些前置步骤没有问题（例如你不是在跑数据库迁移，而只是检查数据库是否就绪），那么你也可以把这些步骤放在每个容器中，在启动主进程之前执行。
 
-#### 单个容器 { #single-container }
+### 单个容器 { #single-container }
 
 如果你的架构较为简单，使用一个**单个容器**，其后再启动多个**worker 进程**（或者也只有一个进程），那么你可以在同一个容器中，在启动应用进程之前执行这些前置步骤。
 
-#### 基础 Docker 镜像 { #base-docker-image }
+### 基础 Docker 镜像 { #base-docker-image }
 
 曾经有一个官方的 FastAPI Docker 镜像：[tiangolo/uvicorn-gunicorn-fastapi](https://github.com/tiangolo/uvicorn-gunicorn-fastapi-docker)。但它现在已被弃用。⛔️
 
@@ -579,7 +579,7 @@ CMD ["fastapi", "run", "app/main.py", "--port", "80", "--workers", "4"]
 > 但现在 Uvicorn（以及 `fastapi` 命令）已经支持使用 `--workers`，因此没有理由不自己构建基础镜像（代码量几乎一样 😅）。
 >
 
-### 部署容器镜像 { #deploy-the-container-image }
+## 部署容器镜像 { #deploy-the-container-image }
 
 得到容器（Docker）镜像后，有多种方式可以部署。
 
@@ -591,11 +591,11 @@ CMD ["fastapi", "run", "app/main.py", "--port", "80", "--workers", "4"]
 * 使用 Nomad 等其他工具
 * 使用云服务，接收你的容器镜像并部署
 
-### 使用 `uv` 的 Docker 镜像 { #docker-image-with-uv }
+## 使用 `uv` 的 Docker 镜像 { #docker-image-with-uv }
 
 如果你使用 [uv](https://github.com/astral-sh/uv) 来安装和管理项目，可以参考他们的 [uv Docker 指南](https://docs.astral.sh/uv/guides/integration/docker/)。
 
-### 回顾 { #recap }
+## 回顾 { #recap }
 
 使用容器系统（例如 **Docker** 与 **Kubernetes**）后，处理所有**部署概念**会变得相当直接：
 

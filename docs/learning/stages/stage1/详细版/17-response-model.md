@@ -53,7 +53,7 @@ FastAPI 会使用这个返回类型来：
 * 它会将输出数据**限制并过滤**为返回类型中定义的内容。
     * 这对**安全性**尤为重要，下面会进一步介绍。
 
-### `response_model` 参数 { #response-model-parameter }
+## `response_model` 参数 { #response-model-parameter }
 
 在一些情况下，你需要或希望返回的数据与声明的类型不完全一致。
 
@@ -116,7 +116,7 @@ FastAPI 会使用这个 `response_model` 来完成数据文档、校验等，并
 > 这样你告诉编辑器你是有意返回任意类型。但 FastAPI 仍会使用 `response_model` 做数据文档、校验、过滤等工作。
 >
 
-#### `response_model` 的优先级 { #response-model-priority }
+### `response_model` 的优先级 { #response-model-priority }
 
 如果你同时声明了返回类型和 `response_model`，`response_model` 会具有优先级并由 FastAPI 使用。
 
@@ -124,7 +124,7 @@ FastAPI 会使用这个 `response_model` 来完成数据文档、校验等，并
 
 你也可以使用 `response_model=None` 来禁用该*路径操作*的响应模型生成；当你为一些不是有效 Pydantic 字段的东西添加类型注解时，可能需要这样做，下面的章节会有示例。
 
-### 返回与输入相同的数据 { #return-the-same-input-data }
+## 返回与输入相同的数据 { #return-the-same-input-data }
 
 这里我们声明一个 `UserIn` 模型，它包含一个明文密码：
 
@@ -196,7 +196,7 @@ async def create_user(user: UserIn) -> UserIn:
 > 除非你非常清楚所有注意事项并确实知道自己在做什么，否则永远不要存储用户的明文密码，也不要像这样在响应中发送它。
 >
 
-### 添加输出模型 { #add-an-output-model }
+## 添加输出模型 { #add-an-output-model }
 
 相反，我们可以创建一个包含明文密码的输入模型和一个不包含它的输出模型：
 
@@ -278,7 +278,7 @@ async def create_user(user: UserIn) -> Any:
 
 因此，**FastAPI** 会负责过滤掉输出模型中未声明的所有数据（使用 Pydantic）。
 
-#### `response_model` 还是返回类型 { #response-model-or-return-type }
+### `response_model` 还是返回类型 { #response-model-or-return-type }
 
 在这个例子中，因为两个模型不同，如果我们将函数返回类型注解为 `UserOut`，编辑器和工具会抱怨我们返回了无效类型，因为它们是不同的类。
 
@@ -286,7 +286,7 @@ async def create_user(user: UserIn) -> Any:
 
 ...但继续往下读，看看如何更好地处理这种情况。
 
-### 返回类型与数据过滤 { #return-type-and-data-filtering }
+## 返回类型与数据过滤 { #return-type-and-data-filtering }
 
 延续上一个例子。我们希望**用一种类型来注解函数**，但希望从函数返回的内容实际上可以**包含更多数据**。
 
@@ -321,7 +321,7 @@ async def create_user(user: UserIn) -> BaseUser:
 
 这是如何做到的？我们来看看。🤓
 
-#### 类型注解与工具链 { #type-annotations-and-tooling }
+### 类型注解与工具链 { #type-annotations-and-tooling }
 
 先看看编辑器、mypy 和其他工具会如何看待它。
 
@@ -331,7 +331,7 @@ async def create_user(user: UserIn) -> BaseUser:
 
 编辑器、mypy 和其他工具不会对此抱怨，因为在类型系统里，`UserIn` 是 `BaseUser` 的子类，这意味着当期望 `BaseUser` 时，返回 `UserIn` 是*合法*的。
 
-#### FastAPI 的数据过滤 { #fastapi-data-filtering }
+### FastAPI 的数据过滤 { #fastapi-data-filtering }
 
 对于 FastAPI，它会查看返回类型并确保你返回的内容**只**包含该类型中声明的字段。
 
@@ -339,7 +339,7 @@ FastAPI 在内部配合 Pydantic 做了多项处理，确保不会把类继承�
 
 这样，你就能兼得两方面的优势：带有**工具支持**的类型注解和**数据过滤**。
 
-### 在文档中查看 { #see-it-in-the-docs }
+## 在文档中查看 { #see-it-in-the-docs }
 
 当你查看自动文档时，你会看到输入模型和输出模型都会有各自的 JSON Schema：
 
@@ -349,11 +349,11 @@ FastAPI 在内部配合 Pydantic 做了多项处理，确保不会把类继承�
 
 ![官方示意图](../assets/17-response-model-official-image02.png)
 
-### 其他返回类型注解 { #other-return-type-annotations }
+## 其他返回类型注解 { #other-return-type-annotations }
 
 有些情况下你会返回一些不是有效 Pydantic 字段的内容，并在函数上做了相应注解，只是为了获得工具链（编辑器、mypy 等）的支持。
 
-#### 直接返回 Response { #return-a-response-directly }
+### 直接返回 Response { #return-a-response-directly }
 
 最常见的情况是[直接返回 Response，详见进阶文档](https://fastapi.tiangolo.com/zh/tutorial/.advanced/response-directly/)。
 
@@ -374,7 +374,7 @@ async def get_portal(teleport: bool = False) -> Response:
 
 工具也会满意，因为 `RedirectResponse` 和 `JSONResponse` 都是 `Response` 的子类，所以类型注解是正确的。
 
-#### 注解 Response 的子类 { #annotate-a-response-subclass }
+### 注解 Response 的子类 { #annotate-a-response-subclass }
 
 你也可以在类型注解中使用 `Response` 的子类：
 
@@ -391,7 +391,7 @@ async def get_teleport() -> RedirectResponse:
 
 这同样可行，因为 `RedirectResponse` 是 `Response` 的子类，FastAPI 会自动处理这个简单场景。
 
-#### 无效的返回类型注解 { #invalid-return-type-annotations }
+### 无效的返回类型注解 { #invalid-return-type-annotations }
 
 但当你返回其他任意对象（如数据库对象）而它不是有效的 Pydantic 类型，并在函数中按此进行了注解时，FastAPI 会尝试基于该类型注解创建一个 Pydantic 响应模型，但会失败。
 
@@ -412,7 +412,7 @@ async def get_portal(teleport: bool = False) -> Response | dict:
 
 ...它失败是因为该类型注解不是 Pydantic 类型，也不只是单个 `Response` 类或其子类，而是 `Response` 与 `dict` 的联合类型（任意其一）。
 
-#### 禁用响应模型 { #disable-response-model }
+### 禁用响应模型 { #disable-response-model }
 
 延续上面的例子，你可能不想要 FastAPI 执行默认的数据校验、文档、过滤等。
 
@@ -435,7 +435,7 @@ async def get_portal(teleport: bool = False) -> Response | dict:
 
 这会让 FastAPI 跳过响应模型的生成，这样你就可以按需使用任意返回类型注解，而不会影响你的 FastAPI 应用。🤓
 
-### 响应模型的编码参数 { #response-model-encoding-parameters }
+## 响应模型的编码参数 { #response-model-encoding-parameters }
 
 你的响应模型可以具有默认值，例如：
 
@@ -471,7 +471,7 @@ async def read_item(item_id: str):
 
 例如，当你在 NoSQL 数据库中保存了具有许多可选属性的模型，但又不想发送充满默认值的冗长 JSON 响应。
 
-#### 使用 `response_model_exclude_unset` 参数 { #use-the-response-model-exclude-unset-parameter }
+### 使用 `response_model_exclude_unset` 参数 { #use-the-response-model-exclude-unset-parameter }
 
 你可以设置*路径操作装饰器*参数 `response_model_exclude_unset=True`：
 
@@ -521,7 +521,7 @@ async def read_item(item_id: str):
 > 详见 [Pydantic 文档](https://pydantic.dev/docs/validation/latest/concepts/serialization/#excluding-and-including-fields-based-on-their-value)中对 `exclude_defaults` 和 `exclude_none` 的说明。
 >
 
-##### 默认字段有实际值的数据 { #data-with-values-for-fields-with-defaults }
+#### 默认字段有实际值的数据 { #data-with-values-for-fields-with-defaults }
 
 但是，如果你的数据在具有默认值的模型字段中有实际的值，例如 ID 为 `bar` 的项：
 
@@ -538,7 +538,7 @@ async def read_item(item_id: str):
 
 这些值将包含在响应中。
 
-##### 具有与默认值相同值的数据 { #data-with-the-same-values-as-the-defaults }
+#### 具有与默认值相同值的数据 { #data-with-the-same-values-as-the-defaults }
 
 如果数据具有与默认值相同的值，例如 ID 为 `baz` 的项：
 
@@ -566,7 +566,7 @@ FastAPI 足够聪明（实际上是 Pydantic 足够聪明）去认识到，即�
 > 它们可以是一个列表（`[]`）、值为 `10.5` 的 `float`，等等。
 >
 
-#### `response_model_include` 和 `response_model_exclude` { #response-model-include-and-response-model-exclude }
+### `response_model_include` 和 `response_model_exclude` { #response-model-include-and-response-model-exclude }
 
 你还可以使用*路径操作装饰器*的 `response_model_include` 和 `response_model_exclude` 参数。
 
@@ -628,7 +628,7 @@ async def read_item_public_data(item_id: str):
 > 等同于 `set(["name", "description"])`。
 >
 
-##### 使用 `list` 而不是 `set` { #using-lists-instead-of-sets }
+#### 使用 `list` 而不是 `set` { #using-lists-instead-of-sets }
 
 如果你忘记使用 `set` 而是使用了 `list` 或 `tuple`，FastAPI 仍会将其转换为 `set` 并正常工作：
 
@@ -668,7 +668,7 @@ async def read_item_public_data(item_id: str):
     return items[item_id]
 ```
 
-### 总结 { #recap }
+## 总结 { #recap }
 
 使用*路径操作装饰器*的 `response_model` 参数来定义响应模型，尤其是确保私有数据被过滤掉。
 

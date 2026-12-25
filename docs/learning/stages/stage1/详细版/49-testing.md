@@ -16,7 +16,7 @@
 
 有了它，你可以直接与**FastAPI**一起使用 [pytest](https://docs.pytest.org/)。
 
-### 使用 `TestClient` { #using-testclient }
+## 使用 `TestClient` { #using-testclient }
 
 > **注意：注意**
 >
@@ -82,13 +82,13 @@ def test_read_main():
 > 除了发送请求之外，如果你还想测试时在FastAPI应用中调用 `async` 函数（例如异步数据库函数）， 可以在高级教程中看下[异步测试](https://fastapi.tiangolo.com/zh/tutorial/.advanced/async-tests/)。
 >
 
-### 分离测试 { #separating-tests }
+## 分离测试 { #separating-tests }
 
 在实际应用中，你可能会把你的测试放在另一个文件里。
 
 你的**FastAPI**应用程序也可能由一些文件/模块组成等等。
 
-#### **FastAPI** app 文件 { #fastapi-app-file }
+### **FastAPI** app 文件 { #fastapi-app-file }
 
 假设你有一个像[更大的应用](https://fastapi.tiangolo.com/zh/tutorial/bigger-applications/)中所描述的文件结构:
 
@@ -111,7 +111,7 @@ async def read_main():
     return {"msg": "Hello World"}
 ```
 
-#### 测试文件 { #testing-file }
+### 测试文件 { #testing-file }
 
 然后你会有一个包含测试的文件 `test_main.py` 。它可以位于同一个 Python 包中（一样是目录，但有个 `__init__.py` 文件）：
 
@@ -140,11 +140,11 @@ def test_read_main():
 
 ...然后测试代码和之前一样的。
 
-### 测试：扩展示例 { #testing-extended-example }
+## 测试：扩展示例 { #testing-extended-example }
 
 现在让我们扩展这个例子，并添加更多细节，看下如何测试不同部分。
 
-#### 扩展后的 **FastAPI** app 文件 { #extended-fastapi-app-file }
+### 扩展后的 **FastAPI** app 文件 { #extended-fastapi-app-file }
 
 让我们继续之前的文件结构：
 
@@ -202,7 +202,7 @@ async def create_item(item: Item, x_token: Annotated[str, Header()]) -> Item:
     return item
 ```
 
-#### 扩展后的测试文件 { #extended-testing-file }
+### 扩展后的测试文件 { #extended-testing-file }
 
 然后你可以使用扩展后的测试更新`test_main.py`：
 
@@ -290,7 +290,7 @@ def test_create_existing_item():
 > 如果你在测试中有一个Pydantic模型，并且你想在测试时发送它的数据给应用，你可以使用在[JSON 兼容编码器](https://fastapi.tiangolo.com/zh/tutorial/encoder/)介绍的`jsonable_encoder` 。
 >
 
-### 运行起来 { #run-it }
+## 运行起来 { #run-it }
 
 之后，你只需要安装 `pytest`。
 

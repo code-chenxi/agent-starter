@@ -12,7 +12,7 @@
 
 如果你的应用需要接收和发送 JSON 数据，但其中需要包含二进制数据，可以将其编码为 base64。
 
-### Base64 与文件 { #base64-vs-files }
+## Base64 与文件 { #base64-vs-files }
 
 请先考虑是否可以使用 [请求文件](https://fastapi.tiangolo.com/zh/.tutorial/request-files/) 来上传二进制数据，并使用 [自定义响应 - FileResponse](https://fastapi.tiangolo.com/zh/custom-response/#fileresponse) 来发送二进制数据，而不是把它编码进 JSON。
 
@@ -22,7 +22,7 @@ Base64 可以把二进制数据编码为字符串，但为此会使用比原始�
 
 仅当你确实需要在 JSON 中包含二进制数据且无法使用文件时，才使用 base64。
 
-### Pydantic `bytes` { #pydantic-bytes }
+## Pydantic `bytes` { #pydantic-bytes }
 
 你可以声明带有 `bytes` 字段的 Pydantic 模型，然后在模型配置中使用 `val_json_bytes` 指定用 base64 来*验证*输入的 JSON 数据；作为验证的一部分，它会将该 base64 字符串解码为字节。
 
@@ -73,7 +73,7 @@ def post_data(body: DataInput):
 }
 ```
 
-### 用于输出数据的 Pydantic `bytes` { #pydantic-bytes-for-output-data }
+## 用于输出数据的 Pydantic `bytes` { #pydantic-bytes-for-output-data }
 
 对于输出数据，你也可以在模型配置中为 `bytes` 字段使用 `ser_json_bytes`，Pydantic 会在生成 JSON 响应时将字节以 base64 进行*序列化*。
 
@@ -92,7 +92,7 @@ def get_data() -> DataOutput:
     return DataOutput(description="A plumbus", data=data)
 ```
 
-### 用于输入和输出数据的 Pydantic `bytes` { #pydantic-bytes-for-input-and-output-data }
+## 用于输入和输出数据的 Pydantic `bytes` { #pydantic-bytes-for-input-and-output-data }
 
 当然，你也可以使用同一个配置了 base64 的模型，在接收和发送 JSON 数据时，同时处理输入（使用 `val_json_bytes` 进行*验证*）和输出（使用 `ser_json_bytes` 进行*序列化*）。
 

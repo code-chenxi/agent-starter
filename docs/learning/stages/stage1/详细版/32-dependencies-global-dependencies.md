@@ -43,7 +43,7 @@ async def read_users():
 
 [将 `dependencies` 添加到*路径操作装饰器*](https://fastapi.tiangolo.com/zh/tutorial/dependencies-in-path-operation-decorators/) 一章的思路均适用于全局依赖项， 在本例中，这些依赖项可以用于应用中的所有*路径操作*。
 
-### 为一组路径操作定义依赖项 { #dependencies-for-groups-of-path-operations }
+## 为一组路径操作定义依赖项 { #dependencies-for-groups-of-path-operations }
 
 稍后，[大型应用 - 多文件](https://fastapi.tiangolo.com/zh/tutorial/..tutorial/bigger-applications/)一章中会介绍如何使用多个文件创建大型应用程序，在这一章中，你将了解到如何为一组*路径操作*声明单个 `dependencies` 参数。
 

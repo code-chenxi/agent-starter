@@ -12,7 +12,7 @@
 
 这里有一些在使用 Python 类型时可能有用的额外想法。
 
-### 使用 `Union` 或 `Optional` { #using-union-or-optional }
+## 使用 `Union` 或 `Optional` { #using-union-or-optional }
 
 如果你的代码因为某些原因不能使用 `|`，例如它不是在类型注解里，而是在 `response_model=` 之类的参数中，那么你可以使用 `typing` 中的 `Union` 来代替竖线（`|`）。
 
