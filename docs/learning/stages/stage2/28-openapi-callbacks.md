@@ -370,4 +370,4 @@ def create_invoice(invoice: Invoice, callback_url: HttpUrl | None = None):
 
 你会看到文档中为你的*路径操作*包含了一个 "Callbacks" 部分，展示了*外部 API*应该是什么样子：
 
-![官方示意图](assets/28-openapi-callbacks-official-image01.png)
+![文档中的 Callbacks 部分展示外部 API 的回调定义](assets/28-openapi-callbacks-official-image01.png)

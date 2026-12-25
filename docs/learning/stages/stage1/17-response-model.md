@@ -345,11 +345,11 @@ FastAPI 在内部配合 Pydantic 做了多项处理，确保不会把类继承�
 
 当你查看自动文档时，你会看到输入模型和输出模型都会有各自的 JSON Schema：
 
-![官方示意图](assets/17-response-model-official-image01.png)
+![Swagger UI Schemas：输入与输出模型](assets/17-response-model-official-image01.png)
 
 并且两个模型都会用于交互式 API 文档：
 
-![官方示意图](assets/17-response-model-official-image02.png)
+![Swagger UI：请求含密码、响应不含密码](assets/17-response-model-official-image02.png)
 
 ## 其他返回类型注解 { #other-return-type-annotations }
 

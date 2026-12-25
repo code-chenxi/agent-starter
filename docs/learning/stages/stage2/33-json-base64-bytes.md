@@ -46,7 +46,7 @@ def post_data(body: DataInput):
 查看 `/docs` 时，你会看到字段 `data` 期望接收 base64 编码的字节：
 
 <div class="screenshot">
-![官方示意图](assets/33-json-base64-bytes-official-image01.png)
+![字段 data 期望接收 base64 编码的字节](assets/33-json-base64-bytes-official-image01.png)
 </div>
 
 你可以发送如下请求：

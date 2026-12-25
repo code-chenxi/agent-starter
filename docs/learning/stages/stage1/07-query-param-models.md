@@ -49,7 +49,7 @@ async def read_items(filter_query: Annotated[FilterParams, Query()]):
 
 你可以在 `/docs` 页面的 UI 中查看查询参数：
 
-![官方示意图](assets/07-query-param-models-official-image01.png)
+![Swagger UI：查询参数模型展开的字段](assets/07-query-param-models-official-image01.png)
 
 ## 禁止额外的查询参数 { #forbid-extra-query-parameters }
 
