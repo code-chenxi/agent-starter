@@ -109,3 +109,18 @@ border-top:1px solid var(--border,var(--line,#e4e4e7));text-align:center;
 font-size:13px;font-weight:700;color:var(--accent,#2563eb);
 text-decoration:none}
 .site-header .search-all:hover{background:var(--surface-2,#f4f4f5)}
+
+/* Phone pass (<=640px): this sheet loads last on every page, so
+   these are the site-wide mobile rules. 16px form text stops iOS
+   Safari auto-zooming on focus; 44px targets for search rows. */
+a,button{touch-action:manipulation}
+@media (max-width:640px){
+.site-header{padding-left:max(12px,env(safe-area-inset-left));
+padding-right:max(12px,env(safe-area-inset-right))}
+.site-header .brand{min-width:0}
+.site-header .header-search input{height:44px;min-height:44px;
+font-size:16px}
+.site-header .search-results{max-height:min(52dvh,360px)}
+.site-header .search-hit{min-height:48px;justify-content:center}
+.site-header .search-all{display:flex;align-items:center;
+justify-content:center;min-height:44px}}
