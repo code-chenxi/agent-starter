@@ -332,6 +332,20 @@ def test_fold_quote_details_renders_collapsible() -> None:
     assert "&lt;details" not in body
 
 
+def test_00_tutorial_detail_blocks_are_collapsed_fold_quotes() -> None:
+    from pathlib import Path
+
+    for version in ("详细版", "提炼版"):
+        text = Path(
+            f"docs/learning/stages/stage1/{version}/00-tutorial.md"
+        ).read_text(encoding="utf-8")
+        for title in ("这些命令的作用", "FastAPI 安装选项", "改用 pip"):
+            assert f'<details class="fold-quote"><summary>{title}</summary>' in text
+        # Never expanded by default, never a plain quote block.
+        assert '<details class="fold-quote" open' not in text
+        assert "详情：" not in text
+
+
 def test_hl_lines_fence_and_official_headings_reach_toc() -> None:
     from pathlib import Path
 
