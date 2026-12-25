@@ -1,91 +1,37 @@
-# 编辑器支持（清单 阶段2 37-editor-support）
+# 编辑器支持
 
-官方：https://fastapi.tiangolo.com/advanced/editor-support/
-示例：`examples/stage2/37_editor_support.py`
+清单：[阶段2 37-editor-support](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 1. 设计意图
-FastAPI 作者把编辑器支持当核心卖点：框架 API 全部围绕 Python 类型注解设计，让编辑器在你写代码时就知道每个参数、字段、返回值是什么。补全、跳转定义、重命名、类型标错——这些在 Java/IDE 里理所当然的能力，Python 靠注解+语言服务器实现。注解写得越全，编辑器越聪明；满篇 dict 和 Any，等于主动放弃。
+官方链接：https://fastapi.tiangolo.com/zh/editor-support/（MIT 许可）
 
-## 2. 注解的三个受益方
-同一份注解同时驱动：
-1. **编辑器**：补全字段、检查类型、跳转定义。
-2. **运行时校验**：Pydantic 按模型校验请求/响应。
-3. **OpenAPI 文档**：/docs 与 schema 自动生成，进而生成客户端（31 节）、喂 AI（38 节）。
-一处编写三处受益，所以注解不是形式主义，是项目的契约源头。
+## 本节目标
 
-## 3. 写全注解的形态
-```python
-from typing import Annotated
-from fastapi import FastAPI, Query
-from pydantic import BaseModel
+- 能写注解齐全的接口并说清三受益方
+- 知道工具链配置应进仓库
+- 能指出本项目后续三处注解落点
 
-class AgentIn(BaseModel):
-    text: str
-    temperature: float = 0.7
+官方的 [FastAPI 扩展](https://marketplace.visualstudio.com/items?itemName=FastAPILabs.fastapi-vscode)为你的 FastAPI 开发流程带来增强，包括*路径操作*的发现与导航、部署到 FastAPI Cloud，以及实时日志流式传输。
 
-class AgentOut(BaseModel):
-    reply: str
-    tokens: int
+有关该扩展的更多详情，请参阅其 [GitHub 仓库](https://github.com/fastapi/fastapi-vscode)中的 README。
 
-app = FastAPI()
+### 安装与配置 { #setup-and-installation }
 
-@app.post("/agent", response_model=AgentOut)
-def run_agent(body: AgentIn, stream: Annotated[bool, Query()] = False) -> AgentOut:
-    return AgentOut(reply=body.text, tokens=len(body.text))
-```
-body. 补全 text/temperature，返回值类型与 response_model 一致。示例用 get_type_hints 自省出这份注解，证明它运行时真实存在、框架正是读它干活。
+**FastAPI 扩展**同时适用于 [VS Code](https://code.visualstudio.com/) 和 [Cursor](https://www.cursor.com/)。你可以在各编辑器的扩展面板中直接搜索 “FastAPI”，并选择由 **FastAPI Labs** 发布的扩展进行安装。该扩展也适用于基于浏览器的编辑器，例如 [vscode.dev](https://vscode.dev) 和 [github.dev](https://github.dev)。
 
-## 4. 工具链配置
-- VS Code：Python 扩展 + Pylance，类型检查模式按项目严格度选 basic/strict 渐进。
-- PyCharm/openidea：内置类型推断，注解齐全即可。
-- mypy/pyright：进 CI 做静态门禁，新代码不许新增类型错误。
-- 格式化与 lint（ruff 等）与类型检查分工：一个管风格，一个管类型。
-配置写进仓库（pyproject.toml），团队成员开箱一致，不要靠个人编辑器设置。
+#### 应用发现 { #application-discovery }
 
-## 5. 常见注解缺口
-- 函数无返回值注解，调用方拿到 Any，后续全链失去提示。
-- 用 dict 传结构化数据，字段拼写错误运行时才爆。
-- 依赖函数无返回注解，Depends 注入的对象类型不明。
-- 异常路径返回结构与正常路径不一致又没声明。
-补注解的顺序：先接口边界（入参/出参/依赖），再内部函数。边界齐全，编辑器收益最大。
+默认情况下，扩展会通过扫描实例化了 `FastAPI()` 的文件，自动发现工作区中的 FastAPI 应用。如果你的项目结构无法自动检测，你可以通过 `pyproject.toml` 中的 `[tool.fastapi]` 或 VS Code 设置项 `fastapi.entryPoint` 来指定入口点，使用模块表示法（例如 `myapp.main:app`）。
 
-## 6. 与运行时校验的互补
-编辑器/静态检查拦的是「代码写错」，运行时校验拦的是「数据不对」。注解一致时两者同源：静态层保证你按契约写，运行时保证外部数据合契约。注解与实现不一致时两边都会报错，修注解或修实现，不要用 type: ignore 掩盖——除非确知是工具误报并写明原因。
+### 功能 { #features }
 
-## 7. 联系本项目
-app.py 现有注解基本齐全。后续演进保持：工具判别联合（32 节）让分发有类型提示，Settings（27 节）让配置读取有补全，get_llm 依赖（25 节）写明返回类型。openidea 里把类型检查打开，写代码时就享受收益。
+- **路径操作资源管理器** - 侧边栏树状视图展示应用中的所有 <dfn title="路由，端点">*路径操作*</dfn>。点击可跳转至任一路由或 router 的定义。
+- **路由搜索** - 使用 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>（macOS 上为 <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>）按路径、方法或名称进行搜索。
+- **CodeLens 导航** - 测试客户端调用（例如 `client.get('/items')`）上方的可点击链接，可跳转到匹配的*路径操作*，在测试与实现之间快速往返。
+- **部署到 FastAPI Cloud** - 一键将你的应用部署到 [FastAPI Cloud](https://fastapicloud.com/)。
+- **应用日志流式传输** - 从部署在 FastAPI Cloud 的应用中实时流式获取日志，并支持按级别过滤与文本搜索。
 
-## 8. 重构时的价值
-改字段名、改函数签名时，编辑器能全仓定位引用并安全重命名；没有注解的代码只能全局搜索+祈祷。项目越大，这项收益越大。学习阶段养成写全注解的习惯，成本最低。
+如果你想先熟悉扩展功能，可以打开命令面板（<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>，macOS 上为 <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>），选择 “Welcome: Open walkthrough...”，然后选择 “Get started with FastAPI” 演练。
 
-## 9. 边界
-注解不能表达全部约束（数值范围、业务规则靠 Field 与校验器），也不能替代测试。动态性强的代码（元编程、任意 JSON）注解收益有限，局部用 Any 并隔离，不要污染全仓。
+### AI 编程智能体 { #ai-coding-agents }
 
-## 10. 记忆句
-注解是契约源头：编辑器、校验、文档同源，写全一次、三处受益。
-
-## 11. 注解补全的验收方式
-打开接口文件，逐个悬停参数与字段：编辑器应显示类型与文档；故意写错一个字段名，应立刻标红。两项都过，说明注解与工具链生效。再跑一遍类型检查命令，确认 CI 同款检查本地能过。把这套验收写进新人上手清单。
-
-## 12. 与 AI 辅助的联动
-注解齐全的代码喂给 AI（38 节）时，AI 生成的调用与测试字段准确率明显更高。编辑器支持与 AI 支持是同一份契约资产的两个受益方，投入不重复。
-
-## 13. 新人上手检查
-克隆仓库后：装依赖、开编辑器、打开 app.py 看补全与标错是否生效、跑类型检查命令。四步过，说明工具链配置完整。把这四步写进 README 的开发环境一节，减少「我这没提示」的来回。
-
-## 14. 注解与文档字符串分工
-注解管类型，文档字符串管语义：函数做什么、参数含义、异常情况。两者都进 OpenAPI/AI 上下文时信息最全。只写注解不写语义，调用方知道类型不知道用途；只写文档不写注解，编辑器与校验帮不上忙。
-
-## 15. 结论
-注解写全是习惯问题，不是技巧问题；从接口边界开始，编辑器立刻回报。
-
-## 常见坑
-- 裸 dict/Any 满篇，编辑器帮不上忙。
-- 注解与实现不一致用 ignore 掩盖。
-- 只在本地开类型检查、CI 不跑，错误进主干。
-- 返回值不写注解，下游全链失去提示。
-
-## 本章自检
-- [ ] 能写注解齐全的接口并说清三受益方
-- [ ] 知道工具链配置应进仓库
-- [ ] 能指出本项目后续三处注解落点
+参阅[使用 AI 开发](https://fastapi.tiangolo.com/zh/ai-development/)，了解如何安装和使用官方 FastAPI skill。
