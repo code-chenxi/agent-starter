@@ -1,6 +1,6 @@
 # 阶段 0-08：类与对象、继承（清单 0.3）
 
-提炼版。详细版见 `../详细版/08-classes.md`。配套代码：`examples/stage0/08_classes.py`。
+02-复习版。01-学习版见 `../详细版/08-classes.md`。配套代码：`examples/stage0/08_classes.py`。
 
 - **类是模板，对象是按模板造出的实例**：`class Dog:` 定义，`dog = Dog("旺财", 3)` 造对象。
 - `__init__(self, name, age)` 是构造方法，造对象时自动调用；**`self` 是对象自己**，方法第一个参数永远是它，调用时不用传。

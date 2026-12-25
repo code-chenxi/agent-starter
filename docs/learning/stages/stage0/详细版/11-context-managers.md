@@ -1,6 +1,6 @@
-# 阶段 0-11 详细版：上下文管理器 with（清单 0.6）
+# 阶段 0-11 01-学习版：上下文管理器 with（清单 0.6）
 
-提炼版见 `../提炼版/11-context-managers.md`。配套代码：`examples/stage0/11_context_managers.py`。讲解与例子均为自写。
+02-复习版见 `../提炼版/11-context-managers.md`。配套代码：`examples/stage0/11_context_managers.py`。讲解与例子均为自写。
 
 ## 问题：资源要释放
 

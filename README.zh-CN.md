@@ -52,7 +52,7 @@ GitHub Pages 站点是学习本仓库的主要入口：
 ## 学习课程（123 项）
 
 [FastAPI 前置清单](docs/learning/fastapi-prerequisites.md)跨五个阶段跟踪
-123 项。每一项都有提炼版、详细版与可运行示例（学习材料为中文）。
+123 项。每一项都有01-学习版、02-复习版与可运行示例（学习材料为中文）。
 从[学习索引](docs/learning/README.md)开始。
 
 | 阶段 | 重点 | 项数 | 示例 | 发布 |

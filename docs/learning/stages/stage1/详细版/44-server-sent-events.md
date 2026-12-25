@@ -10,20 +10,6 @@
 - 会用 EventSourceResponse + yield 写 SSE
 - 知道 Last-Event-ID 重连续传与心跳
 
-## 核心要点速览
-
-<details><summary>点击展开核心要点速览</summary>
-
-- **格式是字段块**：每个事件由 `data:`、`event:`、`id:`、`retry:` 等行组成，事件间空行分隔。data 里通常放 JSON 字符串。
-- **两件套导入**：`from fastapi.sse import EventSourceResponse, ServerSentEvent`；路由加 `response_class=EventSourceResponse` 后 yield 即可。
-- **yield 普通模型也行**：yield Pydantic 模型会自动 JSON 编码进 `data:` 字段；要带事件名/id 时 yield `ServerSentEvent(data=..., event=..., id=...)`。
-- **raw_data 发原始文本**：`ServerSentEvent(raw_data="[DONE]")` 不做 JSON 编码，适合日志行和结束哨兵值；与 `data` 二选一，不能同时给。
-- **断线重连带 Last-Event-ID**：浏览器重连时自动带上最后收到的事件 id 在 `Last-Event-ID` 头里，服务端据此续传，前提是每个事件都给了 id。
-- **POST 也能 SSE**：SSE 不限于 GET。聊天类接口用 POST 带请求体、响应流式推 token，是常见组合（浏览器 EventSource 只支持 GET，POST 要用 fetch 手读流）。
-- **EventSource 的限制**：原生 EventSource 不能自定义请求头（带不了 Authorization），认证要靠 Cookie；需要带 JWT 头时用 fetch 流式读取自己解析。
-
-</details>
-
 你可以使用**服务器发送事件**（SSE）向客户端流式发送数据。
 
 这类似于[流式传输 JSON Lines](https://fastapi.tiangolo.com/zh/tutorial/stream-json-lines/)，但使用 `text/event-stream` 格式，浏览器原生通过 [`EventSource` API](https://developer.mozilla.org/en-US/docs/Web/API/EventSource) 支持。
@@ -383,61 +369,6 @@ FastAPI 开箱即用地实现了一些 SSE 的最佳实践。
 
 你无需做任何事，它开箱即用。🤓
 
-## 标注图
-
-<div class="code-annot" style="margin:0 0 18px;text-align:center">
-<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
-@app.get(&quot;/items/stream&quot;,<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">response_class=EventSourceResponse</span>)<br>
-async def stream_items(<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">last_event_id</span>: Annotated[int | None, Header()] = None):<br>
-&nbsp;&nbsp;&nbsp;&nbsp;start = <span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">last_event_id</span> + 1 if last_event_id else 0<br>
-&nbsp;&nbsp;&nbsp;&nbsp;for i in range(start, 10):<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;yield <span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">ServerSentEvent(data={&quot;i&quot;: i}, id=str(i))</span>
-</div>
-<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">EventSourceResponse</b>：官方：声明 SSE 响应，Content-Type 自动 text/event-stream</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">ServerSentEvent</b>：控制 event/id/retry 字段，简单场景 yield 模型也行</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">Last-Event-ID</b>：浏览器断线重连自动带上次 id，服务端从断点续推</span></div>
-</div>
-</div>
-
-## 一问一答
-
-**问**：SSE 心跳用什么形式？
-
-<details><summary>看答案</summary>
-注释行（冒号开头），如 ServerSentEvent(comment=...)。
-</details>
-
-**问**：重连续传靠什么头？
-
-<details><summary>看答案</summary>
-Last-Event-ID，浏览器重连时自动带上。
-</details>
-
-**问**：POST SSE 适合什么场景？
-
-<details><summary>看答案</summary>
-聊天类：请求体传 prompt，响应流式推 token。
-</details>
-
-## 项目对照（agent-starter）
-
-agent-starter 流式二选一建议：主聊天接口用 POST + fetch 手读（能带 JWT、能传长 prompt），格式在 JSON Lines 与 SSE 间选一并写进接口文档；
-若后续做「任务完成通知」这类服务端主动推送，再单独上 SSE + EventSource。无论哪种，事件模型（type 区分 text/tool_call/done/error）保持一致，前端渲染层可复用。
-
-## 动手任务
-
-1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
-2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
-
 ## 总结
 
 一句话：**SSE 是浏览器原生流式，EventSourceResponse + yield 即可**。id 支持断线续传，长连接记得心跳防代理超时。
-
-## 本章自检
-
-- [ ] 能说清 SSE 线缆格式（data/event/id/retry）
-- [ ] 会用 EventSourceResponse + yield 写 SSE
-- [ ] 知道 Last-Event-ID 重连续传与心跳
