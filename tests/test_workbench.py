@@ -310,6 +310,25 @@ def test_code_annotation_diagram_renders_as_html() -> None:
     assert "图：" not in body
 
 
+def test_fold_quote_details_renders_collapsible() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _Renderer
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    body = renderer.render(
+        '<details class="fold-quote"><summary>改用 pip</summary>\n\n'
+        '使用 `pip install "fastapi[standard]"` 安装。\n\n'
+        "阅读[虚拟环境指南](https://fastapi.tiangolo.com/zh/virtual-environments/)"
+        "了解详细步骤。\n\n"
+        "</details>\n"
+    )
+    assert '<details class="fold-quote"><summary>改用 pip</summary>' in body
+    assert "<code>pip install" in body
+    assert 'href="https://fastapi.tiangolo.com/zh/virtual-environments/"' in body
+    assert "&lt;details" not in body
+
+
 def test_hl_lines_fence_and_official_headings_reach_toc() -> None:
     from pathlib import Path
 
