@@ -1,90 +1,205 @@
-# 直接返回响应（清单 阶段2 04-response-directly）
+# 直接返回响应
 
-> 官方：https://fastapi.tiangolo.com/advanced/response-directly/
-> 提炼版：`docs/learning/stages/stage2/提炼版/04-response-directly.md`，示例：`examples/stage2/04_response_directly.py`
+清单：[阶段2 04-response-directly](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 这节解决什么问题
+官方链接：https://fastapi.tiangolo.com/zh/advanced/response-directly/（MIT 许可）
+
+## 本节目标
+
+- 能说清接管后框架不再做什么
+- 会手动挑字段防泄露
+- 知道何时该接管何时默认
+
+## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
+
+- **接管即全责**：直接返回 JSONResponse 时，response_model 的字段过滤、类型校验全部跳过
+- **适合非 JSON 与特殊格式**：纯文本、重定向、文件、已序列化好的字节串都走这条路
+- **别把内部字段漏出去**：默认路径靠 response_model 挡 password 等字段，接管后自己把关
+- **文档可能与实际脱节**：装饰器声明的 response_model 还在文档里，实际返回却绕过它
+- **能默认就默认**：只有默认行为确实不够时才接管，这是进阶不是常态
+
+</details>
+
+当你创建一个 **FastAPI** *路径操作* 时，你可以正常返回以下任意一种数据：`dict`，`list`，Pydantic 模型，数据库模型等等。
+
+如果你声明了 [响应模型](https://fastapi.tiangolo.com/zh/.tutorial/response-model/)，FastAPI 会使用它通过 Pydantic 将数据序列化为 JSON。
+
+如果你没有声明响应模型，**FastAPI** 会使用在 [JSON 兼容编码器](https://fastapi.tiangolo.com/zh/.tutorial/encoder/) 中阐述的 `jsonable_encoder`。
+然后，**FastAPI** 会将其放入一个 `JSONResponse` 中。
+
+你也可以直接创建一个 `JSONResponse` 并返回它。
+
+> **提示：提示**
+>
+>
+> 通常使用 [响应模型](https://fastapi.tiangolo.com/zh/.tutorial/response-model/) 会比直接返回 `JSONResponse` 拥有更好的性能，因为它会在 Rust 中使用 Pydantic 序列化数据。
+>
+
+### 返回 `Response` { #return-a-response }
+
+你可以返回一个 `Response` 或其任意子类。
+
+> **注意：注意**
+>
+>
+> `JSONResponse` 本身是一个 `Response` 的子类。
+>
+
+当你返回一个 `Response` 时，**FastAPI** 会直接传递它。
+
+**FastAPI** 不会用 Pydantic 模型做任何数据转换，不会将响应内容转换成任何类型，等等。
+
+这种特性给你极大的可扩展性。你可以返回任何数据类型，重写任何数据声明或者校验，等等。
+
+这也带来了很大的责任。你必须确保你返回的数据是正确的、格式正确、可被序列化，等等。
+
+### 在 `Response` 中使用 `jsonable_encoder` { #using-the-jsonable-encoder-in-a-response }
+
+由于 **FastAPI** 并未对你返回的 `Response` 做任何改变，你必须确保你已经准备好响应内容。
+
+例如，如果不首先将 Pydantic 模型转换为 `dict`，并将所有数据类型（如 `datetime`、`UUID` 等）转换为兼容 JSON 的类型，则不能将其放入 `JSONResponse` 中。
+
+对于这些情况，在将数据传递给响应之前，你可以使用 `jsonable_encoder` 来转换你的数据：
+
+```python
+from datetime import datetime
+
+from fastapi import FastAPI
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+class Item(BaseModel):
+    title: str
+    timestamp: datetime
+    description: str | None = None
+
+app = FastAPI()
+
+@app.put("/items/{id}")
+def update_item(id: str, item: Item):
+    json_compatible_item_data = jsonable_encoder(item)
+    return JSONResponse(content=json_compatible_item_data)
+```
+
+> **注意：技术细节**
+>
+>
+> 你也可以使用 `from starlette.responses import JSONResponse`。
+>
+> 出于方便，**FastAPI** 会提供与 `starlette.responses` 相同的 `fastapi.responses` 给开发者。但是大多数可用的响应都直接来自 Starlette。
+>
+
+### 返回自定义 `Response` { #returning-a-custom-response }
+
+上面的例子展示了需要的所有部分，但还不够实用，因为你本可以只是直接返回 `item`，而 **FastAPI** 默认帮你把这个 `item` 放到 `JSONResponse` 中，又默认将其转换成了 `dict` 等等。
+
+现在，让我们看看你如何才能返回一个自定义的响应。
+
+假设你想要返回一个 [XML](https://en.wikipedia.org/wiki/XML) 响应。
+
+你可以把你的 XML 内容放到一个字符串中，放到一个 `Response` 中，然后返回：
+
+```python
+from fastapi import FastAPI, Response
+
+app = FastAPI()
+
+@app.get("/legacy/")
+def get_legacy_data():
+    data = """<?xml version="1.0"?>
+    <shampoo>
+    <Header>
+        Apply shampoo here.
+    </Header>
+    <Body>
+        You'll have to use soap here.
+    </Body>
+    </shampoo>
+    """
+    return Response(content=data, media_type="application/xml")
+```
+
+### 响应模型如何工作 { #how-a-response-model-works }
+
+当你在路径操作中声明一个 [响应模型 - 返回类型](https://fastapi.tiangolo.com/zh/.tutorial/response-model/) 时，**FastAPI** 会使用它通过 Pydantic 将数据序列化为 JSON。
+
+```python
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class Item(BaseModel):
+    name: str
+    description: str | None = None
+    price: float
+    tax: float | None = None
+    tags: list[str] = []
+
+@app.post("/items/")
+async def create_item(item: Item) -> Item:
+    return item
+
+@app.get("/items/")
+async def read_items() -> list[Item]:
+    return [
+        Item(name="Portal Gun", price=42.0),
+        Item(name="Plumbus", price=32.0),
+    ]
+```
+
+由于这些工作会在 Rust 侧完成，性能将比在常规 Python 中配合 `JSONResponse` 类完成要好得多。
+
+当使用 `response_model` 或返回类型时，FastAPI 不会使用 `jsonable_encoder` 来转换数据（那样会更慢），也不会使用 `JSONResponse` 类。
+
+相反，它会采用使用该响应模型（或返回类型）由 Pydantic 生成的 JSON 字节，并直接返回一个具有正确 JSON 媒体类型（`application/json`）的 `Response`。
+
+### 说明 { #notes }
+
+当你直接返回 `Response` 时，它的数据既没有校验，又不会进行转换（序列化），也不会自动生成文档。
+
+但是你仍可以参考 [OpenAPI 中的额外响应](https://fastapi.tiangolo.com/zh/additional-responses/) 给响应编写文档。
+
+在后续的章节中你可以了解到如何使用/声明这些自定义的 `Response` 的同时还保留自动化的数据转换和文档等。
+
+## 一问一答
+
+**问**：直接返回 JSONResponse 还过 response_model 吗？
+
+<details><summary>看答案</summary>
+不过，完全绕过。
+</details>
+
+**问**：透传上游 JSON 字节用什么？
+
+<details><summary>看答案</summary>
+Response(content=raw, media_type='application/json')。
+</details>
+
+**问**：RedirectResponse 默认状态码？
+
+<details><summary>看答案</summary>
+307。
+</details>
+
+## 项目对照（agent-starter）
+
+对照 agent-starter：/chat 正常返回走 response_model 挡内部字段；导出对话记录为 .txt 下载、或跳转到文档页时才直接返回 Response。
+
+## 动手任务
+
+1. 按官方示例在 Windows 上把本节代码跑起来，在 /docs 或浏览器里验证本节行为。
+2. 改一处本节核心代码，先预测结果再刷新验证；对照示例 `examples/stage2/` 同编号文件。
+
+## 总结
 
 return 一个 Response 对象就是接管：框架不再做 response_model 过滤与序列化，内容、状态码、响应头全归你。
 
-对照 agent-starter：/chat 正常返回走 response_model 挡内部字段；导出对话记录为 .txt 下载、或跳转到文档页时才直接返回 Response。
-
-## 核心要点展开
-
-- **接管即全责**：直接返回 JSONResponse 时，response_model 的字段过滤、类型校验全部跳过。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **适合非 JSON 与特殊格式**：纯文本、重定向、文件、已序列化好的字节串都走这条路。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **别把内部字段漏出去**：默认路径靠 response_model 挡 password 等字段，接管后自己把关。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **文档可能与实际脱节**：装饰器声明的 response_model 还在文档里，实际返回却绕过它。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **能默认就默认**：只有默认行为确实不够时才接管，这是进阶不是常态。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-
-## 1. 三种直接返回
-
-JSONResponse 自己组 JSON，PlainTextResponse 发文本，RedirectResponse 发 307/302 跳转。共同点：你给什么字节客户端收什么。
-
-```python
-from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
-return PlainTextResponse('hello')
-return RedirectResponse('/docs')
-```
-
-动手验证：把上面这段与示例文件对应部分对照，改一个参数（如状态码、响应头或权限）再跑，观察断言如何变化，确认理解的是机制而不是背代码。
-
-## 2. 绕过过滤的风险
-
-声明了 response_model=UserOut 却 return JSONResponse(user.__dict__)，password 字段就直接出去了。接管时手动挑字段。
-
-```python
-# 危险: JSONResponse(user.__dict__)  # 含 password
-# 安全: JSONResponse({'id': user.id, 'name': user.name})
-```
-
-动手验证：把上面这段与示例文件对应部分对照，改一个参数（如状态码、响应头或权限）再跑，观察断言如何变化，确认理解的是机制而不是背代码。
-
-## 3. 已序列化字节直发
-
-上游已返回 JSON 字节串时，用 Response(content=raw, media_type='application/json') 透传，省一次解析再序列化，代理转发常用。
-
-```python
-from fastapi import Response
-return Response(content=raw_bytes, media_type='application/json')
-```
-
-动手验证：把上面这段与示例文件对应部分对照，改一个参数（如状态码、响应头或权限）再跑，观察断言如何变化，确认理解的是机制而不是背代码。
-
-## 常见坑
-
-- **接管后漏出内部字段**
-  排查思路：先对照本节示例逐行比对，再看响应状态码、响应头与 OpenAPI 文档三处是否一致。
-- **文档声明与实际返回不一致，联调时吵架**
-  排查思路：先对照本节示例逐行比对，再看响应状态码、响应头与 OpenAPI 文档三处是否一致。
-- **什么都接管，丢掉框架校验与文档生成**
-  排查思路：先对照本节示例逐行比对，再看响应状态码、响应头与 OpenAPI 文档三处是否一致。
-- **RedirectResponse 默认 307，POST 跳转语义别搞错**
-  排查思路：先对照本节示例逐行比对，再看响应状态码、响应头与 OpenAPI 文档三处是否一致。
-
-## 与项目结合
-
-对照 agent-starter：/chat 正常返回走 response_model 挡内部字段；导出对话记录为 .txt 下载、或跳转到文档页时才直接返回 Response。
-
-动手顺序：先跑通示例，再把同样的写法搬到 agent-starter 的一个真实接口上，跑现有测试确认不回归，最后在清单打勾。
-
-## 与前后节的关系
-
-本节不是孤立技巧：往前它复用阶段1的路径操作、依赖注入与响应模型，往后它会被安全、中间件、子应用与代理部署反复用到。学的时候把接口分层想清楚——装饰器管契约、依赖管前置、函数管业务、响应管输出——后面每一节都是在某一层上做文章。
-
-如果本节与项目当前进度暂时无关，先理解概念与坑，示例跑通即可；等真正用到时回看详细版对应小节，不要提前把复杂写法塞进主干代码。
-
-## 验收标准
-
-1. 不看示例，能口头讲清本节解决的问题与不用它的代价。
-2. 示例独立跑通，且能解释每条断言在验证什么。
-3. 能指出本节写法搬进 agent-starter 时改哪个接口、影响哪些现有测试。
-4. 常见坑至少能复述两条，并知道各自的排查入口。
+- 接管后漏出内部字段
+- 文档声明与实际返回不一致，联调时吵架
 
 ## 本章自检
 
