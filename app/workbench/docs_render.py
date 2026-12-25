@@ -163,6 +163,29 @@ def _highlight_code(code: str, lang: str) -> str | None:
         return highlighted.rstrip("\n")
     return _pygments_highlight(code, lexer, _FORMATTER).rstrip("\n")
 
+def _to_bash(cmd: str) -> str:
+    """PowerShell-flavoured command -> bash equivalent (best effort)."""
+    if "astral.sh/uv/install.ps1" in cmd:
+        return "curl -LsSf https://astral.sh/uv/install.sh | sh"
+    m = re.match(r"Test-Path\s+(.+)$", cmd)
+    if m:
+        return "test -e " + m.group(1).replace("\\", "/")
+    m = re.match(r'\$env:(\w+)\s*=\s*"?([^"]*)"?$', cmd)
+    if m:
+        return f'export {m.group(1)}="{m.group(2)}"'
+    return cmd.replace("\\", "/")
+
+
+def _to_powershell(cmd: str) -> str:
+    """Bash-flavoured command -> PowerShell equivalent (best effort)."""
+    if "astral.sh/uv/install.sh" in cmd:
+        return "irm https://astral.sh/uv/install.ps1 | iex"
+    m = re.match(r"export\s+(\w+)=(.+)$", cmd)
+    if m:
+        return f"$env:{m.group(1)}={m.group(2)}"
+    return cmd
+
+
 def _render_terminal(code: str, lang: str = "console") -> str:
     """Interactive PowerShell terminal for shell/console blocks.
 
@@ -177,7 +200,8 @@ def _render_terminal(code: str, lang: str = "console") -> str:
         ln.startswith(("$ ", "PS> ")) for ln in lines
     )
     rows = []
-    commands = []
+    commands_ps = []
+    commands_bash = []
     for line in lines:
         if line.strip() == "---> 100%":
             rows.append(
@@ -191,24 +215,38 @@ def _render_terminal(code: str, lang: str = "console") -> str:
             cmd = line[2:] if line.startswith("$ ") else (
                 line[4:] if line.startswith("PS> ") else line
             )
-            commands.append(cmd)
+            cmd_ps = _to_powershell(cmd)
+            cmd_bash = _to_bash(cmd)
+            commands_ps.append(cmd_ps)
+            commands_bash.append(cmd_bash)
             rows.append(
                 '<span class="term-line" data-kind="cmd" data-text="'
-                + html.escape("PS> " + cmd, quote=True) + '"></span>'
+                + html.escape("PS> " + cmd_ps, quote=True)
+                + '" data-text-ps="'
+                + html.escape("PS> " + cmd_ps, quote=True)
+                + '" data-text-bash="'
+                + html.escape("$ " + cmd_bash, quote=True)
+                + '"></span>'
             )
         elif line.strip():
             rows.append(
                 '<span class="term-line term-out" data-kind="out">'
                 + html.escape(line) + "</span>"
             )
-    copy_text = html.escape("\n".join(commands), quote=True)
+    copy_ps = html.escape("\n".join(commands_ps), quote=True)
+    copy_bash = html.escape("\n".join(commands_bash), quote=True)
     return (
         '<div class="code-block term-block" data-term>'
         '<div class="code-head term-head">'
         '<span class="term-dots"><i></i><i></i><i></i></span>'
-        '<span class="code-lang term-title">bash/powershell</span>'
+        '<span class="term-tabs" role="tablist">'
+        '<button type="button" class="term-tab active" data-shell="ps" '
+        'role="tab" aria-selected="true">powershell</button>'
+        '<button type="button" class="term-tab" data-shell="bash" '
+        'role="tab" aria-selected="false">bash</button></span>'
         '<span class="code-actions">'
-        f'<button type="button" class="code-copy" data-copy="{copy_text}" '
+        f'<button type="button" class="code-copy" data-copy="{copy_ps}" '
+        f'data-copy-ps="{copy_ps}" data-copy-bash="{copy_bash}" '
         'data-i18n="copy">复制</button></span></div>'
         '<pre class="term-pre"><code>' + "\n".join(rows) + "</code></pre>"
         '<button type="button" class="term-fast" aria-label="fast">'
@@ -1395,6 +1433,11 @@ line-height:1.7;tab-size:4;white-space:pre-wrap}
 font-family:var(--font-code);font-size:inherit;line-height:inherit;
 overflow-wrap:normal;white-space:pre}
 .term-block{position:relative}
+.term-tabs{display:inline-flex;gap:2px;background:#1e1e24;border:1px solid #3a3a42;
+border-radius:8px;padding:2px;justify-self:center}
+.term-tab{font:inherit;font-family:var(--font-code);font-size:12px;color:#a1a1aa;
+background:none;border:none;border-radius:6px;padding:2px 12px;cursor:pointer}
+.term-tab.active{background:#3a3a42;color:#fff}
 
 .term-dots{display:inline-flex;gap:6px}
 .term-dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}
@@ -2130,6 +2173,21 @@ document.querySelectorAll('[data-term]').forEach(function(term){
     });
     timers.push(setTimeout(finish,delay+100));
   }
+  term.querySelectorAll('.term-tab').forEach(function(tab){
+    tab.addEventListener('click',function(){
+      if(tab.classList.contains('active'))return;
+      term.querySelectorAll('.term-tab').forEach(function(x){
+        x.classList.toggle('active',x===tab);
+        x.setAttribute('aria-selected',x===tab?'true':'false');});
+      var shell=tab.dataset.shell;
+      lines.forEach(function(ln){
+        if(ln.dataset.kind==='cmd')
+          ln.dataset.text=ln.dataset[shell==='bash'?'textBash':'textPs'];});
+      var copy=term.querySelector('.code-copy');
+      if(copy)copy.dataset.copy=copy.dataset[shell==='bash'?'copyBash':'copyPs'];
+      play();
+    });
+  });
   btn.addEventListener('click',function(){done?play():finish();});
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
   lines.forEach(function(ln){ln.style.visibility='hidden';});
