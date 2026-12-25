@@ -1,45 +1,138 @@
-# 服务器与 Worker（清单 阶段3 07-server-workers）
+# 服务器与 Worker
 
-官方链接：https://fastapi.tiangolo.com/deployment/server-workers/
+清单：[阶段3 07-server-workers](../../../fastapi-prerequisites.md#阶段-3部署)
 
-## 一句话
+官方链接：https://fastapi.tiangolo.com/zh/deployment/server-workers/（MIT 许可）
 
-**Worker 是处理请求的进程；多 Worker 用多进程绕开 GIL 用满多核**，但数量要按应用类型与机器规格算，不是越多越好。
+## 本节目标
 
-## 要点
+- 能解释 GIL 与多 Worker 的关系；
+- 能区分异步并发与多进程并行各自解决的问题；
+- 能按应用类型给出 Worker 数起点并算内存账；
+- 能列出多 Worker 的至少两个副作用。
 
-- **单 Worker 异步并发**：一个进程靠事件循环同时等很多 IO 请求，调 LLM/查库这类场景够用。
-- **多 Worker 并行**：`uvicorn app:app --workers 4` 起 4 个进程，CPU 密集任务才能真正并行。
-- **经验值**：CPU 密集 Worker≈核数；IO 密集 1~2 个起步，靠异步扛并发。
-- **每个 Worker 一份内存**：模型、缓存都复制 N 份，开多了先爆内存。
-- **容器/平台里常单 Worker**：扩容靠加容器实例，而不是容器内堆 Worker。
+让我们回顾一下之前的部署概念：
 
-## 项目对照
+* 安全性 - HTTPS
+* 启动时运行
+* 重新启动
+* **复制（运行的进程数）**
+* 内存
+* 启动前的先前步骤
 
-- 本仓库 starter 调 LLM 是典型 IO 等待，单 Worker 异步即可，多开只增加内存占用。
-- 若以后本地跑小模型推理（CPU 密集），才需要认真算 Worker 数或拆独立服务。
-- 全局状态在多 Worker 下不一致（05 节演示过），开多 Worker 前先无状态化。
+到目前为止，在文档中的所有教程中，您可能一直是在运行一个**服务器程序**，例如使用 `fastapi` 命令来启动 Uvicorn，而它默认运行的是**单进程模式**。
 
-## 常见误解
+部署应用程序时，您可能希望进行一些**进程复制**，以利用**多核** CPU 并能够处理更多请求。
 
-- 以为 Worker 越多越快——**超过核数后上下文切换与内存压力反而拖慢**。
-- 以为异步和多 Worker 二选一——两者解决不同问题，可以叠加。
+正如您在上一章有关[部署概念](https://fastapi.tiangolo.com/zh/concepts/)中看到的，您可以使用多种策略。
 
-## 自测题
+在本章节中，我将向您展示如何使用 `fastapi` 命令或直接使用 `uvicorn` 命令以**多工作进程模式**运行 **Uvicorn**。
 
-1. 异步并发和多 Worker 并行各解决什么问题？
-2. IO 密集与 CPU 密集的 Worker 数经验值？
-3. 为什么容器里常只跑单 Worker？
+> **注意：注意**
+>
+>
+> 如果您正在使用容器，例如 Docker 或 Kubernetes，我将在下一章中告诉您更多相关信息：[容器中的 FastAPI - Docker](https://fastapi.tiangolo.com/zh/docker/)。
+>
+> 比较特别的是，在 **Kubernetes** 环境中运行时，您通常**不需要**使用多个工作进程，而是**每个容器运行一个 Uvicorn 进程**。不过，我会在本章节的后续部分详细介绍这一点。
+>
 
-<details>
-<summary>折叠答案</summary>
+### 多个工作进程 { #multiple-workers }
 
-1. 异步解决单进程内大量 IO 等待的并发；多 Worker 用多进程绕开 GIL 实现 CPU 并行。
-2. IO 密集 1~2 个起步；CPU 密集约等于 CPU 核数。
-3. 扩容靠加容器实例（水平扩展），容器内堆 Worker 不利于资源调度与隔离。
+您可以使用 `--workers` 命令行选项来启动多个工作进程：
 
-</details>
+**`fastapi`**
 
-## 示例
+如果您使用 `fastapi` 命令：
 
-运行 `examples/stage3/07_server_workers.py`：本地用多进程模拟 Worker 分发并对比单/多进程处理 CPU 任务的耗时。
+```console
+$ fastapi run --workers 4 main.py
+
+   FastAPI   Starting production server 🚀
+
+             Searching for package file structure from directories with
+             __init__.py files
+             Importing from /home/user/code/awesomeapp
+
+    module   🐍 main.py
+
+      code   Importing the FastAPI app object from the module with the
+             following code:
+
+             from main import app
+
+       app   Using import string: main:app
+
+    server   Server started at http://0.0.0.0:8000
+    server   Documentation at http://0.0.0.0:8000/docs
+
+             Logs:
+
+      INFO   Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to
+             quit)
+      INFO   Started parent process [27365]
+      INFO   Started server process [27368]
+      INFO   Started server process [27369]
+      INFO   Started server process [27370]
+      INFO   Started server process [27367]
+      INFO   Waiting for application startup.
+      INFO   Waiting for application startup.
+      INFO   Waiting for application startup.
+      INFO   Waiting for application startup.
+      INFO   Application startup complete.
+      INFO   Application startup complete.
+      INFO   Application startup complete.
+      INFO   Application startup complete.
+```
+
+**`uvicorn`**
+
+如果您更想要直接使用 `uvicorn` 命令：
+
+```console
+$ uv run uvicorn main:app --host 0.0.0.0 --port 8080 --workers 4
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+INFO:     Started parent process [27365]
+INFO:     Started server process [27368]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Started server process [27369]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Started server process [27370]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Started server process [27367]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+```
+
+这里唯一的新选项是 `--workers` 告诉 Uvicorn 启动 4 个工作进程。
+
+您还可以看到它显示了每个进程的 **PID**，父进程（这是**进程管理器**）的 PID 为`27365`，每个工作进程的 PID 为：`27368`、`27369`， `27370`和`27367`。
+
+### 部署概念 { #deployment-concepts }
+
+在这里，您学习了如何使用多个**工作进程（workers）**来让应用程序的执行**并行化**，充分利用 CPU 的**多核性能**，并能够处理**更多的请求**。
+
+从上面的部署概念列表来看，使用worker主要有助于**复制**部分，并对**重新启动**有一点帮助，但您仍然需要照顾其他部分：
+
+* **安全 - HTTPS**
+* **启动时运行**
+* ***重新启动***
+* 复制（运行的进程数）
+* **内存**
+* **启动之前的先前步骤**
+
+### 容器和 Docker { #containers-and-docker }
+
+在关于 [容器中的 FastAPI - Docker](https://fastapi.tiangolo.com/zh/docker/) 的下一章中，我将介绍一些可用于处理其他**部署概念**的策略。
+
+我将向您展示如何**从零开始构建自己的镜像**，以运行一个单独的 Uvicorn 进程。这个过程相对简单，并且在使用 **Kubernetes** 等分布式容器管理系统时，这通常是您需要采取的方法。
+
+### 回顾 { #recap }
+
+您可以在使用 `fastapi` 或 `uvicorn` 命令时，通过 `--workers` CLI 选项启用多个工作进程（workers），以充分利用**多核 CPU**，以**并行运行多个进程**。
+
+如果您要设置**自己的部署系统**，同时自己处理其他部署概念，则可以使用这些工具和想法。
+
+请查看下一章，了解带有容器（例如 Docker 和 Kubernetes）的 **FastAPI**。 您将看到这些工具也有简单的方法来解决其他**部署概念**。 ✨
