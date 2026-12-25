@@ -1129,11 +1129,8 @@ class _Renderer:
             + "</tr>"
             for row in rows
         )
-        caption = " · ".join(
-            re.sub(r"[*`]", "", c) for c in head if c
-        )
+        # No caption line above the table: the header row says it.
         return (
-            f'<div class="table-caption">{html.escape(caption)}</div>'
             f'<div class="table-wrap"><table><thead><tr>{thead}</tr>'
             f"</thead><tbody>{body}</tbody></table></div>",
             i,
@@ -1887,8 +1884,6 @@ border-radius:10px}
 .doc-figure{display:block;text-align:center;margin:0 0 18px}
 .fig-caption{display:block;text-align:center;color:var(--muted);
 font-size:12.5px;margin-top:8px;line-height:1.5}
-.table-caption{text-align:center;font-weight:600;font-size:13.5px;
-margin:0 0 8px}
 .annot-card{margin:0 0 18px;background:var(--surface);
 border:1px solid var(--border);border-radius:14px;overflow:hidden;
 box-shadow:0 8px 24px rgba(0,0,0,.08)}
