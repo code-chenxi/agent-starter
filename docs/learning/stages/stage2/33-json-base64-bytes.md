@@ -6,9 +6,10 @@
 
 ## 本节目标
 
-- 能说清 bytes 与 Base64Bytes 的实测区别
-- 能写图片往返接口并处理返回构造
-- 知道 base64 校验的边界与业务层补查
+- 知道 JSON 里放二进制要 base64 且不如直接用文件高效
+- 能用 val_json_bytes 让 bytes 字段接收 base64 并解码
+- 能用 ser_json_bytes 让 bytes 字段输出 base64
+- 能用同一模型同时处理 base64 的输入与输出
 
 如果你的应用需要接收和发送 JSON 数据，但其中需要包含二进制数据，可以将其编码为 base64。
 

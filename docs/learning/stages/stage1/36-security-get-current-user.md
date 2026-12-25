@@ -6,9 +6,10 @@
 
 ## 本节目标
 
-- 能画出 token → 当前用户的依赖链
-- 会写 get_current_user 并注入接口
-- 知道 401 为什么要带 WWW-Authenticate 头
+- 能画出 oauth2_scheme → get_current_user → 接口的依赖链。
+- 会写 get_current_user 依赖，把 token 转成当前用户对象注入接口。
+- 知道注入的用户类型可自选模型、字典、字符串或数据库实例，不限于 Pydantic User。
+- 知道安全与依赖注入代码只写一次，多个接口可复用同一套。
 
 上一章中，（基于依赖注入系统的）安全系统向*路径操作函数*传递了 `str` 类型的 `token`：
 

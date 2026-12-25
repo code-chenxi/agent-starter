@@ -6,6 +6,6 @@
 
 ## 本节目标
 
-- 能写 upsert 双状态码
-- 知道改码不影响 response_model
-- 会用 responses 补声明
+- 能用 Response 参数改状态码写出 200/201 双状态接口
+- 知道改状态码后 response_model 仍过滤转换返回数据
+- 知道依赖项里也能设状态码且最后设置的生效
