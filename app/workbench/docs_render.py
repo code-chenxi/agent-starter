@@ -163,6 +163,49 @@ def _highlight_code(code: str, lang: str) -> str | None:
         return highlighted.rstrip("\n")
     return _pygments_highlight(code, lexer, _FORMATTER).rstrip("\n")
 
+def _render_terminal(code: str) -> str:
+    """Interactive terminal for official console blocks with a progress bar.
+
+    Commands type out line by line, the ``---> 100%`` line becomes an
+    animated segmented progress bar, ``fast`` skips to the finished
+    state and then turns into ``restart`` to replay (official style).
+    """
+    rows = []
+    commands = []
+    for line in code.split("\n"):
+        if line.strip() == "---> 100%":
+            rows.append(
+                '<span class="term-line term-progress-row" data-kind="progress">'
+                '<span class="term-progress"><span class="term-bar"></span></span>'
+                '<span class="term-pct">0%</span></span>'
+            )
+        elif line.startswith("$ "):
+            commands.append(line[2:])
+            rows.append(
+                '<span class="term-line" data-kind="cmd" data-text="'
+                + html.escape(line, quote=True) + '"></span>'
+            )
+        elif line.strip():
+            rows.append(
+                '<span class="term-line term-out" data-kind="out">'
+                + html.escape(line) + "</span>"
+            )
+    copy_text = html.escape("\n".join(commands), quote=True)
+    return (
+        '<div class="code-block term-block" data-term>'
+        '<div class="code-head term-head">'
+        '<span class="term-dots"><i></i><i></i><i></i></span>'
+        '<span class="code-lang term-title">bash</span>'
+        '<span class="code-actions">'
+        f'<button type="button" class="code-copy" data-copy="{copy_text}" '
+        'data-i18n="copy">复制</button></span></div>'
+        '<pre class="term-pre"><code>' + "\n".join(rows) + "</code></pre>"
+        '<button type="button" class="term-fast" aria-label="fast">'
+        'fast <span aria-hidden="true">→</span></button>'
+        "</div>"
+    )
+
+
 # Must-learn marker: source Markdown keeps ⭐ for parsing, rendered
 # pages show a text badge instead (必学 / Required via i18n).
 _REQ_BADGE = '<span class="req-badge" data-i18n="required">必学</span>'
@@ -542,6 +585,10 @@ class _Renderer:
                         + html.escape("\n".join(body))
                         + "</div>"
                     )
+                elif lang in ("console", "shell-session") and any(
+                    ln.strip() == "---> 100%" for ln in body
+                ):
+                    blocks.append(_render_terminal("\n".join(body)))
                 else:
                     cls = f' class="language-{lang}"' if lang else ""
                     code = "\n".join(body)
@@ -1335,6 +1382,29 @@ line-height:1.7;tab-size:4;white-space:pre-wrap}
 .code-block pre code,article pre code{background:none;border:none;padding:0;
 font-family:var(--font-code);font-size:inherit;line-height:inherit;
 overflow-wrap:normal;white-space:pre}
+.term-block{position:relative}
+.term-head{justify-content:flex-start;gap:10px}
+.term-dots{display:inline-flex;gap:6px}
+.term-dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}
+.term-dots i:nth-child(2){background:#febc2e}
+.term-dots i:nth-child(3){background:#28c840}
+.term-title{flex:1}
+.term-line{display:block;min-height:1.7em;white-space:pre-wrap;word-break:break-all}
+.term-line[data-kind="cmd"]{color:var(--text)}
+.term-out{color:var(--muted)}
+.term-progress-row{display:flex;align-items:center;gap:10px}
+.term-progress{flex:1;height:14px;border:1px solid var(--border);
+border-radius:3px;overflow:hidden;background:var(--surface-2)}
+.term-bar{display:block;height:100%;width:0;background:var(--text);
+-webkit-mask:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 12px);
+mask:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 12px)}
+.term-pct{min-width:3.2em;text-align:right;color:var(--muted)}
+.term-fast{position:absolute;right:10px;bottom:8px;font:inherit;
+font-size:12.5px;color:var(--muted);background:var(--surface);
+border:1px solid var(--border);border-radius:7px;padding:2px 10px;cursor:pointer}
+.term-fast:hover{color:var(--text)}
+.term-caret::after{content:"▋";color:var(--muted);animation:term-blink 1s steps(1) infinite}
+@keyframes term-blink{50%{opacity:0}}
 pre .tok-k,pre .tok-kc,pre .tok-kd,
 pre .tok-kn,pre .tok-kp,pre .tok-kr,
 pre .tok-kt,pre .tok-o,pre .tok-ow
@@ -1978,10 +2048,84 @@ document.querySelectorAll('article details').forEach(function(d){
     });
   });
 });
+document.querySelectorAll('[data-term]').forEach(function(term){
+  var lines=[].slice.call(term.querySelectorAll('.term-line'));
+  var btn=term.querySelector('.term-fast');
+  var timers=[],raf=0,done=false;
+  function clearAll(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);}
+  function finish(){
+    clearAll();done=true;
+    lines.forEach(function(ln){
+      ln.style.visibility='visible';ln.classList.remove('term-caret');
+      if(ln.dataset.kind==='cmd')ln.textContent=ln.dataset.text;
+      if(ln.dataset.kind==='progress'){
+        ln.querySelector('.term-bar').style.width='100%';
+        ln.querySelector('.term-pct').textContent='100%';}
+    });
+    btn.innerHTML='restart <span aria-hidden="true">↻</span>';
+    btn.setAttribute('aria-label','restart');
+  }
+  function play(){
+    clearAll();done=false;
+    btn.innerHTML='fast <span aria-hidden="true">→</span>';
+    btn.setAttribute('aria-label','fast');
+    lines.forEach(function(ln){
+      ln.style.visibility='hidden';ln.classList.remove('term-caret');
+      if(ln.dataset.kind==='cmd')ln.textContent='';
+      if(ln.dataset.kind==='progress'){
+        ln.querySelector('.term-bar').style.width='0';
+        ln.querySelector('.term-pct').textContent='0%';}
+    });
+    var delay=150;
+    lines.forEach(function(ln){
+      if(ln.dataset.kind==='cmd'){
+        var text=ln.dataset.text;
+        timers.push(setTimeout(function(){
+          ln.style.visibility='visible';ln.classList.add('term-caret');
+          var i=0;
+          (function type(){
+            if(done)return;
+            ln.textContent=text.slice(0,++i);
+            if(i<text.length)timers.push(setTimeout(type,24));
+            else ln.classList.remove('term-caret');
+          })();
+        },delay));
+        delay+=text.length*24+260;
+      }else if(ln.dataset.kind==='progress'){
+        timers.push(setTimeout(function(){
+          if(done)return;
+          ln.style.visibility='visible';
+          var bar=ln.querySelector('.term-bar'),pct=ln.querySelector('.term-pct');
+          var start=performance.now();
+          (function step(now){
+            if(done)return;
+            var p=Math.min(1,(now-start)/1100);
+            bar.style.width=(p*100)+'%';
+            pct.textContent=Math.round(p*100)+'%';
+            if(p<1)raf=requestAnimationFrame(step);
+          })(start);
+        },delay));
+        delay+=1350;
+      }else{
+        timers.push(setTimeout(function(){
+          if(!done)ln.style.visibility='visible';
+        },delay));
+        delay+=220;
+      }
+    });
+    timers.push(setTimeout(finish,delay+100));
+  }
+  btn.addEventListener('click',function(){done?play():finish();});
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
+  lines.forEach(function(ln){ln.style.visibility='hidden';});
+  new IntersectionObserver(function(es,obs){
+    if(es[0].isIntersecting){obs.disconnect();play();}
+  },{threshold:.35}).observe(term);
+});
 document.querySelectorAll('.code-copy').forEach(function(btn){
   btn.addEventListener('click',function(){
     var code=btn.closest('.code-block').querySelector('code');
-    var text=code?code.textContent:'';
+    var text=btn.dataset.copy||(code?code.textContent:'');
     function done(){btn.textContent=STR[lang].copied;
       setTimeout(function(){btn.textContent=STR[lang].copy;},1600);}
     if(navigator.clipboard&&navigator.clipboard.writeText){
