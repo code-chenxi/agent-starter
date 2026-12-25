@@ -805,8 +805,9 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert stage3.children[-1].page.endswith("08-docker.html")
     # Other stages are flat: 学习计划 first, then numbered docs.
     stage0 = next(n for n in tree if n.label == "阶段 0 前置基础")
-    assert stage0.children[0].label == "学习计划"
-    assert len(stage0.children) == 21
+    # Title itself opens the 学习计划 README doc.
+    assert stage0.page.endswith("stage0/README.html")
+    assert len(stage0.children) == 20
     assert all(not c.children for c in stage0.children)
     # Short table columns stay on one line; content column flexes.
     assert "td:not(:last-child){white-space:nowrap" in _DOC_CSS
