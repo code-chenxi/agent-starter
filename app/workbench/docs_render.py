@@ -1357,12 +1357,14 @@ align-items:center;gap:6px;white-space:nowrap;overflow:hidden;
 text-overflow:ellipsis}
 .side-nav summary::-webkit-details-marker{display:none}
 .side-nav summary::before{content:"›";color:var(--muted);font-size:15px;
-line-height:1;transition:transform .15s ease;flex:none}
+line-height:1;transition:transform .15s ease;flex:none;width:12px;
+text-align:center}
 .side-nav details[open]>summary::before{transform:rotate(90deg)}
 .side-nav summary:hover{background:var(--surface-2)}
 .side-nav .nav-children{margin-left:13px;padding-left:9px;
 border-left:1px solid var(--border)}
-.side-nav a{display:block;padding:4px 8px;border-radius:8px;color:var(--muted);
+.side-nav a{display:block;padding:4px 8px 4px 26px;border-radius:8px;
+color:var(--muted);
 white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side-nav a:hover{color:var(--text);background:var(--surface-2);
 text-decoration:none}
