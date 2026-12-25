@@ -1272,7 +1272,7 @@ if "pydantic" not in _sys.modules:
 
 _DOC_CSS = """
 :root{--bg:#fff;--surface:#fafafa;--surface-2:#f4f4f5;--text:#18181b;
---muted:#52525b;--border:#e4e4e7;--accent:#2563eb;--strong:#dc2626;
+--muted:#52525b;--border:#e4e4e7;--accent:#2563eb;--strong:#dc2626;--link:#059669;
 --code-bg:#f6f6f7;--inline-code-bg:#f6f6f7;--inline-code-border:#e4e4e7;
 --quote-bg:#fafafa;--shadow:0 1px 2px rgba(0,0,0,.05);
 --tok-k:#cf222e;--tok-s:#0a3069;--tok-c:#6e7781;--tok-n:#0550ae;
@@ -1282,14 +1282,14 @@ _DOC_CSS = """
 "Microsoft YaHei",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 :root[data-theme="dark"]{--bg:#09090b;--surface:#101012;--surface-2:#18181b;
 --text:#fafafa;--muted:#a1a1aa;--border:#27272a;--accent:#60a5fa;
---strong:#f87171;--code-bg:#141416;--inline-code-bg:#303038;
+--strong:#f87171;--link:#34d399;--code-bg:#141416;--inline-code-bg:#303038;
 --inline-code-border:#4b4b55;--quote-bg:#101012;--shadow:0 1px 2px rgba(0,0,0,.4);
 --tok-k:#ff7b72;--tok-s:#a5d6ff;--tok-c:#8b949e;--tok-n:#79c0ff;
 --tok-f:#d2a8ff;--tok-d:#ffa657;--tok-b:#79c0ff;--tok-t:#7ee787;
 --req-fg:#fcd34d;--req-bg:rgba(245,158,11,.14);--req-border:rgba(245,158,11,.45)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
 --bg:#09090b;--surface:#101012;--surface-2:#18181b;--text:#fafafa;
---muted:#a1a1aa;--border:#27272a;--accent:#60a5fa;--strong:#f87171;
+--muted:#a1a1aa;--border:#27272a;--accent:#60a5fa;--strong:#f87171;--link:#34d399;
 --code-bg:#141416;--inline-code-bg:#303038;--inline-code-border:#4b4b55;
 --quote-bg:#101012;--shadow:0 1px 2px rgba(0,0,0,.4);
 --tok-k:#ff7b72;--tok-s:#a5d6ff;--tok-c:#8b949e;--tok-n:#79c0ff;
@@ -1395,6 +1395,9 @@ article ul,article ol{margin:0 0 16px;padding-left:26px}
 article li{margin:5px 0}
 article li>ul,article li>ol{margin:5px 0 8px}
 article strong{font-weight:700;color:var(--strong)}
+article a{color:var(--link)}
+article a[target="_blank"]:not(.ext-link)::after{content:"↗";
+font-size:.78em;margin-left:2px;vertical-align:super;line-height:0}
 article code,article kbd,article samp{font-family:var(--font-code);
 font-size:.92em;font-variant-ligatures:contextual}
 article code{background:var(--inline-code-bg);
@@ -1884,8 +1887,8 @@ color:var(--muted);font-size:14px;line-height:1.7}
 .nb-gutter .code-run{padding:6px 8px;min-height:36px}
 .nb-code pre{font-size:12.5px;padding:12px}}
 .ext-link{display:inline-flex;vertical-align:-2px;margin-left:4px;
-color:var(--muted)}
-.ext-link:hover{color:var(--accent)}
+color:var(--link)}
+.ext-link:hover{color:var(--link)}
 .ext-link svg{width:14px;height:14px}
 /* TOC polish: stage hierarchy, one-line titles, clear active. */
 .toc{font-size:13px;line-height:1.45}

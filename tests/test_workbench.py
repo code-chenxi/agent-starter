@@ -417,6 +417,15 @@ def test_doc_strong_text_is_red_in_both_themes() -> None:
     assert "article strong{font-weight:700;color:var(--strong)}" in _DOC_CSS
 
 
+def test_doc_links_are_green_with_external_icon() -> None:
+    from app.workbench.docs_render import _DOC_CSS
+
+    assert "--link:#059669" in _DOC_CSS
+    assert _DOC_CSS.count("--link:#34d399") == 2
+    assert "article a{color:var(--link)}" in _DOC_CSS
+    assert 'article a[target="_blank"]:not(.ext-link)::after{content:"↗";' in _DOC_CSS
+
+
 def test_doc_inline_code_background_is_stronger_only_in_dark_mode() -> None:
     from app.workbench.docs_render import _DOC_CSS
 
