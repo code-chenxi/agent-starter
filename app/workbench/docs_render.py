@@ -674,6 +674,42 @@ class _Renderer:
                 i += 1
         return "\n".join(blocks)
 
+    def _fold_legend(self, raw: str) -> str:
+        """Put the annotation legend in a collapsible quote block.
+
+        Legend (second top-level child of .code-annot) goes inside
+        details.fold-quote titled 这些命令的作用; code stays visible.
+        """
+        tags = list(re.finditer(r"<div\b[^>]*>|</div>", raw))
+        if len(tags) < 4:
+            return raw
+        depth = 0
+        children: list[tuple[int, int]] = []
+        start = None
+        for m in tags[1:]:
+            if m.group().startswith("</"):
+                depth -= 1
+                if depth == 0 and start is not None:
+                    children.append((start, m.end()))
+                    start = None
+            else:
+                if depth == 0:
+                    start = m.start()
+                depth += 1
+        if len(children) < 2:
+            return raw
+        s, e = children[-1]
+        legend = raw[s:e]
+        legend = re.sub(
+            r"^<div\b", '<div class="annot-legend"', legend, count=1
+        )
+        folded = (
+            '<details class="fold-quote annot-fold">'
+            "<summary>这些命令的作用</summary>"
+            f"{legend}</details>"
+        )
+        return raw[:s] + folded + raw[e:]
+
     def _annot_card(self, raw: str) -> str:
         """Window-card frame for annotation diagrams.
 
@@ -710,6 +746,7 @@ class _Renderer:
                 else "标注图"
             )
         name = re.sub(r"^第\s*\d+\s*步[：:]\s*", "", name)
+        raw = self._fold_legend(raw)
         dots = "".join(
             f'<span class="annot-dot" style="background:{c}"></span>'
             for c in ("#ef4444", "#f59e0b", "#22c55e")
@@ -1346,7 +1383,7 @@ text-align:right}
 .annot-body .code-annot{margin:0 0 14px!important}
 .annot-body .code-annot>div:first-child{border:none!important;
 background:transparent!important;padding:2px 0!important}
-.annot-body .code-annot>div:last-child>div{padding:5px 10px;
+.annot-body .annot-legend>div{padding:5px 10px;
 border:1px solid var(--border);border-radius:10px;
 background:var(--code-bg)}
 .annot-body .code-annot b{border:1.5px dashed currentColor;
@@ -1376,6 +1413,8 @@ article details.fold-quote[open] summary{margin-bottom:14px}
 article details.fold-quote[open] summary::after{transform:rotate(225deg)}
 article details.fold-quote p{margin:0 0 12px}
 article details.fold-quote p:last-child{margin-bottom:0}
+.annot-body details.annot-fold{margin:0 0 14px;text-align:left}
+.annot-body .annot-legend{display:grid;gap:8px}
 .task-done{color:var(--muted);list-style:none;margin-left:-22px}
 .task-open{list-style:none;margin-left:-22px}
 .check{font-size:14px;margin-right:2px}

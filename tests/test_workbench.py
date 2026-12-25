@@ -308,6 +308,9 @@ def test_code_annotation_diagram_renders_as_html() -> None:
     assert body.count('class="annot-dot"') == 3
     assert 'class="annot-name"' in body
     assert "图：" not in body
+    # Legend folds into a collapsible quote block.
+    assert '<details class="fold-quote annot-fold">' in body
+    assert "<summary>这些命令的作用</summary>" in body
 
 
 def test_fold_quote_details_renders_collapsible() -> None:
