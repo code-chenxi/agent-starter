@@ -6,10 +6,11 @@
 
 ## 本节目标
 
-- 能解释 GIL 与多 Worker 的关系；
-- 能区分异步并发与多进程并行各自解决的问题；
-- 能按应用类型给出 Worker 数起点并算内存账；
-- 能列出多 Worker 的至少两个副作用。
+- 知道默认单进程，多 Worker 可利用多核 CPU 并行处理更多请求；
+- 会用 `fastapi run --workers 4` 启动多个工作进程；
+- 会用 `uvicorn ... --workers 4` 启动多个工作进程并看懂父进程与各 Worker 的 PID；
+- 知道 Kubernetes 中通常每容器一个 Uvicorn 进程、不必再用多 Worker；
+- 能说清多 Worker 只解决复制、对重启略有帮助，HTTPS、内存等仍需另行处理。
 
 让我们回顾一下之前的部署概念：
 

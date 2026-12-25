@@ -6,7 +6,7 @@
 
 ## 本节目标
 
-- 能写出 NDJSON 与 SSE 两种流并说清区别
-- 能解释为什么流中途出错不能改状态码
-- 知道防代理缓冲的两个响应头
-- 断连清理写在 finally 里
+- 能用 response_class=StreamingResponse 加 yield 流式发送字符串
+- 能流式发送 bytes 且知道注解可省略
+- 能写自定义 StreamingResponse 子类设置 media_type
+- 知道结构化 JSON 数据应改用 JSON Lines 流

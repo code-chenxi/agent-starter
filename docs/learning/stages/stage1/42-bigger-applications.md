@@ -6,9 +6,10 @@
 
 ## 本节目标
 
-- 能判断单文件何时该拆 APIRouter
-- 会用 prefix/tags/dependencies 配置路由器并 include_router
-- 知道循环导入怎么避
+- 会按 app 包、routers 子包、internal 等结构拆分多文件应用。
+- 会用 APIRouter 在模块里声明路径操作，并配置 prefix、tags、dependencies、responses。
+- 会用 include_router 把路由器挂回主应用，同一路由器可多次以不同 prefix 包含。
+- 知道相对导入与绝对导入的写法，导入子模块避免多个 router 名称冲突。
 
 如果你正在开发一个应用程序或 Web API，很少会将所有的内容都放在一个文件中。
 

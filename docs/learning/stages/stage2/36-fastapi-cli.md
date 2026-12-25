@@ -6,9 +6,11 @@
 
 ## 本节目标
 
-- 能区分 dev/run 并写等价 uvicorn 命令
-- 知道 standard extras 与本机现状
-- 能按场景选 host/port/workers
+- 能区分 fastapi dev 与 fastapi run 的用途
+- 知道 dev 自动重载监听 127.0.0.1、run 监听 0.0.0.0
+- 能在 pyproject.toml 里配 entrypoint 指定应用
+- 能用路径参数或 --entrypoint 显式指定应用
+- 知道 CLI 随 fastapi[standard] 一起安装、内部用 Uvicorn
 
 **FastAPI <abbr title="command line interface - 命令行接口">CLI</abbr>** 是一个命令行程序，你可以用它来部署和运行你的 FastAPI 应用、管理 FastAPI 项目，等等。
 

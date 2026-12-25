@@ -6,6 +6,8 @@
 
 ## 本节目标
 
-- 能用 root_path 模拟代理前缀
-- 知道转发头可信边界
-- 说清 Nginx 三个要点
+- 知道转发头默认不被信任、要用 --forwarded-allow-ips 指定可信 IP
+- 能说清 X-Forwarded-For/Proto/Host 各保留什么
+- 能用 --root-path 处理代理移除路径前缀的场景
+- 知道 root_path 会生成 OpenAPI 的 server 且可关掉
+- 能用 servers 声明额外的预发布与生产地址

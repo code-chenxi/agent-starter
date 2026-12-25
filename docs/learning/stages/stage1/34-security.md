@@ -6,9 +6,10 @@
 
 ## 本节目标
 
-- 能区分认证与授权，以及 401/403 的分工。
-- 认清 OAuth2 密码模式、HTTP Bearer、API Key 三种方案的形态与选型。
-- 理解框架负责解析与文档、校验逻辑自己写的边界。
+- 能说清 OAuth2、OpenID Connect、OpenID 三者的关系与现状。
+- 认清 OpenAPI 的安全方案：apiKey、http（含 bearer 与 Basic）、oauth2、openIdConnect。
+- 知道 OAuth2 的 password 流程适合在同一应用内处理身份认证。
+- 知道 fastapi.security 为各安全方案提供工具，并自动集成到交互式文档。
 
 有许多方法可以处理安全性、身份认证和授权等问题。
 

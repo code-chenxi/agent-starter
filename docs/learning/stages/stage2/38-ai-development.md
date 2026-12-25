@@ -6,9 +6,11 @@
 
 ## 本节目标
 
-- 能列出契约质量清单并自查本项目
-- 知道 schema 全量与精简摘要的取舍
-- 能说清生成代码的审查四步与敏感边界
+- 能用 uvx library-skills 安装官方 FastAPI 技能
+- 能用非交互命令给智能体或 Claude Code 装技能
+- 能在 pyproject.toml 里配应用入口点供工具发现
+- 知道本地开发用 fastapi dev、生产用 fastapi run
+- 知道生成 SDK 与部署分别看对应章节与 fastapi deploy
 
 FastAPI 的 Python 包内附带官方的 **智能体技能（agent skill）**，为你的项目中安装的版本提供指导。
 

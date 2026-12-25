@@ -6,6 +6,7 @@
 
 ## 本节目标
 
-- 能写 HTTPBasic 保护接口
-- 知道 compare_digest 的原因
-- 说清 Basic 的适用边界
+- 能用 HTTPBasic 依赖拿到 HTTPBasicCredentials
+- 知道无凭证或凭证错误时返 401 并带 WWW-Authenticate: Basic
+- 会用 secrets.compare_digest 校验用户名密码防时差攻击
+- 知道非 ASCII 凭证要先 UTF-8 编码成 bytes 再比较

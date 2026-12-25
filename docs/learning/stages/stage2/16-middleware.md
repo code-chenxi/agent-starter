@@ -6,6 +6,8 @@
 
 ## 本节目标
 
-- 能写计时中间件
-- 说清洋葱顺序
-- 知道流式+中间件要实测
+- 能用 app.add_middleware 添加任意 ASGI 中间件
+- 知道中间件类作第一参数、其余参数传给中间件
+- 能用 HTTPSRedirectMiddleware 强制 https/wss
+- 能用 TrustedHostMiddleware 校验 Host 头防主机头攻击
+- 能用 GZipMiddleware 并调 minimum_size 与 compresslevel
