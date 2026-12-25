@@ -14,7 +14,11 @@
 
 <details><summary>点击展开核心要点速览</summary>
 
-
+- 写法：`transport = httpx.ASGITransport(app=app)`，`AsyncClient(transport=..., base_url="http://test")`，请求全程 await。
+- pytest 里跑 async 测试需要插件：官方推荐 anyio（`@pytest.mark.anyio` + anyio_backend fixture）或 pytest-asyncio；**本机两个都没装好对应配置，示例用 `asyncio.run` 包一层等价验证**。
+- **AsyncClient 不自动触发 lifespan**，依赖启动资源的测试要手动包 `app.router.lifespan_context(app)` 或用 asgi-lifespan。
+- 同步 TestClient 也能测 async 接口（它内部跑事件循环），但测不了并发行为；要测并发/取消/流式时序才必须异步测。
+- 异步测试里别混同步阻塞调用，会把事件循环卡住、假装成超时。
 
 </details>
 
@@ -161,6 +165,35 @@ response = client.get("/")
 >
 > 如果您在测试程序中集成异步函数调用的时候遇到一个 `RuntimeError: Task attached to a different loop` 的报错（例如，使用 [MongoDB 的 MotorClient](https://stackoverflow.com/questions/41584243/runtimeerror-task-attached-to-a-different-loop) 时），请记住，要在异步函数中实例化需要事件循环的对象。对于跨请求共享的资源，请在异步的[生命周期依赖项](https://fastapi.tiangolo.com/zh/lifespan/#share-an-http-client-across-requests)中创建它。
 >
+
+## 标注图
+
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+transport = httpx.ASGITransport(app=app)<br>
+async with httpx.<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">AsyncClient</span>(transport=transport, base_url=&quot;http://test&quot;) as client:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;r = await client.get(&quot;/slow&quot;)
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">AsyncClient 不自动触发 lifespan</b>：，依赖启动资源的测试要手动包 `app.router.lifespan_context(app)` 或用 asgi-lifespan。</span></div>
+</div>
+</div>
+
+## 一问一答
+
+**问**：TestClient 能测 async 接口，为什么还要 AsyncClient？
+2. ASGITransport 是干什么的？
+3. 异步测试里 lifespan 谁触发？
+
+<details><summary>看答案</summary>
+1. TestClient 同步驱动，测不了并发、取消、流式时序等异步行为。
+2. 把 httpx 请求直接转成 ASGI 调用打进应用，不走网络。
+3. 不自动触发，要手动 lifespan_context 或 asgi-lifespan 库。
+</details>
+
+## 项目对照（agent-starter）
+
+第 2 周 `/agent` 改 async 调模型后，普通用例继续用 TestClient 就够；但「并发 10 个请求不串话」「客户端断开后取消模型调用」这类只能异步测。示例演示了并发 gather 三个请求。装 anyio 后把示例函数改成 `@pytest.mark.anyio async def test_...` 即可进 pytest。
 
 ## 动手任务
 
