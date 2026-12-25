@@ -59,7 +59,7 @@ GitHub Pages 站点是学习本仓库的主要入口：
 |---|---|---:|---:|---|
 | 阶段 0 | FastAPI 之前的 Python 基础 | 15 | 20 | [stage0-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage0-v1.0.0) |
 | 阶段 1 | FastAPI 教程 | 52 | 52 | [stage1-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage1-v1.0.0) |
-| 阶段 2 | 进阶主题 | 39 | 39 | [stage2-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage2-v1.0.0) |
+| 阶段 2 | 高级用户指南 | 39 | 39 | [stage2-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage2-v1.0.0) |
 | 阶段 3 | 部署 | 9 | 9 | [stage3-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage3-v1.0.0) |
 | 阶段 4 | 配套主题 | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
 

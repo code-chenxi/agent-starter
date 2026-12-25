@@ -1,6 +1,6 @@
 # 响应 Cookie
 
-清单：[阶段2 07-response-cookies](../../fastapi-prerequisites.md#阶段-2进阶主题)
+清单：[阶段2 07-response-cookies](../../fastapi-prerequisites.md#阶段-2高级用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/response-cookies/（MIT 许可）
 

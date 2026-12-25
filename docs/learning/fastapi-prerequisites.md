@@ -75,7 +75,7 @@
 - [ ] 49-testing 测试 TestClient ⭐ ✅（https://fastapi.tiangolo.com/tutorial/testing/）
 - [ ] 50-debugging 调试（https://fastapi.tiangolo.com/tutorial/debugging/）
 
-## 阶段 2：进阶主题
+## 阶段 2：高级用户指南
 
 - [ ] 00-advanced 进阶总览（https://fastapi.tiangolo.com/advanced/advanced/）
 - [ ] 01-stream-data 流式数据 ⭐（https://fastapi.tiangolo.com/advanced/stream-data/）

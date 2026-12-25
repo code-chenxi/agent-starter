@@ -1,6 +1,6 @@
 # 配置与环境变量 ⭐
 
-清单：[阶段2 27-settings](../../fastapi-prerequisites.md#阶段-2进阶主题)
+清单：[阶段2 27-settings](../../fastapi-prerequisites.md#阶段-2高级用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/settings/（MIT 许可）
 
