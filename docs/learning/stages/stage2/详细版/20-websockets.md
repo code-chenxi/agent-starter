@@ -14,7 +14,12 @@
 
 <details><summary>点击展开核心要点速览</summary>
 
-
+- **用 `@app.websocket("/ws/...")` 定义，参数同样支持路径/查询/依赖注入**。
+- **进函数先 `await ws.accept()`**，没 accept 就收发会直接报错；拒绝连接则 `await ws.close(code=...)` 后 return。
+- 收：`receive_text()` / `receive_json()` / `receive_bytes()`；发：对应的 `send_*`，全是 await。
+- **客户端断开时 `receive_*` 抛 `WebSocketDisconnect`**，必须捕获并清理连接登记表，否则广播时往死连接上发。
+- 广播/聊天室靠自己维护连接集合（示例里的 `clients: set`），框架不帮你管房间。
+- 鉴权通常在 accept 前查 query 里的 token 或 Cookie，因为浏览器 WebSocket 不能自定义请求头。
 
 </details>
 
@@ -508,6 +513,43 @@ Client #1596980209979 left the chat
 
 * [`WebSocket` 类](https://starlette.dev/websockets/)。
 * [基于类的 WebSocket 处理](https://starlette.dev/endpoints/#websocketendpoint)。
+
+## 标注图
+
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+@<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">app.websocket</span>(&quot;/ws/{room}&quot;)<br>
+async def chat(ws: WebSocket, room: str):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">await</span> ws.accept()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;try:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while True:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;msg = await ws.<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">receive_</span>text()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;await ws.send_json({&quot;echo&quot;: msg})<br>
+&nbsp;&nbsp;&nbsp;&nbsp;except WebSocketDisconnect:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pass
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">用 `@app.websocket(&quot;/ws/...&quot;)` 定义，参数同样支持路径/查询/依赖注入</b>：。</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">进函数先 `await ws.accept()`</b>：，没 accept 就收发会直接报错；拒绝连接则 `await ws.close(code=...)` 后 return。</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">客户端断开时 `receive_*` 抛 `WebSocketDisconnect`</b>：，必须捕获并清理连接登记表，否则广播时往死连接上发。</span></div>
+</div>
+</div>
+
+## 一问一答
+
+**问**：为什么 accept 之前不能 send？
+2. 广播时某个连接已断开但没从集合移除，会发生什么？
+3. 浏览器端 WebSocket 鉴权为什么常把 token 放 query？
+
+<details><summary>看答案</summary>
+1. 握手还没完成，协议上连接未建立，发送没有通道。
+2. 对死连接 send 抛异常，可能中断整轮广播；所以断开时要 discard，广播也要容错。
+3. 浏览器 `WebSocket` API 不允许设置 Authorization 等自定义头，只能走 query/Cookie（注意 token 进日志的风险）。
+</details>
+
+## 项目对照（agent-starter）
+
+本项目 `app.py` 现在是 HTTP `/agent` 一问一答。以后做 Agent 流式输出有两条路：SSE（阶段1 44）适合服务器单向推 token；WebSocket 适合还要中途发「停止生成/插话」的双向场景。先想清楚要不要双向，别默认上 WebSocket——连接管理、断线重连、心跳都是额外成本。
 
 ## 动手任务
 
