@@ -23,6 +23,7 @@ import html
 import re
 import shutil
 import struct
+import subprocess
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote, unquote
 
@@ -1315,7 +1316,8 @@ _CHROME_STRINGS = {
         "scaffoldNote": "（已自动补齐脚手架：{defs}）",
         "collapseNav": "收起文档导航", "expandNav": "展开文档导航",
         "collapseToc": "收起本页目录", "expandToc": "展开本页目录",
-        "readingMeta": "约 {a} 字 · 预计阅读 {b} 分钟",
+        "readingMeta": "创建于 {c} · 约 {a} 字 · 预计阅读 {b} 分钟",
+        "readingMetaNoDate": "约 {a} 字 · 预计阅读 {b} 分钟",
         "checkProgress": "本地勾选 {a}/{b}（保存在本机浏览器）",
         "exportCheck": "导出勾选变更", "exportCopied": "已复制变更文本",
         "exportNone": "与仓库清单一致，没有本地变更。",
@@ -1344,7 +1346,8 @@ _CHROME_STRINGS = {
         "scaffoldNote": "(Scaffold auto-added: {defs})",
         "collapseNav": "Collapse navigation", "expandNav": "Expand navigation",
         "collapseToc": "Collapse contents", "expandToc": "Expand contents",
-        "readingMeta": "~{a} words · {b} min read",
+        "readingMeta": "Created {c} · ~{a} words · {b} min read",
+        "readingMetaNoDate": "~{a} words · {b} min read",
         "checkProgress": "Local checks {a}/{b} (saved in this browser)",
         "exportCheck": "Export check changes",
         "exportCopied": "Change text copied",
@@ -2354,7 +2357,7 @@ function apply(){
   document.querySelectorAll('[data-i18n-tpl]').forEach(function(el){
     var v=STR[lang][el.getAttribute('data-i18n-tpl')];
     if(v)el.textContent=v.replace('{a}',el.dataset.a)
-      .replace('{b}',el.dataset.b);});
+      .replace('{b}',el.dataset.b).replace('{c}',el.dataset.c||'');});
   document.querySelectorAll('[data-i18n-ph]').forEach(function(el){
     var v=STR[lang][el.getAttribute('data-i18n-ph')];if(v)el.placeholder=v;});
   document.querySelectorAll('[data-i18n-title]').forEach(function(el){
@@ -3269,6 +3272,7 @@ def _page_html(
     has_mermaid: bool = False,
     word_count: int = 0,
     reading_minutes: int = 0,
+    created_date: str = "",
 ) -> str:
     depth = len(PurePosixPath(doc_page_relpath(source_rel)).parts) - 1
     up = "../" * depth
@@ -3280,11 +3284,21 @@ def _page_html(
         if level >= 2
     )
     if word_count:
-        meta = (
-            '<p class="reading-meta" data-i18n-tpl="readingMeta" '
-            f'data-a="{word_count}" data-b="{reading_minutes}">'
-            f"约 {word_count} 字 · 预计阅读 {reading_minutes} 分钟</p>"
-        )
+        if created_date:
+            meta = (
+                '<p class="reading-meta" data-i18n-tpl="readingMeta" '
+                f'data-a="{word_count}" data-b="{reading_minutes}" '
+                f'data-c="{created_date}">'
+                f"创建于 {created_date} · 约 {word_count} 字 · "
+                f"预计阅读 {reading_minutes} 分钟</p>"
+            )
+        else:
+            meta = (
+                '<p class="reading-meta" '
+                'data-i18n-tpl="readingMetaNoDate" '
+                f'data-a="{word_count}" data-b="{reading_minutes}">'
+                f"约 {word_count} 字 · 预计阅读 {reading_minutes} 分钟</p>"
+            )
         body = re.sub(r"(</h1>)", r"\1" + meta, body, count=1)
     toc_html = (
         '<aside class="toc" id="toc"><div class="toc-head">'
@@ -3395,6 +3409,37 @@ def _reading_stats(markdown: str) -> tuple[int, int]:
     return total, minutes
 
 
+
+def _created_dates() -> dict[str, str]:
+    """First-commit date per docs path (renames carry the original).
+
+    One ``git log`` pass; empty when git/history is unavailable
+    (e.g. a source tarball), in which case pages omit the date.
+    CI must checkout with ``fetch-depth: 0`` for real dates.
+    """
+    try:
+        out = subprocess.run(
+            ["git", "-c", "core.quotepath=false", "log", "--reverse",
+             "--diff-filter=AR", "--format=@%ad", "--date=short",
+             "--name-status", "--", "docs"],
+            cwd=_REPO_ROOT, capture_output=True, text=True, timeout=60,
+        ).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return {}
+    dates: dict[str, str] = {}
+    current = ""
+    for line in out.splitlines():
+        if line.startswith("@"):
+            current = line[1:]
+        elif line.startswith("A\t"):
+            dates.setdefault(line[2:], current)
+        elif line.startswith("R"):
+            parts = line.split("\t")
+            if len(parts) == 3:
+                dates[parts[2]] = dates.get(parts[1], current)
+    return dates
+
+
 def build_docs_site(
     docs_root: Path = _DOCS_ROOT, out_root: Path = _OUT_ROOT
 ) -> int:
@@ -3422,6 +3467,7 @@ def build_docs_site(
         siblings.sort(key=lambda p: (p.name != "README.md", p.name))
 
     nav_tree = _build_nav_tree(md_files, titles)
+    created_dates = _created_dates()
     if out_root.exists():
         shutil.rmtree(out_root)
     images: set[Path] = set()
@@ -3465,6 +3511,7 @@ def build_docs_site(
             has_mermaid=renderer.has_mermaid,
             word_count=word_count,
             reading_minutes=reading_minutes,
+            created_date=created_dates.get(rel, ""),
         )
         target = out_root / PurePosixPath(
             doc_page_relpath(rel)[len("docs/"):]
