@@ -1,6 +1,6 @@
 # Schema 示例数据
 
-清单：[阶段1 11-schema-extra-example](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 11-schema-extra-example](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/schema-extra-example/（MIT 许可）
 

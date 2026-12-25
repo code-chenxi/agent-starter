@@ -1,6 +1,6 @@
 # 元数据与文档地址：把 API 文档做专业
 
-清单：[阶段1 46-metadata](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 46-metadata](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/metadata/（MIT 许可）
 

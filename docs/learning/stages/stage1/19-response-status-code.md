@@ -1,6 +1,6 @@
 # 响应状态码⭐
 
-清单：[阶段1 19-response-status-code](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 19-response-status-code](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/response-status-code/（MIT 许可）
 

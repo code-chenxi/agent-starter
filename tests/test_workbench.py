@@ -756,17 +756,18 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert nav.count("<details open>") >= 1
     assert "阶段 0 前置基础" in nav
     assert "01-学习版" not in nav and "02-复习版" not in nav
-    # Stage 1: 学习计划 + 00-async + 教程-用户指南 parent (01-50).
-    stage1 = next(n for n in tree if n.label == "阶段 1 官方教程")
+    # Stage 1: one flat list under the clickable title
+    # "阶段 1 教程-用户指南" (the title itself is the standalone
+    # 00-tutorial doc); 学习计划 + 00-async + 01-50 together.
+    stage1 = next(n for n in tree if n.label == "阶段 1 教程-用户指南")
+    assert stage1.page.endswith("stage1/00-tutorial.html")
     assert [c.label for c in stage1.children[:2]] == [
         "学习计划", "00-async",
     ]
-    tutorial = stage1.children[2]
-    assert tutorial.label == "教程-用户指南"
-    assert tutorial.page.endswith("stage1/00-tutorial.html")
-    assert len(tutorial.children) == 50
-    assert tutorial.children[0].page.endswith("01-first-steps.html")
-    assert tutorial.children[-1].page.endswith("50-debugging.html")
+    assert len(stage1.children) == 52
+    assert all(not c.children for c in stage1.children)
+    assert stage1.children[2].page.endswith("01-first-steps.html")
+    assert stage1.children[-1].page.endswith("50-debugging.html")
     # Other stages are flat: 学习计划 first, then numbered docs.
     stage0 = next(n for n in tree if n.label == "阶段 0 前置基础")
     assert stage0.children[0].label == "学习计划"
