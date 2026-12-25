@@ -262,10 +262,8 @@ def _doc_links(stage: int, path: Path, up: str) -> str:
     base = f"{up}docs/learning/stages/stage{stage}"
     return (
         '<span class="code-doc-links">'
-        f'<a href="{base}/detailed/{slug}.html" '
-        'data-i18n="detailedDoc">01-学习版</a>'
-        f'<a href="{base}/concise/{slug}.html" '
-        'data-i18n="conciseDoc">02-复习版</a></span>'
+        f'<a href="{base}/{slug}.html" '
+        'data-i18n="learningDoc">学习文档</a></span>'
     )
 
 

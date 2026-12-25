@@ -60,8 +60,8 @@ repository are linked from the homepage.
 ## Learning curriculum (123 items)
 
 The [FastAPI prerequisites checklist](docs/learning/fastapi-prerequisites.md)
-tracks 123 items across five stages. Every item has a concise version, a
-detailed version, and a runnable example (learning materials are in Chinese).
+tracks 123 items across five stages. Every item has a learning
+document and a runnable example (learning materials are in Chinese).
 Start from the [learning index](docs/learning/README.md).
 
 | Stage | Focus | Items | Examples | Release |

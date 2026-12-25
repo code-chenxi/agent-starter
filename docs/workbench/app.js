@@ -17,7 +17,7 @@
       todayPydName:"Pydantic 基础（0.14）",todayPydDesc:"文档 19 · BaseModel 声明即校验",
       todayAsyncName:"async/await（0.8）",todayAsyncDesc:"文档 13 · 协程与事件循环",
       entryMindmapDesc:"阶段 0–4 全清单，点开每项看子知识点",entryChecklist:"FastAPI 学习清单",
-      entryChecklistDesc:"唯一进度记录，学完一项勾一项",entryCurrent:"当前学习",entryCurrentDesc:"从阶段 1 开始，先补三块前置",entryNext:"下一步",statItems:"清单项",statSub:"子知识点",statMust:"必学",prereqDec:"装饰器 0.4 · 文档 09",prereqPyd:"Pydantic 0.14 · 文档 19",prereqAsync:"async/await 0.8 · 文档 13",prereqDone:"已勾选",prereqTodo:"待学习",entryStage1:"阶段 1 · 官方教程",entryCurrentNote:"每块看01-学习版、跑配套示例、做章末自检；三块勾完再进阶段 1。",
+      entryChecklistDesc:"唯一进度记录，学完一项勾一项",entryCurrent:"当前学习",entryCurrentDesc:"从阶段 1 开始，先补三块前置",entryNext:"下一步",statItems:"清单项",statSub:"子知识点",statMust:"必学",prereqDec:"装饰器 0.4 · 文档 09",prereqPyd:"Pydantic 0.14 · 文档 19",prereqAsync:"async/await 0.8 · 文档 13",prereqDone:"已勾选",prereqTodo:"待学习",entryStage1:"阶段 1 · 官方教程",entryCurrentNote:"每块看学习文档、跑配套示例、做章末自检；三块勾完再进阶段 1。",
       weeksBoard:"项目看板",status:"状态",allWeeks:"全部周",completed:"已完成",
       inProgress:"进行中",pending:"待开始",noMatch:"没有符合筛选的周。",
       showing:"显示 {a} / {b} 周",searchNone:"没有找到，换个关键词试试",
@@ -36,7 +36,7 @@
       todayPydName:"Pydantic basics (0.14)",todayPydDesc:"Doc 19 · declare fields, get validation",
       todayAsyncName:"async/await (0.8)",todayAsyncDesc:"Doc 13 · coroutines and the event loop",
       entryMindmapDesc:"Full Stage 0–4 checklist, expand any item for sub-topics",entryChecklist:"FastAPI checklist",
-      entryChecklistDesc:"The single progress record — check items off as you learn",entryCurrent:"Current learning",entryCurrentDesc:"Start at Stage 1 after three prerequisites",entryNext:"Next",statItems:"items",statSub:"sub-topics",statMust:"Required",prereqDec:"Decorators 0.4 · Doc 09",prereqPyd:"Pydantic 0.14 · Doc 19",prereqAsync:"async/await 0.8 · Doc 13",prereqDone:"Checked",prereqTodo:"To learn",entryStage1:"Stage 1 · Tutorial",entryCurrentNote:"For each block: read the detailed doc, run its example, and do the end-of-chapter check; then start Stage 1.",
+      entryChecklistDesc:"The single progress record — check items off as you learn",entryCurrent:"Current learning",entryCurrentDesc:"Start at Stage 1 after three prerequisites",entryNext:"Next",statItems:"items",statSub:"sub-topics",statMust:"Required",prereqDec:"Decorators 0.4 · Doc 09",prereqPyd:"Pydantic 0.14 · Doc 19",prereqAsync:"async/await 0.8 · Doc 13",prereqDone:"Checked",prereqTodo:"To learn",entryStage1:"Stage 1 · Tutorial",entryCurrentNote:"For each block: read the learning doc, run its example, and do the end-of-chapter check; then start Stage 1.",
       weeksBoard:"Project board",status:"Status",allWeeks:"All weeks",completed:"Completed",
       inProgress:"In progress",pending:"Pending",noMatch:"No milestones match this filter.",
       showing:"Showing {a} of {b} weeks",searchNone:"No results — try another keyword",
@@ -219,9 +219,9 @@
     const nextCard = document.querySelector("[data-next-card]");
     if (nextCard) {
       const targets = {
-        "0:0.4": ["prereqDec", "./docs/learning/stages/stage0/detailed/09-decorators.html"],
-        "0:0.14": ["prereqPyd", "./docs/learning/stages/stage0/detailed/19-pydantic.html"],
-        "0:0.8": ["prereqAsync", "./docs/learning/stages/stage0/detailed/13-async.html"],
+        "0:0.4": ["prereqDec", "./docs/learning/stages/stage0/09-decorators.html"],
+        "0:0.14": ["prereqPyd", "./docs/learning/stages/stage0/19-pydantic.html"],
+        "0:0.8": ["prereqAsync", "./docs/learning/stages/stage0/13-async.html"],
       };
       const label = nextCard.querySelector("[data-next-label]");
       if (nextKey && targets[nextKey]) {

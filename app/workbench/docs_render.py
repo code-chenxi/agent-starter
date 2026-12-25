@@ -294,10 +294,6 @@ _INLINE_RE = re.compile(
 # their Chinese names; only the published URL changes, and legacy URLs
 # get redirect pages (see build_docs_site).
 _SEGMENT_SLUGS = {
-    "提炼版": "concise",
-    "详细版": "detailed",
-    "01-学习版": "01-study",
-    "02-复习版": "02-review",
     "01-uv安装与更新-Windows": "01-uv-install-update-windows",
     "02-FastAPI技能安装与排障-Windows":
         "02-fastapi-skills-install-troubleshoot-windows",
@@ -342,8 +338,9 @@ def doc_page_relpath(md_relpath: str) -> str:
 
     ``docs/learning/README.md`` -> ``docs/learning/README.html``
     (relative to the Pages root, i.e. ``docs/workbench/``).  Chinese
-    segments become English slugs: ``详细版/09-decorators.md`` ->
-    ``detailed/09-decorators.html``.
+    segments become English slugs: ``06-Python装饰器详解.md`` ->
+    ``06-python-decorators.html``.  Stage docs sit flat in their stage
+    directory, beside the stage README (学习计划).
     """
     rel = PurePosixPath(md_relpath)
     if rel.parts and rel.parts[0] == "docs":
@@ -407,7 +404,7 @@ _HEADING_CACHE: dict[str, list[tuple[str, str]]] = {}
 def heading_anchor(md_relpath: str, label: str) -> str | None:
     """Anchor slug of the heading matching ``label`` in a docs file.
 
-    Sub-topic labels come from detailed-doc headings, sometimes with
+    Sub-topic labels come from learning-doc headings, sometimes with
     numbering added or dropped; match on normalized text so search
     and mindmap links land on the section, not just the page.
     """
@@ -1027,7 +1024,7 @@ _CHROME_STRINGS = {
         "routesTitle": "已注册路由：", "code": "代码运行区", "search": "索引",
         "codeTitle": "代码运行区", "codeDesc": "examples/ 全部示例文件，站内看源码、复制、直接运行。",
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
-        "backCode": "返回代码运行区", "codeList": "文件列表", "conciseDoc": "02-复习版", "detailedDoc": "01-学习版",
+        "backCode": "返回代码运行区", "codeList": "文件列表", "learningDoc": "学习文档",
         "runAll": "运行全部", "codeCells": "{a} 个 cell",
         "stage0": "阶段 0 · 前置基础", "stage1": "阶段 1 · 官方教程",
         "stage2": "阶段 2 · 进阶主题", "stage3": "阶段 3 · 部署",
@@ -1057,7 +1054,7 @@ _CHROME_STRINGS = {
         "routesTitle": "Registered routes:", "code": "Code playground", "search": "Index",
         "codeTitle": "Code playground", "codeDesc": "Every examples/ file: read, copy and run it in-site.",
         "codeFiles": "{a} files", "codeLines": "{a} lines",
-        "backCode": "Back to code playground", "codeList": "Files", "conciseDoc": "Concise", "detailedDoc": "Detailed",
+        "backCode": "Back to code playground", "codeList": "Files", "learningDoc": "Learning doc",
         "runAll": "Run all", "codeCells": "{a} cells",
         "stage0": "Stage 0 · Foundations", "stage1": "Stage 1 · Tutorial",
         "stage2": "Stage 2 · Advanced", "stage3": "Stage 3 · Deployment",
@@ -1371,6 +1368,10 @@ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 text-decoration:none}
 .side-nav a.active{color:var(--accent);background:
 color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.side-nav summary a{display:inline;padding:0;color:inherit;
+background:none}
+.side-nav summary a:hover{color:var(--accent);background:none}
+.side-nav summary a.active{background:none}
 .nav-overlay{display:none}
 .toc{position:sticky;top:80px;align-self:start;
 max-height:calc(100vh - 104px);overflow:auto;font-size:13px;line-height:1.5;
@@ -2732,10 +2733,7 @@ def _short_nav_label(title: str, filename: str) -> str:
     """Menu label without group-redundant prefixes / checklist suffix."""
     label = re.sub(r"（清单[^）]*）", "", title)
     label = re.sub(r"⭐.*$", "", label).strip()
-    label = re.sub(
-        r"^阶段\s*\d+-\d+\s*(?:\d+-)?(?:详细版|提炼版|学习版|复习版)?\s*[：:]\s*", "", label
-    )
-    label = re.sub(r"^(?:\d+-)?(?:详细版|提炼版|学习版|复习版)\s*[：:]\s*", "", label)
+    label = re.sub(r"^阶段\s*\d+-\d+\s*[：:]\s*", "", label)
     number = re.match(r"(\d+)[-_]", filename)
     if number and not label.startswith(number.group(1)):
         label = f"{number.group(1)} {label}"
@@ -2766,7 +2764,7 @@ class _NavNode:
 def _build_nav_tree(
     md_files: list[Path], titles: dict[Path, str]
 ) -> list[_NavNode]:
-    """Group every docs page into the left-menu tree (all 309)."""
+    """Group every docs page into the left-menu tree."""
     by_rel = {
         path.relative_to(_REPO_ROOT).as_posix(): path for path in md_files
     }
@@ -2818,22 +2816,40 @@ def _build_nav_tree(
     }
     for stage, name in stage_names.items():
         base = f"docs/learning/stages/stage{stage}/"
-        if stage in (2, 3):
-            subgroups = [
-                group("01-学习版", leaves(base + "01-学习版/")),
-                group("02-复习版", leaves(base + "02-复习版/")),
+        # Docs sit flat beside the stage README (学习计划); no
+        # version subgroups.  Stage 1 nests 01-50 under the
+        # 教程-用户指南 parent (00-tutorial itself), with 00-async
+        # as its sibling.
+        if stage == 1:
+            tutorial_rel = base + "00-tutorial.md"
+            tutorial_children = [
+                node
+                for rel in sorted(by_rel)
+                if rel.startswith(base)
+                and "/" not in rel[len(base):]
+                and re.match(r"(?:0[1-9]|[1-4]\d|50)-", rel[len(base):])
+                for node in [leaf(rel)]
+                if node
+            ]
+            tutorial_path = by_rel.get(tutorial_rel)
+            tutorial = None
+            if tutorial_path is not None:
+                included.add(tutorial_rel)
+                tutorial = _NavNode(
+                    "教程-用户指南",
+                    doc_page_relpath(tutorial_rel),
+                    children=tutorial_children,
+                    title=titles[tutorial_path],
+                )
+            children = [
+                leaf(base + "README.md", "学习计划"),
+                leaf(base + "00-async.md"),
+                tutorial,
             ]
         else:
-            subgroups = [
-                group("01-学习版", leaves(base + "详细版/")),
-                group("02-复习版", leaves(base + "提炼版/")),
-            ]
-        tree.append(
-            group(
-                name,
-                [leaf(base + "README.md", "学习计划")] + subgroups,
-            )
-        )
+            children = [leaf(base + "README.md", "学习计划")]
+            children += leaves(base)
+        tree.append(group(name, children))
     tree.append(
         group(
             "周记",
@@ -2856,7 +2872,7 @@ def _build_nav_tree(
 
 def _nav_html(tree: list[_NavNode], current_page: str, up: str) -> str:
     def render(node: _NavNode) -> str:
-        if node.page is not None:
+        if node.page is not None and not node.children:
             active = node.page == current_page
             cls = ' class="active" aria-current="page"' if active else ""
             return (
@@ -2866,8 +2882,20 @@ def _nav_html(tree: list[_NavNode], current_page: str, up: str) -> str:
             )
         opened = " open" if node.contains(current_page) else ""
         children = "".join(render(child) for child in node.children)
+        if node.page is not None:
+            # Parent doc (e.g. 教程-用户指南): the summary label links
+            # to the doc itself; the disclosure arrow toggles 01-50.
+            active = node.page == current_page
+            cls = ' class="active" aria-current="page"' if active else ""
+            label = (
+                f'<a href="{up}{quote(node.page)}"{cls} '
+                f'title="{html.escape(_plain_marker(node.title), quote=True)}">'
+                f"{html.escape(_plain_marker(node.label))}</a>"
+            )
+        else:
+            label = html.escape(_plain_marker(node.label))
         return (
-            f"<details{opened}><summary>{html.escape(_plain_marker(node.label))}</summary>"
+            f"<details{opened}><summary>{label}</summary>"
             f'<div class="nav-children">{children}</div></details>'
         )
 
@@ -3041,6 +3069,9 @@ def build_docs_site(
     by_dir: dict[Path, list[Path]] = {}
     for path in md_files:
         by_dir.setdefault(path.parent, []).append(path)
+    for siblings in by_dir.values():
+        # 学习计划 (README) leads its stage, then numbered docs.
+        siblings.sort(key=lambda p: (p.name != "README.md", p.name))
 
     nav_tree = _build_nav_tree(md_files, titles)
     if out_root.exists():
@@ -3092,15 +3123,9 @@ def build_docs_site(
         )
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(page, encoding="utf-8")
-    # Legacy Chinese URLs keep working: a redirect page at the old
-    # path pointing at the English slug (anchor preserved via JS).
-    redirects = 0
-    for path in md_files:
-        rel = path.relative_to(_REPO_ROOT).as_posix()
-        new_page = doc_page_relpath(rel)
-        old_page = legacy_doc_page_relpath(rel)
-        if new_page == old_page:
-            continue
+    # Legacy URLs keep working: redirect pages at the old paths
+    # pointing at the current page (anchor preserved via JS).
+    def write_redirect(old_page: str, new_page: str) -> None:
         depth = len(PurePosixPath(old_page).parts) - 1
         target = "../" * depth + quote(new_page)
         redirect = (
@@ -3115,7 +3140,30 @@ def build_docs_site(
         dest = out_root / PurePosixPath(old_page[len("docs/"):])
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(redirect, encoding="utf-8")
-        redirects += 1
+
+    for path in md_files:
+        rel = path.relative_to(_REPO_ROOT).as_posix()
+        new_page = doc_page_relpath(rel)
+        old_page = legacy_doc_page_relpath(rel)
+        if new_page != old_page:
+            write_redirect(old_page, new_page)
+        # Stage docs used to live one level deeper, in a study dir
+        # plus a review dir (since deleted); both old URLs -- English
+        # slug and Chinese -- now land on the flattened doc.
+        match = re.match(
+            r"docs/learning/stages/(stage[0-4])/([^/]+)\.md$", rel
+        )
+        if match and match.group(2) != "README":
+            stage_dir, stem = match.groups()
+            if stage_dir in ("stage2", "stage3"):
+                old_dirs = ("01-study", "02-review", "01-学习版", "02-复习版")
+            else:
+                old_dirs = ("detailed", "concise", "详细版", "提炼版")
+            for old_dir in old_dirs:
+                write_redirect(
+                    f"docs/learning/stages/{stage_dir}/{old_dir}/{stem}.html",
+                    new_page,
+                )
     for image in images:
         if not image.is_file():
             continue

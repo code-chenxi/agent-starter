@@ -335,15 +335,15 @@ def test_fold_quote_details_renders_collapsible() -> None:
 def test_00_tutorial_detail_blocks_are_collapsed_fold_quotes() -> None:
     from pathlib import Path
 
-    for version in ("详细版", "提炼版"):  # directory names
-        text = Path(
-            f"docs/learning/stages/stage1/{version}/00-tutorial.md"
-        ).read_text(encoding="utf-8")
-        for title in ("这些命令的作用", "FastAPI 安装选项", "改用 pip"):
-            assert f'<details class="fold-quote"><summary>{title}</summary>' in text
-        # Never expanded by default, never a plain quote block.
-        assert '<details class="fold-quote" open' not in text
-        assert "详情：" not in text
+    text = Path(
+        "docs/learning/stages/stage1/00-tutorial.md"
+    ).read_text(encoding="utf-8")
+    assert text.startswith("# 教程-用户指南")
+    for title in ("这些命令的作用", "FastAPI 安装选项", "改用 pip"):
+        assert f'<details class="fold-quote"><summary>{title}</summary>' in text
+    # Never expanded by default, never a plain quote block.
+    assert '<details class="fold-quote" open' not in text
+    assert "详情：" not in text
 
 
 def test_hl_lines_fence_and_official_headings_reach_toc() -> None:
@@ -611,13 +611,30 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert len(pages) == len(md_files) == len(set(pages))
 
     current = doc_page_relpath(
-        "docs/learning/stages/stage0/详细版/09-decorators.md"
+        "docs/learning/stages/stage0/09-decorators.md"
     )
     nav = _nav_html(tree, current, "../../../")
     assert 'class="active" aria-current="page"' in nav
-    # Stage 0 group and its detailed subgroup auto-expand.
-    assert nav.count("<details open>") >= 2
-    assert "阶段 0 前置基础" in nav and "01-学习版" in nav
+    # Stage groups auto-expand; no version subgroups remain.
+    assert nav.count("<details open>") >= 1
+    assert "阶段 0 前置基础" in nav
+    assert "01-学习版" not in nav and "02-复习版" not in nav
+    # Stage 1: 学习计划 + 00-async + 教程-用户指南 parent (01-50).
+    stage1 = next(n for n in tree if n.label == "阶段 1 官方教程")
+    assert [c.label for c in stage1.children[:2]] == [
+        "学习计划", "00-async",
+    ]
+    tutorial = stage1.children[2]
+    assert tutorial.label == "教程-用户指南"
+    assert tutorial.page.endswith("stage1/00-tutorial.html")
+    assert len(tutorial.children) == 50
+    assert tutorial.children[0].page.endswith("01-first-steps.html")
+    assert tutorial.children[-1].page.endswith("50-debugging.html")
+    # Other stages are flat: 学习计划 first, then numbered docs.
+    stage0 = next(n for n in tree if n.label == "阶段 0 前置基础")
+    assert stage0.children[0].label == "学习计划"
+    assert len(stage0.children) == 21
+    assert all(not c.children for c in stage0.children)
     # Short table columns stay on one line; content column flexes.
     assert "td:not(:last-child){white-space:nowrap" in _DOC_CSS
     assert "td:last-child{min-width:250px" in _DOC_CSS
@@ -631,7 +648,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert "scrollbar-gutter:stable" in _DOC_CSS
     assert "scroll-margin-top:76px" in _DOC_CSS
     assert ".toc a.active{color:var(--text);border-left-color" in _DOC_CSS
-    # Current doc (stage 0 detailed 09) is the highlighted nav leaf.
+    # Current doc (stage 0 doc 09) is the highlighted nav leaf.
     assert '09-decorators.html" class="active"' in nav
     # Menu labels are single-line with ellipsis + full-title tooltip.
     assert ".side-nav a{display:block" in _DOC_CSS
@@ -639,7 +656,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     from app.workbench.docs_render import _short_nav_label
 
     assert _short_nav_label(
-        "阶段 0-01 01-学习版：变量和简单的数据类型（清单 0.1）",
+        "阶段 0-01：变量和简单的数据类型（清单 0.1）",
         "01-variables-and-types.md",
     ) == "01 变量和简单的数据类型"
 
@@ -653,12 +670,13 @@ def test_doc_urls_use_english_slugs_with_legacy_redirects(tmp_path) -> None:
         legacy_doc_page_relpath,
     )
 
+    # Stage docs are flat beside the stage README.
     assert doc_page_relpath(
-        "docs/learning/stages/stage0/详细版/09-decorators.md"
-    ) == "docs/learning/stages/stage0/detailed/09-decorators.html"
+        "docs/learning/stages/stage0/09-decorators.md"
+    ) == "docs/learning/stages/stage0/09-decorators.html"
     assert doc_page_relpath(
-        "docs/learning/stages/stage1/提炼版/01-first-steps.md"
-    ) == "docs/learning/stages/stage1/concise/01-first-steps.html"
+        "docs/learning/stages/stage1/01-first-steps.md"
+    ) == "docs/learning/stages/stage1/01-first-steps.html"
     assert doc_page_relpath(
         "docs/learning/reference/windows-fastapi-setup/06-Python装饰器详解.md"
     ).endswith("06-python-decorators.html")
@@ -670,19 +688,34 @@ def test_doc_urls_use_english_slugs_with_legacy_redirects(tmp_path) -> None:
     urls = [doc_page_relpath(p.as_posix()) for p in md_files]
     assert all(url.isascii() for url in urls)
     assert len(urls) == len(set(urls))
-    # Legacy Chinese path gets a redirect page to the slug URL.
+    # Old version-dir URLs (study + deleted review, slug + Chinese)
+    # redirect to the flattened doc; anchors survive via JS.
     out = tmp_path / "site"
     build_docs_site(out_root=out)
+    assert (out / "learning/stages/stage0/09-decorators.html").is_file()
+    for old_dir in ("detailed", "concise", "详细版", "提炼版"):
+        legacy = out / f"learning/stages/stage0/{old_dir}/09-decorators.html"
+        assert legacy.is_file(), old_dir
+        redirect = legacy.read_text(encoding="utf-8")
+        assert "stage0/09-decorators.html" in redirect
+        assert "location.hash" in redirect
+    for old_dir in ("01-study", "02-review", "01-学习版", "02-复习版"):
+        legacy = out / f"learning/stages/stage2/{old_dir}/00-advanced.html"
+        assert legacy.is_file(), old_dir
+        assert "stage2/00-advanced.html" in legacy.read_text(
+            encoding="utf-8"
+        )
+    # Legacy Chinese reference paths still redirect to English slugs.
     legacy = out / PurePosixPath(
         legacy_doc_page_relpath(
-            "docs/learning/stages/stage0/详细版/09-decorators.md"
+            "docs/learning/reference/windows-fastapi-setup/"
+            "06-Python装饰器详解.md"
         )[len("docs/"):]
     )
     assert legacy.is_file()
-    redirect = legacy.read_text(encoding="utf-8")
-    assert "detailed/09-decorators.html" in redirect
-    assert "location.hash" in redirect
-    assert (out / "learning/stages/stage0/detailed/09-decorators.html").is_file()
+    assert "06-python-decorators.html" in legacy.read_text(
+        encoding="utf-8"
+    )
 
 
 def test_pyodide_fastapi_stub_and_collapsible_sidebars() -> None:
