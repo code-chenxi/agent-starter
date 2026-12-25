@@ -20,7 +20,6 @@
 >
 >
 > 如果你很赶时间或不在乎，请继续阅读后续章节，它们会提供逐步的教程，告诉你怎么使用不同技术把一切都配置好。
->
 
 要从用户的视角**了解 HTTPS 的基础知识**，请查看 [https://howhttps.works/](https://howhttps.works/)。
 
@@ -87,7 +86,6 @@
 >
 >
 > 域名这部分发生在 HTTPS 之前，由于这一切都依赖于域名和 IP 地址，所以先在这里提一下。
->
 
 ### DNS { #dns }
 
@@ -97,7 +95,7 @@
 
 DNS 服务器会告诉浏览器使用某个特定的 **IP 地址**。 这将是你在 DNS 服务器中为你的服务器配置的公共 IP 地址。
 
-![官方示意图](assets/03-https-official-https01.drawio.svg)
+![官方示意图](assets/03-https-official-https.drawio.svg)
 
 ### TLS 握手开始 { #tls-handshake-start }
 
@@ -105,7 +103,7 @@ DNS 服务器会告诉浏览器使用某个特定的 **IP 地址**。 这将是�
 
 通信的第一部分只是建立客户端和服务器之间的连接并决定它们将使用的加密密钥等。
 
-![官方示意图](assets/03-https-official-https02.drawio.svg)
+![官方示意图](assets/03-https-official-https01.drawio.svg)
 
 客户端和服务器之间建立 TLS 连接的过程称为 **TLS 握手**。
 
@@ -123,7 +121,7 @@ TLS 终止代理可以访问一个或多个 **TLS 证书**（HTTPS 证书）。
 
 在这种情况下，它将使用`someapp.example.com`的证书。
 
-![官方示意图](assets/03-https-official-https03.drawio.svg)
+![官方示意图](assets/03-https-official-https02.drawio.svg)
 
 客户端已经**信任**生成该 TLS 证书的实体（在本例中为 Let's Encrypt，但我们稍后会看到），因此它可以**验证**该证书是否有效。
 
@@ -137,7 +135,6 @@ TLS 终止代理可以访问一个或多个 **TLS 证书**（HTTPS 证书）。
 >
 >
 > 请注意，通信加密发生在 **TCP 层**，而不是 HTTP 层。
->
 
 ### HTTPS 请求 { #https-request }
 
@@ -145,19 +142,19 @@ TLS 终止代理可以访问一个或多个 **TLS 证书**（HTTPS 证书）。
 
 接下来，客户端发送一个 **HTTPS 请求**。 这其实只是一个通过 TLS 加密连接的 HTTP 请求。
 
-![官方示意图](assets/03-https-official-https04.drawio.svg)
+![官方示意图](assets/03-https-official-https03.drawio.svg)
 
 ### 解密请求 { #decrypt-the-request }
 
 TLS 终止代理将使用协商好的加密算法**解密请求**，并将**（解密的）HTTP 请求**传输到运行应用程序的进程（例如运行 FastAPI 应用的 Uvicorn 进程）。
 
-![官方示意图](assets/03-https-official-https05.drawio.svg)
+![官方示意图](assets/03-https-official-https04.drawio.svg)
 
 ### HTTP 响应 { #http-response }
 
 应用程序将处理请求并向 TLS 终止代理发送**（未加密）HTTP 响应**。
 
-![官方示意图](assets/03-https-official-https06.drawio.svg)
+![官方示意图](assets/03-https-official-https05.drawio.svg)
 
 ### HTTPS 响应 { #https-response }
 
@@ -165,7 +162,7 @@ TLS 终止代理将使用协商好的加密算法**解密请求**，并将**（�
 
 接下来，浏览器将验证响应是否有效和是否使用了正确的加密密钥等。然后它会**解密响应**并处理它。
 
-![官方示意图](assets/03-https-official-https07.drawio.svg)
+![官方示意图](assets/03-https-official-https06.drawio.svg)
 
 客户端（浏览器）将知道响应来自正确的服务器，因为它使用了他们之前使用 **HTTPS 证书** 协商出的加密算法。
 
@@ -175,7 +172,7 @@ TLS 终止代理将使用协商好的加密算法**解密请求**，并将**（�
 
 只有一个进程可以处理特定的 IP 和端口（在我们的示例中为 TLS 终止代理），但其他应用程序/进程也可以在服务器上运行，只要它们不尝试使用相同的 **公共 IP 和端口的组合**。
 
-![官方示意图](assets/03-https-official-https08.drawio.svg)
+![官方示意图](assets/03-https-official-https07.drawio.svg)
 
 这样，TLS 终止代理就可以为多个应用程序处理**多个域名**的 HTTPS 和证书，然后在每种情况下将请求传输到正确的应用程序。
 
@@ -185,7 +182,7 @@ TLS 终止代理将使用协商好的加密算法**解密请求**，并将**（�
 
 然后，会有另一个程序（在某些情况下是另一个程序，在某些情况下可能是同一个 TLS 终止代理）与 Let's Encrypt 通信并更新证书。
 
-![官方示意图](assets/03-https-official-https.drawio.svg)
+![官方示意图](assets/03-https-official-https08.drawio.svg)
 
 **TLS 证书** **与域名相关联**，而不是与 IP 地址相关联。
 
@@ -216,7 +213,6 @@ TLS 终止代理将使用协商好的加密算法**解密请求**，并将**（�
 > * [X-Forwarded-For](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For)
 > * [X-Forwarded-Proto](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-Proto)
 > * [X-Forwarded-Host](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-Host)
->
 
 不过，由于**应用服务器**并不知道自己位于受信任的**代理**之后，默认情况下，它不会信任这些请求头。
 
@@ -231,8 +227,7 @@ TLS 终止代理将使用协商好的加密算法**解密请求**，并将**（�
 > **提示：提示**
 >
 >
-> 你可以在文档中了解更多：[在代理之后 - 启用代理转发请求头](https://fastapi.tiangolo.com/zh/.advanced/behind-a-proxy/#enable-proxy-forwarded-headers)
->
+> 你可以在文档中了解更多：[在代理之后 - 启用代理转发请求头](https://fastapi.tiangolo.com/zh/advanced/behind-a-proxy/#enable-proxy-forwarded-headers)
 
 ## 回顾 { #recap }
 

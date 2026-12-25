@@ -30,7 +30,6 @@
 >
 >
 > FastAPI 会自动生成 **OpenAPI 3.1** 规范，因此你使用的任何工具都必须支持该版本。
->
 
 ## 创建一个 TypeScript SDK { #create-a-typescript-sdk }
 
@@ -60,7 +59,6 @@ async def get_items():
         {"name": "Portal Gun", "price": 9001},
     ]
 ```
-
 请注意，这些*路径操作*使用 `Item` 和 `ResponseMessage` 模型来定义它们的请求载荷和响应载荷。
 
 ### API 文档 { #api-docs }
@@ -101,7 +99,6 @@ npx @hey-api/openapi-ts -i http://localhost:8000/openapi.json -o src/client
 >
 >
 > 请注意 `name` 和 `price` 的自动补全，它们是在 FastAPI 应用中的 `Item` 模型里定义的。
->
 
 你发送的数据会有**内联错误**：
 
@@ -149,7 +146,6 @@ async def get_items():
 async def create_user(user: User):
     return {"message": "User received"}
 ```
-
 ### 生成带标签的 TypeScript 客户端 { #generate-a-typescript-client-with-tags }
 
 如果你为使用了标签的 FastAPI 应用生成客户端，通常也会根据标签来拆分客户端代码。
@@ -231,7 +227,6 @@ async def get_items():
 async def create_user(user: User):
     return {"message": "User received"}
 ```
-
 ### 使用自定义操作 ID 生成 TypeScript 客户端 { #generate-a-typescript-client-with-custom-operation-ids }
 
 现在再次生成客户端，你会看到方法名已经改进：
@@ -269,12 +264,13 @@ for path_data in openapi_content["paths"].values():
 
 file_path.write_text(json.dumps(openapi_content))
 ```
-
-**Node.js**
+//// tab | Node.js
 
 ```Javascript
 {!> ../../docs_src/generate_clients/tutorial004.js!}
 ```
+
+////
 
 这样，操作 ID 会从 `items-get_items` 之类的名字重命名为 `get_items`，从而让客户端生成器生成更简洁的方法名。
 

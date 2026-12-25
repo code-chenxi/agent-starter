@@ -20,7 +20,6 @@
 >
 >
 > 赶时间并且已经了解这些？直接跳到下面的 [`Dockerfile` 👇](#build-a-docker-image-for-fastapi)。
->
 
 <details>
 <summary>Dockerfile 预览 👀</summary>
@@ -38,8 +37,8 @@ COPY ./app /code/app
 
 CMD ["fastapi", "run", "app/main.py", "--port", "80"]
 
-### 如果在 Nginx 或 Traefik 等代理后运行，请添加 --proxy-headers
-### CMD ["fastapi", "run", "app/main.py", "--port", "80", "--proxy-headers"]
+# 如果在 Nginx 或 Traefik 等代理后运行，请添加 --proxy-headers
+# CMD ["fastapi", "run", "app/main.py", "--port", "80", "--proxy-headers"]
 ```
 
 </details>
@@ -121,26 +120,29 @@ Docker 一直是创建和管理**容器镜像**与**容器**的主要工具之�
 
 你可以用以下命令添加应用所需的包：
 
+<div class="termy">
+
 ```console
 $ uv add "fastapi[standard]" pydantic
 ---> 100%
 ```
+
+</div>
 
 > **注意：注意**
 >
 >
 > 下面的 Dockerfile 在容器内使用 `pip`。你可以将 uv 项目中锁定的依赖导出为它所期望的 `requirements.txt` 格式：
 >
-> 
+> <div class="termy">
 >
 > ```console
 > $ uv export --format requirements-txt --no-dev --no-emit-project --output-file requirements.txt
 > ```
 >
-> 
+> </div>
 >
 > 生成的 `requirements.txt` 是用于容器构建的导出文件。继续使用 `uv add` 管理依赖，并在 `uv.lock` 变化时重新生成它。
->
 
 ### 编写 **FastAPI** 代码 { #create-the-fastapi-code }
 
@@ -167,22 +169,22 @@ def read_item(item_id: int, q: str | None = None):
 现在在同一个项目目录下创建 `Dockerfile` 文件：
 
 ```{ .dockerfile .annotate }
-### (1)!
+# (1)!
 FROM python:3.14
 
-### (2)!
+# (2)!
 WORKDIR /code
 
-### (3)!
+# (3)!
 COPY ./requirements.txt /code/requirements.txt
 
-### (4)!
+# (4)!
 RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
 
-### (5)!
+# (5)!
 COPY ./app /code/app
 
-### (6)!
+# (6)!
 CMD ["fastapi", "run", "app/main.py", "--port", "80"]
 ```
 
@@ -202,11 +204,10 @@ CMD ["fastapi", "run", "app/main.py", "--port", "80"]
 
     `--no-cache-dir` 选项告诉 `pip` 不要在本地保存下载的包，只有当以后还要再次用 `pip` 安装相同包时才需要，但在容器场景下不是这样。
 
-    /// note | 注意
-
-    `--no-cache-dir` 只和 `pip` 有关，与 Docker 或容器无关。
-
-    ///
+    > **注意：注意**
+    >
+    >
+    > `--no-cache-dir` 只和 `pip` 有关，与 Docker 或容器无关。
 
     `--upgrade` 选项告诉 `pip` 如果包已安装则进行升级。
 
@@ -230,13 +231,11 @@ CMD ["fastapi", "run", "app/main.py", "--port", "80"]
 >
 >
 > 点击代码中的每个编号气泡查看每行的作用。👆
->
 
 > **警告：警告**
 >
 >
 > 务必**始终**使用 `CMD` 指令的**exec 形式**，如下所述。
->
 
 #### 使用 `CMD` - Exec 形式 { #use-cmd-exec-form }
 
@@ -245,18 +244,18 @@ CMD ["fastapi", "run", "app/main.py", "--port", "80"]
 ✅ **Exec** 形式：
 
 ```Dockerfile
-### ✅ 推荐
+# ✅ 推荐
 CMD ["fastapi", "run", "app/main.py", "--port", "80"]
 ```
 
 ⛔️ **Shell** 形式：
 
 ```Dockerfile
-### ⛔️ 不要这样
+# ⛔️ 不要这样
 CMD fastapi run app/main.py --port 80
 ```
 
-使用**exec** 形式，以确保 FastAPI 可以优雅停机并运行[生命周期依赖](https://fastapi.tiangolo.com/zh/.advanced/lifespan/)中的清理代码。
+使用**exec** 形式，以确保 FastAPI 可以优雅停机并运行[生命周期依赖](https://fastapi.tiangolo.com/zh/advanced/lifespan/)中的清理代码。
 
 你可以在 [Docker 文档（Shell 与 Exec 形式）](https://docs.docker.com/reference/dockerfile/#shell-and-exec-form)中了解更多。
 
@@ -322,11 +321,15 @@ COPY ./app /code/app
 * 进入项目目录（`Dockerfile` 所在位置，包含 `app` 目录）
 * 构建你的 FastAPI 镜像：
 
+<div class="termy">
+
 ```console
 $ docker build -t myimage .
 
 ---> 100%
 ```
+
+</div>
 
 > **提示：提示**
 >
@@ -334,15 +337,18 @@ $ docker build -t myimage .
 > 注意末尾的 `.`，它等价于 `./`，用于告诉 Docker 使用哪个目录来构建容器镜像。
 >
 > 此处就是当前目录（`.`）。
->
 
 ### 启动 Docker 容器 { #start-the-docker-container }
 
 * 基于你的镜像运行一个容器：
 
+<div class="termy">
+
 ```console
 $ docker run -d --name mycontainer -p 80:80 myimage
 ```
+
+</div>
 
 ## 检查一下 { #check-it }
 
@@ -392,10 +398,10 @@ COPY ./requirements.txt /code/requirements.txt
 
 RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
 
-### (1)!
+# (1)!
 COPY ./main.py /code/
 
-### (2)!
+# (2)!
 CMD ["fastapi", "run", "main.py", "--port", "80"]
 ```
 
@@ -407,7 +413,7 @@ CMD ["fastapi", "run", "main.py", "--port", "80"]
 
 ## 部署概念 { #deployment-concepts }
 
-我们再从容器的角度讨论一些相同的[部署概念](https://fastapi.tiangolo.com/zh/concepts/)。
+我们再从容器的角度讨论一些相同的[部署概念](https://fastapi.tiangolo.com/zh/deployment/concepts/)。
 
 容器主要是简化应用**构建与部署**流程的工具，但它们并不强制采用某种特定方式来处理这些**部署概念**，可选策略有多种。
 
@@ -432,7 +438,6 @@ CMD ["fastapi", "run", "main.py", "--port", "80"]
 >
 >
 > Traefik 与 Docker、Kubernetes 等都有集成，因此为容器设置和配置 HTTPS 非常容易。
->
 
 或者，HTTPS 也可能由云服务商作为其服务之一提供（应用仍运行在容器中）。
 
@@ -464,7 +469,6 @@ CMD ["fastapi", "run", "main.py", "--port", "80"]
 >
 >
 > 用于 HTTPS 的**TLS 终止代理**组件通常也会是**负载均衡器**。
->
 
 使用容器时，你用来启动和管理容器的系统本身就已有内部工具，将来自该**负载均衡器**（也可能是**TLS 终止代理**）的**网络通信**（例如 HTTP 请求）传递到你的应用容器中。
 
@@ -503,7 +507,7 @@ RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
 
 COPY ./app /code/app
 
-### (1)!
+# (1)!
 CMD ["fastapi", "run", "app/main.py", "--port", "80", "--workers", "4"]
 ```
 
@@ -554,7 +558,6 @@ CMD ["fastapi", "run", "app/main.py", "--port", "80", "--workers", "4"]
 >
 >
 > 如果你使用 Kubernetes，这通常会是一个 [Init Container](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/)。
->
 
 如果在你的用例中，**并行多次**运行这些前置步骤没有问题（例如你不是在跑数据库迁移，而只是检查数据库是否就绪），那么你也可以把这些步骤放在每个容器中，在启动主进程之前执行。
 
@@ -578,7 +581,6 @@ CMD ["fastapi", "run", "app/main.py", "--port", "80", "--workers", "4"]
 > 这个 Docker 镜像创建于 Uvicorn 还不支持管理与重启失效 workers 的时期，那时需要用 Gunicorn 搭配 Uvicorn，这引入了不少复杂度，只是为了让 Gunicorn 管理并重启 Uvicorn 的 worker 进程。
 >
 > 但现在 Uvicorn（以及 `fastapi` 命令）已经支持使用 `--workers`，因此没有理由不自己构建基础镜像（代码量几乎一样 😅）。
->
 
 ## 部署容器镜像 { #deploy-the-container-image }
 

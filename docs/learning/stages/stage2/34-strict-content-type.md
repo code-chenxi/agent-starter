@@ -23,7 +23,6 @@
 > 该类型会让 Pydantic 在验证时从字符串或字节中解码 JSON。以这种方式声明的端点即使设置了 `strict_content_type=True`，也能接受以 `text/plain` 发送的 JSON。
 >
 > 浏览器可以在不进行 CORS 预检的情况下跨源发送纯文本请求。即使浏览器阻止发送请求的页面读取响应，该端点仍可能改变状态。
->
 
 ## CSRF 风险 { #csrf-risk }
 
@@ -49,7 +48,6 @@ http://localhost:8000
 >
 >
 > 注意它们的主机相同。
->
 
 之后，你可以通过前端让该 AI 代理替你执行操作。
 
@@ -99,11 +97,9 @@ class Item(BaseModel):
 async def create_item(item: Item):
     return item
 ```
-
 启用该设置后，缺少 `Content-Type` 头的请求其请求体也会按 JSON 解析，这与旧版本 FastAPI 的行为一致。
 
 > **注意：注意**
 >
 >
 > 此行为和配置在 FastAPI 0.132.0 中新增。
->
