@@ -4,7 +4,8 @@
 #         .\run-workbench.ps1 -Port 8080
 #
 # Watch mode: start it once and leave it running.
-#   - git pull every minute; rebuild automatically when new commits arrive
+#   - check the remote branch HEAD every minute (git ls-remote, no pull);
+#     only when a new commit appears does it pull + rebuild, otherwise idle
 #   - rebuild automatically when local source files change
 #   - the HTTP server keeps running; just refresh the browser
 # Stop everything with Ctrl+C.
@@ -30,6 +31,13 @@ function Invoke-Pull {
     }
     $after = (git rev-parse HEAD 2>$null)
     return ($before -ne $after)
+}
+
+# Remote HEAD of the current branch, without fetching/pulling anything.
+function Get-RemoteHead([string]$Branch) {
+    $line = git ls-remote origin "refs/heads/$Branch" 2>$null
+    if ($LASTEXITCODE -ne 0 -or -not $line) { return $null }
+    return (($line -split '\s+')[0])
 }
 
 function Invoke-Build {
@@ -65,6 +73,9 @@ if (-not $SkipPull) {
 }
 [void](Invoke-Build)
 $snapshot = Get-SourceSnapshot
+$branch = (git branch --show-current)
+if (-not $branch) { $branch = "dev" }
+$lastRemote = Get-RemoteHead $branch
 
 # Start the HTTP server as a child process so this script can keep watching.
 # Resolve the venv python directly so Ctrl+C cleanup kills the real server.
@@ -75,7 +86,7 @@ $server = Start-Process -FilePath $python `
 
 Write-Host ""
 Write-Host "Workbench: http://127.0.0.1:$Port/" -ForegroundColor Green
-Write-Host "Watch mode on: auto pull every $PullIntervalSeconds s, auto rebuild on changes." -ForegroundColor DarkGray
+Write-Host "Watch mode on: checking remote $branch every $PullIntervalSeconds s; pull + rebuild only on new commits." -ForegroundColor DarkGray
 Write-Host "Just refresh the browser. Press Ctrl+C to stop." -ForegroundColor DarkGray
 
 $lastPull = Get-Date
@@ -91,10 +102,14 @@ try {
 
         if (-not $SkipPull -and ((Get-Date) - $lastPull).TotalSeconds -ge $PullIntervalSeconds) {
             $lastPull = Get-Date
-            if (Invoke-Pull) {
-                Write-Stamp "New commits pulled."
+            $remote = Get-RemoteHead $branch
+            if ($remote -and $remote -ne $lastRemote) {
+                $lastRemote = $remote
+                Write-Stamp "New commit on remote $branch, pulling..."
+                [void](Invoke-Pull)
                 $changed = $true
             }
+            # No new remote commit: do nothing, stay idle.
         }
 
         $current = Get-SourceSnapshot
