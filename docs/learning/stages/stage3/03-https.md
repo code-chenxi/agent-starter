@@ -6,10 +6,11 @@
 
 ## 本节目标
 
-- 能说清 HTTPS 的三重保护；
-- 能画出 TLS 终止在代理层的架构；
-- 知道 Let's Encrypt/Caddy/certbot 各自角色；
-- 能解释 `--proxy-headers` 与转发头的作用与风险。
+- 能说清证书证明域名、加密发生在 TCP 层、SNI 如何让单 IP 多证书；
+- 能画出 TLS 终止代理解密、转发、加密响应的路径，并列出 Traefik/Caddy 等选项；
+- 知道 Let's Encrypt 免费自动发证、证书约 3 个月过期需证明域名控制权后更新；
+- 能按域名与 DNS、TLS 握手、请求与响应顺序说清 HTTPS 过程；
+- 知道 `X-Forwarded-*` 转发头的作用，以及用 `--forwarded-allow-ips` 限定信任来源。
 
 人们很容易认为 HTTPS 仅仅是“启用”或“未启用”的东西。
 

@@ -6,9 +6,10 @@
 
 ## 本节目标
 
-- 能说清 PUT 全量替换与 PATCH 部分更新的语义区别。
-- 会用全可选模型 + `exclude_unset` 实现正确的 PATCH。
-- 理解「没传」与「传了 null」的区别及测试覆盖点。
+- 能说清 PUT 全量替换与 PATCH 部分更新的区别，PUT 未传字段会取模型默认值。
+- 会用全可选模型接收 PATCH，只发送要更新的字段。
+- 会用 model_dump(exclude_unset=True) 只取实际传入的字段，避免默认值覆盖已存数据。
+- 会用 model_copy(update=...) 合并更新，并用 jsonable_encoder 转成可存储形式。
 
 ## 用 `PUT` 替换式更新 { #update-replacing-with-put }
 

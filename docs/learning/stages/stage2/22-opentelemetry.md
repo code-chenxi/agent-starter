@@ -6,6 +6,8 @@
 
 ## 本节目标
 
-- 能解释 trace/span/traceparent 三者关系
-- 能说清零代码与代码内两种接入的区别
-- 能列出本项目该手动埋的 span 及各自属性（且不含敏感数据）
+- 能区分指标、追踪与日志三类遥测及 span 的含义
+- 知道装 fastapi[standard] 后默认有 HTTP 追踪指标日志
+- 能用 FASTAPI_OTEL_AUTO_CONFIGURE 与 OTLP 端点把数据发到监控服务
+- 能用 telemetry 字典传 provider 并开关 tracing/metrics/logs
+- 知道异常日志可能含敏感信息、可过滤或关 logs

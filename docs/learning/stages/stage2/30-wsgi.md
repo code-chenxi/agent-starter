@@ -6,9 +6,10 @@
 
 ## 本节目标
 
-- 能说清 WSGI/ASGI 区别与桥接原理
-- 能写挂载三行并解释子路径处理
-- 知道本项目为何用不上、什么场景才用
+- 能用 WSGIMiddleware 包装 Flask 等 WSGI 应用
+- 能把包装后的应用 mount 到子路径下
+- 知道要装 a2wsgi 且旧的 fastapi.middleware.wsgi 已弃用
+- 能验证子路径请求归 WSGI 应用、其余归 FastAPI
 
 您可以挂载 WSGI 应用，正如您在 [子应用 - 挂载](https://fastapi.tiangolo.com/zh/sub-applications/)、[在代理之后](https://fastapi.tiangolo.com/zh/behind-a-proxy/) 中所看到的那样。
 

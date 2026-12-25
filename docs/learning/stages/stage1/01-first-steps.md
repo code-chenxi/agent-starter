@@ -6,11 +6,11 @@
 
 ## 本节目标
 
-- 能在 Windows 上用 uv 装好 FastAPI 并用 `uv run fastapi dev` 跑起官方最小示例
-- 能装 FastAPI 技能并验证
-- 知道 `@app.get` 路径操作装饰器与函数的对应关系
-- 能在浏览器查看 `/`、`/docs`、`/redoc` 并知道各自是什么
-- 知道返回值自动转 JSON
+- 会创建 FastAPI 实例并用 `@app.get` 声明路径操作
+- 会用 `uv run fastapi dev` 运行应用
+- 能在 `/docs` 与 `/redoc` 查看 API 文档，知道 OpenAPI 概图
+- 知道返回值会自动转换为 JSON
+- 知道可用 `entrypoint` 配置应用入口
 
 最简单的 FastAPI 文件可能像下面这样：
 

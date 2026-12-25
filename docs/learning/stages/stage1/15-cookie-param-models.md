@@ -6,8 +6,10 @@
 
 ## 本节目标
 
-- 能定义并注入 Cookie 模型
-- 知道 extra 策略与查询模型的差异原因
+- 能定义并注入 Cookie 参数模型
+- 会用 `extra='forbid'` 禁止额外 Cookie
+- 会组合多个 Cookie 模型与单独的 Cookie 参数
+- 会声明可选 Cookie 参数模型
 
 如果你有一组相关的 **cookie**，你可以创建一个 **Pydantic 模型**来声明它们。🍪
 

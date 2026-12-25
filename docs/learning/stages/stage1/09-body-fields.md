@@ -6,10 +6,10 @@
 
 ## 本节目标
 
-- 能用 Field 写约束+描述+示例
-- 知道必填的三种写法
-- 会用 default_factory 处理可变默认值
-- 知道 alias 与 populate_by_name 的配合
+- 会用 `Field` 给模型字段声明校验与描述
+- 知道 `Field` 与 `Query`/`Path`/`Body` 的参数相同
+- 会用 `json_schema_extra` 给字段添加额外 Schema 信息
+- 知道可变默认值用 `default_factory`
 
 与在*路径操作函数*中使用 `Query`、`Path` 、`Body` 声明校验与元数据的方式一样，可以使用 Pydantic 的 `Field` 在 Pydantic 模型内部声明校验和元数据。
 

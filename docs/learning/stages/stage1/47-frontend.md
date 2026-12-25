@@ -6,9 +6,11 @@
 
 ## 本节目标
 
-- 能区分开发与生产两种前端形态
-- 会用 app.frontend 挂构建产物并选 fallback 模式
-- 知道缓存策略为什么 index 与带哈希资源分开
+- 会用 app.frontend() 或 router.frontend() 挂载前端构建产物目录，API 路由优先匹配。
+- 会选 fallback 模式：index.html 处理 SPA 客户端路由、404.html 自定义未找到页、auto 自动判断、None 禁用。
+- 知道 fallback 只对接受 HTML 的 GET/HEAD 浏览器导航生效，缺失的静态资源仍返回 404。
+- 知道 check_dir 在开发环境目录缺失只警告、其他环境直接报错。
+- 知道它只提供静态构建输出，不做服务端渲染，中间件和依赖对前端响应同样生效。
 
 你可以使用 `app.frontend()`（或 `router.frontend()`）来提供静态前端应用。
 
