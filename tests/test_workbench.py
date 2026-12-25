@@ -340,15 +340,15 @@ def test_00_tutorial_uv_is_inline_code_link() -> None:
     text = Path(
         "docs/learning/stages/stage1/00-tutorial.md"
     ).read_text(encoding="utf-8")
-    assert "安装 [`uv`](../../tools/uv-install.md)，然后" in text
+    assert "安装 [`uv`](../../tools/01-uv-install.md)，然后" in text
     assert "uv-icon.svg" not in text
     assert not Path(
         "docs/learning/stages/stage1/assets/uv-icon.svg"
     ).exists()
     renderer = _Renderer(Path("docs/learning/stages/stage1/00-tutorial.md"))
-    body = renderer.inline("安装 [`uv`](../../tools/uv-install.md)，然后")
+    body = renderer.inline("安装 [`uv`](../../tools/01-uv-install.md)，然后")
     assert "<code>uv</code>" in body
-    assert "tools/uv-install.html" in body
+    assert "tools/01-uv-install.html" in body
     assert "inline-icon" not in body
     assert 'article a[href*="uv-install"] code{background:#303038;' in _DOC_CSS
     assert "color:#34d399" in _DOC_CSS
@@ -489,9 +489,9 @@ def test_content_tabs_render_official_tab_structure() -> None:
 
     from app.workbench.docs_render import _DOC_CSS, _DOC_JS, _Renderer
 
-    renderer = _Renderer(Path("docs/learning/tools/uv-install.md"))
+    renderer = _Renderer(Path("docs/learning/tools/01-uv-install.md"))
     body = renderer.render(
-        Path("docs/learning/tools/uv-install.md").read_text(
+        Path("docs/learning/tools/01-uv-install.md").read_text(
             encoding="utf-8"
         )
     )
