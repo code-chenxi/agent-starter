@@ -117,3 +117,31 @@ box-shadow:var(--shadow);cursor:pointer}
 /* Detail panel sits above the minimap, never overlapping it. */
 #panel{bottom:178px;z-index:20}
 @media(max-width:640px){#panel{bottom:112px}}
+
+/* Phone pass: the shared header wraps to two rows on phones
+   (brand/burger + full-width search), so the fixed tab bar and
+   canvas must start below the real header height instead of the
+   desktop 57px. mindmap.js keeps --mm-header-h in sync with the
+   measured header; 113px is the pre-JS phone fallback. The tab
+   bar scrolls sideways instead of clipping the view/stage/fit
+   buttons off-screen (overflow:hidden did that at ~375px). */
+:root{--mm-header-h:57px}
+#tabs{top:var(--mm-header-h)}
+#canvas{inset:calc(var(--mm-header-h) + 48px) 0 0 0}
+@media(max-width:640px){
+:root{--mm-header-h:113px}
+body .site-header{position:fixed;inset:0 0 auto 0}
+#tabs{overflow-x:auto;overflow-y:hidden;padding:0 10px;
+-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs>*{flex:none}
+#tabs .spacer{display:none}
+#tabs button{min-height:40px}
+#week-select{height:40px;font-size:16px}
+#minimap{touch-action:none;
+right:max(10px,env(safe-area-inset-right));
+bottom:max(10px,env(safe-area-inset-bottom))}
+#panel{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 102px);
+max-height:42dvh;overflow-y:auto}
+#panel a{display:inline-flex;align-items:center;min-height:44px;
+padding:8px 16px}}
