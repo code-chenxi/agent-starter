@@ -224,6 +224,56 @@ def _terminal_shell(code: str, lang: str) -> str | None:
     return None
 
 
+_TERM_TAG_RE = re.compile(
+    r'<font\s+color="([^"]+)">|</font>'
+    r'|<span\s+style="([^"]+)">|</span>'
+    r'|<u(?:\s+style="[^"]*")?>|</u>|<b>|</b>'
+)
+
+
+def _term_plain(line: str) -> str:
+    """Terminal line with official colour tags stripped (copy/typing)."""
+    return html.unescape(_TERM_TAG_RE.sub("", line))
+
+
+def _term_html(line: str) -> str:
+    """Terminal output line keeping official colours, escaping the rest.
+
+    Official termy blocks carry <font color>/<span style>/<b>/<u>
+    markup inside the console fence; only colour/background styles
+    survive, everything else is escaped text.
+    """
+    out: list[str] = []
+    pos = 0
+    for m in _TERM_TAG_RE.finditer(line):
+        out.append(html.escape(line[pos:m.start()]))
+        tag = m.group(0)
+        if m.group(1) is not None:
+            out.append(
+                f'<span style="color:{html.escape(m.group(1), quote=True)}">'
+            )
+        elif m.group(2) is not None:
+            styles = ";".join(
+                part.strip()
+                for part in m.group(2).split(";")
+                if part.strip().split(":")[0].strip()
+                in ("color", "background-color")
+            )
+            out.append(
+                f'<span style="{html.escape(styles, quote=True)}">'
+                if styles else "<span>"
+            )
+        elif tag in ("</font>", "</span>"):
+            out.append("</span>")
+        elif tag.startswith("<u"):
+            out.append("<u>")
+        else:
+            out.append(tag)
+        pos = m.end()
+    out.append(html.escape(line[pos:]))
+    return "".join(out)
+
+
 def _render_terminal(
     code: str, lang: str = "console", in_tab: bool = False
 ) -> str:
@@ -271,6 +321,7 @@ def _render_terminal(
             cmd = line[2:] if line.startswith("$ ") else (
                 line[4:] if line.startswith("PS> ") else line
             )
+            cmd = _term_plain(cmd)
             if only_shell == "bash":
                 cmd_ps = cmd_bash = cmd
             elif only_shell == "ps":
@@ -296,7 +347,7 @@ def _render_terminal(
         elif line.strip():
             rows.append(
                 '<span class="term-line term-out" data-kind="out">'
-                + html.escape(line) + "</span>"
+                + _term_html(line) + "</span>"
             )
     copy_ps = html.escape("\n".join(commands_ps), quote=True)
     copy_bash = html.escape("\n".join(commands_bash), quote=True)
@@ -496,7 +547,7 @@ def heading_anchor(md_relpath: str, label: str) -> str | None:
                 attr = re.search(r"\{\s*#([\w-]+)\s*\}\s*$", raw)
                 if attr:
                     raw = raw[:attr.start()].rstrip()
-                title = re.sub(r"[*`]", "", re.sub(r"</?dfn[^>]*>", "", raw)).strip()
+                title = re.sub(r"[*`]", "", re.sub(r"</?(?:dfn|abbr)[^>]*>", "", raw)).strip()
                 slug = attr.group(1) if attr else _slug(title, seen)
                 headings.append((title, slug))
         _HEADING_CACHE[md_relpath] = headings
@@ -615,9 +666,9 @@ class _Renderer:
             # trailing sentence punctuation stays outside the link
             r"|(https?://[^\s（）)】」]*"
             r"[^\s（）)】」.,;:!?，。；：！？、])"
-            # official <dfn title="...">term</dfn> -- tooltip term;
-            # inner may carry *emphasis* / **bold** / <code>..</code>
-            r'|<dfn\s+title="([^"]*)">(.+?)</dfn>'
+            # official <dfn>/<abbr title="...">term</...> -- tooltip
+            # term; inner may carry *emphasis* / **bold** / <code>
+            r'|<(dfn|abbr)\s+title="([^"]*)">(.+?)</(?:dfn|abbr)>'
         )
         for match in pattern.finditer(text):
             out.append(_escape_text(text[pos:match.start()]))
@@ -720,13 +771,17 @@ class _Renderer:
             elif match.group(15) is not None:
                 # data-tip + CSS tooltip (no title attr, so the
                 # browser's native tooltip does not double up)
-                tip = html.escape(match.group(15), quote=True)
+                tip = html.escape(match.group(16), quote=True)
                 inner = re.sub(
-                    r"<code>(.*?)</code>", r"`\1`", match.group(16)
+                    r"<code>(.*?)</code>", r"`\1`", match.group(17)
                 )
+                inner = re.sub(
+                    r"</?(?:strong|b)>", "**", inner
+                )
+                tag = match.group(15)
                 out.append(
-                    f'<dfn class="dfn-tip" tabindex="0" '
-                    f'data-tip="{tip}">{self.inline(inner)}</dfn>'
+                    f'<{tag} class="dfn-tip" tabindex="0" '
+                    f'data-tip="{tip}">{self.inline(inner)}</{tag}>'
                 )
             pos = match.end()
         out.append(_escape_text(text[pos:]))
@@ -904,7 +959,7 @@ class _Renderer:
                 attr = re.search(r"\{\s*#([\w-]+)\s*\}\s*$", raw_title)
                 if attr:
                     raw_title = raw_title[:attr.start()].rstrip()
-                title = re.sub(r"[*`]", "", re.sub(r"</?dfn[^>]*>", "", raw_title))
+                title = re.sub(r"[*`]", "", re.sub(r"</?(?:dfn|abbr)[^>]*>", "", raw_title))
                 if title.startswith("阶段"):
                     self._stage += 1
                 if attr:
@@ -950,6 +1005,14 @@ class _Renderer:
                 "</details"
             ) or stripped.startswith("<summary"):
                 blocks.append(stripped)
+                i += 1
+                continue
+            if re.fullmatch(
+                r'<div class="(?:termy|screenshot)">|</div>', stripped
+            ):
+                # Official wrapper around a console block / image;
+                # the inner block renders on its own (interactive
+                # terminal / centred figure), wrapper is not prose.
                 i += 1
                 continue
             if stripped.startswith(
@@ -1741,17 +1804,17 @@ article li{margin:5px 0}
 article li>ul,article li>ol{margin:5px 0 8px}
 article strong{font-weight:700;color:var(--strong)}
 article a{color:var(--link)}
-article dfn.dfn-tip{position:relative;font-style:normal;cursor:help;
+article .dfn-tip{position:relative;font-style:normal;cursor:help;
 text-decoration:underline dotted var(--accent) 1.5px;
 text-underline-offset:4px}
-article dfn.dfn-tip::after{content:attr(data-tip);position:absolute;
+article .dfn-tip::after{content:attr(data-tip);position:absolute;
 left:50%;bottom:calc(100% + 8px);transform:translate(-50%,2px);
 width:max-content;max-width:min(320px,80vw);white-space:normal;
 background:var(--text);color:var(--bg);font-size:12.5px;font-weight:400;
 line-height:1.55;text-align:left;padding:7px 10px;border-radius:8px;
 box-shadow:0 4px 16px rgba(0,0,0,.25);opacity:0;pointer-events:none;
 transition:opacity .15s ease,transform .15s ease;z-index:30}
-article dfn.dfn-tip:hover::after,article dfn.dfn-tip:focus-visible::after{
+article .dfn-tip:hover::after,article .dfn-tip:focus-visible::after{
 opacity:1;transform:translate(-50%,0)}
 article a[href^="http"]:not(.ext-link):not(:has(img))::after,
 article a:has(img.inline-icon)::after,
