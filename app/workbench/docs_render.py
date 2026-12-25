@@ -1769,6 +1769,10 @@ background:none}
 .side-nav summary a.active{background:none}
 .side-nav a.nav-title{font-weight:600;color:var(--text);padding:5px 8px 5px 26px}
 .side-nav a.nav-title.active{color:var(--accent);background:none;font-weight:700}
+/* Standalone titles hover exactly like stage titles: accent text
+   on the same surface-2 background as a hovered summary. */
+.side-nav a.nav-title:hover{color:var(--accent);
+background:var(--surface-2);text-decoration:none}
 /* Every left-nav title (stage groups, 部署/配套知识/周记/参考资料/
    其他文档, nested groups, standalone FastAPI CLI etc.) uses the
    exact stage-title font; do not rely on summary/a inheritance. */
