@@ -1358,6 +1358,24 @@ box-shadow:var(--shadow);overflow-anchor:none}
 .side-nav,.toc,article{overflow-anchor:none}
 article summary{cursor:pointer;font-weight:600}
 article details[open] summary{margin-bottom:10px}
+article details.fold-quote{border:none;border-radius:12px;
+padding:16px 20px;background:color-mix(in srgb,var(--accent) 10%,var(--bg));
+box-shadow:none}
+article details.fold-quote summary{display:flex;align-items:center;gap:10px;
+color:var(--accent);font-size:15px;list-style:none}
+article details.fold-quote summary::-webkit-details-marker{display:none}
+article details.fold-quote summary::before{content:"";flex:none;width:18px;
+height:18px;background:var(--accent);
+-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48'/%3E%3C/svg%3E") center/contain no-repeat;
+mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48'/%3E%3C/svg%3E") center/contain no-repeat}
+article details.fold-quote summary::after{content:"";margin-left:auto;flex:none;
+width:9px;height:9px;border-right:2px solid var(--text);
+border-bottom:2px solid var(--text);transform:rotate(45deg);
+transition:transform .2s}
+article details.fold-quote[open] summary{margin-bottom:14px}
+article details.fold-quote[open] summary::after{transform:rotate(225deg)}
+article details.fold-quote p{margin:0 0 12px}
+article details.fold-quote p:last-child{margin-bottom:0}
 .task-done{color:var(--muted);list-style:none;margin-left:-22px}
 .task-open{list-style:none;margin-left:-22px}
 .check{font-size:14px;margin-right:2px}

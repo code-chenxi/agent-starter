@@ -30,7 +30,13 @@
 
 这一节全部按官方文档来，先在自己电脑上把 FastAPI 装好、跑起来，再看后面的讲解。官方教程用 `uv` 管理项目和依赖（[官方安装说明](https://fastapi.tiangolo.com/zh/tutorial/#install-fastapi)），下面就按 uv 路线走。
 
-> 不用 uv 也可以：手动建虚拟环境后 `pip install "fastapi[standard]"`，官方同样支持，只是本教程后面都按 uv 写。
+<details class="fold-quote"><summary>改用 pip</summary>
+
+如果你更喜欢手动管理虚拟环境和包，请创建并激活一个虚拟环境，然后使用 `pip install "fastapi[standard]"` 安装 FastAPI。
+
+阅读[虚拟环境指南](https://fastapi.tiangolo.com/zh/virtual-environments/)了解详细步骤。
+
+</details>
 
 ### 第 1 步：安装 uv
 
