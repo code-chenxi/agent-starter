@@ -91,6 +91,3 @@ Python 扩展为 [Unittest](https://docs.python.org/3/library/unittest.html) 和
 
 你还可以在 Python 项目中创建测试，Python 扩展会在配置好测试框架后尝试发现这些测试。Python 扩展还允许你在测试视图中运行和调试测试，并在测试结果面板中查看测试运行输出。
 
-## 下一步
-
-站内文档：[01 uv 安装](01-uv-install.md)、[02 安装 AI Agent 技能](02-ai-agent-skills.md)、[第一步：创建应用与第一个接口](../stages/stage1/01-first-steps.md)
