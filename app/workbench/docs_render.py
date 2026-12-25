@@ -609,6 +609,11 @@ class _Renderer:
             r"|(?<!\w)\*([^*\n]+)\*(?!\w)"  # italic
             r"|~~([^~]+)~~"  # strike
             r"|[（(](https?://[^）)\s]+)[）)]"  # parenthesized bare URL
+            # bare URL (e.g. 官方链接：https://...) -- clickable,
+            # green + external icon via article a[href^="http"] CSS;
+            # trailing sentence punctuation stays outside the link
+            r"|(https?://[^\s（）)】」]*"
+            r"[^\s（）)】」.,;:!?，。；：！？、])"
         )
         for match in pattern.finditer(text):
             out.append(_escape_text(text[pos:match.start()]))
@@ -688,6 +693,12 @@ class _Renderer:
                     '<path d="M20 4 11 13"/>'
                     '<path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'
                     "</svg></a>"
+                )
+            elif match.group(14) is not None:
+                url = html.escape(match.group(14), quote=True)
+                out.append(
+                    f'<a href="{url}" target="_blank" '
+                    f'rel="noreferrer">{url}</a>'
                 )
             pos = match.end()
         out.append(_escape_text(text[pos:]))
@@ -3067,6 +3078,9 @@ def _short_nav_label(title: str, filename: str) -> str:
     label = re.sub(r"（清单[^）]*）", "", title)
     label = re.sub(r"⭐.*$", "", label).strip()
     label = re.sub(r"^阶段\s*\d+-\d+\s*[：:]\s*", "", label)
+    # Numbered titles read "01 uv 安装", never "01-uv 安装"
+    # (00-async keeps its slug-like hyphen).
+    label = re.sub(r"^(0[1-9]|[1-9]\d)[-_]\s*", r"\1 ", label)
     number = re.match(r"(\d+)[-_]", filename)
     if number and not label.startswith(number.group(1)):
         label = f"{number.group(1)} {label}"
