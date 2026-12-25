@@ -593,11 +593,27 @@ class _Renderer:
                     self._last_heading = title
                 if level <= 5:
                     self.toc.append((level, title, slug))
-                blocks.append(
+                heading_html = (
                     f'<h{level} id="{slug}">'
                     f"{self.inline(raw_title)}</h{level}>"
                 )
                 i += 1
+                if title == "本节目标":
+                    # Goals sit in their own card so the list never
+                    # blends into the official body that follows it.
+                    j = i
+                    while j < len(lines) and not lines[j].strip():
+                        j += 1
+                    if j < len(lines) and re.match(
+                        r"^\s*([-*+]|\d+[.)])\s+", lines[j]
+                    ):
+                        lst, i = self._render_list(lines, j)
+                        blocks.append(
+                            '<section class="goals-card">'
+                            f"{heading_html}{lst}</section>"
+                        )
+                        continue
+                blocks.append(heading_html)
                 continue
             if re.match(r"^(-{3,}|\*{3,}|_{3,})$", stripped):
                 blocks.append("<hr>")
@@ -1273,6 +1289,14 @@ margin:40px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
 article h3{font-size:17px;font-weight:600;line-height:1.45;margin:30px 0 10px}
 article h4{font-size:15.5px;font-weight:600;margin:24px 0 8px}
 article h5,article h6{font-size:14.5px;font-weight:600;margin:20px 0 8px}
+.goals-card{margin:26px 0 30px;padding:20px 24px 18px;border-radius:14px;
+border:1px solid color-mix(in srgb,var(--accent) 32%,var(--border));
+border-left:4px solid var(--accent);
+background:color-mix(in srgb,var(--accent) 7%,var(--bg));
+box-shadow:var(--shadow)}
+.goals-card h2{margin:0 0 12px;padding-bottom:10px;font-size:18px;
+border-bottom:1px solid color-mix(in srgb,var(--accent) 24%,var(--border))}
+.goals-card ul,.goals-card ol{margin:0}
 article p{margin:0 0 16px}
 article ul,article ol{margin:0 0 16px;padding-left:26px}
 article li{margin:5px 0}
