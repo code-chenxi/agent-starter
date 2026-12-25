@@ -653,6 +653,10 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     # Menu labels are single-line with ellipsis + full-title tooltip.
     assert ".side-nav a{display:block" in _DOC_CSS
     assert "text-overflow:ellipsis" in _DOC_CSS
+    # Fixed arrow slot: leaf links reserve the summary arrow width so
+    # same-level labels align (8px padding + 12px slot + 6px gap).
+    assert "width:12px" in _DOC_CSS
+    assert "padding:4px 8px 4px 26px" in _DOC_CSS
     from app.workbench.docs_render import _short_nav_label
 
     assert _short_nav_label(
