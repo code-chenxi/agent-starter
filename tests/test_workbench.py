@@ -331,6 +331,10 @@ def test_01_first_steps_annotation_legend_title() -> None:
     for color in ("#3b82f6", "#22c55e", "#f97316", "#a855f7", "#ec4899"):
         # Each dashed box color appears again in its legend entry.
         assert body.count(f"border:2.5px dashed {color}") >= 2
+    # Duplicated admonition labels collapse to one; titled ones stay.
+    assert "提示：提示" not in body
+    assert "注意：注意" not in body
+    assert "注意：技术细节" in body
 
 
 def test_fold_quote_details_renders_collapsible() -> None:
