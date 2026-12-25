@@ -38,11 +38,11 @@ async def read_items(q: str | None = None):
 > 将类型标注为 `str | None` 能让你的编辑器提供更好的辅助和错误检测。
 >
 
-### 额外校验 { #additional-validation }
+## 额外校验 { #additional-validation }
 
 我们打算添加约束：即使 `q` 是可选的，但只要提供了该参数，**其长度不能超过 50 个字符**。
 
-#### 导入 `Query` 和 `Annotated` { #import-query-and-annotated }
+### 导入 `Query` 和 `Annotated` { #import-query-and-annotated }
 
 为此，先导入：
 
@@ -74,7 +74,7 @@ async def read_items(q: Annotated[str | None, Query(max_length=50)] = None):
 > 在使用 `Annotated` 之前，请确保先[升级 FastAPI 版本](https://fastapi.tiangolo.com/zh/tutorial/.deployment/versions/#upgrading-the-fastapi-versions)到至少 0.95.1。
 >
 
-### 在 `q` 参数的类型中使用 `Annotated` { #use-annotated-in-the-type-for-the-q-parameter }
+## 在 `q` 参数的类型中使用 `Annotated` { #use-annotated-in-the-type-for-the-q-parameter }
 
 还记得我之前在[Python 类型简介](https://fastapi.tiangolo.com/zh/tutorial/.python-types/#type-hints-with-metadata-annotations)中说过可以用 `Annotated` 给参数添加元数据吗？
 
@@ -96,7 +96,7 @@ q: Annotated[str | None] = None
 
 现在进入更有趣的部分。🎉
 
-### 在 `q` 的 `Annotated` 中添加 `Query` { #add-query-to-annotated-in-the-q-parameter }
+## 在 `q` 的 `Annotated` 中添加 `Query` { #add-query-to-annotated-in-the-q-parameter }
 
 有了 `Annotated` 之后，我们就可以放入更多信息（本例中是额外的校验）。在 `Annotated` 中添加 `Query`，并把参数 `max_length` 设为 `50`：
 
@@ -131,7 +131,7 @@ FastAPI 现在会：
 - 当数据无效时向客户端展示**清晰的错误**
 - 在 OpenAPI 模式的*路径操作*中**记录**该参数（因此会出现在**自动文档 UI** 中）
 
-### 另一种（旧的）方式：把 `Query` 作为默认值 { #alternative-old-query-as-the-default-value }
+## 另一种（旧的）方式：把 `Query` 作为默认值 { #alternative-old-query-as-the-default-value }
 
 早期版本的 FastAPI（<dfn title="早于 2023-03">0.95.0</dfn> 之前）要求你把 `Query` 作为参数的默认值，而不是放在 `Annotated` 里。你很可能会在别处看到这种写法，所以我也给你解释一下。
 
@@ -180,7 +180,7 @@ q: str | None = Query(default=None, max_length=50)
 
 这会校验数据、在数据无效时展示清晰的错误，并在 OpenAPI 模式的*路径操作*中记录该参数。
 
-#### 在默认值中使用 `Query` 或在 `Annotated` 中使用 `Query` { #query-as-the-default-value-or-in-annotated }
+### 在默认值中使用 `Query` 或在 `Annotated` 中使用 `Query` { #query-as-the-default-value-or-in-annotated }
 
 注意，当你在 `Annotated` 中使用 `Query` 时，不能再给 `Query` 传 `default` 参数。
 
@@ -206,7 +206,7 @@ q: Annotated[str, Query()] = "rick"
 q: str = Query(default="rick")
 ```
 
-#### `Annotated` 的优势 { #advantages-of-annotated }
+### `Annotated` 的优势 { #advantages-of-annotated }
 
 **推荐使用 `Annotated`**，而不是把 `Query` 放在函数参数的默认值里，这样做在多方面都**更好**。🤓
 
@@ -218,7 +218,7 @@ q: str = Query(default="rick")
 
 由于 `Annotated` 可以包含多个元数据标注，你甚至可以用同一个函数与其他工具配合，例如 [Typer](https://typer.tiangolo.com/)。🚀
 
-### 添加更多校验 { #add-more-validations }
+## 添加更多校验 { #add-more-validations }
 
 你还可以添加 `min_length` 参数：
 
@@ -239,7 +239,7 @@ async def read_items(
     return results
 ```
 
-### 添加正则表达式 { #add-regular-expressions }
+## 添加正则表达式 { #add-regular-expressions }
 
 你可以定义一个参数必须匹配的 <dfn title="正则表达式（regex 或 regexp）是用于定义字符串搜索模式的字符序列。">正则表达式</dfn> `pattern`：
 
@@ -272,7 +272,7 @@ async def read_items(
 
 现在你知道了，一旦需要时，你可以在 **FastAPI** 中直接使用它们。
 
-### 默认值 { #default-values }
+## 默认值 { #default-values }
 
 当然，你也可以使用 `None` 以外的默认值。
 
@@ -299,7 +299,7 @@ async def read_items(q: Annotated[str, Query(min_length=3)] = "fixedquery"):
 > 任何类型的默认值（包括 `None`）都会让该参数变为可选（非必填）。
 >
 
-### 必填参数 { #required-parameters }
+## 必填参数 { #required-parameters }
 
 当我们不需要声明更多校验或元数据时，只需不声明默认值就可以让查询参数 `q` 成为必填参数，例如：
 
@@ -336,7 +336,7 @@ async def read_items(q: Annotated[str, Query(min_length=3)]):
     return results
 ```
 
-#### 必填参数与 `None` { #required-parameters-and-none }
+### 必填参数与 `None` { #required-parameters-and-none }
 
 类型 `str | None` 允许使用 Python 值 `None`，但不会让查询参数变为可选。没有默认值时，该参数仍然是必填的：
 
@@ -365,7 +365,7 @@ q: Annotated[str | None, Query(min_length=3)] = None
 
 与查询参数不同，JSON 请求体可以包含显式的 `null` 值。
 
-### 查询参数列表 / 多个值 { #query-parameter-list-multiple-values }
+## 查询参数列表 / 多个值 { #query-parameter-list-multiple-values }
 
 当你用 `Query` 显式地定义查询参数时，你还可以声明它接收一个值列表，换句话说，接收多个值。
 
@@ -413,7 +413,7 @@ http://localhost:8000/items/?q=foo&q=bar
 
 ![官方示意图](../assets/05-query-params-str-validations-official-image02.png)
 
-#### 具有默认值的查询参数列表 / 多个值 { #query-parameter-list-multiple-values-with-defaults }
+### 具有默认值的查询参数列表 / 多个值 { #query-parameter-list-multiple-values-with-defaults }
 
 你还可以定义在没有给定值时的默认 `list`：
 
@@ -447,7 +447,7 @@ http://localhost:8000/items/
 }
 ```
 
-##### 只使用 `list` { #using-just-list }
+#### 只使用 `list` { #using-just-list }
 
 你也可以直接使用 `list`，而不是 `list[str]`：
 
@@ -472,7 +472,7 @@ async def read_items(q: Annotated[list, Query()] = []):
 > 例如，`list[int]` 会检查（并记录到文档）列表的内容必须是整数。但仅用 `list` 不会。
 >
 
-### 声明更多元数据 { #declare-more-metadata }
+## 声明更多元数据 { #declare-more-metadata }
 
 你可以添加更多有关该参数的信息。
 
@@ -531,7 +531,7 @@ async def read_items(
     return results
 ```
 
-### 别名参数 { #alias-parameters }
+## 别名参数 { #alias-parameters }
 
 假设你想要参数名为 `item-query`。
 
@@ -564,7 +564,7 @@ async def read_items(q: Annotated[str | None, Query(alias="item-query")] = None)
     return results
 ```
 
-### 弃用参数 { #deprecating-parameters }
+## 弃用参数 { #deprecating-parameters }
 
 现在假设你不再喜欢这个参数了。
 
@@ -604,7 +604,7 @@ async def read_items(
 
 ![官方示意图](../assets/05-query-params-str-validations-official-image01.png)
 
-### 从 OpenAPI 中排除参数 { #exclude-parameters-from-openapi }
+## 从 OpenAPI 中排除参数 { #exclude-parameters-from-openapi }
 
 要把某个查询参数从生成的 OpenAPI 模式中排除（从而也不会出现在自动文档系统中），将 `Query` 的参数 `include_in_schema` 设为 `False`：
 
@@ -625,7 +625,7 @@ async def read_items(
         return {"hidden_query": "Not found"}
 ```
 
-### 自定义校验 { #custom-validation }
+## 自定义校验 { #custom-validation }
 
 有些情况下你需要做一些无法通过上述参数完成的**自定义校验**。
 
@@ -686,7 +686,7 @@ async def read_items(
 > 这些自定义校验器用于只需检查请求中**同一份数据**即可完成的事情。
 >
 
-#### 理解这段代码 { #understand-that-code }
+### 理解这段代码 { #understand-that-code }
 
 关键点仅仅是：在 `Annotated` 中使用带函数的 **`AfterValidator`**。不感兴趣可以跳过这一节。🤸
 
@@ -694,7 +694,7 @@ async def read_items(
 
 但如果你对这个具体示例好奇，并且还愿意继续看，这里有一些额外细节。
 
-##### 字符串与 `value.startswith()` { #string-with-value-startswith }
+#### 字符串与 `value.startswith()` { #string-with-value-startswith }
 
 注意到了吗？字符串的 `value.startswith()` 可以接收一个元组，它会检查元组中的每个值：
 
@@ -729,7 +729,7 @@ async def read_items(
     return {"id": id, "name": item}
 ```
 
-##### 一个随机条目 { #a-random-item }
+#### 一个随机条目 { #a-random-item }
 
 使用 `data.items()` 我们会得到一个包含每个字典项键和值的元组的 <dfn title="可以用 for 循环迭代的对象，例如 list、set 等">可迭代对象</dfn>。
 
@@ -774,7 +774,7 @@ async def read_items(
     return {"id": id, "name": item}
 ```
 
-### 总结 { #recap }
+## 总结 { #recap }
 
 你可以为参数声明额外的校验和元数据。
 

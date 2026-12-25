@@ -13,7 +13,7 @@
 
 与在*路径操作函数*中使用 `Query`、`Path` 、`Body` 声明校验与元数据的方式一样，可以使用 Pydantic 的 `Field` 在 Pydantic 模型内部声明校验和元数据。
 
-### 导入 `Field` { #import-field }
+## 导入 `Field` { #import-field }
 
 首先，从 Pydantic 中导入 `Field`：
 
@@ -45,7 +45,7 @@ async def update_item(item_id: int, item: Annotated[Item, Body(embed=True)]):
 > 注意，与从 `fastapi` 导入 `Query`，`Path`、`Body` 不同，要直接从 `pydantic` 导入 `Field` 。
 >
 
-### 声明模型属性 { #declare-model-attributes }
+## 声明模型属性 { #declare-model-attributes }
 
 然后，使用 `Field` 定义模型的属性：
 
@@ -91,7 +91,7 @@ async def update_item(item_id: int, item: Annotated[Item, Body(embed=True)]):
 > 注意，模型属性的类型、默认值及 `Field` 的代码结构与*路径操作函数*的参数相同，只不过是用 `Field` 替换了`Path`、`Query`、`Body`。
 >
 
-### 添加更多信息 { #add-extra-information }
+## 添加更多信息 { #add-extra-information }
 
 可以在 `Field`、`Query`、`Body` 等对象里使用 `json_schema_extra` 声明更多信息，并且生成的 JSON Schema 中也会集成这些信息。
 
@@ -104,7 +104,7 @@ async def update_item(item_id: int, item: Annotated[Item, Body(embed=True)]):
 > 由于这些键不一定属于 OpenAPI 规范的一部分，某些 OpenAPI 工具（例如 [OpenAPI 验证器](https://validator.swagger.io/)）可能无法处理你生成的架构。
 >
 
-### 小结 { #recap }
+## 小结 { #recap }
 
 Pydantic 的 `Field` 可以为模型属性声明更多校验和元数据。
 

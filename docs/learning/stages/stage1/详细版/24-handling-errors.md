@@ -29,11 +29,11 @@
 
 大家都知道**「404 Not Found」**错误，还有调侃这个错误的笑话吧？
 
-### 使用 `HTTPException` { #use-httpexception }
+## 使用 `HTTPException` { #use-httpexception }
 
 向客户端返回 HTTP 错误响应，可以使用 `HTTPException`。
 
-#### 导入 `HTTPException` { #import-httpexception }
+### 导入 `HTTPException` { #import-httpexception }
 
 ```python
 from fastapi import FastAPI, HTTPException
@@ -49,7 +49,7 @@ async def read_item(item_id: str):
     return {"item": items[item_id]}
 ```
 
-#### 在代码中触发 `HTTPException` { #raise-an-httpexception-in-your-code }
+### 在代码中触发 `HTTPException` { #raise-an-httpexception-in-your-code }
 
 `HTTPException` 是额外包含了和 API 有关数据的常规 Python 异常。
 
@@ -75,7 +75,7 @@ async def read_item(item_id: str):
     return {"item": items[item_id]}
 ```
 
-#### 响应结果 { #the-resulting-response }
+### 响应结果 { #the-resulting-response }
 
 请求为 `http://example.com/items/foo`（`item_id` 为 `"foo"`）时，客户端会接收到 HTTP 状态码 200 及如下 JSON 响应结果：
 
@@ -103,7 +103,7 @@ async def read_item(item_id: str):
 > **FastAPI** 能自动处理这些数据，并将之转换为 JSON。
 >
 
-### 添加自定义响应头 { #add-custom-headers }
+## 添加自定义响应头 { #add-custom-headers }
 
 有些场景下要为 HTTP 错误添加自定义响应头。例如，出于某些类型的安全需要。
 
@@ -129,7 +129,7 @@ async def read_item_header(item_id: str):
     return {"item": items[item_id]}
 ```
 
-### 安装自定义异常处理器 { #install-custom-exception-handlers }
+## 安装自定义异常处理器 { #install-custom-exception-handlers }
 
 可以使用[与 Starlette 相同的异常处理工具](https://starlette.dev/exceptions/)添加自定义异常处理器。
 
@@ -181,7 +181,7 @@ async def read_unicorn(name: str):
 > **FastAPI** 提供了与 `starlette.responses` 相同的 `fastapi.responses` 作为便捷方式，但大多数可用的响应都直接来自 Starlette。`Request` 也是如此。
 >
 
-### 覆盖默认异常处理器 { #override-the-default-exception-handlers }
+## 覆盖默认异常处理器 { #override-the-default-exception-handlers }
 
 **FastAPI** 自带了一些默认异常处理器。
 
@@ -189,7 +189,7 @@ async def read_unicorn(name: str):
 
 你也可以用自己的处理器覆盖它们。
 
-#### 覆盖请求验证异常 { #override-request-validation-exceptions }
+### 覆盖请求验证异常 { #override-request-validation-exceptions }
 
 请求中包含无效数据时，**FastAPI** 内部会触发 `RequestValidationError`。
 
@@ -249,7 +249,7 @@ Validation errors:
 Field: ('path', 'item_id'), Error: Input should be a valid integer, unable to parse string as an integer
 ```
 
-#### 覆盖 `HTTPException` 错误处理器 { #override-the-httpexception-error-handler }
+### 覆盖 `HTTPException` 错误处理器 { #override-the-httpexception-error-handler }
 
 同理，也可以覆盖 `HTTPException` 的处理器。
 
@@ -297,7 +297,7 @@ async def read_item(item_id: int):
 > 但这也意味着，如果你只是将其直接转换为字符串并返回，可能会泄露一些关于系统的细节信息。因此，这里的代码会提取并分别显示每个错误。
 >
 
-#### 使用 `RequestValidationError` 的请求体 { #use-the-requestvalidationerror-body }
+### 使用 `RequestValidationError` 的请求体 { #use-the-requestvalidationerror-body }
 
 `RequestValidationError` 包含其接收到的带有无效数据的请求体 `body`。
 
@@ -358,7 +358,7 @@ async def create_item(item: Item):
 }
 ```
 
-##### FastAPI 的 `HTTPException` vs Starlette 的 `HTTPException` { #fastapis-httpexception-vs-starlettes-httpexception }
+#### FastAPI 的 `HTTPException` vs Starlette 的 `HTTPException` { #fastapis-httpexception-vs-starlettes-httpexception }
 
 **FastAPI** 也提供了自有的 `HTTPException`。
 
@@ -378,7 +378,7 @@ async def create_item(item: Item):
 from starlette.exceptions import HTTPException as StarletteHTTPException
 ```
 
-#### 复用 **FastAPI** 的异常处理器 { #reuse-fastapis-exception-handlers }
+### 复用 **FastAPI** 的异常处理器 { #reuse-fastapis-exception-handlers }
 
 如果你想在使用该异常的同时使用 **FastAPI** 的相同默认异常处理器，可以从 `fastapi.exception_handlers` 导入并复用这些默认处理器：
 

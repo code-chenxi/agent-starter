@@ -12,7 +12,7 @@
 
 [CORS 或者「跨域资源共享」](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS) 指浏览器中运行的前端拥有与后端通信的 JavaScript 代码，而后端处于与前端不同的「源」的情况。
 
-### 源 { #origin }
+## 源 { #origin }
 
 源是协议（`http`，`https`）、域（`myapp.com`，`localhost`，`localhost.tiangolo.com`）以及端口（`80`、`443`、`8080`）的组合。
 
@@ -24,7 +24,7 @@
 
 即使它们都在 `localhost` 中，但是它们使用不同的协议或者端口，所以它们都是不同的「源」。
 
-### 步骤 { #steps }
+## 步骤 { #steps }
 
 假设你的浏览器中有一个前端运行在 `http://localhost:8080`，并且它的 JavaScript 正在尝试与运行在 `http://localhost` 的后端通信（因为我们没有指定端口，浏览器会采用默认的端口 `80`）。
 
@@ -34,7 +34,7 @@
 
 在这种情况下，它必须包含 `http://localhost:8080`，这样 `:8080` 的前端才能正常工作。
 
-### 通配符 { #wildcards }
+## 通配符 { #wildcards }
 
 也可以使用 `"*"`（一个「通配符」）声明这个列表，表示全部都是允许的。
 
@@ -42,7 +42,7 @@
 
 因此，为了一切都能正常工作，最好显式地指定允许的源。
 
-### 使用 `CORSMiddleware` { #use-corsmiddleware }
+## 使用 `CORSMiddleware` { #use-corsmiddleware }
 
 你可以在 **FastAPI** 应用中使用 `CORSMiddleware` 来配置它。
 
@@ -99,17 +99,17 @@ async def main():
 
 中间件响应两种特定类型的 HTTP 请求...
 
-#### CORS 预检请求 { #cors-preflight-requests }
+### CORS 预检请求 { #cors-preflight-requests }
 
 这是些带有 `Origin` 和 `Access-Control-Request-Method` 请求头的 `OPTIONS` 请求。
 
 在这种情况下，中间件将拦截传入的请求并进行响应，出于提供信息的目的返回一个使用了适当的 CORS headers 的 `200` 或 `400` 响应。
 
-#### 简单请求 { #simple-requests }
+### 简单请求 { #simple-requests }
 
 任何带有 `Origin` 请求头的请求。在这种情况下，中间件将像平常一样传递请求，但是在响应中包含适当的 CORS headers。
 
-### 更多信息 { #more-info }
+## 更多信息 { #more-info }
 
 更多关于 <abbr title="Cross-Origin Resource Sharing - 跨域资源共享">CORS</abbr> 的信息，请查看 [Mozilla CORS 文档](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)。
 

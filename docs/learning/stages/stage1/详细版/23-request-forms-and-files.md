@@ -24,7 +24,7 @@ FastAPI 支持同时使用 `File` 和 `Form` 定义文件和表单字段。
 > ```
 >
 
-### 导入 `File` 与 `Form` { #import-file-and-form }
+## 导入 `File` 与 `Form` { #import-file-and-form }
 
 ```python
 from typing import Annotated
@@ -46,7 +46,7 @@ async def create_file(
     }
 ```
 
-### 定义 `File` 与 `Form` 参数 { #define-file-and-form-parameters }
+## 定义 `File` 与 `Form` 参数 { #define-file-and-form-parameters }
 
 创建文件和表单参数的方式与 `Body` 和 `Query` 一样：
 
@@ -82,7 +82,7 @@ async def create_file(
 > 这不是 **FastAPI** 的问题，而是 HTTP 协议的规定。
 >
 
-### 小结 { #recap }
+## 小结 { #recap }
 
 在同一个请求中接收数据和文件时，应同时使用 `File` 和 `Form`。
 

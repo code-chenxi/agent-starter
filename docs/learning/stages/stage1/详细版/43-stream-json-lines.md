@@ -18,7 +18,7 @@
 > 新增于 FastAPI 0.134.0。
 >
 
-### 什么是流 { #what-is-a-stream }
+## 什么是流 { #what-is-a-stream }
 
 “流式传输”数据意味着你的应用会在整段数据全部准备好之前，就开始把每个数据项发送给客户端。
 
@@ -44,7 +44,7 @@ sequenceDiagram
 
 它甚至可以是一个无限流，你可以一直持续发送数据。
 
-### JSON Lines { #json-lines }
+## JSON Lines { #json-lines }
 
 在这些场景中，常见的做法是发送 “JSON Lines”，这是一种每行发送一个 JSON 对象的格式。
 
@@ -72,7 +72,7 @@ sequenceDiagram
 > 不过通常你无需操心，这些都会自动完成，继续阅读即可。🤓
 >
 
-### 使用场景 { #use-cases }
+## 使用场景 { #use-cases }
 
 你可以用它来从 AI LLM 服务、日志或遥测中流式传输数据，或其他可以用 JSON 项目来结构化的数据。
 
@@ -82,7 +82,7 @@ sequenceDiagram
 > 如果你想流式传输二进制数据，例如视频或音频，请查看进阶指南：[流式传输数据](https://fastapi.tiangolo.com/zh/tutorial/.advanced/stream-data/)。
 >
 
-### 使用 FastAPI 流式传输 JSON Lines { #stream-json-lines-with-fastapi }
+## 使用 FastAPI 流式传输 JSON Lines { #stream-json-lines-with-fastapi }
 
 要在 FastAPI 中流式传输 JSON Lines，可以在路径操作函数中不用 `return`，而是用 `yield` 逐个产生每个数据项。
 
@@ -174,7 +174,7 @@ def stream_items_no_async_no_annotation():
 > 由于 Pydantic 会在 Rust 侧进行序列化，如果你声明了返回类型，将获得更高的性能。
 >
 
-#### 非异步的*路径操作函数* { #non-async-path-operation-functions }
+### 非异步的*路径操作函数* { #non-async-path-operation-functions }
 
 你也可以使用常规的 `def` 函数（不带 `async`），并以同样的方式使用 `yield`。
 
@@ -221,7 +221,7 @@ def stream_items_no_async_no_annotation():
         yield item
 ```
 
-#### 无返回类型 { #no-return-type }
+### 无返回类型 { #no-return-type }
 
 你也可以省略返回类型。此时 FastAPI 会使用 [`jsonable_encoder`](https://fastapi.tiangolo.com/zh/tutorial/encoder/) 将数据转换为可序列化为 JSON 的形式，然后以 JSON Lines 发送。
 
@@ -264,7 +264,7 @@ def stream_items_no_async_no_annotation():
         yield item
 ```
 
-### 服务器发送事件（SSE） { #server-sent-events-sse }
+## 服务器发送事件（SSE） { #server-sent-events-sse }
 
 FastAPI 还对 Server-Sent Events（SSE）提供一等支持，它们与此非常相似，但有一些额外细节。你可以在下一章了解更多：[服务器发送事件（SSE）](https://fastapi.tiangolo.com/zh/tutorial/server-sent-events/)。🤓
 

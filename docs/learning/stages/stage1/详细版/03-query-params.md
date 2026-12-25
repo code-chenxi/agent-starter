@@ -49,7 +49,7 @@ http://127.0.0.1:8000/items/?skip=0&limit=10
 * 数据校验
 * 自动文档
 
-### 默认值 { #defaults }
+## 默认值 { #defaults }
 
 查询参数不是路径的固定内容，它可以是可选的，还支持默认值。
 
@@ -78,7 +78,7 @@ http://127.0.0.1:8000/items/?skip=20
 * `skip=20`：在 URL 中设定的值
 * `limit=10`：使用默认值
 
-### 可选参数 { #optional-parameters }
+## 可选参数 { #optional-parameters }
 
 同理，把默认值设为 `None` 即可声明可选的查询参数：
 
@@ -102,7 +102,7 @@ async def read_item(item_id: str, q: str | None = None):
 > 注意，**FastAPI** 可以识别出 `item_id` 是路径参数，`q` 不是路径参数，而是查询参数。
 >
 
-### 查询参数类型转换 { #query-parameter-type-conversion }
+## 查询参数类型转换 { #query-parameter-type-conversion }
 
 参数还可以声明为 `bool` 类型，FastAPI 会自动转换参数类型：
 
@@ -161,7 +161,7 @@ http://127.0.0.1:8000/items/foo?short=yes
 
 空值（`?short=`）或无法识别的值（例如 `?short=maybe`）会导致 `422` 校验错误。
 
-### 多个路径和查询参数 { #multiple-path-and-query-parameters }
+## 多个路径和查询参数 { #multiple-path-and-query-parameters }
 
 **FastAPI** 可以识别同时声明的多个路径参数和查询参数。
 
@@ -188,7 +188,7 @@ async def read_user_item(
     return item
 ```
 
-### 必选查询参数 { #required-query-parameters }
+## 必选查询参数 { #required-query-parameters }
 
 为不是路径参数的参数声明默认值（至此，仅有查询参数），该参数就不是必选的了。
 

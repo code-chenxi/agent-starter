@@ -14,7 +14,7 @@
 
 为此, 您可以使用 `WSGIMiddleware` 来包装你的 WSGI 应用，如：Flask，Django，等等。
 
-### 使用 `WSGIMiddleware` { #using-wsgimiddleware }
+## 使用 `WSGIMiddleware` { #using-wsgimiddleware }
 
 > **注意：注意**
 >
@@ -60,7 +60,7 @@ app.mount("/v1", WSGIMiddleware(flask_app))
 > 只要确保已安装 `a2wsgi` 包，并且从 `a2wsgi` 正确导入 `WSGIMiddleware` 即可。
 >
 
-### 检查 { #check-it }
+## 检查 { #check-it }
 
 现在，所有定义在 `/v1/` 路径下的请求将会被 Flask 应用处理。
 

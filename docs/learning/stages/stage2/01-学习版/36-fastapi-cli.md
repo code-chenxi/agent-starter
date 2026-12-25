@@ -64,7 +64,7 @@ $ fastapi dev
 
 但你也可以显式配置要使用的应用。
 
-### 在 `pyproject.toml` 中配置应用的 `entrypoint` { #configure-the-app-entrypoint-in-pyproject-toml }
+## 在 `pyproject.toml` 中配置应用的 `entrypoint` { #configure-the-app-entrypoint-in-pyproject-toml }
 
 你可以在 `pyproject.toml` 文件中配置应用的位置，例如：
 
@@ -101,7 +101,7 @@ entrypoint = "backend.main:app"
 from backend.main import app
 ```
 
-#### 带路径或使用 `--entrypoint` CLI 选项的 `fastapi dev` { #fastapi-dev-with-path-or-with-entrypoint-cli-option }
+### 带路径或使用 `--entrypoint` CLI 选项的 `fastapi dev` { #fastapi-dev-with-path-or-with-entrypoint-cli-option }
 
 你也可以把文件路径传给 `fastapi dev` 命令，它会猜测要使用的 FastAPI 应用对象：
 
@@ -119,7 +119,7 @@ $ uv run fastapi dev --entrypoint main:app
 
 另外，其他工具可能找不到它，例如 [VS Code 扩展](https://fastapi.tiangolo.com/zh/editor-support/) 或 [FastAPI Cloud](https://fastapicloud.com)，因此推荐在 `pyproject.toml` 中使用 `entrypoint`。
 
-### `fastapi dev` { #fastapi-dev }
+## `fastapi dev` { #fastapi-dev }
 
 运行 `fastapi dev` 会启动开发模式。
 
@@ -129,7 +129,7 @@ $ uv run fastapi dev --entrypoint main:app
 
 约定的 `FASTAPI_ENV` 值是 `development` 和 `production`。`fastapi run` 目前会保持 `FASTAPI_ENV` 不变，因此如果你的应用需要检测生产模式，请显式设置它。
 
-### `fastapi run` { #fastapi-run }
+## `fastapi run` { #fastapi-run }
 
 执行 `fastapi run` 会以生产模式启动 FastAPI。
 

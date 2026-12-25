@@ -19,7 +19,7 @@
 > 自 FastAPI 版本 `0.115.0` 起支持此功能。🤓
 >
 
-### 使用 Pydantic 模型的 Header 参数 { #header-parameters-with-a-pydantic-model }
+## 使用 Pydantic 模型的 Header 参数 { #header-parameters-with-a-pydantic-model }
 
 在 **Pydantic 模型**中声明所需的 **header 参数**，然后将参数声明为 `Header` :
 
@@ -45,13 +45,13 @@ async def read_items(headers: Annotated[CommonHeaders, Header()]):
 
 **FastAPI** 将从请求中接收到的 **headers** 中**提取**出**每个字段**的数据，并提供您定义的 Pydantic 模型。
 
-### 查看文档 { #check-the-docs }
+## 查看文档 { #check-the-docs }
 
 您可以在文档 UI 的 `/docs` 中查看所需的 headers：
 
 ![官方示意图](../assets/16-header-param-models-official-image01.png)
 
-### 禁止额外的 Headers { #forbid-extra-headers }
+## 禁止额外的 Headers { #forbid-extra-headers }
 
 在某些特殊使用情况下（可能并不常见），您可能希望**限制**您想要接收的 headers。
 
@@ -96,7 +96,7 @@ async def read_items(headers: Annotated[CommonHeaders, Header()]):
 }
 ```
 
-### 禁用下划线转换 { #disable-convert-underscores }
+## 禁用下划线转换 { #disable-convert-underscores }
 
 与常规的 header 参数相同，当参数名中包含下划线时，会**自动转换为连字符**。
 
@@ -132,7 +132,7 @@ async def read_items(
 > 在将 `convert_underscores` 设为 `False` 之前，请注意某些 HTTP 代理和服务器不允许使用带下划线的 headers。
 >
 
-### 组合参数模型 { #combine-parameter-models }
+## 组合参数模型 { #combine-parameter-models }
 
 你可以将多个 header 参数模型与单独的 header 参数及依赖项组合使用。每个模型都会独立提取和验证，如[查询参数模型](https://fastapi.tiangolo.com/zh/tutorial/query-param-models/#combine-parameter-models)中所述。
 
@@ -140,7 +140,7 @@ async def read_items(
 
 每个模型在读取请求和生成 OpenAPI 时，都会使用各自的 `Header(convert_underscores=...)` 设置。显式指定的字段别名会原样用作 header 名称。
 
-### 可选的 Header 参数模型 { #optional-header-parameter-models }
+## 可选的 Header 参数模型 { #optional-header-parameter-models }
 
 使用 `| None` 声明 header 参数模型，并将默认值设为 `None`，即可将这组参数设为可选。
 
@@ -167,7 +167,7 @@ async def read_items(client: Annotated[ClientHeaders | None, Header()] = None):
 
 `Host` 等 headers 也遵循模型的 `extra` 配置。使用 `extra="allow"` 时，即使未提供任何一个已声明的字段，这些 headers 也会使模型被视为已提供。
 
-### 总结 { #summary }
+## 总结 { #summary }
 
 您可以使用 **Pydantic 模型**在 **FastAPI** 中声明 **headers**。😎
 

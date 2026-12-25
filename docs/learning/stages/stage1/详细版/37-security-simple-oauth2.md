@@ -12,7 +12,7 @@
 
 本章添加上一章示例中欠缺的部分，实现完整的安全流。
 
-### 获取 `username` 和 `password` { #get-the-username-and-password }
+## 获取 `username` 和 `password` { #get-the-username-and-password }
 
 首先，使用 **FastAPI** 安全工具获取 `username` 和 `password`。
 
@@ -28,7 +28,7 @@ OAuth2 规范要求使用“密码流”（也就是我们正在使用的流程�
 
 该规范要求必须以表单数据形式发送 `username` 和 `password`，因此，不能使用 JSON 对象。
 
-#### `scope` { #scope }
+### `scope` { #scope }
 
 OAuth2 还支持客户端发送**`scope`**表单字段。
 
@@ -54,11 +54,11 @@ OAuth2 还支持客户端发送**`scope`**表单字段。
 > 对 OAuth2 来说，都只是字符串而已。
 >
 
-### 获取 `username` 和 `password` 的代码 { #code-to-get-the-username-and-password }
+## 获取 `username` 和 `password` 的代码 { #code-to-get-the-username-and-password }
 
 接下来，使用 **FastAPI** 工具获取用户名与密码。
 
-#### `OAuth2PasswordRequestForm` { #oauth2passwordrequestform }
+### `OAuth2PasswordRequestForm` { #oauth2passwordrequestform }
 
 首先，导入 `OAuth2PasswordRequestForm`，然后，在 `/token` *路径操作* 中，用 `Depends` 把该类作为依赖项。
 
@@ -179,7 +179,7 @@ async def read_users_me(
 > 但由于这种用例很常见，**FastAPI** 为了简便，就直接提供了对它的支持。
 >
 
-#### 使用表单数据 { #use-the-form-data }
+### 使用表单数据 { #use-the-form-data }
 
 > **提示：提示**
 >
@@ -282,7 +282,7 @@ async def read_users_me(
     return current_user
 ```
 
-#### 校验密码 { #check-the-password }
+### 校验密码 { #check-the-password }
 
 至此，我们已经从数据库中获取了用户数据，但尚未校验密码。
 
@@ -292,7 +292,7 @@ async def read_users_me(
 
 如果密码不匹配，则返回与上面相同的错误。
 
-##### 密码哈希 { #password-hashing }
+#### 密码哈希 { #password-hashing }
 
 **哈希**是指，将指定内容（本例中为密码）转换为形似乱码的字节序列（其实就是字符串）。
 
@@ -300,7 +300,7 @@ async def read_users_me(
 
 但这个乱码无法转换回传入的密码。
 
-##### 为什么使用密码哈希 { #why-use-password-hashing }
+#### 为什么使用密码哈希 { #why-use-password-hashing }
 
 原因很简单，假如数据库被盗，窃贼无法获取用户的明文密码，得到的只是哈希值。
 
@@ -393,7 +393,7 @@ async def read_users_me(
     return current_user
 ```
 
-##### 关于 `**user_dict` { #about-user-dict }
+#### 关于 `**user_dict` { #about-user-dict }
 
 `UserInDB(**user_dict)` 是指：
 
@@ -415,7 +415,7 @@ UserInDB(
 > 关于 `**user_dict` 的更完整说明，详见[**更多模型**文档](https://fastapi.tiangolo.com/zh/tutorial/.extra-models/#about-user-in-model-dump)。
 >
 
-### 返回 Token { #return-the-token }
+## 返回 Token { #return-the-token }
 
 `token` 端点的响应必须是 JSON 对象。
 
@@ -532,7 +532,7 @@ async def read_users_me(
 > **FastAPI** 则负责处理其它的工作。
 >
 
-### 更新依赖项 { #update-the-dependencies }
+## 更新依赖项 { #update-the-dependencies }
 
 接下来，更新依赖项。
 
@@ -649,11 +649,11 @@ async def read_users_me(
 > 这就是遵循标准的好处...
 >
 
-### 实际效果 { #see-it-in-action }
+## 实际效果 { #see-it-in-action }
 
 打开交互式文档：[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)。
 
-#### 身份验证 { #authenticate }
+### 身份验证 { #authenticate }
 
 点击“Authorize”按钮。
 
@@ -669,7 +669,7 @@ async def read_users_me(
 
 ![官方示意图](../assets/37-security-simple-oauth2-official-image05.png)
 
-#### 获取当前用户数据 { #get-your-own-user-data }
+### 获取当前用户数据 { #get-your-own-user-data }
 
 使用 `/users/me` 路径的 `GET` 操作。
 
@@ -695,7 +695,7 @@ async def read_users_me(
 }
 ```
 
-#### 未激活用户 { #inactive-user }
+### 未激活用户 { #inactive-user }
 
 测试未激活用户，输入以下信息，进行身份验证：
 
@@ -713,7 +713,7 @@ async def read_users_me(
 }
 ```
 
-### 小结 { #recap }
+## 小结 { #recap }
 
 使用本章的工具实现基于 `username` 和 `password` 的完整 API 安全系统。
 

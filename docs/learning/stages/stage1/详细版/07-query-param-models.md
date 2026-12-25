@@ -20,7 +20,7 @@
 > FastAPI 从 `0.115.0` 版本开始支持这个特性。🤓
 >
 
-### 使用 Pydantic 模型的查询参数 { #query-parameters-with-a-pydantic-model }
+## 使用 Pydantic 模型的查询参数 { #query-parameters-with-a-pydantic-model }
 
 在一个 **Pydantic 模型**中声明你需要的**查询参数**，然后将参数声明为 `Query`：
 
@@ -45,13 +45,13 @@ async def read_items(filter_query: Annotated[FilterParams, Query()]):
 
 **FastAPI** 将会从请求的**查询参数**中**提取**出**每个字段**的数据，并将你定义的 Pydantic 模型提供给你。
 
-### 查看文档 { #check-the-docs }
+## 查看文档 { #check-the-docs }
 
 你可以在 `/docs` 页面的 UI 中查看查询参数：
 
 ![官方示意图](../assets/07-query-param-models-official-image01.png)
 
-### 禁止额外的查询参数 { #forbid-extra-query-parameters }
+## 禁止额外的查询参数 { #forbid-extra-query-parameters }
 
 在一些特殊的使用场景中（可能不是很常见），你可能希望**限制**你要接收的查询参数。
 
@@ -101,7 +101,7 @@ https://example.com/items/?limit=10&tool=plumbus
 }
 ```
 
-### 组合参数模型 { #combine-parameter-models }
+## 组合参数模型 { #combine-parameter-models }
 
 你可以声明多个查询参数模型，并将它们与单独的查询参数或依赖项组合使用。
 
@@ -143,7 +143,7 @@ https://example.com/items/?limit=5&offset=10&tags=red&tags=blue&search=shirt
 
 这同样适用于 `Header` 和 `Cookie` 模型。
 
-### 可选查询参数模型 { #optional-query-parameter-models }
+## 可选查询参数模型 { #optional-query-parameter-models }
 
 声明查询参数模型时，使用 `| None` 并将默认值设为 `None`，即可使这组参数变为可选。
 
@@ -178,7 +178,7 @@ OpenAPI 会逐一列出这组参数的字段，并将它们标记为可选。
 
 你也可以声明可选的 [header 参数模型](https://fastapi.tiangolo.com/zh/tutorial/header-param-models/#optional-header-parameter-models)和 [cookie 参数模型](https://fastapi.tiangolo.com/zh/tutorial/cookie-param-models/#optional-cookie-parameter-models)。
 
-### 总结 { #summary }
+## 总结 { #summary }
 
 你可以使用 **Pydantic 模型**在 **FastAPI** 中声明**查询参数**。😎
 

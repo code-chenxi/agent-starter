@@ -29,7 +29,7 @@
 > 如果有任何后台任务（会在[后台任务](https://fastapi.tiangolo.com/zh/tutorial/background-tasks/)一节中介绍，你稍后会看到），它们会在所有中间件之后运行。
 >
 
-### 创建中间件 { #create-a-middleware }
+## 创建中间件 { #create-a-middleware }
 
 要创建中间件，你可以在函数的顶部使用装饰器 `@app.middleware("http")`。
 
@@ -73,7 +73,7 @@ async def add_process_time_header(request: Request, call_next):
 > **FastAPI** 为了开发者方便提供了该对象，但它直接来自 Starlette。
 >
 
-#### 在 `response` 之前与之后 { #before-and-after-the-response }
+### 在 `response` 之前与之后 { #before-and-after-the-response }
 
 你可以在任何*路径操作*接收 `request` 之前，添加要与该 `request` 一起运行的代码。
 
@@ -103,7 +103,7 @@ async def add_process_time_header(request: Request, call_next):
 > 这里我们使用 [`time.perf_counter()`](https://docs.python.org/3/library/time.html#time.perf_counter) 而不是 `time.time()`，因为在这类场景中它可能更精确。🤓
 >
 
-### 多个中间件的执行顺序 { #multiple-middleware-execution-order }
+## 多个中间件的执行顺序 { #multiple-middleware-execution-order }
 
 当你使用 `@app.middleware()` 装饰器或 `app.add_middleware()` 方法添加多个中间件时，每个新中间件都会包裹应用，形成一个栈。最后添加的中间件是“最外层”的，最先添加的是“最内层”的。
 
@@ -126,7 +126,7 @@ app.add_middleware(MiddlewareB)
 
 这种栈式行为确保中间件按可预测且可控的顺序执行。
 
-### 其他中间件 { #other-middlewares }
+## 其他中间件 { #other-middlewares }
 
 你可以稍后在[高级用户指南：高级中间件](https://fastapi.tiangolo.com/zh/tutorial/.advanced/middleware/)中阅读更多关于其他中间件的内容。
 

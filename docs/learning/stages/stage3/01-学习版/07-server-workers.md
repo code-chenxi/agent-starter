@@ -36,7 +36,7 @@
 > 比较特别的是，在 **Kubernetes** 环境中运行时，您通常**不需要**使用多个工作进程，而是**每个容器运行一个 Uvicorn 进程**。不过，我会在本章节的后续部分详细介绍这一点。
 >
 
-### 多个工作进程 { #multiple-workers }
+## 多个工作进程 { #multiple-workers }
 
 您可以使用 `--workers` 命令行选项来启动多个工作进程：
 
@@ -110,7 +110,7 @@ INFO:     Application startup complete.
 
 您还可以看到它显示了每个进程的 **PID**，父进程（这是**进程管理器**）的 PID 为`27365`，每个工作进程的 PID 为：`27368`、`27369`， `27370`和`27367`。
 
-### 部署概念 { #deployment-concepts }
+## 部署概念 { #deployment-concepts }
 
 在这里，您学习了如何使用多个**工作进程（workers）**来让应用程序的执行**并行化**，充分利用 CPU 的**多核性能**，并能够处理**更多的请求**。
 
@@ -123,13 +123,13 @@ INFO:     Application startup complete.
 * **内存**
 * **启动之前的先前步骤**
 
-### 容器和 Docker { #containers-and-docker }
+## 容器和 Docker { #containers-and-docker }
 
 在关于 [容器中的 FastAPI - Docker](https://fastapi.tiangolo.com/zh/docker/) 的下一章中，我将介绍一些可用于处理其他**部署概念**的策略。
 
 我将向您展示如何**从零开始构建自己的镜像**，以运行一个单独的 Uvicorn 进程。这个过程相对简单，并且在使用 **Kubernetes** 等分布式容器管理系统时，这通常是您需要采取的方法。
 
-### 回顾 { #recap }
+## 回顾 { #recap }
 
 您可以在使用 `fastapi` 或 `uvicorn` 命令时，通过 `--workers` CLI 选项启用多个工作进程（workers），以充分利用**多核 CPU**，以**并行运行多个进程**。
 
