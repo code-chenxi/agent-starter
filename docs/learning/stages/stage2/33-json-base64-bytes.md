@@ -15,7 +15,7 @@
 
 ## Base64 与文件 { #base64-vs-files }
 
-请先考虑是否可以使用 [请求文件](https://fastapi.tiangolo.com/zh/.tutorial/request-files/) 来上传二进制数据，并使用 [自定义响应 - FileResponse](https://fastapi.tiangolo.com/zh/custom-response/#fileresponse) 来发送二进制数据，而不是把它编码进 JSON。
+请先考虑是否可以使用 [请求文件](https://fastapi.tiangolo.com/zh/tutorial/request-files/) 来上传二进制数据，并使用 [自定义响应 - FileResponse](https://fastapi.tiangolo.com/zh/advanced/custom-response/#fileresponse) 来发送二进制数据，而不是把它编码进 JSON。
 
 JSON 只能包含 UTF-8 编码的字符串，因此无法直接包含原始字节。
 
@@ -43,10 +43,11 @@ def post_data(body: DataInput):
     content = body.data.decode("utf-8")
     return {"description": body.description, "content": content}
 ```
-
 查看 `/docs` 时，你会看到字段 `data` 期望接收 base64 编码的字节：
 
+<div class="screenshot">
 ![官方示意图](assets/33-json-base64-bytes-official-image01.png)
+</div>
 
 你可以发送如下请求：
 
@@ -61,7 +62,6 @@ def post_data(body: DataInput):
 >
 >
 > `aGVsbG8=` 是 `hello` 的 base64 编码。
->
 
 随后 Pydantic 会解码该 base64 字符串，并在模型的 `data` 字段中提供原始字节。
 
@@ -92,7 +92,6 @@ def get_data() -> DataOutput:
     data = "hello".encode("utf-8")
     return DataOutput(description="A plumbus", data=data)
 ```
-
 ## 用于输入和输出数据的 Pydantic `bytes` { #pydantic-bytes-for-input-and-output-data }
 
 当然，你也可以使用同一个配置了 base64 的模型，在接收和发送 JSON 数据时，同时处理输入（使用 `val_json_bytes` 进行*验证*）和输出（使用 `ser_json_bytes` 进行*序列化*）。
