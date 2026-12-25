@@ -14,7 +14,12 @@
 
 <details><summary>点击展开核心要点速览</summary>
 
-
+- 官方方案：`pydantic-settings` 的 `BaseSettings`，字段自动从同名环境变量读，类型自动转换校验。
+- **本机未装 pydantic-settings**，示例用 BaseModel + 手动读 `AGENT_` 前缀环境变量模拟，校验逻辑一致；装好后换基类即可。
+- 配置对象用 `@lru_cache` 的 `get_settings()` 做依赖注入，全进程只读一次；测试可覆盖依赖或清缓存换配置。
+- **密钥字段加 `repr=False` / 用 SecretStr**，防日志和报错把 key 打出来；接口只报「有没有 key」永不回显。
+- `.env` 文件只放本地，**绝不提交仓库**；仓库只放 `.env.example` 占位说明。
+- 环境变量全是字符串，数字/布尔靠模型转换；转换失败启动即报错，这是好事。
 
 </details>
 
@@ -483,6 +488,39 @@ participant execute as Execute function
 * 通过使用依赖项，你可以简化测试。
 * 你可以与它一起使用 `.env` 文件。
 * 使用 `@lru_cache` 可以避免为每个请求反复读取 dotenv 文件，同时允许你在测试时进行覆盖。
+
+## 标注图
+
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+from pydantic_settings import BaseSettings, SettingsConfigDict<br>
+<br>
+class Settings(BaseSettings):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;model_config = SettingsConfigDict(env_file=&quot;.env&quot;, env_prefix=&quot;<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">AGENT_</span>&quot;)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;api_<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">key</span>: str = &quot;&quot;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;model_name: str = &quot;mock&quot;
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">本机未装 pydantic-settings</b>：，示例用 BaseModel + 手动读 `AGENT_` 前缀环境变量模拟，校验逻辑一致；装好后换基类即可。</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">密钥字段加 `repr=False` / 用 SecretStr</b>：，防日志和报错把 key 打出来；接口只报「有没有 key」永不回显。</span></div>
+</div>
+</div>
+
+## 一问一答
+
+**问**：为什么配置错要在启动时爆而不是请求时？
+2. get_settings 为什么加 lru_cache？
+3. .env 和 .env.example 分别放什么、提交哪个？
+
+<details><summary>看答案</summary>
+1. 启动失败立刻可见、可回滚；带病运行会在用户请求时才以 500 形式暴露。
+2. 配置全进程一份、只读一次环境，避免每请求重读且保证一致性。
+3. .env 放真值只留本地不提交；.env.example 放占位与说明，提交仓库。
+</details>
+
+## 项目对照（agent-starter）
+
+第 2 周接真模型需要 base_url、api_key、model、timeout——全部进 Settings，本地 `.env` 放真 key，代码只读环境。mock/真模式切换也靠配置项（如 model=mock），不在代码里写 if 分支散落各处。示例已演示 AGENT_MODEL_NAME 覆盖默认值、非法 timeout 被拦、repr 不露 key。
 
 ## 动手任务
 
