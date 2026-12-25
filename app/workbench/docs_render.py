@@ -496,7 +496,7 @@ def heading_anchor(md_relpath: str, label: str) -> str | None:
                 attr = re.search(r"\{\s*#([\w-]+)\s*\}\s*$", raw)
                 if attr:
                     raw = raw[:attr.start()].rstrip()
-                title = re.sub(r"[*`]", "", raw).strip()
+                title = re.sub(r"[*`]", "", re.sub(r"</?dfn[^>]*>", "", raw)).strip()
                 slug = attr.group(1) if attr else _slug(title, seen)
                 headings.append((title, slug))
         _HEADING_CACHE[md_relpath] = headings
@@ -615,6 +615,9 @@ class _Renderer:
             # trailing sentence punctuation stays outside the link
             r"|(https?://[^\s（）)】」]*"
             r"[^\s（）)】」.,;:!?，。；：！？、])"
+            # official <dfn title="...">term</dfn> -- tooltip term;
+            # inner may carry *emphasis* / **bold** / <code>..</code>
+            r'|<dfn\s+title="([^"]*)">(.+?)</dfn>'
         )
         for match in pattern.finditer(text):
             out.append(_escape_text(text[pos:match.start()]))
@@ -677,7 +680,13 @@ class _Renderer:
                 )
             elif match.group(9) is not None:
                 href = html.escape(self.resolve(match.group(9)), quote=True)
-                label = self.inline(match.group(8))
+                # [url](url): recursing would nest an <a> inside the
+                # <a>; browsers split it into an empty outer link
+                # whose ::after icon lands before the link text.
+                if re.fullmatch(r"https?://\S+", match.group(8).strip()):
+                    label = _escape_text(match.group(8))
+                else:
+                    label = self.inline(match.group(8))
                 ext = ' target="_blank" rel="noreferrer"' if (
                     match.group(9).startswith("http")
                 ) else ""
@@ -707,6 +716,17 @@ class _Renderer:
                 out.append(
                     f'<a href="{url}" target="_blank" '
                     f'rel="noreferrer">{url}</a>'
+                )
+            elif match.group(15) is not None:
+                # data-tip + CSS tooltip (no title attr, so the
+                # browser's native tooltip does not double up)
+                tip = html.escape(match.group(15), quote=True)
+                inner = re.sub(
+                    r"<code>(.*?)</code>", r"`\1`", match.group(16)
+                )
+                out.append(
+                    f'<dfn class="dfn-tip" tabindex="0" '
+                    f'data-tip="{tip}">{self.inline(inner)}</dfn>'
                 )
             pos = match.end()
         out.append(_escape_text(text[pos:]))
@@ -884,7 +904,7 @@ class _Renderer:
                 attr = re.search(r"\{\s*#([\w-]+)\s*\}\s*$", raw_title)
                 if attr:
                     raw_title = raw_title[:attr.start()].rstrip()
-                title = re.sub(r"[*`]", "", raw_title)
+                title = re.sub(r"[*`]", "", re.sub(r"</?dfn[^>]*>", "", raw_title))
                 if title.startswith("阶段"):
                     self._stage += 1
                 if attr:
@@ -1727,6 +1747,18 @@ article li{margin:5px 0}
 article li>ul,article li>ol{margin:5px 0 8px}
 article strong{font-weight:700;color:var(--strong)}
 article a{color:var(--link)}
+article dfn.dfn-tip{position:relative;font-style:normal;cursor:help;
+text-decoration:underline dotted var(--accent) 1.5px;
+text-underline-offset:4px}
+article dfn.dfn-tip::after{content:attr(data-tip);position:absolute;
+left:50%;bottom:calc(100% + 8px);transform:translate(-50%,2px);
+width:max-content;max-width:min(320px,80vw);white-space:normal;
+background:var(--text);color:var(--bg);font-size:12.5px;font-weight:400;
+line-height:1.55;text-align:left;padding:7px 10px;border-radius:8px;
+box-shadow:0 4px 16px rgba(0,0,0,.25);opacity:0;pointer-events:none;
+transition:opacity .15s ease,transform .15s ease;z-index:30}
+article dfn.dfn-tip:hover::after,article dfn.dfn-tip:focus-visible::after{
+opacity:1;transform:translate(-50%,0)}
 article a[href^="http"]:not(.ext-link):not(:has(img))::after,
 article a:has(img.inline-icon)::after,
 article a[href*="uv-install"]:has(>code)::after{content:"";
@@ -1847,12 +1879,13 @@ article td:only-child{min-width:0;max-width:none;white-space:normal}
 article tbody tr:nth-child(even){background:var(--surface)}
 article tbody tr:last-child td{border-bottom:none}
 article blockquote{margin:0 0 18px;padding:12px 18px;color:var(--muted);
-background:var(--quote-bg);border-left:3px solid var(--accent);
-border-radius:0 10px 10px 0}
+background:var(--quote-bg);border-left:3px solid var(--quote-bg);
+border-radius:10px}
 article blockquote p:last-child{margin-bottom:0}
 article blockquote.quote-warn{padding:16px 20px;color:var(--text);
 background:color-mix(in srgb,var(--strong) 10%,var(--bg));
-border-left:3px solid var(--strong);border-radius:12px}
+border-left:3px solid color-mix(in srgb,var(--strong) 10%,var(--bg));
+border-radius:12px}
 .content-tabs{margin:0 0 18px}
 .content-tab-bar{display:flex;flex-wrap:wrap;gap:2px;
 border-bottom:1px solid var(--border)}
