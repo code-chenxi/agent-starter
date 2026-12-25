@@ -42,4 +42,4 @@
 - [35-request-body-limits 请求体大小限制](35-request-body-limits.md)
 - [36-fastapi-cli FastAPI CLI](36-fastapi-cli.md)
 - [37-editor-support 编辑器支持](37-editor-support.md)
-- [38-ai-development AI 辅助开发](38-ai-development.md)
+- [38-ai-development 使用 AI 开发](38-ai-development.md)

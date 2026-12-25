@@ -115,7 +115,7 @@
 - [ ] 35-request-body-limits 请求体大小限制（https://fastapi.tiangolo.com/advanced/request-body-limits/）
 - [ ] 36-fastapi-cli FastAPI CLI（https://fastapi.tiangolo.com/advanced/fastapi-cli/）
 - [ ] 37-editor-support 编辑器支持（https://fastapi.tiangolo.com/advanced/editor-support/）
-- [ ] 38-ai-development AI 辅助开发（https://fastapi.tiangolo.com/advanced/ai-development/）
+- [ ] 38-ai-development 使用 AI 开发（https://fastapi.tiangolo.com/advanced/ai-development/）
 
 ## 阶段 3：部署
 
