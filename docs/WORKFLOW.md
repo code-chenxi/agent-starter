@@ -51,3 +51,55 @@ type(scope): English title (#Issue)
 - The learner writes code and runs tests locally, then sends changed files to Muse.
 - Muse writes files, reruns the full test suite, creates commits, pushes branches, and opens PRs. Write operations require the learner's approval.
 - Keep keys only in the local `.env` file; never commit them to Git or send them in chat.
+
+## Annotated-Image Specification (fixed 2026-12-25)
+
+Learning documents in this repository follow this specification from
+now on; the blog mirrors it in its own `docs/WORKFLOW.md`.
+
+### Screenshots and UI images: VS Code callout style
+
+- Convert screenshots and UI images to the VS Code official
+  annotation style instead of dropping in a raw screenshot: white
+  margin around the image, blue letter circles (A / B / C …), a blue
+  box around each key element, and a leader line from the circle to a
+  short Chinese explanation.
+- Every annotated image carries a **caption below the image**
+  (Markdown alt text renders as the caption), e.g.
+  `选择技能：空格选中 fastapi，回车确认`.
+- Do **not** put numbered step text above the image
+  (`1. 空格选中…`, `2. 安装目标选…`): the callouts plus the caption
+  already say it, and repeated `1.` numbering renders wrong.
+- Replace long explanatory paragraphs with an annotated image where
+  the content is a screen, a flow, or a terminal state. If there is
+  no source screenshot, generate the annotated image instead of
+  writing a wall of text. Annotated images replace screenshots
+  one-for-one; do not pile up extra images.
+
+### Code annotation diagrams
+
+- Box the exact code fragment with a dashed border (2.5px), a
+  translucent fill of the same color, and bold text in that color.
+  Box only the fragment itself — e.g. only `uv add`, not the
+  following `"fastapi[standard]"`.
+- The legend uses the same colors as the boxes, one same-color pill
+  per fragment, with the full explanation next to it.
+- The diagram card stands alone; the legend sits **outside and below**
+  the card inside a collapsible fold-quote (e.g. titled
+  「这些命令的作用」 or 「这段代码的作用」), never nested inside the
+  card.
+- Window-card style: three-color dots top-left, diagram name
+  top-right, code left-aligned inside a centered box, JetBrains Mono,
+  obvious high-contrast colors.
+
+### Tables
+
+- No redundant title line above a table: the header row already names
+  the columns, so do not repeat them as a caption line
+  (e.g. `终端信息 · 含义 · 下一步` above the same header row).
+
+### Order of work
+
+- Change the workbench (this repository) first and push `dev` so the
+  local preview picks it up; Issue / PR / merge to `main` continue in
+  the background. Sync the blog afterwards with the same content.
