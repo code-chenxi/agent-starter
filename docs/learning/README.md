@@ -19,7 +19,7 @@
 | 阶段 1 教程-用户指南 | [学习计划](stages/stage1/README.md) | 材料已齐，未开始学 | 学习计划 + 00-async + 01–50 同层，标题即 00-tutorial 文档，深学 ⭐ 项 |
 | 阶段 2 高级用户指南 | [学习计划](stages/stage2/README.md) | 材料已齐，未开始学 | advanced 39 节，深学 ⭐ 项 |
 | 阶段 3 部署 | [学习计划](stages/stage3/README.md) | 材料已齐，未开始学 | deployment 9 节 |
-| 阶段 4 配套知识 | [学习计划](stages/stage4/README.md) | 材料已齐，未开始学 | pytest、httpx、SQLite、日志、Docker、LLM 接口、Agent Loop、评估 |
+| 配套知识 | [学习计划](stages/stage4/README.md) | 材料已齐，未开始学 | pytest、httpx、SQLite、日志、Docker、LLM 接口、Agent Loop、评估 |
 
 ## 12 周项目笔记
 
