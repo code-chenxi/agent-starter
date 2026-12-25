@@ -1050,6 +1050,50 @@ def test_mobile_tablet_breakpoints() -> None:
     assert "scheduleApply" in mindmap and "requestAnimationFrame" in mindmap
 
 
+def test_phone_width_fixes() -> None:
+    """375-430px audit: no clipped tabs, links, tables or actions."""
+    from pathlib import Path
+
+    from app.workbench.docs_render import _DOC_CSS
+
+    root = Path(__file__).resolve().parents[1]
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+    header = read("docs/workbench/header.css")
+    styles = read("docs/workbench/styles.css")
+    search_css = read("docs/workbench/search/search.css")
+    mindmap_css = read("docs/workbench/mindmap/mindmap.css")
+    mindmap_js = read("docs/workbench/mindmap/mindmap.js")
+    # 16px form text stops iOS Safari focus auto-zoom, site-wide.
+    assert ".site-header .header-search input{height:44px" in header
+    assert "font-size:16px" in header
+    assert "input,select,textarea{font-size:16px}" in styles
+    assert ".search-box input{height:48px;font-size:16px}" in search_css
+    # Homepage hero actions become a 2-col grid, primary full row;
+    # the progress strip wraps its track onto its own line.
+    assert ".hero-actions{display:grid" in styles
+    assert ".hero-actions .btn--primary{grid-column:1/-1}" in styles
+    assert ".learn-strip .progress-track{flex:1 1 100%" in styles
+    # Index table stacks into rows instead of a 680px scroll box.
+    assert ".result-table{display:block;min-width:0}" in search_css
+    assert ".result-table .col-type{order:4" in search_css
+    # Mindmap: tab bar/canvas sit below the two-row phone header
+    # and the tab bar scrolls instead of clipping its buttons.
+    assert "--mm-header-h" in mindmap_css
+    assert "#tabs{top:var(--mm-header-h)}" in mindmap_css
+    assert "body .site-header{position:fixed" in mindmap_css
+    phone_tabs = mindmap_css.rsplit("@media(max-width:640px)", 1)[1]
+    assert "#tabs{overflow-x:auto" in phone_tabs
+    assert "syncChrome" in mindmap_js
+    assert "getBoundingClientRect" in mindmap_js  # pinch origin
+    assert "pendingNode" in mindmap_js  # drag/pinch from a node
+    # Docs/code: long links wrap, hover-only copy stays visible,
+    # terminal tabs are tappable, tables scroll only as needed.
+    assert "article a{overflow-wrap:anywhere}" in _DOC_CSS
+    assert ".nb-copy{opacity:1" in _DOC_CSS
+    assert ".term-tab{min-height:36px" in _DOC_CSS
+    assert "article table{min-width:100%}" in _DOC_CSS
+
+
 def test_search_keys_reading_time_and_checklist_sync() -> None:
     from pathlib import Path
 

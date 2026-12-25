@@ -1825,7 +1825,7 @@ background:var(--text);color:var(--bg);font-size:12.5px;font-weight:400;
 line-height:1.55;text-align:left;padding:7px 10px;border-radius:8px;
 box-shadow:0 4px 16px rgba(0,0,0,.25);opacity:0;pointer-events:none;
 transition:opacity .15s ease,transform .15s ease;z-index:30}
-article .dfn-tip:hover::after,article .dfn-tip:focus-visible::after{
+article .dfn-tip:hover::after,article .dfn-tip:focus::after{
 opacity:1;transform:translate(-50%,0)}
 article a[href^="http"]:not(.ext-link):not(:has(img))::after,
 article a:has(img.inline-icon)::after,
@@ -2461,6 +2461,49 @@ body.code-list-collapsed .code-expand-btn{display:inline-block}}
 font-size:12.5px;line-height:1.6;color:var(--text);
 background:var(--code-bg);border:1px solid var(--border);
 border-radius:8px;padding:10px 12px}
+/* Phone pass (<=640px), appended last so it wins over the desktop
+   rules above. Long bare-URL link text (80+ in the generated docs)
+   and long path tokens wrap instead of being clipped by
+   overflow-x:clip; hover-only copy buttons stay visible on touch;
+   terminal/content tabs and checklist rows get real tap targets;
+   tables only scroll as wide as their content actually is. */
+article a{overflow-wrap:anywhere}
+article h1,article h2,article h3,article h4,article h5,article h6,
+article p,article li,article blockquote,article summary{
+overflow-wrap:break-word}
+.annot-legend>div>span:last-child{min-width:0;overflow-wrap:anywhere}
+@media (max-width:640px){
+input,select,textarea{font-size:16px}
+article details{padding:10px 14px}
+article details.fold-quote{padding:12px 14px}
+article summary{padding:8px 0}
+article blockquote{padding:10px 14px}
+article blockquote.quote-warn{padding:12px 14px}
+article ul,article ol{padding-left:22px}
+.content-tab{min-height:44px;padding:10px 12px}
+.code-head{grid-template-columns:auto minmax(0,1fr) auto}
+.term-tab{min-height:36px;padding:6px 14px;font-size:13px}
+.term-fast{min-height:36px;padding:6px 12px;top:56px}
+.term-fast.done{top:auto}
+.annot-body{padding:12px 12px 2px}
+.annot-body .code-annot>div:first-child{font-size:12.5px!important}
+.annot-name{overflow-wrap:anywhere}
+.mermaid{padding:10px}
+.img-lightbox{padding:12px}
+article table{min-width:100%}
+article th,article td{padding:8px 10px}
+article td:last-child{min-width:200px}
+.check-label{padding:6px 0;align-items:flex-start}
+.check-box{width:22px;height:22px;transform:translateY(2px)}
+.check-toolbar button{min-height:44px}
+.nb-copy{opacity:1;min-height:40px;padding:6px 12px}
+.nb-run-all{width:44px;height:36px;min-height:36px}
+.code-list-btn{min-height:44px}
+.code-list summary{min-height:40px}
+.code-doc-links a{display:inline-flex;align-items:center;
+min-height:40px}
+.pager a{padding:12px 14px;overflow-wrap:anywhere}
+.side-nav{padding-bottom:calc(32px + env(safe-area-inset-bottom))}}
 """
 
 _DOC_JS = """
