@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>Item {{ id }}</title>
+    <!-- url_for('static', path=...) 按挂载名拼出静态文件地址 -->
+    <link href="{{ url_for('static', path='/styles.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- {{ id }} 取的是 context 字典里 id 的值 -->
+    <h1>Item ID: {{ id }}</h1>
+    <!-- url_for 按路由名+参数生成完整 URL（含协议和主机） -->
+    <a href="{{ url_for('read_item', id=id) }}">指向本页的完整链接</a>
+</body>
+</html>
