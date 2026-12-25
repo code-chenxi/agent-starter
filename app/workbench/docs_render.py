@@ -192,8 +192,9 @@ def _render_terminal(code: str, lang: str = "console") -> str:
     Mac-style header (dots left, language centred, copy right),
     commands type out line by line with a ``PS>`` prompt, the
     ``---> 100%`` line becomes an animated segmented progress bar,
-    ``fast`` skips to the finished state and then turns into
-    ``restart`` to replay (official style).
+    Multi-line blocks get ``fast`` to skip to the finished state,
+    which then turns into ``restart`` to replay (official style);
+    single-line blocks show no such button.
     """
     lines = code.split("\n")
     has_prompt = any(
@@ -235,6 +236,11 @@ def _render_terminal(code: str, lang: str = "console") -> str:
             )
     copy_ps = html.escape("\n".join(commands_ps), quote=True)
     copy_bash = html.escape("\n".join(commands_bash), quote=True)
+    fast_button = (
+        '<button type="button" class="term-fast" aria-label="fast">'
+        'fast <span aria-hidden="true">→</span></button>'
+        if len(rows) > 1 else ""
+    )
     return (
         '<div class="code-block term-block" data-term>'
         '<div class="code-head term-head">'
@@ -249,9 +255,8 @@ def _render_terminal(code: str, lang: str = "console") -> str:
         f'data-copy-ps="{copy_ps}" data-copy-bash="{copy_bash}" '
         'data-i18n="copy">复制</button></span></div>'
         '<pre class="term-pre"><code>' + "\n".join(rows) + "</code></pre>"
-        '<button type="button" class="term-fast" aria-label="fast">'
-        'fast <span aria-hidden="true">→</span></button>'
-        "</div>"
+        + fast_button
+        + "</div>"
     )
 
 
@@ -2133,15 +2138,15 @@ document.querySelectorAll('[data-term]').forEach(function(term){
         ln.querySelector('.term-bar').style.width='100%';
         ln.querySelector('.term-pct').textContent='100%';}
     });
-    btn.classList.add('done');
+    if(btn){btn.classList.add('done');
     btn.innerHTML='restart <span aria-hidden="true">↻</span>';
-    btn.setAttribute('aria-label','restart');
+    btn.setAttribute('aria-label','restart');}
   }
   function play(){
     clearAll();done=false;
-    btn.classList.remove('done');
+    if(btn){btn.classList.remove('done');
     btn.innerHTML='fast <span aria-hidden="true">→</span>';
-    btn.setAttribute('aria-label','fast');
+    btn.setAttribute('aria-label','fast');}
     lines.forEach(function(ln){
       ln.style.visibility='hidden';ln.classList.remove('term-caret');
       if(ln.dataset.kind==='cmd')ln.textContent='';
@@ -2203,7 +2208,7 @@ document.querySelectorAll('[data-term]').forEach(function(term){
       play();
     });
   });
-  btn.addEventListener('click',function(){done?play():finish();});
+  if(btn)btn.addEventListener('click',function(){done?play():finish();});
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
   lines.forEach(function(ln){ln.style.visibility='hidden';});
   new IntersectionObserver(function(es,obs){
