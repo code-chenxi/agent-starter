@@ -1704,6 +1704,7 @@ color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
 background:none}
 .side-nav summary a:hover{color:var(--accent);background:none}
 .side-nav summary a.active{background:none}
+.side-nav a.nav-title{font-weight:600;color:var(--text);padding:5px 8px 5px 26px}
 .nav-overlay{display:none}
 .toc{position:sticky;top:80px;align-self:start;
 max-height:calc(100vh - 104px);overflow:auto;font-size:13px;line-height:1.5;
@@ -3139,11 +3140,13 @@ class _NavNode:
         page: str | None = None,
         children: list["_NavNode"] | None = None,
         title: str | None = None,
+        title_style: bool = False,
     ) -> None:
         self.label = label
         self.title = title or label  # full title, for the tooltip
         self.page = page  # Pages-root-relative path, leaves only
         self.children = children or []
+        self.title_style = title_style  # standalone title, stage-title font
 
     def contains(self, page: str) -> bool:
         return self.page == page or any(
@@ -3202,7 +3205,7 @@ def _build_nav_tree(
         0: "阶段 0 前置基础",
         1: "阶段 1 教程-用户指南",
         2: "阶段 2 高级用户指南",
-        3: "阶段 3 部署",
+        3: "部署",
         4: "阶段 4 配套知识",
     }
     for stage, name in stage_names.items():
@@ -3216,7 +3219,7 @@ def _build_nav_tree(
         # 36-38 are pulled out as their own clickable top-level
         # titles right after the stage 2 group: FastAPI CLI,
         # 编辑器支持, 使用 AI 开发.
-        overview = {1: "00-tutorial.md", 2: "00-advanced.md"}.get(stage)
+        overview = {1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md"}.get(stage)
         standalone = [
             ("36-fastapi-cli.md", "FastAPI CLI"),
             ("37-editor-support.md", "编辑器支持"),
@@ -3258,6 +3261,7 @@ def _build_nav_tree(
                         label,
                         doc_page_relpath(rel),
                         title=titles[path],
+                        title_style=True,
                     ))
             continue
         children = [leaf(base + "README.md", "学习计划")]
@@ -3287,7 +3291,13 @@ def _nav_html(tree: list[_NavNode], current_page: str, up: str) -> str:
     def render(node: _NavNode) -> str:
         if node.page is not None and not node.children:
             active = node.page == current_page
-            cls = ' class="active" aria-current="page"' if active else ""
+            classes = []
+            if node.title_style:
+                classes.append("nav-title")
+            if active:
+                classes.append("active")
+            cls = f' class="{" ".join(classes)}"' if classes else ""
+            cls += ' aria-current="page"' if active else ""
             return (
                 f'<a href="{up}{quote(node.page)}"{cls} '
                 f'title="{html.escape(_plain_marker(node.title), quote=True)}">'

@@ -11,7 +11,7 @@
 - 知道要装 a2wsgi 且旧的 fastapi.middleware.wsgi 已弃用
 - 能验证子路径请求归 WSGI 应用、其余归 FastAPI
 
-您可以挂载 WSGI 应用，正如您在 [子应用 - 挂载](https://fastapi.tiangolo.com/zh/sub-applications/)、[在代理之后](https://fastapi.tiangolo.com/zh/behind-a-proxy/) 中所看到的那样。
+您可以挂载 WSGI 应用，正如您在 [子应用 - 挂载](https://fastapi.tiangolo.com/zh/advanced/sub-applications/)、[在代理之后](https://fastapi.tiangolo.com/zh/advanced/behind-a-proxy/) 中所看到的那样。
 
 为此, 您可以使用 `WSGIMiddleware` 来包装你的 WSGI 应用，如：Flask，Django，等等。
 
@@ -21,7 +21,6 @@
 >
 >
 > 这需要将 `a2wsgi` 添加到你的项目中，例如使用 `uv add a2wsgi`。
->
 
 您需要从 `a2wsgi` 导入 `WSGIMiddleware`。
 
@@ -59,7 +58,6 @@ app.mount("/v1", WSGIMiddleware(flask_app))
 > 建议改用 `a2wsgi` 包，使用方式保持不变。
 >
 > 只要确保已安装 `a2wsgi` 包，并且从 `a2wsgi` 正确导入 `WSGIMiddleware` 即可。
->
 
 ## 检查 { #check-it }
 
