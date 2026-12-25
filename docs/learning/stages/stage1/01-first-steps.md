@@ -115,7 +115,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 你将会看到自动生成的交互式 API 文档（由 [Swagger UI](https://github.com/swagger-api/swagger-ui) 提供）：
 
-![官方示意图](assets/01-first-steps-official-index-01-swagger-ui-simple.png)
+![Swagger UI 交互式文档：GET /items/{item_id}](assets/01-first-steps-official-index-01-swagger-ui-simple.png)
 
 ## 可选的 API 文档 { #alternative-api-docs }
 
@@ -123,7 +123,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 你将会看到可选的自动生成文档 （由 [ReDoc](https://github.com/Redocly/redoc) 提供）：
 
-![官方示意图](assets/01-first-steps-official-index-02-redoc-simple.png)
+![ReDoc 可选文档：GET /items/{item_id}](assets/01-first-steps-official-index-02-redoc-simple.png)
 
 ## OpenAPI { #openapi }
 

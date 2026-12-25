@@ -65,7 +65,7 @@ async def get_items():
 
 访问 `/docs` 时，你会看到有用于请求发送和响应接收数据的**模式**：
 
-![官方示意图](assets/31-generate-clients-official-image01.png)
+![API 文档中的请求与响应模式来自模型声明](assets/31-generate-clients-official-image01.png)
 
 之所以能看到这些模式，是因为它们在应用中用模型声明了。
 
@@ -89,11 +89,11 @@ npx @hey-api/openapi-ts -i http://localhost:8000/openapi.json -o src/client
 
 现在你可以导入并使用客户端代码了。它可能是这样，并且你会发现方法有自动补全：
 
-![官方示意图](assets/31-generate-clients-official-image02.png)
+![生成客户端的方法自动补全与类型提示](assets/31-generate-clients-official-image02.png)
 
 要发送的载荷也会有自动补全：
 
-![官方示意图](assets/31-generate-clients-official-image03.png)
+![要发送的载荷字段 name 与 price 自动补全](assets/31-generate-clients-official-image03.png)
 
 > **提示：提示**
 >
@@ -102,11 +102,11 @@ npx @hey-api/openapi-ts -i http://localhost:8000/openapi.json -o src/client
 
 你发送的数据会有**内联错误**：
 
-![官方示意图](assets/31-generate-clients-official-image04.png)
+![发送数据缺少字段时出现内联错误](assets/31-generate-clients-official-image04.png)
 
 响应对象同样有自动补全：
 
-![官方示意图](assets/31-generate-clients-official-image05.png)
+![响应对象的 message 属性自动补全](assets/31-generate-clients-official-image05.png)
 
 ## 带有标签的 FastAPI 应用 { #fastapi-app-with-tags }
 
@@ -152,7 +152,7 @@ async def create_user(user: User):
 
 这样你就可以在客户端代码中把内容正确地组织和分组：
 
-![官方示意图](assets/31-generate-clients-official-image06.png)
+![按标签拆分的 ItemsService 与 UsersService](assets/31-generate-clients-official-image06.png)
 
 在这个例子中，你会有：
 
@@ -231,7 +231,7 @@ async def create_user(user: User):
 
 现在再次生成客户端，你会看到方法名已经改进：
 
-![官方示意图](assets/31-generate-clients-official-image07.png)
+![自定义操作 ID 后方法名由标签与函数名组成](assets/31-generate-clients-official-image07.png)
 
 如你所见，方法名现在由标签和函数名组成，不再包含 URL 路径和 HTTP 操作的信息。
 
@@ -284,7 +284,7 @@ npx @hey-api/openapi-ts -i ./openapi.json -o src/client
 
 生成新客户端后，你将拥有**简洁的方法名**，并具备**自动补全**、**内联错误**等功能：
 
-![官方示意图](assets/31-generate-clients-official-image08.png)
+![预处理 OpenAPI 后得到简洁的方法名](assets/31-generate-clients-official-image08.png)
 
 ## 优点 { #benefits }
 

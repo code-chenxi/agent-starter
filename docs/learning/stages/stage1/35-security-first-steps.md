@@ -78,7 +78,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 你会看到类似这样的界面：
 
-![官方示意图](assets/35-security-first-steps-official-image01.png)
+![Swagger UI：Authorize 按钮与锁图标](assets/35-security-first-steps-official-image01.png)
 
 > **提示：Authorize 按钮！**
 >
@@ -90,7 +90,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 点击它，会弹出一个授权表单，可输入 `username` 和 `password`（以及其它可选字段）：
 
-![官方示意图](assets/35-security-first-steps-official-image02.png)
+![Swagger UI：OAuth2 授权弹窗](assets/35-security-first-steps-official-image02.png)
 
 > **注意：注意**
 >
@@ -240,7 +240,7 @@ async def read_items(token: Annotated[str, Depends(oauth2_scheme)]):
 
 你已经可以在交互式文档中试试了：
 
-![官方示意图](assets/35-security-first-steps-official-image03.png)
+![Swagger UI：未认证返回 401](assets/35-security-first-steps-official-image03.png)
 
 我们还没有验证令牌是否有效，但这已经是一个良好的开端。
 

@@ -118,37 +118,37 @@ Python 的现代版本支持通过一种叫**“协程”**——使用 `async` 
 
 你和你的恋人一起去快餐店，你排队在后面，收银员从你前面的人接单。😍
 
-![官方示意图](assets/00-async-official-concurrent-burgers-01.png)
+![并发汉堡①：排队等候点单](assets/00-async-official-concurrent-burgers-01.png)
 
 然后轮到你了，你为你的恋人和你选了两个非常豪华的汉堡。🍔🍔
 
-![官方示意图](assets/00-async-official-concurrent-burgers-02.png)
+![并发汉堡②：轮到你点两个汉堡](assets/00-async-official-concurrent-burgers-02.png)
 
 收银员对厨房里的厨师说了一些话，让他们知道他们必须为你准备汉堡（尽管他们目前正在为之前的顾客准备汉堡）。
 
-![官方示意图](assets/00-async-official-concurrent-burgers-03.png)
+![并发汉堡③：收银员通知厨房做餐](assets/00-async-official-concurrent-burgers-03.png)
 
 你付钱了。 💸
 
 收银员给你轮到的号码。
 
-![官方示意图](assets/00-async-official-concurrent-burgers-04.png)
+![并发汉堡④：拿到取餐号](assets/00-async-official-concurrent-burgers-04.png)
 
 当你在等待的时候，你和你的恋人一起去挑选一张桌子，然后你们坐下来聊了很长时间（因为汉堡很豪华，需要一些时间来准备）。
 
 当你和你的恋人坐在桌子旁，等待汉堡的时候，你可以用这段时间来欣赏你的恋人是多么的棒、可爱和聪明✨😍✨。
 
-![官方示意图](assets/00-async-official-concurrent-burgers-05.png)
+![并发汉堡⑤：坐下聊天等叫号](assets/00-async-official-concurrent-burgers-05.png)
 
 在等待中和你的恋人交谈时，你会不时地查看柜台上显示的号码，看看是否已经轮到你了。
 
 然后在某个时刻，终于轮到你了。你去柜台拿汉堡然后回到桌子上。
 
-![官方示意图](assets/00-async-official-concurrent-burgers-06.png)
+![并发汉堡⑥：叫号屏轮到你的号](assets/00-async-official-concurrent-burgers-06.png)
 
 你们享用了汉堡，整个过程都很开心。✨
 
-![官方示意图](assets/00-async-official-concurrent-burgers-07.png)
+![并发汉堡⑦：取餐后享用汉堡](assets/00-async-official-concurrent-burgers-07.png)
 
 > **注意：注意**
 >
@@ -184,35 +184,35 @@ Python 的现代版本支持通过一种叫**“协程”**——使用 `async` 
 
 你之前的每个人都在等待他们的汉堡准备好后才离开柜台，因为 8 名收银员都会在下一份订单前马上准备好汉堡。
 
-![官方示意图](assets/00-async-official-parallel-burgers-01.png)
+![并行汉堡①：多个收银员兼厨师](assets/00-async-official-parallel-burgers-01.png)
 
 然后，终于轮到你了，你为你的恋人和你订购了两个非常精美的汉堡。
 
 你付钱了 💸。
 
-![官方示意图](assets/00-async-official-parallel-burgers-02.png)
+![并行汉堡②：向收银员点单](assets/00-async-official-parallel-burgers-02.png)
 
 收银员去厨房。
 
 你站在柜台前 🕙 等待着，这样就不会有人在你之前抢走你的汉堡，因为没有轮流的号码。
 
-![官方示意图](assets/00-async-official-parallel-burgers-03.png)
+![并行汉堡③：收银员去厨房，你原地等待](assets/00-async-official-parallel-burgers-03.png)
 
 当你和你的恋人忙于不让任何人出现在你面前，并且在它们到来的时候拿走你的汉堡时，你无法关注到你的恋人。😞
 
 这是“同步”的工作，你被迫与收银员/厨师 👨‍🍳“同步”。你必须 🕙 等待，并在收银员/厨师 👨‍🍳 完成汉堡并将它们交给你的确切时刻出现在那儿，否则其他人可能会拿走它们。
 
-![官方示意图](assets/00-async-official-parallel-burgers-04.png)
+![并行汉堡④：厨师做餐，你同步等待](assets/00-async-official-parallel-burgers-04.png)
 
 你经过长时间的等待 🕙，收银员/厨师 👨‍🍳 终于带着汉堡回到了柜台。
 
-![官方示意图](assets/00-async-official-parallel-burgers-05.png)
+![并行汉堡⑤：收银员端汉堡回柜台](assets/00-async-official-parallel-burgers-05.png)
 
 你拿着汉堡，和你的恋人一起上桌。
 
 你们仅仅是吃了它们，就结束了。⏹
 
-![官方示意图](assets/00-async-official-parallel-burgers-06.png)
+![并行汉堡⑥：等待后上桌吃汉堡](assets/00-async-official-parallel-burgers-06.png)
 
 没有太多的交谈或调情，因为大部分时间 🕙 都在柜台前等待。😞
 

@@ -291,7 +291,7 @@ async def read_item(item_id: str):
 ```
 所有这些都会被合并并包含到你的 OpenAPI 中，并显示在 API 文档里：
 
-![官方示意图](assets/06-additional-responses-official-image01.png)
+![附加响应合并进 OpenAPI：200 与 404 同时显示](assets/06-additional-responses-official-image01.png)
 
 ## 组合预定义响应和自定义响应 { #combine-predefined-responses-and-custom-ones }
 
