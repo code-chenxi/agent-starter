@@ -339,7 +339,10 @@ def test_00_tutorial_detail_blocks_are_collapsed_fold_quotes() -> None:
         "docs/learning/stages/stage1/00-tutorial.md"
     ).read_text(encoding="utf-8")
     assert text.startswith("# 教程-用户指南")
-    for title in ("这些命令的作用", "FastAPI 安装选项", "改用 pip"):
+    # 这些命令的作用 is now the annotation diagram legend, folded
+    # by the renderer; the other two stay plain fold-quotes.
+    assert '<div class="code-annot"' in text
+    for title in ("FastAPI 安装选项", "改用 pip"):
         assert f'<details class="fold-quote"><summary>{title}</summary>' in text
     # Never expanded by default, never a plain quote block.
     assert '<details class="fold-quote" open' not in text
