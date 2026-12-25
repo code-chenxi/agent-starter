@@ -1,91 +1,305 @@
-# 生成客户端（清单 阶段2 31-generate-clients）
+# 生成客户端
 
-官方：https://fastapi.tiangolo.com/advanced/generate-clients/
-示例：`examples/stage2/31_generate_clients.py`（本地模拟，未真运行生成器）
+清单：[阶段2 31-generate-clients](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 1. 为什么生成客户端
-手写调用代码的问题：路径、参数、请求体结构全靠人记，接口一改调用方悄悄过期，类型错误运行时才爆。FastAPI 自动生成的 OpenAPI schema 把契约机器可读化，生成器据此产出带类型的客户端：方法签名即接口定义，传错参数编辑器就标红，接口变更重新生成即可发现不兼容。对照 Java：相当于用 OpenAPI Generator 从契约生成 Feign 客户端。
+官方链接：https://fastapi.tiangolo.com/zh/advanced/generate-clients/（MIT 许可）
 
-## 2. 工具与流程
-- Python 客户端：openapi-python-client，生成带 httpx 的类型化客户端。
-- 前端 TS：openapi-typescript（只生成类型）、orval（生成请求函数+类型）等。
-- 通用：OpenAPI Generator 支持多语言。
-流程：启动服务或导出 openapi.json → 生成器读取 → 产出代码包 → 调用方像调本地函数一样调接口。CI 里可加一步：schema 变更时重新生成并跑调用方测试，契约漂移立刻可见。
+## 本节目标
 
-**本机现状**：未装任何生成器。示例导出 schema、打印 operation_id，并手写一个等价迷你客户端（方法名来自 operation_id、入参出参用 Pydantic 模型）演示生成物的形态；没有真运行生成工具。真生成时按提炼版命令装工具跑即可。
+- 能说清生成流程与工具选型
+- 知道 operation_id/响应模型对生成质量的影响
+- 能判断本项目现在该不该引入生成器
 
-## 3. schema 质量决定生成质量
-- **operation_id**：生成方法名。缺省规则拼路径与方法，可能长且重名；显式写 `operation_id="run_agent"` 最稳，或用 FastAPI 的 generate_unique_id_function 统一规则。
-- **响应模型**：写了 response_model 才有出参类型；返回裸 dict 的接口生成出来只能是 Any。
-- **字段描述与示例**：description/examples 会进生成代码注释，调用方看得懂。
-- **错误响应**：用 responses 声明 4xx 结构，生成客户端才能类型化处理错误。
-一句话：生成客户端是把你写接口的认真程度放大给所有调用方看。
+因为 **FastAPI** 基于 **OpenAPI** 规范，它的 API 可以用许多工具都能理解的标准格式来描述。
 
-## 4. 生成代码的管理
-生成物单独放目录/包，标注「自动生成勿手改」；需要定制（鉴权头、重试）通过生成器配置或在外层包一层，不要改生成文件。版本管理：schema 与生成物同仓提交，接口变更的 PR 里能看到客户端 diff，评审更直观。生成器版本也要锁定，避免升级导致全仓 diff 噪音。
+这让你可以轻松生成最新的**文档**、多语言的客户端库（<abbr title="Software Development Kits - 软件开发工具包">**SDKs**</abbr>），以及与代码保持同步的**测试**或**自动化工作流**。
 
-## 5. 与手写客户端的取舍
-接口少、调用方就一两个：手写薄封装够了，生成反而多一层工具链。接口多、多语言调用方、契约频繁变：生成收益明显。本项目现阶段属于前者，先把 operation_id/响应模型规范做好，保留将来生成的选项，不急着引入工具。
+本指南将带你为 FastAPI 后端生成一个 **TypeScript SDK**。
 
-## 6. 联系本项目
-/agent、/health 若将来给前端对接：生成 TS 客户端后，前端调 run_agent 有完整类型提示，字段改名编译期就报错。示例的迷你客户端演示了这种调用手感：`client.run_agent(AgentIn(text="你好"))` 返回 AgentOut 模型。
+### 开源 SDK 生成器 { #open-source-sdk-generators }
 
-## 7. 契约测试的补充
-生成客户端解决「调用方跟不跟得上」，契约测试解决「服务端改没改坏」。两者配合：服务端改接口 → schema diff 可见 → 重新生成 → 调用方测试跑一遍。学习项目做到 schema diff 可见就够，完整流水线是团队规模的事。
+一个功能多样的选择是 [OpenAPI Generator](https://openapi-generator.tech/)，它支持**多种编程语言**，可以根据你的 OpenAPI 规范生成 SDK。
 
-## 8. 常见生成问题
-- 方法名怪/重名：operation_id 没规范。
-- 出参全是 Any：响应模型没写。
-- 生成失败：schema 里有生成器不支持的构造，先在 /docs 确认 schema 本身正常。
-- 生成物与服务端版本不一致：把生成步骤进 CI 而不是靠人记得。
+对于 **TypeScript 客户端**，[Hey API](https://heyapi.dev/) 是为 TypeScript 生态打造的专用方案，提供优化的使用体验。
 
-## 9. operation_id 规范建议
-- 用动词+名词的蛇形命名：run_agent、list_tools、get_task。
-- 全局唯一，改名即破坏调用方，按契约变更管理。
-- 不带路径信息（路径会变，语义不变）。
-- 团队统一风格后可用 generate_unique_id_function 自动生成，减少手写遗漏：
+你还可以在 [OpenAPI.Tools](https://openapi.tools/categories/sdk-generators) 上发现更多 SDK 生成器。
+
+> **提示：提示**
+>
+>
+> FastAPI 会自动生成 **OpenAPI 3.1** 规范，因此你使用的任何工具都必须支持该版本。
+>
+
+### 创建一个 TypeScript SDK { #create-a-typescript-sdk }
+
+先从一个简单的 FastAPI 应用开始：
+
 ```python
-def custom_id(route):
-    return f"{route.tags[0]}-{route.name}" if route.tags else route.name
+from fastapi import FastAPI
+from pydantic import BaseModel
 
-app = FastAPI(generate_unique_id_function=custom_id)
+app = FastAPI()
+
+class Item(BaseModel):
+    name: str
+    price: float
+
+class ResponseMessage(BaseModel):
+    message: str
+
+@app.post("/items/", response_model=ResponseMessage)
+async def create_item(item: Item):
+    return {"message": "item received"}
+
+@app.get("/items/", response_model=list[Item])
+async def get_items():
+    return [
+        {"name": "Plumbus", "price": 3},
+        {"name": "Portal Gun", "price": 9001},
+    ]
 ```
-自动生成也要保证稳定：改 tags/name 等于改方法名，同样是契约变更。
 
-## 10. 错误响应的类型化
-用 responses 参数声明错误结构：
+请注意，这些*路径操作*使用 `Item` 和 `ResponseMessage` 模型来定义它们的请求载荷和响应载荷。
+
+#### API 文档 { #api-docs }
+
+访问 `/docs` 时，你会看到有用于请求发送和响应接收数据的**模式**：
+
+![官方示意图](../assets/31-generate-clients-official-image01.png)
+
+之所以能看到这些模式，是因为它们在应用中用模型声明了。
+
+这些信息会包含在应用的 **OpenAPI 模式** 中，并显示在 API 文档里。
+
+OpenAPI 中包含的这些模型信息就是用于**生成客户端代码**的基础。
+
+#### Hey API { #hey-api }
+
+当我们有了带模型的 FastAPI 应用后，可以使用 Hey API 来生成 TypeScript 客户端。最快的方式是通过 npx。
+
+```sh
+npx @hey-api/openapi-ts -i http://localhost:8000/openapi.json -o src/client
+```
+
+这会在 `./src/client` 生成一个 TypeScript SDK。
+
+你可以在其官网了解如何[安装 `@hey-api/openapi-ts`](https://heyapi.dev/openapi-ts/get-started)，以及阅读[生成结果](https://heyapi.dev/openapi-ts/output)的说明。
+
+#### 使用 SDK { #using-the-sdk }
+
+现在你可以导入并使用客户端代码了。它可能是这样，并且你会发现方法有自动补全：
+
+![官方示意图](../assets/31-generate-clients-official-image02.png)
+
+要发送的载荷也会有自动补全：
+
+![官方示意图](../assets/31-generate-clients-official-image03.png)
+
+> **提示：提示**
+>
+>
+> 请注意 `name` 和 `price` 的自动补全，它们是在 FastAPI 应用中的 `Item` 模型里定义的。
+>
+
+你发送的数据会有**内联错误**：
+
+![官方示意图](../assets/31-generate-clients-official-image04.png)
+
+响应对象同样有自动补全：
+
+![官方示意图](../assets/31-generate-clients-official-image05.png)
+
+### 带有标签的 FastAPI 应用 { #fastapi-app-with-tags }
+
+很多情况下，你的 FastAPI 应用会更大，你可能会用标签来划分不同组的*路径操作*。
+
+例如，你可以有一个 **items** 相关的部分和另一个 **users** 相关的部分，它们可以用标签来分隔：
+
 ```python
-@app.post("/agent", responses={422: {"model": ErrorOut}})
-def run_agent(...): ...
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class Item(BaseModel):
+    name: str
+    price: float
+
+class ResponseMessage(BaseModel):
+    message: str
+
+class User(BaseModel):
+    username: str
+    email: str
+
+@app.post("/items/", response_model=ResponseMessage, tags=["items"])
+async def create_item(item: Item):
+    return {"message": "Item received"}
+
+@app.get("/items/", response_model=list[Item], tags=["items"])
+async def get_items():
+    return [
+        {"name": "Plumbus", "price": 3},
+        {"name": "Portal Gun", "price": 9001},
+    ]
+
+@app.post("/users/", response_model=ResponseMessage, tags=["users"])
+async def create_user(user: User):
+    return {"message": "User received"}
 ```
-生成客户端据此能区分成功与错误类型，调用方不用裸解析 dict。本项目 /agent 的 422 detail 结构若将来对外，先定义 ErrorOut 模型再声明。
 
-## 11. 引入时机判断
-出现以下信号再引入生成器：调用方超过两个、跨语言对接、接口变更频繁且联调事故多。在此之前把 schema 质量做好（operation_id、响应模型、错误声明），引入时就是纯工具操作。
+#### 生成带标签的 TypeScript 客户端 { #generate-a-typescript-client-with-tags }
 
-## 12. 生成物评审要点
-第一次生成后人工审一遍：方法名是否可读、模型字段是否齐全、错误类型是否可用、鉴权怎么注入。审出的问题回到接口定义或生成配置修，不要在生成代码里打补丁。把评审结论写成清单，后续每次重新生成按清单快速核对。
+如果你为使用了标签的 FastAPI 应用生成客户端，通常也会根据标签来拆分客户端代码。
 
-## 13. 手写迷你客户端与生成物的对应
-示例的手写客户端逐项对应生成器产物：
-- 方法名 run_agent ← operation_id。
-- 入参 AgentIn ← 请求体 schema。
-- 出参 AgentOut ← response_model。
-- 内部 httpx/TestClient 调用 ← 生成器的传输层（真生成物用 httpx 打真地址）。
-理解对应关系后，生成物不再是黑盒：出问题时能判断是 schema 没写清、生成配置不对，还是传输层问题。真引入生成器时，先拿示例接口生成一遍与手写版对照，确认形态符合预期再全量生成。
+这样你就可以在客户端代码中把内容正确地组织和分组：
 
-## 14. 记忆句
-schema 是契约，生成器是翻译，翻译质量取决于原文写得清不清楚。
+![官方示意图](../assets/31-generate-clients-official-image06.png)
 
-## 15. 下一步
-给本项目现有接口补 operation_id 与响应模型，为将来生成做准备，成本低、收益在联调时兑现。
+在这个例子中，你会有：
 
-## 常见坑
-- 手改生成代码，下次生成被覆盖还找不到原因。
-- operation_id 随手写，生成方法名难用且改名即破坏调用方。
-- 以为生成了客户端就不用看文档：错误语义、鉴权方式仍要约定。
+* `ItemsService`
+* `UsersService`
 
-## 本章自检
-- [ ] 能说清生成流程与工具选型
-- [ ] 知道 operation_id/响应模型对生成质量的影响
-- [ ] 能判断本项目现在该不该引入生成器
+#### 客户端方法名 { #client-method-names }
+
+现在，像 `createItemItemsPost` 这样的生成方法名看起来不太简洁：
+
+```TypeScript
+ItemsService.createItemItemsPost({name: "Plumbus", price: 5})
+```
+
+...这是因为客户端生成器会使用每个*路径操作*的 OpenAPI 内部**操作 ID（operation ID）**。
+
+OpenAPI 要求每个操作 ID 在所有*路径操作*中都是唯一的，因此 FastAPI 会使用**函数名**、**路径**和**HTTP 方法/操作**来生成操作 ID，因为这样可以确保操作 ID 是唯一的。
+
+接下来我会告诉你如何改进。🤓
+
+### 自定义操作 ID 与更好的方法名 { #custom-operation-ids-and-better-method-names }
+
+你可以**修改**这些操作 ID 的**生成**方式，使之更简单，从而在客户端中得到**更简洁的方法名**。
+
+在这种情况下，你需要用其他方式确保每个操作 ID 依然是**唯一**的。
+
+例如，你可以确保每个*路径操作*都有一个标签，然后基于**标签**和*路径操作***名称**（函数名）来生成操作 ID。
+
+#### 自定义唯一 ID 生成函数 { #custom-generate-unique-id-function }
+
+FastAPI 为每个*路径操作*使用一个**唯一 ID**，它既用于**操作 ID**，也用于请求或响应里任何需要的自定义模型名称。
+
+你可以自定义这个函数。它接收一个 `APIRoute` 并返回一个字符串。
+
+例如，这里使用第一个标签（你很可能只有一个标签）和*路径操作*名称（函数名）。
+
+然后你可以把这个自定义函数通过 `generate_unique_id_function` 参数传给 **FastAPI**：
+
+```python
+from fastapi import FastAPI
+from fastapi.routing import APIRoute
+from pydantic import BaseModel
+
+def custom_generate_unique_id(route: APIRoute):
+    return f"{route.tags[0]}-{route.name}"
+
+app = FastAPI(generate_unique_id_function=custom_generate_unique_id)
+
+class Item(BaseModel):
+    name: str
+    price: float
+
+class ResponseMessage(BaseModel):
+    message: str
+
+class User(BaseModel):
+    username: str
+    email: str
+
+@app.post("/items/", response_model=ResponseMessage, tags=["items"])
+async def create_item(item: Item):
+    return {"message": "Item received"}
+
+@app.get("/items/", response_model=list[Item], tags=["items"])
+async def get_items():
+    return [
+        {"name": "Plumbus", "price": 3},
+        {"name": "Portal Gun", "price": 9001},
+    ]
+
+@app.post("/users/", response_model=ResponseMessage, tags=["users"])
+async def create_user(user: User):
+    return {"message": "User received"}
+```
+
+#### 使用自定义操作 ID 生成 TypeScript 客户端 { #generate-a-typescript-client-with-custom-operation-ids }
+
+现在再次生成客户端，你会看到方法名已经改进：
+
+![官方示意图](../assets/31-generate-clients-official-image07.png)
+
+如你所见，方法名现在由标签和函数名组成，不再包含 URL 路径和 HTTP 操作的信息。
+
+#### 为客户端生成器预处理 OpenAPI 规范 { #preprocess-the-openapi-specification-for-the-client-generator }
+
+生成的代码中仍有一些**重复信息**。
+
+我们已经知道这个方法与 **items** 有关，因为它位于 `ItemsService`（来自标签），但方法名里仍然带有标签名前缀。😕
+
+通常我们仍然希望在 OpenAPI 中保留它，以确保操作 ID 的**唯一性**。
+
+但对于生成的客户端，我们可以在生成之前**修改** OpenAPI 的操作 ID，只是为了让方法名更美观、更**简洁**。
+
+我们可以把 OpenAPI JSON 下载到 `openapi.json` 文件中，然后用如下脚本**移除这个标签前缀**：
+
+```python
+import json
+from pathlib import Path
+
+file_path = Path("./openapi.json")
+openapi_content = json.loads(file_path.read_text())
+
+for path_data in openapi_content["paths"].values():
+    for operation in path_data.values():
+        tag = operation["tags"][0]
+        operation_id = operation["operationId"]
+        to_remove = f"{tag}-"
+        new_operation_id = operation_id[len(to_remove) :]
+        operation["operationId"] = new_operation_id
+
+file_path.write_text(json.dumps(openapi_content))
+```
+
+**Node.js**
+
+```Javascript
+{!> ../../docs_src/generate_clients/tutorial004.js!}
+```
+
+这样，操作 ID 会从 `items-get_items` 之类的名字重命名为 `get_items`，从而让客户端生成器生成更简洁的方法名。
+
+#### 使用预处理后的 OpenAPI 生成 TypeScript 客户端 { #generate-a-typescript-client-with-the-preprocessed-openapi }
+
+因为最终结果现在保存在 `openapi.json` 中，你需要更新输入位置：
+
+```sh
+npx @hey-api/openapi-ts -i ./openapi.json -o src/client
+```
+
+生成新客户端后，你将拥有**简洁的方法名**，并具备**自动补全**、**内联错误**等功能：
+
+![官方示意图](../assets/31-generate-clients-official-image08.png)
+
+### 优点 { #benefits }
+
+使用自动生成的客户端时，你会获得以下内容的**自动补全**：
+
+* 方法。
+* 请求体中的数据、查询参数等。
+* 响应数据。
+
+你还会为所有内容获得**内联错误**。
+
+每当你更新后端代码并**重新生成**前端时，新的*路径操作*会作为方法可用，旧的方法会被移除，其他任何更改都会反映到生成的代码中。🤓
+
+这也意味着如果有任何变更，它会自动**反映**到客户端代码中。而当你**构建**客户端时，如果所用数据存在任何**不匹配**，它会直接报错。
+
+因此，你可以在开发周期的早期就**发现许多错误**，而不必等到错误在生产环境中暴露给最终用户后再去调试问题所在。✨
