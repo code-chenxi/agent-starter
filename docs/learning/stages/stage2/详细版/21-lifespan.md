@@ -1,98 +1,160 @@
-# 生命周期事件 lifespan ⭐（清单 阶段2 21-lifespan）
+# 生命周期事件 lifespan ⭐
 
-官方：https://fastapi.tiangolo.com/advanced/lifespan/
-示例：`examples/stage2/21_lifespan.py`
+清单：[阶段2 21-lifespan](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 1. 为什么需要它
-有些资源的特点是：贵、全局一份、要优雅关闭。例如数据库连接池、httpx.AsyncClient（内部有连接池）、加载到内存的模型、工具注册表。若在每个请求里新建，等于每次重新握手建连；若用模块级全局变量硬建，又没人负责关闭、测试时也难替换。lifespan 就是框架给的「应用级 try/finally」：启动跑一段，运行期让出，关闭再跑一段。
+官方链接：https://fastapi.tiangolo.com/zh/advanced/lifespan/（MIT 许可）
 
-对照 Spring：相当于 `@PostConstruct` + `@PreDestroy`，或 ApplicationRunner 加销毁回调，只是 Python 这边用一个上下文管理器函数表达。
+## 本节目标
 
-## 2. 基本写法
+- 能默写 lifespan 骨架并解释 yield 前后时机
+- 能区分 lifespan 与 yield 依赖的粒度
+- 能说出本项目接真模型时哪些东西进 lifespan、哪些不进
+
+## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
+
+
+
+</details>
+
+使用 `Depends(your_dependency, scope="lifespan")` 可以在启动时创建一次资源，并在请求之间共享它。这就是**生命周期依赖项**。它的值在应用的整个**生命周期**中都可用，从启动一直到关闭。
+
+你可以用 `def` 或 `async def` 编写依赖项。如果资源不需要清理，就用 `return` 返回它。否则，用 `yield` 返回它，并将清理代码放在 `yield` 之后。FastAPI 会在关闭时执行这些清理代码。
+
+一些使用场景包括：
+
+* 数据库连接池。
+* HTTP 客户端。
+* 机器学习模型。
+
+### 在请求之间共享 HTTP 客户端 { #share-an-http-client-across-requests }
+
+假设你希望更新检查器能够读取最新的 FastAPI 版本，也希望用户能查看更新内容。你可以在 `/version` 以 JSON 格式提供版本信息，在 `/release-notes` 以文本格式提供发行说明。两者都需要从 GitHub 获取最新的发行版本。共享一个 HTTP 客户端可以让它们复用已建立的 GitHub 连接。
+
+使用 `uv add httpx2` 安装 HTTP 客户端。将此示例保存为 `main.py`，然后运行 `uv run fastapi dev`。
+
 ```python
-from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request
+from typing import Annotated
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    app.state.llm = FakeLLMClient()   # 启动：建资源
-    yield                              # 运行期：应用在此处理请求
-    await app.state.llm.aclose()       # 关闭：释放资源
+from fastapi import Depends, FastAPI
+from fastapi.responses import PlainTextResponse
+from httpx2 import AsyncClient
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI()
 
-@app.get("/health")
-def health(request: Request):
-    return {"llm_ready": not request.app.state.llm.closed}
+def github_api_url() -> str:
+    return "https://api.github.com"
+
+async def github_client(
+    base_url: Annotated[str, Depends(github_api_url, scope="lifespan")],
+):
+    async with AsyncClient(base_url=base_url) as client:
+        yield client
+
+GitHubDep = Annotated[AsyncClient, Depends(github_client, scope="lifespan")]
+
+async def get_latest_release(github: GitHubDep) -> dict:
+    response = await github.get("/repos/fastapi/fastapi/releases/latest")
+    response.raise_for_status()
+    return response.json()
+
+ReleaseDep = Annotated[dict, Depends(get_latest_release)]
+
+@app.get("/version")
+async def read_version(release: ReleaseDep):
+    return {"version": release["tag_name"]}
+
+@app.get("/release-notes", response_class=PlainTextResponse)
+async def read_release_notes(release: ReleaseDep):
+    return release["body"] or ""
 ```
-要点：函数必须是 async 且被 `@asynccontextmanager` 装饰；`yield` 只能出现一次；yield 前抛异常 = 启动失败，应用不对外服务，这通常正是想要的（配置错、连不上依赖就别假装活着）。
 
-## 3. 资源放哪：app.state
-`app.state` 是框架提供的应用级状态袋。接口里通过 `request.app.state` 取；依赖函数里同样能拿到 Request 再取。相比裸全局变量，好处是：状态跟 app 实例绑定，测试时造一个新 app 就有一份新状态，不互相污染；也方便在测试里预置假资源。
+打开 [`/version`](http://127.0.0.1:8000/version) 查看最新版本，然后打开 [`/release-notes`](http://127.0.0.1:8000/release-notes) 阅读该版本的发行说明。
 
-注意 `app.state` 没有类型检查，属性名写错运行时才爆。讲究一点可以给 state 定义一个类型化容器类再挂上去。
+#### 选择启动时运行的内容 { #choose-what-runs-at-startup }
 
-## 4. 旧写法 on_event 已弃用
-`@app.on_event("startup")` / `"shutdown"` 是老 API，官方已标记弃用。老教程里还常见，看到要能认出来，但新代码不要写。lifespan 还能保证启动/关闭成对出现、共享同一作用域的变量（比如启动时打开的连接，关闭时直接用局部变量关，不必绕道 state）。
+`Depends(github_client, scope="lifespan")` 告诉 FastAPI 在启动时调用一次 `github_client()`。`async with` 代码块打开客户端，`yield` 使其可供请求使用。关闭时，代码块退出并关闭客户端。如果你运行[多个工作进程](https://fastapi.tiangolo.com/zh/.deployment/server-workers/)，每个工作进程都会有自己的客户端。
 
-## 5. 多个资源的顺序
-启动按依赖顺序建（先配置、再连接池、再预热），关闭按逆序释放。把多个 lifespan 逻辑拆成小函数再组合，比一个巨型函数好维护。关闭逻辑要容错：某个资源关失败不应阻止其他资源释放，必要时逐个 try/finally。
+生命周期依赖项本身也可以依赖其他生命周期依赖项。这里，`github_client()` 需要 GitHub API URL，因此它也用 `scope="lifespan"` 声明了 `github_api_url`。FastAPI 会先获取 URL，再将其传给 `github_client()`。
 
-## 6. 联系本项目（⭐ 落地清单）
-本项目当前 `app.py` 是 mock，无外部连接。第 2 周接哆啦小站真模型时：
-1. lifespan 里建 `httpx.AsyncClient(base_url=..., timeout=...)` 挂 `app.state.llm_http`，关闭时 `aclose()`。
-2. `/agent` 改 async，复用这个客户端发请求；超时/重试策略在客户端层统一。
-3. 工具注册表若改成启动时扫描加载，也放 yield 之前，`/health` 里报工具数验证加载成功。
-4. 测试用 `with TestClient(app)` 触发 lifespan；想测「启动失败」就让假客户端构造抛错，断言进 with 时报错。
+两个*路径操作*都通过 `ReleaseDep` 声明了 `get_latest_release()`。这个普通依赖项使用共享客户端，在每次请求时获取发行版本，因此无需重启应用就能看到新发布的版本。
 
-## 7. 与 yield 依赖的区别
-阶段1 33 的 yield 依赖是「每个请求」级：请求进来建、响应后释放（如数据库 session）。lifespan 是「整个应用」级：进程活多久它活多久。判断标准：资源是请求独占还是全局共享。连接池本身放 lifespan，每请求从池里借 session 放 yield 依赖，两者配合。
+要使用已知的发行版本测试这两个路由，请参阅[测试生命周期依赖项](https://fastapi.tiangolo.com/zh/testing-lifespan/)。
 
-## 8. 启动里能做与不能做的事
-能做：读配置并校验、建连接池、预热缓存、加载工具注册表、探活依赖（连不上就启动失败）。不能做：长时间同步阻塞（启动超时且事件循环被堵，健康检查都回不了）；依赖「第一个请求才知道」的信息；无限重试连数据库导致进程假死——重试要有上限和退避，超了就抛错让编排系统重启/告警。
+#### 为整个应用运行依赖项 { #run-a-dependency-for-the-whole-application }
 
-## 9. 多 worker 时的重复执行
-uvicorn 多 worker = 多进程，每个进程各跑一份 lifespan。连接池、缓存每进程一份是正常的（总量 = 单进程配置 × worker 数，算数据库连接上限时别忘乘）。但「全局只能跑一次」的活（如定时任务、迁移）不能无脑放 lifespan，否则每个 worker 都跑一份互相打架，这类活要单独进程或加分布式锁。
+有时，即使没有端点需要某个任务的返回值，你也希望在启动时运行它。例如，[SQL 教程](https://fastapi.tiangolo.com/zh/.tutorial/sql-databases/#create-database-tables-on-startup)将创建表的函数注册为应用级依赖项。
 
-## 10. 关闭的优雅程度
-进程收到 SIGTERM 后，服务器先停接新请求、等存量请求结束，再跑 lifespan 关闭段。关闭段里释放资源要快且容错：逐个 try/finally 关，某个关失败不挡其他的；也不要在关闭段里再发新请求依赖外部服务。容器编排给的宽限期有限，关闭逻辑拖太久会被 SIGKILL 强杀，等于没关。
+```Python
+app = FastAPI(dependencies=[Depends(create_db_and_tables, scope="lifespan")])
+```
 
-## 11. 完整落地示例（本项目形态）
+FastAPI 会在处理请求之前创建表。如果该任务也需要清理，它可以像 `github_client()` 一样使用 `yield`。
+
+访问数据库时，你可以在请求之间共享引擎或连接池。为每个请求提供独立的[数据库会话](https://fastapi.tiangolo.com/zh/.tutorial/sql-databases/#create-a-session-dependency)，以便它提交或回滚自己的事务。
+
+### 包含的路由器和挂载的应用 { #included-routers-and-mounted-applications }
+
+通过 `app.include_router()` 添加的路由属于主应用。即使其中只有一个路由使用了某个生命周期依赖项，FastAPI 也会在应用启动时初始化它。
+
+[挂载的子应用](https://fastapi.tiangolo.com/zh/sub-applications/)有自己的生命周期。启动主应用只会运行主应用的生命周期。
+
+### 使用生命周期上下文管理器 { #use-a-lifespan-context-manager }
+
+对于 FastAPI 中的启动和关闭逻辑，建议使用上文介绍的[生命周期依赖项](#share-an-http-client-across-requests)。它们让你的*路径操作*和其他依赖项能够通过 `Depends()` 使用启动时创建的资源。
+
+FastAPI 也支持 Starlette 的底层生命周期接口。如果你已有生命周期处理函数，或者某个库提供了这样的函数，可以将该函数直接传给 `FastAPI(lifespan=...)`。在下面的示例中，`@asynccontextmanager` 允许你将处理函数编写为带有 `yield` 的异步函数。
+
 ```python
-import httpx
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request
+
+from fastapi import FastAPI
+
+def fake_answer_to_everything_ml_model(x: float):
+    return x * 42
+
+ml_models = {}
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    settings = get_settings()  # 27 节：配置先行，错了启动就爆
-    app.state.llm_http = httpx.AsyncClient(
-        base_url=settings.base_url,
-        timeout=settings.timeout_seconds,
-        headers={"Authorization": f"Bearer {settings.api_key}"},
-    )
-    app.state.tools = load_tools()      # 工具注册表启动加载
+    # Load the ML model
+    ml_models["answer_to_everything"] = fake_answer_to_everything_ml_model
     yield
-    await app.state.llm_http.aclose()   # 关闭释放连接池
+    # Clean up the ML models and release the resources
+    ml_models.clear()
 
 app = FastAPI(lifespan=lifespan)
 
-@app.get("/health")
-def health(request: Request):
-    return {"tools": sorted(request.app.state.tools)}
+@app.get("/predict")
+async def predict(x: float):
+    result = ml_models["answer_to_everything"](https://fastapi.tiangolo.com/zh/x)
+    return {"result": result}
 ```
-注意密钥只进客户端默认头，不打印、不进 /health 响应。mock 模式下可让 get_settings 返回 mock 配置，lifespan 建一个不真连的假客户端，接口代码不用分支。
 
-## 12. 排查顺序
-接口报 state 无属性 → 先查测试/启动方式有没有触发 lifespan；启动卡住 → 查 yield 前有没有同步阻塞或无限重试；关闭报错 → 查释放顺序和重复关闭；多 worker 连接数超限 → 算单进程池大小乘 worker 数。
+在这个示例中，`yield` 之前的代码使模型可供 `/predict` 使用。`yield` 之后的代码会在应用关闭时清理模型。
 
-## 常见坑
-- 测试裸用 TestClient 不进 with，lifespan 没跑，接口取 state 属性报 AttributeError（示例专门演示）。
-- 在 yield 之前做长时间阻塞同步操作，启动卡住且事件循环被堵。
-- 关闭逻辑里再发请求/写日志依赖已关的资源，顺序搞反。
-- 把每请求独占的东西（如当前用户）塞 app.state，并发下互相覆盖。
+要将此示例转换为生命周期依赖项，请移除 `@asynccontextmanager` 和未使用的 `app` 参数。然后将该函数注册为[应用级依赖项](#run-a-dependency-for-the-whole-application)。
+
+### 备选事件方式（已弃用） { #alternative-events-deprecated }
+
+`@app.on_event("startup")` 和 `@app.on_event("shutdown")` 装饰器已弃用。要将两个事件处理函数中的初始化和清理逻辑迁移到一个生命周期依赖项中，请将初始化代码放在 `yield` 之前，清理代码放在它之后。如果你向 `FastAPI()` 传入 `lifespan` 处理函数，FastAPI 会跳过已弃用的事件处理函数。
+
+### 技术细节 { #technical-details }
+
+应用的启动和关闭是 [ASGI 生命周期协议](https://asgi.readthedocs.io/en/latest/specs/lifespan.html)的一部分。你还可以进一步了解 [Starlette 中的生命周期处理函数](https://starlette.dev/lifespan/)。
+
+## 动手任务
+
+1. 按官方示例在 Windows 上把本节代码跑起来，在 /docs 或浏览器里验证本节行为。
+2. 改一处本节核心代码，先预测结果再刷新验证；对照示例 `examples/stage2/` 同编号文件。
+
+## 总结
+
+**应用启动时建一次、关闭时释放一次的资源（连接池、模型客户端、缓存），放在 lifespan 里，不要每次请求重建。**
 
 ## 本章自检
+
 - [ ] 能默写 lifespan 骨架并解释 yield 前后时机
 - [ ] 能区分 lifespan 与 yield 依赖的粒度
 - [ ] 能说出本项目接真模型时哪些东西进 lifespan、哪些不进
