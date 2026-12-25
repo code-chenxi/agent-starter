@@ -1411,7 +1411,7 @@ border-radius:3px;overflow:hidden;background:#2a2a32}
 -webkit-mask:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 12px);
 mask:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 12px)}
 .term-pct{min-width:3.2em;text-align:right;color:#a1a1aa}
-.term-fast{position:absolute;right:10px;top:46px;z-index:2;font:inherit;
+.term-fast{position:absolute;right:10px;top:64px;z-index:2;font:inherit;
 font-size:12.5px;color:#a1a1aa;background:#2a2a32;
 border:1px solid #4b4b55;border-radius:7px;padding:2px 10px;cursor:pointer}
 .term-fast:hover{color:#fff}
