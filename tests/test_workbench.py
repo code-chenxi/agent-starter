@@ -425,6 +425,42 @@ def test_console_progress_block_renders_interactive_terminal() -> None:
     assert "restart" in _DOC_JS
 
 
+def test_platform_specific_terminal_commands_are_not_converted() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _Renderer
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    bash = renderer.render(
+        "```console\n"
+        "$ curl -LsSf https://astral.sh/uv/install.sh | sh\n"
+        "```\n\n"
+        "```console\n"
+        "$ wget -qO- https://astral.sh/uv/install.sh | sh\n"
+        "```\n"
+    )
+    assert bash.count('<span class="code-lang">bash</span>') == 2
+    assert "term-tab" not in bash
+    assert "install.ps1" not in bash
+    assert "PS&gt; irm" not in bash and "PS> irm" not in bash
+    assert "$ curl -LsSf https://astral.sh/uv/install.sh | sh" in bash
+    assert "$ wget -qO- https://astral.sh/uv/install.sh | sh" in bash
+
+    powershell = renderer.render(
+        "```pwsh-session\n"
+        'PS> powershell -ExecutionPolicy ByPass -c '
+        '"irm https://astral.sh/uv/install.ps1 | iex"\n'
+        "```\n"
+    )
+    assert '<span class="code-lang">powershell</span>' in powershell
+    assert "term-tab" not in powershell
+    assert "install.sh" not in powershell
+
+    generic = renderer.render("```console\n$ uv self update\n```\n")
+    assert 'class="term-tab active" data-shell="ps"' in generic
+    assert 'data-shell="bash"' in generic
+
+
 def test_single_line_terminal_has_no_fast_or_restart_button() -> None:
     from pathlib import Path
 

@@ -57,7 +57,7 @@ _PLAIN_LANGS = {"", "text", "plain", "txt", "output"}
 # Shell-family blocks need token reclassification (see below).
 _SHELL_LANGS = {
     "bash", "sh", "shell", "zsh", "ksh", "terminal", "console",
-    "shell-session", "powershell", "ps1", "pwsh", "posh",
+    "shell-session", "powershell", "ps1", "pwsh", "pwsh-session", "posh",
     "cmd", "bat", "batch", "dosbatch", "winbatch",
 }
 # Prefix commands after which the next word is still a command name.
@@ -186,20 +186,57 @@ def _to_powershell(cmd: str) -> str:
     return cmd
 
 
+_BASH_ONLY_RE = re.compile(
+    r"astral\.sh/uv/(?:[\w.]+/)?install\.sh"
+    r"|\b(?:curl|wget)\b[^\n]*\|\s*(?:sh|bash|less)\b"
+    r"|^\s*(?:brew|sudo\s+port|apt(?:-get)?|yum|dnf|pacman)\b"
+    r"|(?:^|\s)(?:>>?|source|\.)\s+~/"
+    r"|^\s*rm\s+~/"
+    r"|\.bashrc|\.zshrc|generate-shell-completion\s+(?:bash|zsh|fish|elvish)\b",
+    re.M,
+)
+_POWERSHELL_ONLY_RE = re.compile(
+    r"astral\.sh/uv/(?:[\w.]+/)?install\.ps1"
+    r"|\birm\b[^\n]*\|\s*(?:iex|more)\b"
+    r"|^\s*(?:winget|scoop)\b"
+    r"|\$PROFILE\b|generate-shell-completion\s+powershell\b"
+    r"|\$HOME\\[^\n]*\.exe\b",
+    re.M,
+)
+
+
+def _terminal_shell(code: str, lang: str) -> str | None:
+    """Return the only valid shell, or None for convertible commands.
+
+    Platform-specific official commands must stay verbatim under their
+    own shell. Generic commands (uv/pip/cargo, Test-Path, exports)
+    keep the PowerShell/Bash tabs.
+    """
+    bash_only = bool(_BASH_ONLY_RE.search(code))
+    powershell_only = bool(_POWERSHELL_ONLY_RE.search(code))
+    if bash_only != powershell_only:
+        return "bash" if bash_only else "ps"
+    if bash_only and powershell_only:
+        return "bash" if lang in ("bash", "sh", "zsh", "ksh") else "ps"
+    return None
+
+
 def _render_terminal(code: str, lang: str = "console") -> str:
-    """Interactive PowerShell terminal for shell/console blocks.
+    """Interactive terminal for shell/console blocks.
 
     Mac-style header (dots left, language centred, copy right),
-    commands type out line by line with a ``PS>`` prompt, the
-    ``---> 100%`` line becomes an animated segmented progress bar,
-    Multi-line blocks get ``fast`` to skip to the finished state,
-    which then turns into ``restart`` to replay (official style);
-    single-line blocks show no such button.
+    commands type out line by line, the ``---> 100%`` line becomes
+    an animated segmented progress bar. Multi-line blocks get
+    ``fast`` to skip to the finished state, which then turns into
+    ``restart`` to replay (official style); single-line blocks show
+    no such button. Platform-specific commands are shown verbatim
+    under one shell label; only generic commands get tabs.
     """
     lines = code.split("\n")
     has_prompt = any(
         ln.startswith(("$ ", "PS> ")) for ln in lines
     )
+    only_shell = _terminal_shell(code, lang.lower())
     rows = []
     commands_ps = []
     commands_bash = []
@@ -216,13 +253,22 @@ def _render_terminal(code: str, lang: str = "console") -> str:
             cmd = line[2:] if line.startswith("$ ") else (
                 line[4:] if line.startswith("PS> ") else line
             )
-            cmd_ps = _to_powershell(cmd)
-            cmd_bash = _to_bash(cmd)
+            if only_shell == "bash":
+                cmd_ps = cmd_bash = cmd
+            elif only_shell == "ps":
+                cmd_ps = cmd_bash = cmd
+            else:
+                cmd_ps = _to_powershell(cmd)
+                cmd_bash = _to_bash(cmd)
             commands_ps.append(cmd_ps)
             commands_bash.append(cmd_bash)
+            initial = (
+                "$ " + cmd_bash if only_shell == "bash"
+                else "PS> " + cmd_ps
+            )
             rows.append(
                 '<span class="term-line" data-kind="cmd" data-text="'
-                + html.escape("PS> " + cmd_ps, quote=True)
+                + html.escape(initial, quote=True)
                 + '" data-text-ps="'
                 + html.escape("PS> " + cmd_ps, quote=True)
                 + '" data-text-bash="'
@@ -236,22 +282,30 @@ def _render_terminal(code: str, lang: str = "console") -> str:
             )
     copy_ps = html.escape("\n".join(commands_ps), quote=True)
     copy_bash = html.escape("\n".join(commands_bash), quote=True)
+    copy_initial = copy_bash if only_shell == "bash" else copy_ps
     fast_button = (
         '<button type="button" class="term-fast" aria-label="fast">'
         'fast <span aria-hidden="true">→</span></button>'
         if len(rows) > 1 else ""
     )
+    if only_shell:
+        label = "bash" if only_shell == "bash" else "powershell"
+        shell_control = f'<span class="code-lang">{label}</span>'
+    else:
+        shell_control = (
+            '<span class="term-tabs" role="tablist">'
+            '<button type="button" class="term-tab active" data-shell="ps" '
+            'role="tab" aria-selected="true">powershell</button>'
+            '<button type="button" class="term-tab" data-shell="bash" '
+            'role="tab" aria-selected="false">bash</button></span>'
+        )
     return (
         '<div class="code-block term-block" data-term>'
         '<div class="code-head term-head">'
         '<span class="term-dots"><i></i><i></i><i></i></span>'
-        '<span class="term-tabs" role="tablist">'
-        '<button type="button" class="term-tab active" data-shell="ps" '
-        'role="tab" aria-selected="true">powershell</button>'
-        '<button type="button" class="term-tab" data-shell="bash" '
-        'role="tab" aria-selected="false">bash</button></span>'
-        '<span class="code-actions">'
-        f'<button type="button" class="code-copy" data-copy="{copy_ps}" '
+        + shell_control
+        + '<span class="code-actions">'
+        f'<button type="button" class="code-copy" data-copy="{copy_initial}" '
         f'data-copy-ps="{copy_ps}" data-copy-bash="{copy_bash}" '
         'data-i18n="copy">复制</button></span></div>'
         '<pre class="term-pre"><code>' + "\n".join(rows) + "</code></pre>"
