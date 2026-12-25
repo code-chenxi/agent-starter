@@ -792,6 +792,13 @@ class _Renderer:
         )
 
     def render(self, text: str, in_tab: bool = False) -> str:
+        # Official admonitions arrive as **提示：提示**; keep one label.
+        # Titled variants like **注意：技术细节** stay untouched.
+        text = re.sub(
+            r"(?m)^(\s*(?:>\s*)?)\*\*(提示|注意|警告|危险)：\2\*\*",
+            r"\1**\2**",
+            text,
+        )
         lines = text.replace("\r\n", "\n").split("\n")
         blocks: list[str] = []
         i = 0
