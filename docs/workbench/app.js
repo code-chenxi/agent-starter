@@ -17,7 +17,7 @@
       todayPydName:"Pydantic 基础（0.14）",todayPydDesc:"文档 19 · BaseModel 声明即校验",
       todayAsyncName:"async/await（0.8）",todayAsyncDesc:"文档 13 · 协程与事件循环",
       entryMindmapDesc:"阶段 0–4 全清单，点开每项看子知识点",entryChecklist:"FastAPI 学习清单",
-      entryChecklistDesc:"唯一进度记录，学完一项勾一项",entryCurrent:"当前学习",entryCurrentDesc:"从阶段 1 开始，先补三块前置",entryNext:"下一步",statItems:"清单项",statSub:"子知识点",statMust:"必学",prereqDec:"装饰器 0.4 · 文档 09",prereqPyd:"Pydantic 0.14 · 文档 19",prereqAsync:"async/await 0.8 · 文档 13",prereqDone:"已勾选",prereqTodo:"待学习",entryStage1:"阶段 1 · 官方教程",entryCurrentNote:"每块看详细版、跑配套示例、做章末自检；三块勾完再进阶段 1。",
+      entryChecklistDesc:"唯一进度记录，学完一项勾一项",entryCurrent:"当前学习",entryCurrentDesc:"从阶段 1 开始，先补三块前置",entryNext:"下一步",statItems:"清单项",statSub:"子知识点",statMust:"必学",prereqDec:"装饰器 0.4 · 文档 09",prereqPyd:"Pydantic 0.14 · 文档 19",prereqAsync:"async/await 0.8 · 文档 13",prereqDone:"已勾选",prereqTodo:"待学习",entryStage1:"阶段 1 · 官方教程",entryCurrentNote:"每块看01-学习版、跑配套示例、做章末自检；三块勾完再进阶段 1。",
       weeksBoard:"项目看板",status:"状态",allWeeks:"全部周",completed:"已完成",
       inProgress:"进行中",pending:"待开始",noMatch:"没有符合筛选的周。",
       showing:"显示 {a} / {b} 周",searchNone:"没有找到，换个关键词试试",

@@ -10,20 +10,6 @@
 - 会用 yield + AsyncIterable 写 JSON Lines 流
 - 知道中途出错与客户端断开怎么处理
 
-## 核心要点速览
-
-<details><summary>点击展开核心要点速览</summary>
-
-- **yield 即流式**：路由函数里用 `yield` 逐个产出条目，FastAPI 自动组装成流式响应；函数因此成为生成器（async 版是异步生成器）。
-- **返回注解写 AsyncIterable[模型]**：`async def stream() -> AsyncIterable[Chunk]`，FastAPI 按模型校验、过滤、序列化每个条目，并写进 OpenAPI 文档。
-- **一行一个 JSON**：响应体每行一个独立 JSON 对象，行与行用换行分隔。客户端按行切分、逐行 `json.loads`，不用等完整响应。
-- **同步版用 Iterable**：普通 `def` 路由 yield 时注解写 `Iterable[Chunk]`，FastAPI 放线程池跑，不阻塞事件循环。
-- **不写注解也能流**：省略返回注解时走 `jsonable_encoder` 转换，但失去校验与文档，性能也差些——新代码把注解写上。
-- **状态码在首块前定死**：流一旦开始发送，HTTP 状态码和响应头已发出，中途出错不能改成 500，只能在流里发错误条目或直接断开。
-- **适合机器消费**：JSON Lines 是给程序读的（httpx、fetch 流式读取）；浏览器原生 EventSource 读的是下一节的 SSE 格式。
-
-</details>
-
 当你想以“流”的方式发送一系列数据时，可以使用 JSON Lines。
 
 > **注意：注意**
@@ -282,59 +268,6 @@ def stream_items_no_async_no_annotation():
 
 FastAPI 还对 Server-Sent Events（SSE）提供一等支持，它们与此非常相似，但有一些额外细节。你可以在下一章了解更多：[服务器发送事件（SSE）](https://fastapi.tiangolo.com/zh/tutorial/server-sent-events/)。🤓
 
-## 标注图
-
-<div class="code-annot" style="margin:0 0 18px;text-align:center">
-<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
-@app.post(&quot;/agent/stream&quot;)<br>
-async def stream_agent(req: AgentRequest) -&gt; <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">AsyncIterable[Chunk]</span>:<br>
-&nbsp;&nbsp;&nbsp;&nbsp;async for chunk in run_agent(req):<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">yield Chunk(text=chunk)</span><br>
-# 每行一个 JSON: <span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">{&quot;text&quot;: &quot;...&quot;}\n</span>
-</div>
-<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">AsyncIterable 注解</b>：官方：返回类型标异步可迭代，框架逐条序列化成一行 JSON</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">yield 逐条推</b>：生成一条推一条，客户端不用等全部完成</span></div>
-<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">JSON Lines</b>：每行一个完整 JSON 对象，换行分隔，客户端逐行解析</span></div>
-</div>
-</div>
-
-## 一问一答
-
-**问**：yield 路由为什么状态码改不了？
-
-<details><summary>看答案</summary>
-首块发出时响应头与状态码已经送出。
-</details>
-
-**问**：客户端断开时服务端要注意什么？
-
-<details><summary>看答案</summary>
-取消上游模型流，避免继续生成烧 token。
-</details>
-
-**问**：流式变一次性返回先查什么？
-
-<details><summary>看答案</summary>
-中间件与反向代理的响应缓冲。
-</details>
-
-## 项目对照（agent-starter）
-
-agent-starter 流式落地方案：新增 `POST /agent/stream`，事件模型统一为带 `type` 字段的联合类型——`text`（文本片段）、
-`tool_call`（工具名与参数）、`tool_result`（执行结果）、`done`（含 token 用量）、`error`（失败原因）。mock 阶段先用假分片验证前端打字机效果，接真实模型时把上游流式接口的 chunk 转成本地事件模型，接口形状不变。落库（41 节）在流结束时一次性存完整回复，断开则存已产出部分并标记中断。
-
-## 动手任务
-
-1. 在 Windows 上按官方示例把代码抄进 `main.py`，`fastapi dev main.py` 跑起来，在 /docs 里试一次本节接口。
-2. 改一处本节核心代码（参数名/类型/默认值任选），先预测返回或报错，再刷新验证。
-
 ## 总结
 
 一句话：**yield + AsyncIterable 就是 JSON Lines 流式**。逐条推送结构化数据，Agent 打字机效果靠它。
-
-## 本章自检
-
-- [ ] 能说清 Agent 为什么必须流式输出
-- [ ] 会用 yield + AsyncIterable 写 JSON Lines 流
-- [ ] 知道中途出错与客户端断开怎么处理

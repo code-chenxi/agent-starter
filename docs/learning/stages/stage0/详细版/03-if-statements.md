@@ -1,6 +1,6 @@
-# 阶段 0-03 详细版：if 语句（清单 0.1）
+# 阶段 0-03 01-学习版：if 语句（清单 0.1）
 
-参考结构：《Python 编程：从入门到实践（第三版）》第 5 章。提炼版见 `../提炼版/03-if-statements.md`。配套代码：`examples/stage0/03_if_statements.py`。讲解与例子均为自写。
+参考结构：《Python 编程：从入门到实践（第三版）》第 5 章。02-复习版见 `../提炼版/03-if-statements.md`。配套代码：`examples/stage0/03_if_statements.py`。讲解与例子均为自写。
 
 ## 条件测试
 
