@@ -145,3 +145,44 @@ border-color:var(--ink);font-weight:700}
 .result-table .result-title{max-width:240px}
 .pager-controls button{min-height:40px;min-width:40px}
 .pager-size select{height:40px}}
+
+/* Phone pass (<=640px): the 680px admin table becomes stacked
+   rows (title + open on line one, type/stage/required as meta on
+   line two) instead of forcing a horizontal scroll that hides
+   the action column off-screen. */
+@media(max-width:640px){
+.page-tabs{margin-top:18px}
+.page-tab{min-height:44px;padding:9px 18px}
+.search-box input{height:48px;font-size:16px}
+.filters{gap:6px}
+.must-toggle{min-height:40px;padding:4px 2px}
+.table-wrap{overflow-x:visible}
+.result-table{display:block;min-width:0}
+.result-table thead{display:none}
+.result-table tbody{display:block}
+.result-table tbody tr.result-row{display:flex;flex-wrap:wrap;
+align-items:center;column-gap:8px;padding:8px 10px;
+border-bottom:1px solid var(--line)}
+.result-table tbody tr.result-row td{display:block;width:auto;
+border-bottom:none;padding:2px 0}
+.result-table .col-expand{order:1;flex:none;padding-right:0}
+.result-table .col-title{order:2;flex:1 1 0;min-width:0}
+.result-table .col-action{order:3;flex:none}
+.result-table .col-type{order:4;margin-left:44px}
+.result-table .col-stage{order:5}
+.result-table .col-must{order:6}
+.result-table .result-title{max-width:none;white-space:normal;
+overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+line-height:1.45}
+.row-expand{width:36px;height:40px}
+.result-table .result-open{display:inline-flex;align-items:center;
+min-height:40px;padding:6px 8px}
+.result-table tbody tr.result-detail-row,
+.result-table tbody tr:not(.result-row):not(.result-detail-row){
+display:block}
+.result-detail-row td{display:block;padding:10px 14px 12px}
+.table-empty{display:block}
+.pager{gap:10px}
+.pager-total{flex:1 1 100%}
+.pager-size select{height:44px;font-size:16px}
+.pager-controls button{min-height:44px;min-width:44px}}

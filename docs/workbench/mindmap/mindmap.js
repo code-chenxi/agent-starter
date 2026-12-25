@@ -41,7 +41,7 @@ if(located===n)el.classList.add('located');
 el.innerHTML=(n.color?`<span class="dot" style="background:${n.color}"></span>`:'')+
 `<span class="label">${n.label.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`+(n.star?'<span class="req-badge">'+MM[mlang].required+'</span>':'')+(n.done?'<span class="done">已学</span>':'')+
 (n.children?`<span class="toggle">${n.open?'−':'+'}</span>`:'');
-el.onclick=()=>{if(n.children)n.open=!n.open;select(n)};
+el.onclick=()=>{if(Date.now()<suppressClick)return;if(n.children)n.open=!n.open;select(n)};
 nodesEl.appendChild(el)}
 apply()}
 function select(n){selected=n;document.getElementById('panel').style.display='block';
@@ -84,26 +84,41 @@ view.k=Math.max(.62,Math.min(1.3,(w-64)/contentW));
 view.x=contentW*view.k<=w-32?(w-contentW*view.k)/2:16;
 view.y=h/2-ROOT.y*view.k;apply()}
 let drag=null;const pointers=new Map();let pinch=null;
-canvas.onpointerdown=e=>{if(e.target.closest('.node')&&pointers.size===0)return;
+let pendingNode=null,suppressClick=0;
+const canvasOrigin=()=>{const r=canvas.getBoundingClientRect();
+return{x:r.left,y:r.top}};
+canvas.onpointerdown=e=>{
 pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-canvas.setPointerCapture(e.pointerId);
 if(pointers.size===2){const[a,b]=[...pointers.values()];
+const o=canvasOrigin();
 pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k,
-cx:(a.x+b.x)/2,cy:(a.y+b.y)/2-104,vx:view.x,vy:view.y};drag=null;return}
+cx:(a.x+b.x)/2-o.x,cy:(a.y+b.y)/2-o.y,vx:view.x,vy:view.y};
+drag=null;pendingNode=null;suppressClick=Date.now()+500;return}
+if(e.target.closest('.node')){
+pendingNode={id:e.pointerId,x:e.clientX,y:e.clientY};return}
+canvas.setPointerCapture(e.pointerId);
 drag={x:e.clientX-view.x,y:e.clientY-view.y};canvas.classList.add('dragging')};
 canvas.onpointermove=e=>{if(pointers.has(e.pointerId))
 pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
 if(pinch&&pointers.size===2){const[a,b]=[...pointers.values()];
+suppressClick=Date.now()+500;
 const nk=Math.min(2.2,Math.max(.12,pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));
 view.x=pinch.cx-(pinch.cx-pinch.vx)*(nk/pinch.k);
 view.y=pinch.cy-(pinch.cy-pinch.vy)*(nk/pinch.k);view.k=nk;scheduleApply();return}
-if(drag){view.x=e.clientX-drag.x;view.y=e.clientY-drag.y;apply()}};
+if(pendingNode&&e.pointerId===pendingNode.id&&
+Math.hypot(e.clientX-pendingNode.x,e.clientY-pendingNode.y)>8){
+drag={x:e.clientX-view.x,y:e.clientY-view.y};pendingNode=null;
+suppressClick=Date.now()+500;canvas.classList.add('dragging')}
+if(drag){suppressClick=Date.now()+500;
+view.x=e.clientX-drag.x;view.y=e.clientY-drag.y;apply()}};
 const endPointer=e=>{pointers.delete(e.pointerId);
 if(pointers.size<2)pinch=null;
-if(pointers.size===0){drag=null;canvas.classList.remove('dragging')}};
+if(pointers.size===0){drag=null;pendingNode=null;
+canvas.classList.remove('dragging')}};
 canvas.onpointerup=endPointer;canvas.onpointercancel=endPointer;
 canvas.onwheel=e=>{e.preventDefault();const f=e.deltaY<0?1.1:0.9;const nk=Math.min(2.2,Math.max(.12,view.k*f));
-const cy=e.clientY-104;view.x=e.clientX-(e.clientX-view.x)*(nk/view.k);view.y=cy-(cy-view.y)*(nk/view.k);view.k=nk;apply()},{passive:false};
+const o=canvasOrigin(),cx=e.clientX-o.x,cy=e.clientY-o.y;
+view.x=cx-(cx-view.x)*(nk/view.k);view.y=cy-(cy-view.y)*(nk/view.k);view.k=nk;apply()},{passive:false};
 document.getElementById('expand').onclick=()=>{(function o(n){n.open=true;(n.children||[]).forEach(o)})(ROOT);render();fit()};
 document.getElementById('collapse').onclick=()=>{switchView(mode,mode==='week'?weekIdx:stageIdx)};
 document.getElementById('fit').onclick=fit;
@@ -121,6 +136,11 @@ document.querySelectorAll('#week-select option').forEach((o,i)=>o.textContent=d.
 document.getElementById('lang-toggle').textContent=mlang==='en'?'中文':'EN';
 document.getElementById('theme').textContent=document.documentElement.dataset.theme==='dark'?d.light:d.dark}
 document.getElementById('lang-toggle').onclick=()=>{mlang=mlang==='en'?'zh':'en';localStorage.setItem('workbench-lang',mlang);applyMlang()};
+const headerEl=document.querySelector('.site-header');
+function syncChrome(){if(headerEl)document.documentElement.style
+.setProperty('--mm-header-h',headerEl.offsetHeight+'px')}
+syncChrome();
+addEventListener('resize',()=>{syncChrome();apply()});
 switchView('big');
 applyMlang();
 

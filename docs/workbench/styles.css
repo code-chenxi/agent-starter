@@ -562,3 +562,24 @@ padding:20px 0 32px}
 /* Footer follows the content directly; no viewport-height stretch,
    so short pages do not leave a large blank area around the footer. */
 .site-footer p{margin:0}
+
+/* Phone pass (<=640px), appended last so it wins over the desktop
+   refinements above (which otherwise re-expand the hero padding
+   and leave the progress strip squeezing on one line). */
+@media (max-width:640px){
+  .hero{padding:28px 0 4px}
+  .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hero-actions .btn{justify-content:center;min-height:44px;
+    padding:8px 10px;text-align:center}
+  .hero-actions .btn--primary{grid-column:1/-1}
+  .learn-strip{gap:8px 12px;padding:14px}
+  .learn-strip .progress-track{flex:1 1 100%;order:3;min-width:0}
+  .learn-strip [data-learn-pct]{order:4}
+  .learn-strip-link{order:4;margin-left:auto;padding:6px 0}
+  .continue-card a{min-height:44px;justify-content:center}
+  .stage-name,.prereq-desc,.today-desc{overflow-wrap:anywhere}
+  .site-footer code{overflow-wrap:anywhere}
+  input,select,textarea{font-size:16px}
+  .meta-link{min-height:36px;padding:4px 10px}
+  .week-doc-link{display:inline-flex;align-items:center;min-height:36px}
+}
