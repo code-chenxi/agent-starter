@@ -25,6 +25,8 @@
 
 </details>
 
+## 官方教程
+
 本教程将一步步向你展示如何使用 **FastAPI** 的绝大部分特性。
 
 各个章节的内容循序渐进，但是又围绕着单独的主题，所以你可以直接跳转到某个章节以解决你的特定 API 需求。
@@ -95,59 +97,57 @@ $ uv add "fastapi[standard]"
 
 `uv add` 会在 `.venv` 中创建项目的虚拟环境，将 FastAPI 添加到 `pyproject.toml`，并创建 `uv.lock`，以便稍后可以安装相同的包版本。
 
-> **详情：这些命令的作用**
->
->
-> * `uv init`：创建一个新的 Python 项目。
-> * `awesome-project`：在一个使用此名称的新目录中创建项目。
-> * `--bare`：只创建最小的 `pyproject.toml` 文件，不生成示例 `main.py`、`README.md` 或其他文件。你将在本教程的后续步骤中自己创建应用程序文件。
->
-> 然后，`cd awesome-project` 会在添加 FastAPI 之前进入新的项目目录。
->
-> `uv` 会使用系统中已安装的兼容 Python 版本，或者在需要时下载一个。
->
-> 当你运行 `uv add` 时，它会选择 FastAPI 以及 FastAPI 依赖的所有包的兼容版本。它会把确切版本记录到 `uv.lock` 中，从而可以稍后在另一台计算机上或部署应用程序时安装相同的包版本。
->
-> 创建或更新此文件称为[**锁定**项目依赖项](https://docs.astral.sh/uv/concepts/projects/sync/)。当你添加包时，`uv` 会自动执行此操作。
->
+<details class="fold-quote"><summary>这些命令的作用</summary>
 
-> **详情：FastAPI 安装选项**
->
->
-> 当你使用 `uv add "fastapi[standard]"` 安装时，它会附带一些默认的可选标准依赖项，其中包括 `fastapi-cloud-cli`，它可以让你部署到 [FastAPI Cloud](https://fastapicloud.com)。
->
-> 如果你不想安装这些可选依赖，可以选择安装 `uv add fastapi`。
->
-> 如果你想安装标准依赖但不包含 `fastapi-cloud-cli`，可以使用 `uv add "fastapi[standard-no-fastapi-cloud-cli]"` 安装。
->
+- `uv init`：创建一个新的 Python 项目。
+- `awesome-project`：在一个使用此名称的新目录中创建项目。
+- `--bare`：只创建最小的 `pyproject.toml` 文件，不生成示例 `main.py`、`README.md` 或其他文件。你将在本教程的后续步骤中自己创建应用程序文件。
 
-> **详情：改用 `pip`**
->
->
-> 如果你更喜欢手动管理虚拟环境和包，请创建并激活一个虚拟环境，然后使用 `pip install "fastapi[standard]"` 安装 FastAPI。
->
-> 阅读[虚拟环境指南](https://tiangolo.com/guides/virtual-environments/)了解详细步骤。
->
+然后，`cd awesome-project` 会在添加 FastAPI 之前进入新的项目目录。
+
+`uv` 会使用系统中已安装的兼容 Python 版本，或者在需要时下载一个。
+
+当你运行 `uv add` 时，它会选择 FastAPI 以及 FastAPI 依赖的所有包的兼容版本。它会把确切版本记录到 `uv.lock` 中，从而可以稍后在另一台计算机上或部署应用程序时安装相同的包版本。
+
+创建或更新此文件称为[**锁定**项目依赖项](https://docs.astral.sh/uv/concepts/projects/sync/)。当你添加包时，`uv` 会自动执行此操作。
+
+</details>
+
+<details class="fold-quote"><summary>FastAPI 安装选项</summary>
+
+当你使用 `uv add "fastapi[standard]"` 安装时，它会附带一些默认的可选标准依赖项，其中包括 `fastapi-cloud-cli`，它可以让你部署到 [FastAPI Cloud](https://fastapicloud.com)。
+
+如果你不想安装这些可选依赖，可以选择安装 `uv add fastapi`。
+
+如果你想安装标准依赖但不包含 `fastapi-cloud-cli`，可以使用 `uv add "fastapi[standard-no-fastapi-cloud-cli]"` 安装。
+
+</details>
+
+<details class="fold-quote"><summary>改用 pip</summary>
+
+如果你更喜欢手动管理虚拟环境和包，请创建并激活一个虚拟环境，然后使用 `pip install "fastapi[standard]"` 安装 FastAPI。
+
+阅读[虚拟环境指南](https://fastapi.tiangolo.com/zh/virtual-environments/)了解详细步骤。
+
+</details>
 
 ### AI Agent 技能 { #ai-agent-skills }
 
 FastAPI 为 AI coding agent 提供了一个官方 skill。它随包一起提供，因此它的指导会与你项目中安装的 FastAPI 版本保持一致，并在你更新 FastAPI 时随之更新。
 
-在你的项目中安装 FastAPI 后，你可以使用 <a href="https://library-skills.io">Library Skills</a> 安装该 skill：
+在你的项目中安装 FastAPI 后，你可以使用 [Library Skills](https://library-skills.io/) 安装该 skill：
 
 ```bash
 uvx library-skills
 ```
 
-> **注意：注意**
->
+> **注意**
 >
 > `uvx` 是 `uv tool run` 的别名。它会在一个临时、隔离的环境中运行 Library Skills，同时 Library Skills 会扫描你项目中安装的包。
->
 
 该 skill 与 Codex、Claude Code、Cursor、GitHub Copilot、Gemini CLI、Pi、OpenCode 以及大多数其他 coding agent 兼容。对于 Claude Code，当被询问要将该 skill 安装到哪里时，选择 `.claude/skills`。
 
-更多详情请参阅[使用 AI 开发](https://fastapi.tiangolo.com/zh/tutorial/.ai-development/)。
+更多详情请参阅[使用 AI 开发](https://fastapi.tiangolo.com/ai-development/)。
 
 ### 进阶用户指南 { #advanced-user-guide }
 
