@@ -138,7 +138,17 @@ now on; the blog mirrors it in its own `docs/WORKFLOW.md`.
   card.
 - Window-card style: three-color dots top-left, diagram name
   top-right, code left-aligned inside a centered box, JetBrains Mono,
-  obvious high-contrast colors.
+  obvious high-contrast colors. The top-right name is always
+  「标注图」 — never the section heading (e.g. 「本节目标」) or the
+  document title.
+
+### Quote blocks
+
+- Quote tint matches the left border, site-wide: a blue left border
+  means a light-blue background (normal quotes and fold-quotes), a
+  red left border means a light-red background (注意 / 警告 / 危险).
+  The border itself stays solid blue/red — it is not the same color
+  as the background.
 
 ### Tables
 
