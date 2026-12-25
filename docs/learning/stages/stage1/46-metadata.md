@@ -76,7 +76,7 @@ async def read_items():
 
 通过这样设置，自动 API 文档看起来会像：
 
-![官方示意图](assets/46-metadata-official-image01.png)
+![Swagger UI：应用元数据展示](assets/46-metadata-official-image01.png)
 
 ## 许可证标识符 { #license-identifier }
 
@@ -224,7 +224,7 @@ async def get_items():
 
 如果你现在查看文档，它们会显示所有附加的元数据：
 
-![官方示意图](assets/46-metadata-official-image02.png)
+![Swagger UI：标签元数据与顺序](assets/46-metadata-official-image02.png)
 
 ### 标签顺序 { #order-of-tags }
 

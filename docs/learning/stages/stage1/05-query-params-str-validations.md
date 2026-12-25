@@ -411,7 +411,7 @@ http://localhost:8000/items/?q=foo&q=bar
 
 交互式 API 文档会相应更新，以支持多个值：
 
-![官方示意图](assets/05-query-params-str-validations-official-image02.png)
+![Swagger UI：列表查询参数 q 的多个值](assets/05-query-params-str-validations-official-image02.png)
 
 ### 具有默认值的查询参数列表 / 多个值 { #query-parameter-list-multiple-values-with-defaults }
 
@@ -602,7 +602,7 @@ async def read_items(
 
 文档将会像下面这样展示它：
 
-![官方示意图](assets/05-query-params-str-validations-official-image01.png)
+![Swagger UI：已弃用的查询参数 item-query](assets/05-query-params-str-validations-official-image01.png)
 
 ## 从 OpenAPI 中排除参数 { #exclude-parameters-from-openapi }
 

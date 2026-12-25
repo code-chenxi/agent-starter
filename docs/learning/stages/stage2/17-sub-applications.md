@@ -102,13 +102,13 @@ $ uv run fastapi dev
 
 下图显示的是主应用 API 文档，只包括其自有的*路径操作*。
 
-![官方示意图](assets/17-sub-applications-official-image01.png)
+![主应用文档只包含主应用自己的路径操作](assets/17-sub-applications-official-image01.png)
 
 然后查看子应用文档 [http://127.0.0.1:8000/subapi/docs](http://127.0.0.1:8000/subapi/docs)。
 
 下图显示的是子应用的 API 文档，也是只包括其自有的*路径操作*，所有这些路径操作都在 `/subapi` 子路径前缀下。
 
-![官方示意图](assets/17-sub-applications-official-image02.png)
+![子应用文档只包含 /subapi 前缀下的路径操作](assets/17-sub-applications-official-image02.png)
 
 两个用户界面都可以正常运行，因为浏览器能够与每个指定的应用或子应用会话。
 

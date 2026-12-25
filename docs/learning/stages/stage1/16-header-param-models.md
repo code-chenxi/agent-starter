@@ -49,7 +49,7 @@ async def read_items(headers: Annotated[CommonHeaders, Header()]):
 
 您可以在文档 UI 的 `/docs` 中查看所需的 headers：
 
-![官方示意图](assets/16-header-param-models-official-image01.png)
+![Swagger UI：Header 参数模型展开的字段](assets/16-header-param-models-official-image01.png)
 
 ## 禁止额外的 Headers { #forbid-extra-headers }
 

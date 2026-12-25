@@ -48,7 +48,7 @@ async def create_item(name: str):
 * 在响应中返回状态码
 * 在 OpenAPI schema（以及用户界面）中将其记录为该状态码：
 
-![官方示意图](assets/19-response-status-code-official-image01.png)
+![Swagger UI：响应状态码 201](assets/19-response-status-code-official-image01.png)
 
 > **注意：注意**
 >
@@ -121,7 +121,7 @@ async def create_item(name: str):
 
 这只是一种快捷方式，具有相同的数字代码，但它可以使用编辑器的自动补全功能：
 
-![官方示意图](assets/19-response-status-code-official-image02.png)
+![编辑器：status.HTTP_201_CREATED 补全](assets/19-response-status-code-official-image02.png)
 
 > **注意：技术细节**
 >

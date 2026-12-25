@@ -156,7 +156,7 @@ async def read_items():
 
 但如果你在 `response_class` 中也传入了 `HTMLResponse`，**FastAPI** 会知道如何在 OpenAPI 和交互式文档中使用 `text/html` 将其文档化为 HTML：
 
-![官方示意图](assets/05-custom-response-official-image01.png)
+![response_class=HTMLResponse 在文档中显示为 text/html](assets/05-custom-response-official-image01.png)
 
 ## 可用响应 { #available-responses }
 

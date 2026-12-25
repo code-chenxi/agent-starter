@@ -664,11 +664,11 @@ async def read_users_me(
 
 密码：`secret`
 
-![官方示意图](assets/37-security-simple-oauth2-official-image04.png)
+![Swagger UI：输入用户名密码授权](assets/37-security-simple-oauth2-official-image04.png)
 
 通过身份验证后，显示下图所示的内容：
 
-![官方示意图](assets/37-security-simple-oauth2-official-image05.png)
+![Swagger UI：授权成功状态](assets/37-security-simple-oauth2-official-image05.png)
 
 ### 获取当前用户数据 { #get-your-own-user-data }
 
@@ -686,7 +686,7 @@ async def read_users_me(
 }
 ```
 
-![官方示意图](assets/37-security-simple-oauth2-official-image06.png)
+![Swagger UI：带 Bearer 令牌调用 /users/me](assets/37-security-simple-oauth2-official-image06.png)
 
 点击小锁图标，注销后，再执行同样的操作，则会得到 HTTP 401 错误：
 
