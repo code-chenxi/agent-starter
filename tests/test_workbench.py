@@ -1438,11 +1438,27 @@ def test_official_link_bare_url_is_clickable_and_tool_titles_spaced() -> None:
         first = Path(rel).read_text(encoding="utf-8").splitlines()[0]
         assert first == f"# {title}"
     assert _short_nav_label("01-uv 安装", "01-uv-install.md") == "01 uv 安装"
-    # Empty alt renders the image alone: no caption line under it,
-    # and the skills tool doc carries no authored "图：" lines.
+    # Empty alt renders the image alone: no caption line under it.
     body = renderer.inline("![](assets/02-skills-1-select.png)")
     assert "fig-caption" not in body
+    # Annotated images in the skills tool doc carry a caption title
+    # (alt text), and the numbered step explanations are gone: the
+    # annotations plus titles say it all.
     skills = Path("docs/learning/tools/02-ai-agent-skills.md").read_text(
         encoding="utf-8"
     )
     assert "图：" not in skills
+    assert "![](" not in skills
+    for title in (
+        "独立项目安装流程",
+        "选择技能：空格选中 fastapi，回车确认",
+        "选择安装目标：Agents (.agents/skills)",
+        "复制 Library Skills 工具技能",
+        "安装完成：Copied: fastapi",
+        "--copy 避免符号链接权限错误",
+        "验证装好：Test-Path 返回 True",
+    ):
+        assert f"![{title}](" in skills
+        assert title in renderer.inline(f"![{title}](assets/x.png)")
+    for gone in ("1. 空格选中", "2. 安装目标选", "3. 询问是否复制", "4. 完成"):
+        assert gone not in skills
