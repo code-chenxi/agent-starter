@@ -10,57 +10,57 @@
 
 uv 提供了一个独立安装器来下载和安装 uv：
 
-#### macOS 和 Linux
+=== "macOS 和 Linux"
 
-使用 `curl` 下载脚本并用 `sh` 执行它：
+    使用 `curl` 下载脚本并用 `sh` 执行它：
 
-```console
-$ curl -LsSf https://astral.sh/uv/install.sh | sh
-```
+    ```console
+    $ curl -LsSf https://astral.sh/uv/install.sh | sh
+    ```
 
-如果你的系统没有 `curl`，可以使用 `wget`：
+    如果你的系统没有 `curl`，可以使用 `wget`：
 
-```console
-$ wget -qO- https://astral.sh/uv/install.sh | sh
-```
+    ```console
+    $ wget -qO- https://astral.sh/uv/install.sh | sh
+    ```
 
-在 URL 中包含版本号即可请求指定版本：
+    在 URL 中包含版本号即可请求指定版本：
 
-```console
-$ curl -LsSf https://astral.sh/uv/0.14.0/install.sh | sh
-```
+    ```console
+    $ curl -LsSf https://astral.sh/uv/0.14.0/install.sh | sh
+    ```
 
-#### Windows
+=== "Windows"
 
-使用 `irm` 下载脚本并用 `iex` 执行它：
+    使用 `irm` 下载脚本并用 `iex` 执行它：
 
-```pwsh-session
-PS> powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
+    ```pwsh-session
+    PS> powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+    ```
 
-更改[执行策略](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-7.4#powershell-execution-policies)允许运行来自互联网的脚本。
+    更改[执行策略](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-7.4#powershell-execution-policies)允许运行来自互联网的脚本。
 
-在 URL 中包含版本号即可请求指定版本：
+    在 URL 中包含版本号即可请求指定版本：
 
-```pwsh-session
-PS> powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/0.14.0/install.ps1 | iex"
-```
+    ```pwsh-session
+    PS> powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/0.14.0/install.ps1 | iex"
+    ```
 
 > **提示**
 >
 > 使用前可以先检查安装脚本：
 >
-> **macOS 和 Linux**
+> === "macOS 和 Linux"
 >
-> ```console
-> $ curl -LsSf https://astral.sh/uv/install.sh | less
-> ```
+>     ```console
+>     $ curl -LsSf https://astral.sh/uv/install.sh | less
+>     ```
 >
-> **Windows**
+> === "Windows"
 >
-> ```pwsh-session
-> PS> powershell -c "irm https://astral.sh/uv/install.ps1 | more"
-> ```
+>     ```pwsh-session
+>     PS> powershell -c "irm https://astral.sh/uv/install.ps1 | more"
+>     ```
 >
 > 或者，安装器或二进制文件也可以直接从 [GitHub](#github-releases) 下载。
 
@@ -168,73 +168,73 @@ $ pip install --upgrade uv
 
 要为 uv 命令启用 shell 自动补全，运行以下命令之一：
 
-#### Bash
+=== "Bash"
 
-```bash
-echo 'eval "$(uv generate-shell-completion bash)"' >> ~/.bashrc
-```
+    ```bash
+    echo 'eval "$(uv generate-shell-completion bash)"' >> ~/.bashrc
+    ```
 
-#### Zsh
+=== "Zsh"
 
-```bash
-echo 'eval "$(uv generate-shell-completion zsh)"' >> ~/.zshrc
-```
+    ```bash
+    echo 'eval "$(uv generate-shell-completion zsh)"' >> ~/.zshrc
+    ```
 
-#### fish
+=== "fish"
 
-```bash
-echo 'uv generate-shell-completion fish | source' > ~/.config/fish/completions/uv.fish
-```
+    ```bash
+    echo 'uv generate-shell-completion fish | source' > ~/.config/fish/completions/uv.fish
+    ```
 
-#### Elvish
+=== "Elvish"
 
-```bash
-echo 'eval (uv generate-shell-completion elvish | slurp)' >> ~/.elvish/rc.elv
-```
+    ```bash
+    echo 'eval (uv generate-shell-completion elvish | slurp)' >> ~/.elvish/rc.elv
+    ```
 
-#### PowerShell / pwsh
+=== "PowerShell / pwsh"
 
-```powershell
-if (!(Test-Path -Path $PROFILE)) {
-  New-Item -ItemType File -Path $PROFILE -Force
-}
-Add-Content -Path $PROFILE -Value '(& uv generate-shell-completion powershell) | Out-String | Invoke-Expression'
-```
+    ```powershell
+    if (!(Test-Path -Path $PROFILE)) {
+      New-Item -ItemType File -Path $PROFILE -Force
+    }
+    Add-Content -Path $PROFILE -Value '(& uv generate-shell-completion powershell) | Out-String | Invoke-Expression'
+    ```
 
 要为 uvx 启用 shell 自动补全，运行以下命令之一：
 
-#### Bash
+=== "Bash"
 
-```bash
-echo 'eval "$(uvx --generate-shell-completion bash)"' >> ~/.bashrc
-```
+    ```bash
+    echo 'eval "$(uvx --generate-shell-completion bash)"' >> ~/.bashrc
+    ```
 
-#### Zsh
+=== "Zsh"
 
-```bash
-echo 'eval "$(uvx --generate-shell-completion zsh)"' >> ~/.zshrc
-```
+    ```bash
+    echo 'eval "$(uvx --generate-shell-completion zsh)"' >> ~/.zshrc
+    ```
 
-#### fish
+=== "fish"
 
-```bash
-echo 'uvx --generate-shell-completion fish | source' > ~/.config/fish/completions/uvx.fish
-```
+    ```bash
+    echo 'uvx --generate-shell-completion fish | source' > ~/.config/fish/completions/uvx.fish
+    ```
 
-#### Elvish
+=== "Elvish"
 
-```bash
-echo 'eval (uvx --generate-shell-completion elvish | slurp)' >> ~/.elvish/rc.elv
-```
+    ```bash
+    echo 'eval (uvx --generate-shell-completion elvish | slurp)' >> ~/.elvish/rc.elv
+    ```
 
-#### PowerShell / pwsh
+=== "PowerShell / pwsh"
 
-```powershell
-if (!(Test-Path -Path $PROFILE)) {
-  New-Item -ItemType File -Path $PROFILE -Force
-}
-Add-Content -Path $PROFILE -Value '(& uvx --generate-shell-completion powershell) | Out-String | Invoke-Expression'
-```
+    ```powershell
+    if (!(Test-Path -Path $PROFILE)) {
+      New-Item -ItemType File -Path $PROFILE -Force
+    }
+    Add-Content -Path $PROFILE -Value '(& uvx --generate-shell-completion powershell) | Out-String | Invoke-Expression'
+    ```
 
 然后重启 shell 或 source shell 配置文件。
 
@@ -256,19 +256,19 @@ Add-Content -Path $PROFILE -Value '(& uvx --generate-shell-completion powershell
 
 2. 移除 uv、uvx 和 uvw 二进制文件：
 
-    #### macOS 和 Linux
+    === "macOS 和 Linux"
 
-    ```console
-    $ rm ~/.local/bin/uv ~/.local/bin/uvx
-    ```
+        ```console
+        $ rm ~/.local/bin/uv ~/.local/bin/uvx
+        ```
 
-    #### Windows
+    === "Windows"
 
-    ```pwsh-session
-    PS> rm $HOME\.local\bin\uv.exe
-    PS> rm $HOME\.local\bin\uvx.exe
-    PS> rm $HOME\.local\bin\uvw.exe
-    ```
+        ```pwsh-session
+        PS> rm $HOME\.local\bin\uv.exe
+        PS> rm $HOME\.local\bin\uvx.exe
+        PS> rm $HOME\.local\bin\uvw.exe
+        ```
 
     > **注意**
     >
