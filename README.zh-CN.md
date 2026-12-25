@@ -21,8 +21,8 @@ Markdown RAG、MCP、可选 LangGraph 编排器、可靠性、可观测性与容
 [索引](https://code-chenxi.github.io/agent-starter/search/) ·
 [发布](https://github.com/code-chenxi/agent-starter/releases)
 
-状态：12 周计划已完成（最新发布 `v0.14.0`）；完整离线测试套件当前通过
-**1210 个测试**。
+状态：12 周计划已完成（最新发布 `v0.15.0`）；完整离线测试套件当前通过
+**1212 个测试**。
 
 ## 学习工作台
 
@@ -65,7 +65,7 @@ GitHub Pages 站点是学习本仓库的主要入口：
 
 材料位于 `docs/learning/stages/stage0` … `stage4`；示例位于
 `examples/stage0` … `stage4`。项目本身发布为
-[v0.14.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.14.0)。
+[v0.15.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.15.0)。
 
 ## 快速开始
 
@@ -126,7 +126,7 @@ docs/workbench/      学习工作台源数据与静态页面
 examples/            各学习阶段的可运行示例
 evaluation/          固定评估任务与问题集
 knowledge/           默认本地 Markdown 语料
-tests/               离线 pytest 套件（1210 个测试）
+tests/               离线 pytest 套件（1212 个测试）
 ```
 
 ## 详细参考
