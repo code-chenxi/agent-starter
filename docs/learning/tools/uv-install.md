@@ -274,6 +274,3 @@ $ pip install --upgrade uv
     >
     > 0.5.0 之前，uv 安装在 `~/.cargo/bin` 中。可以从那里移除二进制文件来卸载。从旧版本升级不会自动移除 `~/.cargo/bin` 中的二进制文件。
 
-## 下一步
-
-查看[第一步](https://docs.astral.sh/uv/getting-started/first-steps/)，或直接跳转到[指南](https://docs.astral.sh/uv/guides/)开始使用 uv。
