@@ -1,6 +1,6 @@
 # 查询参数模型
 
-清单：[阶段1 07-query-param-models](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 07-query-param-models](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/query-param-models/（MIT 许可）
 

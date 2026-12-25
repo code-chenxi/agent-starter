@@ -1,6 +1,6 @@
 # 调试：断点、日志与定位问题的方法
 
-清单：[阶段1 50-debugging](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 50-debugging](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/debugging/（MIT 许可）
 

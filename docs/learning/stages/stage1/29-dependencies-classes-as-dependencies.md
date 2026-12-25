@@ -1,6 +1,6 @@
 # 类作为依赖
 
-清单：[阶段1 29-dependencies-classes-as-dependencies](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 29-dependencies-classes-as-dependencies](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/classes-as-dependencies/（MIT 许可）
 

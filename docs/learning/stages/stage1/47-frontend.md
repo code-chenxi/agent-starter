@@ -1,6 +1,6 @@
 # 前端集成：把构建产物挂进 FastAPI
 
-清单：[阶段1 47-frontend](../../fastapi-prerequisites.md#阶段-1官方教程)
+清单：[阶段1 47-frontend](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/frontend/（MIT 许可）
 
