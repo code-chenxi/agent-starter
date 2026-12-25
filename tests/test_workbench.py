@@ -813,6 +813,14 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert "阶段 4 配套知识" not in nav
     # Standalone titles turn accent-blue when selected, like stage titles.
     assert ".side-nav a.nav-title.active{color:var(--accent)" in _DOC_CSS
+    # Every left-nav title uses the exact stage-title font (family,
+    # size, weight, line-height), including 部署/配套知识/周记/参考资料/
+    # 其他文档 group summaries and standalone titles.
+    assert (
+        ".side-nav summary,.side-nav summary a,.side-nav a.nav-title{\n"
+        "font-family:var(--font-code);font-size:13px;font-weight:600;\n"
+        "line-height:1.55}"
+    ) in _DOC_CSS
     # Other stages are flat: 学习计划 first, then numbered docs.
     stage0 = next(n for n in tree if n.label == "阶段 0 前置基础")
     # Title itself opens the 学习计划 README doc.
