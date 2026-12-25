@@ -388,6 +388,14 @@ def test_section_goals_render_as_fold_quote() -> None:
     assert (2, "本节目标", "本节目标") in renderer.toc
 
 
+def test_doc_strong_text_is_red_in_both_themes() -> None:
+    from app.workbench.docs_render import _DOC_CSS
+
+    assert "--strong:#dc2626" in _DOC_CSS
+    assert _DOC_CSS.count("--strong:#f87171") == 2
+    assert "article strong{font-weight:700;color:var(--strong)}" in _DOC_CSS
+
+
 def test_doc_code_blocks_use_jetbrains_mono_stack() -> None:
     from app.workbench.docs_render import _DOC_CSS
 
