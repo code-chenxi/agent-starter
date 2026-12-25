@@ -1696,7 +1696,8 @@ article li{margin:5px 0}
 article li>ul,article li>ol{margin:5px 0 8px}
 article strong{font-weight:700;color:var(--strong)}
 article a{color:var(--link)}
-article a[href^="http"]:not(.ext-link):not(:has(img))::after{content:"";
+article a[href^="http"]:not(.ext-link):not(:has(img))::after,
+article a:has(img.inline-icon)::after{content:"";
 display:inline-block;width:.8em;height:.8em;margin-left:2px;
 vertical-align:-.08em;background:currentColor;
 -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6'/%3E%3Cpath d='M20 4 11 13'/%3E%3Cpath d='M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center/contain no-repeat;
