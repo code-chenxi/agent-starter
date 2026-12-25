@@ -1,91 +1,96 @@
-# 请求体大小限制（清单 阶段2 35-request-body-limits）
+# 请求体大小限制
 
-官方：https://fastapi.tiangolo.com/advanced/request-body-limits/
-示例：`examples/stage2/35_request_body_limits.py`
+清单：[阶段2 35-request-body-limits](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 1. 为什么要封顶
-请求体大小是攻击者可控的输入。不设上限时，一个几百 MB 的请求就能占满内存、带宽和解析时间，正常请求被拖死——这是最朴素的 DoS。字段级校验（max_length）救不了：它在请求体完整接收并解析之后才生效，资源已经消耗了。体大小限制在接收阶段就计数拦截，超了立刻 413，成本最低。
+官方链接：https://fastapi.tiangolo.com/zh/advanced/request-body-limits/（MIT 许可）
 
-## 2. 基本用法
+## 本节目标
+
+- 能设应用级与路由级上限并验证 413
+- 能按业务最大值推导上限并留余量
+- 知道与代理上限对齐及三层校验分工
+
+假设你的应用接收小型 JSON 请求，但你也希望允许用户上传较大的文件。
+
+创建 `FastAPI` 应用时，你可以设置 `max_body_size`，单位为字节。然后，你可以为 `APIRouter` 或单个*路径操作*设置不同的限制。
+
 ```python
-from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi import APIRouter, FastAPI, UploadFile
 
-class In(BaseModel):
-    text: str
+app = FastAPI(max_body_size=1 * 1024 * 1024)
+uploads = APIRouter(prefix="/uploads", max_body_size=100 * 1024 * 1024)
 
-app = FastAPI(max_body_size=64)  # 全局上限（演示值）
+@app.post("/items")
+def create_item(item: dict):
+    return item
 
-@app.post("/agent")
-def agent(body: In):
-    return {"len": len(body.text)}
+@uploads.post("/")
+def upload(file: UploadFile):
+    return {"filename": file.filename, "size": file.size}
 
-@app.post("/upload-note", max_body_size=4096)  # 路由级放宽
-def upload_note(body: In):
-    return {"len": len(body.text)}
+@uploads.post("/small", max_body_size=10 * 1024 * 1024)
+def small_upload(file: UploadFile):
+    return {"filename": file.filename, "size": file.size}
+
+app.include_router(uploads)
 ```
-- 应用级 max_body_size 是全局默认；路由级同名参数覆盖全局，可放宽也可收紧。
-- 超限响应 413 Content Too Large，示例实测：全局 64 字节时 500 字符请求被 413，放宽到 4096 的路由同请求 200。
-- 上限按请求体总字节算：JSON 本身、multipart 的边界与头、base64 膨胀后的体积都算在内。
 
-## 3. 上限怎么定
-按业务最大值加余量，而不是拍脑袋：
-- 纯文本接口：字段上限推导，如 text 最长 500 字符，体上限 64KB 绰绰有余。
-- base64 图片：原始 2MB → 编码约 2.7MB，体上限设 4MB 并在业务层再查解码大小（33 节）。
-- 文件上传：按产品承诺的最大文件加 multipart 开销。
-定完写进配置（27 节）而不是散落魔法数，环境间可调。误伤正常请求比放过攻击更常见，设值后用真实最大样本测一遍。
+* `POST /items` 使用应用的限制，即 1 MiB（`1024 * 1024` 字节）。
+* `POST /uploads/` 使用路由器的限制，即 100 MiB。
+* `POST /uploads/small` 有自己的限制，即 10 MiB。
 
-## 4. 与反向代理的对齐
-Nginx 有 client_max_body_size，云负载均衡也有类似限制。两边不一致时，以先拦的那层为准，错误格式也随之不同（代理的 413 是 HTML 页，FastAPI 的是纯文本）。部署时把两层数值对齐并记录，排障时先确认是哪层拦的。本地开发没代理，测出的上限行为与生产可能不同，上线检查单里加这一项。
+### 哪些内容计入限制？ { #what-counts-toward-the-limit }
 
-## 5. 表单与文件场景
-multipart 请求体包含文件内容加每部分的头与边界，文件接近上限时开销不可忽略，余量要给够。新版 FastAPI 还有表单字段数/文件数等细粒度限制（form_limits），防的是「很多小字段」式攻击，与总大小限制互补。上传接口三件套：体上限、文件大小业务校验、文件类型校验，缺一不可。
+限制适用于**整个请求体**。如果你在同一个请求中上传两个文件，这两个文件、所有表单字段以及编码 multipart 表单所用的字节都会计入同一个限制。URL 和请求头不属于请求体。
 
-## 6. 与字段校验的分工
-- 体大小限制：资源底线，解析前拦截，413。
-- 字段约束（min/max_length、数值范围）：业务语义，解析后校验，422。
-- 业务规则（图片格式、权限）：函数内判断，4xx 按语义选。
-三层各管一段，不要指望一层替代其他层。本项目 text 的 max_length=500 是第二层，本节补第一层。
+即使客户端分块发送请求体且不带 `Content-Length` 请求头，**FastAPI** 也会统计读取的字节数。如果读取时超过限制，FastAPI 会停止读取，并在尚未开始发送响应时返回 HTTP **413 Content Too Large** 响应。
 
-## 7. 联系本项目
-给 app 加全局 max_body_size=64KB 兜底，/agent 正常请求远小于此；将来图片/文件接口路由级放宽并单独校验。回归测试三条：正常请求 200、超限 413、放宽路由同请求 200，示例已演示，迁进测试套件即可。
+如果你的*路径操作*自行读取请求体，它可能在 FastAPI 知道总大小之前就开始运行。例如，如果你将上传内容以流式方式写入临时文件，请在读取完成后再发布该文件。
 
-## 8. 监控与告警
-413 频繁出现可能是攻击，也可能是客户端 bug 或上限设小了。记录 413 的路径与来源，量级异常时告警。不要把上限调大当作解决 413 的默认动作，先分清是攻击还是误伤。
+使用 [`UploadFile`](https://fastapi.tiangolo.com/zh/.tutorial/request-files/#file-parameters-with-uploadfile) 时，文件可能随着大小增加而从内存转存到磁盘。其内容仍会计入同一个限制。
 
-## 9. 客户端配合
-调用方收到 413 应停止重试（重试同样大小必再失败），提示用户减小输入。上传类客户端先本地查文件大小再发，省一次往返。文档里写明各接口上限，调用方才有依据。
+### 为路由器设置默认值 { #set-a-default-for-a-router }
 
-## 10. 记忆句
-字段校验管语义，体上限管生死；先封顶，再谈业务。
+你也可以向 `include_router()` 传递 `max_body_size`。被包含的路由器会使用该默认值，除非它声明了自己的限制。*路径操作*始终可以声明更小或更大的独立限制。
 
-## 11. 回归测试形态
+如果将 `max_body_size` 保持为默认值 `None`，它会继承所属路由器或应用的限制。挂载的应用也会以同样的方式继承父应用的限制。如果你没有在任何地方设置限制，FastAPI 就不会限制请求体大小。使用正整数指定字节数，或使用 `0` 仅允许空请求体。
+
+> **注意：读取请求体的中间件**
+>
+>
+> 如果中间件在 FastAPI 选择*路径操作*之前读取请求体，该次读取会受到应用级别的限制。在上面的示例中，调用 `await request.body()` 的中间件会在一个 2 MiB 的上传请求到达允许 100 MiB 的路由器之前就拒绝它。
+>
+> 如果中间件将请求传递给挂载的应用，该应用的限制也适用于已经读取的字节。
+>
+> 如果你的中间件需要读取这些上传内容，请将应用的限制设置得足够大，并为需要较小限制的*路径操作*单独设置限制。
+>
+
+### 设置表单字段和文件限制 { #set-limits-for-form-fields-and-files }
+
+你可以在 `form_limits` 配置中设置表单字段和文件的限制。
+
+每项设置都独立继承，因此你可以在应用、路由器、`include_router()` 或单个*路径操作*上仅覆盖所需的限制。
+
 ```python
-def test_body_limit():
-    assert client.post("/agent", json={"text": "hi"}).status_code == 200
-    assert client.post("/agent", json={"text": "x" * 500}).status_code == 413
-    assert client.post("/upload-note", json={"text": "x" * 500}).status_code == 200
+from typing import Annotated
+
+from fastapi import FastAPI, Form
+
+app = FastAPI(form_limits={"max_fields": 5})
+
+@app.post("/notes")
+async def create_note(text: Annotated[str, Form()]):
+    return {"size": len(text)}
+
+@app.post("/documents", form_limits={"max_part_size": 2 * 1024 * 1024})
+async def create_document(text: Annotated[str, Form()]):
+    return {"size": len(text)}
 ```
-三条分别守正常、拦截、放宽。示例的全局值是演示用 64 字节，项目里按业务定值后把测试数值同步改。把上限值抽成配置常量，测试引用同一常量推导用例大小，避免改值后测试假失败。
 
-## 12. 与流式请求的关系
-流式上传/分块传输同样受总大小限制约束，计数在接收过程中累计，超限中断。需要真正流式处理大文件时，架构上走对象存储直传，应用服务器只收元数据，体上限就可以保持小而严。
+* `max_fields` 设置文本字段的最大数量。默认值为 1,000。
+* `max_files` 设置 multipart 表单中文件的最大数量。默认值为 1,000。
+* `max_part_size` 设置每个文本字段的最大大小，单位为字节。默认值为 1 MiB。对于 URL 编码的表单，Starlette 会将编码后的字段名和值一起计算。
 
-## 13. 上限值进配置
-```python
-class Settings(BaseModel):
-    max_body_bytes: int = 64 * 1024
-    upload_max_body_bytes: int = 4 * 1024 * 1024
-```
-应用构造时读配置设全局上限，路由级引用上传上限。数值集中管理，环境间可调，测试引用同一配置推导用例。不要把字节数散落在各路由装饰器里写魔法数，改一次要全仓搜。
+FastAPI 在为 `Form`、`File` 或 `UploadFile` 参数解析请求时，会将这些设置传递给 Starlette，这也包括依赖项中的参数。超出解析器限制会返回 HTTP 400。使用 `max_body_size` 可以限制整个请求体，包括上传文件的内容。
 
-## 常见坑
-- 只做字段 max_length，以为挡住了超大包。
-- 上限不算 base64/multipart 开销，正常请求被误伤。
-- 代理与应用上限不一致，413 来源查不清。
-- 413 后客户端无脑重试，雪上加霜。
-
-## 本章自检
-- [ ] 能设应用级与路由级上限并验证 413
-- [ ] 能按业务最大值推导上限并留余量
-- [ ] 知道与代理上限对齐及三层校验分工
+如果你自行解析表单，请在首次调用 `request.form()` 时传入限制。Starlette 会在该请求上缓存解析后的表单。
