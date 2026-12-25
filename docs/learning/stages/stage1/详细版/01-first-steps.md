@@ -107,12 +107,14 @@ winget upgrade --id=astral-sh.uv -e
 ```powershell
 uv init awesome-project --bare
 cd awesome-project
+uv add "fastapi[standard]"
 ```
 
 <div class="code-annot" style="margin:0 0 18px;text-align:center">
 <div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
 <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">uv init</span> <span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">awesome-project</span> <span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(249,115,22,.16);color:#f97316">--bare</span><br>
-cd awesome-project
+cd awesome-project<br>
+uv add "fastapi[standard]"
 </div>
 <div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
 <div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">uv init</b>：创建一个新的 Python 项目。</span></div>
@@ -122,10 +124,6 @@ cd awesome-project
 </div>
 
 ### 第 3 步：添加 FastAPI
-
-```powershell
-uv add "fastapi[standard]"
-```
 
 `uv add` 会在 `.venv` 里创建项目虚拟环境，把 FastAPI 写进 `pyproject.toml` 并生成 `uv.lock` 锁定版本。`[standard]` 是官方推荐的标准依赖，包含 `fastapi` 命令行工具，后面启动就靠它；引号不要省。uv 会用系统里兼容的 Python 版本，没有合适的会自己下载，不用先手动装 Python。
 
