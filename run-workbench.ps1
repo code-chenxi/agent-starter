@@ -22,6 +22,11 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+# Native commands (git) writing to stderr must not become terminating
+# NativeCommandError records; failures are handled via $LASTEXITCODE.
+if (Get-Variable PSNativeCommandUseErrorActionPreference -ErrorAction SilentlyContinue) {
+    $PSNativeCommandUseErrorActionPreference = $false
+}
 Set-Location $PSScriptRoot
 
 function Write-Stamp([string]$Message, [string]$Color = "Cyan") {
@@ -32,21 +37,20 @@ function Write-Stamp([string]$Message, [string]$Color = "Cyan") {
 # then reset hard to origin/<branch>, discarding local changes (generated
 # files from local builds included) so they can never block the update.
 function Invoke-Pull([string]$Branch) {
+    $ErrorActionPreference = "Continue"
     $before = (git rev-parse HEAD 2>$null)
     $fetched = $false
     for ($i = 1; $i -le 5; $i++) {
-        git fetch origin $Branch --quiet
+        git fetch origin $Branch --quiet 2>$null
         if ($LASTEXITCODE -eq 0) { $fetched = $true; break }
         if ($i -lt 5) {
-            Write-Warning "git fetch failed (attempt $i/5), retrying in 3 s..."
             Start-Sleep -Seconds 3
         }
     }
     if (-not $fetched) {
-        Write-Warning "git fetch failed after 5 attempts. Will try again next round."
         return $false
     }
-    git reset --hard "origin/$Branch" --quiet
+    git reset --hard "origin/$Branch" --quiet 2>$null
     if ($LASTEXITCODE -ne 0) {
         Write-Warning "git reset to origin/$Branch failed. Continuing with local files."
         return $false
@@ -58,6 +62,7 @@ function Invoke-Pull([string]$Branch) {
 # Remote HEAD of the current branch, without fetching/pulling anything.
 # Retries 5 times when GitHub is unreachable.
 function Get-RemoteHead([string]$Branch) {
+    $ErrorActionPreference = "Continue"
     $attempts = 5
     for ($i = 1; $i -le $attempts; $i++) {
         $line = git ls-remote origin "refs/heads/$Branch" 2>$null
@@ -96,7 +101,7 @@ function Get-SourceSnapshot {
     return ($parts -join "`n")
 }
 
-$branch = (git branch --show-current)
+$branch = (git branch --show-current 2>$null)
 if (-not $branch) { $branch = "dev" }
 
 if (-not $SkipPull) {
