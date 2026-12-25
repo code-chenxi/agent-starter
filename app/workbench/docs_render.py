@@ -1697,7 +1697,8 @@ article li>ul,article li>ol{margin:5px 0 8px}
 article strong{font-weight:700;color:var(--strong)}
 article a{color:var(--link)}
 article a[href^="http"]:not(.ext-link):not(:has(img))::after,
-article a:has(img.inline-icon)::after{content:"";
+article a:has(img.inline-icon)::after,
+article a[href*="uv-install"]:has(>code)::after{content:"";
 display:inline-block;width:.8em;height:.8em;margin-left:2px;
 vertical-align:-.08em;background:currentColor;
 -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6'/%3E%3Cpath d='M20 4 11 13'/%3E%3Cpath d='M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center/contain no-repeat;
@@ -1707,6 +1708,8 @@ font-size:.92em;font-variant-ligatures:contextual}
 article code{background:var(--inline-code-bg);
 border:1px solid var(--inline-code-border);
 border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+article a[href*="uv-install"] code{background:#303038;
+border-color:#4b4b55;color:#34d399;font-weight:700}
 .mermaid{background:var(--surface);border:1px solid var(--border);
 border-radius:12px;padding:16px;margin:16px 0;overflow-x:auto;text-align:center}
 .mermaid svg{max-width:100%;height:auto}
