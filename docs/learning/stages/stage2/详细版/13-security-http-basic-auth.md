@@ -1,95 +1,270 @@
-# HTTP 基本认证（清单 阶段2 13-security-http-basic-auth）
+# HTTP 基本认证
 
-> 官方：https://fastapi.tiangolo.com/advanced/security-http-basic-auth/
-> 提炼版：`docs/learning/stages/stage2/提炼版/13-security-http-basic-auth.md`，示例：`examples/stage2/13_security_http_basic_auth.py`
+清单：[阶段2 13-security-http-basic-auth](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 这节解决什么问题
+官方链接：https://fastapi.tiangolo.com/zh/advanced/security/http-basic-auth/（MIT 许可）
 
-HTTPBasic 是最古老的认证：浏览器弹窗输账号密码，base64 编码随请求发——只配 HTTPS，只适合内部小工具。
+## 本节目标
 
-对照 agent-starter：部署到服务器后想临时保护 /docs，用 HTTPBasic 挡一层最快；正式产品登录不要用它。
+- 能写 HTTPBasic 保护接口
+- 知道 compare_digest 的原因
+- 说清 Basic 的适用边界
 
-## 核心要点展开
+## 核心要点速览
 
-- **base64 不是加密**：凭证等于明文，必须 HTTPS，否则等于广播密码。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **compare_digest 比对**：secrets.compare_digest 防时序攻击，别用 == 比密码。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **浏览器原生弹窗**：401+WWW-Authenticate: Basic 触发浏览器登录框，无需前端页面。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **无状态无登出**：每请求都带凭证，浏览器缓存后很难主动登出。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **适用面窄**：内部面板、临时保护文档页可以；正式用户系统用 OAuth2/JWT。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **密码别明文存**：服务端存哈希（如 bcrypt/argon2），比对时验哈希。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
+<details><summary>点击展开核心要点速览</summary>
 
-## 1. 最小实现
+- **base64 不是加密**：凭证等于明文，必须 HTTPS，否则等于广播密码
+- **compare_digest 比对**：secrets.compare_digest 防时序攻击，别用 == 比密码
+- **浏览器原生弹窗**：401+WWW-Authenticate: Basic 触发浏览器登录框，无需前端页面
+- **无状态无登出**：每请求都带凭证，浏览器缓存后很难主动登出
+- **适用面窄**：内部面板、临时保护文档页可以；正式用户系统用 OAuth2/JWT
+- **密码别明文存**：服务端存哈希（如 bcrypt/argon2），比对时验哈希
 
-HTTPBasic() 依赖取出 credentials.username/password，compare_digest 双比对，失败抛 401 并带 WWW-Authenticate: Basic。
+</details>
+
+最简单的用例是使用 HTTP 基础授权（HTTP Basic Auth）。
+
+在 HTTP 基础授权中，应用需要请求头包含用户名与密码。
+
+如果没有接收到 HTTP 基础授权，就返回 HTTP 401 "Unauthorized" 错误。
+
+并返回响应头 `WWW-Authenticate`，其值为 `Basic`，以及可选的 `realm` 参数。
+
+HTTP 基础授权让浏览器显示内置的用户名与密码提示。
+
+输入用户名与密码后，浏览器会把它们自动发送至请求头。
+
+### 简单的 HTTP 基础授权 { #simple-http-basic-auth }
+
+* 导入 `HTTPBasic` 与 `HTTPBasicCredentials`
+* 使用 `HTTPBasic` 创建“`security` 方案”
+* 在*路径操作*的依赖项中使用 `security`
+* 返回类型为 `HTTPBasicCredentials` 的对象：
+    * 包含发送的 `username` 与 `password`
 
 ```python
+from typing import Annotated
+
+from fastapi import Depends, FastAPI
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
+
+app = FastAPI()
+
 security = HTTPBasic()
 
-def auth(cred=Depends(security)):
-    ok = secrets.compare_digest(cred.username, 'admin')
-    ok &= secrets.compare_digest(cred.password, PW)
-    if not ok: raise HTTPException(401, headers={'WWW-Authenticate': 'Basic'})
+@app.get("/users/me")
+def read_current_user(credentials: Annotated[HTTPBasicCredentials, Depends(security)]):
+    return {"username": credentials.username, "password": credentials.password}
 ```
 
-动手验证：把上面这段与示例文件对应部分对照，改一个参数（如状态码、响应头或权限）再跑，观察断言如何变化，确认理解的是机制而不是背代码。
+第一次打开 URL（或在 API 文档中点击 **Execute** 按钮）时，浏览器要求输入用户名与密码：
 
-## 2. 为什么用 compare_digest
+![官方示意图](../assets/13-security-http-basic-auth-official-image12.png)
 
-普通 == 遇到第一个不同字符就返回，响应时间泄露正确前缀长度。compare_digest 恒定时间比对，专为密钥设计。
+### 检查用户名 { #check-the-username }
+
+以下是更完整的示例。
+
+使用依赖项检查用户名与密码是否正确。
+
+为此要使用 Python 标准模块 [`secrets`](https://docs.python.org/3/library/secrets.html) 检查用户名与密码。
+
+`secrets.compare_digest()` 需要仅包含 ASCII 字符（英语字符）的 `bytes` 或 `str`，这意味着它不适用于像`á`一样的字符，如 `Sebastián`。
+
+为了解决这个问题，我们首先将 `username` 和 `password` 转换为使用 UTF-8 编码的 `bytes` 。
+
+然后我们可以使用 `secrets.compare_digest()` 来确保 `credentials.username` 是 `"stanleyjobson"`，且 `credentials.password` 是`"swordfish"`。
 
 ```python
 import secrets
-secrets.compare_digest(given, expected)  # 恒定时间
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
+
+app = FastAPI()
+
+security = HTTPBasic()
+
+def get_current_username(
+    credentials: Annotated[HTTPBasicCredentials, Depends(security)],
+):
+    current_username_bytes = credentials.username.encode("utf8")
+    correct_username_bytes = b"stanleyjobson"
+    is_correct_username = secrets.compare_digest(
+        current_username_bytes, correct_username_bytes
+    )
+    current_password_bytes = credentials.password.encode("utf8")
+    correct_password_bytes = b"swordfish"
+    is_correct_password = secrets.compare_digest(
+        current_password_bytes, correct_password_bytes
+    )
+    if not (is_correct_username and is_correct_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+    return credentials.username
+
+@app.get("/users/me")
+def read_current_user(username: Annotated[str, Depends(get_current_username)]):
+    return {"username": username}
 ```
 
-动手验证：把上面这段与示例文件对应部分对照，改一个参数（如状态码、响应头或权限）再跑，观察断言如何变化，确认理解的是机制而不是背代码。
+这类似于：
 
-## 3. 边界与替代
+```Python
+if not (credentials.username == "stanleyjobson") or not (
+    credentials.password == "swordfish"
+):
+    # 返回某个错误
+    ...
+```
 
-Basic 没有过期、没有 scope、登出困难。用户量一上来就换 OAuth2 密码模式+JWT（阶段1 35-38节）。
+但使用 `secrets.compare_digest()`，可以防御**时差攻击**，更加安全。
+
+#### 时差攻击 { #timing-attacks }
+
+什么是**时差攻击**？
+
+假设攻击者试图猜出用户名与密码。
+
+他们发送用户名为 `johndoe`，密码为 `love123` 的请求。
+
+然后，Python 代码执行如下操作：
+
+```Python
+if "johndoe" == "stanleyjobson" and "love123" == "swordfish":
+    ...
+```
+
+但就在 Python 比较完 `johndoe` 的第一个字母 `j` 与 `stanleyjobson` 的 `s` 时，它就会返回 `False`，因为 Python 已经知道这两个字符串不相同了，它会这么想，**没必要浪费更多时间执行剩余字母的对比计算了**。应用就会返回**错误的用户名或密码**。
+
+但接下来，攻击者继续尝试用户名 `stanleyjobsox` 和密码 `love123`。
+
+应用代码会执行类似下面的操作：
+
+```Python
+if "stanleyjobsox" == "stanleyjobson" and "love123" == "swordfish":
+    ...
+```
+
+此时，Python 要对比 `stanleyjobsox` 与 `stanleyjobson` 中的 `stanleyjobso`，才能知道这两个字符串不一样。因此会多花费几微秒来返回**错误的用户名或密码**。
+
+##### 反应时间对攻击者的帮助 { #the-time-to-answer-helps-the-attackers }
+
+通过服务器花费了更多微秒才发送**错误的用户名或密码**响应，攻击者会知道猜对了一些内容，起码开头的一些字母是正确的。
+
+然后，他们就可以再次尝试，因为他们知道正确的用户名可能更接近 `stanleyjobsox`，而不是 `johndoe`。
+
+##### **专业**攻击 { #a-professional-attack }
+
+当然，攻击者不用手动操作，而是编写每秒可能执行数千甚至数百万次测试的攻击程序，每次只会多找到一个正确字符。
+
+但是，在您的应用的**帮助**下，攻击者利用时间差，就能在几分钟或几小时内，以这种方式猜出正确的用户名和密码。
+
+##### 使用 `secrets.compare_digest()` 修补 { #fix-it-with-secrets-compare-digest }
+
+在此，代码中使用了 `secrets.compare_digest()`。
+
+简单的说，它使用相同的时间对比 `stanleyjobsox` 和 `stanleyjobson`，还有 `johndoe` 和 `stanleyjobson`。对比密码时也一样。
+
+在代码中使用 `secrets.compare_digest()` ，就可以安全地防御这整类安全攻击。
+
+#### 返回错误 { #return-the-error }
+
+检测到凭证不正确后，返回 `HTTPException` 及状态码 401（与无凭证时返回的内容一样），并添加响应头 `WWW-Authenticate`，让浏览器再次显示登录提示：
 
 ```python
-# 内部工具: HTTPBasic 够用
-# 正式产品: OAuth2 + JWT
+import secrets
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
+
+app = FastAPI()
+
+security = HTTPBasic()
+
+def get_current_username(
+    credentials: Annotated[HTTPBasicCredentials, Depends(security)],
+):
+    current_username_bytes = credentials.username.encode("utf8")
+    correct_username_bytes = b"stanleyjobson"
+    is_correct_username = secrets.compare_digest(
+        current_username_bytes, correct_username_bytes
+    )
+    current_password_bytes = credentials.password.encode("utf8")
+    correct_password_bytes = b"swordfish"
+    is_correct_password = secrets.compare_digest(
+        current_password_bytes, correct_password_bytes
+    )
+    if not (is_correct_username and is_correct_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+    return credentials.username
+
+@app.get("/users/me")
+def read_current_user(username: Annotated[str, Depends(get_current_username)]):
+    return {"username": username}
 ```
 
-动手验证：把上面这段与示例文件对应部分对照，改一个参数（如状态码、响应头或权限）再跑，观察断言如何变化，确认理解的是机制而不是背代码。
+## 标注图
 
-## 常见坑
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+security = HTTPBasic()<br>
+<br>
+def auth(cred=Depends(security)):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;ok = secrets.<span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">compare_digest</span>(cred.username, &#x27;admin&#x27;)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;ok &amp;= secrets.compare_digest(cred.password, PW)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;if not ok: raise HTTPException(401, headers={&#x27;WWW-Authenticate&#x27;: &#x27;Basic&#x27;})
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">compare_digest 比对</b>：secrets.compare_digest 防时序攻击，别用 == 比密码</span></div>
+</div>
+</div>
 
-- **http 明文下用 Basic，密码裸奔**
-  排查思路：先对照本节示例逐行比对，再看响应状态码、响应头与 OpenAPI 文档三处是否一致。
-- **用 == 比对密码**
-  排查思路：先对照本节示例逐行比对，再看响应状态码、响应头与 OpenAPI 文档三处是否一致。
-- **401 忘了 WWW-Authenticate，浏览器不弹窗**
-  排查思路：先对照本节示例逐行比对，再看响应状态码、响应头与 OpenAPI 文档三处是否一致。
-- **把 Basic 当正式登录方案长期用**
-  排查思路：先对照本节示例逐行比对，再看响应状态码、响应头与 OpenAPI 文档三处是否一致。
+## 一问一答
 
-## 与项目结合
+**问**：Basic 凭证怎么编码？
+
+<details><summary>看答案</summary>
+base64，等于明文，必须 HTTPS。
+</details>
+
+**问**：为什么不用 == 比密码？
+
+<details><summary>看答案</summary>
+时序攻击，用 compare_digest。
+</details>
+
+**问**：触发浏览器弹窗靠什么？
+
+<details><summary>看答案</summary>
+401 + WWW-Authenticate: Basic。
+</details>
+
+## 项目对照（agent-starter）
 
 对照 agent-starter：部署到服务器后想临时保护 /docs，用 HTTPBasic 挡一层最快；正式产品登录不要用它。
 
-动手顺序：先跑通示例，再把同样的写法搬到 agent-starter 的一个真实接口上，跑现有测试确认不回归，最后在清单打勾。
+## 动手任务
 
-## 与前后节的关系
+1. 按官方示例在 Windows 上把本节代码跑起来，在 /docs 或浏览器里验证本节行为。
+2. 改一处本节核心代码，先预测结果再刷新验证；对照示例 `examples/stage2/` 同编号文件。
 
-本节不是孤立技巧：往前它复用阶段1的路径操作、依赖注入与响应模型，往后它会被安全、中间件、子应用与代理部署反复用到。学的时候把接口分层想清楚——装饰器管契约、依赖管前置、函数管业务、响应管输出——后面每一节都是在某一层上做文章。
+## 总结
 
-如果本节与项目当前进度暂时无关，先理解概念与坑，示例跑通即可；等真正用到时回看详细版对应小节，不要提前把复杂写法塞进主干代码。
+HTTPBasic 是最古老的认证：浏览器弹窗输账号密码，base64 编码随请求发——只配 HTTPS，只适合内部小工具。
 
-## 验收标准
-
-1. 不看示例，能口头讲清本节解决的问题与不用它的代价。
-2. 示例独立跑通，且能解释每条断言在验证什么。
-3. 能指出本节写法搬进 agent-starter 时改哪个接口、影响哪些现有测试。
-4. 常见坑至少能复述两条，并知道各自的排查入口。
+- http 明文下用 Basic，密码裸奔
+- 用 == 比对密码
 
 ## 本章自检
 
