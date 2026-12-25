@@ -388,6 +388,19 @@ def test_section_goals_render_as_fold_quote() -> None:
     assert (2, "本节目标", "本节目标") in renderer.toc
 
 
+def test_warning_quotes_render_red() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _Renderer
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    body = renderer.render(
+        "> **注意**\n>\n> 内容。\n\n> **提示：提示**\n>\n> 内容。\n"
+    )
+    assert '<blockquote class="quote-warn">' in body
+    assert body.count("<blockquote>") == 1
+
+
 def test_console_progress_block_renders_interactive_terminal() -> None:
     from pathlib import Path
 
@@ -415,6 +428,16 @@ def test_doc_strong_text_is_red_in_both_themes() -> None:
     assert "--strong:#dc2626" in _DOC_CSS
     assert _DOC_CSS.count("--strong:#f87171") == 2
     assert "article strong{font-weight:700;color:var(--strong)}" in _DOC_CSS
+
+
+def test_doc_links_are_green_with_external_icon() -> None:
+    from app.workbench.docs_render import _DOC_CSS
+
+    assert "--link:#059669" in _DOC_CSS
+    assert _DOC_CSS.count("--link:#34d399") == 2
+    assert "article a{color:var(--link)}" in _DOC_CSS
+    assert 'article a[target="_blank"]:not(.ext-link):not(:has(img))::after{content:"";' in _DOC_CSS
+    assert "M14 4h6v6" in _DOC_CSS
 
 
 def test_doc_inline_code_background_is_stronger_only_in_dark_mode() -> None:
