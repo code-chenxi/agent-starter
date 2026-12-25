@@ -85,7 +85,7 @@ async def read_next_item():
 
 这样，它的模式会显示在 API 文档界面中：
 
-![官方示意图](assets/15-dataclasses-official-image01.png)
+![数据类模式自动显示在 API 文档中](assets/15-dataclasses-official-image01.png)
 
 ## 在嵌套数据结构中使用数据类 { #dataclasses-in-nested-data-structures }
 

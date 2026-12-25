@@ -157,7 +157,7 @@ async def read_items():
 ```
 当你打开自动 API 文档时，你的扩展会显示在该 *路径操作* 的底部。
 
-![官方示意图](assets/02-path-operation-advanced-configuration-official-image01.png)
+![路径操作底部显示 openapi_extra 扩展字段](assets/02-path-operation-advanced-configuration-official-image01.png)
 
 如果你查看最终生成的 OpenAPI（在你的 API 的 `/openapi.json`），你也会看到你的扩展作为该 *路径操作* 的一部分：
 
