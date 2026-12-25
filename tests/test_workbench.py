@@ -1377,3 +1377,33 @@ def test_search_page_filters_board_tab_and_nav() -> None:
         assert "项目看板" not in nav, rel
         assert "架构" not in nav, rel
         assert "仓库" not in nav, rel
+
+
+def test_official_link_bare_url_is_clickable_and_tool_titles_spaced() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _Renderer, _short_nav_label
+
+    renderer = _Renderer(Path("docs/learning/tools/01-uv-install.md"))
+    body = renderer.inline(
+        "官方链接：https://docs.astral.sh/uv/getting-started/installation/"
+    )
+    assert (
+        '<a href="https://docs.astral.sh/uv/getting-started/installation/" '
+        'target="_blank" rel="noreferrer">'
+        "https://docs.astral.sh/uv/getting-started/installation/</a>"
+    ) in body
+    # Trailing Chinese parenthetical stays outside the link.
+    body = renderer.inline(
+        "官方链接：https://fastapi.tiangolo.com/zh/tutorial/（MIT 许可）"
+    )
+    assert 'href="https://fastapi.tiangolo.com/zh/tutorial/"' in body
+    assert "（MIT 许可）" in body
+    # Tool titles: number + space + title, in H1 and nav label alike.
+    for rel, title in (
+        ("docs/learning/tools/01-uv-install.md", "01 uv 安装"),
+        ("docs/learning/tools/02-ai-agent-skills.md", "02 安装 AI Agent 技能"),
+    ):
+        first = Path(rel).read_text(encoding="utf-8").splitlines()[0]
+        assert first == f"# {title}"
+    assert _short_nav_label("01-uv 安装", "01-uv-install.md") == "01 uv 安装"
