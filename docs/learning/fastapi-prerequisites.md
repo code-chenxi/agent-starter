@@ -20,7 +20,7 @@
 - [ ] 0.14 Pydantic 基础：BaseModel 与校验
 - [ ] 0.15 命令行与 Git 基础
 
-## 阶段 1：官方教程
+## 阶段 1：教程-用户指南
 
 - [ ] 00-async 异步入门 async/await ⭐（https://fastapi.tiangolo.com/async/）
 - [ ] 00-tutorial 教程-用户指南（https://fastapi.tiangolo.com/tutorial/tutorial/）
