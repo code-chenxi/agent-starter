@@ -1,6 +1,6 @@
-# 阶段 0-12 详细版：生成器与迭代器（清单 0.7）
+# 阶段 0-12 01-学习版：生成器与迭代器（清单 0.7）
 
-提炼版见 `../提炼版/12-generators.md`。配套代码：`examples/stage0/12_generators.py`。讲解与例子均为自写。
+02-复习版见 `../提炼版/12-generators.md`。配套代码：`examples/stage0/12_generators.py`。讲解与例子均为自写。
 
 ## 迭代器与 for 的底层
 
