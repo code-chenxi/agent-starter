@@ -1414,3 +1414,11 @@ def test_official_link_bare_url_is_clickable_and_tool_titles_spaced() -> None:
         first = Path(rel).read_text(encoding="utf-8").splitlines()[0]
         assert first == f"# {title}"
     assert _short_nav_label("01-uv 安装", "01-uv-install.md") == "01 uv 安装"
+    # Empty alt renders the image alone: no caption line under it,
+    # and the skills tool doc carries no authored "图：" lines.
+    body = renderer.inline("![](assets/02-skills-1-select.png)")
+    assert "fig-caption" not in body
+    skills = Path("docs/learning/tools/02-ai-agent-skills.md").read_text(
+        encoding="utf-8"
+    )
+    assert "图：" not in skills

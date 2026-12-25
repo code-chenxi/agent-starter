@@ -653,7 +653,9 @@ class _Renderer:
                     if size:
                         dims = f' width="{size[0]}" height="{size[1]}"'
                 caption = match.group(6).strip()
-                if caption in ("", "官方示意图", "示意图", "图片"):
+                # Empty alt means the author wants the image alone,
+                # with no caption line under it.
+                if caption in ("官方示意图", "示意图", "图片"):
                     stem = PurePosixPath(
                         unquote(target.partition("#")[0])
                     ).stem
@@ -661,12 +663,17 @@ class _Renderer:
                     stem = re.sub(r"-?official-?", " ", stem)
                     stem = re.sub(r"[-_]+", " ", stem).strip()
                     caption = stem or "示意图"
+                caption_html = (
+                    f'<span class="fig-caption">'
+                    f"{html.escape(caption)}</span>"
+                    if caption
+                    else ""
+                )
                 out.append(
                     f'<span class="doc-figure">'
                     f'<img src="{src}" alt="{alt}"{dims} '
                     f'loading="lazy" decoding="async">'
-                    f'<span class="fig-caption">'
-                    f"{html.escape(caption)}</span></span>"
+                    f"{caption_html}</span>"
                 )
             elif match.group(9) is not None:
                 href = html.escape(self.resolve(match.group(9)), quote=True)
