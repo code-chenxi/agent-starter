@@ -70,7 +70,7 @@ $ uv run fastapi dev
 
 第一步是设置你的项目并添加 FastAPI。
 
-安装 [`uv`](../../tools/uv-install.md)，然后创建一个项目并添加 FastAPI：
+安装 [`uv`](../../tools/01-uv-install.md)，然后创建一个项目并添加 FastAPI：
 
 ```console
 $ uv init awesome-project --bare
@@ -135,7 +135,7 @@ uvx library-skills
 
 更多详情请参阅[使用 AI 开发](../stage2/38-ai-development.md)。
 
-站内文档：[安装 AI Agent 技能](../../tools/ai-agent-skills.md)
+站内文档：[安装 AI Agent 技能](../../tools/02-ai-agent-skills.md)
 
 ## 进阶用户指南 { #advanced-user-guide }
 
