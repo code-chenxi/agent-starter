@@ -24,6 +24,25 @@ async def root():
     return {"message": "Hello World"}
 ```
 
+<div class="code-annot" data-legend-title="这段代码的作用" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+from fastapi import <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">FastAPI</span><br>
+<br>
+<span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">app = FastAPI()</span><br>
+<br>
+<span style="border:2.5px dashed #f97316;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(249,115,22,.16);color:#f97316">@app.get("/")</span><br>
+<span style="border:2.5px dashed #a855f7;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(168,85,247,.16);color:#a855f7">async def root():</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;return <span style="border:2.5px dashed #ec4899;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(236,72,153,.16);color:#ec4899">{{"message": "Hello World"}}</span>
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">FastAPI</b>：从 <code>fastapi</code> 包导入 <code>FastAPI</code> 类，它提供创建应用、绑定路由等全部功能。</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">app = FastAPI()</b>：创建一个 FastAPI 实例 <code>app</code>，后面所有接口都挂在它上面；运行服务器找的就是这个 <code>app</code>。</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #f97316;border-radius:5px;margin-top:4px;background:rgba(249,115,22,.25)"></span><span><b style="color:#f97316">@app.get("/")</b>：路径操作装饰器，把下面这个函数绑到 <code>GET /</code>：访问根路径时调用它。类似 Spring 的 <code>@GetMapping("/")</code>。</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #a855f7;border-radius:5px;margin-top:4px;background:rgba(168,85,247,.25)"></span><span><b style="color:#a855f7">async def root():</b>：路径操作函数，<code>async</code> 表示异步函数。<code>root</code> 只是函数名，改成 <code>abc</code> 也不影响访问 <code>/</code>，认的是上面的装饰器。</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #ec4899;border-radius:5px;margin-top:4px;background:rgba(236,72,153,.25)"></span><span><b style="color:#ec4899">{"message": "Hello World"}</b>：返回一个 dict，FastAPI 会自动把它转成 JSON 响应，不用手动序列化。</span></div>
+</div>
+</div>
+
 将其复制到 `main.py` 文件中。
 
 > **提示：提示**
