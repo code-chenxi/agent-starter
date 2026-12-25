@@ -361,7 +361,7 @@ async def create_multiple_images(images: list[Image]):
 
 即使是列表中的元素：
 
-![官方示意图](assets/10-body-nested-models-official-image01.png)
+![编辑器：列表元素 image.url 的补全](assets/10-body-nested-models-official-image01.png)
 
 如果你直接使用 `dict` 而不是 Pydantic 模型，那你将无法获得这种编辑器支持。
 

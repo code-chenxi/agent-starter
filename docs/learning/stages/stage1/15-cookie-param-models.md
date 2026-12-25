@@ -55,7 +55,7 @@ async def read_items(cookies: Annotated[Cookies, Cookie()]):
 
 你可以在文档 UI 的 `/docs` 中查看定义的 cookie：
 
-![官方示意图](assets/15-cookie-param-models-official-image01.png)
+![Swagger UI：Cookie 参数模型展开的字段](assets/15-cookie-param-models-official-image01.png)
 
 > **注意：注意**
 >

@@ -135,21 +135,21 @@ async def create_item(item: Item):
 
 你的模型的 JSON Schema 会成为生成的 OpenAPI Schema 的一部分，并显示在交互式 API 文档中：
 
-![官方示意图](assets/04-body-official-image01.png)
+![Swagger UI Schemas 中的 Item 模型](assets/04-body-official-image01.png)
 
 并且，还会用于需要它们的每个*路径操作*的 API 文档中：
 
-![官方示意图](assets/04-body-official-image02.png)
+![Swagger UI：POST /items/ 请求体](assets/04-body-official-image02.png)
 
 ## 编辑器支持 { #editor-support }
 
 在编辑器中，函数内部你会在各处得到类型提示与补全（如果接收的不是 Pydantic 模型，而是 `dict`，就不会有这样的支持）：
 
-![官方示意图](assets/04-body-official-image03.png)
+![VS Code：item.name 的类型补全](assets/04-body-official-image03.png)
 
 还支持检查错误的类型操作：
 
-![官方示意图](assets/04-body-official-image04.png)
+![编辑器报错：str 不能与 float 相加](assets/04-body-official-image04.png)
 
 这并非偶然，整个框架都是围绕这种设计构建的。
 
@@ -161,7 +161,7 @@ async def create_item(item: Item):
 
 但使用 [PyCharm](https://www.jetbrains.com/pycharm/) 和大多数其他 Python 编辑器，你也会获得相同的编辑器支持：
 
-![官方示意图](assets/04-body-official-image05.png)
+![PyCharm：item.name 的类型补全](assets/04-body-official-image05.png)
 
 > **提示：提示**
 >

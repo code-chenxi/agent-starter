@@ -369,13 +369,13 @@ $ uv run fastapi run main.py --forwarded-allow-ips="*" --root-path /api/v1
 
 你可以在 [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) 查看：
 
-![官方示意图](assets/18-behind-a-proxy-official-image01.png)
+![不带路径前缀直连时文档加载 API 定义失败](assets/18-behind-a-proxy-official-image01.png)
 
 但如果我们在“官方”URL（代理端口为 `9999`）的 `/api/v1/docs` 访问文档界面，它就能正常工作！🎉
 
 你可以在 [http://127.0.0.1:9999/api/v1/docs](http://127.0.0.1:9999/api/v1/docs) 查看：
 
-![官方示意图](assets/18-behind-a-proxy-official-image02.png)
+![经代理前缀 /api/v1 访问文档正常工作](assets/18-behind-a-proxy-official-image02.png)
 
 完全符合我们的预期。✔️
 
@@ -442,7 +442,7 @@ def read_main(request: Request):
 
 在文档界面 [http://127.0.0.1:9999/api/v1/docs](http://127.0.0.1:9999/api/v1/docs) 中，它看起来是这样的：
 
-![官方示意图](assets/18-behind-a-proxy-official-image03.png)
+![文档界面可切换附加的服务器地址](assets/18-behind-a-proxy-official-image03.png)
 
 > **提示：提示**
 >

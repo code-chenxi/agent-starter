@@ -419,7 +419,7 @@ async def read_system_status(current_user: Annotated[User, Depends(get_current_u
 
 这与使用 Facebook、Google、GitHub 等登录时授予权限的机制相同：
 
-![官方示意图](assets/12-security-oauth2-scopes-official-image11.png)
+![授权弹窗中勾选 me 与 items 作用域](assets/12-security-oauth2-scopes-official-image11.png)
 
 ## 带作用域的 JWT 令牌 { #jwt-token-with-scopes }
 
@@ -1563,7 +1563,7 @@ async def read_system_status(current_user: Annotated[User, Depends(get_current_u
 
 打开 API 文档，你可以进行身份验证，并指定要授权的作用域。
 
-![官方示意图](assets/12-security-oauth2-scopes-official-image11.png)
+![授权弹窗中勾选 me 与 items 作用域](assets/12-security-oauth2-scopes-official-image11.png)
 
 如果你不选择任何作用域，你依然会“通过认证”，但当你访问 `/users/me/` 或 `/users/me/items/` 时，会收到一个错误，提示你没有足够的权限。你仍然可以访问 `/status/`。
 

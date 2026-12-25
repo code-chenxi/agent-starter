@@ -94,7 +94,7 @@
 
 例如，你可能会看到有多个进程运行同一个浏览器程序（Firefox、Chrome、Edge 等）。它们通常每个 tab 运行一个进程，再加上一些其他额外的进程。
 
-![官方示意图](assets/05-concepts-official-image01.png)
+![系统监视器进程列表：同一程序的多个进程](assets/05-concepts-official-image01-annotated.png)
 
 ---
 
@@ -227,7 +227,7 @@
 
 这些工作进程将是运行你的应用程序的进程，它们将执行主要计算以接收**请求**并返回**响应**，并且它们将加载你放入 RAM 中的变量中的任何内容。
 
-![官方示意图](assets/05-concepts-official-process-ram.drawio.svg)
+![多进程示例：管理器与两个工作进程各占 1 GB 内存](assets/05-concepts-official-process-ram-annotated.png)
 
 当然，除了你的应用程序之外，同一台机器可能还运行**其他进程**。
 
