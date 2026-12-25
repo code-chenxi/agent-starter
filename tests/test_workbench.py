@@ -353,6 +353,13 @@ def test_00_tutorial_uv_icon_is_inline_linked_image() -> None:
     assert "tools/uv-install.html" in body
     assert "doc-figure" not in body
     assert "article img.inline-icon{display:inline-block" in _DOC_CSS
+    assert "article a:has(img.inline-icon)::after" in _DOC_CSS
+    icon = Path(
+        "docs/learning/stages/stage1/assets/uv-icon.svg"
+    ).read_text(encoding="utf-8")
+    assert 'fill="#eef3f2"' in icon
+    assert 'fill="#0b6b5d">UV</text>' in icon
+    assert 'stroke="#10a37f"' in icon
 
 
 def test_00_tutorial_detail_blocks_are_collapsed_fold_quotes() -> None:
@@ -561,7 +568,7 @@ def test_doc_links_are_green_with_external_icon() -> None:
     assert "--link:#059669" in _DOC_CSS
     assert _DOC_CSS.count("--link:#34d399") == 2
     assert "article a{color:var(--link)}" in _DOC_CSS
-    assert 'article a[href^="http"]:not(.ext-link):not(:has(img))::after{content:"";' in _DOC_CSS
+    assert 'article a[href^="http"]:not(.ext-link):not(:has(img))::after,' in _DOC_CSS
     assert "width:.8em;height:.8em;margin-left:2px" in _DOC_CSS
     assert "vertical-align:-.08em" in _DOC_CSS
     assert ".ext-link svg{display:block;width:.8em;height:.8em}" in _DOC_CSS
