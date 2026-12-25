@@ -1,6 +1,6 @@
 # 阶段 0-15：虚拟环境与包管理（清单 0.10）
 
-提炼版。详细版见 `../详细版/15-venv.md`。配套代码：`examples/stage0/15_venv.py`（检查当前环境）。
+02-复习版。01-学习版见 `../详细版/15-venv.md`。配套代码：`examples/stage0/15_venv.py`（检查当前环境）。
 
 - **虚拟环境给每个项目隔离一份 Python 和依赖**，项目 A 要旧版、项目 B 要新版互不打架，系统 Python 保持干净。
 - 创建：`python -m venv .venv`；激活 Windows `.venv\Scripts\activate`，macOS/Linux `source .venv/bin/activate`；退出 `deactivate`。

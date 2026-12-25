@@ -335,7 +335,7 @@ def test_fold_quote_details_renders_collapsible() -> None:
 def test_00_tutorial_detail_blocks_are_collapsed_fold_quotes() -> None:
     from pathlib import Path
 
-    for version in ("详细版", "提炼版"):
+    for version in ("详细版", "提炼版"):  # directory names
         text = Path(
             f"docs/learning/stages/stage1/{version}/00-tutorial.md"
         ).read_text(encoding="utf-8")
@@ -516,7 +516,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert 'class="active" aria-current="page"' in nav
     # Stage 0 group and its detailed subgroup auto-expand.
     assert nav.count("<details open>") >= 2
-    assert "阶段 0 前置基础" in nav and "详细版" in nav
+    assert "阶段 0 前置基础" in nav and "01-学习版" in nav
     # Short table columns stay on one line; content column flexes.
     assert "td:not(:last-child){white-space:nowrap" in _DOC_CSS
     assert "td:last-child{min-width:250px" in _DOC_CSS
@@ -538,7 +538,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     from app.workbench.docs_render import _short_nav_label
 
     assert _short_nav_label(
-        "阶段 0-01 详细版：变量和简单的数据类型（清单 0.1）",
+        "阶段 0-01 01-学习版：变量和简单的数据类型（清单 0.1）",
         "01-variables-and-types.md",
     ) == "01 变量和简单的数据类型"
 
