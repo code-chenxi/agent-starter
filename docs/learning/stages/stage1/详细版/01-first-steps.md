@@ -111,7 +111,6 @@ Test-Path .agents\skills\fastapi
 
 详细排障见参考文档：[FastAPI 技能安装与排障（Windows）](https://code-chenxi.github.io/agent-starter/docs/learning/reference/windows-fastapi-setup/02-fastapi-skills-install-troubleshoot-windows.html)。
 
-## 官方教程
 
 最简单的 FastAPI 文件可能像下面这样：
 
