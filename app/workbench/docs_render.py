@@ -1705,7 +1705,7 @@ background:none}
 .side-nav summary a:hover{color:var(--accent);background:none}
 .side-nav summary a.active{background:none}
 .side-nav a.nav-title{font-weight:600;color:var(--text);padding:5px 8px 5px 26px}
-.side-nav a.nav-title.active{background:none}
+.side-nav a.nav-title.active{color:var(--accent);background:none;font-weight:700}
 .nav-overlay{display:none}
 .toc{position:sticky;top:80px;align-self:start;
 max-height:calc(100vh - 104px);overflow:auto;font-size:13px;line-height:1.5;
@@ -3207,7 +3207,7 @@ def _build_nav_tree(
         1: "阶段 1 教程-用户指南",
         2: "阶段 2 高级用户指南",
         3: "部署",
-        4: "阶段 4 配套知识",
+        4: "配套知识",
     }
     for stage, name in stage_names.items():
         base = f"docs/learning/stages/stage{stage}/"
@@ -3219,8 +3219,8 @@ def _build_nav_tree(
         # 00-advanced doc (学习计划, 01-35 together).  Stage 2 docs
         # 36-38 are pulled out as their own clickable top-level
         # titles right after the stage 2 group: FastAPI CLI,
-        # 编辑器支持, 使用 AI 开发.
-        overview = {0: "README.md", 1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md"}.get(stage)
+        # 编辑器支持, 使用 AI 开发.  "配套知识" links to its README.
+        overview = {0: "README.md", 1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md", 4: "README.md"}.get(stage)
         standalone = [
             ("36-fastapi-cli.md", "FastAPI CLI"),
             ("37-editor-support.md", "编辑器支持"),
@@ -3230,9 +3230,9 @@ def _build_nav_tree(
         if overview is not None:
             overview_rel = base + overview
             overview_path = by_rel.get(overview_rel)
-            # Stage 0 title itself opens the 学习计划 README, so
-            # no duplicate 学习计划 child there.
-            children = [] if stage == 0 else [
+            # Stage 0 / 配套知识 titles open the 学习计划 README
+            # themselves, so no duplicate 学习计划 child there.
+            children = [] if stage in (0, 4) else [
                 leaf(base + "README.md", "学习计划")
             ]
             if stage == 1:
