@@ -29,7 +29,3 @@ testpaths = ["tests"]
 [tool.setuptools.packages.find]
 include = ["app*"]
 
-[tool.uv.workspace]
-members = [
-    "ai-lab",
-]
