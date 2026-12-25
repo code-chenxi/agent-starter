@@ -1,6 +1,6 @@
 # 直接使用 Request 对象
 
-清单：[阶段2 14-using-request-directly](../../fastapi-prerequisites.md#阶段-2进阶主题)
+清单：[阶段2 14-using-request-directly](../../fastapi-prerequisites.md#阶段-2高级用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/using-request-directly/（MIT 许可）
 

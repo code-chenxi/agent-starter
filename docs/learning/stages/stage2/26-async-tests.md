@@ -1,6 +1,6 @@
 # 异步测试 ⭐
 
-清单：[阶段2 26-async-tests](../../fastapi-prerequisites.md#阶段-2进阶主题)
+清单：[阶段2 26-async-tests](../../fastapi-prerequisites.md#阶段-2高级用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/async-tests/（MIT 许可）
 

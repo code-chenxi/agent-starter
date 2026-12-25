@@ -1,6 +1,6 @@
 # 自定义响应
 
-清单：[阶段2 05-custom-response](../../fastapi-prerequisites.md#阶段-2进阶主题)
+清单：[阶段2 05-custom-response](../../fastapi-prerequisites.md#阶段-2高级用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/custom-response/（MIT 许可）
 
