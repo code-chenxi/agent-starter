@@ -1,93 +1,181 @@
-# 异步测试 ⭐（清单 阶段2 26-async-tests）
+# 异步测试 ⭐
 
-官方：https://fastapi.tiangolo.com/advanced/async-tests/
-示例：`examples/stage2/26_async_tests.py`
+清单：[阶段2 26-async-tests](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 1. 为什么需要异步测试
-同步 TestClient 内部自己跑事件循环，async 接口照样能测，大多数用例够用。但它把异步世界压成同步调用，测不了：多个请求并发时状态串不串、客户端断开后服务端任务有没有取消、流式响应逐块到达的时序、超时与重试的真实时间行为。这些正是 Agent 应用最容易出问题的地方，所以需要能在事件循环里直接发请求的异步客户端。
+官方链接：https://fastapi.tiangolo.com/zh/advanced/async-tests/（MIT 许可）
 
-## 2. 基本写法
-```python
-import httpx
+## 本节目标
 
-transport = httpx.ASGITransport(app=app)
-async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-    r = await client.get("/slow")
-    assert r.json() == {"reply": "done"}
+- 能默写 AsyncClient+ASGITransport 骨架
+- 知道 anyio 与 pytest-asyncio 二选一及本机现状
+- 能设计本项目并发与取消两条异步用例
+
+## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
+
+
+
+</details>
+
+您已经了解了如何使用 `TestClient` 测试 **FastAPI** 应用程序。但是到目前为止，您只了解了如何编写同步测试，而没有使用 `async` 异步函数。
+
+在测试中能够使用异步函数可能会很有用，比如当您需要异步查询数据库的时候。想象一下，您想要测试向 FastAPI 应用程序发送请求，然后验证您的后端是否成功在数据库中写入了正确的数据，与此同时您使用了异步的数据库的库。
+
+让我们看看如何才能实现这一点。
+
+### pytest.mark.anyio { #pytest-mark-anyio }
+
+如果我们想在测试中调用异步函数，那么我们的测试函数必须是异步的。 AnyIO 为此提供了一个简洁的插件，它允许我们指定一些测试函数要异步调用。
+
+### HTTPX { #httpx }
+
+即使您的 **FastAPI** 应用程序使用普通的 `def` 函数而不是 `async def` ，它本质上仍是一个 `async` 异步应用程序。
+
+`TestClient` 在内部通过一些“魔法”操作，使得您可以在普通的 `def` 测试函数中调用异步的 FastAPI 应用程序，并使用标准的 pytest。但当我们在异步函数中使用它时，这种“魔法”就不再生效了。由于测试以异步方式运行，我们无法在测试函数中继续使用 `TestClient`。
+
+`TestClient` 是基于 [HTTPX](https://www.python-httpx.org) 的。幸运的是，我们可以直接使用它来测试 API。
+
+### 示例 { #example }
+
+举个简单的例子，让我们来看一个与[更大的应用](https://fastapi.tiangolo.com/zh/.tutorial/bigger-applications/)和[测试](https://fastapi.tiangolo.com/zh/.tutorial/testing/)中描述的类似文件结构：
+
 ```
-- ASGITransport 把 httpx 请求翻译成 ASGI 调用，直接打进应用，不开端口、不走网络。
-- base_url 必须给（没有真域名，用 http://test 占位），否则 httpx 不知道拼相对路径。
-- 用 async with 管理客户端生命周期，退出时关连接池。
-对照 Java：相当于不用起服务器的 MockMvc 异步版，只是这里是真事件循环、真并发。
-
-## 3. 在 pytest 里跑
-pytest 本身不直接跑 async def 测试函数，需要插件二选一：
-- **anyio**（官方文档主推）：`@pytest.mark.anyio` 标记，再提供 anyio_backend fixture 返回 "asyncio"。好处是同一套测试也能跑 trio。
-- **pytest-asyncio**：`@pytest.mark.asyncio`，社区常用，注意其模式配置（strict/auto）与版本差异。
-本机环境 anyio 已装（Starlette 依赖带入）、pytest-asyncio 未装，示例为保证开箱可跑，用 `asyncio.run(fetch_all())` 包一层验证并发逻辑；正式进 pytest 时按上面二选一改造，断言部分不变。选型建议：跟官方文档走 anyio，少踩版本坑。
-
-## 4. lifespan 不自动触发
-AsyncClient 只发请求事件，不发 lifespan。接口若读 app.state 里的启动资源，异步测试会报属性不存在，症状和裸 TestClient 一样。解决：
-```python
-async with app.router.lifespan_context(app):
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-        ...
+.
+├── app
+│   ├── __init__.py
+│   ├── main.py
+│   └── test_main.py
 ```
-或装 asgi-lifespan 的 LifespanManager 包住 app。把这层收进 fixture，测试函数只管发请求断言。
 
-## 5. 并发与取消测试
-并发：`await asyncio.gather(*(client.get("/slow") for _ in range(10)))`，断言结果互不串话、总耗时远小于串行。取消：创建请求任务后 cancel，断言服务端清理逻辑执行（如模型调用被取消、连接登记表清掉）——这类断言通常要配合假依赖记录状态（25 节）。流式：用 `client.stream(...)` 逐块读，断言块顺序与结束标记。时间相关断言留足余量，CI 机器慢，卡死阈值写太紧会 flaky。
+文件 `main.py` 将包含:
 
-## 6. 联系本项目（⭐ 落地清单）
-第 2 周 /agent 改 async 后建议分层：
-1. 普通用例（参数校验、工具分发、兜底状态码）继续 TestClient + dependency_overrides，快且稳。
-2. 并发用例：AsyncClient 并发打 /agent，假模型故意 sleep，断言结果不串、耗时合理。
-3. 取消用例：请求中途取消，断言假模型收到取消、无残留任务。
-4. fixture 统一处理 lifespan 触发与覆盖清理，测试函数不重复样板。
-
-## 7. 常见误区澄清
-- 「async 接口必须异步测」：不对，TestClient 能测，只是测不了并发语义。
-- 「异步测试更快」：单个用例未必，价值在语义覆盖不在速度。
-- 在 async 测试里调 time.sleep 或同步 requests：阻塞事件循环，所有并发一起冻，表现为莫名超时。
-
-## 8. 完整 pytest 形态（装 anyio 后）
 ```python
-import httpx
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/")
+async def root():
+    return {"message": "Tomato"}
+```
+
+文件 `test_main.py` 将包含针对 `main.py` 的测试，现在它可能看起来如下：
+
+```python
 import pytest
+from httpx import ASGITransport, AsyncClient
 
-@pytest.fixture
-def anyio_backend():
-    return "asyncio"
+from .main import app
 
 @pytest.mark.anyio
-async def test_slow():
-    transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-        r = await client.get("/slow")
-    assert r.json() == {"reply": "done"}
+async def test_root():
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as ac:
+        response = await ac.get("/")
+    assert response.status_code == 200
+    assert response.json() == {"message": "Tomato"}
 ```
-anyio_backend fixture 是官方文档要求的样板，漏了会报错。团队统一放 conftest.py，不要每个测试文件复制。示例文件用 asyncio.run 是为了本机开箱可跑，迁进 pytest 时换成上面形态，断言不变。
 
-## 9. 流式响应的异步测法
-SSE/流式 JSON 要逐块验证：
+### 运行测试 { #run-it }
+
+您可以通过以下方式照常运行测试：
+
+```console
+$ uv run pytest
+
+---> 100%
+```
+
+### 详细说明 { #in-detail }
+
+这个标记 `@pytest.mark.anyio` 会告诉 pytest 该测试函数应该被异步调用：
+
 ```python
-async with client.stream("GET", "/stream") as r:
-    chunks = [chunk async for chunk in r.aiter_text()]
-assert "".join(chunks).endswith("[DONE]")
+import pytest
+from httpx import ASGITransport, AsyncClient
+
+from .main import app
+
+@pytest.mark.anyio
+async def test_root():
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as ac:
+        response = await ac.get("/")
+    assert response.status_code == 200
+    assert response.json() == {"message": "Tomato"}
 ```
-断言拼接全文与结束标记，再单独断言块数大于 1（证明真流式而非攒完一次发）。同步 TestClient 读流式会把内容读完才返回，测不出「逐块到达」，这正是异步测的价值。
 
-## 10. 事件循环与 fixture 作用域
-异步 fixture 默认每测试一个事件循环；把 AsyncClient 做成 session 级 fixture 跨循环复用会报 loop 相关错误。原则：客户端 fixture 跟随测试作用域，贵资源（假模型等）可 session 级但不能绑循环。报错信息出现 "attached to a different loop" 时先查 fixture 作用域。
+> **提示：提示**
+>
+>
+> 请注意，测试函数现在用的是 `async def`，而不是像以前使用 `TestClient` 时那样只是 `def` 。
+>
 
-## 常见坑
-- 忘 base_url 或 transport 写错，请求发不出去。
-- lifespan 没触发，state 属性不存在。
-- 插件没装/没标记，async 测试被 pytest 跳过或警告当通过——要确认用例真跑了（看计数）。
-- 时间断言太紧，CI 上 flaky。
-- 异步 fixture 作用域配错，事件循环跨测试复用报错。
+我们现在可以使用应用程序创建一个 `AsyncClient` ，并使用 `await` 向其发送异步请求。
+
+```python
+import pytest
+from httpx import ASGITransport, AsyncClient
+
+from .main import app
+
+@pytest.mark.anyio
+async def test_root():
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as ac:
+        response = await ac.get("/")
+    assert response.status_code == 200
+    assert response.json() == {"message": "Tomato"}
+```
+
+这相当于：
+
+```Python
+response = client.get("/")
+```
+
+...我们曾经通过它向 `TestClient` 发出请求。
+
+> **提示：提示**
+>
+>
+> 请注意，我们正在将 async/await 与新的 `AsyncClient` 一起使用——请求是异步的。
+>
+
+> **警告：警告**
+>
+>
+> 如果您的应用程序需要执行启动和关闭逻辑，请在 `AsyncClient` 代码块外层使用 `async with LifespanManager(app) as manager`。将 `ASGITransport(app=manager.app)` 传给客户端，以便请求可以使用启动时创建的资源。请参阅 [asgi-lifespan 测试示例](https://github.com/florimondmanca/asgi-lifespan#sending-lifespan-events-for-testing)。
+>
+
+### 其他异步函数调用 { #other-asynchronous-function-calls }
+
+由于测试函数现在是异步的，因此除了在测试中向 FastAPI 应用程序发送请求之外，您现在还可以调用（和使用 `await` 等待）其他 `async` 异步函数，就和您在代码中的其他任何地方调用它们的方法一样。
+
+> **提示：提示**
+>
+>
+> 如果您在测试程序中集成异步函数调用的时候遇到一个 `RuntimeError: Task attached to a different loop` 的报错（例如，使用 [MongoDB 的 MotorClient](https://stackoverflow.com/questions/41584243/runtimeerror-task-attached-to-a-different-loop) 时），请记住，要在异步函数中实例化需要事件循环的对象。对于跨请求共享的资源，请在异步的[生命周期依赖项](https://fastapi.tiangolo.com/zh/lifespan/#share-an-http-client-across-requests)中创建它。
+>
+
+## 动手任务
+
+1. 按官方示例在 Windows 上把本节代码跑起来，在 /docs 或浏览器里验证本节行为。
+2. 改一处本节核心代码，先预测结果再刷新验证；对照示例 `examples/stage2/` 同编号文件。
+
+## 总结
+
+**测 async 接口用 `httpx.AsyncClient + ASGITransport`，不开端口、不起服务器，在事件循环里直接打应用。**
+
+- 忘了 base_url 会报错；ASGITransport 没有真域名，写 http://test 占位。
+- 异步测试没触发 lifespan 时症状同裸 TestClient：app.state 没东西。
 
 ## 本章自检
+
 - [ ] 能默写 AsyncClient+ASGITransport 骨架
 - [ ] 知道 anyio 与 pytest-asyncio 二选一及本机现状
 - [ ] 能设计本项目并发与取消两条异步用例
