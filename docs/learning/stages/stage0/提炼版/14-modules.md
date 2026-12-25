@@ -1,6 +1,6 @@
 # 阶段 0-14：模块与包、导入机制（清单 0.9）
 
-提炼版。详细版见 `../详细版/14-modules.md`。配套代码：`examples/stage0/14_modules.py`。
+02-复习版。01-学习版见 `../详细版/14-modules.md`。配套代码：`examples/stage0/14_modules.py`。
 
 - **一个 .py 文件就是一个模块**，文件夹加 `__init__.py` 是包（3.3+ 无 __init__ 也能当命名空间包，项目里建议加上）。
 - 导入写法：`import json` 用 `json.dumps`；`from json import dumps` 直接用；`import numpy as np` 起别名。
