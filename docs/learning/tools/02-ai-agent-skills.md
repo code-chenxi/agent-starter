@@ -20,27 +20,19 @@ Test-Path .agents\skills\fastapi
 
 1. 空格选中 `fastapi`，回车确认。
 
-![空格选中 fastapi，回车确认](assets/02-skills-1-select.png)
-
-图：空格选中 fastapi，回车确认
+![](assets/02-skills-1-select.png)
 
 2. 安装目标选 `Agents (.agents/skills)`，回车确认。
 
-![安装目标选 Agents (.agents/skills)，回车确认](assets/02-skills-2-target.png)
-
-图：安装目标选 Agents (.agents/skills)，回车确认
+![](assets/02-skills-2-target.png)
 
 3. 询问是否复制 Library Skills 工具技能，选 `Copy Library Skills tool skill`，回车确认。
 
-![选 Copy Library Skills tool skill，回车确认](assets/02-skills-3-copy-tool.png)
-
-图：选 Copy Library Skills tool skill，回车确认
+![](assets/02-skills-3-copy-tool.png)
 
 4. 完成，输出 `Copied: fastapi (fastapi) -> .agents\skills\fastapi`。
 
-![安装完成，Copied 到 .agents/skills/fastapi](assets/02-skills-4-done.png)
-
-图：安装完成，Copied 到 .agents/skills/fastapi
+![](assets/02-skills-4-done.png)
 
 ## 为什么加 `--copy`
 
@@ -55,14 +47,34 @@ Use --copy if your system does not support symlinks.
 
 ## 验证装好了没有
 
+在项目目录（这里是 `ai-lab`）运行：
+
 ```powershell
 Test-Path .agents\skills\fastapi\SKILL.md
 ```
 
-返回 `True` 才算装好。注意分清两个 `Copied`：
+![](assets/02-skills-5-verify.png)
+
+返回 `True` 说明技能文件已经在项目里，才算装好；返回 `False` 就是没装上，回到上面检查 `uv sync` 和 `--copy`。注意分清两个 `Copied`：
 
 - `Copied: library-skills`：只是工具本身的技能说明复制好了，不代表 FastAPI 技能装好了。
 - `Copied: fastapi (fastapi) -> .agents\skills\fastapi` 加 `Installed 1 skill target(s).`：FastAPI 技能装好了。
+
+## 装完后的文件目录
+
+```text
+ai-lab/
+├── .agents/
+│   └── skills/
+│       ├── fastapi/
+│       │   └── SKILL.md
+│       └── library-skills/
+├── .venv/
+├── pyproject.toml
+└── uv.lock
+```
+
+`fastapi` 是 FastAPI 技能，`library-skills` 是 Library Skills 工具本身的技能说明；`.venv` 是 `uv sync` 建的虚拟环境，`pyproject.toml` 和 `uv.lock` 记录依赖。
 
 ## 结果判断速查
 
