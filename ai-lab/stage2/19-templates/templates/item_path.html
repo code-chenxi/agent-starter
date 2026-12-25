@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>Item {{ id }}</title>
+    <link href="{{ url_for('static', path='/styles.css') }}" rel="stylesheet">
+</head>
+<body>
+    <h1>Item ID: {{ id }}</h1>
+    <!-- .path 只取路径部分，不带协议、主机、查询串和片段 -->
+    <a href="{{ url_for('read_item', id=id).path }}">指向本页的路径链接</a>
+</body>
+</html>
