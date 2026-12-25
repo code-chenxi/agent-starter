@@ -1,41 +1,144 @@
-# FastAPI CLI（清单 阶段2 36-fastapi-cli）
+# FastAPI CLI
 
-官方：https://fastapi.tiangolo.com/advanced/fastapi-cli/
-示例：`examples/stage2/36_fastapi_cli.py`（本地模拟打印命令，未真启动服务器）
+清单：[阶段2 36-fastapi-cli](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 一句话
-**`fastapi dev` 开发模式自动重载，`fastapi run` 生产模式不重载，本质是给 uvicorn 的友好封装。**
+官方链接：https://fastapi.tiangolo.com/zh/fastapi-cli/（MIT 许可）
 
-## 要点
-- 安装：`pip install "fastapi[standard]"` 才有完整 CLI 与 uvicorn；**本机只有 fastapi 本体，跑 fastapi 命令会提示安装**（实测确认）。
-- `fastapi dev app.py`：开发模式，文件改动自动重载，默认 127.0.0.1:8000。
-- `fastapi run app.py`：生产模式，不重载，默认 0.0.0.0:8000，适合容器/服务器启动命令。
-- 常用参数：`--port`、`--host`、`--workers`（run 模式多进程）。
-- 等价 uvicorn 写法：`uvicorn app:app --reload` ≈ dev；理解 CLI 是封装，排障时能落回 uvicorn 参数。
+## 本节目标
 
-## 和本项目对照
-本项目 README 里写的启动方式是 uvicorn；装了 standard 后可用 `fastapi dev app.py` 代替，少记参数。示例没有真启动服务器，只打印命令对照与本机安装状态，避免占端口。
+- 能区分 dev/run 并写等价 uvicorn 命令
+- 知道 standard extras 与本机现状
+- 能按场景选 host/port/workers
 
-## 最小骨架
-```bash
-pip install "fastapi[standard]"
-fastapi dev app.py        # 开发：自动重载
-fastapi run app.py        # 生产：不重载
+**FastAPI <abbr title="command line interface - 命令行接口">CLI</abbr>** 是一个命令行程序，你可以用它来部署和运行你的 FastAPI 应用、管理 FastAPI 项目，等等。
+
+当你将 FastAPI 添加到你的项目中（例如使用 `uv add "fastapi[standard]"`）时，会附带一个可以在终端中运行的命令行程序。
+
+要在开发环境中运行你的 FastAPI 应用，可以使用 `fastapi dev` 命令：
+
+```console
+$ fastapi dev
+
+   FastAPI   Starting development server 🚀
+
+             Searching for package file structure from directories with
+             __init__.py files
+             Importing from /home/user/code/awesomeapp
+
+    module   🐍 main.py
+
+      code   Importing the FastAPI app object from the module with the
+             following code:
+
+             from main import app
+
+       app   Using import string: main:app
+
+    server   Server started at http://127.0.0.1:8000
+    server   Documentation at http://127.0.0.1:8000/docs
+
+       tip   Running in development mode, for production use:
+             fastapi run
+
+             Logs:
+
+      INFO   Will watch for changes in these directories:
+             ['/home/user/code/awesomeapp']
+      INFO   Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to
+             quit)
+      INFO   Started reloader process [383138] using WatchFiles
+      INFO   Started server process [383153]
+      INFO   Waiting for application startup.
+      INFO   Application startup complete.
 ```
 
-## 易错提醒
-- dev 模式不要上生产：重载机制有开销且行为不可控。
-- run 默认绑 0.0.0.0，对外暴露前确认鉴权与防火墙。
+> **提示：提示**
+>
+>
+> 在生产环境中，你会使用 `fastapi run` 而不是 `fastapi dev`。🚀
+>
 
-## 自测
-1. dev 与 run 的核心区别？
-2. 为什么本机跑 fastapi 命令提示安装？
-3. dev 等价的 uvicorn 命令是什么？
+在内部，**FastAPI CLI** 使用 [Uvicorn](https://uvicorn.dev)，这是一个高性能、适用于生产环境的 ASGI 服务器。😎
 
-<details><summary>答案</summary>
+`fastapi` CLI 会尝试自动检测要运行的 FastAPI 应用，默认假设它是文件 `main.py` 中名为 `app` 的对象（或少数其他变体）。
 
-1. dev 自动重载绑本地，run 不重载绑全部网卡面向生产。
-2. 只装了 fastapi 本体，没装 standard  extras 里的 CLI 依赖与 uvicorn。
-3. uvicorn app:app --reload。
+但你也可以显式配置要使用的应用。
 
-</details>
+### 在 `pyproject.toml` 中配置应用的 `entrypoint` { #configure-the-app-entrypoint-in-pyproject-toml }
+
+你可以在 `pyproject.toml` 文件中配置应用的位置，例如：
+
+```toml
+[tool.fastapi]
+entrypoint = "main:app"
+```
+
+这个 `entrypoint` 会告诉 `fastapi` 命令按如下方式导入应用：
+
+```python
+from main import app
+```
+
+如果你的代码结构如下：
+
+```
+.
+├── backend
+│   ├── main.py
+│   ├── __init__.py
+```
+
+那么你可以将 `entrypoint` 设置为：
+
+```toml
+[tool.fastapi]
+entrypoint = "backend.main:app"
+```
+
+这等价于：
+
+```python
+from backend.main import app
+```
+
+#### 带路径或使用 `--entrypoint` CLI 选项的 `fastapi dev` { #fastapi-dev-with-path-or-with-entrypoint-cli-option }
+
+你也可以把文件路径传给 `fastapi dev` 命令，它会猜测要使用的 FastAPI 应用对象：
+
+```console
+$ uv run fastapi dev main.py
+```
+
+或者，你也可以给 `fastapi dev` 命令传入 `--entrypoint` 选项：
+
+```console
+$ uv run fastapi dev --entrypoint main:app
+```
+
+但每次运行 `fastapi` 命令都需要记得传入正确的路径\entrypoint。
+
+另外，其他工具可能找不到它，例如 [VS Code 扩展](https://fastapi.tiangolo.com/zh/editor-support/) 或 [FastAPI Cloud](https://fastapicloud.com)，因此推荐在 `pyproject.toml` 中使用 `entrypoint`。
+
+### `fastapi dev` { #fastapi-dev }
+
+运行 `fastapi dev` 会启动开发模式。
+
+默认情况下，它会启用**自动重载**，因此当你更改代码时，它会自动重新加载服务器。该功能是资源密集型的，且相较不启用时更不稳定，因此你应该仅在开发环境下使用它。它还会监听 IP 地址 `127.0.0.1`，这是你的机器仅与自身通信的 IP（`localhost`）。
+
+在导入你的应用之前，`fastapi dev` 会将 `FASTAPI_ENV` 环境变量设置为 `development`。如果 `FASTAPI_ENV` 已经设置，则会保留其现有值。这让应用启动代码可以选择适合开发的行为，同时允许你提供应用特定的环境，例如 `staging`。
+
+约定的 `FASTAPI_ENV` 值是 `development` 和 `production`。`fastapi run` 目前会保持 `FASTAPI_ENV` 不变，因此如果你的应用需要检测生产模式，请显式设置它。
+
+### `fastapi run` { #fastapi-run }
+
+执行 `fastapi run` 会以生产模式启动 FastAPI。
+
+默认情况下，**自动重载是禁用的**。它将监听 IP 地址 `0.0.0.0`，即所有可用的 IP 地址，这样任何能够与该机器通信的人都可以公开访问它。这通常是你在生产环境中运行它的方式，例如在容器中运行。
+
+在大多数情况下，你会（且应该）有一个“终止代理”在上层为你处理 HTTPS，这取决于你如何部署应用程序，你的服务提供商可能会为你处理此事，或者你可能需要自己设置。
+
+> **提示：提示**
+>
+>
+> 你可以在[部署文档](https://fastapi.tiangolo.com/zh/deployment/index/)中了解更多。
+>
