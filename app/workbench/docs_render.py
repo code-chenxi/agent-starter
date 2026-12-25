@@ -1095,17 +1095,9 @@ class _Renderer:
                 count=1,
             )
             return raw
-        heading = self._last_heading
-        if self._in_annot_section:
-            heading = ""
-        if heading and heading != self._doc_title:
-            name = caption or heading
-        else:
-            name = caption or (
-                f"{self._doc_title}标注图" if self._doc_title
-                else "标注图"
-            )
-        name = re.sub(r"^第\s*\d+\s*步[：:]\s*", "", name)
+        # Top-right card name is always 标注图 -- never the section
+        # heading (e.g. 本节目标) or the document title.
+        name = "标注图"
         raw, folded = self._split_legend(raw)
         dots = "".join(
             f'<span class="annot-dot" style="background:{c}"></span>'
@@ -1879,13 +1871,12 @@ article td:only-child{min-width:0;max-width:none;white-space:normal}
 article tbody tr:nth-child(even){background:var(--surface)}
 article tbody tr:last-child td{border-bottom:none}
 article blockquote{margin:0 0 18px;padding:12px 18px;color:var(--muted);
-background:var(--quote-bg);border-left:3px solid var(--quote-bg);
-border-radius:10px}
+background:color-mix(in srgb,var(--accent) 10%,var(--bg));
+border-left:3px solid var(--accent);border-radius:10px}
 article blockquote p:last-child{margin-bottom:0}
 article blockquote.quote-warn{padding:16px 20px;color:var(--text);
 background:color-mix(in srgb,var(--strong) 10%,var(--bg));
-border-left:3px solid color-mix(in srgb,var(--strong) 10%,var(--bg));
-border-radius:12px}
+border-left:3px solid var(--strong);border-radius:12px}
 .content-tabs{margin:0 0 18px}
 .content-tab-bar{display:flex;flex-wrap:wrap;gap:2px;
 border-bottom:1px solid var(--border)}
@@ -1942,7 +1933,8 @@ box-shadow:var(--shadow);overflow-anchor:none}
 .side-nav,.toc,article{overflow-anchor:none}
 article summary{cursor:pointer;font-weight:600}
 article details[open] summary{margin-bottom:10px}
-article details.fold-quote{border:none;border-radius:12px;
+article details.fold-quote{border:none;
+border-left:3px solid var(--accent);border-radius:12px;
 padding:16px 20px;background:color-mix(in srgb,var(--accent) 10%,var(--bg));
 box-shadow:none}
 article details.fold-quote summary{display:flex;align-items:center;gap:10px;
