@@ -9,7 +9,9 @@ have to jump to GitHub.  Generated pages are build artifacts (see
 A small purpose-built renderer covers the Markdown this repository
 actually uses: headings with anchors, paragraphs, nested lists,
 task checkboxes, tables, fenced code, blockquotes, horizontal
-rules, ``<details>`` self-check blocks, and inline code / bold /
+rules, ``<details>`` self-check blocks, Material-style content
+tabs (``=== "title"`` with a four-space indented body, consecutive
+tabs form one group), and inline code / bold /
 italic / links / images.  Relative links to other docs are
 rewritten to the in-site page; relative images are copied next to
 the generated pages.
@@ -189,16 +191,16 @@ def _to_powershell(cmd: str) -> str:
 _BASH_ONLY_RE = re.compile(
     r"astral\.sh/uv/(?:[\w.]+/)?install\.sh"
     r"|\b(?:curl|wget)\b[^\n]*\|\s*(?:sh|bash|less)\b"
-    r"|^\s*(?:brew|sudo\s+port|apt(?:-get)?|yum|dnf|pacman)\b"
+    r"|^\s*(?:\$\s*)?(?:brew|sudo\s+port|apt(?:-get)?|yum|dnf|pacman)\b"
     r"|(?:^|\s)(?:>>?|source|\.)\s+~/"
-    r"|^\s*rm\s+~/"
+    r"|^\s*(?:\$\s*)?rm\s+~/"
     r"|\.bashrc|\.zshrc|generate-shell-completion\s+(?:bash|zsh|fish|elvish)\b",
     re.M,
 )
 _POWERSHELL_ONLY_RE = re.compile(
     r"astral\.sh/uv/(?:[\w.]+/)?install\.ps1"
     r"|\birm\b[^\n]*\|\s*(?:iex|more)\b"
-    r"|^\s*(?:winget|scoop)\b"
+    r"|^\s*(?:PS>\s*|\$\s*)?(?:winget|scoop)\b"
     r"|\$PROFILE\b|generate-shell-completion\s+powershell\b"
     r"|\$HOME\\[^\n]*\.exe\b",
     re.M,
@@ -221,7 +223,9 @@ def _terminal_shell(code: str, lang: str) -> str | None:
     return None
 
 
-def _render_terminal(code: str, lang: str = "console") -> str:
+def _render_terminal(
+    code: str, lang: str = "console", in_tab: bool = False
+) -> str:
     """Interactive terminal for shell/console blocks.
 
     Mac-style header (dots left, language centred, copy right),
@@ -230,13 +234,26 @@ def _render_terminal(code: str, lang: str = "console") -> str:
     ``fast`` to skip to the finished state, which then turns into
     ``restart`` to replay (official style); single-line blocks show
     no such button. Platform-specific commands are shown verbatim
-    under one shell label; only generic commands get tabs.
+    under one shell label; only generic commands get tabs. Inside a
+    content tab the platform is already chosen by the tab itself,
+    so the command stays verbatim under its own shell (``console``
+    ``$`` commands are bash, ``pwsh-session`` is PowerShell) with
+    no PowerShell/Bash switcher.
     """
     lines = code.split("\n")
     has_prompt = any(
         ln.startswith(("$ ", "PS> ")) for ln in lines
     )
-    only_shell = _terminal_shell(code, lang.lower())
+    if in_tab:
+        only_shell = (
+            "ps"
+            if lang.lower()
+            in ("powershell", "ps1", "pwsh", "pwsh-session", "posh")
+            or any(ln.startswith("PS> ") for ln in lines)
+            else "bash"
+        )
+    else:
+        only_shell = _terminal_shell(code, lang.lower())
     rows = []
     commands_ps = []
     commands_bash = []
@@ -511,6 +528,7 @@ class _Renderer:
         self.images: set[Path] = set()
         self.has_mermaid = False
         self._stage = -1
+        self._tab_seq = 0
         self._doc_title = ""
         self._last_heading = ""
         self._in_annot_section = False
@@ -662,7 +680,85 @@ class _Renderer:
         return "".join(out)
 
     # -- blocks ---------------------------------------------------------
-    def render(self, text: str) -> str:
+    _TAB_RE = re.compile(r'^(\s*)=== "([^"]+)"\s*$')
+
+    def _render_content_tabs(
+        self, lines: list[str], i: int, in_tab: bool
+    ) -> tuple[str, int]:
+        """Material-style content tabs: ``=== "title"`` + indented body.
+
+        Consecutive tab headers at the same indent form one group
+        (the official uv docs structure: macOS/Linux | Windows,
+        Bash | Zsh | fish | Elvish | PowerShell). Each body is the
+        following blank or four-space-indented lines, dedented and
+        rendered recursively with ``in_tab=True`` so terminal blocks
+        inside keep their own platform verbatim.
+        """
+        base = len(self._TAB_RE.match(lines[i]).group(1))
+        tabs: list[tuple[str, str]] = []
+        while i < len(lines):
+            header = self._TAB_RE.match(lines[i])
+            if not header or len(header.group(1)) != base:
+                break
+            title = header.group(2)
+            i += 1
+            body: list[str] = []
+            while i < len(lines):
+                cur = lines[i]
+                if not cur.strip():
+                    body.append("")
+                    i += 1
+                    continue
+                indent = len(cur) - len(cur.lstrip())
+                if indent < base + 4:
+                    break
+                body.append(cur[base + 4:])
+                i += 1
+            while body and not body[-1].strip():
+                body.pop()
+            tabs.append((title, "\n".join(body)))
+            # Blank lines between tab headers do not split the group.
+            j = i
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            nxt = self._TAB_RE.match(lines[j]) if j < len(lines) else None
+            if nxt and len(nxt.group(1)) == base:
+                i = j
+            else:
+                break
+        self._tab_seq += 1
+        group = self._tab_seq
+        buttons = []
+        panels = []
+        for idx, (title, body) in enumerate(tabs):
+            active = idx == 0
+            buttons.append(
+                f'<button type="button" class="content-tab'
+                f'{" active" if active else ""}" role="tab" '
+                f'id="content-tab-{group}-{idx}" '
+                f'aria-selected="{"true" if active else "false"}" '
+                f'aria-controls="content-panel-{group}-{idx}" '
+                f'data-tab-index="{idx}">{html.escape(title)}</button>'
+            )
+            panels.append(
+                f'<div class="content-tab-panel'
+                f'{" active" if active else ""}" role="tabpanel" '
+                f'id="content-panel-{group}-{idx}" '
+                f'aria-labelledby="content-tab-{group}-{idx}"'
+                f'{" hidden" if not active else ""}>'
+                f"{self.render(body, in_tab=True)}</div>"
+            )
+        return (
+            '<div class="content-tabs" data-content-tabs>'
+            '<div class="content-tab-bar" role="tablist">'
+            + "".join(buttons)
+            + "</div>"
+            + "".join(panels)
+            + "</div>",
+            i,
+        )
+
+    def render(self, text: str, in_tab: bool = False) -> str:
         lines = text.replace("\r\n", "\n").split("\n")
         blocks: list[str] = []
         i = 0
@@ -672,15 +768,30 @@ class _Renderer:
             if not stripped:
                 i += 1
                 continue
+            if self._TAB_RE.match(line):
+                tabs_html, i = self._render_content_tabs(
+                    lines, i, in_tab
+                )
+                blocks.append(tabs_html)
+                continue
             fence = re.match(r"^```\s*([A-Za-z][\w-]*)?.*$", stripped)
             if fence:
                 lang = fence.group(1) or ""
                 if lang.startswith("hl_lines"):
                     lang = ""
+                fence_indent = len(line) - len(line.lstrip())
                 body: list[str] = []
                 i += 1
                 while i < len(lines) and not lines[i].strip().startswith("```"):
-                    body.append(lines[i])
+                    cur = lines[i]
+                    # A fence nested in a list item carries the item
+                    # indent on every line; strip it so prompts and
+                    # commands stay verbatim.
+                    if fence_indent and cur.startswith(
+                        " " * fence_indent
+                    ):
+                        cur = cur[fence_indent:]
+                    body.append(cur)
                     i += 1
                 i += 1
                 if lang == "mermaid":
@@ -691,7 +802,11 @@ class _Renderer:
                         + "</div>"
                     )
                 elif lang in _SHELL_LANGS:
-                    blocks.append(_render_terminal("\n".join(body), lang))
+                    blocks.append(
+                        _render_terminal(
+                            "\n".join(body), lang, in_tab=in_tab
+                        )
+                    )
                 else:
                     cls = f' class="language-{lang}"' if lang else ""
                     code = "\n".join(body)
@@ -803,7 +918,9 @@ class _Renderer:
                         re.sub(r"^\s*>\s?", "", lines[i])
                     )
                     i += 1
-                inner = self.render("\n".join(quote_lines))
+                inner = self.render(
+                    "\n".join(quote_lines), in_tab=in_tab
+                )
                 first = next(
                     (ln.strip() for ln in quote_lines if ln.strip()), ""
                 )
@@ -816,7 +933,7 @@ class _Renderer:
                 blocks.append(table)
                 continue
             if re.match(r"^\s*([-*+]|\d+[.)])\s+", line):
-                lst, i = self._render_list(lines, i)
+                lst, i = self._render_list(lines, i, in_tab)
                 blocks.append(lst)
                 continue
             para: list[str] = []
@@ -825,6 +942,7 @@ class _Renderer:
                 if (
                     not cur.strip()
                     or re.match(r"^(#{1,6})\s+", cur)
+                    or self._TAB_RE.match(cur)
                     or cur.strip().startswith("```")
                     or re.match(r"^\s*([-*+]|\d+[.)])\s+", cur)
                     or cur.strip().startswith(
@@ -976,9 +1094,22 @@ class _Renderer:
         )
 
     def _render_list(
-        self, lines: list[str], i: int
+        self, lines: list[str], i: int, in_tab: bool = False
     ) -> tuple[str, int]:
-        items: list[tuple[int, bool, str]] = []  # indent, ordered, text
+        # indent, ordered, text, block-continuation Markdown chunks
+        items: list[tuple[int, bool, str, list[str]]] = []
+
+        def indent_of(line: str) -> int:
+            return len(line) - len(line.lstrip())
+
+        def is_block_start(line: str) -> bool:
+            stripped = line.strip()
+            return (
+                stripped.startswith(("```", ">"))
+                or bool(self._TAB_RE.match(line))
+                or bool(re.match(r"^#{1,6}\s+", stripped))
+            )
+
         while i < len(lines):
             match = re.match(r"^(\s*)([-*+]|\d+[.)])\s+(.*)$", lines[i])
             if match:
@@ -987,19 +1118,96 @@ class _Renderer:
                         len(match.group(1)),
                         bool(re.match(r"\d", match.group(2))),
                         match.group(3),
+                        [],
                     )
                 )
                 i += 1
                 continue
+            if not items:
+                break
+            item_indent = items[-1][0]
+            # A loose list: blank line(s) before the next item at the
+            # base indent keep one list (numbering continues).
+            if not lines[i].strip():
+                j = i
+                while j < len(lines) and not lines[j].strip():
+                    j += 1
+                nxt = (
+                    re.match(
+                        r"^(\s*)([-*+]|\d+[.)])\s+", lines[j]
+                    )
+                    if j < len(lines)
+                    else None
+                )
+                if (
+                    nxt
+                    and len(nxt.group(1)) == items[0][0]
+                    and bool(re.match(r"\d", nxt.group(2)))
+                    == items[0][1]
+                ):
+                    i = j
+                    continue
+            # A blank line followed by an indented block (fence,
+            # blockquote, content tabs) still belongs to the item,
+            # e.g. the uninstall steps in the uv install guide.
+            j = i
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            if (
+                j < len(lines)
+                and indent_of(lines[j]) > item_indent
+                and is_block_start(lines[j])
+                and not re.match(
+                    r"^\s*([-*+]|\d+[.)])\s+", lines[j]
+                )
+            ):
+                dedent = indent_of(lines[j])
+                block: list[str] = []
+                i = j
+                while i < len(lines):
+                    cur = lines[i]
+                    if not cur.strip():
+                        # Keep the blank only if the block continues.
+                        k = i
+                        while k < len(lines) and not lines[k].strip():
+                            k += 1
+                        if (
+                            k < len(lines)
+                            and indent_of(lines[k]) > item_indent
+                            and not re.match(
+                                r"^\s*([-*+]|\d+[.)])\s+",
+                                lines[k],
+                            )
+                        ):
+                            block.append("")
+                            i += 1
+                            continue
+                        break
+                    if indent_of(cur) <= item_indent or re.match(
+                        r"^\s*([-*+]|\d+[.)])\s+", cur
+                    ):
+                        break
+                    block.append(
+                        cur[dedent:]
+                        if cur.startswith(" " * dedent)
+                        else cur.lstrip()
+                    )
+                    i += 1
+                items[-1][3].append("\n".join(block))
+                continue
             # Continuation line indented under the previous item.
             if (
-                items
-                and lines[i].strip()
-                and len(lines[i]) - len(lines[i].lstrip()) > items[-1][0]
+                lines[i].strip()
+                and indent_of(lines[i]) > item_indent
                 and not re.match(r"^(#{1,6})\s+", lines[i])
             ):
-                indent, ordered, text = items[-1]
-                items[-1] = (indent, ordered, text + " " + lines[i].strip())
+                indent, ordered, text, blocks = items[-1]
+                items[-1] = (
+                    indent,
+                    ordered,
+                    text + " " + lines[i].strip(),
+                    blocks,
+                )
                 i += 1
                 continue
             break
@@ -1010,7 +1218,7 @@ class _Renderer:
             parts = [f"<{tag}>"]
             idx = start
             while idx < len(items):
-                indent, is_ordered, text = items[idx]
+                indent, is_ordered, text, blocks = items[idx]
                 if indent < base_indent:
                     break
                 if indent > base_indent:
@@ -1047,6 +1255,16 @@ class _Renderer:
                         )
                 else:
                     parts.append(f"<li>{self.inline(text)}</li>")
+                if blocks:
+                    inner = "".join(
+                        self.render(block, in_tab=in_tab)
+                        for block in blocks
+                    )
+                    parts[-1] = (
+                        parts[-1].removesuffix("</li>")
+                        + inner
+                        + "</li>"
+                    )
                 idx += 1
             parts.append(f"</{tag}>")
             return "".join(parts), idx
@@ -1586,6 +1804,23 @@ article blockquote p:last-child{margin-bottom:0}
 article blockquote.quote-warn{padding:16px 20px;color:var(--text);
 background:color-mix(in srgb,var(--strong) 10%,var(--bg));
 border-left:3px solid var(--strong);border-radius:12px}
+.content-tabs{margin:0 0 18px}
+.content-tab-bar{display:flex;flex-wrap:wrap;gap:2px;
+border-bottom:1px solid var(--border)}
+.content-tab{font:inherit;font-size:14.5px;font-weight:600;
+color:var(--muted);background:none;border:none;cursor:pointer;
+padding:8px 14px;margin-bottom:-1px;
+border-bottom:2px solid transparent}
+.content-tab:hover{color:var(--text)}
+.content-tab.active{color:var(--accent);
+border-bottom-color:var(--accent)}
+.content-tab:focus-visible{outline:2px solid var(--accent);
+outline-offset:-2px}
+.content-tab-panel{padding-top:14px}
+.content-tab-panel[hidden]{display:none}
+.content-tab-panel>*:last-child{margin-bottom:0}
+article blockquote .content-tabs{margin-bottom:6px}
+article li>.content-tabs{margin:8px 0 10px}
 article img{max-width:100%;height:auto;border-radius:10px;
 border:1px solid var(--border);display:block;margin:0 auto;cursor:zoom-in}
 .img-lightbox{position:fixed;inset:0;z-index:200;display:none;
@@ -2272,6 +2507,26 @@ document.querySelectorAll('[data-term]').forEach(function(term){
   new IntersectionObserver(function(es,obs){
     if(es[0].isIntersecting){obs.disconnect();play();}
   },{threshold:.35}).observe(term);
+});
+// Content tabs (=== "title"): underline-selected tab bar, one
+// panel visible at a time, scoped per tab group.
+document.querySelectorAll('[data-content-tabs]').forEach(function(group){
+  var tabs=group.querySelectorAll(':scope > .content-tab-bar > .content-tab');
+  var panels=group.querySelectorAll(':scope > .content-tab-panel');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click',function(){
+      if(tab.classList.contains('active'))return;
+      var idx=tab.dataset.tabIndex;
+      tabs.forEach(function(x){
+        var on=x===tab;
+        x.classList.toggle('active',on);
+        x.setAttribute('aria-selected',on?'true':'false');});
+      panels.forEach(function(panel,n){
+        var on=String(n)===idx;
+        panel.classList.toggle('active',on);
+        panel.hidden=!on;});
+    });
+  });
 });
 document.querySelectorAll('.code-copy').forEach(function(btn){
   btn.addEventListener('click',function(){

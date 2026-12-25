@@ -461,6 +461,53 @@ def test_platform_specific_terminal_commands_are_not_converted() -> None:
     assert 'data-shell="bash"' in generic
 
 
+def test_content_tabs_render_official_tab_structure() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _DOC_CSS, _DOC_JS, _Renderer
+
+    renderer = _Renderer(Path("docs/learning/tools/uv-install.md"))
+    body = renderer.render(
+        Path("docs/learning/tools/uv-install.md").read_text(
+            encoding="utf-8"
+        )
+    )
+    # Official structure: standalone installer, inspect-script tip,
+    # uv completion, uvx completion, uninstall binaries.
+    assert body.count("data-content-tabs") == 5
+    for title in (
+        "macOS 和 Linux",
+        "Windows",
+        "Bash",
+        "Zsh",
+        "fish",
+        "Elvish",
+        "PowerShell / pwsh",
+    ):
+        assert f">{title}</button>" in body
+    assert body.count('class="content-tab-panel') == 16
+    assert 'class="content-tab active"' in body
+    assert "===" not in body and "####" not in body
+    # Commands inside tabs stay verbatim under their own shell:
+    # no PowerShell/Bash switcher, curl never becomes irm.
+    assert "$ curl -LsSf https://astral.sh/uv/install.sh | sh" in body
+    assert "PS&gt; powershell -ExecutionPolicy ByPass" in body
+    assert "$ rm ~/.local/bin/uv ~/.local/bin/uvx" in body
+    # Only the generic commands outside tabs (pipx/pip/cargo/self
+    # update/pip upgrade/cache clean) keep the shell switcher.
+    assert body.count('class="term-tabs"') == 6
+    # Platform sections outside tabs are fixed too: Homebrew shows
+    # as bash, WinGet as PowerShell, neither gets a switcher.
+    assert 'data-text="$ brew install uv"' in body
+    assert 'data-text="PS&gt; winget install' in body
+    # Uninstall steps stay one ordered list.
+    assert body.count("<ol>") == 1
+    # Underline-selected tab bar, theme variables, click switching.
+    assert ".content-tab.active{color:var(--accent)" in _DOC_CSS
+    assert "border-bottom-color:var(--accent)" in _DOC_CSS
+    assert "[data-content-tabs]" in _DOC_JS
+
+
 def test_single_line_terminal_has_no_fast_or_restart_button() -> None:
     from pathlib import Path
 
