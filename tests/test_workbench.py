@@ -306,7 +306,8 @@ def test_code_annotation_diagram_renders_as_html() -> None:
     # caption below the annotation diagram.
     assert 'class="annot-card"' in body
     assert body.count('class="annot-dot"') == 3
-    assert 'class="annot-name"' in body
+    # Top-right card name is always 标注图.
+    assert '<span class="annot-name">标注图</span>' in body
     assert "图：" not in body
     # Legend folds into a collapsible quote block.
     assert '<details class="fold-quote annot-fold">' in body
@@ -328,6 +329,9 @@ def test_01_first_steps_annotation_legend_title() -> None:
     )
     body = _Renderer(path).render(text)
     assert "<summary>这段代码的作用</summary>" in body
+    # Card name top-right is 标注图, not the 本节目标 heading above it.
+    assert '<span class="annot-name">标注图</span>' in body
+    assert '<span class="annot-name">本节目标</span>' not in body
     for color in ("#3b82f6", "#22c55e", "#f97316", "#a855f7", "#ec4899"):
         # Each dashed box color appears again in its legend entry.
         assert body.count(f"border:2.5px dashed {color}") >= 2
@@ -1513,11 +1517,20 @@ def test_url_label_link_has_no_nested_anchor_or_front_icon() -> None:
     assert (
         '>http://127.0.0.1:8000/items/foo</a>' in body
     )
-    # Quote left border matches the quote background, site-wide.
-    assert "border-left:3px solid var(--quote-bg)" in _DOC_CSS
+    # Quote tint matches the left border, site-wide: blue border ->
+    # light-blue background, red border -> light-red background.
     assert (
-        "border-left:3px solid "
-        "color-mix(in srgb,var(--strong) 10%,var(--bg))"
+        "background:color-mix(in srgb,var(--accent) 10%,var(--bg));\n"
+        "border-left:3px solid var(--accent)"
     ) in _DOC_CSS
-    assert "border-left:3px solid var(--accent)" not in _DOC_CSS
-    assert "border-left:3px solid var(--strong)" not in _DOC_CSS
+    assert (
+        "background:color-mix(in srgb,var(--strong) 10%,var(--bg));\n"
+        "border-left:3px solid var(--strong)"
+    ) in _DOC_CSS
+    # Fold-quotes follow the same blue rule.
+    assert (
+        "border-left:3px solid var(--accent);border-radius:12px;\n"
+        "padding:16px 20px;"
+        "background:color-mix(in srgb,var(--accent) 10%,var(--bg))"
+    ) in _DOC_CSS
+    assert "border-left:3px solid var(--quote-bg)" not in _DOC_CSS
