@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="uv">
-  <rect x="2" y="2" width="60" height="60" rx="12" fill="#eef3f2"/>
-  <text x="32" y="38" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="24" font-weight="700" letter-spacing="1" fill="#0b6b5d">UV</text>
-  <path d="M17 47 H47" fill="none" stroke="#10a37f" stroke-width="3" stroke-linecap="round"/>
-</svg>
