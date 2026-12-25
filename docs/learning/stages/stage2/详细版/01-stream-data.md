@@ -1,149 +1,283 @@
-# 流式数据 ⭐（清单 阶段2 01-stream-data）
+# 流式数据 ⭐
 
-> 官方：https://fastapi.tiangolo.com/advanced/stream-data/
-> 提炼版：`docs/learning/stages/stage2/提炼版/01-stream-data.md`，示例：`examples/stage2/01_stream_data.py`
+清单：[阶段2 01-stream-data](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 这节解决什么问题
+官方链接：https://fastapi.tiangolo.com/zh/advanced/stream-data/（MIT 许可）
 
-StreamingResponse 把一个迭代器/异步生成器逐块发给客户端，首字节不必等全部内容生成完——这正是 LLM 逐 token 输出的地基。
+## 本节目标
 
-对照 agent-starter 第2周：/chat 接 DeepSeek 流式时，上游每来一个 chunk 就 yield 一行 JSON（或 SSE 事件），前端逐字渲染；usage 统计放在流结束的最后一块，别等攒完再一次性返回。
+- 能写出 NDJSON 与 SSE 两种流并说清区别
+- 能解释为什么流中途出错不能改状态码
+- 知道防代理缓冲的两个响应头
+- 断连清理写在 finally 里
 
-## 核心要点展开
+## 核心要点速览
 
-- **StreamingResponse 接迭代器**：同步生成器、异步生成器、文件对象都能喂；每 yield 一块就发一块。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **media_type 决定客户端怎么读**：纯文本 text/plain、NDJSON 用 application/x-ndjson、SSE 用 text/event-stream。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **流式绕过 response_model**：返回的是 Response 本体，框架不再校验/过滤字段，格式正确性归你。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **状态码与响应头先行**：响应头在第一块发出前就定死，中途出错改不了状态码，只能在流里发错误事件。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **异步生成器配 await**：调 LLM 的 async 客户端时用 async def + async for，别在流里阻塞事件循环。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **断连要收尾**：客户端断开后生成器会被关闭，finally 里释放上游连接/计费句柄。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
-- **别攒批再发**：yield 前把全部内容 join 完等于没流式，首字延迟和非流式一样。
-  落到代码时，先想清楚这一条在本节示例的哪一行体现，再往项目里搬。
+<details><summary>点击展开核心要点速览</summary>
 
-## 1. 最小流式：异步生成器
+- **StreamingResponse 接迭代器**：同步生成器、异步生成器、文件对象都能喂；每 yield 一块就发一块
+- **media_type 决定客户端怎么读**：纯文本 text/plain、NDJSON 用 application/x-ndjson、SSE 用 text/event-stream
+- **流式绕过 response_model**：返回的是 Response 本体，框架不再校验/过滤字段，格式正确性归你
+- **状态码与响应头先行**：响应头在第一块发出前就定死，中途出错改不了状态码，只能在流里发错误事件
+- **异步生成器配 await**：调 LLM 的 async 客户端时用 async def + async for，别在流里阻塞事件循环
+- **断连要收尾**：客户端断开后生成器会被关闭，finally 里释放上游连接/计费句柄
+- **别攒批再发**：yield 前把全部内容 join 完等于没流式，首字延迟和非流式一样
 
-async 生成器每 yield 一次，Starlette 就把这块写进响应体。TestClient 会把整条流读完再返回，所以断言看到的是拼接结果；真实浏览器里是逐块到达。
+</details>
+
+如果你要流式传输可以结构化为 JSON 的数据，你应该[流式传输 JSON Lines](https://fastapi.tiangolo.com/zh/.tutorial/stream-json-lines/)。
+
+但如果你想**流式传输纯二进制数据**或字符串，可以按下面的方法操作。
+
+> **注意：注意**
+>
+>
+> 自 FastAPI 0.134.0 起新增。
+>
+
+### 使用场景 { #use-cases }
+
+如果你想流式传输纯字符串，例如直接来自某个 **AI LLM** 服务的输出，可以使用它。
+
+你也可以用它来流式传输**大型二进制文件**，在读取的同时按块发送，无需一次性把所有内容读入内存。
+
+你还可以用这种方式流式传输**视频**或**音频**，甚至可以在处理的同时生成并发送。
+
+### 使用 `yield` 的 `StreamingResponse` { #a-streamingresponse-with-yield }
+
+如果你在*路径操作函数*中声明 `response_class=StreamingResponse`，你就可以使用 `yield` 依次发送每个数据块。
+
+```python
+from collections.abc import AsyncIterable, Iterable
+
+from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
+
+app = FastAPI()
+
+message = """
+Rick: (stumbles in drunkenly, and turns on the lights) Morty! You gotta come on. You got--... you gotta come with me.
+Morty: (rubs his eyes) What, Rick? What's going on?
+Rick: I got a surprise for you, Morty.
+Morty: It's the middle of the night. What are you talking about?
+Rick: (spills alcohol on Morty's bed) Come on, I got a surprise for you. (drags Morty by the ankle) Come on, hurry up. (pulls Morty out of his bed and into the hall)
+Morty: Ow! Ow! You're tugging me too hard!
+Rick: We gotta go, gotta get outta here, come on. Got a surprise for you Morty.
+"""
+
+@app.get("/story/stream", response_class=StreamingResponse)
+async def stream_story() -> AsyncIterable[str]:
+    for line in message.splitlines():
+        yield line
+```
+
+FastAPI 会将每个数据块原样交给 `StreamingResponse`，不会尝试将其转换为 JSON 或做类似处理。
+
+#### 非 async 的*路径操作函数* { #non-async-path-operation-functions }
+
+你也可以使用常规的 `def` 函数（不带 `async`），并以相同方式使用 `yield`。
+
+```python
+@app.get("/story/stream-no-async", response_class=StreamingResponse)
+def stream_story_no_async() -> Iterable[str]:
+    for line in message.splitlines():
+        yield line
+```
+
+#### 无需注解 { #no-annotation }
+
+你其实不需要为流式二进制数据声明返回类型注解。
+
+由于 FastAPI 不会使用 Pydantic 将数据转换为 JSON，也不会以任何方式序列化，在这种情况下，类型注解只供你的编辑器和工具使用，FastAPI 不会使用它。
+
+```python
+@app.get("/story/stream-no-annotation", response_class=StreamingResponse)
+async def stream_story_no_annotation():
+    for line in message.splitlines():
+        yield line
+```
+
+这也意味着，使用 `StreamingResponse` 时，你拥有按需精确生成与编码字节数据的**自由**，同时也承担相应的**责任**，它与类型注解无关。🤓
+
+#### 流式传输字节 { #stream-bytes }
+
+主要的用例之一是流式传输 `bytes` 而不是字符串，这当然可以做到。
+
+```python
+@app.get("/story/stream-bytes", response_class=StreamingResponse)
+async def stream_story_bytes() -> AsyncIterable[bytes]:
+    for line in message.splitlines():
+        yield line.encode("utf-8")
+```
+
+### 自定义 `PNGStreamingResponse` { #a-custom-pngstreamingresponse }
+
+在上面的示例中，虽然按字节流式传输了数据，但响应没有 `Content-Type` 头，因此客户端不知道接收到的数据类型。
+
+你可以创建 `StreamingResponse` 的自定义子类，将 `Content-Type` 头设置为你要流式传输的数据类型。
+
+例如，你可以创建一个 `PNGStreamingResponse`，通过 `media_type` 属性把 `Content-Type` 头设置为 `image/png`：
 
 ```python
 from fastapi.responses import StreamingResponse
-
-async def gen():
-    for word in ['你', '好', '，', '世界']:
-        yield word
-
-@app.get('/stream')
-def stream():
-    return StreamingResponse(gen(), media_type='text/plain')
+class PNGStreamingResponse(StreamingResponse):
+    media_type = "image/png"
 ```
 
-动手验证：把上面这段与示例文件对应部分对照，改一个参数（如状态码、响应头或权限）再跑，观察断言如何变化，确认理解的是机制而不是背代码。
-
-## 2. 三种常见格式怎么选
-
-纯文本最简单但没结构；NDJSON 每行一个 JSON，适合程序消费、好解析；SSE 是 text/event-stream 加 data: 前缀，浏览器 EventSource 原生支持且能自动重连。Agent 前端在浏览器里优先 SSE，服务间调用优先 NDJSON。阶段1的 43/44 两节正是这两种格式的官方封装。
+然后你可以在*路径操作函数*中通过 `response_class=PNGStreamingResponse` 使用这个新类：
 
 ```python
-# NDJSON: 每行一个 JSON 对象
-async def ndjson():
-    for i in range(3):
-        yield json.dumps({'i': i}) + '\n'
-# SSE: data: {...}\n\n  分隔事件
-```
-
-动手验证：把上面这段与示例文件对应部分对照，改一个参数（如状态码、响应头或权限）再跑，观察断言如何变化，确认理解的是机制而不是背代码。
-
-## 3. 接 LLM 上游的形状
-
-上游也是流：async for chunk in upstream 时逐块转发，不要先收集。转发时顺手累计 token 用量，流正常结束才落库；上游中途报错就 yield 一个 error 事件再关流，因为状态码已经是 200 发出去了。
-
-```python
-async def relay(upstream):
-    try:
-        async for chunk in upstream:
+@app.get("/image/stream", response_class=PNGStreamingResponse)
+async def stream_image() -> AsyncIterable[bytes]:
+    with read_image() as image_file:
+        for chunk in image_file:
             yield chunk
-    except Exception:
-        yield 'data: {"error": "upstream"}\n\n'
 ```
 
-动手验证：把上面这段与示例文件对应部分对照，改一个参数（如状态码、响应头或权限）再跑，观察断言如何变化，确认理解的是机制而不是背代码。
+#### 模拟文件 { #simulate-a-file }
 
-## 4. 响应头与防缓冲
+在这个示例中，我们用 `io.BytesIO` 模拟了一个文件，它是只驻留在内存中的类文件对象，但提供相同的接口。
 
-流式响应常加 Cache-Control: no-cache、X-Accel-Buffering: no，防止 Nginx 把小块攒批再发——本地直连好好的、上线变一坨，多半是代理缓冲。Content-Length 不要设，流长度事先未知，用 chunked 传输。
+例如，我们可以像对文件那样迭代它来消费其内容。
 
 ```python
-StreamingResponse(gen(), headers={
-    'Cache-Control': 'no-cache',
-    'X-Accel-Buffering': 'no',
-})
+import base64
+from collections.abc import AsyncIterable, Iterable
+from io import BytesIO
+
+from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
+
+image_base64 = "iVBORw0KGgoAAAANSUhEUgAAAB0AAAAdCAYAAABWk2cPAAAAbnpUWHRSYXcgcHJvZmlsZSB0eXBlIGV4aWYAAHjadYzRDYAwCET/mcIRDoq0jGOiJm7g+NJK0vjhS4DjIEfHfZ20DKqSrrWZmyFQV5ctRMOLACxglNCcXk7zVqFzJzF8kV6R5vOJ97yVH78HjfYAtg0ged033ZgAAAoCaVRYdFhNTDpjb20uYWRvYmUueG1wAAAAAAA8P3hwYWNrZXQgYmVnaW49Iu+7vyIgaWQ9Ilc1TTBNcENlaGlIenJlU3pOVGN6a2M5ZCI/Pgo8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIiB4OnhtcHRrPSJYTVAgQ29yZSA0LjQuMC1FeGl2MiI+CiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiCiAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyIKICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICBleGlmOlBpeGVsWERpbWVuc2lvbj0iMjkiCiAgIGV4aWY6UGl4ZWxZRGltZW5zaW9uPSIyOSIKICAgdGlmZjpJbWFnZVdpZHRoPSIyOSIKICAgdGlmZjpJbWFnZUxlbmd0aD0iMjkiCiAgIHRpZmY6T3JpZW50YXRpb249IjEiLz4KIDwvcmRmOlJERj4KPC94OnhtcG1ldGE+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAKPD94cGFja2V0IGVuZD0idyI/PnQkBZAAAAAEc0JJVAgICAh8CGSIAAABoklEQVRIx8VXwY7FIAjE5iXWU+P/f6RHPNW9LIaOoHYP+0yMShVkwNGG1lqjfy4HfaF0oyEEt+oSQqBaa//m9Wd6PlqhhbRMDiEQM3e59FNKw5qZHpnQfuPaW6lazsztvu/eElFj5j63lNLlMz2ttbZtVMu1MTGo5Sujn93gMzOllKiUQjHGB9QxxneZhJ5iwZ1rL2fwenoGeL0q3wVGhBPHMz0PeFccIfASEeWcO8xEROd50q6eAV6s1s5XXoncas1EKqVQznnwUBdJJmm1l3hmmdlOMrGO8Vl5gZ56Y0y8IZF0BuqkQWM4B6HXrRCKa1SEqyzEo7KK59RT/VHDjX3ZvSefeW3CO6O6vsiA1NrwVkxxAcYTCcHyTjZmJd00pugBQoTnzjvn+kzLBh9GtRDjhleZFwbx3kugP3GvFzdkqRlbDYw0u/HxKjuOw2QxZCGL5V5f4l7cd6qsffUa1DcLM9N1XcTMvep5ul1e4jNPtZfWGIkE6dI8MquXg/dS2CGVJQ2ushd5GmlxFdOw+1tRa32MY4zDQ9yaZ60J3/iX+QG4U3qGrFHmswAAAABJRU5ErkJggg=="
+binary_image = base64.b64decode(image_base64)
+
+def read_image() -> BytesIO:
+    return BytesIO(binary_image)
+
+app = FastAPI()
+
+class PNGStreamingResponse(StreamingResponse):
+    media_type = "image/png"
+
+@app.get("/image/stream", response_class=PNGStreamingResponse)
+async def stream_image() -> AsyncIterable[bytes]:
+    with read_image() as image_file:
+        for chunk in image_file:
+            yield chunk
 ```
 
-动手验证：把上面这段与示例文件对应部分对照，改一个参数（如状态码、响应头或权限）再跑，观察断言如何变化，确认理解的是机制而不是背代码。
+> **注意：技术细节**
+>
+>
+> 另外两个变量 `image_base64` 和 `binary_image` 表示一张图像，先用 Base64 编码，再转换为 bytes，最后传给 `io.BytesIO`。
+>
+> 只是为了让它们能和示例放在同一个文件里，便于你直接复制运行。🥚
+>
 
-## 5. 断连、取消与清理
+通过使用 `with` 代码块，我们确保在生成器函数（带有 `yield` 的函数）完成后关闭这个类文件对象。也就是在发送完响应之后。
 
-用户关页面后，服务器写下一块时会感知断连，生成器收到 GeneratorExit/CancelledError。把上游连接关闭、临时文件删除放进 finally；别在 except 里再 yield，流已经没人看了。长时间无数据时可周期性 yield 心跳注释行（如 SSE 的 : ping），防代理超时掐线。
+在这个特定示例中这并不那么重要，因为它是一个内存中的假文件（使用 `io.BytesIO`），但对于真实文件，确保在完成相关工作后关闭文件是很重要的。
+
+#### 文件与异步 { #files-and-async }
+
+大多数情况下，类文件对象默认与 async 和 await 不兼容。
+
+例如，它们没有 `await file.read()`，也不支持 `async for chunk in file`。
+
+而且很多情况下，读取它们是一个阻塞操作（可能会阻塞事件循环），因为数据来自磁盘或网络。
+
+> **注意：注意**
+>
+>
+> 上面的示例其实是个例外，因为 `io.BytesIO` 对象已经在内存中，所以读取它不会阻塞。
+>
+> 但在许多情况下，读取文件或类文件对象会发生阻塞。
+>
+
+为避免阻塞事件循环，你可以简单地把*路径操作函数*声明为常规的 `def`（而不是 `async def`），这样 FastAPI 会在一个线程池工作线程上运行它，从而避免阻塞主事件循环。
 
 ```python
-async def gen():
-    try:
-        yield 'data'
-    finally:
-        await upstream.close()  # 断连/正常结束都执行
+@app.get("/image/stream-no-async", response_class=PNGStreamingResponse)
+def stream_image_no_async() -> Iterable[bytes]:
+    with read_image() as image_file:
+        for chunk in image_file:
+            yield chunk
 ```
 
-动手验证：把上面这段与示例文件对应部分对照，改一个参数（如状态码、响应头或权限）再跑，观察断言如何变化，确认理解的是机制而不是背代码。
+> **提示：提示**
+>
+>
+> 如果你需要在异步函数里调用阻塞代码，或在阻塞函数里调用异步函数，可以使用 [Asyncer](https://asyncer.tiangolo.com)，它是 FastAPI 的姐妹库。
+>
 
-## 6. 背压与慢客户端
+#### `yield from` { #yield-from }
 
-客户端读得慢时，TCP 缓冲会反压到生成器，yield 自然变慢，这是好事。不要自己开无限队列把上游全读进内存再慢慢发，那会把流式变成内存炸弹。单块也别太小：逐 token 发没问题，逐字节发纯属浪费。
+当你在迭代某个对象（例如类文件对象），并为每个条目执行 `yield` 时，你也可以使用 `yield from` 直接产出每个条目，从而省去 `for` 循环。
+
+这并不是 FastAPI 特有的功能，只是 Python 的语法，但这是一个值得知道的小技巧。😎
 
 ```python
-# 反模式: chunks = [c async for c in upstream]  # 全攒完
-# 正模式: async for c in upstream: yield c     # 逐块转发
+@app.get("/image/stream-no-async-yield-from", response_class=PNGStreamingResponse)
+def stream_image_no_async_yield_from() -> Iterable[bytes]:
+    with read_image() as image_file:
+        yield from image_file
 ```
 
-动手验证：把上面这段与示例文件对应部分对照，改一个参数（如状态码、响应头或权限）再跑，观察断言如何变化，确认理解的是机制而不是背代码。
+## 标注图
 
-## 常见坑
+<div class="code-annot" style="margin:0 0 18px;text-align:center">
+<div style="font-family:var(--font-code);font-size:13.5px;line-height:2.1;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:nowrap;display:inline-block;text-align:left;max-width:100%">
+from fastapi.responses import <span style="border:2.5px dashed #3b82f6;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(59,130,246,.16);color:#3b82f6">StreamingResponse</span><br>
+<br>
+async def gen():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;for word in [&#x27;你&#x27;, &#x27;好&#x27;, &#x27;，&#x27;, &#x27;世界&#x27;]:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;yield word<br>
+<br>
+@app.get(&#x27;/stream&#x27;)<br>
+def stream():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return StreamingResponse(gen(), <span style="border:2.5px dashed #22c55e;border-radius:7px;padding:2px 6px;font-weight:700;background:rgba(34,197,94,.16);color:#22c55e">media_type</span>=&#x27;text/plain&#x27;)
+</div>
+<div style="margin-top:12px;display:grid;gap:8px;line-height:1.6;text-align:left">
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #3b82f6;border-radius:5px;margin-top:4px;background:rgba(59,130,246,.25)"></span><span><b style="color:#3b82f6">StreamingResponse 接迭代器</b>：同步生成器、异步生成器、文件对象都能喂；每 yield 一块就发一块</span></div>
+<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:16px;height:16px;border:2.5px dashed #22c55e;border-radius:5px;margin-top:4px;background:rgba(34,197,94,.25)"></span><span><b style="color:#22c55e">media_type 决定客户端怎么读</b>：纯文本 text/plain、NDJSON 用 application/x-ndjson、SSE 用 text/event-stream</span></div>
+</div>
+</div>
 
-- **yield 前 join 全部内容，假流式**
-  排查思路：先对照本节示例逐行比对，再看响应状态码、响应头与 OpenAPI 文档三处是否一致。
-- **中途出错想改状态码——响应头早已发出，只能发错误事件**
-  排查思路：先对照本节示例逐行比对，再看响应状态码、响应头与 OpenAPI 文档三处是否一致。
-- **忘了 X-Accel-Buffering: no，上线被 Nginx 攒批**
-  排查思路：先对照本节示例逐行比对，再看响应状态码、响应头与 OpenAPI 文档三处是否一致。
-- **在流里用同步阻塞调用（requests/time.sleep）卡住事件循环**
-  排查思路：先对照本节示例逐行比对，再看响应状态码、响应头与 OpenAPI 文档三处是否一致。
-- **断连不关上游连接，token 继续计费**
-  排查思路：先对照本节示例逐行比对，再看响应状态码、响应头与 OpenAPI 文档三处是否一致。
-- **给流式响应设 Content-Length 或 response_model，以为框架还会校验**
-  排查思路：先对照本节示例逐行比对，再看响应状态码、响应头与 OpenAPI 文档三处是否一致。
+## 一问一答
 
-## 与项目结合
+**问**：StreamingResponse 喂什么？
+
+<details><summary>看答案</summary>
+同步/异步迭代器或文件对象，逐块发送。
+</details>
+
+**问**：浏览器前端选 SSE 还是 NDJSON？
+
+<details><summary>看答案</summary>
+SSE，EventSource 原生支持、自动重连。
+</details>
+
+**问**：上线后流变成一坨才到，先查什么？
+
+<details><summary>看答案</summary>
+代理缓冲，加 X-Accel-Buffering: no 并关 proxy_buffering。
+</details>
+
+## 项目对照（agent-starter）
 
 对照 agent-starter 第2周：/chat 接 DeepSeek 流式时，上游每来一个 chunk 就 yield 一行 JSON（或 SSE 事件），前端逐字渲染；usage 统计放在流结束的最后一块，别等攒完再一次性返回。
 
-动手顺序：先跑通示例，再把同样的写法搬到 agent-starter 的一个真实接口上，跑现有测试确认不回归，最后在清单打勾。
+## 动手任务
 
-## 与前后节的关系
+1. 按官方示例在 Windows 上把本节代码跑起来，在 /docs 或浏览器里验证本节行为。
+2. 改一处本节核心代码，先预测结果再刷新验证；对照示例 `examples/stage2/` 同编号文件。
 
-本节不是孤立技巧：往前它复用阶段1的路径操作、依赖注入与响应模型，往后它会被安全、中间件、子应用与代理部署反复用到。学的时候把接口分层想清楚——装饰器管契约、依赖管前置、函数管业务、响应管输出——后面每一节都是在某一层上做文章。
+## 总结
 
-如果本节与项目当前进度暂时无关，先理解概念与坑，示例跑通即可；等真正用到时回看详细版对应小节，不要提前把复杂写法塞进主干代码。
+StreamingResponse 把一个迭代器/异步生成器逐块发给客户端，首字节不必等全部内容生成完——这正是 LLM 逐 token 输出的地基。
 
-## 验收标准
-
-1. 不看示例，能口头讲清本节解决的问题与不用它的代价。
-2. 示例独立跑通，且能解释每条断言在验证什么。
-3. 能指出本节写法搬进 agent-starter 时改哪个接口、影响哪些现有测试。
-4. 常见坑至少能复述两条，并知道各自的排查入口。
+- yield 前 join 全部内容，假流式
+- 中途出错想改状态码——响应头早已发出，只能发错误事件
 
 ## 本章自检
 
