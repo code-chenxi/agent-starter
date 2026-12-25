@@ -163,27 +163,38 @@ def _highlight_code(code: str, lang: str) -> str | None:
         return highlighted.rstrip("\n")
     return _pygments_highlight(code, lexer, _FORMATTER).rstrip("\n")
 
-def _render_terminal(code: str) -> str:
-    """Interactive terminal for official console blocks with a progress bar.
+def _render_terminal(code: str, lang: str = "console") -> str:
+    """Interactive PowerShell terminal for shell/console blocks.
 
-    Commands type out line by line, the ``---> 100%`` line becomes an
-    animated segmented progress bar, ``fast`` skips to the finished
-    state and then turns into ``restart`` to replay (official style).
+    Mac-style header (dots left, language centred, copy right),
+    commands type out line by line with a ``PS>`` prompt, the
+    ``---> 100%`` line becomes an animated segmented progress bar,
+    ``fast`` skips to the finished state and then turns into
+    ``restart`` to replay (official style).
     """
+    lines = code.split("\n")
+    has_prompt = any(
+        ln.startswith(("$ ", "PS> ")) for ln in lines
+    )
     rows = []
     commands = []
-    for line in code.split("\n"):
+    for line in lines:
         if line.strip() == "---> 100%":
             rows.append(
                 '<span class="term-line term-progress-row" data-kind="progress">'
                 '<span class="term-progress"><span class="term-bar"></span></span>'
                 '<span class="term-pct">0%</span></span>'
             )
-        elif line.startswith("$ "):
-            commands.append(line[2:])
+        elif line.startswith(("$ ", "PS> ")) or (
+            line.strip() and not has_prompt
+        ):
+            cmd = line[2:] if line.startswith("$ ") else (
+                line[4:] if line.startswith("PS> ") else line
+            )
+            commands.append(cmd)
             rows.append(
                 '<span class="term-line" data-kind="cmd" data-text="'
-                + html.escape(line, quote=True) + '"></span>'
+                + html.escape("PS> " + cmd, quote=True) + '"></span>'
             )
         elif line.strip():
             rows.append(
@@ -195,7 +206,7 @@ def _render_terminal(code: str) -> str:
         '<div class="code-block term-block" data-term>'
         '<div class="code-head term-head">'
         '<span class="term-dots"><i></i><i></i><i></i></span>'
-        '<span class="code-lang term-title">bash</span>'
+        '<span class="code-lang term-title">bash/powershell</span>'
         '<span class="code-actions">'
         f'<button type="button" class="code-copy" data-copy="{copy_text}" '
         'data-i18n="copy">复制</button></span></div>'
@@ -585,10 +596,8 @@ class _Renderer:
                         + html.escape("\n".join(body))
                         + "</div>"
                     )
-                elif lang in ("console", "shell-session") and any(
-                    ln.strip() == "---> 100%" for ln in body
-                ):
-                    blocks.append(_render_terminal("\n".join(body)))
+                elif lang in _SHELL_LANGS:
+                    blocks.append(_render_terminal("\n".join(body), lang))
                 else:
                     cls = f' class="language-{lang}"' if lang else ""
                     code = "\n".join(body)
@@ -608,6 +617,7 @@ class _Renderer:
                     )
                     blocks.append(
                         '<div class="code-block"><div class="code-head">'
+                        '<span class="term-dots"><i></i><i></i><i></i></span>'
                         f'<span class="code-lang">{label}</span>'
                         f'<span class="code-actions">{run_btn}'
                         '<button type="button" class="code-copy" '
@@ -1359,21 +1369,23 @@ article pre{background:var(--code-bg);border:1px solid var(--border);
 border-radius:12px;padding:16px 18px;overflow-x:auto;margin:0 0 18px;
 font-family:var(--font-code);font-size:13.5px;line-height:1.7;
 tab-size:4;box-shadow:var(--shadow)}
-.code-block{border:1px solid var(--border);border-radius:12px;
+.code-block{border:1px solid #3a3a42;border-radius:12px;
 overflow:hidden;margin:0 0 18px;box-shadow:var(--shadow);
-background:var(--code-bg)}
-.code-head{display:flex;align-items:center;justify-content:space-between;
-padding:5px 8px 5px 16px;background:var(--surface-2);
-border-bottom:1px solid var(--border)}
-.code-lang{font-family:var(--font-code);font-size:12px;color:var(--muted);
-text-transform:lowercase}
-.code-copy{font:inherit;font-size:12.5px;color:var(--muted);
+background:#1e1e24;color:#e6e6eb;
+--tok-k:#ff7b72;--tok-s:#a5d6ff;--tok-c:#8b949e;--tok-n:#79c0ff;
+--tok-f:#d2a8ff;--tok-d:#ffa657;--tok-b:#79c0ff;--tok-t:#7ee787}
+.code-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+padding:7px 10px 7px 14px;background:#2a2a32;
+border-bottom:1px solid #3a3a42}
+.code-lang{font-family:var(--font-code);font-size:12.5px;color:#a1a1aa;
+text-transform:lowercase;text-align:center}
+.code-actions{justify-self:end;display:inline-flex;gap:4px}
+.code-copy{font:inherit;font-size:12.5px;color:#a1a1aa;
 background:none;border:1px solid transparent;border-radius:7px;
 padding:3px 10px;cursor:pointer}
-.code-copy:hover{color:var(--text);border-color:var(--border);
-background:var(--surface)}
+.code-copy:hover{color:#fff;border-color:#4b4b55;background:#3a3a42}
 .code-block pre{border:none;border-radius:0;margin:0;
-box-shadow:none;background:var(--code-bg);padding:16px 18px;
+box-shadow:none;background:#1e1e24;color:#e6e6eb;padding:16px 18px;
 overflow-x:auto;font-family:var(--font-code);font-size:13.5px;
 line-height:1.7;tab-size:4}
 pre,code,kbd,samp{font-family:var(--font-code)}
@@ -1383,27 +1395,28 @@ line-height:1.7;tab-size:4;white-space:pre-wrap}
 font-family:var(--font-code);font-size:inherit;line-height:inherit;
 overflow-wrap:normal;white-space:pre}
 .term-block{position:relative}
-.term-head{justify-content:flex-start;gap:10px}
+
 .term-dots{display:inline-flex;gap:6px}
 .term-dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}
 .term-dots i:nth-child(2){background:#febc2e}
 .term-dots i:nth-child(3){background:#28c840}
-.term-title{flex:1}
+
 .term-line{display:block;min-height:1.7em;white-space:pre-wrap;word-break:break-all}
-.term-line[data-kind="cmd"]{color:var(--text)}
-.term-out{color:var(--muted)}
+.term-line[data-kind="cmd"]{color:#e6e6eb}
+.term-out{color:#a1a1aa}
 .term-progress-row{display:flex;align-items:center;gap:10px}
-.term-progress{flex:1;height:14px;border:1px solid var(--border);
-border-radius:3px;overflow:hidden;background:var(--surface-2)}
-.term-bar{display:block;height:100%;width:0;background:var(--text);
+.term-progress{flex:none;width:60%;height:14px;border:1px solid #4b4b55;
+border-radius:3px;overflow:hidden;background:#2a2a32}
+.term-bar{display:block;height:100%;width:0;background:#fff;
 -webkit-mask:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 12px);
 mask:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 12px)}
-.term-pct{min-width:3.2em;text-align:right;color:var(--muted)}
-.term-fast{position:absolute;right:10px;bottom:8px;font:inherit;
-font-size:12.5px;color:var(--muted);background:var(--surface);
-border:1px solid var(--border);border-radius:7px;padding:2px 10px;cursor:pointer}
-.term-fast:hover{color:var(--text)}
-.term-caret::after{content:"▋";color:var(--muted);animation:term-blink 1s steps(1) infinite}
+.term-pct{min-width:3.2em;text-align:right;color:#a1a1aa}
+.term-fast{position:absolute;right:10px;top:46px;z-index:2;font:inherit;
+font-size:12.5px;color:#a1a1aa;background:#2a2a32;
+border:1px solid #4b4b55;border-radius:7px;padding:2px 10px;cursor:pointer}
+.term-fast:hover{color:#fff}
+.term-fast.done{top:auto;bottom:8px}
+.term-caret::after{content:"▋";color:#a1a1aa;animation:term-blink 1s steps(1) infinite}
 @keyframes term-blink{50%{opacity:0}}
 pre .tok-k,pre .tok-kc,pre .tok-kd,
 pre .tok-kn,pre .tok-kp,pre .tok-kr,
@@ -2062,11 +2075,13 @@ document.querySelectorAll('[data-term]').forEach(function(term){
         ln.querySelector('.term-bar').style.width='100%';
         ln.querySelector('.term-pct').textContent='100%';}
     });
+    btn.classList.add('done');
     btn.innerHTML='restart <span aria-hidden="true">↻</span>';
     btn.setAttribute('aria-label','restart');
   }
   function play(){
     clearAll();done=false;
+    btn.classList.remove('done');
     btn.innerHTML='fast <span aria-hidden="true">→</span>';
     btn.setAttribute('aria-label','fast');
     lines.forEach(function(ln){
