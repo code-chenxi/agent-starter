@@ -1769,6 +1769,13 @@ background:none}
 .side-nav summary a.active{background:none}
 .side-nav a.nav-title{font-weight:600;color:var(--text);padding:5px 8px 5px 26px}
 .side-nav a.nav-title.active{color:var(--accent);background:none;font-weight:700}
+/* Every left-nav title (stage groups, 部署/配套知识/周记/参考资料/
+   其他文档, nested groups, standalone FastAPI CLI etc.) uses the
+   exact stage-title font; do not rely on summary/a inheritance. */
+.side-nav summary,.side-nav summary a,.side-nav a.nav-title{
+font-family:var(--font-code);font-size:13px;font-weight:600;
+line-height:1.55}
+.side-nav summary a.active,.side-nav a.nav-title.active{font-weight:700}
 .nav-overlay{display:none}
 .toc{position:sticky;top:80px;align-self:start;
 max-height:calc(100vh - 104px);overflow:auto;font-size:13px;line-height:1.5;
@@ -2240,7 +2247,8 @@ border-right:1px solid var(--border)}
 text-transform:uppercase;letter-spacing:.08em;margin:2px 0 12px}
 .code-list details{margin:1px 0}
 .code-list summary{cursor:pointer;list-style:none;padding:5px 8px;
-border-radius:8px;font-weight:600;color:var(--text);display:flex;
+border-radius:8px;font-family:var(--font-code);font-size:13px;
+font-weight:600;line-height:1.55;color:var(--text);display:flex;
 align-items:center;gap:6px;white-space:nowrap;overflow:hidden;
 text-overflow:ellipsis}
 .code-list summary::-webkit-details-marker{display:none}
