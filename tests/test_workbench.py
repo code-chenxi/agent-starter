@@ -803,6 +803,16 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert len(stage3.children) == 9
     assert stage3.children[1].page.endswith("01-versions.html")
     assert stage3.children[-1].page.endswith("08-docker.html")
+    # Stage 4 renamed to clickable "配套知识" (README doc);
+    # 01-08 together, no duplicate 学习计划 child.
+    stage4 = next(n for n in tree if n.label == "配套知识")
+    assert stage4.page.endswith("stage4/README.html")
+    assert len(stage4.children) == 8
+    assert stage4.children[0].page.endswith("01-pytest.html")
+    assert stage4.children[-1].page.endswith("08-evaluation.html")
+    assert "阶段 4 配套知识" not in nav
+    # Standalone titles turn accent-blue when selected, like stage titles.
+    assert ".side-nav a.nav-title.active{color:var(--accent)" in _DOC_CSS
     # Other stages are flat: 学习计划 first, then numbered docs.
     stage0 = next(n for n in tree if n.label == "阶段 0 前置基础")
     # Title itself opens the 学习计划 README doc.
