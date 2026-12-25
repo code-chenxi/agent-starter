@@ -399,7 +399,8 @@ def test_console_progress_block_renders_interactive_terminal() -> None:
     )
     assert 'class="code-block term-block" data-term' in body
     assert 'class="term-dots"' in body
-    assert '>bash</span>' in body
+    assert '>bash/powershell</span>' in body
+    assert 'PS&gt; uv add' in body or 'PS> uv add' in body
     assert 'data-copy="uv add &quot;fastapi[standard]&quot;"' in body
     assert 'data-kind="progress"' in body
     assert "---> 100%" not in body
@@ -455,16 +456,17 @@ def test_doc_code_blocks_syntax_highlighted() -> None:
     assert 'class="tok-k"' in body
     assert 'class="tok-s' in body
     assert 'class="tok-c1"' in body
-    # Bash highlighted too; text stays plain and escaped.
-    assert 'class="language-bash"' in body and "tok-" in body
+    # Bash renders as interactive terminal; text stays plain/escaped.
+    assert 'class="code-block term-block" data-term' in body
+    assert ">bash/powershell</span>" in body
     assert "plain &lt;x&gt;" in body
     # Every block gets a language label + copy button header.
-    assert body.count('class="code-block"') == 3
+    assert body.count('class="code-block') == 3
     assert '<span class="code-lang">python</span>' in body
     assert '<span class="code-lang">text</span>' in body
     assert body.count('class="code-copy"') == 3
     # Token colors defined for light and dark themes.
-    assert _DOC_CSS.count("--tok-k:") == 3
+    assert _DOC_CSS.count("--tok-k:") == 4  # + dark code-block palette
     assert "pre .tok-k" in _DOC_CSS
     assert ".code-copy" in _DOC_CSS and "navigator.clipboard" in _DOC_JS
 
