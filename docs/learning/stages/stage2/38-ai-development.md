@@ -1,4 +1,4 @@
-# AI 辅助开发
+# 使用 AI 开发
 
 清单：[阶段2 38-ai-development](../../fastapi-prerequisites.md#阶段-2高级用户指南)
 
