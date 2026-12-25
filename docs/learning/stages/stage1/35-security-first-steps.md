@@ -6,9 +6,10 @@
 
 ## 本节目标
 
-- 能说清发 token 的接口和验 token 的接口分工
-- 会用 OAuth2PasswordBearer + OAuth2PasswordRequestForm 搭登录骨架
-- 知道本节假 token 为什么不能上线
+- 能说清 OAuth2 password 流：前端把用户名密码发到 tokenUrl，换回令牌后带 Bearer 头访问接口。
+- 会用 OAuth2PasswordBearer(tokenUrl=...) 声明安全方案，并作为依赖注入接口拿到 token 字符串。
+- 知道没有 Authorization Bearer 头时框架直接返回 401。
+- 知道本节尚未实现发 token 的接口，文档里的授权表单还不能真正生效。
 
 假设你的**后端** API 位于某个域名下。
 

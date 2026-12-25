@@ -6,9 +6,9 @@
 
 ## 本节目标
 
-- 能按状态码分诊问题在哪一环
-- 会用 breakpoint/IDE 断点调试
-- 会写分级结构化日志定位线上问题
+- 会把 uvicorn.run 写进应用文件，用 __name__ == "__main__" 控制直接运行才启动。
+- 能说清直接运行与被其他文件导入时 __name__ 的区别。
+- 会用 VS Code 或 PyCharm 的调试器运行应用并在断点处停下。
 
 你可以在编辑器中连接调试器，例如使用 Visual Studio Code 或 PyCharm。
 

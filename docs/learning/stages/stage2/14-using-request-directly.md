@@ -6,6 +6,7 @@
 
 ## 本节目标
 
-- 能用 Request 读原始 body 验签
-- 会 url_for 反查
-- 知道何时不该用 Request
+- 能声明 Request 参数直接访问请求对象
+- 能用 request.client.host 取客户端地址
+- 知道直接从 Request 取的数据不经验证、转换与文档化
+- 知道其余正常声明的参数仍可验证转换并进文档

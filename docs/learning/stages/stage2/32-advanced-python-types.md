@@ -6,9 +6,10 @@
 
 ## 本节目标
 
-- 能用 Literal 限定查询参数并验证 422
-- 能把工具调用改成判别联合并分发
-- 能区分 TypedDict 与 BaseModel 的适用场景
+- 知道不能用 | 时可用 Union 代替联合类型
+- 能区分 Optional 与 Union[X, None] 的含义
+- 知道 Optional 参数仍是必填、只是可传 None
+- 能优先用 X | None 写可空类型
 
 这里有一些在使用 Python 类型时可能有用的额外想法。
 
