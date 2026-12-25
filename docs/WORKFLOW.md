@@ -46,6 +46,24 @@ Rules:
 - After releasing, say so in the report (tag, title, what it covers)
   so it is visible without being asked.
 
+## Root README Sync (fixed 2026-12-25)
+
+- Whenever a change makes the root README inaccurate — new or
+  removed sections, document/test counts, latest release, structure,
+  features, or workflow rules — update the root README in the same
+  batch, not as a later cleanup. This repository keeps two:
+  `README.md` and `README.zh-CN.md`; sync both.
+- Check the READMEs against the change before opening the PR:
+  counts, links, and feature descriptions must match what actually
+  shipped. Never leave stale numbers or dead links in the README;
+  if a count cannot be verified, drop the number instead of
+  guessing.
+- Cutting a tag/release (above) includes updating the latest-release
+  mention in both READMEs before tagging, so the tagged tree already
+  names its own version.
+- A README-only correction still goes through the normal
+  Issue / PR flow.
+
 ## Five Steps per Task
 
 1. **Create an Issue**: Include the event ID in the title, for example `[W02-T01] Toggle between mock and real models`, and write acceptance criteria in the body. Backfill the Issue number in the workspace event.
