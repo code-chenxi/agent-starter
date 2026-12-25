@@ -748,7 +748,12 @@ class _Renderer:
                     )
                     i += 1
                 inner = self.render("\n".join(quote_lines))
-                blocks.append(f"<blockquote>{inner}</blockquote>")
+                first = next(
+                    (ln.strip() for ln in quote_lines if ln.strip()), ""
+                )
+                warn = re.match(r"^\*\*(注意|警告|危险)", first)
+                cls = ' class="quote-warn"' if warn else ""
+                blocks.append(f"<blockquote{cls}>{inner}</blockquote>")
                 continue
             if self._is_table_start(lines, i):
                 table, i = self._render_table(lines, i)
@@ -1512,6 +1517,9 @@ article blockquote{margin:0 0 18px;padding:12px 18px;color:var(--muted);
 background:var(--quote-bg);border-left:3px solid var(--accent);
 border-radius:0 10px 10px 0}
 article blockquote p:last-child{margin-bottom:0}
+article blockquote.quote-warn{padding:16px 20px;color:var(--text);
+background:color-mix(in srgb,var(--strong) 10%,var(--bg));
+border-left:3px solid var(--strong);border-radius:12px}
 article img{max-width:100%;height:auto;border-radius:10px;
 border:1px solid var(--border);display:block;margin:0 auto;cursor:zoom-in}
 .img-lightbox{position:fixed;inset:0;z-index:200;display:none;
