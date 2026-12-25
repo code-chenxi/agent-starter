@@ -26,7 +26,7 @@
 > 如果你还不了解，可以在[安全性章节](https://fastapi.tiangolo.com/zh/tutorial/security/simple-oauth2/#password-hashing)中学习什么是“密码哈希”。
 >
 
-### 多个模型 { #multiple-models }
+## 多个模型 { #multiple-models }
 
 下面的代码展示了不同模型处理密码字段的方式，及使用位置的大致思路：
 
@@ -68,9 +68,9 @@ async def create_user(user_in: UserIn):
     return user_saved
 ```
 
-#### 关于 `**user_in.model_dump()` { #about-user-in-model-dump }
+### 关于 `**user_in.model_dump()` { #about-user-in-model-dump }
 
-##### Pydantic 的 `.model_dump()` { #pydantics-model-dump }
+#### Pydantic 的 `.model_dump()` { #pydantics-model-dump }
 
 `user_in` 是类 `UserIn` 的 Pydantic 模型。
 
@@ -107,7 +107,7 @@ print(user_dict)
 }
 ```
 
-##### 解包 `dict` { #unpacking-a-dict }
+#### 解包 `dict` { #unpacking-a-dict }
 
 把 `dict`（如 `user_dict`）以 `**user_dict` 形式传递给函数（或类），Python 会执行“解包”。它会把 `user_dict` 的键和值作为关键字参数直接传递。
 
@@ -139,7 +139,7 @@ UserInDB(
 )
 ```
 
-##### 用另一个模型的内容生成 Pydantic 模型 { #a-pydantic-model-from-the-contents-of-another }
+#### 用另一个模型的内容生成 Pydantic 模型 { #a-pydantic-model-from-the-contents-of-another }
 
 上例中 ，从 `user_in.model_dump()` 中得到了 `user_dict`，下面的代码：
 
@@ -158,7 +158,7 @@ UserInDB(**user_in.model_dump())
 
 这样，就可以用其它 Pydantic 模型中的数据生成 Pydantic 模型。
 
-##### 解包 `dict` 并添加额外关键字参数 { #unpacking-a-dict-and-extra-keywords }
+#### 解包 `dict` 并添加额外关键字参数 { #unpacking-a-dict-and-extra-keywords }
 
 接下来，继续添加关键字参数 `hashed_password=hashed_password`，例如：
 
@@ -184,7 +184,7 @@ UserInDB(
 > 配套的辅助函数 `fake_password_hasher` 和 `fake_save_user` 仅用于演示可能的数据流，当然并不提供真实的安全性。
 >
 
-### 减少重复 { #reduce-duplication }
+## 减少重复 { #reduce-duplication }
 
 减少代码重复是 **FastAPI** 的核心思想之一。
 
@@ -235,7 +235,7 @@ async def create_user(user_in: UserIn):
     return user_saved
 ```
 
-### `Union` 或 `anyOf` { #union-or-anyof }
+## `Union` 或 `anyOf` { #union-or-anyof }
 
 响应可以声明为两个或多个类型的 `Union`，即该响应可以是这些类型中的任意一种。
 
@@ -280,7 +280,7 @@ async def read_item(item_id: str):
     return items[item_id]
 ```
 
-#### Python 3.10 中的 `Union` { #union-in-python-3-10 }
+### Python 3.10 中的 `Union` { #union-in-python-3-10 }
 
 在这个示例中，我们把 `Union[PlaneItem, CarItem]` 作为参数 `response_model` 的值传入。
 
@@ -294,7 +294,7 @@ some_variable: PlaneItem | CarItem
 
 但如果把它写成赋值 `response_model=PlaneItem | CarItem`，就会报错，因为 Python 会尝试在 `PlaneItem` 和 `CarItem` 之间执行一个“无效的运算”，而不是把它当作类型注解来解析。
 
-### 模型列表 { #list-of-models }
+## 模型列表 { #list-of-models }
 
 同样地，你可以声明由对象列表构成的响应。
 
@@ -320,7 +320,7 @@ async def read_items():
     return items
 ```
 
-### 任意 `dict` 的响应 { #response-with-arbitrary-dict }
+## 任意 `dict` 的响应 { #response-with-arbitrary-dict }
 
 你也可以使用普通的任意 `dict` 来声明响应，只需声明键和值的类型，无需使用 Pydantic 模型。
 
@@ -338,7 +338,7 @@ async def read_keyword_weights():
     return {"foo": 2.3, "bar": 3.4}
 ```
 
-### 小结 { #recap }
+## 小结 { #recap }
 
 针对不同场景，可以随意使用不同的 Pydantic 模型并通过继承复用。
 

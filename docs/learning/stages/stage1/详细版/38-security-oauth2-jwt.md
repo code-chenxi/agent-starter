@@ -16,7 +16,7 @@
 
 我们将从上一章结束的地方继续，逐步完善。
 
-### 关于 JWT { #about-jwt }
+## 关于 JWT { #about-jwt }
 
 JWT 意为 “JSON Web Tokens”。
 
@@ -36,7 +36,7 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4
 
 如果你想动手体验 JWT 令牌并了解它的工作方式，请访问 [https://jwt.io](https://jwt.io/)。
 
-### 安装 `PyJWT` { #install-pyjwt }
+## 安装 `PyJWT` { #install-pyjwt }
 
 我们需要安装 `PyJWT`，以便在 Python 中生成和校验 JWT 令牌。
 
@@ -56,7 +56,7 @@ $ uv add pyjwt
 > 可以在 [PyJWT 安装文档](https://pyjwt.readthedocs.io/en/latest/installation.html)中了解更多。
 >
 
-### 密码哈希 { #password-hashing }
+## 密码哈希 { #password-hashing }
 
 “哈希”是指把一些内容（这里是密码）转换成看起来像乱码的一串字节（其实就是字符串）。
 
@@ -64,13 +64,13 @@ $ uv add pyjwt
 
 但你无法从这个“乱码”反向还原出密码。
 
-#### 为什么使用密码哈希 { #why-use-password-hashing }
+### 为什么使用密码哈希 { #why-use-password-hashing }
 
 如果你的数据库被盗，窃贼拿到的不会是用户的明文密码，而只是哈希值。
 
 因此，窃贼无法把该密码拿去尝试登录另一个系统（很多用户在各处都用相同的密码，这将非常危险）。
 
-### 安装 `pwdlib` { #install-pwdlib }
+## 安装 `pwdlib` { #install-pwdlib }
 
 pwdlib 是一个用于处理密码哈希的优秀 Python 包。
 
@@ -96,7 +96,7 @@ $ uv add "pwdlib[argon2]"
 > 同时，你的用户既可以从 Django 应用登录，也可以从 **FastAPI** 应用登录。
 >
 
-### 哈希并校验密码 { #hash-and-verify-the-passwords }
+## 哈希并校验密码 { #hash-and-verify-the-passwords }
 
 从 `pwdlib` 导入所需工具。
 
@@ -265,7 +265,7 @@ async def read_own_items(
 > 如果你查看新的（伪）数据库 `fake_users_db`，现在你会看到哈希后的密码类似这样：`"$argon2id$v=19$m=65536,t=3,p=4$wagCPXjifgvUFBzq4hqe3w$CYaIb8sB+wtD+Vu/P4uod1+Qof8h+1g7bbDlBID48Rc"`。
 >
 
-### 处理 JWT 令牌 { #handle-jwt-tokens }
+## 处理 JWT 令牌 { #handle-jwt-tokens }
 
 导入已安装的模块。
 
@@ -426,7 +426,7 @@ async def read_own_items(
     return [{"item_id": "Foo", "owner": current_user.username}]
 ```
 
-### 更新依赖项 { #update-the-dependencies }
+## 更新依赖项 { #update-the-dependencies }
 
 更新 `get_current_user` 以接收与之前相同的令牌，但这次使用的是 JWT 令牌。
 
@@ -571,7 +571,7 @@ async def read_own_items(
     return [{"item_id": "Foo", "owner": current_user.username}]
 ```
 
-### 更新 `/token` *路径操作* { #update-the-token-path-operation }
+## 更新 `/token` *路径操作* { #update-the-token-path-operation }
 
 用令牌的过期时间创建一个 `timedelta`。
 
@@ -714,7 +714,7 @@ async def read_own_items(
     return [{"item_id": "Foo", "owner": current_user.username}]
 ```
 
-#### 关于 JWT “主题” `sub` 的技术细节 { #technical-details-about-the-jwt-subject-sub }
+### 关于 JWT “主题” `sub` 的技术细节 { #technical-details-about-the-jwt-subject-sub }
 
 JWT 规范中有一个 `sub` 键，表示令牌的“主题”（subject）。
 
@@ -736,7 +736,7 @@ JWT 除了用于识别用户并允许其直接在你的 API 上执行操作之�
 
 需要牢记的一点是，`sub` 键在整个应用中应该是一个唯一标识符，并且它应该是字符串。
 
-### 检查 { #check-it }
+## 检查 { #check-it }
 
 运行服务器并打开文档：[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)。
 
@@ -782,7 +782,7 @@ JWT 除了用于识别用户并允许其直接在你的 API 上执行操作之�
 > 注意 `Authorization` 请求头，其值以 `Bearer ` 开头。
 >
 
-### 使用 `scopes` 的高级用法 { #advanced-usage-with-scopes }
+## 使用 `scopes` 的高级用法 { #advanced-usage-with-scopes }
 
 OAuth2 支持 “scopes”（作用域）。
 
@@ -792,7 +792,7 @@ OAuth2 支持 “scopes”（作用域）。
 
 在**高级用户指南**中你将学习如何使用它们，以及它们如何集成进 **FastAPI**。
 
-### 小结 { #recap }
+## 小结 { #recap }
 
 通过目前所学内容，你可以使用 OAuth2 和 JWT 等标准来搭建一个安全的 **FastAPI** 应用。
 

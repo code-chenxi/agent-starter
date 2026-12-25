@@ -22,11 +22,11 @@
 
 我们直接使用 **FastAPI** 提供的安全工具。
 
-### 效果预览 { #how-it-looks }
+## 效果预览 { #how-it-looks }
 
 先直接运行代码看看效果，之后再回过头理解其背后的原理。
 
-### 创建 `main.py` { #create-main-py }
+## 创建 `main.py` { #create-main-py }
 
 把下面的示例代码复制到 `main.py`：
 
@@ -45,7 +45,7 @@ async def read_items(token: Annotated[str, Depends(oauth2_scheme)]):
     return {"token": token}
 ```
 
-### 运行 { #run-it }
+## 运行 { #run-it }
 
 > **注意：注意**
 >
@@ -71,7 +71,7 @@ $ uv run fastapi dev
 INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
 
-### 查看 { #check-it }
+## 查看 { #check-it }
 
 打开交互式文档：[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)。
 
@@ -105,7 +105,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 你也可以用它来调试、检查和测试同一个应用。
 
-### `password` 流 { #the-password-flow }
+## `password` 流 { #the-password-flow }
 
 现在回过头来理解这些内容。
 
@@ -131,7 +131,7 @@ OAuth2 的设计目标是让后端或 API 与负责用户认证的服务器解�
     * 因此，为了与我们的 API 进行身份验证，它会发送一个 `Authorization` 请求头，值为 `Bearer ` 加上令牌。
     * 如果令牌内容是 `foobar`，`Authorization` 请求头的内容就是：`Bearer foobar`。
 
-### **FastAPI** 的 `OAuth2PasswordBearer` { #fastapis-oauth2passwordbearer }
+## **FastAPI** 的 `OAuth2PasswordBearer` { #fastapis-oauth2passwordbearer }
 
 **FastAPI** 在不同抽象层级提供了多种安全工具。
 
@@ -198,7 +198,7 @@ oauth2_scheme(some, parameters)
 
 因此，它可以与 `Depends` 一起使用。
 
-#### 使用 { #use-it }
+### 使用 { #use-it }
 
 现在你可以通过 `Depends` 将 `oauth2_scheme` 作为依赖传入。
 
@@ -229,7 +229,7 @@ async def read_items(token: Annotated[str, Depends(oauth2_scheme)]):
 > 所有与 OpenAPI（以及自动 API 文档）集成的安全工具都继承自 `SecurityBase`，这就是 **FastAPI** 能将它们集成到 OpenAPI 的方式。
 >
 
-### 它做了什么 { #what-it-does }
+## 它做了什么 { #what-it-does }
 
 它会在请求中查找 `Authorization` 请求头，检查其值是否为 `Bearer ` 加上一些令牌，并将该令牌作为 `str` 返回。
 
@@ -243,7 +243,7 @@ async def read_items(token: Annotated[str, Depends(oauth2_scheme)]):
 
 我们还没有验证令牌是否有效，但这已经是一个良好的开端。
 
-### 小结 { #recap }
+## 小结 { #recap }
 
 只需增加三四行代码，你就已经拥有了一种初步的安全机制。
 

@@ -34,7 +34,7 @@
 
 但现在，让我们仔细看一下这些重要的**概念性想法**。这些概念也适用于任何其他类型的 Web API。 💡
 
-### 安全性 - HTTPS { #security-https }
+## 安全性 - HTTPS { #security-https }
 
 在[上一章有关 HTTPS](https.md) 中，我们了解了 HTTPS 如何为你的 API 提供加密。
 
@@ -42,7 +42,7 @@
 
 并且必须有某个东西负责**更新 HTTPS 证书**，它可以是相同的组件，也可以是不同的组件。
 
-#### HTTPS 示例工具 { #example-tools-for-https }
+### HTTPS 示例工具 { #example-tools-for-https }
 
 你可以用作 TLS 终止代理的一些工具包括：
 
@@ -66,11 +66,11 @@
 
 接下来要考虑的概念都是关于运行实际 API 的程序（例如 Uvicorn）。
 
-### 程序和进程 { #program-and-process }
+## 程序和进程 { #program-and-process }
 
 我们将讨论很多关于正在运行的“**进程**”的内容，因此弄清楚它的含义以及与“**程序**”这个词有什么区别是很有用的。
 
-#### 什么是程序 { #what-is-a-program }
+### 什么是程序 { #what-is-a-program }
 
 **程序**这个词通常用来描述很多东西：
 
@@ -78,7 +78,7 @@
 * 操作系统可以**执行**的**文件**，例如：`python`、`python.exe` 或 `uvicorn`。
 * 在操作系统上**运行**、使用 CPU 并将内容存储在内存上的特定程序。这也被称为**进程**。
 
-#### 什么是进程 { #what-is-a-process }
+### 什么是进程 { #what-is-a-process }
 
 **进程**这个词通常以更具体的方式使用，仅指在操作系统中运行的东西（如上面的最后一点）：
 
@@ -99,11 +99,11 @@
 
 现在我们知道了术语 **进程** 和 **程序** 之间的区别，让我们继续讨论部署。
 
-### 启动时运行 { #running-on-startup }
+## 启动时运行 { #running-on-startup }
 
 在大多数情况下，当你创建 Web API 时，你希望它**始终运行**、不间断，以便你的客户端始终可以访问它。当然，除非你有特定原因希望它仅在某些情况下运行，但大多数时候你希望它不断运行并且**可用**。
 
-#### 在远程服务器中 { #in-a-remote-server }
+### 在远程服务器中 { #in-a-remote-server }
 
 当你设置远程服务器（云服务器、虚拟机等）时，你可以做的最简单的事情就是使用 `fastapi run`（它使用 Uvicorn）或类似方式，手动运行，就像本地开发时一样。
 
@@ -113,15 +113,15 @@
 
 如果服务器重新启动（例如更新后或从云提供商迁移后），你可能**不会注意到它**。因此，你甚至不知道必须手动重新启动该进程。所以，你的 API 将一直处于挂掉的状态。 😱
 
-#### 启动时自动运行 { #run-automatically-on-startup }
+### 启动时自动运行 { #run-automatically-on-startup }
 
 一般来说，你可能希望服务器程序（例如 Uvicorn）在服务器启动时自动启动，并且不需要任何**人为干预**，让进程始终与你的 API 一起运行（例如 Uvicorn 运行你的 FastAPI 应用程序）。
 
-#### 单独的程序 { #separate-program }
+### 单独的程序 { #separate-program }
 
 为了实现这一点，你通常会有一个**单独的程序**来确保你的应用程序在启动时运行。在许多情况下，它还可以确保其他组件或应用程序也运行，例如数据库。
 
-#### 启动时运行的示例工具 { #example-tools-to-run-at-startup }
+### 启动时运行的示例工具 { #example-tools-to-run-at-startup }
 
 可以完成这项工作的工具的一些示例是：
 
@@ -136,29 +136,29 @@
 
 我将在接下来的章节中为你提供更具体的示例。
 
-### 重新启动 { #restarts }
+## 重新启动 { #restarts }
 
 与确保应用程序在启动时运行类似，你可能还想确保它在失败后**重新启动**。
 
-#### 我们会犯错误 { #we-make-mistakes }
+### 我们会犯错误 { #we-make-mistakes }
 
 作为人类，我们总是会犯**错误**。软件几乎*总是*在不同的地方隐藏着 **bug**。 🐛
 
 作为开发人员，当我们发现这些 bug 并实现新功能（也可能添加新 bug 😅）时，我们会不断改进代码。
 
-#### 自动处理小错误 { #small-errors-automatically-handled }
+### 自动处理小错误 { #small-errors-automatically-handled }
 
 使用 FastAPI 构建 Web API 时，如果我们的代码中存在错误，FastAPI 通常会将其限制在触发错误的单个请求中。 🛡
 
 对于该请求，客户端将收到 **500 内部服务器错误**，但应用程序将继续处理下一个请求，而不是完全崩溃。
 
-#### 更大的错误 - 崩溃 { #bigger-errors-crashes }
+### 更大的错误 - 崩溃 { #bigger-errors-crashes }
 
 尽管如此，在某些情况下，我们编写的一些代码可能会**导致整个应用程序崩溃**，从而导致 Uvicorn 和 Python 崩溃。 💥
 
 尽管如此，你可能不希望应用程序因为某个地方出现错误而保持死机状态，你可能希望它**继续运行**，至少对于未损坏的*路径操作*。
 
-#### 崩溃后重新启动 { #restart-after-crash }
+### 崩溃后重新启动 { #restart-after-crash }
 
 但在那些严重错误导致正在运行的**进程**崩溃的情况下，你需要一个外部组件来负责**重新启动**进程，至少尝试几次...
 
@@ -172,7 +172,7 @@
 
 你可能希望让这个负责重新启动你的应用程序的东西作为一个**外部组件**，因为到那时，使用 Uvicorn 和 Python 的同一应用程序已经崩溃了，因此同一应用程序的相同代码中没有任何东西可以对此做什么。
 
-#### 自动重新启动的示例工具 { #example-tools-to-restart-automatically }
+### 自动重新启动的示例工具 { #example-tools-to-restart-automatically }
 
 在大多数情况下，用于**启动时运行程序**的同一工具也用于处理自动**重新启动**。
 
@@ -187,19 +187,19 @@
 * 作为其服务的一部分由云提供商内部处理
 * 其他的...
 
-### 复制 - 进程和内存 { #replication-processes-and-memory }
+## 复制 - 进程和内存 { #replication-processes-and-memory }
 
 对于 FastAPI 应用程序，使用像运行 Uvicorn 的 `fastapi` 命令这样的服务器程序，在**一个进程**中运行一次就可以同时为多个客户端提供服务。
 
 但在许多情况下，你会希望同时运行多个工作进程。
 
-#### 多进程 - Workers { #multiple-processes-workers }
+### 多进程 - Workers { #multiple-processes-workers }
 
 如果你的客户端数量多于单个进程可以处理的数量（例如，如果虚拟机不是太大），并且服务器的 CPU 中有**多个核心**，那么你可以让**多个进程**同时运行同一个应用程序，并在它们之间分发所有请求。
 
 当你运行同一 API 程序的**多个进程**时，它们通常称为 **workers**。
 
-#### 工作进程和端口 { #worker-processes-and-ports }
+### 工作进程和端口 { #worker-processes-and-ports }
 
 还记得文档[关于 HTTPS](https.md) 中说的，在服务器中只有一个进程可以侦听端口和 IP 地址的一种组合吗？
 
@@ -207,19 +207,19 @@
 
 因此，为了能够同时拥有**多个进程**，必须有一个**单个进程侦听端口**，然后以某种方式将通信传输到每个工作进程。
 
-#### 每个进程的内存 { #memory-per-process }
+### 每个进程的内存 { #memory-per-process }
 
 现在，当程序将内容加载到内存中时，例如，将机器学习模型加载到变量中，或者将大文件的内容加载到变量中，所有这些都会**消耗服务器的一些内存 (RAM)**。
 
 多个进程通常**不共享任何内存**。这意味着每个正在运行的进程都有自己的东西、变量和内存。如果你的代码消耗了大量内存，**每个进程**将消耗等量的内存。
 
-#### 服务器内存 { #server-memory }
+### 服务器内存 { #server-memory }
 
 例如，如果你的代码加载**大小为 1 GB** 的机器学习模型，则当你使用 API 运行一个进程时，它将至少消耗 1 GB RAM。如果你启动 **4 个进程**（4 个工作进程），每个进程将消耗 1 GB RAM。因此，你的 API 总共将消耗 **4 GB RAM**。
 
 如果你的远程服务器或虚拟机只有 3 GB RAM，尝试加载超过 4 GB RAM 将导致问题。 🚨
 
-#### 多进程 - 一个例子 { #multiple-processes-an-example }
+### 多进程 - 一个例子 { #multiple-processes-an-example }
 
 在此示例中，有一个 **Manager Process** 启动并控制两个 **Worker Processes**。
 
@@ -235,7 +235,7 @@
 
 如果你有一个每次执行相当数量的计算的 API，并且你有很多客户端，那么 **CPU 利用率** 可能*也会保持稳定*（而不是不断快速上升和下降）。
 
-#### 复制工具和策略示例 { #examples-of-replication-tools-and-strategies }
+### 复制工具和策略示例 { #examples-of-replication-tools-and-strategies }
 
 可以通过多种方法来实现这一目标，我将在接下来的章节中向你详细介绍具体策略，例如在谈论 Docker 和容器时。
 
@@ -258,7 +258,7 @@
 > 我将在以后的章节中向你详细介绍容器镜像、Docker、Kubernetes 等：[容器中的 FastAPI - Docker](https://fastapi.tiangolo.com/zh/docker/)。
 >
 
-### 启动之前的步骤 { #previous-steps-before-starting }
+## 启动之前的步骤 { #previous-steps-before-starting }
 
 在很多情况下，你希望在**启动**应用程序之前执行一些步骤。
 
@@ -280,7 +280,7 @@
 > 在这种情况下，你就不必担心这些。 🤷
 >
 
-#### 前面步骤策略的示例 { #examples-of-previous-steps-strategies }
+### 前面步骤策略的示例 { #examples-of-previous-steps-strategies }
 
 这将在**很大程度上取决于你部署系统的方式**，并且可能与你启动程序、处理重启等的方式有关。
 
@@ -296,7 +296,7 @@
 > 我将在以后的章节中为你提供使用容器执行此操作的更具体示例：[容器中的 FastAPI - Docker](https://fastapi.tiangolo.com/zh/docker/)。
 >
 
-### 资源利用率 { #resource-utilization }
+## 资源利用率 { #resource-utilization }
 
 你的服务器是一个**资源**，你可以通过你的程序消耗或**利用** CPU 上的计算时间以及可用的 RAM 内存。
 
@@ -316,7 +316,7 @@
 
 你可以使用 `htop` 等简单工具来查看服务器中使用的 CPU 和 RAM 或每个进程使用的数量。或者你可以使用更复杂的监控工具，这些工具可能分布在服务器等上。
 
-### 回顾 { #recap }
+## 回顾 { #recap }
 
 你在这里阅读了一些在决定如何部署应用程序时可能需要牢记的主要概念：
 

@@ -15,7 +15,7 @@
 
 在大多数情况下，主流云服务商都有部署 FastAPI 的指南。
 
-### FastAPI Cloud { #fastapi-cloud }
+## FastAPI Cloud { #fastapi-cloud }
 
 **[FastAPI Cloud](https://fastapicloud.com)** 由 **FastAPI** 背后的同一作者与团队打造。
 
@@ -25,7 +25,7 @@
 
 FastAPI Cloud 是 *FastAPI and friends* 开源项目的主要赞助方和资金提供者。✨
 
-### 云服务商 - 赞助商 { #cloud-providers-sponsors }
+## 云服务商 - 赞助商 { #cloud-providers-sponsors }
 
 还有一些云服务商也会 ✨ [**赞助 FastAPI**](https://github.com/sponsors/tiangolo) ✨。🙇
 

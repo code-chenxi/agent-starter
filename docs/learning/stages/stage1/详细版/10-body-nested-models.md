@@ -12,7 +12,7 @@
 
 使用 **FastAPI**，你可以定义、校验、记录文档并使用任意深度嵌套的模型（归功于Pydantic）。
 
-### List 字段 { #list-fields }
+## List 字段 { #list-fields }
 
 你可以将一个属性定义为一个子类型。例如，Python `list`：
 
@@ -37,11 +37,11 @@ async def update_item(item_id: int, item: Item):
 
 这将使 `tags` 成为一个由元素组成的列表。不过它没有声明每个元素的类型。
 
-### 带类型参数的 List 字段 { #list-fields-with-type-parameter }
+## 带类型参数的 List 字段 { #list-fields-with-type-parameter }
 
 不过，Python 有一种用于声明具有内部类型（类型参数）的列表的特定方式：
 
-#### 声明带类型参数的 `list` { #declare-a-list-with-a-type-parameter }
+### 声明带类型参数的 `list` { #declare-a-list-with-a-type-parameter }
 
 要声明具有类型参数（内部类型）的类型，例如 `list`、`dict`、`tuple`，使用方括号 `[` 和 `]` 传入内部类型作为「类型参数」：
 
@@ -74,7 +74,7 @@ async def update_item(item_id: int, item: Item):
     return results
 ```
 
-### Set 类型 { #set-types }
+## Set 类型 { #set-types }
 
 但是随后我们考虑了一下，意识到标签不应该重复，它们很大可能会是唯一的字符串。
 
@@ -107,7 +107,7 @@ async def update_item(item_id: int, item: Item):
 
 并且还会被相应地标注 / 记录文档。
 
-### 嵌套模型 { #nested-models }
+## 嵌套模型 { #nested-models }
 
 Pydantic 模型的每个属性都具有类型。
 
@@ -117,7 +117,7 @@ Pydantic 模型的每个属性都具有类型。
 
 上述这些都可以任意的嵌套。
 
-#### 定义子模型 { #define-a-submodel }
+### 定义子模型 { #define-a-submodel }
 
 例如，我们可以定义一个 `Image` 模型：
 
@@ -145,7 +145,7 @@ async def update_item(item_id: int, item: Item):
     return results
 ```
 
-#### 将子模型用作类型 { #use-the-submodel-as-a-type }
+### 将子模型用作类型 { #use-the-submodel-as-a-type }
 
 然后我们可以将其用作一个属性的类型：
 
@@ -196,7 +196,7 @@ async def update_item(item_id: int, item: Item):
 * 数据校验
 * 自动生成文档
 
-### 特殊的类型和校验 { #special-types-and-validation }
+## 特殊的类型和校验 { #special-types-and-validation }
 
 除了普通的单一值类型（如 `str`、`int`、`float` 等）外，你还可以使用从 `str` 继承的更复杂的单一值类型。
 
@@ -230,7 +230,7 @@ async def update_item(item_id: int, item: Item):
 
 该字符串将被检查是否为有效的 URL，并在 JSON Schema / OpenAPI 文档中进行记录。
 
-### 带有一组子模型的属性 { #attributes-with-lists-of-submodels }
+## 带有一组子模型的属性 { #attributes-with-lists-of-submodels }
 
 你还可以将 Pydantic 模型用作 `list`、`set` 等的子类型：
 
@@ -290,7 +290,7 @@ async def update_item(item_id: int, item: Item):
 > 请注意 `images` 键现在具有一个 image 对象列表是如何发生的。
 >
 
-### 深度嵌套模型 { #deeply-nested-models }
+## 深度嵌套模型 { #deeply-nested-models }
 
 你可以定义任意深度的嵌套模型：
 
@@ -329,7 +329,7 @@ async def create_offer(offer: Offer):
 > 请注意 `Offer` 拥有一个 `Item` 列表，而反过来 `Item` 又有一个可选的 `Image` 列表是如何发生的。
 >
 
-### 纯列表请求体 { #bodies-of-pure-lists }
+## 纯列表请求体 { #bodies-of-pure-lists }
 
 如果你期望的 JSON 请求体的最外层是一个 JSON `array`（即 Python `list`），则可以在路径操作函数的参数中声明此类型，就像声明 Pydantic 模型一样：
 
@@ -354,7 +354,7 @@ async def create_multiple_images(images: list[Image]):
     return images
 ```
 
-### 无处不在的编辑器支持 { #editor-support-everywhere }
+## 无处不在的编辑器支持 { #editor-support-everywhere }
 
 你可以随处获得编辑器支持。
 
@@ -366,7 +366,7 @@ async def create_multiple_images(images: list[Image]):
 
 但是你根本不必担心这两者，传入的字典会自动被转换，你的输出也会自动被转换为 JSON。
 
-### 任意 `dict` 构成的请求体 { #bodies-of-arbitrary-dicts }
+## 任意 `dict` 构成的请求体 { #bodies-of-arbitrary-dicts }
 
 你也可以将请求体声明为使用某类型的键和其他类型值的 `dict`。
 
@@ -404,7 +404,7 @@ async def create_index_weights(weights: dict[int, float]):
 > 然后你接收的名为 `weights` 的 `dict` 实际上将具有 `int` 类型的键和 `float` 类型的值。
 >
 
-### 总结 { #recap }
+## 总结 { #recap }
 
 使用 **FastAPI** 你可以拥有 Pydantic 模型提供的极高灵活性，同时保持代码的简单、简短和优雅。
 

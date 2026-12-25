@@ -26,7 +26,7 @@
 > 这是因为上传文件是以「表单数据」发送的。
 >
 
-### 导入 `File` { #import-file }
+## 导入 `File` { #import-file }
 
 从 `fastapi` 导入 `File` 和 `UploadFile`：
 
@@ -46,7 +46,7 @@ async def create_upload_file(file: UploadFile):
     return {"filename": file.filename}
 ```
 
-### 定义 `File` 参数 { #define-file-parameters }
+## 定义 `File` 参数 { #define-file-parameters }
 
 像为 `Body` 或 `Form` 一样创建文件参数：
 
@@ -88,7 +88,7 @@ async def create_upload_file(file: UploadFile):
 
 不过，在很多情况下，使用 `UploadFile` 会更有优势。
 
-### 含 `UploadFile` 的文件参数 { #file-parameters-with-uploadfile }
+## 含 `UploadFile` 的文件参数 { #file-parameters-with-uploadfile }
 
 将文件参数的类型声明为 `UploadFile`：
 
@@ -118,7 +118,7 @@ async def create_upload_file(file: UploadFile):
 * 它提供 [file-like](https://docs.python.org/3/glossary.html#term-file-like-object) 的 `async` 接口。
 * 它暴露了一个实际的 Python [`SpooledTemporaryFile`](https://docs.python.org/3/library/tempfile.html#tempfile.SpooledTemporaryFile) 对象，你可以直接传给期望「file-like」对象的其他库。
 
-#### `UploadFile` { #uploadfile }
+### `UploadFile` { #uploadfile }
 
 `UploadFile` 的属性如下：
 
@@ -161,7 +161,7 @@ contents = myfile.file.read()
 > **FastAPI** 的 `UploadFile` 直接继承自 **Starlette** 的 `UploadFile`，但添加了一些必要的部分，使其与 **Pydantic** 以及 FastAPI 的其他部分兼容。
 >
 
-### 什么是「表单数据」 { #what-is-form-data }
+## 什么是「表单数据」 { #what-is-form-data }
 
 HTML 表单（`<form></form>`）向服务器发送数据的方式通常会对数据使用一种「特殊」的编码，这与 JSON 不同。
 
@@ -185,7 +185,7 @@ HTML 表单（`<form></form>`）向服务器发送数据的方式通常会对数
 > 这不是 **FastAPI** 的限制，而是 HTTP 协议的一部分。
 >
 
-### 可选文件上传 { #optional-file-upload }
+## 可选文件上传 { #optional-file-upload }
 
 你可以通过使用标准类型注解并将 `None` 作为默认值的方式将一个文件参数设为可选:
 
@@ -211,7 +211,7 @@ async def create_upload_file(file: UploadFile | None = None):
         return {"filename": file.filename}
 ```
 
-### 带有额外元数据的 `UploadFile` { #uploadfile-with-additional-metadata }
+## 带有额外元数据的 `UploadFile` { #uploadfile-with-additional-metadata }
 
 你也可以将 `File()` 与 `UploadFile` 一起使用，例如，设置额外的元数据:
 
@@ -233,7 +233,7 @@ async def create_upload_file(
     return {"filename": file.filename}
 ```
 
-### 多文件上传 { #multiple-file-uploads }
+## 多文件上传 { #multiple-file-uploads }
 
 可以同时上传多个文件。
 
@@ -284,7 +284,7 @@ async def main():
 > `fastapi.responses` 其实与 `starlette.responses` 相同，只是为了方便开发者调用。实际上，大多数 **FastAPI** 的响应都直接从 Starlette 调用。
 >
 
-#### 带有额外元数据的多文件上传 { #multiple-file-uploads-with-additional-metadata }
+### 带有额外元数据的多文件上传 { #multiple-file-uploads-with-additional-metadata }
 
 和之前的方式一样，你可以为 `File()` 设置额外参数，即使是 `UploadFile`：
 
@@ -327,7 +327,7 @@ async def main():
     return HTMLResponse(content=content)
 ```
 
-### 小结 { #recap }
+## 小结 { #recap }
 
 使用 `File`、`bytes` 和 `UploadFile` 来声明在请求中上传的文件，它们以表单数据发送。
 

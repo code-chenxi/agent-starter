@@ -18,7 +18,7 @@
 
 对于这种情况，不必在声明*路径操作函数*的参数时使用 `Depends`，而是可以在*路径操作装饰器*中添加一个由 `dependencies` 组成的 `list`。
 
-### 在*路径操作装饰器*中添加 `dependencies` 参数 { #add-dependencies-to-the-path-operation-decorator }
+## 在*路径操作装饰器*中添加 `dependencies` 参数 { #add-dependencies-to-the-path-operation-decorator }
 
 *路径操作装饰器*支持可选参数 `dependencies`。
 
@@ -67,11 +67,11 @@ async def read_items():
 > 但实际开发中，尤其是在实现安全措施时，最好使用 FastAPI 内置的[安全工具（下一章）](https://fastapi.tiangolo.com/zh/tutorial/.security/index/)。
 >
 
-### 依赖项错误和返回值 { #dependencies-errors-and-return-values }
+## 依赖项错误和返回值 { #dependencies-errors-and-return-values }
 
 路径装饰器依赖项也可以使用普通的依赖项*函数*。
 
-#### 依赖项的需求项 { #dependency-requirements }
+### 依赖项的需求项 { #dependency-requirements }
 
 路径装饰器依赖项可以声明请求的需求项（比如请求头）或其他子依赖项：
 
@@ -96,7 +96,7 @@ async def read_items():
     return [{"item": "Foo"}, {"item": "Bar"}]
 ```
 
-#### 触发异常 { #raise-exceptions }
+### 触发异常 { #raise-exceptions }
 
 路径装饰器依赖项与正常的依赖项一样，可以 `raise` 异常：
 
@@ -121,7 +121,7 @@ async def read_items():
     return [{"item": "Foo"}, {"item": "Bar"}]
 ```
 
-#### 返回值 { #return-values }
+### 返回值 { #return-values }
 
 无论路径装饰器依赖项是否返回值，路径操作都不会使用这些值。
 
@@ -148,11 +148,11 @@ async def read_items():
     return [{"item": "Foo"}, {"item": "Bar"}]
 ```
 
-### 为一组路径操作定义依赖项 { #dependencies-for-a-group-of-path-operations }
+## 为一组路径操作定义依赖项 { #dependencies-for-a-group-of-path-operations }
 
 稍后，[大型应用 - 多文件](https://fastapi.tiangolo.com/zh/tutorial/..tutorial/bigger-applications/)一章中会介绍如何使用多个文件创建大型应用程序，在这一章中，您将了解到如何为一组*路径操作*声明单个 `dependencies` 参数。
 
-### 全局依赖项 { #global-dependencies }
+## 全局依赖项 { #global-dependencies }
 
 接下来，我们将学习如何为 `FastAPI` 应用程序添加全局依赖项，创建应用于每个*路径操作*的依赖项。
 

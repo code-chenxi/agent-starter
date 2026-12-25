@@ -16,7 +16,7 @@
 
 本指南将带你为 FastAPI 后端生成一个 **TypeScript SDK**。
 
-### 开源 SDK 生成器 { #open-source-sdk-generators }
+## 开源 SDK 生成器 { #open-source-sdk-generators }
 
 一个功能多样的选择是 [OpenAPI Generator](https://openapi-generator.tech/)，它支持**多种编程语言**，可以根据你的 OpenAPI 规范生成 SDK。
 
@@ -30,7 +30,7 @@
 > FastAPI 会自动生成 **OpenAPI 3.1** 规范，因此你使用的任何工具都必须支持该版本。
 >
 
-### 创建一个 TypeScript SDK { #create-a-typescript-sdk }
+## 创建一个 TypeScript SDK { #create-a-typescript-sdk }
 
 先从一个简单的 FastAPI 应用开始：
 
@@ -61,7 +61,7 @@ async def get_items():
 
 请注意，这些*路径操作*使用 `Item` 和 `ResponseMessage` 模型来定义它们的请求载荷和响应载荷。
 
-#### API 文档 { #api-docs }
+### API 文档 { #api-docs }
 
 访问 `/docs` 时，你会看到有用于请求发送和响应接收数据的**模式**：
 
@@ -73,7 +73,7 @@ async def get_items():
 
 OpenAPI 中包含的这些模型信息就是用于**生成客户端代码**的基础。
 
-#### Hey API { #hey-api }
+### Hey API { #hey-api }
 
 当我们有了带模型的 FastAPI 应用后，可以使用 Hey API 来生成 TypeScript 客户端。最快的方式是通过 npx。
 
@@ -85,7 +85,7 @@ npx @hey-api/openapi-ts -i http://localhost:8000/openapi.json -o src/client
 
 你可以在其官网了解如何[安装 `@hey-api/openapi-ts`](https://heyapi.dev/openapi-ts/get-started)，以及阅读[生成结果](https://heyapi.dev/openapi-ts/output)的说明。
 
-#### 使用 SDK { #using-the-sdk }
+### 使用 SDK { #using-the-sdk }
 
 现在你可以导入并使用客户端代码了。它可能是这样，并且你会发现方法有自动补全：
 
@@ -109,7 +109,7 @@ npx @hey-api/openapi-ts -i http://localhost:8000/openapi.json -o src/client
 
 ![官方示意图](../assets/31-generate-clients-official-image05.png)
 
-### 带有标签的 FastAPI 应用 { #fastapi-app-with-tags }
+## 带有标签的 FastAPI 应用 { #fastapi-app-with-tags }
 
 很多情况下，你的 FastAPI 应用会更大，你可能会用标签来划分不同组的*路径操作*。
 
@@ -148,7 +148,7 @@ async def create_user(user: User):
     return {"message": "User received"}
 ```
 
-#### 生成带标签的 TypeScript 客户端 { #generate-a-typescript-client-with-tags }
+### 生成带标签的 TypeScript 客户端 { #generate-a-typescript-client-with-tags }
 
 如果你为使用了标签的 FastAPI 应用生成客户端，通常也会根据标签来拆分客户端代码。
 
@@ -161,7 +161,7 @@ async def create_user(user: User):
 * `ItemsService`
 * `UsersService`
 
-#### 客户端方法名 { #client-method-names }
+### 客户端方法名 { #client-method-names }
 
 现在，像 `createItemItemsPost` 这样的生成方法名看起来不太简洁：
 
@@ -175,7 +175,7 @@ OpenAPI 要求每个操作 ID 在所有*路径操作*中都是唯一的，因此
 
 接下来我会告诉你如何改进。🤓
 
-### 自定义操作 ID 与更好的方法名 { #custom-operation-ids-and-better-method-names }
+## 自定义操作 ID 与更好的方法名 { #custom-operation-ids-and-better-method-names }
 
 你可以**修改**这些操作 ID 的**生成**方式，使之更简单，从而在客户端中得到**更简洁的方法名**。
 
@@ -183,7 +183,7 @@ OpenAPI 要求每个操作 ID 在所有*路径操作*中都是唯一的，因此
 
 例如，你可以确保每个*路径操作*都有一个标签，然后基于**标签**和*路径操作***名称**（函数名）来生成操作 ID。
 
-#### 自定义唯一 ID 生成函数 { #custom-generate-unique-id-function }
+### 自定义唯一 ID 生成函数 { #custom-generate-unique-id-function }
 
 FastAPI 为每个*路径操作*使用一个**唯一 ID**，它既用于**操作 ID**，也用于请求或响应里任何需要的自定义模型名称。
 
@@ -230,7 +230,7 @@ async def create_user(user: User):
     return {"message": "User received"}
 ```
 
-#### 使用自定义操作 ID 生成 TypeScript 客户端 { #generate-a-typescript-client-with-custom-operation-ids }
+### 使用自定义操作 ID 生成 TypeScript 客户端 { #generate-a-typescript-client-with-custom-operation-ids }
 
 现在再次生成客户端，你会看到方法名已经改进：
 
@@ -238,7 +238,7 @@ async def create_user(user: User):
 
 如你所见，方法名现在由标签和函数名组成，不再包含 URL 路径和 HTTP 操作的信息。
 
-#### 为客户端生成器预处理 OpenAPI 规范 { #preprocess-the-openapi-specification-for-the-client-generator }
+### 为客户端生成器预处理 OpenAPI 规范 { #preprocess-the-openapi-specification-for-the-client-generator }
 
 生成的代码中仍有一些**重复信息**。
 
@@ -276,7 +276,7 @@ file_path.write_text(json.dumps(openapi_content))
 
 这样，操作 ID 会从 `items-get_items` 之类的名字重命名为 `get_items`，从而让客户端生成器生成更简洁的方法名。
 
-#### 使用预处理后的 OpenAPI 生成 TypeScript 客户端 { #generate-a-typescript-client-with-the-preprocessed-openapi }
+### 使用预处理后的 OpenAPI 生成 TypeScript 客户端 { #generate-a-typescript-client-with-the-preprocessed-openapi }
 
 因为最终结果现在保存在 `openapi.json` 中，你需要更新输入位置：
 
@@ -288,7 +288,7 @@ npx @hey-api/openapi-ts -i ./openapi.json -o src/client
 
 ![官方示意图](../assets/31-generate-clients-official-image08.png)
 
-### 优点 { #benefits }
+## 优点 { #benefits }
 
 使用自动生成的客户端时，你会获得以下内容的**自动补全**：
 

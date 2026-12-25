@@ -31,7 +31,7 @@ async def read_item(item_id):
 {"item_id":"foo"}
 ```
 
-### 声明路径参数的类型 { #path-parameters-with-types }
+## 声明路径参数的类型 { #path-parameters-with-types }
 
 使用 Python 标准类型注解，声明路径操作函数中路径参数的类型：
 
@@ -53,7 +53,7 @@ async def read_item(item_id: int):
 > 类型声明将为函数提供错误检查、代码补全等编辑器支持。
 >
 
-### 数据<dfn title="也称为：序列化、解析、编组">转换</dfn> { #data-conversion }
+## 数据<dfn title="也称为：序列化、解析、编组">转换</dfn> { #data-conversion }
 
 运行示例并访问 [http://127.0.0.1:8000/items/3](http://127.0.0.1:8000/items/3)，返回的响应如下：
 
@@ -69,7 +69,7 @@ async def read_item(item_id: int):
 > **FastAPI** 通过类型声明自动进行请求的<dfn title="将来自 HTTP 请求中的字符串转换为 Python 数据类型">“解析”</dfn>。
 >
 
-### 数据校验 { #data-validation }
+## 数据校验 { #data-validation }
 
 通过浏览器访问 [http://127.0.0.1:8000/items/foo](http://127.0.0.1:8000/items/foo)，接收如下 HTTP 错误信息：
 
@@ -103,7 +103,7 @@ async def read_item(item_id: int):
 > 这在开发调试与 API 交互的代码时非常有用。
 >
 
-### 文档 { #documentation }
+## 文档 { #documentation }
 
 访问 [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)，查看自动生成的交互式 API 文档：
 
@@ -117,7 +117,7 @@ async def read_item(item_id: int):
 > 注意，路径参数的类型是整数。
 >
 
-### 基于标准的好处，备选文档 { #standards-based-benefits-alternative-documentation }
+## 基于标准的好处，备选文档 { #standards-based-benefits-alternative-documentation }
 
 生成的 schema 基于 [OpenAPI](https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md) 标准，所以能兼容很多工具。
 
@@ -127,7 +127,7 @@ async def read_item(item_id: int):
 
 同样，还有很多兼容工具，包括多种语言的代码生成工具。
 
-### Pydantic { #pydantic }
+## Pydantic { #pydantic }
 
 所有数据校验都由 [Pydantic](https://pydantic.dev/docs/) 在幕后完成，因此你能从中获得所有好处。而且你可以放心。
 
@@ -135,7 +135,7 @@ async def read_item(item_id: int):
 
 接下来的章节会介绍其中的好几种。
 
-### 顺序很重要 { #order-matters }
+## 顺序很重要 { #order-matters }
 
 有时，*路径操作*中的路径是写死的。
 
@@ -179,11 +179,11 @@ async def read_users2():
 
 由于路径首先匹配，始终会使用第一个定义的。
 
-### 预设值 { #predefined-values }
+## 预设值 { #predefined-values }
 
 如果你的*路径操作*接收一个*路径参数*，但你希望可能有效的*路径参数*值是预设的，可以使用标准 Python <abbr title="Enumeration - 枚举">`Enum`</abbr>。
 
-#### 创建 `Enum` 类 { #create-an-enum-class }
+### 创建 `Enum` 类 { #create-an-enum-class }
 
 导入 `StrEnum` 并创建继承自它的子类。
 
@@ -220,7 +220,7 @@ async def get_model(model_name: ModelName):
 > 如果你好奇，"AlexNet"、"ResNet" 和 "LeNet" 只是机器学习<dfn title="技术上来说是深度学习模型架构">模型</dfn>的名字。
 >
 
-#### 声明*路径参数* { #declare-a-path-parameter }
+### 声明*路径参数* { #declare-a-path-parameter }
 
 使用你创建的枚举类（`ModelName`）创建带有类型注解的*路径参数*：
 
@@ -247,17 +247,17 @@ async def get_model(model_name: ModelName):
     return {"model_name": model_name, "message": "Have some residuals"}
 ```
 
-#### 查看文档 { #check-the-docs }
+### 查看文档 { #check-the-docs }
 
 由于*路径参数*的可用值是预定义的，交互式文档可以很好地显示它们：
 
 ![官方示意图](../assets/02-path-params-official-image03.png)
 
-#### 使用 Python *枚举* { #working-with-python-enumerations }
+### 使用 Python *枚举* { #working-with-python-enumerations }
 
 *路径参数*的值是一个*枚举成员*。
 
-##### 比较*枚举成员* { #compare-enumeration-members }
+#### 比较*枚举成员* { #compare-enumeration-members }
 
 可以将其与你创建的枚举 `ModelName` 中的*枚举成员*进行比较：
 
@@ -284,7 +284,7 @@ async def get_model(model_name: ModelName):
     return {"model_name": model_name, "message": "Have some residuals"}
 ```
 
-##### 获取*枚举值* { #get-the-enumeration-value }
+#### 获取*枚举值* { #get-the-enumeration-value }
 
 使用 `model_name.value` 或通用的 `your_enum_member.value` 获取实际的值（本例中为 `str`）：
 
@@ -317,7 +317,7 @@ async def get_model(model_name: ModelName):
 > 使用 `ModelName.lenet.value` 也能获取值 `"lenet"`。
 >
 
-##### 返回*枚举成员* { #return-enumeration-members }
+#### 返回*枚举成员* { #return-enumeration-members }
 
 即使嵌套在 JSON 响应体里（例如，`dict`），也可以从你的*路径操作*返回*枚举成员*。
 
@@ -355,7 +355,7 @@ async def get_model(model_name: ModelName):
 }
 ```
 
-### 包含路径的路径参数 { #path-parameters-containing-paths }
+## 包含路径的路径参数 { #path-parameters-containing-paths }
 
 假设你有一个路径为 `/files/{file_path}` 的*路径操作*。
 
@@ -363,7 +363,7 @@ async def get_model(model_name: ModelName):
 
 因此，该文件的 URL 可能是这样的：`/files/home/johndoe/myfile.txt`。
 
-#### OpenAPI 支持 { #openapi-support }
+### OpenAPI 支持 { #openapi-support }
 
 OpenAPI 不支持声明内部包含*路径*的*路径参数*，因为这会导致测试和定义更加困难。
 
@@ -371,7 +371,7 @@ OpenAPI 不支持声明内部包含*路径*的*路径参数*，因为这会导�
 
 而且不影响文档正常运行，但是不会添加该参数应包含路径的说明。
 
-#### 路径转换器 { #path-convertor }
+### 路径转换器 { #path-convertor }
 
 直接使用 Starlette 的选项，就可以用如下 URL 声明包含*路径*的*路径参数*：
 
@@ -401,7 +401,7 @@ async def read_file(file_path: str):
 > 本例中的 URL 是 `/files//home/johndoe/myfile.txt`。注意，`files` 和 `home` 之间要使用双斜杠（`//`）。
 >
 
-### 小结 { #recap }
+## 小结 { #recap }
 
 通过简短、直观的 Python 标准类型声明，**FastAPI** 可以获得：
 

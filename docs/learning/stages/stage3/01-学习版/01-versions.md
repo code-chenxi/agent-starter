@@ -19,7 +19,7 @@
 
 你现在就可以使用 **FastAPI** 创建生产环境应用程序（你可能已经这样做了一段时间），你只需确保使用的版本可以与其余代码正确配合即可。
 
-### 固定你的 `fastapi` 版本 { #pin-your-fastapi-version }
+## 固定你的 `fastapi` 版本 { #pin-your-fastapi-version }
 
 你应该做的第一件事是将你正在使用的 **FastAPI** 版本“固定”到你知道适用于你的应用程序的特定最新版本。
 
@@ -43,11 +43,11 @@ fastapi[standard]>=0.112.0,<0.113.0
 
 如果你使用任何其他工具来管理你的安装，例如 `uv`、Poetry、Pipenv 或其他工具，它们都有一种定义包的特定版本的方法。
 
-### 可用版本 { #available-versions }
+## 可用版本 { #available-versions }
 
 你可以在[发行说明](https://fastapi.tiangolo.com/zh/.release-notes/)中查看可用版本（例如查看当前最新版本）。
 
-### 关于版本 { #about-versions }
+## 关于版本 { #about-versions }
 
 遵循语义版本控制约定，任何低于`1.0.0`的版本都可能会添加 breaking changes。
 
@@ -73,7 +73,7 @@ fastapi>=0.45.0,<0.46.0
 > "MINOR"是中间的数字，例如，在`0.2.3`中，MINOR版本是`2`。
 >
 
-### 升级FastAPI版本 { #upgrading-the-fastapi-versions }
+## 升级FastAPI版本 { #upgrading-the-fastapi-versions }
 
 你应该为你的应用程序添加测试。
 
@@ -83,7 +83,7 @@ fastapi>=0.45.0,<0.46.0
 
 如果一切正常，或者在进行必要的更改之后，并且所有测试都通过了，那么你可以将`fastapi`固定到新的版本。
 
-### 关于Starlette { #about-starlette }
+## 关于Starlette { #about-starlette }
 
 你不应该固定`starlette`的版本。
 
@@ -91,7 +91,7 @@ fastapi>=0.45.0,<0.46.0
 
 因此，**FastAPI** 自己可以使用正确的 Starlette 版本。
 
-### 关于 Pydantic { #about-pydantic }
+## 关于 Pydantic { #about-pydantic }
 
 Pydantic 包含针对 **FastAPI** 的测试及其自己的测试，因此 Pydantic 的新版本（`1.0.0`以上）始终与 FastAPI 兼容。
 
