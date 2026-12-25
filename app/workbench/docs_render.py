@@ -3422,8 +3422,9 @@ def _created_dates() -> dict[str, str]:
             ["git", "-c", "core.quotepath=false", "log", "--reverse",
              "--diff-filter=AR", "--format=@%ad", "--date=short",
              "--name-status", "--", "docs"],
-            cwd=_REPO_ROOT, capture_output=True, text=True, timeout=60,
-        ).stdout
+            cwd=_REPO_ROOT, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=60,
+        ).stdout or ""
     except (OSError, subprocess.TimeoutExpired):
         return {}
     dates: dict[str, str] = {}
