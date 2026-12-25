@@ -1,102 +1,525 @@
-# WebSockets 长连接（清单 阶段2 20-websockets）
+# WebSockets 长连接
 
-官方：https://fastapi.tiangolo.com/advanced/websockets/
-示例：`examples/stage2/20_websockets.py`
+清单：[阶段2 20-websockets](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 1. 它解决什么问题
-HTTP 的模型是请求—响应：客户端不问，服务器不能主动说话。聊天、实时进度、Agent 流式 token 这类「服务器要随时推」的场景，要么轮询（浪费），要么长连接。WebSocket 在一次 HTTP 握手（Upgrade）后把连接升级为全双工通道，之后双方随时互发帧，直到一方关闭。
+官方链接：https://fastapi.tiangolo.com/zh/advanced/websockets/（MIT 许可）
 
-对照 Spring：相当于 Spring 的 `@ServerEndpoint` / WebSocketHandler；FastAPI 这边就是一个 async 函数加 while 循环，没有单独的 handler 类。
+## 本节目标
 
-## 2. 定义端点与参数
+- 能说清 accept、close(code)、WebSocketDisconnect 各在何时用
+- 能独立写出带广播和断开清理的聊天室端点
+- 能判断本项目流式输出该用 SSE 还是 WebSocket，并说出理由
+
+## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
+
+
+
+</details>
+
+您可以在 **FastAPI** 中使用 [WebSockets](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API)。
+
+### 安装 `websockets` { #install-websockets }
+
+将 `websockets`（一个让使用“WebSocket”协议更容易的 Python 库）添加到你的项目中：
+
+```console
+$ uv add websockets
+
+---> 100%
+```
+
+### WebSockets 客户端 { #websockets-client }
+
+#### 在生产环境中 { #in-production }
+
+在您的生产系统中，您可能使用现代框架（如 React、Vue.js 或 Angular）创建了一个前端。
+
+要使用 WebSockets 与后端进行通信，您可能会使用前端的工具。
+
+或者，您可能有一个原生移动应用程序，直接使用原生代码与 WebSocket 后端通信。
+
+或者，您可能有其他与 WebSocket 终端通信的方式。
+
+---
+
+但是，在本示例中，我们将使用一个非常简单的 HTML 文档，其中包含一些 JavaScript，全部放在一个长字符串中。
+
+当然，这并不是最优的做法，您不应该在生产环境中使用它。
+
+在生产环境中，您应该选择上述任一选项。
+
+但这是一种专注于 WebSockets 的服务器端并提供一个工作示例的最简单方式：
+
 ```python
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, WebSocket
+from fastapi.responses import HTMLResponse
 
 app = FastAPI()
 
-@app.websocket("/ws/{room}")
-async def chat(ws: WebSocket, room: str, name: str = "anon"):
-    await ws.accept()
-    ...
+html = """
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Chat</title>
+    </head>
+    
+        <h1>WebSocket Chat</h1>
+        <form action="" onsubmit="sendMessage(event)">
+            <input type="text" id="messageText" autocomplete="off"/>
+            Send
+        </form>
+        
+        
+        <script>
+            var ws = new WebSocket("ws://localhost:8000/ws");
+            ws.onmessage = function(event) {
+                var messages = document.getElementById('messages')
+                var message = document.createElement('li')
+                var content = document.createTextNode(event.data)
+                message.appendChild(content)
+                messages.appendChild(message)
+            };
+            function sendMessage(event) {
+                var input = document.getElementById("messageText")
+                ws.send(input.value)
+                input.value = ''
+                event.preventDefault()
+            }
+        </script>
+    
+</html>
+"""
+
+@app.get("/")
+async def get():
+    return HTMLResponse(html)
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket.accept()
+    while True:
+        data = await websocket.receive_text()
+        await websocket.send_text(f"Message text was: {data}")
 ```
-路径参数、查询参数、依赖注入的声明方式和 HTTP 接口一致，校验失败时连接会被关掉（关闭码 1008 一类）。`WebSocket` 对象本身相当于 HTTP 的 `Request`，能拿到 headers、cookies、client 地址。
 
-## 3. accept / close 与关闭码
-- `await ws.accept()`：完成握手。**accept 之前不能收发**，这是最常见的第一坑。
-- 想拒绝（比如 token 不对）：`await ws.close(code=4401)` 后 return。1000 是正常关闭；4000–4999 是应用私有段，可自定义语义（如 4401 未授权、4403 禁止）。
-- 服务端主动结束会话：发完最后一条消息后 `await ws.close(code=1000)`。
+### 创建 `websocket` { #create-a-websocket }
 
-## 4. 收发消息
-三种形态一一对应：`receive_text/send_text`、`receive_json/send_json`、`receive_bytes/send_bytes`。`receive_*` 会一直等到下一条消息或连接断开——所以端点函数本质是一个 `while True` 循环，每个连接占一个协程。注意：**在循环里做同步阻塞调用（time.sleep、同步 requests）会卡住整个事件循环**，所有连接一起冻住；耗时同步活要丢线程池。
+在您的 **FastAPI** 应用程序中，创建一个 `websocket`：
 
-## 5. 断开与连接登记
-客户端关页面、断网，`receive_*` 抛 `WebSocketDisconnect`（带 code）。聊天室/广播要自己维护登记表：
 ```python
-clients: set[WebSocket] = set()
+from fastapi import FastAPI, WebSocket
+from fastapi.responses import HTMLResponse
 
-@app.websocket("/ws/{room}")
-async def chat(ws: WebSocket, room: str, name: str = "anon"):
-    await ws.accept()
-    clients.add(ws)
+app = FastAPI()
+
+html = """
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Chat</title>
+    </head>
+    
+        <h1>WebSocket Chat</h1>
+        <form action="" onsubmit="sendMessage(event)">
+            <input type="text" id="messageText" autocomplete="off"/>
+            Send
+        </form>
+        
+        
+        <script>
+            var ws = new WebSocket("ws://localhost:8000/ws");
+            ws.onmessage = function(event) {
+                var messages = document.getElementById('messages')
+                var message = document.createElement('li')
+                var content = document.createTextNode(event.data)
+                message.appendChild(content)
+                messages.appendChild(message)
+            };
+            function sendMessage(event) {
+                var input = document.getElementById("messageText")
+                ws.send(input.value)
+                input.value = ''
+                event.preventDefault()
+            }
+        </script>
+    
+</html>
+"""
+
+@app.get("/")
+async def get():
+    return HTMLResponse(html)
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket.accept()
+    while True:
+        data = await websocket.receive_text()
+        await websocket.send_text(f"Message text was: {data}")
+```
+
+> **注意：技术细节**
+>
+>
+> 您也可以使用 `from starlette.websockets import WebSocket`。
+>
+> **FastAPI** 直接提供了相同的 `WebSocket`，只是为了方便开发人员。但它直接来自 Starlette。
+>
+
+### 等待消息并发送消息 { #await-for-messages-and-send-messages }
+
+在您的 WebSocket 路由中，您可以使用 `await` 等待消息并发送消息。
+
+```python
+from fastapi import FastAPI, WebSocket
+from fastapi.responses import HTMLResponse
+
+app = FastAPI()
+
+html = """
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Chat</title>
+    </head>
+    
+        <h1>WebSocket Chat</h1>
+        <form action="" onsubmit="sendMessage(event)">
+            <input type="text" id="messageText" autocomplete="off"/>
+            Send
+        </form>
+        
+        
+        <script>
+            var ws = new WebSocket("ws://localhost:8000/ws");
+            ws.onmessage = function(event) {
+                var messages = document.getElementById('messages')
+                var message = document.createElement('li')
+                var content = document.createTextNode(event.data)
+                message.appendChild(content)
+                messages.appendChild(message)
+            };
+            function sendMessage(event) {
+                var input = document.getElementById("messageText")
+                ws.send(input.value)
+                input.value = ''
+                event.preventDefault()
+            }
+        </script>
+    
+</html>
+"""
+
+@app.get("/")
+async def get():
+    return HTMLResponse(html)
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket.accept()
+    while True:
+        data = await websocket.receive_text()
+        await websocket.send_text(f"Message text was: {data}")
+```
+
+您可以接收和发送二进制、文本和 JSON 数据。
+
+### 尝试一下 { #try-it }
+
+将代码放在文件 `main.py` 中，然后运行你的应用程序：
+
+```console
+$ uv run fastapi dev
+
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+```
+
+在浏览器中打开 [http://127.0.0.1:8000](http://127.0.0.1:8000)。
+
+您将看到一个简单的页面，如下所示：
+
+![官方示意图](../assets/20-websockets-official-image01.png)
+
+您可以在输入框中输入消息并发送：
+
+![官方示意图](../assets/20-websockets-official-image02.png)
+
+您的 **FastAPI** 应用程序将通过 WebSockets 回复：
+
+![官方示意图](../assets/20-websockets-official-image03.png)
+
+您可以发送（和接收）多条消息：
+
+![官方示意图](../assets/20-websockets-official-image04.png)
+
+所有这些消息都将使用同一个 WebSocket 连接。
+
+### 使用 `Depends` 和其他依赖项 { #using-depends-and-others }
+
+在 WebSocket 端点中，您可以从 `fastapi` 导入并使用以下内容：
+
+* `Depends`
+* `Security`
+* `Cookie`
+* `Header`
+* `Path`
+* `Query`
+
+它们的工作方式与其他 FastAPI 端点/*路径操作* 相同：
+
+```python
+from typing import Annotated
+
+from fastapi import (
+    Cookie,
+    Depends,
+    FastAPI,
+    Query,
+    WebSocket,
+    WebSocketException,
+    status,
+)
+from fastapi.responses import HTMLResponse
+
+app = FastAPI()
+
+html = """
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Chat</title>
+    </head>
+    
+        <h1>WebSocket Chat</h1>
+        <form action="" onsubmit="sendMessage(event)">
+            <label>Item ID: <input type="text" id="itemId" autocomplete="off" value="foo"/></label>
+            <label>Token: <input type="text" id="token" autocomplete="off" value="some-key-token"/></label>
+            Connect
+            <hr>
+            <label>Message: <input type="text" id="messageText" autocomplete="off"/></label>
+            Send
+        </form>
+        
+        
+        <script>
+        var ws = null;
+            function connect(event) {
+                var itemId = document.getElementById("itemId")
+                var token = document.getElementById("token")
+                ws = new WebSocket("ws://localhost:8000/items/" + itemId.value + "/ws?token=" + token.value);
+                ws.onmessage = function(event) {
+                    var messages = document.getElementById('messages')
+                    var message = document.createElement('li')
+                    var content = document.createTextNode(event.data)
+                    message.appendChild(content)
+                    messages.appendChild(message)
+                };
+                event.preventDefault()
+            }
+            function sendMessage(event) {
+                var input = document.getElementById("messageText")
+                ws.send(input.value)
+                input.value = ''
+                event.preventDefault()
+            }
+        </script>
+    
+</html>
+"""
+
+@app.get("/")
+async def get():
+    return HTMLResponse(html)
+
+async def get_cookie_or_token(
+    websocket: WebSocket,
+    session: Annotated[str | None, Cookie()] = None,
+    token: Annotated[str | None, Query()] = None,
+):
+    if session is None and token is None:
+        raise WebSocketException(code=status.WS_1008_POLICY_VIOLATION)
+    return session or token
+
+@app.websocket("/items/{item_id}/ws")
+async def websocket_endpoint(
+    *,
+    websocket: WebSocket,
+    item_id: str,
+    q: int | None = None,
+    cookie_or_token: Annotated[str, Depends(get_cookie_or_token)],
+):
+    await websocket.accept()
+    while True:
+        data = await websocket.receive_text()
+        await websocket.send_text(
+            f"Session cookie or query token value is: {cookie_or_token}"
+        )
+        if q is not None:
+            await websocket.send_text(f"Query parameter q is: {q}")
+        await websocket.send_text(f"Message text was: {data}, for item ID: {item_id}")
+```
+
+> **注意：注意**
+>
+>
+> 由于这是一个 WebSocket，抛出 `HTTPException` 并不是很合理，而是抛出 `WebSocketException`。
+>
+> 您可以使用[规范中定义的有效关闭代码](https://tools.ietf.org/html/rfc6455#section-7.4.1)。
+>
+
+#### 尝试带有依赖项的 WebSockets { #try-the-websockets-with-dependencies }
+
+运行你的应用程序：
+
+```console
+$ uv run fastapi dev
+
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+```
+
+在浏览器中打开 [http://127.0.0.1:8000](http://127.0.0.1:8000)。
+
+在页面中，您可以设置：
+
+* "Item ID"，用于路径。
+* "Token"，作为查询参数。
+
+> **提示：提示**
+>
+>
+> 注意，查询参数 `token` 将由依赖项处理。
+>
+
+通过这样，您可以连接 WebSocket，然后发送和接收消息：
+
+![官方示意图](../assets/20-websockets-official-image05.png)
+
+### 处理断开连接和多个客户端 { #handling-disconnections-and-multiple-clients }
+
+当 WebSocket 连接关闭时，`await websocket.receive_text()` 将引发 `WebSocketDisconnect` 异常，您可以捕获并处理该异常，就像本示例中的示例一样。
+
+```python
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.responses import HTMLResponse
+
+app = FastAPI()
+
+html = """
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Chat</title>
+    </head>
+    
+        <h1>WebSocket Chat</h1>
+        <h2>Your ID: </h2>
+        <form action="" onsubmit="sendMessage(event)">
+            <input type="text" id="messageText" autocomplete="off"/>
+            Send
+        </form>
+        
+        
+        <script>
+            var client_id = Date.now()
+            document.querySelector("#ws-id").textContent = client_id;
+            var ws = new WebSocket(`ws://localhost:8000/ws/${client_id}`);
+            ws.onmessage = function(event) {
+                var messages = document.getElementById('messages')
+                var message = document.createElement('li')
+                var content = document.createTextNode(event.data)
+                message.appendChild(content)
+                messages.appendChild(message)
+            };
+            function sendMessage(event) {
+                var input = document.getElementById("messageText")
+                ws.send(input.value)
+                input.value = ''
+                event.preventDefault()
+            }
+        </script>
+    
+</html>
+"""
+
+class ConnectionManager:
+    def __init__(self):
+        self.active_connections: list[WebSocket] = []
+
+    async def connect(self, websocket: WebSocket):
+        await websocket.accept()
+        self.active_connections.append(websocket)
+
+    def disconnect(self, websocket: WebSocket):
+        self.active_connections.remove(websocket)
+
+    async def send_personal_message(self, message: str, websocket: WebSocket):
+        await websocket.send_text(message)
+
+    async def broadcast(self, message: str):
+        for connection in self.active_connections:
+            await connection.send_text(message)
+
+manager = ConnectionManager()
+
+@app.get("/")
+async def get():
+    return HTMLResponse(html)
+
+@app.websocket("/ws/{client_id}")
+async def websocket_endpoint(websocket: WebSocket, client_id: int):
+    await manager.connect(websocket)
     try:
         while True:
-            msg = await ws.receive_text()
-            for peer in list(clients):
-                await peer.send_json({"from": name, "text": msg})
+            data = await websocket.receive_text()
+            await manager.send_personal_message(f"You wrote: {data}", websocket)
+            await manager.broadcast(f"Client #{client_id} says: {data}")
     except WebSocketDisconnect:
-        clients.discard(ws)
+        manager.disconnect(websocket)
+        await manager.broadcast(f"Client #{client_id} left the chat")
 ```
-广播时遍历副本 `list(clients)`，避免边遍历边增删。更稳妥的广播还要对单个 peer 的 send 做 try/except，一个死连接不能拖垮整轮。
 
-## 6. 鉴权与心跳（生产必备）
-- 浏览器 `new WebSocket(url)` 不能带自定义头，token 只能放 query 或 Cookie；query 会进访问日志，生产更推荐 Cookie 或连接后第一条消息鉴权。
-- 长连接会被中间代理闲置断开，生产要心跳（ping/pong 或业务心跳消息）；uvicorn 有 `--ws-ping-interval` 一类参数。
-- 多 worker 部署时连接分散在不同进程，跨进程广播需要 Redis pub/sub 之类的中间层，单进程 set 只够本地/单机。
+尝试以下操作：
 
-## 7. 和 SSE 怎么选（联系本项目）
-本项目 Agent 流式输出若只是服务器推 token，SSE（阶段1 44-server-sent-events）更简单：普通 HTTP、自动重连、走现有鉴权头。要双向（生成中插话、取消、工具确认回传）才上 WebSocket。示例里用 TestClient 的 `websocket_connect` 在本地验证了双连接广播，没有真开端口；真联调时用浏览器或 websocat 连 `ws://127.0.0.1:8000/ws/lobby`。
+* 使用多个浏览器选项卡打开应用程序。
+* 从这些选项卡中发送消息。
+* 然后关闭其中一个选项卡。
 
-## 8. 消息协议要先约定
-长连接上没有 HTTP 状态码帮你表达语义，消息格式全靠双方约定。建议每条消息带 `type` 字段（如 welcome/msg/error/ping），前端按 type 分发；错误也用消息表达（`{"type":"error","code":"...","message":"..."}`），而不是直接断连接——断连接只留给鉴权失败、协议违规这类不可恢复情况。示例的 welcome/msg 就是这个路子。协议一旦上线就是契约，改字段要考虑旧客户端，宁可加字段不要改语义。
+这将引发 `WebSocketDisconnect` 异常，并且所有其他客户端都会收到类似以下的消息：
 
-## 9. 背压与慢消费者
-广播时某个客户端网络慢，`await peer.send_json` 会等它，拖住给其他人的发送。简单场景无所谓；严肃场景给每个连接一个发送队列+独立发送任务，队列满了就断开慢消费者。Agent 流式输出同理：模型产 token 的速度和客户端消费速度不一致时，要有缓冲上限，不能无限积压内存。
-
-## 10. 部署注意
-- 反向代理（Nginx 等）要配 Upgrade 头透传和足够长的读超时，否则连接被代理掐掉。
-- 负载均衡下连接是长驻的，发布新版时旧连接不会自动迁移，要靠客户端断线重连+服务端优雅关闭。
-- 单进程连接数受文件描述符上限约束，大规模时调 ulimit 并考虑多进程+Redis 广播。
-
-## 11. 带依赖注入的端点
-WebSocket 端点同样能用 Depends，例如把鉴权抽成依赖：
-```python
-async def require_token(ws: WebSocket, token: str = ""):
-    if token != "let-me-in":
-        await ws.close(code=4401)
-        raise WebSocketDisconnect(code=4401)
-    return token
-
-@app.websocket("/ws/secure")
-async def secure(ws: WebSocket, token: str = Depends(require_token)):
-    await ws.accept()
-    await ws.send_text("已授权")
 ```
-注意依赖里拒绝连接的写法和 HTTP 不同：没有 HTTPException 对应的状态码语义，要靠 close code 表达。把鉴权放依赖的好处是多个端点复用、测试时可 dependency_overrides 换掉（25 节）。
+Client #1596980209979 left the chat
+```
 
-## 12. 什么时候不用 WebSocket
-- 只是服务器单向推送：SSE 更简单，自带重连和事件 id。
-- 低频状态查询：普通 HTTP 轮询或长轮询足够，别为它养长连接。
-- 请求—响应型 RPC：HTTP 接口+OpenAPI 文档的收益更大。
-判断口诀：双向、低延迟、持续交互三者占其二，再上 WebSocket。
+> **提示：提示**
+>
+>
+> 上面的应用程序是一个最小和简单的示例，用于演示如何处理和向多个 WebSocket 连接广播消息。
+>
+> 但请记住，由于所有内容都在内存中以单个列表的形式处理，因此它只能在进程运行时工作，并且只能使用单个进程。
+>
+> 如果您需要与 FastAPI 集成更简单但更健壮的方案，支持 Redis、PostgreSQL 或其他，请查看 [encode/broadcaster](https://github.com/encode/broadcaster)。
+>
 
-## 常见坑
-- 忘了 accept 就 send，连接直接异常。
-- 没捕获 WebSocketDisconnect，日志刷 traceback 且连接表泄漏。
-- 在端点里同步阻塞，拖死所有连接。
-- 把 token 放 query 又不处理日志脱敏。
-- 以为框架自带房间/广播——没有，全靠自己维护。
+### 更多信息 { #more-info }
+
+要了解更多选项，请查看 Starlette 的文档：
+
+* [`WebSocket` 类](https://starlette.dev/websockets/)。
+* [基于类的 WebSocket 处理](https://starlette.dev/endpoints/#websocketendpoint)。
+
+## 动手任务
+
+1. 按官方示例在 Windows 上把本节代码跑起来，在 /docs 或浏览器里验证本节行为。
+2. 改一处本节核心代码，先预测结果再刷新验证；对照示例 `examples/stage2/` 同编号文件。
+
+## 总结
+
+HTTP 是一问一答就断，**WebSocket 是握手后保持长连接、双方随时互发消息**。
 
 ## 本章自检
+
 - [ ] 能说清 accept、close(code)、WebSocketDisconnect 各在何时用
 - [ ] 能独立写出带广播和断开清理的聊天室端点
 - [ ] 能判断本项目流式输出该用 SSE 还是 WebSocket，并说出理由

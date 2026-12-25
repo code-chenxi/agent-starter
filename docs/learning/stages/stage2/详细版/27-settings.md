@@ -1,90 +1,503 @@
-# 配置与环境变量 ⭐（清单 阶段2 27-settings）
+# 配置与环境变量 ⭐
 
-官方：https://fastapi.tiangolo.com/advanced/settings/
-示例：`examples/stage2/27_settings.py`
+清单：[阶段2 27-settings](../../../fastapi-prerequisites.md#阶段-2进阶主题)
 
-## 1. 为什么配置要单独管
-模型地址、密钥、超时、开关这些东西随环境变（本地/测试/生产各一份），且含敏感信息。写死在代码里有三宗罪：换环境要改代码、密钥进仓库等于公开、配置错误到请求时才暴露。正规做法是十二要素应用那一套：配置从环境注入，代码只声明「我需要哪些配置、什么类型、默认值」。
+官方链接：https://fastapi.tiangolo.com/zh/advanced/settings/（MIT 许可）
 
-对照 Spring：相当于 application.yml + @ConfigurationProperties，只是 Python 这边环境变量是主渠道，.env 文件是本地开发的便利层。
+## 本节目标
 
-## 2. 官方方案 BaseSettings
+- 能写 Settings + get_settings + Depends 全套
+- 能说清 .env/.env.example/真实环境变量的优先级与提交规则
+- 能列出本项目接真模型时的配置清单与密钥卫生动作
+
+## 核心要点速览
+
+<details><summary>点击展开核心要点速览</summary>
+
+
+
+</details>
+
+在许多情况下，你的应用可能需要一些外部设置或配置，例如密钥、数据库凭据、电子邮件服务的凭据等。
+
+这些设置中的大多数是可变的（可能会改变），例如数据库 URL。并且很多可能是敏感的，比如密钥。
+
+因此，通常会将它们提供为由应用程序读取的环境变量。
+
+**环境变量**（也称为 **env var**）是存在于 Python 代码之外、操作系统中的值，可以由你的应用和其他程序读取。
+
+你可以在运行命令时为该命令创建环境变量。你将在下面看到特定于平台的命令。
+
+> **提示：提示**
+>
+>
+> 阅读[环境变量指南](https://tiangolo.com/guides/environment-variables/)以详细了解环境变量的工作方式。
+>
+
+### 类型和验证 { #types-and-validation }
+
+这些环境变量只能处理文本字符串，因为它们在 Python 之外，并且必须与其他程序及系统的其余部分兼容（甚至与不同的操作系统，如 Linux、Windows、macOS）。
+
+这意味着，在 Python 中从环境变量读取的任何值都是 `str` 类型，任何到不同类型的转换或任何验证都必须在代码中完成。
+
+### Pydantic 的 `Settings` { #pydantic-settings }
+
+幸运的是，Pydantic 提供了一个很好的工具来处理来自环境变量的这些设置：[Pydantic：Settings 管理](https://pydantic.dev/docs/validation/latest/concepts/pydantic_settings/)。
+
+#### 安装 `pydantic-settings` { #install-pydantic-settings }
+
+将 `pydantic-settings` 包添加到你的项目：
+
+```console
+$ uv add pydantic-settings
+---> 100%
+```
+
+当你用以下方式安装 `all` 扩展时，它也会被一并安装：
+
+```console
+$ uv add "fastapi[all]"
+---> 100%
+```
+
+#### 创建 `Settings` 对象 { #create-the-settings-object }
+
+从 Pydantic 导入 `BaseSettings` 并创建一个子类，这与创建 Pydantic 模型非常相似。
+
+与 Pydantic 模型一样，用类型注解声明类属性，也可以指定默认值。
+
+你可以使用与 Pydantic 模型相同的验证功能和工具，例如不同的数据类型，以及使用 `Field()` 进行附加验证。
+
+```python
+from fastapi import FastAPI
+from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    app_name: str = "Awesome API"
+    admin_email: str
+    items_per_user: int = 50
+
+settings = Settings()
+app = FastAPI()
+
+@app.get("/info")
+async def info():
+    return {
+        "app_name": settings.app_name,
+        "admin_email": settings.admin_email,
+        "items_per_user": settings.items_per_user,
+    }
+```
+
+> **提示：提示**
+>
+>
+> 如果你想要一个可以快速复制粘贴的示例，请不要使用这个示例，使用下面最后一个示例。
+>
+
+当你创建该 `Settings` 类的实例（此处是 `settings` 对象）时，Pydantic 会以不区分大小写的方式读取环境变量，因此，大写变量 `APP_NAME` 仍会用于属性 `app_name`。
+
+接着它会转换并验证数据。因此，当你使用该 `settings` 对象时，你将获得你声明的类型的数据（例如 `items_per_user` 将是 `int`）。
+
+#### 使用 `settings` { #use-the-settings }
+
+然后你可以在应用中使用新的 `settings` 对象：
+
+```python
+from fastapi import FastAPI
+from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    app_name: str = "Awesome API"
+    admin_email: str
+    items_per_user: int = 50
+
+settings = Settings()
+app = FastAPI()
+
+@app.get("/info")
+async def info():
+    return {
+        "app_name": settings.app_name,
+        "admin_email": settings.admin_email,
+        "items_per_user": settings.items_per_user,
+    }
+```
+
+#### 运行服务器 { #run-the-server }
+
+接下来，运行服务器，并把配置作为环境变量传入，例如你可以设置 `ADMIN_EMAIL` 和 `APP_NAME`：
+
+**Linux, macOS, Windows Bash**
+
+```console
+$ ADMIN_EMAIL="deadpool@example.com" APP_NAME="ChimichangApp" uv run fastapi run main.py
+
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+```
+
+**Windows PowerShell**
+
+```console
+$ $Env:ADMIN_EMAIL = "deadpool@example.com"
+$ $Env:APP_NAME = "ChimichangApp"
+$ uv run fastapi run main.py
+
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+```
+
+> **提示：提示**
+>
+>
+> 在 Bash 中，要为单个命令设置多个环境变量，只需用空格分隔它们，并把它们都放在命令前面。
+>
+
+然后，`admin_email` 设置将为 `"deadpool@example.com"`。
+
+`app_name` 将为 `"ChimichangApp"`。
+
+而 `items_per_user` 会保持默认值 `50`。
+
+### 在另一个模块中放置设置 { #settings-in-another-module }
+
+你可以把这些设置放在另一个模块文件中，就像你在[更大的应用 - 多个文件](https://fastapi.tiangolo.com/zh/.tutorial/bigger-applications/)中看到的那样。
+
+例如，可以有一个 `config.py` 文件：
+
+```python
+from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    app_name: str = "Awesome API"
+    admin_email: str
+    items_per_user: int = 50
+
+settings = Settings()
+```
+
+然后在 `main.py` 文件中使用它：
+
+```python
+from fastapi import FastAPI
+
+from .config import settings
+
+app = FastAPI()
+
+@app.get("/info")
+async def info():
+    return {
+        "app_name": settings.app_name,
+        "admin_email": settings.admin_email,
+        "items_per_user": settings.items_per_user,
+    }
+```
+
+> **提示：提示**
+>
+>
+> 你还需要一个 `__init__.py` 文件，就像你在[更大的应用 - 多个文件](https://fastapi.tiangolo.com/zh/.tutorial/bigger-applications/)中看到的那样。
+>
+
+### 在依赖项中提供设置 { #settings-in-a-dependency }
+
+在某些情况下，从依赖项中提供设置可能更有用，而不是在所有地方都使用一个全局的 `settings` 对象。
+
+这在测试期间尤其有用，因为可以很容易地用你自己的自定义设置覆盖依赖项。
+
+#### 配置文件 { #the-config-file }
+
+延续上一个示例，你的 `config.py` 文件可能如下所示：
+
+```python
+from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    app_name: str = "Awesome API"
+    admin_email: str
+    items_per_user: int = 50
+```
+
+注意，现在我们不再创建默认实例 `settings = Settings()`。
+
+#### 主应用文件 { #the-main-app-file }
+
+现在我们创建一个依赖项，返回一个新的 `config.Settings()`。
+
+```python
+from functools import lru_cache
+from typing import Annotated
+
+from fastapi import Depends, FastAPI
+
+from .config import Settings
+
+app = FastAPI()
+
+@lru_cache
+def get_settings():
+    return Settings()
+
+@app.get("/info")
+async def info(settings: Annotated[Settings, Depends(get_settings)]):
+    return {
+        "app_name": settings.app_name,
+        "admin_email": settings.admin_email,
+        "items_per_user": settings.items_per_user,
+    }
+```
+
+> **提示：提示**
+>
+>
+> 我们稍后会讨论 `@lru_cache`。
+>
+> 目前你可以把 `get_settings()` 当作普通函数。
+>
+
+然后我们可以在路径操作函数中将其作为依赖项引入，并在需要的任何地方使用它。
+
+```python
+from functools import lru_cache
+from typing import Annotated
+
+from fastapi import Depends, FastAPI
+
+from .config import Settings
+
+app = FastAPI()
+
+@lru_cache
+def get_settings():
+    return Settings()
+
+@app.get("/info")
+async def info(settings: Annotated[Settings, Depends(get_settings)]):
+    return {
+        "app_name": settings.app_name,
+        "admin_email": settings.admin_email,
+        "items_per_user": settings.items_per_user,
+    }
+```
+
+#### 设置与测试 { #settings-and-testing }
+
+接着，在测试期间，通过为 `get_settings` 创建依赖项覆盖，就可以很容易地提供一个不同的设置对象：
+
+```python
+from fastapi.testclient import TestClient
+
+from .config import Settings
+from .main import app, get_settings
+
+client = TestClient(app)
+
+def get_settings_override():
+    return Settings(admin_email="testing_admin@example.com")
+
+app.dependency_overrides[get_settings] = get_settings_override
+
+def test_app():
+    response = client.get("/info")
+    data = response.json()
+    assert data == {
+        "app_name": "Awesome API",
+        "admin_email": "testing_admin@example.com",
+        "items_per_user": 50,
+    }
+```
+
+在依赖项覆盖中，我们在创建新的 `Settings` 对象时为 `admin_email` 设置了一个新值，然后返回该新对象。
+
+然后我们可以测试它是否被使用。
+
+### 读取 `.env` 文件 { #reading-a-env-file }
+
+如果你有许多设置可能经常变化，或在不同环境中不同，那么把它们放进一个文件中，然后像环境变量一样从中读取，可能非常有用。
+
+这种做法非常常见：这些环境变量通常放在名为 `.env` 的文件中，该文件被称为 “dotenv”。
+
+> **提示：提示**
+>
+>
+> 以点（`.`）开头的文件在类 Unix 系统（如 Linux 和 macOS）中是隐藏文件。
+>
+> 但 dotenv 文件并不一定必须是这个确切的文件名。
+>
+
+Pydantic 支持使用一个外部库来从这类文件中读取。你可以在 [Pydantic Settings：Dotenv（.env）支持](https://pydantic.dev/docs/validation/latest/concepts/pydantic_settings/#dotenv-env-support) 中阅读更多信息。
+
+> **提示：提示**
+>
+>
+> 要使其工作，请使用 `uv add python-dotenv` 将 `python-dotenv` 添加到你的项目。
+>
+
+#### `.env` 文件 { #the-env-file }
+
+你可以有一个 `.env` 文件，内容如下：
+
+```bash
+ADMIN_EMAIL="deadpool@example.com"
+APP_NAME="ChimichangApp"
+```
+
+#### 从 `.env` 中读取设置 { #read-settings-from-env }
+
+然后更新 `config.py`：
+
 ```python
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_prefix="AGENT_")
-    app_name: str = "Mock Agent"
-    model_name: str = "mock"
-    api_key: str = ""
-    timeout_seconds: float = 30.0
+    app_name: str = "Awesome API"
+    admin_email: str
+    items_per_user: int = 50
+
+    model_config = SettingsConfigDict(env_file=".env")
 ```
-字段自动从同名环境变量（加前缀后如 AGENT_MODEL_NAME）读取，字符串自动转 float/bool 等类型，转换失败抛 ValidationError。env_file 让本地开发把变量写 .env 文件，不用每次 export。注意优先级：真实环境变量高于 .env 文件，生产环境靠注入的环境变量，不靠文件。
 
-**本机现状**：学习环境未装 pydantic-settings，示例用 BaseModel + 手动扫 AGENT_ 前缀环境变量等价模拟，校验与转换行为一致。正式项目 `pip install pydantic-settings` 后把基类换成 BaseSettings、删掉手动读取即可，字段定义不变。
+> **提示：提示**
+>
+>
+> `model_config` 属性仅用于 Pydantic 配置。你可以在 [Pydantic：概念：配置](https://pydantic.dev/docs/validation/latest/concepts/config/) 中阅读更多信息。
+>
 
-## 3. 注入与缓存
+这里我们在你的 Pydantic `Settings` 类中定义配置项 `env_file`，并将其设置为我们想要使用的 dotenv 文件名。
+
+#### 使用 `lru_cache` 仅创建一次 `Settings` { #creating-the-settings-only-once-with-lru-cache }
+
+从磁盘读取文件通常是一个代价较高（缓慢）的操作，所以你可能希望只在第一次读取，然后复用同一个设置对象，而不是为每个请求都重新读取。
+
+但是，每次我们执行：
+
+```Python
+Settings()
+```
+
+都会创建一个新的 `Settings` 对象，并且在创建时会再次读取 `.env` 文件。
+
+如果依赖项函数是这样的：
+
+```Python
+def get_settings():
+    return Settings()
+```
+
+我们就会为每个请求创建该对象，并为每个请求读取 `.env` 文件。 ⚠️
+
+但由于我们在顶部使用了 `@lru_cache` 装饰器，`Settings` 对象只会在第一次调用时创建一次。 ✔️
+
 ```python
 from functools import lru_cache
+from typing import Annotated
+
+from fastapi import Depends, FastAPI
+
+from . import config
+
+app = FastAPI()
 
 @lru_cache
-def get_settings() -> Settings:
-    return Settings()
+def get_settings():
+    return config.Settings()
 
-@app.get("/config")
-def config(settings: Settings = Depends(get_settings)):
-    return {"model": settings.model_name, "has_key": bool(settings.api_key)}
+@app.get("/info")
+async def info(settings: Annotated[config.Settings, Depends(get_settings)]):
+    return {
+        "app_name": settings.app_name,
+        "admin_email": settings.admin_email,
+        "items_per_user": settings.items_per_user,
+    }
 ```
-lru_cache 保证全进程只构造一次：配置一致、不用每请求重读环境。副作用是改了环境变量要重启进程（或测试里 `get_settings.cache_clear()`）。走 Depends 注入的好处和 25 节一样：测试可 dependency_overrides 换整份配置，测不同 model/超时分支不用改环境变量。
 
-## 4. 密钥卫生
-- 密钥字段 `Field(default="", repr=False)` 或用 SecretStr，防 repr/日志/报错信息把 key 带出来。示例演示了 repr 里没有 api_key。
-- 接口、健康检查、错误信息永不回显 key，只报布尔「已配置/未配置」。
-- .env 不提交仓库（.gitignore 挡住），仓库只放 .env.example 占位。真 key 一旦进过仓库历史，按已泄露处理：轮换新 key，删文件没用。
-- key 不发聊天、不写文档；本地 .env 或部署平台的密钥管理里放。
+接着，对于后续请求中依赖项里对 `get_settings()` 的任何调用，它不会再次执行 `get_settings()` 的内部代码并创建新的 `Settings` 对象，而是会一遍又一遍地返回第一次调用时返回的那个相同对象。
 
-## 5. 配置校验的时机与粒度
-启动时构造 Settings 并校验（lifespan 里调 get_settings），配置错启动失败，编排系统立刻告警，而不是第一个用户请求吃 500。校验粒度：类型之外再加范围（如 timeout 必须为正、model 非空），用 Field 约束或校验器。必填项不给默认值，缺了就爆；有安全默认值的才给默认。mock 模式这类开关要显式配置，不要靠「key 为空就 mock」的隐式推断，免得生产漏配 key 时悄悄降级还无人知。
+##### `lru_cache` 技术细节 { #lru-cache-technical-details }
 
-## 6. 联系本项目（⭐ 落地清单）
-第 2 周接真模型时：
-1. 建 Settings：base_url、api_key、model_name、timeout_seconds，env_prefix 用 AGENT_。
-2. 本地 .env 放真 key（不提交），.env.example 提交占位；.gitignore 确认挡住 .env。
-3. lifespan 里 get_settings() 校验并建客户端；/health 只报 model 与 has_key。
-4. 测试用 overrides 换配置测 mock/真模式分支；另加一条非法配置启动失败测试。
+`@lru_cache` 会修改它所装饰的函数，使其返回第一次返回的相同值，而不是每次都重新计算并执行函数代码。
 
-## 7. 多环境管理
-本地/测试/生产靠注入不同环境变量区分，不靠改代码、不靠多份配置文件分支。配置项命名稳定、加前缀防和系统变量撞名。配置变更走部署流程（改环境变量+重启），不在运行时热改——lru_cache 的设计正与此一致。
+因此，下面的函数会针对每个参数组合执行一次。然后，当以完全相同的参数组合调用该函数时，将重复使用该参数组合先前返回的值。
 
-## 8. 配置项清单设计
-给本项目列一张配置表再写代码：每项写清名称、类型、默认值、必填与否、敏感与否、示例值。表和 Settings 字段、.env.example 三者保持一致，新增配置三处同改。敏感项示例值只写占位（如 AGENT_API_KEY=sk-...），绝不写真值。配置项越少越好：能从其他项推导的不要单独配，避免互相矛盾。
+例如，如果你有一个函数：
 
-## 9. 布尔与列表的解析坑
-环境变量全是字符串：布尔写 "true"/"1"/"yes" 模型能转，但写 "False" 首字母大写也要确认解析结果，别靠猜。列表型配置（如允许的域名）常用逗号分隔字符串再拆，或 JSON 字符串；选一种写进 .env.example 说明，测试里覆盖解析。数字带单位（如 "30s"）转不了 float，要么纯数字、要么写校验器解析。
+```Python
+@lru_cache
+def say_hi(name: str, salutation: str = "Ms."):
+    return f"Hello {salutation} {name}"
+```
 
-## 10. 配置变更与回滚
-生产改配置 = 改环境变量 + 重启，流程上当发布对待：改前记录旧值、出问题能快速改回。密钥轮换顺序：先发新 key 并更新配置重启，确认正常再吊销旧 key，避免窗口期全挂。配置审计：谁在何时改了什么，部署平台一般有记录，别用手改服务器 .env 绕过。
+你的程序可能会像这样执行：
 
-## 11. 测试配置的三种姿势
-1. dependency_overrides 换 get_settings：测不同配置分支，首选。
-2. monkeypatch 环境变量 + cache_clear：测「环境变量真被读到」这条链路，留一两条即可。
-3. 直接构造 Settings(字段=...)：测校验规则本身，不经环境。
-三者分工明确，别全用改环境变量的方式测分支，又慢又容易串扰。注意 monkeypatch 后要恢复并清缓存，pytest 的 monkeypatch fixture 会自动恢复环境变量，但 lru_cache 要自己清。
+```mermaid
+sequenceDiagram
 
-## 12. 一句话记忆
-配置进环境、密钥不进仓、错误启动爆、注入走依赖、测试可覆盖。
+participant code as Code
+participant function as say_hi()
+participant execute as Execute function
 
-## 13. 本项目配置表（草案）
-AGENT_BASE_URL（模型服务地址）、AGENT_API_KEY（敏感，必填）、AGENT_MODEL_NAME（默认 mock）、AGENT_TIMEOUT_SECONDS（默认 30）。四项够第 2 周用，新需求再加，不预埋用不上的配置。
+    rect rgba(0, 255, 0, .1)
+        code ->> function: say_hi(name="Camila")
+        function ->> execute: 执行函数代码
+        execute ->> code: 返回结果
+    end
 
-## 常见坑
-- key 写进代码默认值或提交 .env，泄露后必须轮换。
-- 改了环境变量不重启，lru_cache 还是旧值，以为配置没生效。
-- 隐式降级：key 缺失自动 mock，生产漏配无人发现。
-- 日志/repr 打出密钥字段。
-- 必填项给了假默认值，配置错误被掩盖到请求时。
+    rect rgba(0, 255, 255, .1)
+        code ->> function: say_hi(name="Camila")
+        function ->> code: 返回存储的结果
+    end
+
+    rect rgba(0, 255, 0, .1)
+        code ->> function: say_hi(name="Rick")
+        function ->> execute: 执行函数代码
+        execute ->> code: 返回结果
+    end
+
+    rect rgba(0, 255, 0, .1)
+        code ->> function: say_hi(name="Rick", salutation="Mr.")
+        function ->> execute: 执行函数代码
+        execute ->> code: 返回结果
+    end
+
+    rect rgba(0, 255, 255, .1)
+        code ->> function: say_hi(name="Rick")
+        function ->> code: 返回存储的结果
+    end
+
+    rect rgba(0, 255, 255, .1)
+        code ->> function: say_hi(name="Camila")
+        function ->> code: 返回存储的结果
+    end
+```
+
+在我们的依赖项 `get_settings()` 的情况下，该函数甚至不接受任何参数，因此它始终返回相同的值。
+
+这样，它的行为几乎就像是一个全局变量。但由于它使用了依赖项函数，我们可以在测试时很容易地覆盖它。
+
+`@lru_cache` 是 `functools` 的一部分，它属于 Python 标准库。你可以在 [Python 文档中关于 `@lru_cache` 的章节](https://docs.python.org/3/library/functools.html#functools.lru_cache)阅读更多信息。
+
+### 小结 { #recap }
+
+你可以使用 Pydantic Settings 来处理应用的设置或配置，享受 Pydantic 模型的全部能力。
+
+* 通过使用依赖项，你可以简化测试。
+* 你可以与它一起使用 `.env` 文件。
+* 使用 `@lru_cache` 可以避免为每个请求反复读取 dotenv 文件，同时允许你在测试时进行覆盖。
+
+## 动手任务
+
+1. 按官方示例在 Windows 上把本节代码跑起来，在 /docs 或浏览器里验证本节行为。
+2. 改一处本节核心代码，先预测结果再刷新验证；对照示例 `examples/stage2/` 同编号文件。
+
+## 总结
+
+**配置从环境变量读、用模型校验、密钥不进代码不进日志；配置错了启动就爆，别带病运行。**
+
+- 改了环境变量不生效：lru_cache 缓存了旧配置，重启进程或清缓存。
+- 把 key 写进代码默认值或提交 .env，等于公开密钥，必须轮换。
 
 ## 本章自检
+
 - [ ] 能写 Settings + get_settings + Depends 全套
 - [ ] 能说清 .env/.env.example/真实环境变量的优先级与提交规则
 - [ ] 能列出本项目接真模型时的配置清单与密钥卫生动作
