@@ -26,7 +26,7 @@ npm run build
 
 **FastAPI** 会先检查*路径操作*。只有在没有普通路由匹配时，才会检查前端文件，因此你的 API 不会受到影响。
 
-### 提供前端服务 { #serve-a-frontend }
+## 提供前端服务 { #serve-a-frontend }
 
 构建前端之后，例如使用 `npm run build`，将生成的文件放入一个目录，例如 `dist`。
 
@@ -58,7 +58,7 @@ app.frontend("/", directory="dist")
 
 如果你还有一个 **FastAPI** *路径操作*，则*路径操作*优先。
 
-### 客户端路由 { #client-side-routing }
+## 客户端路由 { #client-side-routing }
 
 许多前端应用，包括**单页应用**（SPA），都会使用客户端路由。像 `/dashboard/settings` 这样的路径可能并不是一个真实文件，而是由框架负责处理。
 
@@ -86,7 +86,7 @@ app.frontend("/", directory="dist", fallback="index.html")
 
 这正是许多使用客户端路由的前端应用所需的行为，例如使用 TanStack Router 的 React、Vue、Angular、SvelteKit 或 Solid。
 
-### 自定义 404 页面 { #custom-404-page }
+## 自定义 404 页面 { #custom-404-page }
 
 你也可以为缺失的前端路径提供一个静态 `404.html` 页面：
 
@@ -112,7 +112,7 @@ app.frontend("/", directory="dist", fallback="404.html")
 
 这对会为每个页面生成静态 HTML 文件的前端工具很有用，例如 Astro。
 
-### 自动 Fallback { #fallback-auto }
+## 自动 Fallback { #fallback-auto }
 
 默认情况下，`app.frontend()` 使用 `fallback="auto"`。
 
@@ -130,7 +130,7 @@ app = FastAPI()
 app.frontend("/", directory="dist")
 ```
 
-### 禁用 Fallback { #disable-fallback }
+## 禁用 Fallback { #disable-fallback }
 
 如果你不想为缺失的前端路径提供 fallback 文件，请使用 `fallback=None`：
 
@@ -144,7 +144,7 @@ app.frontend("/", directory="dist", fallback=None)
 
 这样，缺失的前端路径会返回普通的 `404`。
 
-### 检查目录 { #check-directory }
+## 检查目录 { #check-directory }
 
 默认情况下，`app.frontend()` 使用 `check_dir="auto"`。
 
@@ -166,7 +166,7 @@ app.frontend("/", directory="dist", check_dir=False)
 
 使用 `check_dir=False` 时，**FastAPI** 不会在应用创建时检查目录。如果在处理请求时配置的目录仍然缺失，**FastAPI** 会在那时抛出错误。
 
-### 与 `APIRouter` 一起使用 { #use-it-with-apirouter }
+## 与 `APIRouter` 一起使用 { #use-it-with-apirouter }
 
 你也可以将前端文件添加到一个 `APIRouter`，并使用前缀包含它：
 
@@ -184,7 +184,7 @@ app.include_router(router, prefix="/app")
 
 应用中的任何常规*路径操作*仍会优先，包括其他 router 中的路径操作。
 
-### 依赖项和中间件 { #dependencies-and-middleware }
+## 依赖项和中间件 { #dependencies-and-middleware }
 
 前端响应在普通 **FastAPI** 应用内部运行，因此 HTTP 中间件会应用于它们。
 
@@ -192,7 +192,7 @@ app.include_router(router, prefix="/app")
 
 依赖项也可以像普通*路径操作*一样修改响应标头并添加后台任务。
 
-### 仅限静态构建输出 { #static-build-output-only }
+## 仅限静态构建输出 { #static-build-output-only }
 
 `app.frontend()` 提供的是你的前端构建已经生成的文件。
 

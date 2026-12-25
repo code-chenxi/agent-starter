@@ -16,7 +16,7 @@ FastAPI 支持创建含**子依赖项**的依赖项。
 
 **FastAPI** 负责处理解析不同深度的子依赖项。
 
-### 第一层依赖项 “dependable” { #first-dependency-dependable }
+## 第一层依赖项 “dependable” { #first-dependency-dependable }
 
 你可以创建一个第一层依赖项（“dependable”），如下：
 
@@ -49,7 +49,7 @@ async def read_query(
 
 这个函数很简单（不过也没什么用），但却有助于让我们专注于了解子依赖项的工作方式。
 
-### 第二层依赖项，“dependable”和“dependant” { #second-dependency-dependable-and-dependant }
+## 第二层依赖项，“dependable”和“dependant” { #second-dependency-dependable-and-dependant }
 
 接下来，创建另一个依赖项函数（一个“dependable”），并同时为它自身再声明一个依赖项（因此它同时也是一个“dependant”）：
 
@@ -85,7 +85,7 @@ async def read_query(
 * 同时，该函数还声明了类型是 `str` 的可选 cookie（`last_query`）
     * 用户未提供查询参数 `q` 时，则使用上次使用后保存在 cookie 中的查询
 
-### 使用依赖项 { #use-the-dependency }
+## 使用依赖项 { #use-the-dependency }
 
 接下来，就可以使用依赖项：
 
@@ -133,7 +133,7 @@ read_query["/items/"]
 query_extractor --> query_or_cookie_extractor --> read_query
 ```
 
-### 多次使用同一个依赖项 { #using-the-same-dependency-multiple-times }
+## 多次使用同一个依赖项 { #using-the-same-dependency-multiple-times }
 
 如果在同一个*路径操作* 多次声明了同一个依赖项，例如，多个依赖项共用一个子依赖项，**FastAPI** 在处理同一请求时，只调用一次该子依赖项。
 
@@ -163,7 +163,7 @@ async def needy_dependency(fresh_value: str = Depends(get_value, use_cache=False
     return {"fresh_value": fresh_value}
 ```
 
-### 小结 { #recap }
+## 小结 { #recap }
 
 千万别被本章里这些花里胡哨的词藻吓倒了，其实**依赖注入**系统非常简单。
 

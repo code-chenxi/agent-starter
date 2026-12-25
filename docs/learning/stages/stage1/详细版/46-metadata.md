@@ -12,7 +12,7 @@
 
 你可以在 **FastAPI** 应用程序中自定义多个元数据配置。
 
-### API 元数据 { #metadata-for-api }
+## API 元数据 { #metadata-for-api }
 
 你可以在设置 OpenAPI 规范和自动 API 文档 UI 中使用的以下字段：
 
@@ -78,7 +78,7 @@ async def read_items():
 
 ![官方示意图](../assets/46-metadata-official-image01.png)
 
-### 许可证标识符 { #license-identifier }
+## 许可证标识符 { #license-identifier }
 
 自 OpenAPI 3.1.0 和 FastAPI 0.99.0 起，你还可以在 `license_info` 中使用 `identifier` 而不是 `url`。
 
@@ -124,7 +124,7 @@ async def read_items():
     return [{"name": "Katana"}]
 ```
 
-### 标签元数据 { #metadata-for-tags }
+## 标签元数据 { #metadata-for-tags }
 
 你也可以通过参数 `openapi_tags` 为用于分组路径操作的不同标签添加额外的元数据。
 
@@ -138,7 +138,7 @@ async def read_items():
     * `description`：一个 `str`，该外部文档的简短描述。
     * `url`（**必填**）：一个 `str`，该外部文档的 URL。
 
-#### 创建标签元数据 { #create-metadata-for-tags }
+### 创建标签元数据 { #create-metadata-for-tags }
 
 让我们在带有标签的示例中为 `users` 和 `items` 试一下。
 
@@ -181,7 +181,7 @@ async def get_items():
 > 不必为你使用的所有标签都添加元数据。
 >
 
-#### 使用你的标签 { #use-your-tags }
+### 使用你的标签 { #use-your-tags }
 
 将 `tags` 参数和*路径操作*（以及 `APIRouter`）一起使用，将其分配给不同的标签：
 
@@ -220,19 +220,19 @@ async def get_items():
 > 阅读更多关于标签的信息[路径操作配置](https://fastapi.tiangolo.com/zh/tutorial/path-operation-configuration/#tags)。
 >
 
-#### 查看文档 { #check-the-docs }
+### 查看文档 { #check-the-docs }
 
 如果你现在查看文档，它们会显示所有附加的元数据：
 
 ![官方示意图](../assets/46-metadata-official-image02.png)
 
-#### 标签顺序 { #order-of-tags }
+### 标签顺序 { #order-of-tags }
 
 每个标签元数据字典的顺序也定义了在文档用户界面显示的顺序。
 
 例如按照字母顺序，即使 `users` 排在 `items` 之后，它也会显示在前面，因为我们将它的元数据添加为列表内的第一个字典。
 
-### OpenAPI URL { #openapi-url }
+## OpenAPI URL { #openapi-url }
 
 默认情况下，OpenAPI 模式服务于 `/openapi.json`。
 
@@ -252,7 +252,7 @@ async def read_items():
 
 如果你想完全禁用 OpenAPI 模式，可以将其设置为 `openapi_url=None`，这样也会禁用使用它的文档用户界面。
 
-### 文档 URLs { #docs-urls }
+## 文档 URLs { #docs-urls }
 
 你可以配置两个文档用户界面，包括：
 

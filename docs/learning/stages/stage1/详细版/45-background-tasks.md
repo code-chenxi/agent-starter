@@ -21,7 +21,7 @@
 * 处理数据：
     * 例如，假设你收到的文件必须经过一个缓慢的过程，你可以返回一个"Accepted"(HTTP 202)响应并在后台处理它。
 
-### 使用 `BackgroundTasks` { #using-backgroundtasks }
+## 使用 `BackgroundTasks` { #using-backgroundtasks }
 
 首先导入 `BackgroundTasks` 并在 *路径操作函数* 中使用类型声明 `BackgroundTasks` 定义一个参数：
 
@@ -43,7 +43,7 @@ async def send_notification(email: str, background_tasks: BackgroundTasks):
 
 **FastAPI** 会创建一个 `BackgroundTasks` 类型的对象并作为该参数传入。
 
-### 创建一个任务函数 { #create-a-task-function }
+## 创建一个任务函数 { #create-a-task-function }
 
 创建要作为后台任务运行的函数。
 
@@ -71,7 +71,7 @@ async def send_notification(email: str, background_tasks: BackgroundTasks):
     return {"message": "Notification sent in the background"}
 ```
 
-### 添加后台任务 { #add-the-background-task }
+## 添加后台任务 { #add-the-background-task }
 
 在你的 *路径操作函数* 里，用 `.add_task()` 方法将任务函数传到 *后台任务* 对象中：
 
@@ -97,7 +97,7 @@ async def send_notification(email: str, background_tasks: BackgroundTasks):
 * 应按顺序传递给任务函数的任意参数序列(`email`)。
 * 应传递给任务函数的任意关键字参数(`message="some notification"`)。
 
-### 依赖注入 { #dependency-injection }
+## 依赖注入 { #dependency-injection }
 
 使用 `BackgroundTasks` 也适用于依赖注入系统，你可以在多个级别声明 `BackgroundTasks` 类型的参数：在 *路径操作函数* 里，在依赖中(可依赖)，在子依赖中，等等。
 
@@ -135,7 +135,7 @@ async def send_notification(
 
 然后另一个在 *路径操作函数* 生成的后台任务会使用路径参数 `email` 写入一条信息。
 
-### 技术细节 { #technical-details }
+## 技术细节 { #technical-details }
 
 `BackgroundTasks` 类直接来自 [`starlette.background`](https://starlette.dev/background/)。
 
@@ -147,7 +147,7 @@ async def send_notification(
 
 更多细节查看 [Starlette 后台任务的官方文档](https://starlette.dev/background/)。
 
-### 告诫 { #caveat }
+## 告诫 { #caveat }
 
 如果你需要执行繁重的后台计算，并且不一定需要由同一进程运行（例如，你不需要共享内存、变量等），那么使用其他更大的工具（如 [Celery](https://docs.celeryq.dev)）可能更好。
 
@@ -155,7 +155,7 @@ async def send_notification(
 
 但是，如果你需要从同一个**FastAPI**应用程序访问变量和对象，或者你需要执行小型后台任务（如发送电子邮件通知），你只需使用 `BackgroundTasks` 即可。
 
-### 回顾 { #recap }
+## 回顾 { #recap }
 
 导入并使用 `BackgroundTasks` 通过 *路径操作函数* 中的参数和依赖项来添加后台任务。
 

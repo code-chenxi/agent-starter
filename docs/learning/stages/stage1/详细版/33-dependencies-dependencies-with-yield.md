@@ -33,7 +33,7 @@ FastAPI 支持那些在完成后执行一些<dfn title="有时也称为：“退
 > 实际上，FastAPI 在内部就是用的这两个装饰器。
 >
 
-### 使用 `yield` 的数据库依赖项 { #a-database-dependency-with-yield }
+## 使用 `yield` 的数据库依赖项 { #a-database-dependency-with-yield }
 
 例如，你可以用这种方式创建一个数据库会话，并在完成后将其关闭。
 
@@ -78,7 +78,7 @@ async def get_db():
 > **FastAPI** 会像处理普通依赖一样对它们进行正确处理。
 >
 
-### 生命周期依赖项 { #lifespan-dependencies }
+## 生命周期依赖项 { #lifespan-dependencies }
 
 上面的数据库会话属于单个请求。有些资源需要在应用的整个**生命周期**内保持打开，从启动直到关闭。
 
@@ -86,7 +86,7 @@ async def get_db():
 
 你可以在进阶教程的[生命周期依赖项](https://fastapi.tiangolo.com/zh/tutorial/..advanced/lifespan/)中了解更多。
 
-### 同时使用 `yield` 和 `try` 的依赖项 { #a-dependency-with-yield-and-try }
+## 同时使用 `yield` 和 `try` 的依赖项 { #a-dependency-with-yield-and-try }
 
 如果你在带有 `yield` 的依赖中使用了 `try` 代码块，那么当使用该依赖时抛出的任何异常你都会收到。
 
@@ -105,7 +105,7 @@ async def get_db():
         db.close()
 ```
 
-### 使用 `yield` 的子依赖项 { #sub-dependencies-with-yield }
+## 使用 `yield` 的子依赖项 { #sub-dependencies-with-yield }
 
 你可以声明任意大小和形状的子依赖及其“树”，其中任意一个或全部都可以使用 `yield`。
 
@@ -187,7 +187,7 @@ async def dependency_c(dep_b: Annotated[DepB, Depends(dependency_b)]):
 > **FastAPI** 在内部使用它们来实现这一点。
 >
 
-### 同时使用 `yield` 和 `HTTPException` 的依赖项 { #dependencies-with-yield-and-httpexception }
+## 同时使用 `yield` 和 `HTTPException` 的依赖项 { #dependencies-with-yield-and-httpexception }
 
 你已经看到可以在带有 `yield` 的依赖中使用 `try` 块尝试执行一些代码，然后在 `finally` 之后运行一些退出代码。
 
@@ -236,7 +236,7 @@ def get_item(item_id: str, username: Annotated[str, Depends(get_username)]):
 
 如果你想捕获异常并基于它创建一个自定义响应，请创建一个[自定义异常处理器](https://fastapi.tiangolo.com/zh/tutorial/.handling-errors/#install-custom-exception-handlers)。
 
-### 同时使用 `yield` 和 `except` 的依赖项 { #dependencies-with-yield-and-except }
+## 同时使用 `yield` 和 `except` 的依赖项 { #dependencies-with-yield-and-except }
 
 如果你在带有 `yield` 的依赖中使用 `except` 捕获了一个异常，并且你没有再次抛出它（或抛出一个新异常），FastAPI 将无法察觉发生过异常，就像普通的 Python 代码那样：
 
@@ -271,7 +271,7 @@ def get_item(item_id: str, username: Annotated[str, Depends(get_username)]):
 
 在这种情况下，客户端会像预期那样看到一个 *HTTP 500 Internal Server Error* 响应，因为我们没有抛出 `HTTPException` 或类似异常，但服务器将**没有任何日志**或其他关于错误是什么的提示。😱
 
-#### 在带有 `yield` 和 `except` 的依赖中务必 `raise` { #always-raise-in-dependencies-with-yield-and-except }
+### 在带有 `yield` 和 `except` 的依赖中务必 `raise` { #always-raise-in-dependencies-with-yield-and-except }
 
 如果你在带有 `yield` 的依赖中捕获到了一个异常，除非你抛出另一个 `HTTPException` 或类似异常，**否则你应该重新抛出原始异常**。
 
@@ -309,7 +309,7 @@ def get_item(item_id: str, username: Annotated[str, Depends(get_username)]):
 
 现在客户端仍会得到同样的 *HTTP 500 Internal Server Error* 响应，但服务器日志中会有我们自定义的 `InternalError`。😎
 
-### 使用 `yield` 的依赖项的执行 { #execution-of-dependencies-with-yield }
+## 使用 `yield` 的依赖项的执行 { #execution-of-dependencies-with-yield }
 
 下图从上到下展示一个请求的执行过程。请求依赖通过 `yield` 返回一个数据库会话。每个会话都从连接池获取连接，而这个连接池由生命周期依赖在启动时创建。
 
@@ -365,7 +365,7 @@ participant tasks as Background tasks
 > 如果 *路径操作函数* 抛出异常（包括 `HTTPException`），FastAPI 会将其传回为该请求进入的带有 `yield` 的依赖项。在大多数情况下，你会希望在带有 `yield` 的依赖中重新抛出相同的异常或一个新的异常，以确保它被正确处理。
 >
 
-### 提前退出与 `scope` { #early-exit-and-scope }
+## 提前退出与 `scope` { #early-exit-and-scope }
 
 通常，带有 `yield` 的依赖的退出代码会在响应发送给客户端**之后**执行。
 
@@ -397,7 +397,7 @@ def get_user_me(username: Annotated[str, Depends(get_username, scope="function")
 
 如果未指定且依赖包含 `yield`，则默认 `scope` 为 `"request"`。
 
-#### 子依赖的 `scope` { #scope-for-sub-dependencies }
+### 子依赖的 `scope` { #scope-for-sub-dependencies }
 
 带有 `yield` 的依赖需要其子依赖保持可用，直到自身的清理工作完成。
 
@@ -432,15 +432,15 @@ participant dep_func as scope="function"
     app ->> life: Close connection pool at shutdown
 ```
 
-### 包含 `yield`、`HTTPException`、`except` 和后台任务的依赖项 { #dependencies-with-yield-httpexception-except-and-background-tasks }
+## 包含 `yield`、`HTTPException`、`except` 和后台任务的依赖项 { #dependencies-with-yield-httpexception-except-and-background-tasks }
 
 带有 `yield` 的依赖项随着时间演进以涵盖不同的用例并修复了一些问题。
 
 如果你想了解在不同 FastAPI 版本中发生了哪些变化，可以在进阶指南中阅读更多：[高级依赖项 —— 包含 `yield`、`HTTPException`、`except` 和后台任务的依赖项](https://fastapi.tiangolo.com/zh/tutorial/..advanced/advanced-dependencies/#dependencies-with-yield-httpexception-except-and-background-tasks)。
 
-### 上下文管理器 { #context-managers }
+## 上下文管理器 { #context-managers }
 
-#### 什么是“上下文管理器” { #what-are-context-managers }
+### 什么是“上下文管理器” { #what-are-context-managers }
 
 “上下文管理器”是你可以在 `with` 语句中使用的任意 Python 对象。
 
@@ -458,7 +458,7 @@ with open("./somefile.txt") as f:
 
 当你用 `yield` 创建一个依赖时，**FastAPI** 会在内部为它创建一个上下文管理器，并与其他相关工具结合使用。
 
-#### 将装饰后的函数用作依赖项 { #use-a-decorated-function-as-a-dependency }
+### 将装饰后的函数用作依赖项 { #use-a-decorated-function-as-a-dependency }
 
 如果你的依赖使用了 `yield`，并且带有 `@contextlib.contextmanager` 或 `@contextlib.asynccontextmanager` 装饰器，你可以将函数本身传给 `Depends()`。FastAPI 会进入上下文管理器，注入函数通过 `yield` 返回的值，并在依赖的作用域结束时运行清理代码。
 
@@ -491,7 +491,7 @@ async def read_release(github: GitHubClient):
 
 如果你编写的依赖仅供 FastAPI 使用，可以省略装饰器。如果你还想在 `with` 或 `async with` 块中调用同一个函数，则使用装饰器。
 
-#### 在带有 `yield` 的依赖中使用上下文管理器 { #using-context-managers-in-dependencies-with-yield }
+### 在带有 `yield` 的依赖中使用上下文管理器 { #using-context-managers-in-dependencies-with-yield }
 
 > **警告：警告**
 >

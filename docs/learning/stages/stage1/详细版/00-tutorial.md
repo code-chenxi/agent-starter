@@ -18,7 +18,7 @@
 
 本教程同样可以作为将来的参考手册，所以你可以随时回到本教程并查阅你需要的内容。
 
-### 运行代码 { #run-the-code }
+## 运行代码 { #run-the-code }
 
 所有代码片段都可以复制后直接使用（它们实际上是经过测试的 Python 文件）。
 
@@ -66,7 +66,7 @@ $ uv run fastapi dev
 
 ---
 
-### 安装 FastAPI { #install-fastapi }
+## 安装 FastAPI { #install-fastapi }
 
 第一步是设置你的项目并添加 FastAPI。
 
@@ -116,7 +116,7 @@ $ uv add "fastapi[standard]"
 
 </details>
 
-### AI Agent 技能 { #ai-agent-skills }
+## AI Agent 技能 { #ai-agent-skills }
 
 FastAPI 为 AI coding agent 提供了一个官方 skill。它随包一起提供，因此它的指导会与你项目中安装的 FastAPI 版本保持一致，并在你更新 FastAPI 时随之更新。
 
@@ -134,7 +134,7 @@ uvx library-skills
 
 更多详情请参阅[使用 AI 开发](https://fastapi.tiangolo.com/ai-development/)。
 
-### 进阶用户指南 { #advanced-user-guide }
+## 进阶用户指南 { #advanced-user-guide }
 
 在本**教程-用户指南**之后，你可以阅读**进阶用户指南**。
 

@@ -39,7 +39,7 @@ app.include_router(uploads)
 * `POST /uploads/` 使用路由器的限制，即 100 MiB。
 * `POST /uploads/small` 有自己的限制，即 10 MiB。
 
-### 哪些内容计入限制？ { #what-counts-toward-the-limit }
+## 哪些内容计入限制？ { #what-counts-toward-the-limit }
 
 限制适用于**整个请求体**。如果你在同一个请求中上传两个文件，这两个文件、所有表单字段以及编码 multipart 表单所用的字节都会计入同一个限制。URL 和请求头不属于请求体。
 
@@ -49,7 +49,7 @@ app.include_router(uploads)
 
 使用 [`UploadFile`](https://fastapi.tiangolo.com/zh/.tutorial/request-files/#file-parameters-with-uploadfile) 时，文件可能随着大小增加而从内存转存到磁盘。其内容仍会计入同一个限制。
 
-### 为路由器设置默认值 { #set-a-default-for-a-router }
+## 为路由器设置默认值 { #set-a-default-for-a-router }
 
 你也可以向 `include_router()` 传递 `max_body_size`。被包含的路由器会使用该默认值，除非它声明了自己的限制。*路径操作*始终可以声明更小或更大的独立限制。
 
@@ -65,7 +65,7 @@ app.include_router(uploads)
 > 如果你的中间件需要读取这些上传内容，请将应用的限制设置得足够大，并为需要较小限制的*路径操作*单独设置限制。
 >
 
-### 设置表单字段和文件限制 { #set-limits-for-form-fields-and-files }
+## 设置表单字段和文件限制 { #set-limits-for-form-fields-and-files }
 
 你可以在 `form_limits` 配置中设置表单字段和文件的限制。
 

@@ -10,7 +10,7 @@
 - 会用全可选模型 + `exclude_unset` 实现正确的 PATCH。
 - 理解「没传」与「传了 null」的区别及测试覆盖点。
 
-### 用 `PUT` 替换式更新 { #update-replacing-with-put }
+## 用 `PUT` 替换式更新 { #update-replacing-with-put }
 
 更新数据可以使用 [HTTP `PUT`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PUT) 操作。
 
@@ -49,7 +49,7 @@ async def update_item(item_id: str, item: Item):
 
 `PUT` 用于接收替换现有数据的数据。
 
-#### 关于替换的警告 { #warning-about-replacing }
+### 关于替换的警告 { #warning-about-replacing }
 
 用 `PUT` 把数据项 `bar` 更新为以下请求体时：
 
@@ -65,7 +65,7 @@ async def update_item(item_id: str, item: Item):
 
 因此，保存的数据会带有这个“新的” `tax` 值 `10.5`。
 
-### 用 `PATCH` 进行部分更新 { #partial-updates-with-patch }
+## 用 `PATCH` 进行部分更新 { #partial-updates-with-patch }
 
 也可以使用 [HTTP `PATCH`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PATCH) 操作对数据进行*部分*更新。
 
@@ -83,7 +83,7 @@ async def update_item(item_id: str, item: Item):
 > 但本指南会大致展示它们的预期用法。
 >
 
-#### 使用 Pydantic 的 `exclude_unset` 参数 { #using-pydantics-exclude-unset-parameter }
+### 使用 Pydantic 的 `exclude_unset` 参数 { #using-pydantics-exclude-unset-parameter }
 
 如果要接收部分更新，建议在 Pydantic 模型的 `.model_dump()` 中使用 `exclude_unset` 参数。
 
@@ -127,7 +127,7 @@ async def update_item(item_id: str, item: Item) -> Item:
     return updated_item
 ```
 
-#### 使用 Pydantic 的 `update` 参数 { #using-pydantics-update-parameter }
+### 使用 Pydantic 的 `update` 参数 { #using-pydantics-update-parameter }
 
 接下来，用 `.model_copy()` 为已有模型创建副本，并传入 `update` 参数，值为包含更新数据的 `dict`。
 
@@ -167,7 +167,7 @@ async def update_item(item_id: str, item: Item) -> Item:
     return updated_item
 ```
 
-#### 部分更新小结 { #partial-updates-recap }
+### 部分更新小结 { #partial-updates-recap }
 
 简而言之，应用部分更新应当：
 

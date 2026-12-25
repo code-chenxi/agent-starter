@@ -30,7 +30,7 @@
 > 自 FastAPI 版本 `0.113.0` 起支持此功能。🤓
 >
 
-### 表单的 Pydantic 模型 { #pydantic-models-for-forms }
+## 表单的 Pydantic 模型 { #pydantic-models-for-forms }
 
 你只需声明一个 **Pydantic 模型**，其中包含你希望接收的**表单字段**，然后将参数声明为 `Form`：
 
@@ -55,13 +55,13 @@ async def login(data: Annotated[FormData, Form()]):
 
 对于 [HTML 复选框](https://fastapi.tiangolo.com/zh/tutorial/request-forms/#boolean-form-fields)，请将布尔字段的默认值声明为 `False`。
 
-### 检查文档 { #check-the-docs }
+## 检查文档 { #check-the-docs }
 
 你可以在文档 UI 中验证它，地址为 `/docs`：
 
 ![官方示意图](../assets/21-request-form-models-official-image01.png)
 
-### 禁止额外的表单字段 { #forbid-extra-form-fields }
+## 禁止额外的表单字段 { #forbid-extra-form-fields }
 
 在某些特殊使用情况下（可能并不常见），你可能希望将表单字段**限制**为仅在 Pydantic 模型中声明过的字段，并**禁止**任何**额外**的字段。
 
@@ -114,7 +114,7 @@ async def login(data: Annotated[FormData, Form()]):
 }
 ```
 
-### 组合表单模型 { #combine-form-models }
+## 组合表单模型 { #combine-form-models }
 
 你可以将多个表单模型与单独的 `Form` 参数组合使用。
 
@@ -147,7 +147,7 @@ async def create_profile(
 
 如果多个声明使用相同的表单字段名，每个声明都会验证该字段的值。请为共享字段使用兼容的类型和约束，以便 OpenAPI schema 能一致地描述它们。
 
-### 可选表单模型 { #optional-form-models }
+## 可选表单模型 { #optional-form-models }
 
 使用 `| None` 并将默认值设为 `None` 来声明表单模型，即可使这组字段变为可选。
 
@@ -179,7 +179,7 @@ async def create_profile(
 
 仅包含未勾选复选框的可选模型会被省略。发送 `enabled=false` 这样的值可以显式提供该模型。
 
-### 可选的表单模型联合类型 { #optional-unions-of-form-models }
+## 可选的表单模型联合类型 { #optional-unions-of-form-models }
 
 你也可以使用可选的模型联合类型。
 
@@ -208,7 +208,7 @@ async def create_contact(
 
 如果未发送任何表单字段，则 `contact` 为 `None`。发送 `kind=person` 和 `name`，或发送 `kind=company` 和 `company_name`。判别器会选择要验证的模型。
 
-### 组合表单模型联合类型 { #combine-unions-of-form-models }
+## 组合表单模型联合类型 { #combine-unions-of-form-models }
 
 你可以将联合类型与其他表单模型、单独的 `Form` 参数以及 `File` 参数组合使用。每个联合类型都会独立验证。
 
@@ -251,7 +251,7 @@ async def create_contact(
 
 省略通知字段即可让 `notification` 保持为 `None`。
 
-### 表单模型与文件 { #form-models-and-files }
+## 表单模型与文件 { #form-models-and-files }
 
 你也可以将表单模型与[文件参数](https://fastapi.tiangolo.com/zh/tutorial/request-files/)组合使用。
 
@@ -273,7 +273,7 @@ async def create_profile(profile: Annotated[Profile, Form()], avatar: UploadFile
 
 这里，客户端使用 `multipart/form-data` 发送 `name` 字段和 `avatar` 文件。
 
-### 总结 { #summary }
+## 总结 { #summary }
 
 你可以使用 Pydantic 模型在 FastAPI 中声明表单字段。😎
 

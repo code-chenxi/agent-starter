@@ -54,7 +54,7 @@
 * Nginx
 * HAProxy
 
-### Let's Encrypt { #lets-encrypt }
+## Let's Encrypt { #lets-encrypt }
 
 在 Let's Encrypt 之前，这些 **HTTPS 证书** 由受信任的第三方出售。
 
@@ -68,11 +68,11 @@
 
 我们的想法是自动获取和更新这些证书，以便你可以永远免费拥有**安全的 HTTPS**。
 
-### 面向开发人员的 HTTPS { #https-for-developers }
+## 面向开发人员的 HTTPS { #https-for-developers }
 
 这里有一个 HTTPS API 看起来是什么样的示例，我们会分步说明，并且主要关注对开发人员重要的部分。
 
-#### 域名 { #domain-name }
+### 域名 { #domain-name }
 
 第一步我们要先**获取**一些**域名(Domain Name)**。 然后可以在 DNS 服务器（可能是你的同一家云服务商提供的）中配置它。
 
@@ -88,7 +88,7 @@
 > 域名这部分发生在 HTTPS 之前，由于这一切都依赖于域名和 IP 地址，所以先在这里提一下。
 >
 
-#### DNS { #dns }
+### DNS { #dns }
 
 现在让我们关注真正的 HTTPS 部分。
 
@@ -98,7 +98,7 @@ DNS 服务器会告诉浏览器使用某个特定的 **IP 地址**。 这将是�
 
 ![官方示意图](../assets/03-https-official-https01.drawio.svg)
 
-#### TLS 握手开始 { #tls-handshake-start }
+### TLS 握手开始 { #tls-handshake-start }
 
 然后，浏览器将在**端口 443**（HTTPS 端口）上与该 IP 地址进行通信。
 
@@ -108,7 +108,7 @@ DNS 服务器会告诉浏览器使用某个特定的 **IP 地址**。 这将是�
 
 客户端和服务器之间建立 TLS 连接的过程称为 **TLS 握手**。
 
-#### 带有 SNI 扩展的 TLS { #tls-with-sni-extension }
+### 带有 SNI 扩展的 TLS { #tls-with-sni-extension }
 
 **服务器中只有一个进程**可以侦听特定 **IP 地址**的特定 **端口**。 可能有其他进程在同一 IP 地址的其他端口上侦听，但每个 IP 地址和端口组合只有一个进程。
 
@@ -138,7 +138,7 @@ TLS 终止代理可以访问一个或多个 **TLS 证书**（HTTPS 证书）。
 > 请注意，通信加密发生在 **TCP 层**，而不是 HTTP 层。
 >
 
-#### HTTPS 请求 { #https-request }
+### HTTPS 请求 { #https-request }
 
 现在客户端和服务器（特别是浏览器和 TLS 终止代理）具有 **加密的 TCP 连接**，它们可以开始 **HTTP 通信**。
 
@@ -146,19 +146,19 @@ TLS 终止代理可以访问一个或多个 **TLS 证书**（HTTPS 证书）。
 
 ![官方示意图](../assets/03-https-official-https04.drawio.svg)
 
-#### 解密请求 { #decrypt-the-request }
+### 解密请求 { #decrypt-the-request }
 
 TLS 终止代理将使用协商好的加密算法**解密请求**，并将**（解密的）HTTP 请求**传输到运行应用程序的进程（例如运行 FastAPI 应用的 Uvicorn 进程）。
 
 ![官方示意图](../assets/03-https-official-https05.drawio.svg)
 
-#### HTTP 响应 { #http-response }
+### HTTP 响应 { #http-response }
 
 应用程序将处理请求并向 TLS 终止代理发送**（未加密）HTTP 响应**。
 
 ![官方示意图](../assets/03-https-official-https06.drawio.svg)
 
-#### HTTPS 响应 { #https-response }
+### HTTPS 响应 { #https-response }
 
 然后，TLS 终止代理将使用之前协商的加密算法（以`someapp.example.com`的证书开头）对响应进行加密，并将其发送回浏览器。
 
@@ -168,7 +168,7 @@ TLS 终止代理将使用协商好的加密算法**解密请求**，并将**（�
 
 客户端（浏览器）将知道响应来自正确的服务器，因为它使用了他们之前使用 **HTTPS 证书** 协商出的加密算法。
 
-#### 多个应用程序 { #multiple-applications }
+### 多个应用程序 { #multiple-applications }
 
 在同一台（或多台）服务器中，可能存在**多个应用程序**，例如其他 API 程序或数据库。
 
@@ -178,7 +178,7 @@ TLS 终止代理将使用协商好的加密算法**解密请求**，并将**（�
 
 这样，TLS 终止代理就可以为多个应用程序处理**多个域名**的 HTTPS 和证书，然后在每种情况下将请求传输到正确的应用程序。
 
-#### 证书更新 { #certificate-renewal }
+### 证书更新 { #certificate-renewal }
 
 在未来的某个时候，每个证书都会**过期**（大约在获得证书后 3 个月）。
 
@@ -201,7 +201,7 @@ TLS 终止代理将使用协商好的加密算法**解密请求**，并将**（�
 
 在仍然为应用提供服务的同时完成整个更新流程，是你想要用 TLS 终止代理拥有一个**单独系统来处理 HTTPS**，而不是直接在应用服务器（例如 Uvicorn）上使用 TLS 证书的主要原因之一。
 
-### 代理转发请求头 { #proxy-forwarded-headers }
+## 代理转发请求头 { #proxy-forwarded-headers }
 
 当使用代理来处理 HTTPS 时，你的**应用服务器**（例如通过 FastAPI CLI 运行的 Uvicorn）对 HTTPS 过程并不了解，它只通过纯 HTTP 与 **TLS 终止代理**通信。
 
@@ -233,7 +233,7 @@ TLS 终止代理将使用协商好的加密算法**解密请求**，并将**（�
 > 你可以在文档中了解更多：[在代理之后 - 启用代理转发请求头](https://fastapi.tiangolo.com/zh/.advanced/behind-a-proxy/#enable-proxy-forwarded-headers)
 >
 
-### 回顾 { #recap }
+## 回顾 { #recap }
 
 拥有**HTTPS** 非常重要，并且在大多数情况下相当**关键**。 作为开发人员，你围绕 HTTPS 所做的大部分努力就是**理解这些概念**以及它们的工作原理。
 
