@@ -9,3 +9,5 @@ __pycache__/
 docs/workbench/docs/
 docs/workbench/code/
 docs/workbench/search-index.json
+
+*.egg-info/
