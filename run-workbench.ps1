@@ -5,7 +5,13 @@
 #
 # Watch mode: start it once and leave it running.
 #   - check the remote branch HEAD every 5 seconds (git ls-remote, no pull);
-#     only when a new commit appears does it pull + rebuild, otherwise idle
+#     only when a new commit appears does it sync + rebuild, otherwise idle
+#   - sync is remote-first: local changes (e.g. generated HTML from a local
+#     build) are discarded and the branch is reset to origin/<branch>, so a
+#     dirty working tree can never block updates. Do not keep uncommitted
+#     work you care about in this clone while the script runs.
+#   - GitHub connection failures are retried 5 times before giving up
+#     for this round (the watch loop keeps trying on later rounds)
 #   - rebuild automatically when local source files change
 #   - the HTTP server keeps running; just refresh the browser
 # Stop everything with Ctrl+C.
@@ -22,11 +28,27 @@ function Write-Stamp([string]$Message, [string]$Color = "Cyan") {
     Write-Host "[$(Get-Date -Format 'HH:mm:ss')] $Message" -ForegroundColor $Color
 }
 
-function Invoke-Pull {
+# Remote-first sync: fetch (retrying 5 times when GitHub is unreachable),
+# then reset hard to origin/<branch>, discarding local changes (generated
+# files from local builds included) so they can never block the update.
+function Invoke-Pull([string]$Branch) {
     $before = (git rev-parse HEAD 2>$null)
-    git pull --ff-only --quiet
+    $fetched = $false
+    for ($i = 1; $i -le 5; $i++) {
+        git fetch origin $Branch --quiet
+        if ($LASTEXITCODE -eq 0) { $fetched = $true; break }
+        if ($i -lt 5) {
+            Write-Warning "git fetch failed (attempt $i/5), retrying in 3 s..."
+            Start-Sleep -Seconds 3
+        }
+    }
+    if (-not $fetched) {
+        Write-Warning "git fetch failed after 5 attempts. Will try again next round."
+        return $false
+    }
+    git reset --hard "origin/$Branch" --quiet
     if ($LASTEXITCODE -ne 0) {
-        Write-Warning "git pull failed (local changes or diverged branch). Continuing with local files."
+        Write-Warning "git reset to origin/$Branch failed. Continuing with local files."
         return $false
     }
     $after = (git rev-parse HEAD 2>$null)
@@ -34,10 +56,17 @@ function Invoke-Pull {
 }
 
 # Remote HEAD of the current branch, without fetching/pulling anything.
+# Retries 5 times when GitHub is unreachable.
 function Get-RemoteHead([string]$Branch) {
-    $line = git ls-remote origin "refs/heads/$Branch" 2>$null
-    if ($LASTEXITCODE -ne 0 -or -not $line) { return $null }
-    return (($line -split '\s+')[0])
+    $attempts = 5
+    for ($i = 1; $i -le $attempts; $i++) {
+        $line = git ls-remote origin "refs/heads/$Branch" 2>$null
+        if ($LASTEXITCODE -eq 0 -and $line) {
+            return (($line -split '\s+')[0])
+        }
+        if ($i -lt $attempts) { Start-Sleep -Seconds 3 }
+    }
+    return $null
 }
 
 function Invoke-Build {
@@ -67,14 +96,15 @@ function Get-SourceSnapshot {
     return ($parts -join "`n")
 }
 
+$branch = (git branch --show-current)
+if (-not $branch) { $branch = "dev" }
+
 if (-not $SkipPull) {
-    Write-Stamp "Pulling latest changes..."
-    [void](Invoke-Pull)
+    Write-Stamp "Syncing to remote $branch (local changes will be discarded)..."
+    [void](Invoke-Pull $branch)
 }
 [void](Invoke-Build)
 $snapshot = Get-SourceSnapshot
-$branch = (git branch --show-current)
-if (-not $branch) { $branch = "dev" }
 $lastRemote = Get-RemoteHead $branch
 
 # Start the HTTP server as a child process so this script can keep watching.
@@ -105,8 +135,8 @@ try {
             $remote = Get-RemoteHead $branch
             if ($remote -and $remote -ne $lastRemote) {
                 $lastRemote = $remote
-                Write-Stamp "New commit on remote $branch, pulling..."
-                [void](Invoke-Pull)
+                Write-Stamp "New commit on remote $branch, syncing (local changes discarded)..."
+                [void](Invoke-Pull $branch)
                 $changed = $true
             }
             # No new remote commit: do nothing, stay idle.
