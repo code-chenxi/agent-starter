@@ -6,9 +6,10 @@
 
 ## 本节目标
 
-- 能说清 Agent 为什么必须流式输出
-- 会用 yield + AsyncIterable 写 JSON Lines 流
-- 知道中途出错与客户端断开怎么处理
+- 能说清流式传输是数据未全部准备好就逐项发送，客户端可边收边处理。
+- 知道 JSON Lines 每行一个 JSON 对象、内容类型为 application/jsonl。
+- 会用 yield + AsyncIterable[模型] 写 JSON Lines 流，同步版用 Iterable。
+- 知道它适合流式传输 AI LLM、日志、遥测等结构化数据。
 
 当你想以“流”的方式发送一系列数据时，可以使用 JSON Lines。
 

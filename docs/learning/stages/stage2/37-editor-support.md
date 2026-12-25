@@ -6,9 +6,10 @@
 
 ## 本节目标
 
-- 能写注解齐全的接口并说清三受益方
-- 知道工具链配置应进仓库
-- 能指出本项目后续三处注解落点
+- 知道官方 FastAPI 扩展适用于 VS Code 与 Cursor
+- 能用路径操作资源管理器与路由搜索跳转定义
+- 知道扩展能自动发现应用、发现不了时配 entryPoint
+- 知道扩展支持部署 FastAPI Cloud 与实时日志流
 
 官方的 [FastAPI 扩展](https://marketplace.visualstudio.com/items?itemName=FastAPILabs.fastapi-vscode)为你的 FastAPI 开发流程带来增强，包括*路径操作*的发现与导航、部署到 FastAPI Cloud，以及实时日志流式传输。
 

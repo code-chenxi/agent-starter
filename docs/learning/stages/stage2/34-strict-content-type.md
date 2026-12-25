@@ -6,9 +6,10 @@
 
 ## 本节目标
 
-- 能说清严格模式默认行为与实测结果
-- 能解释它防的攻击与 CORS 的分工
-- 知道排查 JSON 体 422 的顺序
+- 知道默认只在 Content-Type 指明 JSON 时才解析请求体
+- 能说清严格检查防的是本地或内网应用的 CSRF 风险
+- 知道不要用 Pydantic 的 Json 类型包装请求体
+- 能用 strict_content_type=False 允许无 Content-Type 的请求
 
 默认情况下，**FastAPI** 仅在 `Content-Type` 头指明 JSON（例如 `application/json`）时，才将请求体解析为 JSON。
 

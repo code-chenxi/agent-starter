@@ -6,6 +6,8 @@
 
 ## 本节目标
 
-- 能写 Settings + get_settings + Depends 全套
-- 能说清 .env/.env.example/真实环境变量的优先级与提交规则
-- 能列出本项目接真模型时的配置清单与密钥卫生动作
+- 能用 pydantic-settings 的 BaseSettings 读环境变量
+- 能写 Settings 加 get_settings 加 Depends 全套
+- 知道用 lru_cache 缓存 get_settings 避免重复读配置
+- 能用 .env 文件提供配置
+- 能在测试里覆盖 get_settings 换测试配置

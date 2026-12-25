@@ -6,6 +6,7 @@
 
 ## 本节目标
 
-- 能解释 with 与裸用 TestClient 的区别
-- 能写启动可用、关闭释放、启动失败三类断言
-- 知道异步测试里 lifespan 要手动触发
+- 知道要用 with TestClient(app) 触发启动与清理逻辑
+- 能覆盖共享的生命周期依赖做离线测试
+- 知道覆盖要在进入 with 之前设置、finally 里移除
+- 知道 FastAPI(lifespan=...) 的应用也用同样的 with 模式

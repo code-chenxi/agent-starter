@@ -6,9 +6,10 @@
 
 ## 本节目标
 
-- 会用 `HTTPException` 抛带结构化 detail 与 headers 的错误。
-- 会用自定义异常 + 处理器把领域错误统一映射成 HTTP 响应。
-- 能覆盖校验错误格式，并为 agent-starter 设计错误码分工。
+- 会用 `HTTPException` 抛出带 `detail` 与 `headers` 的错误
+- 会用自定义异常处理器统一处理领域异常
+- 会覆盖 `RequestValidationError` 与 `HTTPException` 的默认处理器
+- 知道可复用 FastAPI 的默认异常处理器
 
 某些情况下，需要向使用你的 API 的客户端返回错误提示。
 

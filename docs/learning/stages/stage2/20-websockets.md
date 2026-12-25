@@ -6,6 +6,6 @@
 
 ## 本节目标
 
-- 能说清 accept、close(code)、WebSocketDisconnect 各在何时用
-- 能独立写出带广播和断开清理的聊天室端点
-- 能判断本项目流式输出该用 SSE 还是 WebSocket，并说出理由
+- 能写 @app.websocket 端点并 accept 后收发文本
+- 能处理 WebSocketDisconnect 断开
+- 能在 WebSocket 里用依赖以及 Cookie/Header 参数

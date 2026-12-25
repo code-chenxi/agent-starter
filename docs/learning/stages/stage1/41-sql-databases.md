@@ -6,9 +6,11 @@
 
 ## 本节目标
 
-- 能搭引擎、会话工厂、get_db 三件套
-- 会用 Mapped 注解写表模型并分 Create/Out Schema
-- 会写 CRUD 路由并处理事务与 404
+- 会用 SQLModel 定义表模型（table=True、Field 主键与索引）。
+- 能搭 create_engine 引擎、get_session 会话依赖和 SessionDep 注入。
+- 会写创建、列表、读取单个、删除的 CRUD 路由，查不到时抛 404。
+- 会分 HeroBase、HeroCreate、HeroPublic、HeroUpdate 多个模型控制输入输出字段。
+- 知道写入后要 session.commit()，创建后用 refresh 拿回数据库生成的值。
 
 **FastAPI** 并不要求你使用 SQL（关系型）数据库。你可以使用你想用的**任何数据库**。
 
