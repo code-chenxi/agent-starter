@@ -2810,6 +2810,7 @@ def _build_nav_tree(
             ],
         )
     ]
+    tree.append(group("工具", leaves("docs/learning/tools/")))
     stage_names = {
         0: "阶段 0 前置基础",
         1: "阶段 1 官方教程",
