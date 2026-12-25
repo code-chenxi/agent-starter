@@ -903,7 +903,7 @@ _CHROME_STRINGS = {
         "routesTitle": "已注册路由：", "code": "代码运行区", "search": "索引",
         "codeTitle": "代码运行区", "codeDesc": "examples/ 全部示例文件，站内看源码、复制、直接运行。",
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
-        "backCode": "返回代码运行区", "codeList": "文件列表", "conciseDoc": "提炼版", "detailedDoc": "详细版",
+        "backCode": "返回代码运行区", "codeList": "文件列表", "conciseDoc": "02-复习版", "detailedDoc": "01-学习版",
         "runAll": "运行全部", "codeCells": "{a} 个 cell",
         "stage0": "阶段 0 · 前置基础", "stage1": "阶段 1 · 官方教程",
         "stage2": "阶段 2 · 进阶主题", "stage3": "阶段 3 · 部署",
@@ -2471,9 +2471,9 @@ def _short_nav_label(title: str, filename: str) -> str:
     label = re.sub(r"（清单[^）]*）", "", title)
     label = re.sub(r"⭐.*$", "", label).strip()
     label = re.sub(
-        r"^阶段\s*\d+-\d+\s*(?:详细版|提炼版)?\s*[：:]\s*", "", label
+        r"^阶段\s*\d+-\d+\s*(?:\d+-)?(?:详细版|提炼版|学习版|复习版)?\s*[：:]\s*", "", label
     )
-    label = re.sub(r"^(?:详细版|提炼版)\s*[：:]\s*", "", label)
+    label = re.sub(r"^(?:\d+-)?(?:详细版|提炼版|学习版|复习版)\s*[：:]\s*", "", label)
     number = re.match(r"(\d+)[-_]", filename)
     if number and not label.startswith(number.group(1)):
         label = f"{number.group(1)} {label}"
@@ -2561,8 +2561,8 @@ def _build_nav_tree(
                 name,
                 [
                     leaf(base + "README.md", "学习计划"),
-                    group("提炼版", leaves(base + "提炼版/")),
-                    group("详细版", leaves(base + "详细版/")),
+                    group("01-学习版", leaves(base + "详细版/")),
+                    group("02-复习版", leaves(base + "提炼版/")),
                 ],
             )
         )

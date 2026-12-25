@@ -11,21 +11,6 @@
 - 能在 async 接口里正确并发两个调用并处理失败
 - 看到阻塞调用能判断该改 def、换异步库还是 run_in_threadpool
 
-## 核心要点速览
-
-<details><summary>点击展开核心要点速览</summary>
-
-- **`async def` 定义协程函数**：调用它只得到协程对象，必须 `await`（或交给事件循环）才会真正执行。
-- **`await` 只能出现在 `async def` 里**，且只能 await 协程、Task、Future 这类可等待对象，`await 123` 直接报错。
-- **async 的收益是等待时让出执行权**：等 LLM 接口返回的几秒里，事件循环能去处理别的请求，而不是整进程干等。
-- **普通 `def` 路径操作会被 FastAPI 放进线程池执行**，所以里面写阻塞的同步代码不会卡住事件循环。
-- **最危险的写法是在 `async def` 里调阻塞函数**，如 `time.sleep()`、同步 `requests.get()`、同步文件大读写——它会霸占事件循环，所有请求一起卡。
-- **并发多个异步调用用 `asyncio.gather()`**：同时等多个工具/接口，总耗时约等于最慢的那个，而不是逐个相加。
-- **判断口诀**：要 `await` 别的库就 `async def`；只有同步阻塞调用就 `def`；两者都不沾（纯计算小逻辑）随便，`def` 更简单。
-- **CPU 密集计算 async 帮不上忙**：事件循环是单线程协作式，算得久照样堵；这类活要放线程池/进程池或后台任务。
-
-</details>
-
 有关路径操作函数的 `async def` 语法以及异步代码、并发和并行的一些背景知识。
 
 ### 赶时间吗？ { #in-a-hurry }
@@ -469,74 +454,6 @@ Starlette（和 **FastAPI**）是基于 [AnyIO](https://anyio.readthedocs.io/en/
 
 否则，你最好应该遵守的指导原则<a href="#in-a-hurry">赶时间吗？</a>。
 
-## 标注图
-
-<div class="code-annot" style="margin:0 0 18px"><div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:92px;flex:none;font-size:13.5px;color:var(--muted);text-align:right">await 等待</div><div style="flex:1;display:flex;gap:3px"><div style="flex:2;background:#2563eb;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">请求A 处理</div><div style="flex:3;background:#16a34a;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">A 等数据库 → 先处理请求B</div><div style="flex:2;background:#2563eb;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">A 继续</div></div></div>
-<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:92px;flex:none;font-size:13.5px;color:var(--muted);text-align:right">time.sleep</div><div style="flex:1;display:flex;gap:3px"><div style="flex:7;background:#dc2626;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">请求A sleep 5 秒，霸占事件循环</div></div></div>
-<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:92px;flex:none;font-size:13.5px;color:var(--muted);text-align:right">请求B</div><div style="flex:1;display:flex;gap:3px"><div style="flex:7;background:#71717a;color:#fff;border-radius:6px;padding:6px 4px;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden">排队等…进不来</div></div></div></div>
-
-## 一问一答
-
-**问**：`async def` 函数直接调用会立即执行函数体吗？
-
-<details><summary>看答案</summary>
-不会，只返回协程对象；不 await 就永远不跑，还会报 never awaited 警告。
-</details>
-
-**问**：在 `async def` 接口里写 `time.sleep(5)` 会怎样？
-
-<details><summary>看答案</summary>
-阻塞事件循环 5 秒，期间所有请求（包括 /health）都无响应；应改 `await asyncio.sleep(5)` 或把接口改普通 def。
-</details>
-
-**问**：接口里只有同步的数据库驱动调用，该用 def 还是 async def？
-
-<details><summary>看答案</summary>
-用普通 def，FastAPI 会把它放线程池，不堵事件循环。
-</details>
-
-**问**：两个工具各等 1 秒，串行 await 和 gather 分别要多久？gather 里一个失败会怎样？
-
-<details><summary>看答案</summary>
-串行约 2 秒，gather 约 1 秒（取最慢的）。一个失败默认立即抛异常、其余结果被丢弃；要收集全部成败用 return_exceptions=True。
-</details>
-
-**问**：async 接口里必须调一个同步工具函数，怎么办？
-
-<details><summary>看答案</summary>
-用 run_in_threadpool 把它丢进线程池再 await，别直接调，否则霸占事件循环。
-</details>
-
-**问**：agent-starter 现在的 /agent 为什么写普通 def 没问题？什么时候必须改 async def？
-
-<details><summary>看答案</summary>
-因为 mock_llm 和工具都是同步函数，普通 def 进线程池不堵事件循环；接真实 LLM 用 httpx 异步客户端、需要 await 时必须改 async def。
-</details>
-
-## 项目对照（agent-starter）
-
-运行 `examples/stage1/00_async.py`，它用 TestClient 自测并打印结果，核心片段就是上面第 4 段的图。
-
-`asyncio.create_task(coro)` 把协程包装成 Task 交给事件循环后台跑；`await task` 取结果。`gather` 本质是批量建 Task 并等全部完成。
-
-项目对照：
-
-- agent-starter 现在的 `/agent` 是普通 `def`，因为 mock_llm 和工具都是同步函数，这样写没问题。
-- 第 2 周接真实 LLM 时，httpx 异步客户端的调用要 `await`，那时 `/agent` 必须改成 `async def`。
-- 若某个工具是同步阻塞的（如本地计算器还好、同步读大文件不好），在 async 接口里要用 `run_in_threadpool` 包一层，别直接调。
-- ⭐ 项要求落进项目：学完本节后，对照 app.py 找到对应代码行，能讲清它为什么这样写、改错会怎样，才算过关。
-
-**问**：agent-starter 现在的 /agent 为什么写普通 def 没问题？什么时候必须改 async def？
-
-<details><summary>看答案</summary>
-因为 mock_llm 和工具都是同步函数，普通 def 进线程池不堵事件循环；接真实 LLM 用 httpx 异步客户端、需要 await 时必须改 async def。
-</details>
-
-## 动手任务
-
-1. 把示例里的 `asyncio.sleep` 换成 `time.sleep`，同时开两个请求看第二个是不是被堵住。
-2. 用 gather 并发两个 sleep，掐表对比串行总耗时。
-
 ## 总结
 
 一句话：**async 解决「等」，不解决「算」**。
@@ -545,10 +462,3 @@ Starlette（和 **FastAPI**）是基于 [AnyIO](https://anyio.readthedocs.io/en/
 - 只有同步阻塞调用 → 普通 `def`，进线程池。
 - async 里混同步库 → `run_in_threadpool` 包一层。
 - 多个异步调用同时等 → `gather`，总耗时取最慢的。
-
-## 本章自检
-
-- [ ] 能解释协程为什么调用了却不执行
-- [ ] 能说清 def 路径操作在线程池、async def 在事件循环
-- [ ] 能在 async 接口里正确并发两个调用并处理失败
-- [ ] 看到阻塞调用能判断该改 def、换异步库还是 run_in_threadpool
