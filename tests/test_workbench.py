@@ -437,6 +437,9 @@ def test_doc_links_are_green_with_external_icon() -> None:
     assert _DOC_CSS.count("--link:#34d399") == 2
     assert "article a{color:var(--link)}" in _DOC_CSS
     assert 'article a[target="_blank"]:not(.ext-link):not(:has(img))::after{content:"";' in _DOC_CSS
+    assert "width:.8em;height:.8em;margin-left:2px" in _DOC_CSS
+    assert "vertical-align:-.08em" in _DOC_CSS
+    assert ".ext-link svg{display:block;width:.8em;height:.8em}" in _DOC_CSS
     assert "M14 4h6v6" in _DOC_CSS
 
 
