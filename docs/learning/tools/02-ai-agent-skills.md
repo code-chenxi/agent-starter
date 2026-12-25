@@ -63,18 +63,16 @@ Test-Path .agents\skills\fastapi\SKILL.md
 ## 装完后的文件目录
 
 ```text
-ai-lab/
-├── .agents/
-│   └── skills/
-│       ├── fastapi/
-│       │   └── SKILL.md
-│       └── library-skills/
-├── .venv/
-├── pyproject.toml
-└── uv.lock
+ai-lab/                      # uv 管理的 Python 项目
+├── .agents/                 # AI 编程技能说明
+│   └── skills/              # 技能目录
+│       ├── fastapi/         # FastAPI 技能
+│       │   └── SKILL.md     # 技能说明文件
+│       └── library-skills/  # Library Skills 工具技能
+├── .venv/                   # 项目 Python 环境
+├── pyproject.toml           # 项目配置和依赖声明
+└── uv.lock                  # 依赖版本锁定文件
 ```
-
-`fastapi` 是 FastAPI 技能，`library-skills` 是 Library Skills 工具本身的技能说明；`.venv` 是 `uv sync` 建的虚拟环境，`pyproject.toml` 和 `uv.lock` 记录依赖。
 
 ## 结果判断速查
 
