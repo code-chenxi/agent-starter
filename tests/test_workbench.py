@@ -793,6 +793,16 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     ):
         assert node.page.endswith(page)
         assert not node.children
+        # Standalone titles use the stage-title font.
+        assert node.title_style
+    # Stage 3 renamed to clickable "部署" (00-index doc);
+    # 学习计划 + 01-08 together.
+    stage3 = next(n for n in tree if n.label == "部署")
+    assert stage3.page.endswith("stage3/00-index.html")
+    assert stage3.children[0].label == "学习计划"
+    assert len(stage3.children) == 9
+    assert stage3.children[1].page.endswith("01-versions.html")
+    assert stage3.children[-1].page.endswith("08-docker.html")
     # Other stages are flat: 学习计划 first, then numbered docs.
     stage0 = next(n for n in tree if n.label == "阶段 0 前置基础")
     assert stage0.children[0].label == "学习计划"
