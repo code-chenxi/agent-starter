@@ -2194,8 +2194,12 @@ overflow-x:auto;-webkit-overflow-scrolling:touch}
 .code-run,.code-copy{min-height:40px;padding:8px 14px;font-size:13.5px}
 .table-wrap{-webkit-overflow-scrolling:touch}
 article table{min-width:520px}
-.side-nav a,.side-nav summary{min-height:40px;display:flex;
-align-items:center}
+/* Touch height on nav rows only: the link inside a clickable
+   summary must not get it, or as a flex item it stretches to
+   40px with its text at the top while the arrow centers. */
+.side-nav .nav-children a,.side-nav>a,.side-nav summary{
+min-height:40px;display:flex;align-items:center}
+.side-nav summary a{min-height:0;align-self:center}
 .pager{grid-template-columns:1fr;gap:10px}
 .crumb{word-break:break-all}}
 
