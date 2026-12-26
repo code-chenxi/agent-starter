@@ -141,6 +141,18 @@ now on; the blog mirrors it in its own `docs/WORKFLOW.md`.
   obvious high-contrast colors. The top-right name is always
   「标注图」 — never the section heading (e.g. 「本节目标」) or the
   document title.
+- Multiline code blocks get an annotation diagram automatically
+  at render time (`app/workbench/code_annot.py`, mirrored by the
+  blog in `src/code-annot.js` — keep the two in sync). Judgement:
+  only multiline Python with at least two recognisable constructs
+  and at least one core construct (route, model class, dependency,
+  parameter marker, ...). Terminal output, JSON responses,
+  directory trees, pure import lists, trivial fragments, blocks
+  inside content tabs, and blocks already followed by a
+  hand-written diagram get none. Long blocks excerpt key lines
+  only (⋯ between gaps), at most five legend entries, each
+  explaining the actual fragment (path, method, parameters,
+  constraints, status code) — never generic filler.
 
 ### Quote blocks
 
