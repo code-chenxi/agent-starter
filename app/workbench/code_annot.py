@@ -412,8 +412,8 @@ def _analyze(code: str) -> list[_Point]:
 
         if re.match(r"raise\s+HTTPException", s):
             kw = _kwargs(s)
-            code = kw.get("status_code", "错误码")
-            explain = (f"主动中断请求并返回 {code} 错误，"
+            status = kw.get("status_code", "错误码")
+            explain = (f"主动中断请求并返回 {status} 错误，"
                        "`detail` 会出现在响应 JSON 里；"
                        "后面的代码不再执行")
             add("raise", 80, _balanced(s, s.index("HTTPException")),
