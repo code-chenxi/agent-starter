@@ -20,7 +20,7 @@ with open("a.txt", encoding="utf-8") as f:
 # 出了缩进块，文件自动关闭，报错也关
 ```
 
-## 原理：__enter__ 与 __exit__
+## 原理：`__enter__` 与 `__exit__`
 
 能进 with 的对象实现了两个特殊方法：`__enter__` 进入时调用，返回值赋给 as 后的变量；`__exit__` 退出时调用，负责清理，**无论正常结束还是抛异常都会执行**。`__exit__` 返回 True 表示吞掉异常，一般不这么干。
 
@@ -68,14 +68,14 @@ yield 是分界：之前是进入逻辑，yield 的值给 as 变量，之后是�
 
 ## 本章自检
 
-1. with 块里抛异常，__exit__ 还执行吗？异常会被吞吗？
+1. with 块里抛异常，`__exit__` 还执行吗？异常会被吞吗？
 2. as 后面的变量拿到的是什么？
 3. @contextmanager 里为什么要 try/finally 包 yield？
 
 <details><summary>答案</summary>
 
-1. 执行；默认不吞，__exit__ 返回 True 才吞。
-2. __enter__ 的返回值（生成器版是 yield 的值）。
+1. 执行；默认不吞，`__exit__` 返回 True 才吞。
+2. `__enter__` 的返回值（生成器版是 yield 的值）。
 3. 保证块内报错时清理代码也执行。
 
 </details>

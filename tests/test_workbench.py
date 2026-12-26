@@ -1720,3 +1720,216 @@ def test_url_label_link_has_no_nested_anchor_or_front_icon() -> None:
         "background:color-mix(in srgb,var(--accent) 10%,var(--bg))"
     ) in _DOC_CSS
     assert "border-left:3px solid var(--quote-bg)" not in _DOC_CSS
+
+
+def test_bold_italic_nesting_renders_without_stray_stars() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _Renderer
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    cases = {
+        # bold wrapping single-* italic, closing stars adjacent
+        "在**很多*路径操作***里": "在<strong>很多<em>路径操作</em></strong>里",
+        "放在**每个*路径操作*的详细信息**中": (
+            "放在<strong>每个<em>路径操作</em>的详细信息</strong>中"
+        ),
+        # italic immediately followed by bold (CJK neighbours)
+        "为所有*表模型***创建表**。": "为所有<em>表模型</em><strong>创建表</strong>。",
+        "和*路径操作***名称**（函数名）": (
+            "和<em>路径操作</em><strong>名称</strong>（函数名）"
+        ),
+        # triple-star bold+italic
+        "***重新启动***": "<strong><em>重新启动</em></strong>",
+        # plain emphasis and a lone star stay intact
+        "普通**加粗**和*斜体*": "普通<strong>加粗</strong>和<em>斜体</em>",
+        "带凭证不能用 *，源写白名单": "带凭证不能用 *，源写白名单",
+        # bare **kwargs must not pair with a later bold opener
+        "**kwargs。框架代码里 **kwargs 常见": "**kwargs。框架代码里 **kwargs 常见",
+    }
+    for source, expected in cases.items():
+        assert renderer.inline(source) == expected, source
+    # The audited source lines render clean in their real docs.
+    for rel, fragment in (
+        (
+            "docs/learning/stages/stage1/28-dependencies.md",
+            "<strong>很多<em>路径操作</em></strong>",
+        ),
+        (
+            "docs/learning/stages/stage1/41-sql-databases.md",
+            "<em>表模型</em><strong>创建表</strong>",
+        ),
+        (
+            "docs/learning/stages/stage2/31-generate-clients.md",
+            "<em>路径操作</em><strong>名称</strong>",
+        ),
+        (
+            "docs/learning/stages/stage1/11-schema-extra-example.md",
+            "<strong>每个<em>路径操作</em>的详细信息</strong>",
+        ),
+        (
+            "docs/learning/stages/stage3/07-server-workers.md",
+            "<strong><em>重新启动</em></strong>",
+        ),
+    ):
+        body = _Renderer(Path(rel)).render(
+            Path(rel).read_text(encoding="utf-8")
+        )
+        assert fragment in body, rel
+
+
+def test_pymdownx_tip_and_tab_blocks_render() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _Renderer
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    tip = renderer.render(
+        "/// tip | 提示\n\n尽可能使用 `Annotated` 版本。\n\n///\n"
+    )
+    assert tip == (
+        "<blockquote><p><strong>提示</strong></p>\n"
+        "<p>尽可能使用 <code>Annotated</code> 版本。</p></blockquote>"
+    )
+    tabs = renderer.render(
+        "//// tab | `fastapi`\n\n如果您使用 `fastapi` 命令：\n\n"
+        "```console\n$ fastapi run --workers 4\n```\n\n////\n\n"
+        "//// tab | `uvicorn`\n\n"
+        "```console\n$ uv run uvicorn main:app --workers 4\n```\n\n////\n"
+    )
+    assert tabs.count("data-content-tabs") == 1
+    assert ">fastapi</button>" in tabs and ">uvicorn</button>" in tabs
+    assert tabs.count('class="content-tab-panel') == 2
+    assert "////" not in tabs
+    # Console blocks inside tabs stay verbatim: no ps/bash switcher
+    # collapsing the fastapi/uvicorn alternatives into one another.
+    assert 'class="term-tabs"' not in tabs
+    assert "$ fastapi run --workers 4" in tabs
+    assert "$ uv run uvicorn main:app --workers 4" in tabs
+    # Real docs: 6 tips in stage1/29, 1 in stage1/30, tab groups in
+    # stage2/27, stage2/31 and stage3/07, none leaking raw markers.
+    for rel, tips, groups in (
+        ("docs/learning/stages/stage1/29-dependencies-classes-as-dependencies.md", 6, 0),
+        ("docs/learning/stages/stage1/30-dependencies-sub-dependencies.md", 1, 0),
+        ("docs/learning/stages/stage2/27-settings.md", 0, 1),
+        ("docs/learning/stages/stage2/31-generate-clients.md", 0, 1),
+        ("docs/learning/stages/stage3/07-server-workers.md", 0, 1),
+    ):
+        body = _Renderer(Path(rel)).render(
+            Path(rel).read_text(encoding="utf-8")
+        )
+        assert body.count("<p><strong>提示</strong></p>") >= tips, rel
+        assert body.count("data-content-tabs") >= groups, rel
+        assert "/// tip" not in body and "//// tab" not in body, rel
+
+
+def test_table_escaped_pipe_and_raw_html_cells() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _Renderer
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    table = renderer.render(
+        "| 类型 | 说明 |\n|---|---|\n"
+        "| `int \\| str` | 联合类型 |\n"
+        "| `str \\| None` | 可空 |\n"
+    )
+    assert "<td><code>int | str</code></td>" in table
+    assert "<td><code>str | None</code></td>" in table
+    assert "\\" not in table and "`" not in table
+    # Metadata cells nest <small>/<details>/<table>; whitelisted tags
+    # pass through with attributes stripped, everything else escapes.
+    meta = renderer.render(
+        Path("docs/learning/stages/stage1/46-metadata.md").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert "<small>自 OpenAPI 3.1.0" in meta
+    assert "<details><summary><code>contact</code> 字段</summary>" in meta
+    assert "<table><thead><tr><th>参数</th>" in meta
+    assert "<strong>必须</strong>" in meta
+    assert "&lt;small" not in meta and "&lt;details" not in meta
+    assert "&lt;table" not in meta and "&lt;code" not in meta
+    assert renderer.inline('<small onclick="x">hi</small>') == (
+        "<small>hi</small>"
+    )
+    assert "&lt;script&gt;" in renderer.inline("<script>alert(1)</script>")
+
+
+def test_rendered_docs_have_no_markdown_residue() -> None:
+    """Every docs/**/*.md renders without leaked Markdown markers.
+
+    Code/pre/script/style, annotation cards (their legends quote
+    code verbatim, e.g. **kwargs) and mermaid diagrams are excluded;
+    what remains is prose, where **, /// tip, //// tab, === ",
+    { #attr }, backticks and escaped whitelisted tags are leaks.
+    """
+    from html.parser import HTMLParser
+    from pathlib import Path
+
+    from app.workbench.docs_render import _Renderer
+
+    class Prose(HTMLParser):
+        skip = {"pre", "code", "script", "style"}
+
+        def __init__(self) -> None:
+            super().__init__(convert_charrefs=False)
+            self.out: list[str] = []
+            self.depth = 0
+            self.annot = 0
+
+        def handle_starttag(self, tag, attrs):
+            cls = dict(attrs).get("class", "") or ""
+            if self.annot:
+                if tag == "div":
+                    self.annot += 1
+                return
+            if any(
+                mark in cls
+                for mark in (
+                    "annot-card", "annot-fold", "code-annot",
+                    "project-tree", "mermaid",
+                )
+            ):
+                self.annot = 1
+                return
+            if tag in self.skip:
+                self.depth += 1
+
+        def handle_endtag(self, tag):
+            if self.annot:
+                if tag in ("div", "details"):
+                    self.annot -= 1
+                return
+            if tag in self.skip and self.depth:
+                self.depth -= 1
+
+        def handle_data(self, data):
+            if not self.depth and not self.annot:
+                self.out.append(data)
+
+        def handle_entityref(self, name):
+            if not self.depth and not self.annot:
+                self.out.append(f"&{name};")
+
+    markers = (
+        "**", "/// tip", "//// tab", '=== "', "{ #", "`",
+        "&lt;small", "&lt;details", "&lt;table", "&lt;code",
+        "&lt;strong", "&lt;kbd", "\\*",
+    )
+    docs = sorted(
+        p
+        for p in Path("docs").rglob("*.md")
+        if "workbench" not in p.parts
+    )
+    assert len(docs) == 184
+    leaks = []
+    for path in docs:
+        body = _Renderer(path).render(path.read_text(encoding="utf-8"))
+        prose = Prose()
+        prose.feed(body)
+        text = "".join(prose.out)
+        for marker in markers:
+            if marker in text:
+                leaks.append(f"{path}: {marker!r}")
+    assert leaks == []

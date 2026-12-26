@@ -33,7 +33,7 @@
 
 导入 `TestClient`。
 
-通过传入你的**FastAPI**应用创建一个 `TestClient` 。
+通过传入你的**FastAPI**应用创建一个 `TestClient`。
 
 创建名字以 `test_` 开头的函数（这是标准的 `pytest` 约定）。
 
@@ -80,7 +80,7 @@ def test_read_main():
 > **提示：提示**
 >
 >
-> 除了发送请求之外，如果你还想测试时在FastAPI应用中调用 `async` 函数（例如异步数据库函数）， 可以在高级教程中看下[异步测试](https://fastapi.tiangolo.com/zh/tutorial/.advanced/async-tests/)。
+> 除了发送请求之外，如果你还想测试时在FastAPI应用中调用 `async` 函数（例如异步数据库函数），可以在高级教程中看下[异步测试](https://fastapi.tiangolo.com/zh/tutorial/.advanced/async-tests/)。
 >
 
 ## 分离测试 { #separating-tests }
@@ -91,7 +91,7 @@ def test_read_main():
 
 ### **FastAPI** app 文件 { #fastapi-app-file }
 
-假设你有一个像[更大的应用](https://fastapi.tiangolo.com/zh/tutorial/bigger-applications/)中所描述的文件结构:
+假设你有一个像[更大的应用](https://fastapi.tiangolo.com/zh/tutorial/bigger-applications/)中所描述的文件结构：
 
 ```
 .
@@ -114,7 +114,7 @@ async def read_main():
 
 ### 测试文件 { #testing-file }
 
-然后你会有一个包含测试的文件 `test_main.py` 。它可以位于同一个 Python 包中（一样是目录，但有个 `__init__.py` 文件）：
+然后你会有一个包含测试的文件 `test_main.py`。它可以位于同一个 Python 包中（一样是目录，但有个 `__init__.py` 文件）：
 
 ``` hl_lines="5"
 .
@@ -288,7 +288,7 @@ def test_create_existing_item():
 >
 > 注意 `TestClient` 接收可以被转化为JSON的数据，而不是Pydantic模型。
 >
-> 如果你在测试中有一个Pydantic模型，并且你想在测试时发送它的数据给应用，你可以使用在[JSON 兼容编码器](https://fastapi.tiangolo.com/zh/tutorial/encoder/)介绍的`jsonable_encoder` 。
+> 如果你在测试中有一个Pydantic模型，并且你想在测试时发送它的数据给应用，你可以使用在[JSON 兼容编码器](https://fastapi.tiangolo.com/zh/tutorial/encoder/)介绍的`jsonable_encoder`。
 >
 
 ## 运行起来 { #run-it }

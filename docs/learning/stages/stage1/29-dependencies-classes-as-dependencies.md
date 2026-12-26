@@ -7,7 +7,7 @@
 ## 本节目标
 
 - 能说清依赖项的关键是可调用对象，函数和类都可以作依赖。
-- 会用类本身作依赖，在 __init__ 里声明一组参数。
+- 会用类本身作依赖，在 `__init__` 里声明一组参数。
 - 会把一组参数打包成有属性、有类型提示的对象注入接口，替代 dict。
 - 会用 Annotated[类, Depends()] 简写类依赖。
 
@@ -15,7 +15,7 @@
 
 ## 来自前一个例子的`dict` { #a-dict-from-the-previous-example }
 
-在前面的例子中, 我们从依赖项 ("可依赖对象") 中返回了一个 `dict`:
+在前面的例子中，我们从依赖项 ("可依赖对象") 中返回了一个 `dict`:
 
 ```python
 from typing import Annotated
@@ -70,7 +70,7 @@ something(some_argument, some_keyword_argument="foo")
 
 你可能会注意到，要创建一个 Python 类的实例，你可以使用相同的语法。
 
-举个例子:
+举个例子：
 
 ```Python
 class Cat:
@@ -80,9 +80,9 @@ class Cat:
 fluffy = Cat(name="Mr Fluffy")
 ```
 
-在这个例子中, `fluffy` 是一个 `Cat` 类的实例。
+在这个例子中，`fluffy` 是一个 `Cat` 类的实例。
 
-为了创建 `fluffy`，你调用了 `Cat` 。
+为了创建 `fluffy`，你调用了 `Cat`。
 
 所以，Python 类也是 **可调用对象**。
 
@@ -244,7 +244,7 @@ FastAPI 将从依赖项中提取声明的参数，这才是 FastAPI 实际调用
 
 ---
 
-在本例中，第一个 `CommonQueryParams` ：
+在本例中，第一个 `CommonQueryParams`：
 
 **Python**
 
@@ -266,7 +266,7 @@ commons: CommonQueryParams ...
 
 ...对于 **FastAPI** 没有任何特殊的意义。FastAPI 不会使用它进行数据转换、验证等 (因为对于这，它使用 `Depends(CommonQueryParams)`)。
 
-你实际上可以只这样编写:
+你实际上可以只这样编写：
 
 **Python**
 
@@ -286,7 +286,7 @@ commons: Annotated[Any, Depends(CommonQueryParams)]
 commons = Depends(CommonQueryParams)
 ```
 
-...就像:
+...就像：
 
 ```python
 from typing import Annotated, Any
@@ -313,7 +313,7 @@ async def read_items(commons: Annotated[Any, Depends(CommonQueryParams)]):
     return response
 ```
 
-但是声明类型是被鼓励的，因为那样你的编辑器就会知道将传递什么作为参数 `commons` ，然后它可以帮助你完成代码，类型检查，等等：
+但是声明类型是被鼓励的，因为那样你的编辑器就会知道将传递什么作为参数 `commons`，然后它可以帮助你完成代码，类型检查，等等：
 
 ![编辑器：commons.skip 的类型提示](assets/29-dependencies-classes-as-dependencies-official-image02.png)
 
@@ -363,7 +363,7 @@ commons: Annotated[CommonQueryParams, Depends(CommonQueryParams)]
 commons: CommonQueryParams = Depends(CommonQueryParams)
 ```
 
-...而是这样写:
+...而是这样写：
 
 **Python**
 
@@ -424,4 +424,4 @@ async def read_items(commons: Annotated[CommonQueryParams, Depends()]):
 
 ## 总结
 
-一句话：**类本身或可调用实例都能作依赖**。__init__ 固定配置、__call__ 处理请求，状态作用域要想清楚。
+一句话：**类本身或可调用实例都能作依赖**。`__init__` 固定配置、`__call__` 处理请求，状态作用域要想清楚。
