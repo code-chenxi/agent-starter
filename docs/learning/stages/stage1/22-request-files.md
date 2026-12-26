@@ -187,7 +187,7 @@ HTML 表单（`<form></form>`）向服务器发送数据的方式通常会对数
 
 ## 可选文件上传 { #optional-file-upload }
 
-你可以通过使用标准类型注解并将 `None` 作为默认值的方式将一个文件参数设为可选:
+你可以通过使用标准类型注解并将 `None` 作为默认值的方式将一个文件参数设为可选：
 
 ```python
 from typing import Annotated
@@ -213,7 +213,7 @@ async def create_upload_file(file: UploadFile | None = None):
 
 ## 带有额外元数据的 `UploadFile` { #uploadfile-with-additional-metadata }
 
-你也可以将 `File()` 与 `UploadFile` 一起使用，例如，设置额外的元数据:
+你也可以将 `File()` 与 `UploadFile` 一起使用，例如，设置额外的元数据：
 
 ```python
 from typing import Annotated

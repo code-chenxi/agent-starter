@@ -41,7 +41,7 @@ async def read_users():
     return [{"username": "Rick"}, {"username": "Morty"}]
 ```
 
-[将 `dependencies` 添加到*路径操作装饰器*](https://fastapi.tiangolo.com/zh/tutorial/dependencies-in-path-operation-decorators/) 一章的思路均适用于全局依赖项， 在本例中，这些依赖项可以用于应用中的所有*路径操作*。
+[将 `dependencies` 添加到*路径操作装饰器*](https://fastapi.tiangolo.com/zh/tutorial/dependencies-in-path-operation-decorators/) 一章的思路均适用于全局依赖项，在本例中，这些依赖项可以用于应用中的所有*路径操作*。
 
 ## 为一组路径操作定义依赖项 { #dependencies-for-groups-of-path-operations }
 

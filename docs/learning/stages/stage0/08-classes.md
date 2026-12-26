@@ -75,7 +75,7 @@ Pydantic BaseModel、FastAPI 请求模型都是类，你写的 `class AgentReque
 ## 本章自检
 
 1. self 是什么？为什么方法定义要写、调用不用传？
-2. 子类构造为什么先调 super().__init__？
+2. 子类构造为什么先调 `super().__init__`？
 3. 类属性被某实例赋值后，其他实例受影响吗？
 4. Python 的私有和 Java 有什么不同？
 
