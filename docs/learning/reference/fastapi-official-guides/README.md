@@ -4,4 +4,4 @@
 
 目录：`tutorial/` 教程、`advanced/` 高级主题、`deployment/` 部署、`python-types/` 类型注解、`features/` 特性、`about/` 关于、`how-to/` 操作指南、`resources/` 资源、`home/` 首页、`assets/` 配图资源。
 
-来源：FastAPI 官方文档 https://fastapi.tiangolo.com ，版权归原作者所有，此处仅作个人学习存档。
+来源：FastAPI 官方文档 https://fastapi.tiangolo.com，版权归原作者所有，此处仅作个人学习存档。
