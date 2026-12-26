@@ -27,6 +27,8 @@ import subprocess
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote, unquote
 
+from app.workbench.code_annot import auto_annot_html
+
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _DOCS_ROOT = _REPO_ROOT / "docs"
 _OUT_ROOT = _DOCS_ROOT / "workbench" / "docs"
@@ -950,6 +952,21 @@ class _Renderer:
                         + inner
                         + f"</code></pre>{run_out}</div>"
                     )
+                    # Auto annotation diagram below multiline code
+                    # blocks that teach something (code_annot judges
+                    # necessity); skip inside content tabs (each tab
+                    # is an alternative) and when a hand-written
+                    # diagram already follows the block.
+                    if not in_tab:
+                        nxt = next(
+                            (ln.strip() for ln in lines[i:]
+                             if ln.strip()), "")
+                        if not nxt.startswith(
+                                '<div class="code-annot"'):
+                            annot = auto_annot_html(code, lang)
+                            if annot:
+                                blocks.append(
+                                    self._annot_card(annot))
                 continue
             heading = re.match(r"^(#{1,6})\s+(.+?)\s*#*\s*$", line)
             if heading:
