@@ -118,7 +118,7 @@ async def read_query(
 > **注意：注意**
 >
 >
-> 注意，这里在*路径操作函数*中只声明了一个依赖项，即 `query_or_cookie_extractor` 。
+> 注意，这里在*路径操作函数*中只声明了一个依赖项，即 `query_or_cookie_extractor`。
 >
 > 但 **FastAPI** 必须先处理 `query_extractor`，以便在调用 `query_or_cookie_extractor` 时使用 `query_extractor` 返回的结果。
 >

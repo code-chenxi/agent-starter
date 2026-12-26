@@ -23,7 +23,7 @@
 
 ## HTTPX { #httpx }
 
-即使您的 **FastAPI** 应用程序使用普通的 `def` 函数而不是 `async def` ，它本质上仍是一个 `async` 异步应用程序。
+即使您的 **FastAPI** 应用程序使用普通的 `def` 函数而不是 `async def`，它本质上仍是一个 `async` 异步应用程序。
 
 `TestClient` 在内部通过一些“魔法”操作，使得您可以在普通的 `def` 测试函数中调用异步的 FastAPI 应用程序，并使用标准的 pytest。但当我们在异步函数中使用它时，这种“魔法”就不再生效了。由于测试以异步方式运行，我们无法在测试函数中继续使用 `TestClient`。
 
@@ -41,7 +41,7 @@
 │   └── test_main.py
 ```
 
-文件 `main.py` 将包含:
+文件 `main.py` 将包含：
 
 ```python
 from fastapi import FastAPI
@@ -106,9 +106,9 @@ async def test_root():
 > **提示：提示**
 >
 >
-> 请注意，测试函数现在用的是 `async def`，而不是像以前使用 `TestClient` 时那样只是 `def` 。
+> 请注意，测试函数现在用的是 `async def`，而不是像以前使用 `TestClient` 时那样只是 `def`。
 
-我们现在可以使用应用程序创建一个 `AsyncClient` ，并使用 `await` 向其发送异步请求。
+我们现在可以使用应用程序创建一个 `AsyncClient`，并使用 `await` 向其发送异步请求。
 
 ```python
 import pytest

@@ -24,12 +24,12 @@
 > **提示：提示**
 >
 >
-> 此技术同样适用于 `Query` 、 `Cookie` 和 `Header` 。😎
+> 此技术同样适用于 `Query`、 `Cookie` 和 `Header`。😎
 >
 
 ## 带有 Pydantic 模型的 Cookie { #cookies-with-a-pydantic-model }
 
-在 **Pydantic** 模型中声明所需的 **cookie** 参数，然后将参数声明为 `Cookie` ：
+在 **Pydantic** 模型中声明所需的 **cookie** 参数，然后将参数声明为 `Cookie`：
 
 ```python
 from typing import Annotated
