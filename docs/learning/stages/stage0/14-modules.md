@@ -21,7 +21,7 @@ from pathlib import Path
 
 查找顺序：当前脚本目录 → 环境变量 PYTHONPATH → 标准库 → site-packages（pip 装的）。**同名遮蔽**是经典坑：自己文件叫 json.py，`import json` 就拿到自己的，标准库被挡住。文件名避开标准库名。
 
-## __name__ 与入口
+## `__name__` 与入口
 
 ```python
 def main():
@@ -48,7 +48,7 @@ agent-starter 的 app 包按职责拆模块：main 入口、tools 工具、model
 ## 本章自检
 
 1. 模块顶层代码什么时候执行、执行几次？
-2. 为什么演示代码放 __name__ 判断里？
+2. 为什么演示代码放 `__name__` 判断里？
 3. 包内文件为什么不能直接运行？正确方式？
 4. import * 为什么不用？
 

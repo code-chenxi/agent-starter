@@ -11,7 +11,9 @@ actually uses: headings with anchors, paragraphs, nested lists,
 task checkboxes, tables, fenced code, blockquotes, horizontal
 rules, ``<details>`` self-check blocks, Material-style content
 tabs (``=== "title"`` with a four-space indented body, consecutive
-tabs form one group), and inline code / bold /
+tabs form one group; pymdownx ``//// tab | title`` blocks and
+``/// tip | 提示`` admonitions render the same way), and inline
+code / bold /
 italic / links / images.  Relative links to other docs are
 rewritten to the in-site page; relative images are copied next to
 the generated pages.
@@ -408,8 +410,14 @@ _INLINE_RE = re.compile(
     r"(`+)(.+?)\1"  # code span
     r"|!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)"  # image
     r"|\[([^\]]+)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)"  # link
-    r"|\*\*([^*]+)\*\*"  # bold
-    r"|(?<!\w)\*([^\*\n]+)\*(?!\w)"  # italic
+    # bold+italic ***x***; bold may wrap single-* italic
+    # (**每个*路径操作*的详细信息**, **很多*路径操作***), so the
+    # closing ** must not be followed by a third star.
+    r"|\*\*\*(.+?)\*\*\*"
+    r"|\*\*(?!\s)(.+?)(?<!\s)\*\*(?!\*)"  # bold
+    # italic: CJK neighbours are \w, so no word-boundary guards;
+    # *表模型***创建表** closes right before the bold opener.
+    r"|\*(?!\s)([^*\n]+?)(?<!\s)\*"  # italic
     r"|~~([^~]+)~~"  # strike
 )
 
@@ -659,8 +667,18 @@ class _Renderer:
             r"|(`+)(.+?)\4"  # code span
             r"|!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)"  # image
             r"|\[([^\]]+)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)"  # link
-            r"|\*\*([^*]+)\*\*"  # bold
-            r"|(?<!\w)\*([^*\n]+)\*(?!\w)"  # italic
+            # bold+italic ***x*** first; bold may wrap single-*
+            # italic (**每个*路径操作*的详细信息**,
+            # **很多*路径操作***), so its closing ** must not be
+            # followed by a third star.  Inner-edge spaces are not
+            # emphasis (** kwargs ** stays literal), which also
+            # keeps bare **kwargs from pairing with a later bold.
+            r"|\*\*\*(.+?)\*\*\*"
+            r"|\*\*(?!\s)(.+?)(?<!\s)\*\*(?!\*)"  # bold
+            # italic: CJK neighbours are \w, so no word-boundary
+            # guards; *表模型***创建表** and *路径操作***名称**
+            # close right before the bold opener.
+            r"|\*(?!\s)([^*\n]+?)(?<!\s)\*"  # italic
             r"|~~([^~]+)~~"  # strike
             r"|[（(](https?://[^）)\s]+)[）)]"  # parenthesized bare URL
             # bare URL (e.g. 官方链接：https://...) -- clickable,
@@ -671,6 +689,17 @@ class _Renderer:
             # official <dfn>/<abbr title="...">term</...> -- tooltip
             # term; inner may carry *emphasis* / **bold** / <code>
             r'|<(dfn|abbr)\s+title="([^"]*)">(.+?)</(?:dfn|abbr)>'
+            # raw anchor from the official docs
+            # (<a href="#in-a-hurry">赶时间吗？</a>) and <https://…>
+            # autolinks; href is resolved/escaped on output.
+            r'|<a\s+href="([^"]*)">'
+            r"|</a>"
+            r"|<(https?://[^>\s]+)>"
+            # whitelisted raw HTML inside prose / table cells
+            # (metadata docs nest <details><table> in a cell);
+            # attributes are stripped on output, so no injection.
+            r"|<(/?)(small|details|summary|table|thead|tbody|tr"
+            r"|th|td|code|strong|em|br|kbd)(?:\s[^>]*)?(/?)>"
         )
         for match in pattern.finditer(text):
             out.append(_escape_text(text[pos:match.start()]))
@@ -745,13 +774,18 @@ class _Renderer:
                 ) else ""
                 out.append(f'<a href="{href}"{ext}>{label}</a>')
             elif match.group(10) is not None:
-                out.append(f"<strong>{self.inline(match.group(10))}</strong>")
+                out.append(
+                    f"<strong><em>{self.inline(match.group(10))}"
+                    "</em></strong>"
+                )
             elif match.group(11) is not None:
-                out.append(f"<em>{self.inline(match.group(11))}</em>")
+                out.append(f"<strong>{self.inline(match.group(11))}</strong>")
             elif match.group(12) is not None:
-                out.append(f"<del>{self.inline(match.group(12))}</del>")
+                out.append(f"<em>{self.inline(match.group(12))}</em>")
             elif match.group(13) is not None:
-                url = html.escape(match.group(13), quote=True)
+                out.append(f"<del>{self.inline(match.group(13))}</del>")
+            elif match.group(14) is not None:
+                url = html.escape(match.group(14), quote=True)
                 out.append(
                     f'<a class="ext-link" href="{url}" target="_blank" '
                     f'rel="noreferrer" title="{url}" '
@@ -764,33 +798,157 @@ class _Renderer:
                     '<path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'
                     "</svg></a>"
                 )
-            elif match.group(14) is not None:
-                url = html.escape(match.group(14), quote=True)
+            elif match.group(15) is not None:
+                url = html.escape(match.group(15), quote=True)
                 out.append(
                     f'<a href="{url}" target="_blank" '
                     f'rel="noreferrer">{url}</a>'
                 )
-            elif match.group(15) is not None:
+            elif match.group(16) is not None:
                 # data-tip + CSS tooltip (no title attr, so the
                 # browser's native tooltip does not double up)
-                tip = html.escape(match.group(16), quote=True)
+                tip = html.escape(match.group(17), quote=True)
                 inner = re.sub(
-                    r"<code>(.*?)</code>", r"`\1`", match.group(17)
+                    r"<code>(.*?)</code>", r"`\1`", match.group(18)
                 )
                 inner = re.sub(
                     r"</?(?:strong|b)>", "**", inner
                 )
-                tag = match.group(15)
+                tag = match.group(16)
                 out.append(
                     f'<{tag} class="dfn-tip" tabindex="0" '
                     f'data-tip="{tip}">{self.inline(inner)}</{tag}>'
                 )
+            elif match.group(19) is not None:
+                href = html.escape(
+                    self.resolve(match.group(19)), quote=True
+                )
+                out.append(f'<a href="{href}">')
+            elif match.group(0) == "</a>":
+                out.append("</a>")
+            elif match.group(20) is not None:
+                url = html.escape(match.group(20), quote=True)
+                out.append(
+                    f'<a href="{url}" target="_blank" '
+                    f'rel="noreferrer">{url}</a>'
+                )
+            elif match.group(22) is not None:
+                # Whitelisted raw tag, attributes stripped.
+                tag = match.group(22)
+                if tag == "br":
+                    out.append("<br>")
+                elif match.group(21):
+                    out.append(f"</{tag}>")
+                else:
+                    out.append(f"<{tag}>")
             pos = match.end()
         out.append(_escape_text(text[pos:]))
         return "".join(out)
 
     # -- blocks ---------------------------------------------------------
     _TAB_RE = re.compile(r'^(\s*)=== "([^"]+)"\s*$')
+    # pymdownx blocks leaking from the official docs:
+    #   /// tip | 提示 ... ///        admonition
+    #   //// tab | 标题 ... ////      content tab (consecutive
+    #                                 blocks form one group)
+    _ADMON_RE = re.compile(
+        r"^///\s+(tip|note|info|warning|danger|caution)"
+        r"\s*(?:\|\s*(.*))?$"
+    )
+    _PYTAB_RE = re.compile(r"^////\s+tab\s*\|\s*(.+?)\s*$")
+    _ADMON_TITLES = {
+        "tip": "提示", "note": "提示", "info": "提示",
+        "warning": "注意", "danger": "危险", "caution": "注意",
+    }
+
+    def _tabs_html(self, tabs: list[tuple[str, str]]) -> str:
+        self._tab_seq += 1
+        group = self._tab_seq
+        buttons = []
+        panels = []
+        for idx, (title, body) in enumerate(tabs):
+            active = idx == 0
+            buttons.append(
+                f'<button type="button" class="content-tab'
+                f'{" active" if active else ""}" role="tab" '
+                f'id="content-tab-{group}-{idx}" '
+                f'aria-selected="{"true" if active else "false"}" '
+                f'aria-controls="content-panel-{group}-{idx}" '
+                f'data-tab-index="{idx}">{html.escape(title)}</button>'
+            )
+            panels.append(
+                f'<div class="content-tab-panel'
+                f'{" active" if active else ""}" role="tabpanel" '
+                f'id="content-panel-{group}-{idx}" '
+                f'aria-labelledby="content-tab-{group}-{idx}"'
+                f'{" hidden" if not active else ""}>'
+                # in_tab keeps console blocks verbatim: a Bash /
+                # PowerShell (or fastapi / uvicorn) tab pair must
+                # not collapse into the ps/bash shell switcher.
+                f"{self.render(body, in_tab=True)}</div>"
+            )
+        return (
+            '<div class="content-tabs" data-content-tabs>'
+            '<div class="content-tab-bar" role="tablist">'
+            + "".join(buttons)
+            + "</div>"
+            + "".join(panels)
+            + "</div>"
+        )
+
+    def _collect_until(
+        self, lines: list[str], i: int, closer: str
+    ) -> tuple[list[str], int]:
+        """Body lines until a lone ``closer`` line (fence-aware)."""
+        body: list[str] = []
+        in_fence = False
+        while i < len(lines):
+            cur = lines[i]
+            if cur.strip().startswith("```"):
+                in_fence = not in_fence
+            elif not in_fence and cur.strip() == closer:
+                return body, i + 1
+            body.append(cur)
+            i += 1
+        return body, i
+
+    def _render_admonition(
+        self, lines: list[str], i: int, in_tab: bool
+    ) -> tuple[str, int]:
+        header = self._ADMON_RE.match(lines[i].strip())
+        kind = header.group(1)
+        title = (header.group(2) or "").strip() or self._ADMON_TITLES[kind]
+        body, i = self._collect_until(lines, i + 1, "///")
+        inner = self.render(
+            f"**{title}**\n\n" + "\n".join(body), in_tab=in_tab
+        )
+        cls = (
+            ' class="quote-warn"'
+            if kind in ("warning", "danger", "caution")
+            else ""
+        )
+        return f"<blockquote{cls}>{inner}</blockquote>", i
+
+    def _render_pymdownx_tabs(
+        self, lines: list[str], i: int
+    ) -> tuple[str, int]:
+        tabs: list[tuple[str, str]] = []
+        while i < len(lines):
+            header = self._PYTAB_RE.match(lines[i].strip())
+            if not header:
+                break
+            # Titles may be code-formatted: //// tab | `fastapi`
+            title = header.group(1).strip().strip("`")
+            body, i = self._collect_until(lines, i + 1, "////")
+            tabs.append((title, "\n".join(body)))
+            j = i
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            if j < len(lines) and self._PYTAB_RE.match(lines[j].strip()):
+                i = j
+            else:
+                break
+        return self._tabs_html(tabs), i
 
     def _render_content_tabs(
         self, lines: list[str], i: int, in_tab: bool
@@ -836,37 +994,7 @@ class _Renderer:
                 i = j
             else:
                 break
-        self._tab_seq += 1
-        group = self._tab_seq
-        buttons = []
-        panels = []
-        for idx, (title, body) in enumerate(tabs):
-            active = idx == 0
-            buttons.append(
-                f'<button type="button" class="content-tab'
-                f'{" active" if active else ""}" role="tab" '
-                f'id="content-tab-{group}-{idx}" '
-                f'aria-selected="{"true" if active else "false"}" '
-                f'aria-controls="content-panel-{group}-{idx}" '
-                f'data-tab-index="{idx}">{html.escape(title)}</button>'
-            )
-            panels.append(
-                f'<div class="content-tab-panel'
-                f'{" active" if active else ""}" role="tabpanel" '
-                f'id="content-panel-{group}-{idx}" '
-                f'aria-labelledby="content-tab-{group}-{idx}"'
-                f'{" hidden" if not active else ""}>'
-                f"{self.render(body, in_tab=True)}</div>"
-            )
-        return (
-            '<div class="content-tabs" data-content-tabs>'
-            '<div class="content-tab-bar" role="tablist">'
-            + "".join(buttons)
-            + "</div>"
-            + "".join(panels)
-            + "</div>",
-            i,
-        )
+        return self._tabs_html(tabs), i
 
     def render(self, text: str, in_tab: bool = False) -> str:
         # Official admonitions arrive as **提示：提示**; keep one label.
@@ -890,6 +1018,16 @@ class _Renderer:
                     lines, i, in_tab
                 )
                 blocks.append(tabs_html)
+                continue
+            if self._PYTAB_RE.match(stripped):
+                tabs_html, i = self._render_pymdownx_tabs(lines, i)
+                blocks.append(tabs_html)
+                continue
+            if self._ADMON_RE.match(stripped):
+                admon_html, i = self._render_admonition(
+                    lines, i, in_tab
+                )
+                blocks.append(admon_html)
                 continue
             fence = re.match(r"^```\s*([A-Za-z][\w-]*)?.*$", stripped)
             if fence:
@@ -1024,6 +1162,10 @@ class _Renderer:
                 blocks.append(stripped)
                 i += 1
                 continue
+            if re.fullmatch(r"<!--.*-->", stripped):
+                # Formatter directives (<!-- fmt:off -->) are not prose.
+                i += 1
+                continue
             if re.fullmatch(
                 r'<div class="(?:termy|screenshot)">|</div>', stripped
             ):
@@ -1083,6 +1225,8 @@ class _Renderer:
                     not cur.strip()
                     or re.match(r"^(#{1,6})\s+", cur)
                     or self._TAB_RE.match(cur)
+                    or self._PYTAB_RE.match(cur.strip())
+                    or self._ADMON_RE.match(cur.strip())
                     or cur.strip().startswith("```")
                     or re.match(r"^\s*([-*+]|\d+[.)])\s+", cur)
                     or cur.strip().startswith(
@@ -1090,6 +1234,10 @@ class _Renderer:
                             ">",
                             "<details",
                             "</details",
+                            "<!--",
+                            "</div>",
+                            '<div class="screenshot">',
+                            '<div class="termy">',
                             '<div class="code-annot"',
                             '<div class="project-tree"',
                         )
@@ -1204,9 +1352,32 @@ class _Renderer:
             row = row.strip()
             if row.startswith("|"):
                 row = row[1:]
-            if row.endswith("|"):
+            if row.endswith("|") and not row.endswith("\\|"):
                 row = row[:-1]
-            return [c.strip() for c in row.split("|")]
+            # Split on real separators only: \| is an escaped pipe
+            # (`int \| str` in a code span) and a pipe inside a
+            # code span is content, not a column boundary.
+            out: list[str] = []
+            buf: list[str] = []
+            in_code = False
+            idx = 0
+            while idx < len(row):
+                ch = row[idx]
+                if ch == "\\" and idx + 1 < len(row) and row[idx + 1] == "|":
+                    buf.append("|")
+                    idx += 2
+                    continue
+                if ch == "`":
+                    in_code = not in_code
+                elif ch == "|" and not in_code:
+                    out.append("".join(buf).strip())
+                    buf = []
+                    idx += 1
+                    continue
+                buf.append(ch)
+                idx += 1
+            out.append("".join(buf).strip())
+            return out
 
         head = cells(lines[i])
         i += 2
@@ -1242,6 +1413,8 @@ class _Renderer:
             return (
                 stripped.startswith(("```", ">"))
                 or bool(self._TAB_RE.match(line))
+                or bool(self._PYTAB_RE.match(stripped))
+                or bool(self._ADMON_RE.match(stripped))
                 or bool(re.match(r"^#{1,6}\s+", stripped))
             )
 

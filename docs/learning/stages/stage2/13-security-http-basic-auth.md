@@ -59,7 +59,7 @@ def read_current_user(credentials: Annotated[HTTPBasicCredentials, Depends(secur
 
 `secrets.compare_digest()` 需要仅包含 ASCII 字符（英语字符）的 `bytes` 或 `str`，这意味着它不适用于像`á`一样的字符，如 `Sebastián`。
 
-为了解决这个问题，我们首先将 `username` 和 `password` 转换为使用 UTF-8 编码的 `bytes` 。
+为了解决这个问题，我们首先将 `username` 和 `password` 转换为使用 UTF-8 编码的 `bytes`。
 
 然后我们可以使用 `secrets.compare_digest()` 来确保 `credentials.username` 是 `"stanleyjobson"`，且 `credentials.password` 是`"swordfish"`。
 
@@ -157,7 +157,7 @@ if "stanleyjobsox" == "stanleyjobson" and "love123" == "swordfish":
 
 简单的说，它使用相同的时间对比 `stanleyjobsox` 和 `stanleyjobson`，还有 `johndoe` 和 `stanleyjobson`。对比密码时也一样。
 
-在代码中使用 `secrets.compare_digest()` ，就可以安全地防御这整类安全攻击。
+在代码中使用 `secrets.compare_digest()`，就可以安全地防御这整类安全攻击。
 
 ### 返回错误 { #return-the-error }
 

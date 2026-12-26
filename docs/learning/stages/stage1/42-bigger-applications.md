@@ -709,7 +709,7 @@ async def root():
 
 结果是在我们的应用程序中，来自 `admin` 模块的每个*路径操作*都将具有：
 
-* `/admin` 前缀 。
+* `/admin` 前缀。
 * `admin` 标签。
 * `get_token_header` 依赖项。
 * `418` 响应。 🍵
