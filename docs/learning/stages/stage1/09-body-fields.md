@@ -11,7 +11,7 @@
 - 会用 `json_schema_extra` 给字段添加额外 Schema 信息
 - 知道可变默认值用 `default_factory`
 
-与在*路径操作函数*中使用 `Query`、`Path` 、`Body` 声明校验与元数据的方式一样，可以使用 Pydantic 的 `Field` 在 Pydantic 模型内部声明校验和元数据。
+与在*路径操作函数*中使用 `Query`、`Path`、`Body` 声明校验与元数据的方式一样，可以使用 Pydantic 的 `Field` 在 Pydantic 模型内部声明校验和元数据。
 
 ## 导入 `Field` { #import-field }
 
@@ -42,7 +42,7 @@ async def update_item(item_id: int, item: Annotated[Item, Body(embed=True)]):
 > **警告：警告**
 >
 >
-> 注意，与从 `fastapi` 导入 `Query`，`Path`、`Body` 不同，要直接从 `pydantic` 导入 `Field` 。
+> 注意，与从 `fastapi` 导入 `Query`，`Path`、`Body` 不同，要直接从 `pydantic` 导入 `Field`。
 >
 
 ## 声明模型属性 { #declare-model-attributes }

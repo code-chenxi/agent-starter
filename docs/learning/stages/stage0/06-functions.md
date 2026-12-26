@@ -52,7 +52,7 @@ make_pizza("cheese", "ham")
 build_profile(name="ada", age=28)
 ```
 
-顺序固定：普通参数、*args、关键字参数、**kwargs。框架代码里 **kwargs 常见，表示「其他参数原样收下」。
+顺序固定：普通参数、`*args`、关键字参数、`**kwargs`。框架代码里 `**kwargs` 常见，表示「其他参数原样收下」。
 
 ## 作用域
 
@@ -96,13 +96,13 @@ print(my_tools)            # ['calc', 'search']
 1. print 和 return 的区别？只 print 的函数返回什么？
 2. 默认参数为什么不能用空列表？
 3. 函数内改列表为什么影响外面？怎么避免？
-4. *args 和 **kwargs 分别收什么？
+4. `*args` 和 `**kwargs` 分别收什么？
 
 <details><summary>答案</summary>
 
 1. print 给人看，return 给程序用。返回 None。
 2. 默认列表在多次调用间共享，会累积。用 None 占位。
 3. 传的是同一份可变对象。传副本 lst[:]。
-4. *args 收位置参数成元组，**kwargs 收关键字参数成字典。
+4. `*args` 收位置参数成元组，`**kwargs` 收关键字参数成字典。
 
 </details>

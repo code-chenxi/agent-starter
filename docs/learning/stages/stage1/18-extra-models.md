@@ -142,7 +142,7 @@ UserInDB(
 
 #### 用另一个模型的内容生成 Pydantic 模型 { #a-pydantic-model-from-the-contents-of-another }
 
-上例中 ，从 `user_in.model_dump()` 中得到了 `user_dict`，下面的代码：
+上例中，从 `user_in.model_dump()` 中得到了 `user_dict`，下面的代码：
 
 ```Python
 user_dict = user_in.model_dump()
