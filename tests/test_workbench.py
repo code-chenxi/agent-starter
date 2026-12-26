@@ -1092,6 +1092,11 @@ def test_phone_width_fixes() -> None:
     assert ".nb-copy{opacity:1" in _DOC_CSS
     assert ".term-tab{min-height:36px" in _DOC_CSS
     assert "article table{min-width:100%}" in _DOC_CSS
+    # Clickable group titles: the 40px touch height belongs to the
+    # summary row, not the link inside it, else the link stretches
+    # and its text sits above the centered arrow on phones.
+    assert ".side-nav summary a{min-height:0" in _DOC_CSS
+    assert ".side-nav a,.side-nav summary{min-height:40px" not in _DOC_CSS
 
 
 def test_search_keys_reading_time_and_checklist_sync() -> None:
