@@ -26,7 +26,11 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
+      # Full history: the created-date test reads first-commit dates;
+      # a shallow checkout dates every file at the HEAD merge commit.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
