@@ -341,6 +341,49 @@ def test_01_first_steps_annotation_legend_title() -> None:
     assert "注意：技术细节" in body
 
 
+def test_auto_annotation_below_multiline_python() -> None:
+    from pathlib import Path
+
+    from app.workbench.code_annot import auto_annot_html
+    from app.workbench.docs_render import _Renderer
+
+    renderer = _Renderer(Path("docs/learning/README.md"))
+    body = renderer.render(
+        "```python\n"
+        "from fastapi import FastAPI\n\n"
+        "app = FastAPI()\n\n"
+        '@app.get("/items/{item_id}")\n'
+        "async def read_item(item_id: int):\n"
+        '    return {"item_id": item_id}\n'
+        "```\n"
+    )
+    # Diagram + folded legend below the code block, naming the
+    # actual route from the code.
+    assert 'class="annot-card"' in body
+    assert "<summary>这段代码的作用</summary>" in body
+    assert "GET /items/{item_id}" in body
+    assert body.index('class="code-block"') < body.index(
+        'class="annot-card"')
+    # Judgement: terminal output, JSON and trivial blocks get none.
+    assert auto_annot_html("$ uv run fastapi dev\nINFO ok", "console") is None
+    assert auto_annot_html('{"a": 1,\n "b": 2}', "json") is None
+    assert auto_annot_html("x = 1\nprint(x)", "python") is None
+    assert auto_annot_html("import os\nimport sys", "python") is None
+    # A hand-written diagram right after the block suppresses auto.
+    body2 = renderer.render(
+        "```python\n"
+        "from fastapi import FastAPI\n"
+        "app = FastAPI()\n"
+        '@app.get("/")\n'
+        "async def root():\n"
+        '    return {"message": "hi"}\n'
+        "```\n\n"
+        '<div class="code-annot" data-legend-title="这段代码的作用">\n'
+        "<div>diagram</div>\n<div>legend</div>\n</div>\n"
+    )
+    assert body2.count('class="annot-card"') == 1
+
+
 def test_fold_quote_details_renders_collapsible() -> None:
     from pathlib import Path
 
