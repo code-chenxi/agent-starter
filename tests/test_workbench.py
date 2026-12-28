@@ -690,7 +690,13 @@ def test_doc_code_blocks_syntax_highlighted() -> None:
     assert '<span class="code-lang">text</span>' in body
     assert body.count('class="code-copy"') == 3
     # Token colors defined for light and dark themes.
-    assert _DOC_CSS.count("--tok-k:") == 4  # + dark code-block palette
+    assert _DOC_CSS.count("--tok-k:") == 3  # light, dark, media-dark
+    # Code/terminal surfaces follow the theme (light block in light
+    # mode); plain-text blocks must not be dark-on-dark.
+    assert "--cb-bg:#f6f6f7" in _DOC_CSS and "--cb-bg:#1e1e24" in _DOC_CSS
+    assert "background:var(--cb-bg);color:var(--cb-text)" in _DOC_CSS
+    assert ".term-tab.active{background:var(--cb-tab-active)" in _DOC_CSS
+    assert ".annot-img-light" in _DOC_CSS and ".annot-img-dark" in _DOC_CSS
     assert "pre .tok-k" in _DOC_CSS
     assert ".code-copy" in _DOC_CSS and "navigator.clipboard" in _DOC_JS
 
