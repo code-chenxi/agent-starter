@@ -754,10 +754,43 @@ class _Renderer:
                     if caption
                     else ""
                 )
-                out.append(
-                    f'<span class="doc-figure">'
+                # Dark annotated PNGs ship a generated -light sibling:
+                # light mode shows it, dark mode keeps the original.
+                img_html = (
                     f'<img src="{src}" alt="{alt}"{dims} '
                     f'loading="lazy" decoding="async">'
+                )
+                if not re.match(r"^[a-z][a-z0-9+.-]*://", target):
+                    stem = PurePosixPath(
+                        unquote(target.partition("#")[0])
+                    )
+                    light_rel = stem.with_name(stem.stem + "-light.png")
+                    joined_light = PurePosixPath(
+                        PurePosixPath(self.source).parent, light_rel
+                    )
+                    lparts: list[str] = []
+                    for part in joined_light.parts:
+                        if part == "..":
+                            if lparts:
+                                lparts.pop()
+                        elif part not in (".", ""):
+                            lparts.append(part)
+                    light_repo = PurePosixPath(*lparts).as_posix()
+                    if (_REPO_ROOT / light_repo).is_file():
+                        light_src = html.escape(
+                            self.resolve(light_rel.as_posix()), quote=True
+                        )
+                        img_html = (
+                            f'<img class="annot-img-light" '
+                            f'src="{light_src}" alt="{alt}"{dims} '
+                            f'loading="lazy" decoding="async">'
+                            f'<img class="annot-img-dark" src="{src}" '
+                            f'alt="{alt}"{dims} loading="lazy" '
+                            f'decoding="async">'
+                        )
+                out.append(
+                    f'<span class="doc-figure">'
+                    f"{img_html}"
                     f"{caption_html}</span>"
                 )
             elif match.group(9) is not None:
@@ -1867,7 +1900,7 @@ _DOC_CSS = """
 --quote-bg:#fafafa;--shadow:0 1px 2px rgba(0,0,0,.05);
 --tok-k:#cf222e;--tok-s:#0a3069;--tok-c:#6e7781;--tok-n:#0550ae;
 --tok-f:#8250df;--tok-d:#953800;--tok-b:#0550ae;--tok-t:#116329;
---req-fg:#92400e;--req-bg:#fef3c7;--req-border:#fcd34d;
+--req-fg:#92400e;--req-bg:#fef3c7;--req-border:#fcd34d;--cb-bg:#f6f6f7;--cb-head:#ececef;--cb-border:#d4d4d8;--cb-text:#18181b;--cb-muted:#52525b;--cb-ctl:#ffffff;--cb-ctl-border:#d4d4d8;--cb-ctl-hover:#e4e4e7;--cb-hover-text:#18181b;--cb-tab-active:#ffffff;--cb-tab-active-text:#18181b;--cb-progress:#e4e4e7;--cb-bar:#52525b;
 --font-code:"JetBrains Mono","Noto Sans SC","PingFang SC",
 "Microsoft YaHei",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 :root[data-theme="dark"]{--bg:#09090b;--surface:#101012;--surface-2:#18181b;
@@ -1876,7 +1909,7 @@ _DOC_CSS = """
 --inline-code-border:#4b4b55;--quote-bg:#101012;--shadow:0 1px 2px rgba(0,0,0,.4);
 --tok-k:#ff7b72;--tok-s:#a5d6ff;--tok-c:#8b949e;--tok-n:#79c0ff;
 --tok-f:#d2a8ff;--tok-d:#ffa657;--tok-b:#79c0ff;--tok-t:#7ee787;
---req-fg:#fcd34d;--req-bg:rgba(245,158,11,.14);--req-border:rgba(245,158,11,.45)}
+--req-fg:#fcd34d;--req-bg:rgba(245,158,11,.14);--req-border:rgba(245,158,11,.45);--cb-bg:#1e1e24;--cb-head:#2a2a32;--cb-border:#3a3a42;--cb-text:#e6e6eb;--cb-muted:#a1a1aa;--cb-ctl:#2a2a32;--cb-ctl-border:#4b4b55;--cb-ctl-hover:#3a3a42;--cb-hover-text:#ffffff;--cb-tab-active:#3a3a42;--cb-tab-active-text:#ffffff;--cb-progress:#2a2a32;--cb-bar:#ffffff;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
 --bg:#09090b;--surface:#101012;--surface-2:#18181b;--text:#fafafa;
 --muted:#a1a1aa;--border:#27272a;--accent:#60a5fa;--strong:#f87171;--link:#34d399;
@@ -1884,7 +1917,7 @@ _DOC_CSS = """
 --quote-bg:#101012;--shadow:0 1px 2px rgba(0,0,0,.4);
 --tok-k:#ff7b72;--tok-s:#a5d6ff;--tok-c:#8b949e;--tok-n:#79c0ff;
 --tok-f:#d2a8ff;--tok-d:#ffa657;--tok-b:#79c0ff;--tok-t:#7ee787;
---req-fg:#fcd34d;--req-bg:rgba(245,158,11,.14);--req-border:rgba(245,158,11,.45)}}
+--req-fg:#fcd34d;--req-bg:rgba(245,158,11,.14);--req-border:rgba(245,158,11,.45);--cb-bg:#1e1e24;--cb-head:#2a2a32;--cb-border:#3a3a42;--cb-text:#e6e6eb;--cb-muted:#a1a1aa;--cb-ctl:#2a2a32;--cb-ctl-border:#4b4b55;--cb-ctl-hover:#3a3a42;--cb-hover-text:#ffffff;--cb-tab-active:#3a3a42;--cb-tab-active-text:#ffffff;--cb-progress:#2a2a32;--cb-bar:#ffffff;}}
 *{box-sizing:border-box;scrollbar-width:thin;
 scrollbar-color:color-mix(in srgb,var(--muted) 35%,transparent) transparent}
 *::-webkit-scrollbar{width:6px;height:6px}
@@ -2038,23 +2071,21 @@ article pre{background:var(--code-bg);border:1px solid var(--border);
 border-radius:12px;padding:16px 18px;overflow-x:auto;margin:0 0 18px;
 font-family:var(--font-code);font-size:13.5px;line-height:1.7;
 tab-size:4;box-shadow:var(--shadow)}
-.code-block{border:1px solid #3a3a42;border-radius:12px;
+.code-block{border:1px solid var(--cb-border);border-radius:12px;
 overflow:hidden;margin:0 0 18px;box-shadow:var(--shadow);
-background:#1e1e24;color:#e6e6eb;
---tok-k:#ff7b72;--tok-s:#a5d6ff;--tok-c:#8b949e;--tok-n:#79c0ff;
---tok-f:#d2a8ff;--tok-d:#ffa657;--tok-b:#79c0ff;--tok-t:#7ee787}
+background:var(--cb-bg);color:var(--cb-text)}
 .code-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
-padding:7px 10px 7px 14px;background:#2a2a32;
-border-bottom:1px solid #3a3a42}
-.code-lang{font-family:var(--font-code);font-size:12.5px;color:#a1a1aa;
+padding:7px 10px 7px 14px;background:var(--cb-head);
+border-bottom:1px solid var(--cb-border)}
+.code-lang{font-family:var(--font-code);font-size:12.5px;color:var(--cb-muted);
 text-transform:lowercase;text-align:center}
 .code-actions{justify-self:end;display:inline-flex;gap:4px}
-.code-copy{font:inherit;font-size:12.5px;color:#a1a1aa;
+.code-copy{font:inherit;font-size:12.5px;color:var(--cb-muted);
 background:none;border:1px solid transparent;border-radius:7px;
 padding:3px 10px;cursor:pointer}
-.code-copy:hover{color:#fff;border-color:#4b4b55;background:#3a3a42}
+.code-copy:hover{color:var(--cb-hover-text);border-color:var(--cb-ctl-border);background:var(--cb-ctl-hover)}
 .code-block pre{border:none;border-radius:0;margin:0;
-box-shadow:none;background:#1e1e24;color:#e6e6eb;padding:16px 18px;
+box-shadow:none;background:var(--cb-bg);color:var(--cb-text);padding:16px 18px;
 overflow-x:auto;font-family:var(--font-code);font-size:13.5px;
 line-height:1.7;tab-size:4}
 pre,code,kbd,samp{font-family:var(--font-code)}
@@ -2064,11 +2095,11 @@ line-height:1.7;tab-size:4;white-space:pre-wrap}
 font-family:var(--font-code);font-size:inherit;line-height:inherit;
 overflow-wrap:normal;white-space:pre}
 .term-block{position:relative}
-.term-tabs{display:inline-flex;gap:2px;background:#1e1e24;border:1px solid #3a3a42;
+.term-tabs{display:inline-flex;gap:2px;background:var(--cb-bg);border:1px solid var(--cb-border);
 border-radius:8px;padding:2px;justify-self:center}
-.term-tab{font:inherit;font-family:var(--font-code);font-size:12px;color:#a1a1aa;
+.term-tab{font:inherit;font-family:var(--font-code);font-size:12px;color:var(--cb-muted);
 background:none;border:none;border-radius:6px;padding:2px 12px;cursor:pointer}
-.term-tab.active{background:#3a3a42;color:#fff}
+.term-tab.active{background:var(--cb-tab-active);color:var(--cb-tab-active-text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 
 .term-dots{display:inline-flex;gap:6px}
 .term-dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}
@@ -2077,21 +2108,21 @@ background:none;border:none;border-radius:6px;padding:2px 12px;cursor:pointer}
 
 .code-block .term-pre{line-height:1.35;padding-top:10px;padding-bottom:10px}
 .term-line{display:block;min-height:1.35em;white-space:pre-wrap;word-break:break-all}
-.term-line[data-kind="cmd"]{color:#e6e6eb}
-.term-out{color:#a1a1aa}
+.term-line[data-kind="cmd"]{color:var(--cb-text)}
+.term-out{color:var(--cb-muted)}
 .term-progress-row{display:flex;align-items:center;gap:10px}
-.term-progress{flex:none;width:60%;height:14px;border:1px solid #4b4b55;
-border-radius:3px;overflow:hidden;background:#2a2a32}
-.term-bar{display:block;height:100%;width:0;background:#fff;
+.term-progress{flex:none;width:60%;height:14px;border:1px solid var(--cb-ctl-border);
+border-radius:3px;overflow:hidden;background:var(--cb-progress)}
+.term-bar{display:block;height:100%;width:0;background:var(--cb-bar);
 -webkit-mask:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 12px);
 mask:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 12px)}
-.term-pct{min-width:3.2em;text-align:right;color:#a1a1aa}
+.term-pct{min-width:3.2em;text-align:right;color:var(--cb-muted)}
 .term-fast{position:absolute;right:10px;top:64px;z-index:2;font:inherit;
-font-size:12.5px;color:#a1a1aa;background:#2a2a32;
-border:1px solid #4b4b55;border-radius:7px;padding:2px 10px;cursor:pointer}
-.term-fast:hover{color:#fff}
+font-size:12.5px;color:var(--cb-muted);background:var(--cb-ctl);
+border:1px solid var(--cb-ctl-border);border-radius:7px;padding:2px 10px;cursor:pointer}
+.term-fast:hover{color:var(--cb-hover-text);background:var(--cb-ctl-hover)}
 .term-fast.done{top:auto;bottom:8px}
-.term-caret::after{content:"▋";color:#a1a1aa;animation:term-blink 1s steps(1) infinite}
+.term-caret::after{content:"▋";color:var(--cb-muted);animation:term-blink 1s steps(1) infinite}
 @keyframes term-blink{50%{opacity:0}}
 pre .tok-k,pre .tok-kc,pre .tok-kd,
 pre .tok-kn,pre .tok-kp,pre .tok-kr,
@@ -2172,6 +2203,11 @@ cursor:zoom-out;padding:24px}
 .img-lightbox img{max-width:96vw;max-height:92vh;width:auto;height:auto;
 border-radius:10px}
 .doc-figure{display:block;text-align:center;margin:0 0 18px}
+.annot-img-dark{display:none}
+:root[data-theme="dark"] .annot-img-light{display:none}
+:root[data-theme="dark"] .annot-img-dark{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .annot-img-light{display:none}
+:root:not([data-theme="light"]) .annot-img-dark{display:block}}
 .fig-caption{display:block;text-align:center;color:var(--muted);
 font-size:12.5px;margin-top:8px;line-height:1.5}
 .annot-card{margin:0 0 18px;background:var(--surface);
