@@ -697,6 +697,9 @@ def test_doc_code_blocks_syntax_highlighted() -> None:
     assert "background:var(--cb-bg);color:var(--cb-text)" in _DOC_CSS
     assert ".term-tab.active{background:var(--cb-tab-active)" in _DOC_CSS
     assert ".annot-img-light" in _DOC_CSS and ".annot-img-dark" in _DOC_CSS
+    # Annotated PNG variants carry their own card edge; no extra
+    # border rectangle around the transparent dark margin.
+    assert ".annot-img-light,.annot-img-dark{border:none}" in _DOC_CSS
     assert "pre .tok-k" in _DOC_CSS
     assert ".code-copy" in _DOC_CSS and "navigator.clipboard" in _DOC_JS
 
