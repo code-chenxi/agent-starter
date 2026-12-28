@@ -123,6 +123,16 @@ now on; the blog mirrors it in its own `docs/WORKFLOW.md`.
   no source screenshot, generate the annotated image instead of
   writing a wall of text. Annotated images replace screenshots
   one-for-one; do not pile up extra images.
+- Theme variants (`-light` / `-dark` siblings, renderer picks by
+  theme): screenshot-based annotated images are **never inverted** —
+  the `-light` variant is the original image (white margin, dark
+  screenshot, black side labels) so contrast and label colors stay
+  intact; the `-dark` variant fills the margin with the screenshot
+  window's own dominant dark color and turns side labels light, so
+  the whole image is one dark card with no white frame and no
+  transparent margin showing the page behind it. Only generated
+  flat diagrams (black window, drawn text) get a near-white
+  inverted `-light` variant.
 
 ### Code annotation diagrams
 
