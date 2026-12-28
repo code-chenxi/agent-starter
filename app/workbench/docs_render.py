@@ -754,8 +754,10 @@ class _Renderer:
                     if caption
                     else ""
                 )
-                # Dark annotated PNGs ship a generated -light sibling:
-                # light mode shows it, dark mode keeps the original.
+                # Dark annotated PNGs ship generated -light/-dark
+                # siblings: light mode shows the near-white variant,
+                # dark mode the transparent-margin variant (no white
+                # frame, side labels turned light).
                 img_html = (
                     f'<img src="{src}" alt="{alt}"{dims} '
                     f'loading="lazy" decoding="async">'
@@ -780,11 +782,24 @@ class _Renderer:
                         light_src = html.escape(
                             self.resolve(light_rel.as_posix()), quote=True
                         )
+                        dark_rel = stem.with_name(stem.stem + "-dark.png")
+                        dark_repo = PurePosixPath(
+                            *lparts[:-1], dark_rel.name
+                        ).as_posix()
+                        dark_src = (
+                            html.escape(
+                                self.resolve(dark_rel.as_posix()),
+                                quote=True,
+                            )
+                            if (_REPO_ROOT / dark_repo).is_file()
+                            else src
+                        )
                         img_html = (
                             f'<img class="annot-img-light" '
                             f'src="{light_src}" alt="{alt}"{dims} '
                             f'loading="lazy" decoding="async">'
-                            f'<img class="annot-img-dark" src="{src}" '
+                            f'<img class="annot-img-dark" '
+                            f'src="{dark_src}" '
                             f'alt="{alt}"{dims} loading="lazy" '
                             f'decoding="async">'
                         )
@@ -2203,6 +2218,7 @@ cursor:zoom-out;padding:24px}
 .img-lightbox img{max-width:96vw;max-height:92vh;width:auto;height:auto;
 border-radius:10px}
 .doc-figure{display:block;text-align:center;margin:0 0 18px}
+.annot-img-light,.annot-img-dark{border:none}
 .annot-img-dark{display:none}
 :root[data-theme="dark"] .annot-img-light{display:none}
 :root[data-theme="dark"] .annot-img-dark{display:block}
