@@ -755,9 +755,10 @@ class _Renderer:
                     else ""
                 )
                 # Dark annotated PNGs ship generated -light/-dark
-                # siblings: light mode shows the near-white variant,
-                # dark mode the transparent-margin variant (no white
-                # frame, side labels turned light).
+                # siblings: light mode shows the -light variant
+                # (original screenshot, or near-white for generated
+                # diagrams), dark mode the -dark variant (margin
+                # filled with the window color, side labels light).
                 img_html = (
                     f'<img src="{src}" alt="{alt}"{dims} '
                     f'loading="lazy" decoding="async">'
