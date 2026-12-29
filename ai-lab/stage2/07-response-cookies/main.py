@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/07-response-cookies/main.py
 """阶段2 / 07-response-cookies：给响应设置 Cookie。
 
 两种写法：声明一个 Response 参数往临时响应里种 Cookie 后照常返回对象；

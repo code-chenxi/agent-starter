@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/24-testing-lifespan/main.py
 """阶段2 / 24-testing-lifespan：测试带生命周期依赖的应用。
 
 被测对象就是 21-lifespan 那组路由：/version 与 /release-notes

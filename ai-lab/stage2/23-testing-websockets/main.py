@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/23-testing-websockets/main.py
 """阶段2 / 23-testing-websockets：用 TestClient 测 WebSocket。
 
 不用起真实服务器：同一个 TestClient 既能发普通 HTTP 请求，

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/00-async/main.py
 """阶段1 / 00-async：async 与 await 的最小可运行对照。
 
 本节文档里的 Python 多是片段（假想的第三方库、汉堡函数），

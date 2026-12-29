@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/09-body-fields/main.py
 """阶段1 / 09-body-fields：请求体字段 Field。
 
 模型字段也能像 Query/Path 那样加校验和元数据，工具是 Pydantic 的 Field：

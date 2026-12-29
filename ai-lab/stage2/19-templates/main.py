@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/19-templates/main.py
 """阶段2 / 19-templates：模板引擎。
 
 用 Jinja2Templates + TemplateResponse 在服务端渲染 HTML：

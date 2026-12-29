@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/15-dataclasses/main.py
 """阶段2 / 15-dataclasses：dataclass 支持。
 
 标准库 dataclass 可以像 Pydantic 模型一样收请求体、做 response_model，

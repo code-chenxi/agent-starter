@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/41-sql-databases/main.py
 """阶段 1 第 41 节：SQL 数据库 CRUD。
 
 ai-lab 没有安装 SQLModel，这里用标准库 sqlite3 + Pydantic 模型

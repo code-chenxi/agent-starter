@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/12-security-oauth2-scopes/main.py
 """阶段2 / 12-security-oauth2-scopes：OAuth2 作用域。
 
 作用域就是表示权限的字符串（如 me、items），不含空格即可。

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/04-response-directly/main.py
 """阶段2 / 04-response-directly：直接返回 Response 对象。
 
 平时 return dict/模型，框架负责转换、校验、生成文档；

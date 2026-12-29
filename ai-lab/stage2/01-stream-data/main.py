@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/01-stream-data/main.py
 """阶段2 / 01-stream-data：流式发送纯文本与二进制数据。
 
 在装饰器里声明 response_class=StreamingResponse，函数里用 yield

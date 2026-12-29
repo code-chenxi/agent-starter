@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/50-debugging/main.py
 """阶段 1 第 50 节：调试。
 
 把 uvicorn.run 写进应用文件并用 __main__ 守卫，

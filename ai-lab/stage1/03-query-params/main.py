@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/03-query-params/main.py
 """阶段1 / 03-query-params：查询参数。
 
 函数参数里没出现在路径中的，就自动成为查询参数（?a=1&b=2）。

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/14-header-params/main.py
 """阶段1-14 请求头参数：用 Header() 标明参数从请求头里取。
 
 运行（在 ai-lab 目录下）：uv run fastapi dev stage1/14-header-params/main.py
