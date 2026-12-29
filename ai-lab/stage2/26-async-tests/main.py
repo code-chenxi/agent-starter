@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/26-async-tests/main.py
 """阶段2 / 26-async-tests：写异步测试。
 
 TestClient 是同步的：它在内部做了处理，让普通 def 测试能调用

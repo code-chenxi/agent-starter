@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/42-bigger-applications/main.py
 """阶段 1 第 42 节：大型应用拆分。
 
 文档把代码拆成 app/main.py、app/dependencies.py、app/routers/users.py、

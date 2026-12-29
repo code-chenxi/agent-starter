@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/27-body-updates/main.py
 """阶段1-27：请求体更新 PUT / PATCH。
 
 PUT 是整份替换：没传的字段会落回模型默认值，旧值就没了。

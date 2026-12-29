@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/11-security/main.py
 """阶段2 / 11-security：安全进阶（总览页）。
 
 这一节本身没有代码，只是说明：教程里学过的安全基础之上，

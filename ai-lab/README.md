@@ -44,7 +44,7 @@ ai-lab/
 uv sync
 ```
 
-运行某一节（以第一步为例）：
+运行某一节（以第一步为例）。**必须带上那节 `main.py` 的路径**：`ai-lab` 根目录没有默认的 `main.py`，只敲 `uv run fastapi dev` 会报 `Could not find a default file to run`：
 
 ```powershell
 uv run fastapi dev stage1/01-first-steps/main.py
@@ -59,6 +59,7 @@ uv run fastapi dev stage2/20-websockets/main.py
 说明：
 
 - `fastapi dev` 是开发模式，改代码自动重载；正式部署用 `fastapi run`（部署阶段会讲）。
-- 每节的 `main.py` 文件头 docstring 里都写了本节的启动命令，复制即可。
+- 每节的 `main.py` 顶部第一行注释就是本节的运行命令，复制即可。
+- 终端里若激活了上级目录（agent-starter 根目录）的 `.venv`，uv 会警告 `VIRTUAL_ENV=... does not match the project environment path`。警告无害（uv 会改用 ai-lab 自己的 `.venv`），想消掉先执行 `deactivate` 再跑。
 - 端口被占用时加 `--port 8001` 换一个。
 - 某些节（如流式、WebSocket、回调）在 `/docs` 里试不全，注释里会说明怎么验证（curl、浏览器、测试函数等）。

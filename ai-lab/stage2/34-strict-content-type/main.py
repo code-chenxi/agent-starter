@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/34-strict-content-type/main.py
 """阶段2 / 34-strict-content-type：只认带 JSON 标记的请求体。
 
 默认行为：只有 Content-Type 表明是 JSON（如 application/json）时，

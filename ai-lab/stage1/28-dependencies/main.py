@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/28-dependencies/main.py
 """阶段1-28：依赖注入入门。
 
 把多个接口共用的逻辑（这里是公共查询参数）抽成一个函数，

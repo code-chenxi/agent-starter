@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/04-body/main.py
 """阶段1 / 04-body：请求体。
 
 用 Pydantic 的 BaseModel 定义请求体结构，函数参数标注为该模型后，

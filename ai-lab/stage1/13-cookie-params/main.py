@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/13-cookie-params/main.py
 """阶段1-13 Cookie 参数：用 Cookie() 标明参数从 Cookie 里取。
 
 运行（在 ai-lab 目录下）：uv run fastapi dev stage1/13-cookie-params/main.py

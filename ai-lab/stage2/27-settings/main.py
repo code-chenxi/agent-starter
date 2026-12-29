@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/27-settings/main.py
 """阶段2 / 27-settings：配置与环境变量。
 
 密钥、数据库地址这类东西不该写死在代码里，惯例是放环境变量。

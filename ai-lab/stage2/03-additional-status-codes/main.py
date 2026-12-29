@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/03-additional-status-codes/main.py
 """阶段2 / 03-additional-status-codes：额外状态码。
 
 一个接口平时返回主状态码（默认 200），但偶尔想返回别的状态码时，

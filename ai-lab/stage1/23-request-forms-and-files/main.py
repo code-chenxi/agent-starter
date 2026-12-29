@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/23-request-forms-and-files/main.py
 """阶段1-23 表单与文件：同一个请求里既有普通表单字段又有文件。
 
 运行（在 ai-lab 目录下）：uv run fastapi dev stage1/23-request-forms-and-files/main.py
