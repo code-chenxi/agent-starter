@@ -127,31 +127,31 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 ## OpenAPI { #openapi }
 
-**FastAPI** 使用定义 API 的 **OpenAPI** 标准将你的所有 API 转换成「模式」。
+**FastAPI** 使用定义 API 的 **OpenAPI** 标准将你的所有 API 转换成 "schema"。
 
-#### 「模式」 { #schema }
+#### "schema" { #schema }
 
-「模式」是对事物的一种定义或描述。它并非具体的实现代码，而只是抽象的描述。
+"schema" 是对事物的一种定义或描述。它并非具体的实现代码，而只是抽象的描述。
 
-#### API「模式」 { #api-schema }
+#### API "schema" { #api-schema }
 
-在这种场景下，[OpenAPI](https://github.com/OAI/OpenAPI-Specification) 是一种规定如何定义 API 模式的规范。
+在这种场景下，[OpenAPI](https://github.com/OAI/OpenAPI-Specification) 是一种规定如何定义 API schema 的规范。
 
-「模式」的定义包括你的 API 路径，以及它们可能使用的参数等等。
+该 schema 的定义包括你的 API 路径，以及它们可能使用的参数等等。
 
-#### 数据「模式」 { #data-schema }
+#### 数据 "schema" { #data-schema }
 
-「模式」这个术语也可能指的是某些数据比如 JSON 的结构。
+"schema" 这个术语也可能指的是某些数据比如 JSON 的结构。
 
 在这种情况下，它可以表示 JSON 的属性及其具有的数据类型，等等。
 
 #### OpenAPI 和 JSON Schema { #openapi-and-json-schema }
 
-OpenAPI 为你的 API 定义 API 模式。该模式中包含了你的 API 发送和接收的数据的定义（或称为「模式」），这些定义通过 JSON 数据模式标准 **JSON Schema** 所生成。
+OpenAPI 为你的 API 定义 API schema。该 schema 中包含了你的 API 发送和接收的数据的定义（或称为 "schema"），这些定义通过 JSON 数据 schema 标准 **JSON Schema** 所生成。
 
 #### 查看 `openapi.json` { #check-the-openapi-json }
 
-如果你对原始的 OpenAPI 模式长什么样子感到好奇，FastAPI 自动生成了包含所有 API 描述的 JSON（模式）。
+如果你对原始的 OpenAPI schema 长什么样子感到好奇，FastAPI 自动生成了包含所有 API 描述的 JSON（schema）。
 
 你可以直接在：[http://127.0.0.1:8000/openapi.json](http://127.0.0.1:8000/openapi.json) 看到它。
 
@@ -187,7 +187,7 @@ OpenAPI 为你的 API 定义 API 模式。该模式中包含了你的 API 发送
 
 #### OpenAPI 的用途 { #what-is-openapi-for }
 
-驱动 FastAPI 内置的 2 个交互式文档系统的正是 OpenAPI 模式。
+驱动 FastAPI 内置的 2 个交互式文档系统的正是 OpenAPI schema。
 
 并且还有数十种替代方案，它们全部都基于 OpenAPI。你可以轻松地将这些替代方案中的任何一种添加到使用 **FastAPI** 构建的应用程序中。
 
