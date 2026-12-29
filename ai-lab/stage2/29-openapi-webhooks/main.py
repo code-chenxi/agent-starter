@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/29-openapi-webhooks/main.py
 """阶段2 / 29-openapi-webhooks：在 OpenAPI 里声明 Webhook。
 
 和上一节回调的区别：回调是"某次请求顺带留个地址、事后回打"，

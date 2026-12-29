@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/01-first-steps/main.py
 """阶段1 / 01-first-steps：创建应用与第一个接口。
 
 文档反复展示的其实是同一个最小例子，这里按步骤拆开注释；

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/21-request-form-models/main.py
 """阶段1-21 表单模型：一组表单字段打包成 Pydantic 模型，用 Form() 注入。
 
 运行（在 ai-lab 目录下）：uv run fastapi dev stage1/21-request-form-models/main.py

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/06-path-params-numeric-validations/main.py
 """阶段1 / 06-path-params-numeric-validations：路径参数数值校验。
 
 用 Annotated + Path 给路径参数加元数据和数值范围约束（ge/gt/le/lt），

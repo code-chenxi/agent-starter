@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/22-opentelemetry/main.py
 """阶段2 / 22-opentelemetry：用 OpenTelemetry 看应用运行情况。
 
 遥测分三类：指标（请求数、耗时这类可汇总的数）、

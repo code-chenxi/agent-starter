@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/26-encoder/main.py
 """阶段1-26：jsonable_encoder。
 
 有些存储只收 JSON 兼容数据（dict/list/str/数字等），

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/49-testing/main.py
 """阶段 1 第 49 节：用 TestClient 测试。
 
 真实项目里应用在 app/main.py、测试在 app/test_main.py，

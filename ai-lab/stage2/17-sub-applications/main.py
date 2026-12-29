@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/17-sub-applications/main.py
 """阶段2 / 17-sub-applications：子应用挂载。
 
 需要两个各自独立、带各自 OpenAPI 与文档 UI 的 FastAPI 应用时，

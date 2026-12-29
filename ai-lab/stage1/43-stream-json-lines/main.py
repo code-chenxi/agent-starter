@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/43-stream-json-lines/main.py
 """阶段 1 第 43 节：流式 JSON Lines。
 
 不用 return 一次性给完，而是 yield 一条发一条；
