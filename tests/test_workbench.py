@@ -1931,7 +1931,7 @@ def test_rendered_docs_have_no_markdown_residue() -> None:
         for p in Path("docs").rglob("*.md")
         if "workbench" not in p.parts
     )
-    assert len(docs) == 184
+    assert len(docs) == 185
     leaks = []
     for path in docs:
         body = _Renderer(path).render(path.read_text(encoding="utf-8"))
