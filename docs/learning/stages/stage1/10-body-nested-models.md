@@ -414,7 +414,7 @@ async def create_index_weights(weights: dict[int, float]):
 * 编辑器支持（处处皆可自动补全！）
 * 数据转换（也被称为解析/序列化）
 * 数据校验
-* schema 文档
+* Schema 文档
 * 自动生成的文档
 
 ## 总结
