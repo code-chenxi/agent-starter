@@ -26,8 +26,9 @@ from fastapi import FastAPI
 #
 # 这等价于执行 `from main import app`；若代码在 backend/main.py 里，
 # 就写 entrypoint = "backend.main:app"，等价于 `from backend.main import app`。
-# 临时指定也可以：`uv run fastapi dev main.py`
-# 或 `uv run fastapi dev --entrypoint main:app`，
+# 临时指定也可以（在 ai-lab 里照着敲就带本节路径）：
+# `uv run fastapi dev stage2/36-fastapi-cli/main.py`；
+# 通用项目里也可用 --entrypoint <模块>:<变量> 指定，
 # 但每次都要记得带参数，且编辑器扩展、部署平台等工具也找不到应用，
 # 所以长期项目还是把 entrypoint 写进 pyproject.toml。
 
