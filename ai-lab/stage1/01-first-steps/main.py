@@ -3,8 +3,8 @@
 
 文档反复展示的其实是同一个最小例子，这里按步骤拆开注释；
 另外补上文档提到的普通 def 版本，用另一条路由与 async 版共存。
-启动方式：在 ai-lab 目录执行 `uv run fastapi dev stage1/01-first-steps/main.py`
-（或把本文件当作 main.py 后直接 `uv run fastapi dev`）。
+启动方式：在 ai-lab 目录执行顶部第一行注释里的
+`uv run fastapi dev stage1/01-first-steps/main.py`（必须带路径）。
 """
 
 # 步骤1：从 fastapi 包里导入 FastAPI 类，它是整个应用的入口。
