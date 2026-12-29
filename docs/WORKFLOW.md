@@ -171,6 +171,10 @@ now on; the blog mirrors it in its own `docs/WORKFLOW.md`.
   red left border means a light-red background (注意 / 警告 / 危险).
   The border itself stays solid blue/red — it is not the same color
   as the background.
+- Supplementary knowledge points (added by the user or by Muse)
+  always go in a fold-quote (`<details class="fold-quote">`),
+  collapsed by default, titled `补充：…`. Never mix supplementary
+  content into the official tutorial body text.
 
 ### Tables
 
