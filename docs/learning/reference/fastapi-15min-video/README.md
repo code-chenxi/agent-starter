@@ -3,413 +3,746 @@
 - 视频：[Python FastAPI Tutorial: Build a REST API in 15 Minutes](https://www.youtube.com/watch?v=iWS9ogMPOI0)（pixegami，YouTube）
 - 整理日期：2026-12-29
 - 一句话：15 分钟用一个待办清单应用，把 FastAPI 入门核心过一遍，适合学阶段 1 之前先看一遍当预告。
-- 截图说明：用 ffmpeg 场景检测（2fps 采样、scene 阈值 0.08）提取每次画面/代码屏切换后的稳定帧，感知哈希去重后共 70 张，1080p 全画面不裁剪，按时间顺序排列在各章节内。
+- 截图说明：每次画面切换截一张，共 70 张按时间顺序排列；每张图下方写清画面内容（代码/命令/页面文字转录），不看图也能读懂。
 
 
 ## 00:00 为什么用 FastAPI
 
-FastAPI 是专为构建 API 应用设计的 Python Web 框架，作者总结三个卖点：**易学**（写法直观）、**开发快**（自带很多好用的抽象）、**默认异步**（性能在 Python 框架里靠前）。因此它是做 Python 后端的稳妥选择。本视频目标：安装 FastAPI、建第一个应用、看它自带的交互式文档。
+FastAPI 是专为构建 API 应用设计的 Python Web 框架，作者总结三个卖点：**易学**（写法直观）、**开发快**（自带很多好用的抽象）、**默认异步**（性能在 Python 框架里靠前）。本视频目标：安装 FastAPI、建第一个应用、看它自带的交互式文档。
 
-![00:00 00:00 为什么用 FastAPI](images/01-0000.jpg)
+![](images/01-0000.jpg)
 
-*图：00:00 00:00 为什么用 FastAPI*
+讲者真人出镜开场，介绍本期要用 FastAPI 建一个 API 应用。画面无字幕、PPT 或代码。
 
-![00:18 00:00 为什么用 FastAPI](images/02-0018.jpg)
+![](images/02-0018.jpg)
 
-*图：00:18 00:00 为什么用 FastAPI*
+PPT 列出 FastAPI 三个好处，讲者逐条讲：易学、开发快、性能高（默认异步）。
 
-![00:32 00:00 为什么用 FastAPI](images/03-0032.jpg)
+```text
+✅ BENEFITS
 
-*图：00:32 00:00 为什么用 FastAPI*
-
-![00:38 00:00 为什么用 FastAPI](images/04-0038.jpg)
-
-*图：00:38 00:00 为什么用 FastAPI*
-
-![00:40 00:00 为什么用 FastAPI](images/05-0040.jpg)
-
-*图：00:40 00:00 为什么用 FastAPI*
-
-![00:42 00:00 为什么用 FastAPI](images/06-0042.jpg)
-
-*图：00:42 00:00 为什么用 FastAPI*
-
-![00:45 00:00 为什么用 FastAPI](images/07-0045.jpg)
-
-*图：00:45 00:00 为什么用 FastAPI*
-
-![00:46 00:00 为什么用 FastAPI](images/08-0046.jpg)
-
-*图：00:46 00:00 为什么用 FastAPI*
-
-## 00:49 安装与启动
-
-安装两个包：`fastapi` 本体和 `uvicorn` 服务器（用来运行/测试应用）。新建项目目录，在编辑器里建 `main.py`：
-
-```python
-from fastapi import FastAPI
-
-app = FastAPI()
-
-@app.get("/")
-def root():
-    return {"Hello": "World"}
+👉 Easy To Learn
+👉 Fast Development
+👉 High Performance
 ```
 
-`@app.get("/")` 是装饰器，声明「GET 请求访问根路径 `/` 时调用下面这个函数」，返回值字典会自动转成 JSON。启动命令（视频旧写法）：
+![](images/03-0032.jpg)
+
+讲者继续真人出镜，说明 FastAPI 是专为构建 API 设计的框架、性能在 Python 框架里靠前。画面无文字。
+
+![](images/04-0038.jpg)
+
+预告画面：终端里输入启动命令（还没执行）。这是后面会用到的 uvicorn 启动方式。
 
 ```bash
 uvicorn main:app --reload
 ```
 
-`main` 是文件名，`app` 是文件里的 FastAPI 对象，`--reload` 表示改代码自动重启。浏览器打开 `http://127.0.0.1:8000` 能看到 `{"Hello":"World"}`，第一个接口就通了。
+![](images/05-0040.jpg)
 
-![00:49 00:49 安装与启动](images/09-0049.jpg)
-
-*图：00:49 00:49 安装与启动*
-
-![01:02 00:49 安装与启动](images/10-0102.jpg)
-
-*图：01:02 00:49 安装与启动*
-
-![01:03 00:49 安装与启动](images/11-0103.jpg)
-
-*图：01:03 00:49 安装与启动*
-
-![01:06 00:49 安装与启动](images/12-0106.jpg)
-
-*图：01:06 00:49 安装与启动*
-
-![01:37 00:49 安装与启动](images/13-0137.jpg)
-
-*图：01:37 00:49 安装与启动*
-
-![02:00 00:49 安装与启动](images/14-0200.jpg)
-
-*图：02:00 00:49 安装与启动*
-
-![02:21 00:49 安装与启动](images/15-0221.jpg)
-
-*图：02:21 00:49 安装与启动*
-
-## 02:22 GET / POST 路由：待办清单
-
-路由就是应用要响应的不同 URL。做待办清单需要「添加」和「查看」两类路由。先在内存里放一个空列表存待办项：
+预告画面：VS Code 里的 `main.py` 成品代码，三个接口已经写好——根路径、POST 添加、GET 按 id 取并抛 404。最后一行被讲者小窗遮住尾部。
 
 ```python
-items = []
+@app.get("/")
+def root():
+    return {"Hello": "World"}
+
+
 
 @app.post("/items")
 def create_item(item: str):
     items.append(item)
     return items
 
+
+
 @app.get("/items/{item_id}")
-def get_item(item_id: int):
-    return items[item_id]
+def get_item(item_id: int) -> str:
+    if item_id < len(items):
+        return items[item_id]
+    else:
+        raise HTTPException(status_code=404, detail=f"Item {item_id} not f...
 ```
 
-- POST `/items` 先用查询参数传 item（`curl -X POST "http://127.0.0.1:8000/items?item=apple"`），把 item 加进列表并返回整个列表，方便看结果。
-- GET `/items/{item_id}` 里花括号是**路径参数**：访问 `/items/0`、`/items/1`，数字就变成函数参数 `item_id`。给参数标 `int` 类型，FastAPI 会自动把 URL 里的字符串转成整数。
-- **踩坑点**：`--reload` 热重载每次改代码都会重启进程，内存列表 `items` 被重置为空。测 GET 之前要先重新 POST 添加，否则取不到。
+![](images/06-0042.jpg)
 
-![02:37 02:22 GET / POST 路由：待办清单](images/16-0237.jpg)
+预告画面：浏览器打开 `127.0.0.1:8000/docs` 的 Swagger UI，自动列出四个接口和 Schemas，鼠标停在第二个 GET 上。
 
-*图：02:37 02:22 GET / POST 路由：待办清单*
+```text
+FastAPI  0.1.0  OAS3
+/openapi.json
 
-![03:14 02:22 GET / POST 路由：待办清单](images/17-0314.jpg)
+default
 
-*图：03:14 02:22 GET / POST 路由：待办清单*
+GET   /                  Root
+GET   /items             List Items
+POST  /items             Create Item
+GET   /items/{item_id}   Get Item
 
-![03:41 02:22 GET / POST 路由：待办清单](images/18-0341.jpg)
+Schemas
+HTTPValidationError  >
+Item                 >
+ValidationError      >
+```
 
-*图：03:41 02:22 GET / POST 路由：待办清单*
+![](images/07-0045.jpg)
 
-![04:22 02:22 GET / POST 路由：待办清单](images/19-0422.jpg)
+讲者真人出镜收尾开场，说本期目标：安装 FastAPI、建第一个应用、看自带交互文档。画面无文字。
 
-*图：04:22 02:22 GET / POST 路由：待办清单*
+![](images/08-0046.jpg)
 
-![04:42 02:22 GET / POST 路由：待办清单](images/20-0442.jpg)
+频道片头过场：黑底粉紫折纸 Logo + `pixegami` 字样，无讲解内容。
 
-*图：04:42 02:22 GET / POST 路由：待办清单*
+## 00:49 安装与启动
 
-![05:02 02:22 GET / POST 路由：待办清单](images/21-0502.jpg)
+安装 `fastapi` 和 `uvicorn`，建 `main.py` 写根路径接口，`uvicorn main:app --reload` 启动（视频旧写法，现在用 `uv run fastapi dev`）。
 
-*图：05:02 02:22 GET / POST 路由：待办清单*
+![](images/09-0049.jpg)
+
+PPT 示意安装命令：装 FastAPI 本体和 uvicorn 服务器两个包。
+
+```bash
+pip install fastapi
+pip install uvicorn
+```
+
+![](images/10-0102.jpg)
+
+终端实操：在 `fastapi-tutorial` 项目目录输入安装命令（尚未执行出输出）。
+
+```bash
+→ pip install fastapi
+```
+
+![](images/11-0103.jpg)
+
+安装输出：`Requirement already satisfied` 一串，说明 fastapi 0.94.0 及依赖 starlette、pydantic 1.10.5 等早已装好，所以没有真下载。
+
+![](images/12-0106.jpg)
+
+VS Code 新建空白 `main.py`，光标在第 2 行，还没写代码。左侧 Explorer 有 `__pycache__`、`.git`、`.gitignore`、`main.py`、`README.md`。
+
+![](images/13-0137.jpg)
+
+终端清屏后只剩提示符，准备输入启动命令。画面无命令输出。
+
+![](images/14-0200.jpg)
+
+浏览器访问 `127.0.0.1:8000`，页面以 JSON 显示根路径返回值，第一个接口通了。
+
+```json
+{
+    "Hello": "World"
+}
+```
+
+![](images/15-0221.jpg)
+
+章节标题页：`CREATING ROUTES`（创建路由），进入加路由一节。
+
+## 02:22 GET / POST 路由：待办清单
+
+路由就是应用要响应的不同 URL。内存列表存待办项，POST 添加、GET 按路径参数取。**踩坑点**：`--reload` 热重载重启进程，内存列表被重置，测 GET 前要先重新 POST。
+
+![](images/16-0237.jpg)
+
+`main.py` 最小应用写好：导入 FastAPI、创建 `app`、根路径 GET 路由返回字典。
+
+```python
+from fastapi import FastAPI
+
+app = FastAPI()
+
+
+@app.get("/")
+def root():
+    return {"Hello": "World"}
+```
+
+![](images/17-0314.jpg)
+
+终端用 curl 向 `/items` 发 POST，item 用查询参数传 `item=apple`，画面还没显示响应。
+
+```bash
+→ curl -X POST -H "Content-Type: application/json" 'http://127.0.0.1:8000/items?item=apple'
+```
+
+![](images/18-0341.jpg)
+
+代码新增 POST 路由：把传入的 `item` 追加到内存列表 `items` 并返回整个列表。
+
+```python
+@app.get("/")
+def root():
+    return {"Hello": "World"}
+
+
+@app.post("/items")
+def create_item(item: str):
+    items.append(item)
+    return items
+```
+
+![](images/19-0422.jpg)
+
+终端连续两次 POST 添加 apple、orange，响应列表逐步累积，验证数据存在内存列表里。
+
+```bash
+→ curl -X POST -H "Content-Type: application/json" 'http://127.0.0.1:8000/items?item=apple'
+["apple"]
+
+→ curl -X POST -H "Content-Type: application/json" 'http://127.0.0.1:8000/items?item=orange'
+["apple", "orange"]
+```
+
+![](images/20-0442.jpg)
+
+代码新增按索引取单项的 GET 路由，花括号 `{item_id}` 是路径参数，标 `int` 自动转换类型。
+
+```python
+@app.post("/items")
+def create_item(item: str):
+    items.append(item)
+    return items
+
+
+@app.get("/items/{item_id}")
+def get_item(item_id: int) -> str:
+    item = items[item_id]
+    return item
+```
+
+![](images/21-0502.jpg)
+
+终端按索引取 item：`/items/0` 返回 apple、`/items/1` 返回 orange，路径参数生效。
+
+```bash
+→ curl -X GET http://127.0.0.1:8000/items/0
+"apple"
+
+→ curl -X GET http://127.0.0.1:8000/items/1
+"orange"
+```
 
 ## 05:27 错误处理：500 改 404
 
-取一个不存在的下标（如 `/items/3` 而列表只有 2 项）会抛异常，返回 500 Internal Server Error，对用户毫无信息量。正确做法是抛带状态码的 `HTTPException`：
+取不存在的下标返回 500 毫无信息量，改抛 `HTTPException(status_code=404, detail=...)`。
+
+![](images/22-0527.jpg)
+
+章节标题页：`RAISING ERRORS`（抛出错误），进入错误处理一节。
+
+![](images/23-0532.jpg)
+
+终端请求不存在的索引 `/items/3`（列表只有 2 项），没做错误处理时直接返回 500 文本，对用户毫无信息量。
+
+```bash
+→ curl -X GET http://127.0.0.1:8000/items/3
+Internal Server Error
+```
+
+![](images/24-0541.jpg)
+
+浏览器打开 MDN 的 HTTP 状态码总览页，讲者介绍五大类状态码。
+
+```text
+HTTP response status codes
+1. Informational responses (100 – 199)
+2. Successful responses (200 – 299)
+3. Redirection messages (300 – 399)
+4. Client error responses (400 – 499)
+5. Server error responses (500 – 599)
+```
+
+![](images/25-0559.jpg)
+
+MDN 页滚动到 Client error responses 小节，展示 400 Bad Request、401 Unauthorized、402 Payment Required 的定义。讲者要找的是客户端错误类里的 404。
+
+![](images/26-0600.jpg)
+
+MDN 页继续下滚，402、403 Forbidden 之后露出 404 Not Found 标题，定义被画面底部截断。
+
+![](images/27-0604.jpg)
+
+404 定义完整露出：服务器找不到请求的资源；API 里也表示接口存在但资源本身不存在。讲者选 404 表示 item 不存在。
+
+```text
+404 Not Found
+The server cannot find the requested resource. In the browser, this means the URL
+is not recognized. In an API, this can also mean that the endpoint is valid but the
+resource itself does not exist.
+```
+
+![](images/28-0606.jpg)
+
+切回终端，仍停在 `/items/3` 返回 `Internal Server Error` 的画面，准备回代码里改。
+
+![](images/29-0608.jpg)
+
+回 VS Code 改代码：第 1 行已导入 `HTTPException`，内存列表 `items = []` 和三个接口都在，`get_item` 下半部分被画面截断。
 
 ```python
 from fastapi import FastAPI, HTTPException
 
+app = FastAPI()
+
+
+items = []
+
+
+@app.get("/")
+def root():
+    return {"Hello": "World"}
+
+
+@app.post("/items")
+def create_item(item: str):
+    items.append(item)
+    return items
+
+
 @app.get("/items/{item_id}")
-def get_item(item_id: int):
-    if item_id < len(items):
-        return items[item_id]
-    raise HTTPException(status_code=404, detail="Item not found")
+def get_item(item_id: int) -> str:
+    item = items[item_id]
 ```
 
-404 是「资源不存在」的通用 HTTP 状态码，`detail` 补充说明原因。改完再请求不存在的项，返回的就是清晰的 404 + 详情，而不是 500。
+![](images/30-0639.jpg)
 
-![05:27 05:27 错误处理：500 改 404](images/22-0527.jpg)
+改完再请求 `/items/3`：不再是 Internal Server Error，返回带 detail 的 JSON，说明抛 `HTTPException(404, detail=...)` 生效。
 
-*图：05:27 05:27 错误处理：500 改 404*
+```bash
+→ curl -X GET http://127.0.0.1:8000/items/3
+Internal Server Error
 
-![05:32 05:27 错误处理：500 改 404](images/23-0532.jpg)
-
-*图：05:32 05:27 错误处理：500 改 404*
-
-![05:41 05:27 错误处理：500 改 404](images/24-0541.jpg)
-
-*图：05:41 05:27 错误处理：500 改 404*
-
-![05:59 05:27 错误处理：500 改 404](images/25-0559.jpg)
-
-*图：05:59 05:27 错误处理：500 改 404*
-
-![06:00 05:27 错误处理：500 改 404](images/26-0600.jpg)
-
-*图：06:00 05:27 错误处理：500 改 404*
-
-![06:04 05:27 错误处理：500 改 404](images/27-0604.jpg)
-
-*图：06:04 05:27 错误处理：500 改 404*
-
-![06:06 05:27 错误处理：500 改 404](images/28-0606.jpg)
-
-*图：06:06 05:27 错误处理：500 改 404*
-
-![06:08 05:27 错误处理：500 改 404](images/29-0608.jpg)
-
-*图：06:08 05:27 错误处理：500 改 404*
-
-![06:39 05:27 错误处理：500 改 404](images/30-0639.jpg)
-
-*图：06:39 05:27 错误处理：500 改 404*
+→ curl -X GET http://127.0.0.1:8000/items/3
+{"detail":"Item 3 not found"}
+```
 
 ## 06:48 参数与 Pydantic 模型
 
-先看查询参数：列表接口加 `limit` 参数控制返回条数，带默认值：
+查询参数 `limit` 带默认值、类型自动转换；待办项升级为 Pydantic `Item` 模型后数据走 JSON 请求体，必填校验自动生效。
+
+![](images/31-0648.jpg)
+
+章节标题页：`REQUEST & PATH PARAMETERS`（请求与路径参数）。
+
+![](images/32-0657.jpg)
+
+代码现状：根路径、POST 添加、GET 按 id 取（带 404）三个接口，此时还没有 list 接口。
 
 ```python
-@app.get("/items")
-def list_items(limit: int = 10):
-    return items[:limit]
+@app.get("/")
+def root():
+    return {"Hello": "World"}
+
+
+@app.post("/items")
+def create_item(item: str):
+    items.append(item)
+    return items
+
+
+@app.get("/items/{item_id}")
+def get_item(item_id: int) -> str:
+    if item_id < len(items):
+        return items[item_id]
+    else:
+        raise HTTPException(status_code=404, detail=f"Item {item_id} not found")
 ```
 
-URL 里传的都是字符串，标了 `int` 后 FastAPI 自动转换；不传就用默认值 10。注意同一个路径 `/items`，POST 和 GET 是两个不同路由，靠请求方法区分。
+![](images/33-0727.jpg)
 
-待办项不该只是字符串，用 **Pydantic 模型**定义结构并自带校验：
+终端再 POST 一次 `item=apple`，返回列表已有 8 个 apple——前面反复测试累积的内存数据。
+
+![](images/34-0730.jpg)
+
+代码新增列表接口：查询参数 `limit: int = 10` 控制返回条数，标 int 自动把 URL 字符串转整数，不传用默认值 10。
 
 ```python
+@app.post("/items")
+def create_item(item: str):
+    items.append(item)
+    return items
+
+
+@app.get("/items")
+def list_items(limit: int = 10):
+    return items[0:limit]
+
+
+@app.get("/items/{item_id}")
+def get_item(item_id: int) -> str:
+    if item_id < len(items):
+        return items[item_id]
+    else:
+        raise HTTPException(status_code=404, detail=f"Item {item_id} not found")
+```
+
+![](images/35-0751.jpg)
+
+终端再 POST `item=apple`，列表涨到 9 个 apple，为测 limit 准备数据。
+
+![](images/36-0803.jpg)
+
+代码再次展示含 `limit` 的 `list_items`，光标停在空行，讲者强调默认值写在函数签名里。
+
+![](images/37-0807.jpg)
+
+终端已输入带 `limit=3` 的 GET 命令，还没显示执行结果。
+
+```bash
+→ curl -X GET 'http://127.0.0.1:8000/items?limit=3'
+```
+
+![](images/38-0818.jpg)
+
+终端不带 limit 调用 `GET /items`，用默认值 10 返回全部 9 个 apple，输出被高亮选中。
+
+```bash
+→ curl -X GET 'http://127.0.0.1:8000/items'
+["apple","apple","apple","apple","apple","apple","apple","apple","apple"]
+```
+
+![](images/39-0820.jpg)
+
+代码全貌：根路径返回值 + POST/GET 列表/GET 单项三个 items 接口，最后一行尾部被讲者小窗遮挡。讲者由此引出：待办项不该只是字符串，要用模型定义结构。
+
+![](images/40-0919.jpg)
+
+终端已输入 POST `item=apple` 的 curl 命令，尚未显示输出，准备演示改模型后旧传法失效。
+
+![](images/41-0927.jpg)
+
+代码已升级：`create_item(item: Item)` 接收 Pydantic 模型，`get_item` 返回类型也改成 `Item`。
+
+```python
+items = []
+
+
+@app.get("/")
+def root():
+    return {"Hello": "World"}
+
+
+@app.post("/items")
+def create_item(item: Item):
+    items.append(item)
+    return items
+
+
+@app.get("/items")
+def list_items(limit: int = 10):
+    return items[0:limit]
+
+
+@app.get("/items/{item_id}")
+def get_item(item_id: int) -> Item:
+    if item_id < len(items):
+```
+
+![](images/42-0936.jpg)
+
+终端对比：还用查询参数传 item 直接校验失败（缺 body）；改用 `-d` 发 JSON body 的命令已输入待执行。
+
+```bash
+→ curl -X POST -H "Content-Type: application/json" 'http://127.0.0.1:8000/items?item=apple'
+{"detail":[{"loc":["body"],"msg":"field required","type":"value_error.missing"}]}
+
+→ curl -X POST -H "Content-Type: application/json" -d '{"text":"apple"}' 'http://127.0.0.1:8000/items'
+```
+
+![](images/43-0950.jpg)
+
+JSON body 的 POST 成功：只传 `text`，返回对象自动补上 `is_done: false` 默认值。
+
+```bash
+→ curl -X POST -H "Content-Type: application/json" -d '{"text":"apple"}' 'http://127.0.0.1:8000/items'
+[{"text":"apple","is_done":false}]
+```
+
+![](images/44-0957.jpg)
+
+回代码讲 `create_item`，与 41 号图相同。Explorer 里多了两个误生成的文件名条目 `{'item':'apple'}` 等（标记 U），是之前 curl 引号没处理好产生的。
+
+![](images/45-0959.jpg)
+
+终端同一条成功命令与输出，光标停在 `is_done` 处，强调默认值被自动填上。
+
+![](images/46-1007.jpg)
+
+滚动到文件顶部看模型定义：`Item` 继承 `BaseModel`，`text` 带 `= None` 默认、`is_done` 默认 False。
+
+```python
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+
+app = FastAPI()
+
 
 class Item(BaseModel):
     text: str = None
     is_done: bool = False
+
+
+items = []
 ```
 
-把 POST 的参数从 `item: str` 换成 `item: Item` 后，数据不再走查询参数，而是走 **JSON 请求体**：
+![](images/47-1017.jpg)
 
-```bash
-curl -X POST http://127.0.0.1:8000/items -H "Content-Type: application/json" -d '{"text": "apple"}'
+终端清屏，只剩空提示符，准备下一条命令。画面无命令输出。
+
+![](images/48-1033.jpg)
+
+模型改动：删掉 `text` 的 `= None`，`text: str` 变必填字段，为演示校验失败做准备。
+
+```python
+class Item(BaseModel):
+    text: str
+    is_done: bool = False
 ```
-
-返回的是符合模型的对象，`is_done` 没传就用默认值 `false`。把 `text` 的默认值删掉让它必填后，传错字段名（如 `title`）会直接校验失败报错——这就是 Pydantic 校验的价值：入参结构在进函数之前就被把关，文档和 IDE 补全也跟着受益。
-
-![06:48 06:48 参数与 Pydantic 模型](images/31-0648.jpg)
-
-*图：06:48 06:48 参数与 Pydantic 模型*
-
-![06:57 06:48 参数与 Pydantic 模型](images/32-0657.jpg)
-
-*图：06:57 06:48 参数与 Pydantic 模型*
-
-![07:27 06:48 参数与 Pydantic 模型](images/33-0727.jpg)
-
-*图：07:27 06:48 参数与 Pydantic 模型*
-
-![07:30 06:48 参数与 Pydantic 模型](images/34-0730.jpg)
-
-*图：07:30 06:48 参数与 Pydantic 模型*
-
-![07:51 06:48 参数与 Pydantic 模型](images/35-0751.jpg)
-
-*图：07:51 06:48 参数与 Pydantic 模型*
-
-![08:03 06:48 参数与 Pydantic 模型](images/36-0803.jpg)
-
-*图：08:03 06:48 参数与 Pydantic 模型*
-
-![08:07 06:48 参数与 Pydantic 模型](images/37-0807.jpg)
-
-*图：08:07 06:48 参数与 Pydantic 模型*
-
-![08:18 06:48 参数与 Pydantic 模型](images/38-0818.jpg)
-
-*图：08:18 06:48 参数与 Pydantic 模型*
-
-![08:20 06:48 参数与 Pydantic 模型](images/39-0820.jpg)
-
-*图：08:20 06:48 参数与 Pydantic 模型*
-
-![09:19 06:48 参数与 Pydantic 模型](images/40-0919.jpg)
-
-*图：09:19 06:48 参数与 Pydantic 模型*
-
-![09:27 06:48 参数与 Pydantic 模型](images/41-0927.jpg)
-
-*图：09:27 06:48 参数与 Pydantic 模型*
-
-![09:36 06:48 参数与 Pydantic 模型](images/42-0936.jpg)
-
-*图：09:36 06:48 参数与 Pydantic 模型*
-
-![09:50 06:48 参数与 Pydantic 模型](images/43-0950.jpg)
-
-*图：09:50 06:48 参数与 Pydantic 模型*
-
-![09:57 06:48 参数与 Pydantic 模型](images/44-0957.jpg)
-
-*图：09:57 06:48 参数与 Pydantic 模型*
-
-![09:59 06:48 参数与 Pydantic 模型](images/45-0959.jpg)
-
-*图：09:59 06:48 参数与 Pydantic 模型*
-
-![10:07 06:48 参数与 Pydantic 模型](images/46-1007.jpg)
-
-*图：10:07 06:48 参数与 Pydantic 模型*
-
-![10:17 06:48 参数与 Pydantic 模型](images/47-1017.jpg)
-
-*图：10:17 06:48 参数与 Pydantic 模型*
-
-![10:33 06:48 参数与 Pydantic 模型](images/48-1033.jpg)
-
-*图：10:33 06:48 参数与 Pydantic 模型*
 
 ## 10:38 响应模型
 
-请求能建模，响应也能。给装饰器加 `response_model` 声明返回结构：
+装饰器加 `response_model=Item`（列表 `list[Item]`）声明响应结构，前端对接有明确契约。
 
-```python
-@app.get("/items/{item_id}", response_model=Item)
-def get_item(item_id: int):
-    ...
+![](images/49-1038.jpg)
 
-@app.get("/items", response_model=list[Item])
-def list_items(limit: int = 10):
-    ...
-```
+章节标题页：`RESPONSE MODELS`（响应模型）。
 
-这样接口的响应结构被固定下来，前端（React/Next.js 等）对接时有明确契约可依，不用猜字段。
+![](images/50-1046.jpg)
 
-![10:38 10:38 响应模型](images/49-1038.jpg)
-
-*图：10:38 10:38 响应模型*
-
-![10:46 10:38 响应模型](images/50-1046.jpg)
-
-*图：10:46 10:38 响应模型*
+响应模型一节开头回到代码，`Item.text` 又显示 `text: str = None`，光标在 `items = []`。讲者说明请求能建模、响应同样能用同一模型声明。
 
 ## 11:42 交互式文档
 
-FastAPI 自带交互式文档，启动后直接访问：
+`/docs` Swagger UI 可 Try it out 真发请求并生成等价 curl；`/redoc` 是另一套排版；`/openapi.json` 是完整 API schema，可导出生成客户端。
 
-- `/docs`：Swagger UI，列出所有接口和方法，点开能看参数；点 **Try it out** 改请求体、点 Execute 就能真发请求，下方同时给出等价 curl 命令和响应体，不用在终端敲命令。
-- `/redoc`：ReDoc 版文档，内容相同，排版不同，用哪个看喜好。
-- `/openapi.json`：完整的 API schema JSON，含所有路径、参数 schema 和响应定义，可导出用来生成文档或前端客户端代码。
+![](images/51-1141.jpg)
 
-![11:41 11:42 交互式文档](images/51-1141.jpg)
+章节标题页：`INTERACTIVE DOCUMENTATION`（交互式文档）。
 
-*图：11:41 11:42 交互式文档*
+![](images/52-1159.jpg)
 
-![11:59 11:42 交互式文档](images/52-1159.jpg)
+终端用 curl 只传 `title`（字段名写错），返回缺少必填 `text` 的校验错误。讲者借此说：终端敲 curl 麻烦，引出交互文档。
 
-*图：11:59 11:42 交互式文档*
+```bash
+→ curl -X POST -H "Content-Type: application/json" -d '{"title":"apple"}' 'http://127.0.0.1:8000/items'
+{"detail":[{"loc":["body","text"],"msg":"field required","type":"value_error.missing"}]}
+```
 
-![12:07 11:42 交互式文档](images/53-1207.jpg)
+![](images/53-1207.jpg)
 
-*图：12:07 11:42 交互式文档*
+浏览器打开 `127.0.0.1:8000/docs`，Swagger UI 自动列出全部 4 个接口和 3 个 Schemas。
 
-![12:22 11:42 交互式文档](images/54-1222.jpg)
+```text
+FastAPI  0.1.0  OAS3
+/openapi.json
 
-*图：12:22 11:42 交互式文档*
+default
+GET   /                  Root
+GET   /items             List Items
+POST  /items             Create Item
+GET   /items/{item_id}   Get Item
 
-![12:24 11:42 交互式文档](images/55-1224.jpg)
+Schemas
+HTTPValidationError  >
+Item                 >
+ValidationError      >
+```
 
-*图：12:24 11:42 交互式文档*
+![](images/54-1222.jpg)
 
-![12:27 11:42 交互式文档](images/56-1227.jpg)
+展开 `GET /items/{item_id}` 详情：路径参数 `item_id` 必填整数、Try it out 按钮、200/422 响应说明，200 示例就是 Item 结构。
 
-*图：12:27 11:42 交互式文档*
+```text
+Parameters                                  [Try it out]
+Name        Description
+item_id * required      [item_id          ]
+integer
+(path)
 
-![12:29 11:42 交互式文档](images/57-1229.jpg)
+Responses
+200     Successful Response                 No links
+        Example Value | Schema
+        {
+          "text": "string",
+          "is_done": false
+        }
+422     Validation Error                    No links
+```
 
-*图：12:29 11:42 交互式文档*
+![](images/55-1224.jpg)
 
-![12:36 11:42 交互式文档](images/58-1236.jpg)
+同一展开状态页面上滚，露出页首标题和完整接口列表，鼠标停在该接口标题行。
 
-*图：12:36 11:42 交互式文档*
+![](images/56-1227.jpg)
 
-![12:36 11:42 交互式文档](images/59-1236.jpg)
+展开 `POST /items`：无参数、请求体必填，示例值是 Item 结构，右上角 Try it out。
 
-*图：12:36 11:42 交互式文档*
+```text
+Parameters                                  [Try it out]
+No parameters
 
-![12:40 11:42 交互式文档](images/60-1240.jpg)
+Request body required                       [application/json]
+Example Value | Schema
+{
+  "text": "string",
+  "is_done": false
+}
+```
 
-*图：12:40 11:42 交互式文档*
+![](images/57-1229.jpg)
 
-![12:42 11:42 交互式文档](images/61-1242.jpg)
+点 Try it out 后：按钮变 Cancel，请求体变可编辑文本框，下方出现蓝色 Execute 按钮。
 
-*图：12:42 11:42 交互式文档*
+![](images/58-1236.jpg)
 
-![12:44 11:42 交互式文档](images/62-1244.jpg)
+把 text 改成 walk the dog 点 Execute，页面生成等价 curl、Request URL 和 200 响应。
 
-*图：12:44 11:42 交互式文档*
+```bash
+curl -X 'POST' \
+  'http://127.0.0.1:8000/items' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "text": "walk the dog",
+  "is_done": false
+}'
+```
 
-![12:45 11:42 交互式文档](images/63-1245.jpg)
+```json
+[
+  {
+    "text": "walk the dog",
+    "is_done": false
+  }
+]
+```
 
-*图：12:45 11:42 交互式文档*
+![](images/59-1236.jpg)
 
-![12:49 11:42 交互式文档](images/65-1249.jpg)
+同一执行结果画面略上移，响应头完整露出：`content-length: 41`、`content-type: application/json`、`server: uvicorn`。
 
-*图：12:49 11:42 交互式文档*
+![](images/60-1240.jpg)
 
-![12:54 11:42 交互式文档](images/66-1254.jpg)
+讲者选中页面自动生成的 curl 命令高亮，强调可直接复制到终端用；下方露出预先声明的 200 响应说明。
 
-*图：12:54 11:42 交互式文档*
+![](images/61-1242.jpg)
 
-![13:03 11:42 交互式文档](images/67-1303.jpg)
+同一 POST 执行结果全貌：curl、Request URL、200 响应体和响应头，下方开始露出 Responses 声明区。
 
-*图：13:03 11:42 交互式文档*
+![](images/62-1244.jpg)
 
-![13:07 11:42 交互式文档](images/68-1307.jpg)
+页面上半是填好的请求体（text 为 walk the dog、is_done 为 false），下半是执行后的 curl 和 200 响应体。
 
-*图：13:07 11:42 交互式文档*
+![](images/63-1245.jpg)
+
+Swagger UI 总览，`POST /items` 已展开并填入请求体，Cancel/Reset、Execute/Clear 按钮都在。
+
+![](images/65-1249.jpg)
+
+展开 `GET /items/{item_id}`，路径参数与 200/422 响应说明，与 54 号图同一详情页。
+
+![](images/66-1254.jpg)
+
+打开 `/redoc` 的 ReDoc 文档：左侧接口导航、中间说明、右侧响应示例。List Items 的查询参数 `limit` 整数默认 10，Root 响应示例为 null。
+
+```text
+FastAPI (0.1.0)
+Download OpenAPI specification: Download
+
+Root
+GET /
+Response samples 200: null
+
+List Items
+QUERY PARAMETERS
+limit  integer (Limit)  Default: 10
+GET /items
+```
+
+![](images/67-1303.jpg)
+
+回 Swagger UI 总览，鼠标指向标题下方 `/openapi.json` 链接，准备打开原始 schema。
+
+![](images/68-1307.jpg)
+
+浏览器打开 `/openapi.json`，FastAPI 自动生成的 OpenAPI 规范 JSON（Parsed 折叠视图），含版本、路径、参数与响应定义，可导出生成客户端。
+
+```json
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "FastAPI",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Root",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items": {
+      "get": {
+        "summary": "List Items",
+        "operationId": "list_items_items_get",
+        "parameters": [
+          {
+            "required": false,
+            "schema": {
+              "title": "Limit",
+              "type": "integer",
+              "default": 10
+            },
+            "name": "limit",
+            "in": "query"
+          }
+        ]
+      }
+    }
+  }
+}
+```
 
 ## 13:31 FastAPI vs Flask / Django
 
-作者对比：FastAPI 默认异步、并发处理强，路由/响应模型/校验/抛 HTTP 异常的写法都极简；Flask 历史久、生态和社区资源更成熟，但做同样的事更繁琐；Django 是重型全栈框架，轻量后端选 FastAPI 更合适。
+FastAPI 默认异步、写法极简；Flask 生态更成熟；Django 是重型框架，轻量后端选 FastAPI。
 
-![13:31 13:31 FastAPI vs Flask / Django](images/69-1331.jpg)
+![](images/69-1331.jpg)
 
-*图：13:31 13:31 FastAPI vs Flask / Django*
+对比幻灯片 FastAPI vs Flask：两个优势一个劣势。
+
+```text
+⚔️ FASTAPI VS FLASK
+
+✅ Async By Default
+✅ Easier To Use
+❌ Less Adoption and Support
+```
 
 ## 结尾：下一步学什么
 
-作者建议的进阶方向：接数据库（SQL）、用户系统与 JWT 认证保护接口、部署上线（他另有一期部署到 AWS 的视频）。
+作者建议进阶方向：接数据库（SQL）、用户系统与 JWT 认证、部署上线。
 
-![14:36 结尾：下一步学什么](images/70-1436.jpg)
+![](images/70-1436.jpg)
 
-*图：14:36 结尾：下一步学什么*
+讲者全屏出镜收尾，建议下一步学接数据库、JWT 认证、部署上线。画面无文字。
 
-![15:13 结尾：下一步学什么](images/71-1513.jpg)
+![](images/71-1513.jpg)
 
-*图：15:13 结尾：下一步学什么*
+黑色结尾转场画面，中央一个带色差的白色 X，无讲解内容。
+
 
 ## 与阶段 1 的对应
 
