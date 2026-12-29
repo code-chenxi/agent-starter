@@ -234,7 +234,7 @@ async def get_items():
 
 ## OpenAPI URL { #openapi-url }
 
-默认情况下，OpenAPI 模式服务于 `/openapi.json`。
+默认情况下，OpenAPI schema服务于 `/openapi.json`。
 
 但是你可以通过参数 `openapi_url` 对其进行配置。
 
@@ -250,7 +250,7 @@ async def read_items():
     return [{"name": "Foo"}]
 ```
 
-如果你想完全禁用 OpenAPI 模式，可以将其设置为 `openapi_url=None`，这样也会禁用使用它的文档用户界面。
+如果你想完全禁用 OpenAPI schema，可以将其设置为 `openapi_url=None`，这样也会禁用使用它的文档用户界面。
 
 ## 文档 URLs { #docs-urls }
 
