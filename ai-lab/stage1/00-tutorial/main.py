@@ -3,10 +3,12 @@
 
 这一节文档里没有 Python 代码，只有命令行说明：
 - 用 uv 建项目并添加 fastapi[standard]（本仓库 ai-lab 已这样配好）；
-- 把示例代码放进 main.py 后，在 ai-lab 目录执行 `uv run fastapi dev`
-  即可起开发服务器，默认监听 http://127.0.0.1:8000 。
-所以这里只放一个能被 fastapi dev 直接发现的最小应用，
-后续每一节的 main.py 都可以用同样方式单独运行验证。
+- 把示例代码放进 main.py 后，在 ai-lab 目录执行顶部第一行注释里的
+  `uv run fastapi dev stage1/00-tutorial/main.py`（必须带路径，
+  ai-lab 根目录没有默认 main.py）即可起开发服务器，
+  默认监听 http://127.0.0.1:8000 。
+所以这里只放一个最小应用，后续每一节的 main.py 顶部第一行注释
+都写了本节带路径的运行命令，照着敲即可单独运行验证。
 """
 
 from fastapi import FastAPI
