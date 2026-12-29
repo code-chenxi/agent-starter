@@ -27,9 +27,10 @@ from fastapi import FastAPI
 #
 # main:app 指 main.py 里的 app 对象，模块名和变量名按自己项目改。
 #
-# 日常命令（细节见 36-fastapi-cli）：
-#     uv run fastapi dev      # 本地开发，自动重载
-#     uv run fastapi run      # 生产运行
+# 日常命令（细节见 36-fastapi-cli；在 ai-lab 里敲要带本节路径，
+# 即顶部第一行注释的完整命令）：
+#     uv run fastapi dev stage2/38-ai-development/main.py  # 本地开发，自动重载
+#     uv run fastapi run stage2/38-ai-development/main.py  # 生产运行
 #     uv run fastapi deploy   # 部署到官方托管平台 FastAPI Cloud
 # 也可以手动部署到别的云或自己的服务器。
 # 生成前端 SDK 看 31-generate-clients 那一节。
