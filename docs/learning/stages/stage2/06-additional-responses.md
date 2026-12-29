@@ -20,7 +20,7 @@
 
 你可以声明附加响应，包括额外的状态码、媒体类型、描述等。
 
-这些附加响应会被包含在 OpenAPI 模式中，因此它们也会出现在 API 文档中。
+这些附加响应会被包含在 OpenAPI schema中，因此它们也会出现在 API 文档中。
 
 但是对于这些附加响应，你必须确保直接返回一个 `Response`（例如 `JSONResponse`），并携带你的状态码和内容。
 
@@ -115,7 +115,7 @@ async def read_item(item_id: str):
 }
 ```
 
-这些模式在 OpenAPI 模式中被引用到另一个位置：
+这些 schema 在 OpenAPI schema中被引用到另一个位置：
 
 ```JSON hl_lines="4-16"
 {
@@ -246,7 +246,7 @@ async def read_item(item_id: str, img: bool | None = None):
 
 你也可以把来自多个位置的响应信息组合在一起，包括 `response_model`、`status_code` 和 `responses` 参数。
 
-你可以声明一个 `response_model`，使用默认状态码 `200`（或根据需要使用自定义状态码），然后在 `responses` 中直接在 OpenAPI 模式里为同一个响应声明附加信息。
+你可以声明一个 `response_model`，使用默认状态码 `200`（或根据需要使用自定义状态码），然后在 `responses` 中直接在 OpenAPI schema里为同一个响应声明附加信息。
 
 **FastAPI** 会保留来自 `responses` 的附加信息，并把它与你的模型生成的 JSON Schema 合并。
 

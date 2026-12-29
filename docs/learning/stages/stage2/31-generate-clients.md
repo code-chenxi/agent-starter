@@ -63,13 +63,13 @@ async def get_items():
 
 ### API 文档 { #api-docs }
 
-访问 `/docs` 时，你会看到有用于请求发送和响应接收数据的**模式**：
+访问 `/docs` 时，你会看到有用于请求发送和响应接收数据的 **schema**：
 
-![API 文档中的请求与响应模式来自模型声明](assets/31-generate-clients-official-image01.png)
+![API 文档中的请求与响应 schema来自模型声明](assets/31-generate-clients-official-image01.png)
 
-之所以能看到这些模式，是因为它们在应用中用模型声明了。
+之所以能看到这些 schema，是因为它们在应用中用模型声明了。
 
-这些信息会包含在应用的 **OpenAPI 模式** 中，并显示在 API 文档里。
+这些信息会包含在应用的 **OpenAPI schema** 中，并显示在 API 文档里。
 
 OpenAPI 中包含的这些模型信息就是用于**生成客户端代码**的基础。
 

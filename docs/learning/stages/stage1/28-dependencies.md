@@ -240,7 +240,7 @@ async def read_users(commons: CommonsDep):
 
 ## 与 OpenAPI 集成 { #integrated-with-openapi }
 
-依赖项及子依赖项中声明的所有请求、验证和需求都会集成到同一个 OpenAPI 模式中。
+依赖项及子依赖项中声明的所有请求、验证和需求都会集成到同一个 OpenAPI schema中。
 
 因此，交互式文档中也会包含这些依赖项的所有信息：
 
@@ -329,7 +329,7 @@ paying_user --> pro_items
 
 在声明需求的同时，所有这些依赖项也会为你的*路径操作*添加参数、验证等内容。
 
-**FastAPI** 会负责把这些全部添加到 OpenAPI 模式中，以便它们显示在交互式文档系统里。
+**FastAPI** 会负责把这些全部添加到 OpenAPI schema中，以便它们显示在交互式文档系统里。
 
 ## 总结
 
