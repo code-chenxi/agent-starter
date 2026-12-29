@@ -3649,6 +3649,9 @@ def _build_nav_tree(
     reference = [leaf("docs/learning/reference/windows-fastapi-setup/README.md")]
     reference += leaves("docs/learning/reference/windows-fastapi-setup/")
     reference.append(
+        leaf("docs/learning/reference/fastapi-15min-video/README.md")
+    )
+    reference.append(
         leaf("docs/learning/reference/fastapi-official-guides/README.md")
     )
     tree.append(group("参考资料", reference))
