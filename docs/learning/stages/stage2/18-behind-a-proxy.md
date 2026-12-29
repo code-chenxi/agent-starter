@@ -143,11 +143,11 @@ def read_main(request: Request):
 
 到这里，一切都会像往常一样工作。
 
-但是，当你打开集成的文档界面（前端）时，它会期望在 `/openapi.json` 获取 OpenAPI 模式，而不是在 `/api/v1/openapi.json`。
+但是，当你打开集成的文档界面（前端）时，它会期望在 `/openapi.json` 获取 OpenAPI schema，而不是在 `/api/v1/openapi.json`。
 
-因此，（在浏览器中运行的）前端会尝试访问 `/openapi.json`，但无法获取 OpenAPI 模式。
+因此，（在浏览器中运行的）前端会尝试访问 `/openapi.json`，但无法获取 OpenAPI schema。
 
-因为我们的应用使用了路径前缀为 `/api/v1` 的代理，前端需要从 `/api/v1/openapi.json` 获取 OpenAPI 模式。
+因为我们的应用使用了路径前缀为 `/api/v1` 的代理，前端需要从 `/api/v1/openapi.json` 获取 OpenAPI schema。
 
 ```mermaid
 graph LR
@@ -165,7 +165,7 @@ proxy --> server
 >
 > IP `0.0.0.0` 通常表示程序监听该机器/服务器上的所有可用 IP。
 
-文档界面还需要 OpenAPI 模式声明该 API 的 `server` 位于 `/api/v1`（代理后面）。例如：
+文档界面还需要 OpenAPI schema声明该 API 的 `server` 位于 `/api/v1`（代理后面）。例如：
 
 ```JSON hl_lines="4-8"
 {
@@ -388,7 +388,7 @@ $ uv run fastapi run main.py --forwarded-allow-ips="*" --root-path /api/v1
 >
 > 这是一个更高级的用例，可以跳过。
 
-默认情况下，**FastAPI** 会在 OpenAPI 模式中使用 `root_path` 的 URL 创建一个 `server`。
+默认情况下，**FastAPI** 会在 OpenAPI schema中使用 `root_path` 的 URL 创建一个 `server`。
 
 但你也可以提供其他备选的 `servers`，例如你希望让“同一个”文档界面同时与预发布环境和生产环境交互。
 
@@ -410,7 +410,7 @@ app = FastAPI(
 def read_main(request: Request):
     return {"message": "Hello World", "root_path": request.scope.get("root_path")}
 ```
-会生成如下的 OpenAPI 模式：
+会生成如下的 OpenAPI schema：
 
 ```JSON hl_lines="5-7"
 {
@@ -454,7 +454,7 @@ def read_main(request: Request):
 >
 > OpenAPI 规范中的 `servers` 属性是可选的。
 >
-> 如果你没有指定 `servers` 参数，并且 `root_path` 等于 `/`，则默认情况下，生成的 OpenAPI 模式中会完全省略 `servers` 属性，这等价于只有一个 `url` 值为 `/` 的服务器。
+> 如果你没有指定 `servers` 参数，并且 `root_path` 等于 `/`，则默认情况下，生成的 OpenAPI schema中会完全省略 `servers` 属性，这等价于只有一个 `url` 值为 `/` 的服务器。
 
 ### 从 `root_path` 禁用自动服务器 { #disable-automatic-server-from-root-path }
 
@@ -475,7 +475,7 @@ app = FastAPI(
 def read_main(request: Request):
     return {"message": "Hello World", "root_path": request.scope.get("root_path")}
 ```
-这样它就不会被包含到 OpenAPI 模式中。
+这样它就不会被包含到 OpenAPI schema中。
 
 ## 挂载子应用 { #mounting-a-sub-application }
 

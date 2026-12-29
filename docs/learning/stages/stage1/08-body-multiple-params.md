@@ -116,7 +116,7 @@ async def update_item(item_id: int, item: Item, user: User):
 
 **FastAPI** 将自动对请求中的数据进行转换，因此 `item` 参数将接收指定的内容，`user` 参数也是如此。
 
-它将执行对复合数据的校验，并且像现在这样为 OpenAPI 模式和自动化文档对其进行记录。
+它将执行对复合数据的校验，并且像现在这样为 OpenAPI schema和自动化文档对其进行记录。
 
 ## 请求体中的单一值 { #singular-values-in-body }
 
@@ -287,7 +287,7 @@ async def update_item(item_id: int, item: Annotated[Item, Body(embed=True)]):
 
 你可以添加多个请求体参数到*路径操作函数*中，即使一个请求只能有一个请求体。
 
-但是 **FastAPI** 会处理它，在函数中为你提供正确的数据，并在*路径操作*中校验并记录正确的模式。
+但是 **FastAPI** 会处理它，在函数中为你提供正确的数据，并在*路径操作*中校验并记录正确的 schema。
 
 你还可以声明将作为请求体的一部分所接收的单一值。
 
