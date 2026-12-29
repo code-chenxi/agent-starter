@@ -83,9 +83,9 @@ async def read_next_item():
 ```
 该数据类会被自动转换为 Pydantic 的数据类。
 
-这样，它的模式会显示在 API 文档界面中：
+这样，它的 schema 会显示在 API 文档界面中：
 
-![数据类模式自动显示在 API 文档中](assets/15-dataclasses-official-image01.png)
+![数据类 schema自动显示在 API 文档中](assets/15-dataclasses-official-image01.png)
 
 ## 在嵌套数据结构中使用数据类 { #dataclasses-in-nested-data-structures }
 

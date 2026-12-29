@@ -52,11 +52,11 @@
     * 在请求和响应中，作为 `set` 对待：
         * 在请求中，列表将被读取，消除重复，并将其转换为一个 `set`。
         * 在响应中 `set` 将被转换为 `list`。
-        * 产生的模式将指定那些 `set` 的值是唯一的 (使用 JSON Schema 的 `uniqueItems`)。
+        * 产生的 schema将指定那些 `set` 的值是唯一的 (使用 JSON Schema 的 `uniqueItems`)。
 * `bytes`:
     * 标准的 Python `bytes`。
     * 在请求和响应中被当作 `str` 处理。
-    * 生成的模式将指定这个 `str` 是 `binary` "格式"。
+    * 生成的 schema将指定这个 `str` 是 `binary` "格式"。
 * `Decimal`:
     * 标准的 Python `Decimal`。
     * 在请求和响应中被当做 `float` 一样处理。

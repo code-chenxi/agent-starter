@@ -129,7 +129,7 @@ FastAPI 现在会：
 
 - 对数据进行**校验**，确保最大长度为 50 个字符
 - 当数据无效时向客户端展示**清晰的错误**
-- 在 OpenAPI 模式的*路径操作*中**记录**该参数（因此会出现在**自动文档 UI** 中）
+- 在 OpenAPI schema的*路径操作*中**记录**该参数（因此会出现在**自动文档 UI** 中）
 
 ## 另一种（旧的）方式：把 `Query` 作为默认值 { #alternative-old-query-as-the-default-value }
 
@@ -178,7 +178,7 @@ q: str | None = None
 q: str | None = Query(default=None, max_length=50)
 ```
 
-这会校验数据、在数据无效时展示清晰的错误，并在 OpenAPI 模式的*路径操作*中记录该参数。
+这会校验数据、在数据无效时展示清晰的错误，并在 OpenAPI schema的*路径操作*中记录该参数。
 
 ### 在默认值中使用 `Query` 或在 `Annotated` 中使用 `Query` { #query-as-the-default-value-or-in-annotated }
 
@@ -606,7 +606,7 @@ async def read_items(
 
 ## 从 OpenAPI 中排除参数 { #exclude-parameters-from-openapi }
 
-要把某个查询参数从生成的 OpenAPI 模式中排除（从而也不会出现在自动文档系统中），将 `Query` 的参数 `include_in_schema` 设为 `False`：
+要把某个查询参数从生成的 OpenAPI schema中排除（从而也不会出现在自动文档系统中），将 `Query` 的参数 `include_in_schema` 设为 `False`：
 
 ```python
 from typing import Annotated
