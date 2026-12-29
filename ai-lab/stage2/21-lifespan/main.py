@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/21-lifespan/main.py
 """阶段2 / 21-lifespan：应用生命周期与共享资源。
 
 核心想法：有些资源（连接池、HTTP 客户端、模型）应该在应用启动时

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/39-middleware/main.py
 """阶段 1 第 39 节：中间件。
 
 中间件像洋葱皮：请求进来先穿过它，响应出去再穿回来。

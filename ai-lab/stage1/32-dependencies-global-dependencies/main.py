@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/32-dependencies-global-dependencies/main.py
 """阶段1-32：全局依赖。
 
 把 dependencies 写进 FastAPI(...) 构造参数，

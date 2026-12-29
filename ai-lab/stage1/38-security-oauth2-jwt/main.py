@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/38-security-oauth2-jwt/main.py
 """阶段 1 第 38 节：OAuth2 密码流 + JWT。
 
 ai-lab 没有安装 PyJWT / pwdlib，这里用标准库实现等价的教学版本：

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/44-server-sent-events/main.py
 """阶段 1 第 44 节：服务器发送事件 SSE。
 
 和 JSON Lines 类似也是 yield 逐条发，但走 text/event-stream 格式，

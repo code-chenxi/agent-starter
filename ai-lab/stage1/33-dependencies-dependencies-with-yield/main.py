@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/33-dependencies-dependencies-with-yield/main.py
 """阶段1-33：yield 依赖。
 
 需要“用完要收尾”的资源（数据库会话、连接、客户端）适合 yield 依赖：

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/09-response-change-status-code/main.py
 """阶段2 / 09-response-change-status-code：运行时修改响应状态码。
 
 装饰器里写的是默认状态码；想按情况改（比如已存在回 200、新建回 201），

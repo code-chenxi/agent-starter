@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/24-handling-errors/main.py
 """阶段1-24 错误处理：业务错误抛 HTTPException，自定义异常挂处理器。
 
 运行（在 ai-lab 目录下）：uv run fastapi dev stage1/24-handling-errors/main.py

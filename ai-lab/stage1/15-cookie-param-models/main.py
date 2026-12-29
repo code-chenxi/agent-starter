@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/15-cookie-param-models/main.py
 """阶段1-15 Cookie 参数模型：一组 Cookie 打包成一个 Pydantic 模型。
 
 运行（在 ai-lab 目录下）：uv run fastapi dev stage1/15-cookie-param-models/main.py

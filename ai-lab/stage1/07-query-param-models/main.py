@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/07-query-param-models/main.py
 """阶段1 / 07-query-param-models：查询参数模型。
 
 把一组相关的查询参数收进一个 Pydantic 模型，用 Annotated[模型, Query()]
