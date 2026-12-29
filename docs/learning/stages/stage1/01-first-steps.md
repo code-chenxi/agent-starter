@@ -193,6 +193,21 @@ OpenAPI 为你的 API 定义 API schema。该 schema 中包含了你的 API 发�
 
 你还可以使用它自动生成与你的 API 进行通信的客户端代码。例如 web 前端，移动端或物联网嵌入程序。
 
+
+<details class="fold-quote"><summary>补充：OpenAPI 与 Swagger</summary>
+
+**schema = 结构定义 / 蓝图**，是「长什么样」的说明书，不是实现代码：
+
+- 数据库 schema：表有哪些字段、什么类型、主键是谁。
+- JSON schema：一份 JSON 有哪些属性、每个属性什么类型。
+- API schema：接口有哪些路径、传什么参数、返回什么结构。
+
+类比 Java：schema 相当于 DTO 类定义 + 接口签名，只声明结构。FastAPI 读你的装饰器、函数签名和 Pydantic 模型，自动生成 `openapi.json` 这份说明书；`/docs` 页面不看你的代码，只读这份 schema 画出交互式文档。
+
+**OpenAPI 是规范标准，Swagger 是工具品牌。** OpenAPI 前身叫 Swagger，2015 年捐给 Linux 基金会后改名 OpenAPI，成为行业标准；Swagger 留给工具，如 Swagger UI 就是 `/docs` 那个界面。口头说的「Swagger 文档」，正式说法就是 OpenAPI 文档。
+
+</details>
+
 ## 在 `pyproject.toml` 中配置应用 `entrypoint` { #configure-the-app-entrypoint-in-pyproject-toml }
 
 你可以在 `pyproject.toml` 文件中配置应用的位置，例如：
