@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/38-ai-development/main.py
 """阶段2 / 38-ai-development：让 AI 智能体按官方技能写 FastAPI。
 
 FastAPI 包里附带官方的智能体技能（agent skill），内容对着你项目里

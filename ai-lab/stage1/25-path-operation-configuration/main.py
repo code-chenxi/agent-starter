@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/25-path-operation-configuration/main.py
 """阶段1-25：路径操作配置。
 
 核心想法：状态码、分组、说明、弃用标记都写在装饰器上，

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/46-metadata/main.py
 """阶段 1 第 46 节：元数据与文档地址。
 
 标题、描述、版本、联系人、许可证都写在 FastAPI() 构造参数里，

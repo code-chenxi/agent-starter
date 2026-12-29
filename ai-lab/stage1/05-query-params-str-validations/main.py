@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/05-query-params-str-validations/main.py
 """阶段1 / 05-query-params-str-validations：查询参数字符串校验。
 
 用 Annotated + Query 给查询参数加长度/正则/元数据等约束。

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/18-extra-models/main.py
 """阶段1-18 额外模型：入参/出参/存库各用一个模型，靠 model_dump 转换。
 
 运行（在 ai-lab 目录下）：uv run fastapi dev stage1/18-extra-models/main.py

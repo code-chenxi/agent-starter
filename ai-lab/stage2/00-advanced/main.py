@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/00-advanced/main.py
 """阶段2 / 00-advanced：高级用户指南总览。
 
 这一节是总览页，文档里没有任何代码：它只是说明后面这些章节是

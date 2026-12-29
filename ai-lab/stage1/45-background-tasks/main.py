@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/45-background-tasks/main.py
 """阶段 1 第 45 节：后台任务。
 
 响应先发给客户端，登记好的任务随后在同一进程里跑。

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/48-static-files/main.py
 """阶段 1 第 48 节：静态文件。
 
 app.mount() 把 StaticFiles 子应用挂到某个路径下，

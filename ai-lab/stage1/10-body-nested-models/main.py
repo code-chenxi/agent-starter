@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/10-body-nested-models/main.py
 """阶段1 / 10-body-nested-models：嵌套模型。
 
 字段类型可以是 list/set、另一个模型、模型列表，甚至任意 dict；
