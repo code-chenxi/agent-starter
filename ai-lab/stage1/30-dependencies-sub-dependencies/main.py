@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/30-dependencies-sub-dependencies/main.py
 """阶段1-30：子依赖。
 
 依赖自己也可以再依赖别的依赖，形成一棵树，

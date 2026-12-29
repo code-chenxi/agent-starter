@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/02-path-operation-advanced-configuration/main.py
 """阶段2 / 02-path-operation-advanced-configuration：路径操作高级配置。
 
 这一节都是给 OpenAPI 文档做文章的旋钮：自定义 operationId、

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/47-frontend/main.py
 """阶段 1 第 47 节：前端集成。
 
 app.frontend() 把前端构建产物目录（如 Vite 的 dist）挂进 FastAPI：

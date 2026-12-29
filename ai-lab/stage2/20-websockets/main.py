@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/20-websockets/main.py
 """阶段2 / 20-websockets：WebSocket 长连接。
 
 文档给了三个递进的例子：最简回声聊天、带依赖校验的聊天、

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/40-cors/main.py
 """阶段 1 第 40 节：CORS 跨域。
 
 浏览器同源策略会拦跨源的 JS 请求；服务端用 CORS 中间件

@@ -1,3 +1,4 @@
+# 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/17-response-model/main.py
 """阶段1-17 响应模型：声明"响应长什么样"，框架据此过滤和校验输出。
 
 运行（在 ai-lab 目录下）：uv run fastapi dev stage1/17-response-model/main.py
