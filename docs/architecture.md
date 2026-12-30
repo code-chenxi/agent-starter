@@ -125,7 +125,7 @@ token.
 | Evaluation | `app/evaluation/`, `evaluation/` | Fixed offline task suite and report generation |
 | Observability | `app/observability/` | Request/task correlation context, redacting structured logs, metrics, traces, failure classes, cost |
 | Deployment | `app/deployment/`, `Dockerfile`, `compose.yaml` | Image/Compose invariants and smoke probes |
-| Workbench | `app/workbench/`, `docs/workbench/` | 12-week progress schema, static page generation, Pages deploy |
+| Workbench | `app/workbench/`, `docs/workbench/` | project progress schema, static page generation, Pages deploy |
 
 ## Trust and Data Boundaries
 
