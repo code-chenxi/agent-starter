@@ -201,12 +201,39 @@ now on; the blog mirrors it in its own `docs/WORKFLOW.md`.
   always go in a fold-quote (`<details class="fold-quote">`),
   collapsed by default, titled `补充：…`. Never mix supplementary
   content into the official tutorial body text.
+- Unordered lists go in a plain fold block
+  (`<details class="fold-list">` with a `<summary>` title),
+  collapsed by default — **not** a fold-quote. The two are
+  separate: fold-list = lists (neutral card, no blue quote tint);
+  fold-quote = supplementary knowledge points only.
 
 ### Tables
 
 - No redundant title line above a table: the header row already names
   the columns, so do not repeat them as a caption line
   (e.g. `终端信息 · 含义 · 下一步` above the same header row).
+
+### Learning-video notes (fixed 2026-12-30)
+
+- One full-frame screenshot per screen / PPT change; never crop.
+- Chapter headings follow the **learning route** (install -> first
+  endpoint -> routes -> parameters -> models -> docs), not the
+  playback timeline. No timestamp-by-timestamp headings.
+- Every screenshot carries a **figure title** below the image: the
+  Markdown alt text renders as that title line (e.g.
+  `![安装命令：fastapi 与 uvicorn](images/09-0049.jpg)`). Empty alt
+  means no title renders — never leave video screenshots with empty
+  alt. The title names the screen's topic in one short line.
+- Directly under the figure title, keep the timestamp line exactly
+  as `<small>视频 MM:SS</small>` so readers can jump back to the
+  original video. Do not restyle or drop it.
+- No figure captions (图注) beyond the title + timestamp lines.
+  Below them, transcribe what the screen shows: code, commands,
+  terminal output, page text.
+- Keep the video link at the top; the summary must be complete.
+- Unordered lists in video notes (video info, learning route,
+  outdated-point reminders) use the plain fold block
+  (`details.fold-list`), never the fold-quote.
 
 ### Order of work
 
