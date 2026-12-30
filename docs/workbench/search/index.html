@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,11 +12,11 @@
   <link rel="stylesheet" href="../styles.css?v=df080e700e">
   <link rel="stylesheet" href="../header.css?v=3b32acae27">
   <link rel="stylesheet" href="./search.css?v=18d0439758">
-  <script src="../app.js?v=dd07f24d6f" defer></script>
+  <script src="../app.js?v=d95be4a86c" defer></script>
 </head>
 <body>
     <header class="site-header">
-      <a class="brand" href="../" aria-label="Agent Starter home">
+      <a class="brand" href="../" aria-label="Agent Starter 首页">
         <span class="brand-mark" aria-hidden="true">AS</span>
         <span>Agent Starter</span>
         <span class="brand-badge" data-i18n="badge">工作台</span>
@@ -26,12 +26,12 @@
         <div id="search-results" class="search-results" hidden></div>
       </div>
             <button class="nav-burger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="top-nav">☰</button>
-      <nav class="top-nav" id="top-nav" aria-label="Project links">
+      <nav class="top-nav" id="top-nav" aria-label="项目链接">
         <a href="../mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="../docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
         <a href="../code/" data-i18n="navCode">代码运行区</a>
         <a href="./" data-i18n="navSearch" aria-current="page">索引</a>
-        <button id="lang-toggle" class="theme-toggle" type="button" aria-label="Switch language">EN</button>
+        <button id="lang-toggle" class="theme-toggle" type="button" aria-label="切换语言">EN</button>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>
       </nav>
     </header>
@@ -75,7 +75,7 @@
           <h1 id="board-title" data-i18n="weeksBoard">项目看板</h1>
         </div>
       </section>
-      <section class="toolbar" aria-label="Filter milestones">
+      <section class="toolbar" aria-label="筛选里程碑">
         <label class="filter-field">
           <span data-i18n="status">状态</span>
           <select id="workbench-status">
@@ -85,876 +85,876 @@
             <option value="pending" data-i18n="pending">待开始</option>
           </select>
         </label>
-        <p id="filter-count" class="filter-count" aria-live="polite">Showing 12 weeks</p>
+        <p id="filter-count" class="filter-count" aria-live="polite">显示 12 / 12 周</p>
       </section>
-      <section id="weeks" class="week-list" aria-label="Weekly milestones">
-      <article class="week-card" data-week-status="completed" data-search="week 1 fix starter and establish pytest repair input and tool boundaries, then make the starter trustworthy with pytest. w01-t01 discover pytest tests automatically w01-t02 keep all baseline tests passing w01-t03 stop disguising tool failures as success w01-t04 return clear errors for invalid input w01-t05 preserve working health and agent endpoints w01-t06 select the model api and validate it w01-t07 separate progress tracks and contain tool exceptions">
+      <section id="weeks" class="week-list" aria-label="每周里程碑">
+      <article class="week-card" data-week-status="completed" data-search="week 1 修复 starter 并建立 pytest 修复输入与工具边界，用 pytest 让 starter 可信。 w01-t01 自动发现 pytest 测试 w01-t02 保持全部基线测试通过 w01-t03 不再把工具失败伪装成成功 w01-t04 为无效输入返回明确错误 w01-t05 保留可用的健康与 agent 接口 w01-t06 选定模型接口并验证 w01-t07 分离进度轨道并隔离工具异常">
         <header class="week-head">
           <div class="week-number" aria-hidden="true">01</div>
           <div class="week-heading">
             <div class="week-kicker">
-              <span>Week 1</span>
-              <span class="status-pill status-pill--completed">Completed</span>
+              <span>第 1 周</span>
+              <span class="status-pill status-pill--completed">已完成</span>
             </div>
-            <h2>Fix starter and establish pytest</h2>
+            <h2>修复 starter 并建立 pytest</h2>
           </div>
           <div class="week-links">
-            <a class="week-doc-link" href="../docs/weekly/WEEK1.html" target="_blank" rel="noreferrer">Weekly notes</a>
-            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/1" target="_blank" rel="noreferrer">Milestone 1</a>
+            <a class="week-doc-link" href="../docs/weekly/WEEK1.html" target="_blank" rel="noreferrer">周记</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/1" target="_blank" rel="noreferrer">里程碑 1</a>
           </div>
         </header>
-        <p class="week-summary">Repair input and tool boundaries, then make the starter trustworthy with pytest.</p>
+        <p class="week-summary">修复输入与工具边界，用 pytest 让 starter 可信。</p>
         <div class="week-meta">
-          <span><strong>7/7</strong> tasks</span>
-          <span><strong>13</strong> tests passed</span>
-          <span>2026-12-15 to 2026-12-21</span>
+          <span><strong>7/7</strong> 个任务</span>
+          <span><strong>13</strong> 个测试通过</span>
+          <span>2026-12-15 至 2026-12-21</span>
         </div>
         
-        <ul class="task-list" aria-label="Week 1 tasks">
-        <li class="task-row" data-task-status="completed" data-search="w01-t01 discover pytest tests automatically completed">
+        <ul class="task-list" aria-label="第 1 周任务">
+        <li class="task-row" data-task-status="completed" data-search="w01-t01 自动发现 pytest 测试 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W01-T01</span>
-            <span class="task-title">Discover pytest tests automatically</span>
+            <span class="task-title">自动发现 pytest 测试</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/1" target="_blank" rel="noreferrer">Issue #1</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w01-t02 keep all baseline tests passing completed">
+        <li class="task-row" data-task-status="completed" data-search="w01-t02 保持全部基线测试通过 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W01-T02</span>
-            <span class="task-title">Keep all baseline tests passing</span>
+            <span class="task-title">保持全部基线测试通过</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/2" target="_blank" rel="noreferrer">Issue #2</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w01-t03 stop disguising tool failures as success completed">
+        <li class="task-row" data-task-status="completed" data-search="w01-t03 不再把工具失败伪装成成功 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W01-T03</span>
-            <span class="task-title">Stop disguising tool failures as success</span>
+            <span class="task-title">不再把工具失败伪装成成功</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/3" target="_blank" rel="noreferrer">Issue #3</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w01-t04 return clear errors for invalid input completed">
+        <li class="task-row" data-task-status="completed" data-search="w01-t04 为无效输入返回明确错误 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W01-T04</span>
-            <span class="task-title">Return clear errors for invalid input</span>
+            <span class="task-title">为无效输入返回明确错误</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/4" target="_blank" rel="noreferrer">Issue #4</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w01-t05 preserve working health and agent endpoints completed">
+        <li class="task-row" data-task-status="completed" data-search="w01-t05 保留可用的健康与 agent 接口 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W01-T05</span>
-            <span class="task-title">Preserve working health and Agent endpoints</span>
+            <span class="task-title">保留可用的健康与 Agent 接口</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/5" target="_blank" rel="noreferrer">Issue #5</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w01-t06 select the model api and validate it completed">
+        <li class="task-row" data-task-status="completed" data-search="w01-t06 选定模型接口并验证 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W01-T06</span>
-            <span class="task-title">Select the model API and validate it</span>
+            <span class="task-title">选定模型接口并验证</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/6" target="_blank" rel="noreferrer">Issue #6</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w01-t07 separate progress tracks and contain tool exceptions completed">
+        <li class="task-row" data-task-status="completed" data-search="w01-t07 分离进度轨道并隔离工具异常 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W01-T07</span>
-            <span class="task-title">Separate progress tracks and contain tool exceptions</span>
+            <span class="task-title">分离进度轨道并隔离工具异常</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/64" target="_blank" rel="noreferrer">Issue #64</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
         </ul>
       </article>
-      <article class="week-card" data-week-status="completed" data-search="week 2 real model api and structured output add a provider-neutral model boundary, validated responses, and offline fallback. w02-t01 create the app package and environment-driven config w02-t02 implement the async model client and openai-compatible provider w02-t03 validate model responses and expose tool schemas w02-t04 integrate configurable model clients into the api w02-t05 add offline tests and implementation documentation">
+      <article class="week-card" data-week-status="completed" data-search="week 2 真实模型接口与结构化输出 加入与厂商无关的模型边界、校验响应与离线兜底。 w02-t01 创建 app 包与环境驱动配置 w02-t02 实现异步模型客户端与 openai 兼容厂商 w02-t03 校验模型响应并暴露工具 schema w02-t04 把可配置模型客户端接入接口 w02-t05 补离线测试与实现文档">
         <header class="week-head">
           <div class="week-number" aria-hidden="true">02</div>
           <div class="week-heading">
             <div class="week-kicker">
-              <span>Week 2</span>
-              <span class="status-pill status-pill--completed">Completed</span>
+              <span>第 2 周</span>
+              <span class="status-pill status-pill--completed">已完成</span>
             </div>
-            <h2>Real model API and structured output</h2>
+            <h2>真实模型接口与结构化输出</h2>
           </div>
           <div class="week-links">
-            <a class="week-doc-link" href="../docs/weekly/WEEK2.html" target="_blank" rel="noreferrer">Weekly notes</a>
-            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/2" target="_blank" rel="noreferrer">Milestone 2</a>
+            <a class="week-doc-link" href="../docs/weekly/WEEK2.html" target="_blank" rel="noreferrer">周记</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/2" target="_blank" rel="noreferrer">里程碑 2</a>
           </div>
         </header>
-        <p class="week-summary">Add a provider-neutral model boundary, validated responses, and offline fallback.</p>
+        <p class="week-summary">加入与厂商无关的模型边界、校验响应与离线兜底。</p>
         <div class="week-meta">
-          <span><strong>5/5</strong> tasks</span>
-          <span><strong>53</strong> tests passed</span>
+          <span><strong>5/5</strong> 个任务</span>
+          <span><strong>53</strong> 个测试通过</span>
           <span>2026-12-19</span>
         </div>
         
-        <ul class="task-list" aria-label="Week 2 tasks">
-        <li class="task-row" data-task-status="completed" data-search="w02-t01 create the app package and environment-driven config completed">
+        <ul class="task-list" aria-label="第 2 周任务">
+        <li class="task-row" data-task-status="completed" data-search="w02-t01 创建 app 包与环境驱动配置 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W02-T01</span>
-            <span class="task-title">Create the app package and environment-driven config</span>
+            <span class="task-title">创建 app 包与环境驱动配置</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/67" target="_blank" rel="noreferrer">Issue #67</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/72" target="_blank" rel="noreferrer">PR #72</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w02-t02 implement the async model client and openai-compatible provider completed">
+        <li class="task-row" data-task-status="completed" data-search="w02-t02 实现异步模型客户端与 openai 兼容厂商 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W02-T02</span>
-            <span class="task-title">Implement the async model client and OpenAI-compatible provider</span>
+            <span class="task-title">实现异步模型客户端与 OpenAI 兼容厂商</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/68" target="_blank" rel="noreferrer">Issue #68</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/73" target="_blank" rel="noreferrer">PR #73</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w02-t03 validate model responses and expose tool schemas completed">
+        <li class="task-row" data-task-status="completed" data-search="w02-t03 校验模型响应并暴露工具 schema 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W02-T03</span>
-            <span class="task-title">Validate model responses and expose tool schemas</span>
+            <span class="task-title">校验模型响应并暴露工具 schema</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/69" target="_blank" rel="noreferrer">Issue #69</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/74" target="_blank" rel="noreferrer">PR #74</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w02-t04 integrate configurable model clients into the api completed">
+        <li class="task-row" data-task-status="completed" data-search="w02-t04 把可配置模型客户端接入接口 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W02-T04</span>
-            <span class="task-title">Integrate configurable model clients into the API</span>
+            <span class="task-title">把可配置模型客户端接入接口</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/70" target="_blank" rel="noreferrer">Issue #70</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/75" target="_blank" rel="noreferrer">PR #75</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w02-t05 add offline tests and implementation documentation completed">
+        <li class="task-row" data-task-status="completed" data-search="w02-t05 补离线测试与实现文档 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W02-T05</span>
-            <span class="task-title">Add offline tests and implementation documentation</span>
+            <span class="task-title">补离线测试与实现文档</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/71" target="_blank" rel="noreferrer">Issue #71</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/76" target="_blank" rel="noreferrer">PR #76</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
         </ul>
       </article>
-      <article class="week-card" data-week-status="completed" data-search="week 3 build an agent loop from scratch execute bounded multi-step tool tasks with correlation, allow-listing, and logs. w03-t01 define serializable run, step, and result contracts w03-t02 implement the bounded multi-step agent loop w03-t03 integrate multi-step execution into the api w03-t04 bound failures, log execution, and block unsafe tools w03-t05 verify and document the week 3 agent loop">
+      <article class="week-card" data-week-status="completed" data-search="week 3 从零搭建 agent 循环 执行有界多步工具任务，带关联追踪、白名单与日志。 w03-t01 定义可序列化的运行、步骤与结果契约 w03-t02 实现有界多步 agent 循环 w03-t03 把多步执行接入接口 w03-t04 限制失败、记录执行、拦截不安全工具 w03-t05 验证并记录第 3 周 agent 循环">
         <header class="week-head">
           <div class="week-number" aria-hidden="true">03</div>
           <div class="week-heading">
             <div class="week-kicker">
-              <span>Week 3</span>
-              <span class="status-pill status-pill--completed">Completed</span>
+              <span>第 3 周</span>
+              <span class="status-pill status-pill--completed">已完成</span>
             </div>
-            <h2>Build an Agent Loop from scratch</h2>
+            <h2>从零搭建 Agent 循环</h2>
           </div>
           <div class="week-links">
-            <a class="week-doc-link" href="../docs/weekly/WEEK3.html" target="_blank" rel="noreferrer">Weekly notes</a>
-            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/3" target="_blank" rel="noreferrer">Milestone 3</a>
+            <a class="week-doc-link" href="../docs/weekly/WEEK3.html" target="_blank" rel="noreferrer">周记</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/3" target="_blank" rel="noreferrer">里程碑 3</a>
           </div>
         </header>
-        <p class="week-summary">Execute bounded multi-step tool tasks with correlation, allow-listing, and logs.</p>
+        <p class="week-summary">执行有界多步工具任务，带关联追踪、白名单与日志。</p>
         <div class="week-meta">
-          <span><strong>5/5</strong> tasks</span>
-          <span><strong>70</strong> tests passed</span>
+          <span><strong>5/5</strong> 个任务</span>
+          <span><strong>70</strong> 个测试通过</span>
           <span>2026-12-19</span>
         </div>
         
-        <ul class="task-list" aria-label="Week 3 tasks">
-        <li class="task-row" data-task-status="completed" data-search="w03-t01 define serializable run, step, and result contracts completed">
+        <ul class="task-list" aria-label="第 3 周任务">
+        <li class="task-row" data-task-status="completed" data-search="w03-t01 定义可序列化的运行、步骤与结果契约 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W03-T01</span>
-            <span class="task-title">Define serializable run, step, and result contracts</span>
+            <span class="task-title">定义可序列化的运行、步骤与结果契约</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/77" target="_blank" rel="noreferrer">Issue #77</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/82" target="_blank" rel="noreferrer">PR #82</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w03-t02 implement the bounded multi-step agent loop completed">
+        <li class="task-row" data-task-status="completed" data-search="w03-t02 实现有界多步 agent 循环 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W03-T02</span>
-            <span class="task-title">Implement the bounded multi-step Agent Loop</span>
+            <span class="task-title">实现有界多步 Agent 循环</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/78" target="_blank" rel="noreferrer">Issue #78</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/83" target="_blank" rel="noreferrer">PR #83</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w03-t03 integrate multi-step execution into the api completed">
+        <li class="task-row" data-task-status="completed" data-search="w03-t03 把多步执行接入接口 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W03-T03</span>
-            <span class="task-title">Integrate multi-step execution into the API</span>
+            <span class="task-title">把多步执行接入接口</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/79" target="_blank" rel="noreferrer">Issue #79</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/84" target="_blank" rel="noreferrer">PR #84</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w03-t04 bound failures, log execution, and block unsafe tools completed">
+        <li class="task-row" data-task-status="completed" data-search="w03-t04 限制失败、记录执行、拦截不安全工具 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W03-T04</span>
-            <span class="task-title">Bound failures, log execution, and block unsafe tools</span>
+            <span class="task-title">限制失败、记录执行、拦截不安全工具</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/80" target="_blank" rel="noreferrer">Issue #80</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/85" target="_blank" rel="noreferrer">PR #85</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w03-t05 verify and document the week 3 agent loop completed">
+        <li class="task-row" data-task-status="completed" data-search="w03-t05 验证并记录第 3 周 agent 循环 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W03-T05</span>
-            <span class="task-title">Verify and document the Week 3 Agent Loop</span>
+            <span class="task-title">验证并记录第 3 周 Agent 循环</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/81" target="_blank" rel="noreferrer">Issue #81</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/86" target="_blank" rel="noreferrer">PR #86</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
         </ul>
       </article>
-      <article class="week-card" data-week-status="completed" data-search="week 4 streaming responses and error handling stream typed sse events, cancel disconnected work, and unify public errors. w04-t01 add request ids and correlated structured logs w04-t02 add typed streaming events w04-t03 serve the agent stream as server-sent events w04-t04 standardize http and stream error responses w04-t05 verify and document streaming and errors">
+      <article class="week-card" data-week-status="completed" data-search="week 4 流式响应与错误处理 流式输出类型化 sse 事件，取消断开的工作，统一公开错误。 w04-t01 加请求编号与关联结构化日志 w04-t02 加类型化流式事件 w04-t03 以 sse 提供 agent 流 w04-t04 统一 http 与流式错误响应 w04-t05 验证并记录流式与错误处理">
         <header class="week-head">
           <div class="week-number" aria-hidden="true">04</div>
           <div class="week-heading">
             <div class="week-kicker">
-              <span>Week 4</span>
-              <span class="status-pill status-pill--completed">Completed</span>
+              <span>第 4 周</span>
+              <span class="status-pill status-pill--completed">已完成</span>
             </div>
-            <h2>Streaming responses and error handling</h2>
+            <h2>流式响应与错误处理</h2>
           </div>
           <div class="week-links">
-            <a class="week-doc-link" href="../docs/weekly/WEEK4.html" target="_blank" rel="noreferrer">Weekly notes</a>
-            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/4" target="_blank" rel="noreferrer">Milestone 4</a>
+            <a class="week-doc-link" href="../docs/weekly/WEEK4.html" target="_blank" rel="noreferrer">周记</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/4" target="_blank" rel="noreferrer">里程碑 4</a>
           </div>
         </header>
-        <p class="week-summary">Stream typed SSE events, cancel disconnected work, and unify public errors.</p>
+        <p class="week-summary">流式输出类型化 SSE 事件，取消断开的工作，统一公开错误。</p>
         <div class="week-meta">
-          <span><strong>5/5</strong> tasks</span>
-          <span><strong>80</strong> tests passed</span>
+          <span><strong>5/5</strong> 个任务</span>
+          <span><strong>80</strong> 个测试通过</span>
           <span>2026-12-19</span>
         </div>
         
-        <ul class="task-list" aria-label="Week 4 tasks">
-        <li class="task-row" data-task-status="completed" data-search="w04-t01 add request ids and correlated structured logs completed">
+        <ul class="task-list" aria-label="第 4 周任务">
+        <li class="task-row" data-task-status="completed" data-search="w04-t01 加请求编号与关联结构化日志 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W04-T01</span>
-            <span class="task-title">Add request IDs and correlated structured logs</span>
+            <span class="task-title">加请求编号与关联结构化日志</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/87" target="_blank" rel="noreferrer">Issue #87</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/92" target="_blank" rel="noreferrer">PR #92</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w04-t02 add typed streaming events completed">
+        <li class="task-row" data-task-status="completed" data-search="w04-t02 加类型化流式事件 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W04-T02</span>
-            <span class="task-title">Add typed streaming events</span>
+            <span class="task-title">加类型化流式事件</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/88" target="_blank" rel="noreferrer">Issue #88</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/93" target="_blank" rel="noreferrer">PR #93</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w04-t03 serve the agent stream as server-sent events completed">
+        <li class="task-row" data-task-status="completed" data-search="w04-t03 以 sse 提供 agent 流 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W04-T03</span>
-            <span class="task-title">Serve the Agent stream as Server-Sent Events</span>
+            <span class="task-title">以 SSE 提供 Agent 流</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/89" target="_blank" rel="noreferrer">Issue #89</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/94" target="_blank" rel="noreferrer">PR #94</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w04-t04 standardize http and stream error responses completed">
+        <li class="task-row" data-task-status="completed" data-search="w04-t04 统一 http 与流式错误响应 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W04-T04</span>
-            <span class="task-title">Standardize HTTP and stream error responses</span>
+            <span class="task-title">统一 HTTP 与流式错误响应</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/90" target="_blank" rel="noreferrer">Issue #90</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/95" target="_blank" rel="noreferrer">PR #95</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w04-t05 verify and document streaming and errors completed">
+        <li class="task-row" data-task-status="completed" data-search="w04-t05 验证并记录流式与错误处理 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W04-T05</span>
-            <span class="task-title">Verify and document streaming and errors</span>
+            <span class="task-title">验证并记录流式与错误处理</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/91" target="_blank" rel="noreferrer">Issue #91</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/96" target="_blank" rel="noreferrer">PR #96</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
         </ul>
       </article>
-      <article class="week-card" data-week-status="completed" data-search="week 5 sqlite persistence persist conversations, messages, and task state across process restarts. w05-t01 add the sqlite schema and repository layer w05-t02 expose conversation and message history apis w05-t03 persist agent messages and task lifecycle w05-t04 add task queries and persistence error handling w05-t05 verify and document sqlite persistence">
+      <article class="week-card" data-week-status="completed" data-search="week 5 sqlite 持久化 跨进程重启持久化对话、消息与任务状态。 w05-t01 加 sqlite schema 与仓储层 w05-t02 暴露对话与消息历史接口 w05-t03 持久化 agent 消息与任务生命周期 w05-t04 加任务查询与持久化错误处理 w05-t05 验证并记录 sqlite 持久化">
         <header class="week-head">
           <div class="week-number" aria-hidden="true">05</div>
           <div class="week-heading">
             <div class="week-kicker">
-              <span>Week 5</span>
-              <span class="status-pill status-pill--completed">Completed</span>
+              <span>第 5 周</span>
+              <span class="status-pill status-pill--completed">已完成</span>
             </div>
-            <h2>SQLite persistence</h2>
+            <h2>SQLite 持久化</h2>
           </div>
           <div class="week-links">
-            <a class="week-doc-link" href="../docs/weekly/WEEK5.html" target="_blank" rel="noreferrer">Weekly notes</a>
-            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/5" target="_blank" rel="noreferrer">Milestone 5</a>
+            <a class="week-doc-link" href="../docs/weekly/WEEK5.html" target="_blank" rel="noreferrer">周记</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/5" target="_blank" rel="noreferrer">里程碑 5</a>
           </div>
         </header>
-        <p class="week-summary">Persist conversations, messages, and task state across process restarts.</p>
+        <p class="week-summary">跨进程重启持久化对话、消息与任务状态。</p>
         <div class="week-meta">
-          <span><strong>5/5</strong> tasks</span>
-          <span><strong>97</strong> tests passed</span>
+          <span><strong>5/5</strong> 个任务</span>
+          <span><strong>97</strong> 个测试通过</span>
           <span>2026-12-19</span>
         </div>
         
-        <ul class="task-list" aria-label="Week 5 tasks">
-        <li class="task-row" data-task-status="completed" data-search="w05-t01 add the sqlite schema and repository layer completed">
+        <ul class="task-list" aria-label="第 5 周任务">
+        <li class="task-row" data-task-status="completed" data-search="w05-t01 加 sqlite schema 与仓储层 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W05-T01</span>
-            <span class="task-title">Add the SQLite schema and repository layer</span>
+            <span class="task-title">加 SQLite schema 与仓储层</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/97" target="_blank" rel="noreferrer">Issue #97</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/102" target="_blank" rel="noreferrer">PR #102</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w05-t02 expose conversation and message history apis completed">
+        <li class="task-row" data-task-status="completed" data-search="w05-t02 暴露对话与消息历史接口 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W05-T02</span>
-            <span class="task-title">Expose conversation and message history APIs</span>
+            <span class="task-title">暴露对话与消息历史接口</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/98" target="_blank" rel="noreferrer">Issue #98</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/103" target="_blank" rel="noreferrer">PR #103</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w05-t03 persist agent messages and task lifecycle completed">
+        <li class="task-row" data-task-status="completed" data-search="w05-t03 持久化 agent 消息与任务生命周期 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W05-T03</span>
-            <span class="task-title">Persist Agent messages and task lifecycle</span>
+            <span class="task-title">持久化 Agent 消息与任务生命周期</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/99" target="_blank" rel="noreferrer">Issue #99</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/104" target="_blank" rel="noreferrer">PR #104</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w05-t04 add task queries and persistence error handling completed">
+        <li class="task-row" data-task-status="completed" data-search="w05-t04 加任务查询与持久化错误处理 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W05-T04</span>
-            <span class="task-title">Add task queries and persistence error handling</span>
+            <span class="task-title">加任务查询与持久化错误处理</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/100" target="_blank" rel="noreferrer">Issue #100</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/105" target="_blank" rel="noreferrer">PR #105</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w05-t05 verify and document sqlite persistence completed">
+        <li class="task-row" data-task-status="completed" data-search="w05-t05 验证并记录 sqlite 持久化 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W05-T05</span>
-            <span class="task-title">Verify and document SQLite persistence</span>
+            <span class="task-title">验证并记录 SQLite 持久化</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/101" target="_blank" rel="noreferrer">Issue #101</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/106" target="_blank" rel="noreferrer">PR #106</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
         </ul>
       </article>
-      <article class="week-card" data-week-status="completed" data-search="week 6 tools, approvals, and evaluation expand safe tools, gate destructive actions, and establish a fixed quality baseline. w06-t01 add safe word-count and unit-conversion tools w06-t02 add persisted human approval for high-risk tools w06-t03 create a fixed 25-task evaluation dataset w06-t04 build the evaluation runner and week 6 baseline w06-t05 verify and document tools, approvals, and evaluation">
+      <article class="week-card" data-week-status="completed" data-search="week 6 工具、审批与评估 扩展安全工具，为破坏性操作加审批，建立固定质量基线。 w06-t01 加安全的字数统计与单位换算工具 w06-t02 为高风险工具加持久化人工审批 w06-t03 建固定的 25 任务评估集 w06-t04 建评估运行器与第 6 周基线 w06-t05 验证并记录工具、审批与评估">
         <header class="week-head">
           <div class="week-number" aria-hidden="true">06</div>
           <div class="week-heading">
             <div class="week-kicker">
-              <span>Week 6</span>
-              <span class="status-pill status-pill--completed">Completed</span>
+              <span>第 6 周</span>
+              <span class="status-pill status-pill--completed">已完成</span>
             </div>
-            <h2>Tools, approvals, and evaluation</h2>
+            <h2>工具、审批与评估</h2>
           </div>
           <div class="week-links">
-            <a class="week-doc-link" href="../docs/weekly/WEEK6.html" target="_blank" rel="noreferrer">Weekly notes</a>
-            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/6" target="_blank" rel="noreferrer">Milestone 6</a>
+            <a class="week-doc-link" href="../docs/weekly/WEEK6.html" target="_blank" rel="noreferrer">周记</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/6" target="_blank" rel="noreferrer">里程碑 6</a>
           </div>
         </header>
-        <p class="week-summary">Expand safe tools, gate destructive actions, and establish a fixed quality baseline.</p>
+        <p class="week-summary">扩展安全工具，为破坏性操作加审批，建立固定质量基线。</p>
         <div class="week-meta">
-          <span><strong>5/5</strong> tasks</span>
-          <span><strong>124</strong> tests passed</span>
+          <span><strong>5/5</strong> 个任务</span>
+          <span><strong>124</strong> 个测试通过</span>
           <span>2026-12-19</span>
         </div>
         
-        <ul class="task-list" aria-label="Week 6 tasks">
-        <li class="task-row" data-task-status="completed" data-search="w06-t01 add safe word-count and unit-conversion tools completed">
+        <ul class="task-list" aria-label="第 6 周任务">
+        <li class="task-row" data-task-status="completed" data-search="w06-t01 加安全的字数统计与单位换算工具 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W06-T01</span>
-            <span class="task-title">Add safe word-count and unit-conversion tools</span>
+            <span class="task-title">加安全的字数统计与单位换算工具</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/107" target="_blank" rel="noreferrer">Issue #107</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/112" target="_blank" rel="noreferrer">PR #112</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w06-t02 add persisted human approval for high-risk tools completed">
+        <li class="task-row" data-task-status="completed" data-search="w06-t02 为高风险工具加持久化人工审批 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W06-T02</span>
-            <span class="task-title">Add persisted human approval for high-risk tools</span>
+            <span class="task-title">为高风险工具加持久化人工审批</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/108" target="_blank" rel="noreferrer">Issue #108</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/113" target="_blank" rel="noreferrer">PR #113</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w06-t03 create a fixed 25-task evaluation dataset completed">
+        <li class="task-row" data-task-status="completed" data-search="w06-t03 建固定的 25 任务评估集 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W06-T03</span>
-            <span class="task-title">Create a fixed 25-task evaluation dataset</span>
+            <span class="task-title">建固定的 25 任务评估集</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/109" target="_blank" rel="noreferrer">Issue #109</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/114" target="_blank" rel="noreferrer">PR #114</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w06-t04 build the evaluation runner and week 6 baseline completed">
+        <li class="task-row" data-task-status="completed" data-search="w06-t04 建评估运行器与第 6 周基线 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W06-T04</span>
-            <span class="task-title">Build the evaluation runner and Week 6 baseline</span>
+            <span class="task-title">建评估运行器与第 6 周基线</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/110" target="_blank" rel="noreferrer">Issue #110</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/115" target="_blank" rel="noreferrer">PR #115</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w06-t05 verify and document tools, approvals, and evaluation completed">
+        <li class="task-row" data-task-status="completed" data-search="w06-t05 验证并记录工具、审批与评估 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W06-T05</span>
-            <span class="task-title">Verify and document tools, approvals, and evaluation</span>
+            <span class="task-title">验证并记录工具、审批与评估</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/111" target="_blank" rel="noreferrer">Issue #111</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/116" target="_blank" rel="noreferrer">PR #116</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
         </ul>
       </article>
-      <article class="week-card" data-week-status="completed" data-search="week 7 minimal rag retrieve local markdown with bm25, preserve citations, and abstain without evidence. w07-t01 load markdown and build source-aware chunks w07-t02 build a chinese-aware bm25 retriever and citations w07-t03 add grounded rag answers and the knowledge api w07-t04 add a fixed ten-question rag evaluation w07-t05 verify and document the rag workflow">
+      <article class="week-card" data-week-status="completed" data-search="week 7 极简 rag 用 bm25 检索本地 markdown，保留引用，无证据时拒答。 w07-t01 加载 markdown 并建带来源的分块 w07-t02 建中文感知 bm25 检索与引用 w07-t03 加有据 rag 回答与知识接口 w07-t04 加固定的十题 rag 评估 w07-t05 验证并记录 rag 流程">
         <header class="week-head">
           <div class="week-number" aria-hidden="true">07</div>
           <div class="week-heading">
             <div class="week-kicker">
-              <span>Week 7</span>
-              <span class="status-pill status-pill--completed">Completed</span>
+              <span>第 7 周</span>
+              <span class="status-pill status-pill--completed">已完成</span>
             </div>
-            <h2>Minimal RAG</h2>
+            <h2>极简 RAG</h2>
           </div>
           <div class="week-links">
-            <a class="week-doc-link" href="../docs/weekly/WEEK7.html" target="_blank" rel="noreferrer">Weekly notes</a>
-            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/7" target="_blank" rel="noreferrer">Milestone 7</a>
+            <a class="week-doc-link" href="../docs/weekly/WEEK7.html" target="_blank" rel="noreferrer">周记</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/7" target="_blank" rel="noreferrer">里程碑 7</a>
           </div>
         </header>
-        <p class="week-summary">Retrieve local Markdown with BM25, preserve citations, and abstain without evidence.</p>
+        <p class="week-summary">用 BM25 检索本地 Markdown，保留引用，无证据时拒答。</p>
         <div class="week-meta">
-          <span><strong>5/5</strong> tasks</span>
-          <span><strong>161</strong> tests passed</span>
+          <span><strong>5/5</strong> 个任务</span>
+          <span><strong>161</strong> 个测试通过</span>
           <span>2026-12-19</span>
         </div>
         
-        <ul class="task-list" aria-label="Week 7 tasks">
-        <li class="task-row" data-task-status="completed" data-search="w07-t01 load markdown and build source-aware chunks completed">
+        <ul class="task-list" aria-label="第 7 周任务">
+        <li class="task-row" data-task-status="completed" data-search="w07-t01 加载 markdown 并建带来源的分块 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W07-T01</span>
-            <span class="task-title">Load Markdown and build source-aware chunks</span>
+            <span class="task-title">加载 Markdown 并建带来源的分块</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/117" target="_blank" rel="noreferrer">Issue #117</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/122" target="_blank" rel="noreferrer">PR #122</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w07-t02 build a chinese-aware bm25 retriever and citations completed">
+        <li class="task-row" data-task-status="completed" data-search="w07-t02 建中文感知 bm25 检索与引用 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W07-T02</span>
-            <span class="task-title">Build a Chinese-aware BM25 retriever and citations</span>
+            <span class="task-title">建中文感知 BM25 检索与引用</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/118" target="_blank" rel="noreferrer">Issue #118</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/123" target="_blank" rel="noreferrer">PR #123</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w07-t03 add grounded rag answers and the knowledge api completed">
+        <li class="task-row" data-task-status="completed" data-search="w07-t03 加有据 rag 回答与知识接口 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W07-T03</span>
-            <span class="task-title">Add grounded RAG answers and the knowledge API</span>
+            <span class="task-title">加有据 RAG 回答与知识接口</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/119" target="_blank" rel="noreferrer">Issue #119</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/124" target="_blank" rel="noreferrer">PR #124</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w07-t04 add a fixed ten-question rag evaluation completed">
+        <li class="task-row" data-task-status="completed" data-search="w07-t04 加固定的十题 rag 评估 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W07-T04</span>
-            <span class="task-title">Add a fixed ten-question RAG evaluation</span>
+            <span class="task-title">加固定的十题 RAG 评估</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/120" target="_blank" rel="noreferrer">Issue #120</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/125" target="_blank" rel="noreferrer">PR #125</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w07-t05 verify and document the rag workflow completed">
+        <li class="task-row" data-task-status="completed" data-search="w07-t05 验证并记录 rag 流程 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W07-T05</span>
-            <span class="task-title">Verify and document the RAG workflow</span>
+            <span class="task-title">验证并记录 RAG 流程</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/121" target="_blank" rel="noreferrer">Issue #121</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/126" target="_blank" rel="noreferrer">PR #126</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
         </ul>
       </article>
-      <article class="week-card" data-week-status="completed" data-search="week 8 model context protocol expose a tool through mcp and consume it through the agent registry boundary. w08-t01 add the mcp sdk and calculator server w08-t02 implement the async stdio client and error mapping w08-t03 bridge discovered mcp tools into the registry w08-t04 verify mcp lifecycle, errors, and offline behavior w08-t05 document mcp server, client, bridge, and verification">
+      <article class="week-card" data-week-status="completed" data-search="week 8 模型上下文协议（mcp） 通过 mcp 暴露工具，并经 agent 注册表边界消费。 w08-t01 加 mcp sdk 与计算器服务 w08-t02 实现异步 stdio 客户端与错误映射 w08-t03 把发现的 mcp 工具桥接到注册表 w08-t04 验证 mcp 生命周期、错误与离线行为 w08-t05 记录 mcp 服务、客户端、桥接与验证">
         <header class="week-head">
           <div class="week-number" aria-hidden="true">08</div>
           <div class="week-heading">
             <div class="week-kicker">
-              <span>Week 8</span>
-              <span class="status-pill status-pill--completed">Completed</span>
+              <span>第 8 周</span>
+              <span class="status-pill status-pill--completed">已完成</span>
             </div>
-            <h2>Model Context Protocol</h2>
+            <h2>模型上下文协议（MCP）</h2>
           </div>
           <div class="week-links">
-            <a class="week-doc-link" href="../docs/weekly/WEEK8.html" target="_blank" rel="noreferrer">Weekly notes</a>
-            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/8" target="_blank" rel="noreferrer">Milestone 8</a>
+            <a class="week-doc-link" href="../docs/weekly/WEEK8.html" target="_blank" rel="noreferrer">周记</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/8" target="_blank" rel="noreferrer">里程碑 8</a>
           </div>
         </header>
-        <p class="week-summary">Expose a tool through MCP and consume it through the Agent registry boundary.</p>
+        <p class="week-summary">通过 MCP 暴露工具，并经 Agent 注册表边界消费。</p>
         <div class="week-meta">
-          <span><strong>5/5</strong> tasks</span>
-          <span><strong>177</strong> tests passed</span>
+          <span><strong>5/5</strong> 个任务</span>
+          <span><strong>177</strong> 个测试通过</span>
           <span>2026-12-19</span>
         </div>
         
-        <ul class="task-list" aria-label="Week 8 tasks">
-        <li class="task-row" data-task-status="completed" data-search="w08-t01 add the mcp sdk and calculator server completed">
+        <ul class="task-list" aria-label="第 8 周任务">
+        <li class="task-row" data-task-status="completed" data-search="w08-t01 加 mcp sdk 与计算器服务 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W08-T01</span>
-            <span class="task-title">Add the MCP SDK and calculator server</span>
+            <span class="task-title">加 MCP SDK 与计算器服务</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/127" target="_blank" rel="noreferrer">Issue #127</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/132" target="_blank" rel="noreferrer">PR #132</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w08-t02 implement the async stdio client and error mapping completed">
+        <li class="task-row" data-task-status="completed" data-search="w08-t02 实现异步 stdio 客户端与错误映射 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W08-T02</span>
-            <span class="task-title">Implement the async stdio client and error mapping</span>
+            <span class="task-title">实现异步 stdio 客户端与错误映射</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/128" target="_blank" rel="noreferrer">Issue #128</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/133" target="_blank" rel="noreferrer">PR #133</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w08-t03 bridge discovered mcp tools into the registry completed">
+        <li class="task-row" data-task-status="completed" data-search="w08-t03 把发现的 mcp 工具桥接到注册表 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W08-T03</span>
-            <span class="task-title">Bridge discovered MCP tools into the registry</span>
+            <span class="task-title">把发现的 MCP 工具桥接到注册表</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/129" target="_blank" rel="noreferrer">Issue #129</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/134" target="_blank" rel="noreferrer">PR #134</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w08-t04 verify mcp lifecycle, errors, and offline behavior completed">
+        <li class="task-row" data-task-status="completed" data-search="w08-t04 验证 mcp 生命周期、错误与离线行为 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W08-T04</span>
-            <span class="task-title">Verify MCP lifecycle, errors, and offline behavior</span>
+            <span class="task-title">验证 MCP 生命周期、错误与离线行为</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/130" target="_blank" rel="noreferrer">Issue #130</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/135" target="_blank" rel="noreferrer">PR #135</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w08-t05 document mcp server, client, bridge, and verification completed">
+        <li class="task-row" data-task-status="completed" data-search="w08-t05 记录 mcp 服务、客户端、桥接与验证 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W08-T05</span>
-            <span class="task-title">Document MCP server, client, bridge, and verification</span>
+            <span class="task-title">记录 MCP 服务、客户端、桥接与验证</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/131" target="_blank" rel="noreferrer">Issue #131</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/136" target="_blank" rel="noreferrer">PR #136</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
         </ul>
       </article>
-      <article class="week-card" data-week-status="completed" data-search="week 9 optional langgraph orchestration select one framework, keep the manual loop as baseline, and prove observable parity. w09-t01 select langgraph and record the decision w09-t02 implement the langgraph agent workflow adapter w09-t03 integrate configurable orchestration into the service w09-t04 verify manual and langgraph parity w09-t05 document framework integration and limitations">
+      <article class="week-card" data-week-status="completed" data-search="week 9 可选 langgraph 编排 选定一个框架，保留手写循环作基线，证明行为可观察对等。 w09-t01 选定 langgraph 并记录决策 w09-t02 实现 langgraph agent 流程适配器 w09-t03 把可配置编排接入服务 w09-t04 验证手写与 langgraph 对等 w09-t05 记录框架集成与限制">
         <header class="week-head">
           <div class="week-number" aria-hidden="true">09</div>
           <div class="week-heading">
             <div class="week-kicker">
-              <span>Week 9</span>
-              <span class="status-pill status-pill--completed">Completed</span>
+              <span>第 9 周</span>
+              <span class="status-pill status-pill--completed">已完成</span>
             </div>
-            <h2>Optional LangGraph orchestration</h2>
+            <h2>可选 LangGraph 编排</h2>
           </div>
           <div class="week-links">
-            <a class="week-doc-link" href="../docs/weekly/WEEK9.html" target="_blank" rel="noreferrer">Weekly notes</a>
-            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/9" target="_blank" rel="noreferrer">Milestone 9</a>
+            <a class="week-doc-link" href="../docs/weekly/WEEK9.html" target="_blank" rel="noreferrer">周记</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/9" target="_blank" rel="noreferrer">里程碑 9</a>
           </div>
         </header>
-        <p class="week-summary">Select one framework, keep the manual loop as baseline, and prove observable parity.</p>
+        <p class="week-summary">选定一个框架，保留手写循环作基线，证明行为可观察对等。</p>
         <div class="week-meta">
-          <span><strong>5/5</strong> tasks</span>
-          <span><strong>195</strong> tests passed</span>
+          <span><strong>5/5</strong> 个任务</span>
+          <span><strong>195</strong> 个测试通过</span>
           <span>2026-12-19</span>
         </div>
         
-        <ul class="task-list" aria-label="Week 9 tasks">
-        <li class="task-row" data-task-status="completed" data-search="w09-t01 select langgraph and record the decision completed">
+        <ul class="task-list" aria-label="第 9 周任务">
+        <li class="task-row" data-task-status="completed" data-search="w09-t01 选定 langgraph 并记录决策 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W09-T01</span>
-            <span class="task-title">Select LangGraph and record the decision</span>
+            <span class="task-title">选定 LangGraph 并记录决策</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/137" target="_blank" rel="noreferrer">Issue #137</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/142" target="_blank" rel="noreferrer">PR #142</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w09-t02 implement the langgraph agent workflow adapter completed">
+        <li class="task-row" data-task-status="completed" data-search="w09-t02 实现 langgraph agent 流程适配器 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W09-T02</span>
-            <span class="task-title">Implement the LangGraph Agent workflow adapter</span>
+            <span class="task-title">实现 LangGraph Agent 流程适配器</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/138" target="_blank" rel="noreferrer">Issue #138</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/143" target="_blank" rel="noreferrer">PR #143</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w09-t03 integrate configurable orchestration into the service completed">
+        <li class="task-row" data-task-status="completed" data-search="w09-t03 把可配置编排接入服务 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W09-T03</span>
-            <span class="task-title">Integrate configurable orchestration into the service</span>
+            <span class="task-title">把可配置编排接入服务</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/139" target="_blank" rel="noreferrer">Issue #139</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/144" target="_blank" rel="noreferrer">PR #144</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w09-t04 verify manual and langgraph parity completed">
+        <li class="task-row" data-task-status="completed" data-search="w09-t04 验证手写与 langgraph 对等 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W09-T04</span>
-            <span class="task-title">Verify manual and LangGraph parity</span>
+            <span class="task-title">验证手写与 LangGraph 对等</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/140" target="_blank" rel="noreferrer">Issue #140</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/145" target="_blank" rel="noreferrer">PR #145</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w09-t05 document framework integration and limitations completed">
+        <li class="task-row" data-task-status="completed" data-search="w09-t05 记录框架集成与限制 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W09-T05</span>
-            <span class="task-title">Document framework integration and limitations</span>
+            <span class="task-title">记录框架集成与限制</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/141" target="_blank" rel="noreferrer">Issue #141</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/146" target="_blank" rel="noreferrer">PR #146</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
         </ul>
       </article>
-      <article class="week-card" data-week-status="completed" data-search="week 10 reliability and observability make retries, timeouts, idempotency, cancellation, traces, and cost predictable. w10-t01 add model timeout and bounded retries w10-t02 enforce tool timeouts and side-effect idempotency w10-t03 add task traces, failure classes, and cost accounting w10-t04 harden cancellation across both orchestrators w10-t05 rerun evaluation and document reliability">
+      <article class="week-card" data-week-status="completed" data-search="week 10 可靠性与可观测性 让重试、超时、幂等、取消、追踪与成本可预测。 w10-t01 加模型超时与有界重试 w10-t02 强制工具超时与副作用幂等 w10-t03 加任务追踪、失败分类与成本核算 w10-t04 加固两种编排器的取消 w10-t05 重跑评估并记录可靠性">
         <header class="week-head">
           <div class="week-number" aria-hidden="true">10</div>
           <div class="week-heading">
             <div class="week-kicker">
-              <span>Week 10</span>
-              <span class="status-pill status-pill--completed">Completed</span>
+              <span>第 10 周</span>
+              <span class="status-pill status-pill--completed">已完成</span>
             </div>
-            <h2>Reliability and observability</h2>
+            <h2>可靠性与可观测性</h2>
           </div>
           <div class="week-links">
-            <a class="week-doc-link" href="../docs/weekly/WEEK10.html" target="_blank" rel="noreferrer">Weekly notes</a>
-            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/10" target="_blank" rel="noreferrer">Milestone 10</a>
+            <a class="week-doc-link" href="../docs/weekly/WEEK10.html" target="_blank" rel="noreferrer">周记</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/10" target="_blank" rel="noreferrer">里程碑 10</a>
           </div>
         </header>
-        <p class="week-summary">Make retries, timeouts, idempotency, cancellation, traces, and cost predictable.</p>
+        <p class="week-summary">让重试、超时、幂等、取消、追踪与成本可预测。</p>
         <div class="week-meta">
-          <span><strong>5/5</strong> tasks</span>
-          <span><strong>226</strong> tests passed</span>
+          <span><strong>5/5</strong> 个任务</span>
+          <span><strong>226</strong> 个测试通过</span>
           <span>2026-12-19</span>
         </div>
         
-        <ul class="task-list" aria-label="Week 10 tasks">
-        <li class="task-row" data-task-status="completed" data-search="w10-t01 add model timeout and bounded retries completed">
+        <ul class="task-list" aria-label="第 10 周任务">
+        <li class="task-row" data-task-status="completed" data-search="w10-t01 加模型超时与有界重试 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W10-T01</span>
-            <span class="task-title">Add model timeout and bounded retries</span>
+            <span class="task-title">加模型超时与有界重试</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/147" target="_blank" rel="noreferrer">Issue #147</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/152" target="_blank" rel="noreferrer">PR #152</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w10-t02 enforce tool timeouts and side-effect idempotency completed">
+        <li class="task-row" data-task-status="completed" data-search="w10-t02 强制工具超时与副作用幂等 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W10-T02</span>
-            <span class="task-title">Enforce tool timeouts and side-effect idempotency</span>
+            <span class="task-title">强制工具超时与副作用幂等</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/148" target="_blank" rel="noreferrer">Issue #148</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/153" target="_blank" rel="noreferrer">PR #153</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w10-t03 add task traces, failure classes, and cost accounting completed">
+        <li class="task-row" data-task-status="completed" data-search="w10-t03 加任务追踪、失败分类与成本核算 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W10-T03</span>
-            <span class="task-title">Add task traces, failure classes, and cost accounting</span>
+            <span class="task-title">加任务追踪、失败分类与成本核算</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/149" target="_blank" rel="noreferrer">Issue #149</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/154" target="_blank" rel="noreferrer">PR #154</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w10-t04 harden cancellation across both orchestrators completed">
+        <li class="task-row" data-task-status="completed" data-search="w10-t04 加固两种编排器的取消 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W10-T04</span>
-            <span class="task-title">Harden cancellation across both orchestrators</span>
+            <span class="task-title">加固两种编排器的取消</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/150" target="_blank" rel="noreferrer">Issue #150</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/155" target="_blank" rel="noreferrer">PR #155</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w10-t05 rerun evaluation and document reliability completed">
+        <li class="task-row" data-task-status="completed" data-search="w10-t05 重跑评估并记录可靠性 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W10-T05</span>
-            <span class="task-title">Rerun evaluation and document reliability</span>
+            <span class="task-title">重跑评估并记录可靠性</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/151" target="_blank" rel="noreferrer">Issue #151</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/156" target="_blank" rel="noreferrer">PR #156</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
         </ul>
       </article>
-      <article class="week-card" data-week-status="completed" data-search="week 11 docker deployment package a safe, persistent, health-checked deployment and reusable verification tooling. w11-t01 add a reproducible production docker image w11-t02 add compose deployment with a sqlite volume w11-t03 add deployment validation and smoke tooling w11-t04 test deployment configuration and security w11-t05 document docker deployment and verification">
+      <article class="week-card" data-week-status="completed" data-search="week 11 docker 部署 打包安全、可持久化、带健康检查的部署与可复用验证工具。 w11-t01 加可复现的生产 docker 镜像 w11-t02 加带 sqlite 卷的 compose 部署 w11-t03 加部署验证与冒烟工具 w11-t04 测试部署配置与安全 w11-t05 记录 docker 部署与验证">
         <header class="week-head">
           <div class="week-number" aria-hidden="true">11</div>
           <div class="week-heading">
             <div class="week-kicker">
-              <span>Week 11</span>
-              <span class="status-pill status-pill--completed">Completed</span>
+              <span>第 11 周</span>
+              <span class="status-pill status-pill--completed">已完成</span>
             </div>
-            <h2>Docker deployment</h2>
+            <h2>Docker 部署</h2>
           </div>
           <div class="week-links">
-            <a class="week-doc-link" href="../docs/weekly/WEEK11.html" target="_blank" rel="noreferrer">Weekly notes</a>
-            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/11" target="_blank" rel="noreferrer">Milestone 11</a>
+            <a class="week-doc-link" href="../docs/weekly/WEEK11.html" target="_blank" rel="noreferrer">周记</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/11" target="_blank" rel="noreferrer">里程碑 11</a>
           </div>
         </header>
-        <p class="week-summary">Package a safe, persistent, health-checked deployment and reusable verification tooling.</p>
+        <p class="week-summary">打包安全、可持久化、带健康检查的部署与可复用验证工具。</p>
         <div class="week-meta">
-          <span><strong>5/5</strong> tasks</span>
-          <span><strong>234</strong> tests passed</span>
+          <span><strong>5/5</strong> 个任务</span>
+          <span><strong>234</strong> 个测试通过</span>
           <span>2026-12-19</span>
         </div>
-        <p class="week-note">Docker build and restart remain pending on a Docker-capable host.</p>
-        <ul class="task-list" aria-label="Week 11 tasks">
-        <li class="task-row" data-task-status="completed" data-search="w11-t01 add a reproducible production docker image completed">
+        <p class="week-note">Docker 构建与重启仍待在支持 Docker 的主机上验证。</p>
+        <ul class="task-list" aria-label="第 11 周任务">
+        <li class="task-row" data-task-status="completed" data-search="w11-t01 加可复现的生产 docker 镜像 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W11-T01</span>
-            <span class="task-title">Add a reproducible production Docker image</span>
+            <span class="task-title">加可复现的生产 Docker 镜像</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/157" target="_blank" rel="noreferrer">Issue #157</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/162" target="_blank" rel="noreferrer">PR #162</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w11-t02 add compose deployment with a sqlite volume completed">
+        <li class="task-row" data-task-status="completed" data-search="w11-t02 加带 sqlite 卷的 compose 部署 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W11-T02</span>
-            <span class="task-title">Add Compose deployment with a SQLite volume</span>
+            <span class="task-title">加带 SQLite 卷的 Compose 部署</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/158" target="_blank" rel="noreferrer">Issue #158</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/163" target="_blank" rel="noreferrer">PR #163</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w11-t03 add deployment validation and smoke tooling completed">
+        <li class="task-row" data-task-status="completed" data-search="w11-t03 加部署验证与冒烟工具 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W11-T03</span>
-            <span class="task-title">Add deployment validation and smoke tooling</span>
+            <span class="task-title">加部署验证与冒烟工具</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/159" target="_blank" rel="noreferrer">Issue #159</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/164" target="_blank" rel="noreferrer">PR #164</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w11-t04 test deployment configuration and security completed">
+        <li class="task-row" data-task-status="completed" data-search="w11-t04 测试部署配置与安全 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W11-T04</span>
-            <span class="task-title">Test deployment configuration and security</span>
+            <span class="task-title">测试部署配置与安全</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/160" target="_blank" rel="noreferrer">Issue #160</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/165" target="_blank" rel="noreferrer">PR #165</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w11-t05 document docker deployment and verification completed">
+        <li class="task-row" data-task-status="completed" data-search="w11-t05 记录 docker 部署与验证 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W11-T05</span>
-            <span class="task-title">Document Docker deployment and verification</span>
+            <span class="task-title">记录 Docker 部署与验证</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/161" target="_blank" rel="noreferrer">Issue #161</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/166" target="_blank" rel="noreferrer">PR #166</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
         </ul>
       </article>
-      <article class="week-card" data-week-status="completed" data-search="week 12 project wrap-up and release consolidate documentation, final verification, and a static plan workbench. w12-t01 finalize readme, architecture, and demo guide w12-t02 rerun final evaluations and save regression report w12-t03 add structured workbench data and static generator w12-t04 build the static workbench and deploy github pages w12-t05 complete final acceptance and release handoff">
+      <article class="week-card" data-week-status="completed" data-search="week 12 项目收尾与发布 整合文档、最终验证与静态计划工作台。 w12-t01 定稿 readme、架构与演示指南 w12-t02 重跑最终评估并保存回归报告 w12-t03 加结构化工作台数据与静态生成器 w12-t04 建静态工作台并部署 github pages w12-t05 完成最终验收与发布交接">
         <header class="week-head">
           <div class="week-number" aria-hidden="true">12</div>
           <div class="week-heading">
             <div class="week-kicker">
-              <span>Week 12</span>
-              <span class="status-pill status-pill--completed">Completed</span>
+              <span>第 12 周</span>
+              <span class="status-pill status-pill--completed">已完成</span>
             </div>
-            <h2>Project wrap-up and release</h2>
+            <h2>项目收尾与发布</h2>
           </div>
           <div class="week-links">
-            <a class="week-doc-link" href="../docs/weekly/WEEK12.html" target="_blank" rel="noreferrer">Weekly notes</a>
-            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/12" target="_blank" rel="noreferrer">Milestone 12</a>
+            <a class="week-doc-link" href="../docs/weekly/WEEK12.html" target="_blank" rel="noreferrer">周记</a>
+            <a class="meta-link" href="https://github.com/code-chenxi/agent-starter/milestone/12" target="_blank" rel="noreferrer">里程碑 12</a>
           </div>
         </header>
-        <p class="week-summary">Consolidate documentation, final verification, and a static plan workbench.</p>
+        <p class="week-summary">整合文档、最终验证与静态计划工作台。</p>
         <div class="week-meta">
-          <span><strong>5/5</strong> tasks</span>
-          <span><strong>370</strong> tests passed</span>
+          <span><strong>5/5</strong> 个任务</span>
+          <span><strong>370</strong> 个测试通过</span>
           <span>2026-12-19</span>
         </div>
-        <p class="week-note">Static workbench is live; live provider and Docker runtime checks remain environment-dependent.</p>
-        <ul class="task-list" aria-label="Week 12 tasks">
-        <li class="task-row" data-task-status="completed" data-search="w12-t01 finalize readme, architecture, and demo guide completed">
+        <p class="week-note">静态工作台已上线；真实厂商与 Docker 运行时检查仍依赖环境。</p>
+        <ul class="task-list" aria-label="第 12 周任务">
+        <li class="task-row" data-task-status="completed" data-search="w12-t01 定稿 readme、架构与演示指南 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W12-T01</span>
-            <span class="task-title">Finalize README, architecture, and demo guide</span>
+            <span class="task-title">定稿 README、架构与演示指南</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/167" target="_blank" rel="noreferrer">Issue #167</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/172" target="_blank" rel="noreferrer">PR #172</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w12-t02 rerun final evaluations and save regression report completed">
+        <li class="task-row" data-task-status="completed" data-search="w12-t02 重跑最终评估并保存回归报告 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W12-T02</span>
-            <span class="task-title">Rerun final evaluations and save regression report</span>
+            <span class="task-title">重跑最终评估并保存回归报告</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/168" target="_blank" rel="noreferrer">Issue #168</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/173" target="_blank" rel="noreferrer">PR #173</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w12-t03 add structured workbench data and static generator completed">
+        <li class="task-row" data-task-status="completed" data-search="w12-t03 加结构化工作台数据与静态生成器 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W12-T03</span>
-            <span class="task-title">Add structured workbench data and static generator</span>
+            <span class="task-title">加结构化工作台数据与静态生成器</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/169" target="_blank" rel="noreferrer">Issue #169</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/174" target="_blank" rel="noreferrer">PR #174</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w12-t04 build the static workbench and deploy github pages completed">
+        <li class="task-row" data-task-status="completed" data-search="w12-t04 建静态工作台并部署 github pages 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W12-T04</span>
-            <span class="task-title">Build the static workbench and deploy GitHub Pages</span>
+            <span class="task-title">建静态工作台并部署 GitHub Pages</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/170" target="_blank" rel="noreferrer">Issue #170</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/175" target="_blank" rel="noreferrer">PR #175</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
-        <li class="task-row" data-task-status="completed" data-search="w12-t05 complete final acceptance and release handoff completed">
+        <li class="task-row" data-task-status="completed" data-search="w12-t05 完成最终验收与发布交接 已完成">
           <span class="task-state task-state--completed" aria-hidden="true"></span>
           <span class="task-copy">
             <span class="task-id">W12-T05</span>
-            <span class="task-title">Complete final acceptance and release handoff</span>
+            <span class="task-title">完成最终验收与发布交接</span>
           </span>
           <span class="task-links"><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/issues/171" target="_blank" rel="noreferrer">Issue #171</a><a class="meta-link" href="https://github.com/code-chenxi/agent-starter/pull/176" target="_blank" rel="noreferrer">PR #176</a></span>
-          <span class="sr-only">Completed</span>
+          <span class="sr-only">已完成</span>
         </li>
         </ul>
       </article>
       </section>
       <p id="empty-state" class="empty-state" hidden data-i18n="noMatch">没有符合筛选的周。</p>
       <noscript>
-        <p class="noscript-note">All milestone content is visible without JavaScript. Search and filters require it.</p>
+        <p class="noscript-note">不启用 JavaScript 也能看到全部里程碑内容；搜索与筛选需要 JavaScript。</p>
       </noscript>
       </section>
     </main>
     <footer class="site-footer">
-      <p>Updated 2026-12-22 · Static page generated from <code>docs/workbench/progress.json</code>.</p>
+      <p>更新于 2026-12-22 · 静态页面由 <code>docs/workbench/progress.json</code> 生成。</p>
       <a href="https://github.com/code-chenxi/agent-starter">code-chenxi/agent-starter</a>
     </footer>
   </div>
