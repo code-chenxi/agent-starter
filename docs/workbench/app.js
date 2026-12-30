@@ -23,7 +23,7 @@
       showing:"显示 {a} / {b} 周",searchNone:"没有找到，换个关键词试试",
       searchCount:"索引 {a} 条 · 显示前 {b} 条",dark:"深色",light:"浅色",continueReading:"继续上次",continueMeta:"读到 {a}%",
       kinds:{"主题":"主题","清单项":"清单项","子知识点":"子知识点","文档":"文档"}},
-    en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navBoard:"Project board",navCode:"Code playground",navSearch:"Index",boardEyebrow:"Project board · completed",navArch:"Architecture",navRepo:"Repository",
+    en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navBoard:"项目看板",navCode:"Code playground",navSearch:"Index",boardEyebrow:"项目看板 · 已完成",navArch:"Architecture",navRepo:"Repository",
       searchPh:"Search checklist, topics, docs… ( / )",title:"Learning Workbench",
       
       continueLearning:"Continue learning",prereqProgress:"Prerequisites",openMindmap:"Open the mindmap",githubRepo:"GitHub repository",
@@ -37,9 +37,9 @@
       todayAsyncName:"async/await (0.8)",todayAsyncDesc:"Doc 13 · coroutines and the event loop",
       entryMindmapDesc:"Full Stage 0–4 checklist, expand any item for sub-topics",entryChecklist:"FastAPI checklist",
       entryChecklistDesc:"The single progress record — check items off as you learn",entryCurrent:"Current learning",entryCurrentDesc:"Start at Stage 1 after three prerequisites",entryNext:"Next",statItems:"items",statSub:"sub-topics",statMust:"Required",prereqDec:"Decorators 0.4 · Doc 09",prereqPyd:"Pydantic 0.14 · Doc 19",prereqAsync:"async/await 0.8 · Doc 13",prereqDone:"Checked",prereqTodo:"To learn",entryStage1:"Stage 1 · Tutorial",entryCurrentNote:"For each block: read the learning doc, run its example, and do the end-of-chapter check; then start Stage 1.",
-      weeksBoard:"Project board",status:"Status",allWeeks:"All weeks",completed:"Completed",
-      inProgress:"In progress",pending:"Pending",noMatch:"No milestones match this filter.",
-      showing:"Showing {a} of {b} weeks",searchNone:"No results — try another keyword",
+      weeksBoard:"项目看板",status:"状态",allWeeks:"全部周",completed:"已完成",
+      inProgress:"进行中",pending:"待开始",noMatch:"没有符合筛选的周。",
+      showing:"显示 {a} / {b} 周",searchNone:"No results — try another keyword",
       searchCount:"{a} indexed · showing first {b}",dark:"Dark",light:"Light",continueReading:"Continue reading",continueMeta:"{a}% read",
       kinds:{"主题":"Theme","清单项":"Checklist","子知识点":"Sub-topic","文档":"Document"}},
   };
