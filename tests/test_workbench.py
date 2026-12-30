@@ -729,9 +729,11 @@ def test_reading_progress_runner_and_mobile() -> None:
     body = renderer.render(
         "```python\nprint(1)\n```\n\n```bash\necho hi\n```\n"
     )
-    # Only Python blocks get a Run button + output area.
-    assert body.count('class="code-run"') == 1
-    assert body.count('class="code-output"') == 1
+    # Doc code blocks have no Run button/output (2026-12-30 user
+    # decision: running lives in the code runner area); copy stays.
+    assert body.count('class="code-run"') == 0
+    assert body.count('class="code-output"') == 0
+    assert 'class="code-copy"' in body
     # Pyodide lazy-loads on click; progress + last-read persistence.
     assert "cdn.jsdelivr.net/pyodide" in _DOC_JS
     assert "loadPyodideOnce" in _DOC_JS
