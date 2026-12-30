@@ -16,7 +16,7 @@
 
 Starting in Week 2, each acceptance task in the 12-week plan follows this workflow. Week 1 was pushed directly to `main`, and its Issue and commit links have been backfilled.
 
-## Tags and Releases (proactive, fixed 2026-12-25)
+## Tags and Releases (proactive, fixed 2026-12-25; Chinese notes 2026-12-30)
 
 Do not wait to be asked: when accumulated changes are roughly enough
 for a milestone, cut a tag and a GitHub Release on your own
@@ -40,9 +40,14 @@ Rules:
 - Version bump: minor (`v0.14.0`) for a feature/content batch, patch
   (`v0.13.1`) for a fix-only batch, major only on a deliberate
   decision. Stage-material tags keep the `stageN-vX.Y.Z` form.
-- Release notes list the real changes since the previous tag,
-  grouped by theme, plus the verification result (tests / Pages).
-  Never invent changes or numbers.
+- Release notes are in Chinese, multi-line: a one-sentence Chinese
+  summary, a `-` list of the real changes since the previous tag
+  grouped by theme, and a final `验证：` line with the verification
+  result (tests / Pages). Never invent changes or numbers; if no
+  verification record was kept, write `验证：未保留`.
+- Before tagging: the batch is merged to `main`, tests pass, and the
+  Pages deployment from `main` has succeeded. Only then create the
+  tag and Release from `main`.
 - After releasing, say so in the report (tag, title, what it covers)
   so it is visible without being asked.
 
@@ -52,7 +57,8 @@ Rules:
   removed sections, document/test counts, latest release, structure,
   features, or workflow rules — update the root README in the same
   batch, not as a later cleanup. This repository keeps two:
-  `README.md` and `README.zh-CN.md`; sync both.
+  `README.md` (Chinese, the default) and `README.en.md`
+  (English); sync both.
 - Check the READMEs against the change before opening the PR:
   counts, links, and feature descriptions must match what actually
   shipped. Never leave stale numbers or dead links in the README;
@@ -66,32 +72,52 @@ Rules:
 
 ## Five Steps per Task
 
-1. **Create an Issue**: Include the event ID in the title, for example `[W02-T01] Toggle between mock and real models`, and write acceptance criteria in the body. Backfill the Issue number in the workspace event.
+1. **Create an Issue**: Title and body in Chinese (proper nouns and
+   code identifiers stay in English). Include the event ID in the
+   title when there is one, for example `[W02-T01] Mock 与真实模型切换`,
+   and write acceptance criteria in the body. Labels, assignee, and
+   milestone as before. **Every Issue must carry a milestone**
+   (Chinese milestone name, by week / stage / version, e.g.
+   `工作流程`, `阶段 1`, `第 2 周：…`); an Issue without a milestone
+   is not ready to start. Backfill the Issue number in the workspace
+   event.
 2. **Create a branch**: Create a task branch from `dev` named `weekN/wxx-txx-short-english`, for example `week2/w02-t01-model-client`.
 3. **Commit**: Use the fixed commit style below. Include the Issue number in the title so GitHub automatically links it.
 
-## Commit Message Style (fixed 2026-12-23)
+## Commit Message Style (fixed 2026-12-30, Chinese)
 
-Every commit message is exactly three parts: a title line, a `-` change
+Language rule (fixed 2026-12-30): commit, Issue, and PR titles and
+bodies are all in Chinese. Proper nouns and code identifiers
+(FastAPI, schema, file paths, function names, ...) stay in English.
+Labels, assignee, and milestone are unchanged. Historical commits
+are not rewritten unless explicitly requested.
+
+Every commit message is multi-line, exactly three parts: a Chinese
+title line summarising the change in one sentence, a `-` change
 list, and one `验证：` (verification) line with the real test result.
 
 ```text
-type(scope): English title (#Issue)
+中文标题一句概括 (#Issue)
 
-- First change, one line each
-- Second change
+- 第一处改动，一行一条
+- 第二处改动
 
-验证：workbench tests 33 passed
+验证：workbench tests 58 passed
 ```
 
-- Title: conventional English, `type(scope): title (#Issue)` (weekly
-  tasks keep `type(weekN): title [Wxx-Txx] (#Issue)`).
+- Title: Chinese, one sentence; weekly tasks keep the event ID,
+  e.g. `Mock 与真实模型切换 [W02-T01] (#Issue)`.
 - Change list: one `-` line per change; say what changed, not how.
 - `验证：` line: the actual verification run and its result (test count,
   Pages deployment, curl check). **Never invent a result** — if no
   verification was run or the record was not kept, write
   `验证：未保留` instead of guessing.
-4. **Open a PR**: Target `dev` (not `main`). Use the same title convention as the commit. In the body, describe what changed, how it was verified, and the related Issue (`Closes #N` automatically closes the Issue).
+
+4. **Open a PR**: Target `dev` (not `main`). Title and body in
+   Chinese, same title convention as the commit. In the body,
+   describe what changed, how it was verified, and the related
+   Issue (`Closes #N` automatically closes the Issue). Labels,
+   assignee, and milestone as before.
 5. **Merge and wrap up**: Merge into `dev` and delete the task branch. After merging, confirm the Issue is closed, mark the workspace event complete and bind the commit, then pull locally to synchronize.
 
 ## Roles
