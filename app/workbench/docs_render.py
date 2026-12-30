@@ -1119,25 +1119,19 @@ class _Renderer:
                         else html.escape(code)
                     pre_cls = ' class="hl"' if highlighted is not None else ""
                     label = html.escape(lang or "text")
-                    run_btn = (
-                        '<button type="button" class="code-run" '
-                        'aria-label="运行" title="运行">▶</button>'
-                        if lang in ("python", "py") else ""
-                    )
-                    run_out = (
-                        '<pre class="code-output" hidden></pre>'
-                        if run_btn else ""
-                    )
+                    # No run button on doc code blocks (user decision
+                    # 2026-12-30): running code lives in the code
+                    # runner area only; copy button stays.
                     blocks.append(
                         '<div class="code-block"><div class="code-head">'
                         '<span class="term-dots"><i></i><i></i><i></i></span>'
                         f'<span class="code-lang">{label}</span>'
-                        f'<span class="code-actions">{run_btn}'
+                        '<span class="code-actions">'
                         '<button type="button" class="code-copy" '
                         'data-i18n="copy">复制</button></span></div>'
                         f"<pre{pre_cls}><code{cls}>"
                         + inner
-                        + f"</code></pre>{run_out}</div>"
+                        + "</code></pre></div>"
                     )
                     # Auto annotation diagram below multiline code
                     # blocks that teach something (code_annot judges
