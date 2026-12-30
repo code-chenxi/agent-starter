@@ -17,7 +17,7 @@ and the test suite needs no API key.
 [Index](https://code-chenxi.github.io/agent-starter/search/) ·
 [Releases](https://github.com/code-chenxi/agent-starter/releases)
 
-Status: the 12-week plan is complete (latest release `v0.15.0`); the full
+Status: the 12-week plan is complete (latest release `v0.16.0`); the full
 offline test suite currently passes **1212 tests**.
 
 ## Learning workbench
@@ -74,7 +74,7 @@ Start from the [learning index](docs/learning/README.md).
 
 Materials live in `docs/learning/stages/stage0` … `stage4`; examples live in
 `examples/stage0` … `stage4`. The project itself is released as
-[v0.15.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.15.0).
+[v0.16.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.16.0).
 
 ## Quick start
 
