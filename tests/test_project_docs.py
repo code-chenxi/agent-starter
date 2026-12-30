@@ -7,11 +7,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_readme_links_cover_final_project_entry_points():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    readme_zh = (ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
+    readme_en = (ROOT / "README.en.md").read_text(encoding="utf-8")
 
-    # English README is the default; the two cross-link at the top.
-    assert "[中文](README.zh-CN.md)" in readme
-    assert "[English](README.md)" in readme_zh
+    # Chinese README is the default; the two cross-link at the top.
+    assert "[English](README.en.md)" in readme
+    assert "[中文](README.md)" in readme_en
     for target in (
         "docs/architecture.md",
         "docs/demo.md",
@@ -19,7 +19,7 @@ def test_readme_links_cover_final_project_entry_points():
         "docs/roadmap/03-python_agent_12_week_execution_plan.md",
     ):
         assert target in readme
-        assert target in readme_zh
+        assert target in readme_en
         assert (ROOT / target).exists()
     for term in (
         "Tech stack",
@@ -29,7 +29,7 @@ def test_readme_links_cover_final_project_entry_points():
         "Testing and evaluation",
         "Known limitations",
     ):
-        assert term in readme
+        assert term in readme_en
     for term in (
         "技术栈",
         "当前能力",
@@ -38,7 +38,7 @@ def test_readme_links_cover_final_project_entry_points():
         "测试与评估",
         "已知限制",
     ):
-        assert term in readme_zh
+        assert term in readme
 
 
 def test_architecture_and_demo_cover_required_boundaries():
@@ -205,21 +205,21 @@ def test_readme_test_count_claims_agree():
     import re
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    capability = re.search(r"(\d+) offline pytest cases", readme)
-    expected = re.search(r"Current expectation: `(\d+) passed`", readme)
-
-    assert capability is not None
-    assert expected is not None
-    assert capability.group(1) == expected.group(1)
-
-    readme_zh = (ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
-    capability_zh = re.search(r"(\d+) 个离线 pytest 用例", readme_zh)
-    expected_zh = re.search(r"当前预期：`(\d+) passed`", readme_zh)
+    capability_zh = re.search(r"(\d+) 个离线 pytest 用例", readme)
+    expected_zh = re.search(r"当前预期：`(\d+) passed`", readme)
 
     assert capability_zh is not None
     assert expected_zh is not None
     assert capability_zh.group(1) == expected_zh.group(1)
-    assert capability_zh.group(1) == capability.group(1)
+
+    readme_en = (ROOT / "README.en.md").read_text(encoding="utf-8")
+    capability = re.search(r"(\d+) offline pytest cases", readme_en)
+    expected = re.search(r"Current expectation: `(\d+) passed`", readme_en)
+
+    assert capability is not None
+    assert expected is not None
+    assert capability.group(1) == expected.group(1)
+    assert capability.group(1) == capability_zh.group(1)
 
 
 def test_architecture_and_demo_cover_current_surfaces():
