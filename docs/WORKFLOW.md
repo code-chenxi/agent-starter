@@ -224,9 +224,14 @@ now on; the blog mirrors it in its own `docs/WORKFLOW.md`.
   `![安装命令：fastapi 与 uvicorn](images/09-0049.jpg)`). Empty alt
   means no title renders — never leave video screenshots with empty
   alt. The title names the screen's topic in one short line.
-- Directly under the figure title, keep the timestamp line exactly
-  as `<small>视频 MM:SS</small>` so readers can jump back to the
-  original video. Do not restyle or drop it.
+- Directly under the figure title, keep the timestamp line as a
+  jump link to that second of the original video:
+  `<small>[视频 MM:SS](https://www.youtube.com/watch?v=<id>&t=<seconds>s)</small>`.
+  Do not restyle or drop it.
+- Each chapter opens with a paraphrase in our own words of what
+  the author means (complete, coherent, matched to the
+  screenshots) — never a sentence-by-sentence translation and
+  never the subtitle transcript pasted in full.
 - No figure captions (图注) beyond the title + timestamp lines.
   Below them, transcribe what the screen shows: code, commands,
   terminal output, page text.
