@@ -14,7 +14,7 @@
   deployment.
 - Never push directly to `main`; never force-push `main` or `dev`.
 
-Starting in Week 2, each acceptance task in the 12-week plan follows this workflow. Week 1 was pushed directly to `main`, and its Issue and commit links have been backfilled.
+Starting in Week 2, each acceptance task in the project plan follows this workflow. Week 1 was pushed directly to `main`, and its Issue and commit links have been backfilled.
 
 ## Tags and Releases (proactive, fixed 2026-12-25; Chinese notes 2026-12-30)
 

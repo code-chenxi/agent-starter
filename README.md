@@ -8,7 +8,7 @@
 - `dev` 是集成分支（禁强推、禁删除）。**任务 PR 默认 base `dev`。**
 - 大阶段结束时 `dev` 合并到 `main`、打 tag 发版，并确认 Pages 部署。详见 [docs/WORKFLOW.md](docs/WORKFLOW.md)。
 
-一个在 12 周工程计划中逐步构建的单 Agent FastAPI 服务，配套完整的
+一个持续演进的单 Agent FastAPI 服务，配套完整的
 FastAPI 学习课程与静态学习工作台。内容涵盖 Mock/真实模型切换、多步工具
 调用、SSE 流式响应、SQLite 持久化、高风险工具人工审批、评估、本地
 Markdown RAG、MCP、可选 LangGraph 编排器、可靠性、可观测性与容器部署。
@@ -21,7 +21,7 @@ Markdown RAG、MCP、可选 LangGraph 编排器、可靠性、可观测性与容
 [索引](https://code-chenxi.github.io/agent-starter/search/) ·
 [发布](https://github.com/code-chenxi/agent-starter/releases)
 
-状态：12 周计划已完成（最新发布 `v0.16.0`）；完整离线测试套件当前通过
+状态：项目主体已完成（最新发布 `v0.16.0`）；完整离线测试套件当前通过
 **1212 个测试**。
 
 ## 学习工作台
@@ -36,7 +36,7 @@ GitHub Pages 站点是学习本仓库的主要入口：
   知识点、文档与代码的模糊搜索。
 - **[思维导图](https://code-chenxi.github.io/agent-starter/mindmap/)** — 三种
   视图：完整的 123 项导图（默认只展开阶段层、逐层展开、节点定位与
-  小地图）、分阶段导图（阶段 0–4），以及 12 周计划的分周导图
+  小地图）、分阶段导图（阶段 0–4），以及项目计划的分周导图
   （62 个任务，周次下拉选择）。
 - **[代码运行区](https://code-chenxi.github.io/agent-starter/code/)** — 128 个
   示例的 Jupyter Notebook 式布局：左侧文件列表可折叠，`In [n]` 代码格
@@ -44,7 +44,7 @@ GitHub Pages 站点是学习本仓库的主要入口：
 - **[索引](https://code-chenxi.github.io/agent-starter/search/)** — 全量搜索的
   后台式表格（标题 / 类型多色 tag / 阶段 / 必学 / 操作打开），带类型、
   阶段、只看必学筛选与分页，展开详情显示内容摘要与路径；项目看板
-  （12 张每周里程碑卡片）是本页的一个页签。
+  （每周里程碑卡片）是本页的一个页签。
 - **站内文档** — 仓库 Markdown 文档都在站内渲染（不跳回
   GitHub），带左侧导航、本页目录、带复制按钮的语法高亮代码块、浏览器内
   Python 示例、阅读进度与续读、中英界面切换、深色模式与移动端布局。
@@ -121,7 +121,7 @@ curl -s -X POST http://127.0.0.1:8000/agent \
 ```text
 app/                 FastAPI 服务（Agent Loop、工具、持久化、RAG、MCP、工作台构建器）
 docs/learning/       123 项清单与阶段 0–4 材料
-docs/weekly/         12 周任务与验收记录
+docs/weekly/         每周任务与验收记录
 docs/workbench/      学习工作台源数据与静态页面
 examples/            各学习阶段的可运行示例
 evaluation/          固定评估任务与问题集
@@ -152,7 +152,7 @@ tests/               离线 pytest 套件（1212 个测试）
 
 暂不包含多 Agent 编排平台、用户/组织权限系统、Redis/任务队列、向量数据库或
 托管监控。引入条件见
-[12 周执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md)。
+[执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md)。
 
 ## 技术栈
 
@@ -191,7 +191,7 @@ LangGraph 0.2（可选编排器，依赖随包安装）、Docker/Compose。静�
   自有数据库，见下「优雅停机」。
 - 部署：非 root 镜像、只读根文件系统、SQLite 命名卷、localhost-only 绑定、
   离线配置校验与 HTTP 冒烟。
-- 计划工作台：从结构化进度数据生成的静态页面，展示 12 周里程碑、62 个任务、
+- 计划工作台：从结构化进度数据生成的静态页面，展示各周里程碑、62 个任务、
   Issue/PR、测试状态与筛选，不需要后端或外部 CDN。
 - 鉴权、限流与 CORS：可选单个共享 API Token（除 `/health` 外全覆盖）、
   单客户端滑动窗口限流与浏览器跨源访问的精确 Origin 白名单，默认均
@@ -219,11 +219,11 @@ app/
   evaluation/              固定任务 Runner 与报告生成
   observability/           请求上下文、日志、指标、轨迹、失败分类与成本
   deployment/              容器配置检查与 HTTP 冒烟
-  workbench/               12 周进度 Schema、HTML 生成器与 CLI
+  workbench/               项目进度 Schema、HTML 生成器与 CLI
 knowledge/                 默认本地 Markdown 语料
 evaluation/                固定任务、RAG 语料与问题集
 tests/                     离线 pytest 测试
-docs/roadmap/              12 周计划与定稿依据
+docs/roadmap/              项目计划与定稿依据
 docs/weekly/               每周任务、验收、运行与限制
 docs/reports/              可复现评估与基准报告
 docs/architecture.md       架构、请求流与信任边界
@@ -1020,7 +1020,7 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 - 模型成本是按 Token 和配置单价计算的估算，不是供应商账单。
 - 同一次副作用仍在 `in_progress` 时，后续冲突请求会明确失败而不是等待。
 
-## 12 周进度
+## 项目进度
 
 - 第 1 周：修复输入与工具边界，建立 pytest 基础。
 - 第 2 周：应用包化、模型抽象、真实接口、结构化校验。

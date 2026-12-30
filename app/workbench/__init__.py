@@ -1,4 +1,4 @@
-"""Structured 12-week progress data and static workbench generation."""
+"""Structured project progress data and static workbench generation."""
 
 from app.workbench.build import (
     WorkbenchDataError,
