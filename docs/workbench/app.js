@@ -5,7 +5,7 @@
 
   // --- Language (default Chinese, remembered) ---
   const STRINGS = {
-    zh: {badge:"工作台",navMindmap:"思维导图",navNotes:"学习笔记",navBoard:"项目看板",navCode:"代码运行区",navSearch:"索引",boardEyebrow:"12 周计划 · 已完成",navArch:"架构",navRepo:"仓库",
+    zh: {badge:"工作台",navMindmap:"思维导图",navNotes:"学习笔记",navBoard:"项目看板",navCode:"代码运行区",navSearch:"索引",boardEyebrow:"项目看板 · 已完成",navArch:"架构",navRepo:"仓库",
       searchPh:"搜清单、知识点、文档…（ / ）",title:"学习工作台",
       continueLearning:"继续学习",prereqProgress:"前置进度",openMindmap:"打开思维导图",githubRepo:"GitHub 仓库",
       statTasks:"任务进度",tasksDone:"{a}/{b} 个任务完成",statWeeks:"周里程碑",weeksDone:"周已完成",statTests:"测试",
@@ -23,7 +23,7 @@
       showing:"显示 {a} / {b} 周",searchNone:"没有找到，换个关键词试试",
       searchCount:"索引 {a} 条 · 显示前 {b} 条",dark:"深色",light:"浅色",continueReading:"继续上次",continueMeta:"读到 {a}%",
       kinds:{"主题":"主题","清单项":"清单项","子知识点":"子知识点","文档":"文档"}},
-    en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navBoard:"Project board",navCode:"Code playground",navSearch:"Index",boardEyebrow:"12-week plan · completed",navArch:"Architecture",navRepo:"Repository",
+    en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navBoard:"Project board",navCode:"Code playground",navSearch:"Index",boardEyebrow:"Project board · completed",navArch:"Architecture",navRepo:"Repository",
       searchPh:"Search checklist, topics, docs… ( / )",title:"Learning Workbench",
       
       continueLearning:"Continue learning",prereqProgress:"Prerequisites",openMindmap:"Open the mindmap",githubRepo:"GitHub repository",

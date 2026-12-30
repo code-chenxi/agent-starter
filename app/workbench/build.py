@@ -514,7 +514,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{html.escape(data.project.tagline, quote=True)}">
-  <title>{html.escape(data.project.name)} · 12-week workbench</title>
+  <title>{html.escape(data.project.name)} · 学习工作台</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -698,7 +698,7 @@ def build_search_html(data: WorkbenchData) -> str:
       <section id="tab-board" hidden>
       <section class="hero" aria-labelledby="board-title">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span><span data-i18n="boardEyebrow">12 周计划 · 已完成</span></p>
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span><span data-i18n="boardEyebrow">项目看板 · 已完成</span></p>
           <h1 id="board-title" data-i18n="weeksBoard">项目看板</h1>
         </div>
       </section>

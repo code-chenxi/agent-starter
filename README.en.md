@@ -2,7 +2,7 @@
 
 [中文](README.md)
 
-A single-agent FastAPI service built across a 12-week engineering plan, paired
+A single-agent FastAPI service built as a continuously evolving project, paired
 with a complete FastAPI learning curriculum and a static learning workbench.
 It covers Mock/real model switching, multi-step tool calling, SSE streaming,
 SQLite persistence, human approval for risky tools, evaluation, local Markdown
@@ -17,7 +17,7 @@ and the test suite needs no API key.
 [Index](https://code-chenxi.github.io/agent-starter/search/) ·
 [Releases](https://github.com/code-chenxi/agent-starter/releases)
 
-Status: the 12-week plan is complete (latest release `v0.16.0`); the full
+Status: the project core is complete (latest release `v0.16.0`); the full
 offline test suite currently passes **1212 tests**.
 
 ## Learning workbench
@@ -41,7 +41,7 @@ repository are linked from the homepage.
 - **[Mindmap](https://code-chenxi.github.io/agent-starter/mindmap/)** — three
   views: the full 123-item map (stage level by default, expand level by
   level, node search + minimap), per-stage maps (Stages 0-4), and a per-week
-  map of the 12-week plan (62 tasks, week picked from a dropdown).
+  map of the project plan (62 tasks, week picked from a dropdown).
 - **[Code playground](https://code-chenxi.github.io/agent-starter/code/)** —
   all 128 examples in a Jupyter-Notebook layout: collapsible file list,
   highlighted `In [n]` code cells with green run buttons, separate `Out[n]`
@@ -50,7 +50,7 @@ repository are linked from the homepage.
   search as an admin-style table (title / type tag / stage / required /
   open) with type, stage, and required-only filters, pagination, and an
   expandable detail row showing a content summary and path; the project
-  board (12 weekly milestone cards) is a tab on this page.
+  board (weekly milestone cards) is a tab on this page.
 - **In-site documentation** — repository Markdown documents render
   inside the site (no jumping back to GitHub), with left navigation, a page
   table of contents, syntax-highlighted code blocks with copy buttons,
@@ -131,7 +131,7 @@ permission system, Redis/task queues, and a vector database.
 ```text
 app/                 FastAPI service (agent loop, tools, persistence, RAG, MCP, workbench builder)
 docs/learning/       123-item checklist and Stage 0-4 materials
-docs/weekly/         12 weekly task and acceptance records
+docs/weekly/         weekly task and acceptance records
 docs/workbench/      Learning workbench source data and static pages
 examples/            Runnable examples per learning stage
 evaluation/          Fixed evaluation tasks and question sets
@@ -169,7 +169,7 @@ project, showcasing:
 
 Out of scope for now: a multi-agent orchestration platform, a user/organization
 permission system, Redis/task queues, a vector database, and hosted monitoring.
-See the [12-week execution plan](docs/roadmap/03-python_agent_12_week_execution_plan.md)
+See the [execution plan](docs/roadmap/03-python_agent_12_week_execution_plan.md)
 for the conditions under which these would be introduced.
 
 ## Tech stack
@@ -225,7 +225,7 @@ no backend and no external CDN.
   localhost-only binding, offline configuration validation, and HTTP smoke
   checks.
 - Plan workbench: static pages generated from structured progress data showing
-  the 12 weekly milestones, 62 tasks, Issues/PRs, test status, and filtering,
+  the weekly milestones, 62 tasks, Issues/PRs, test status, and filtering,
   with no backend or external CDN.
 - Auth, rate limiting, and CORS: an optional single shared API Token (covering
   everything except `/health`), single-client sliding-window rate limiting, and
@@ -258,11 +258,11 @@ app/
   evaluation/              Fixed-task Runner and report generation
   observability/           Request context, logs, metrics, traces, failure classification, cost
   deployment/              Container config checks and HTTP smoke checks
-  workbench/               12-week progress Schema, HTML generator, CLI
+  workbench/               project progress Schema, HTML generator, CLI
 knowledge/                 Default local Markdown corpus
 evaluation/                Fixed tasks, RAG corpus, question sets
 tests/                     Offline pytest tests
-docs/roadmap/              12-week plan and finalization rationale
+docs/roadmap/              project plan and finalization rationale
 docs/weekly/               Weekly tasks, acceptance, runs, limitations
 docs/reports/              Reproducible evaluation and benchmark reports
 docs/architecture.md       Architecture, request flow, trust boundaries
@@ -1186,7 +1186,7 @@ For the full components, module responsibilities, and trust boundaries, see the
 - While the same side effect is still `in_progress`, a subsequent conflicting request
   fails explicitly rather than waiting.
 
-## 12-week progress
+## Project progress
 
 - Week 1: Fixed input and tool boundaries, established the pytest foundation.
 - Week 2: Application packaging, model abstraction, real API, structured validation.

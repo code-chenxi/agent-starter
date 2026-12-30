@@ -24,7 +24,7 @@ DEFAULT_OUTPUT = Path("docs/workbench/index.html")
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Generate the static 12-week workbench from progress.json."
+        description="Generate the static project workbench from progress.json."
     )
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)

@@ -13,7 +13,7 @@ def recommend(needs_daemon: bool, time_tight: bool, budget_tight: bool) -> str:
 
 
 SCENARIOS = [
-    ("12周计划部署周快速上线", dict(needs_daemon=False, time_tight=True, budget_tight=True)),
+    ("项目部署快速上线", dict(needs_daemon=False, time_tight=True, budget_tight=True)),
     ("车联网自建 MQTT 常驻", dict(needs_daemon=True, time_tight=False, budget_tight=True)),
     ("练运维且预算紧", dict(needs_daemon=False, time_tight=False, budget_tight=True)),
     ("通用业务服务", dict(needs_daemon=False, time_tight=False, budget_tight=False)),
