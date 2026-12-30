@@ -294,10 +294,10 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
 
 def _status_label(status: str) -> str:
     return {
-        "completed": "Completed",
-        "in_progress": "In progress",
-        "pending": "Pending",
-        "blocked": "Blocked",
+        "completed": "已完成",
+        "in_progress": "进行中",
+        "pending": "待开始",
+        "blocked": "已阻塞",
     }[status]
 
 
@@ -341,7 +341,7 @@ def _task_item(data: WorkbenchData, task: TaskProgress) -> str:
                 css_class="meta-link",
             )
         )
-    links_markup = "".join(links) or '<span class="meta-muted">No PR</span>'
+    links_markup = "".join(links) or '<span class="meta-muted">无 PR</span>'
     search_text = html.escape(
         f"{task.id} {task.title} {_status_label(task.status)}".lower(),
         quote=True,
@@ -368,7 +368,7 @@ def _week_card(
     milestone = (
         _link(
             _github_url(data, f"milestone/{week.milestone}"),
-            f"Milestone {week.milestone}",
+            f"里程碑 {week.milestone}",
             css_class="meta-link",
         )
         if week.milestone is not None
@@ -393,24 +393,24 @@ def _week_card(
           <div class="week-number" aria-hidden="true">{week.number:02d}</div>
           <div class="week-heading">
             <div class="week-kicker">
-              <span>Week {week.number}</span>
+              <span>第 {week.number} 周</span>
               <span class="status-pill status-pill--{week.status}">{html.escape(_status_label(week.status))}</span>
             </div>
             <h2>{html.escape(week.title)}</h2>
           </div>
           <div class="week-links">
-            {_link(weekly_doc, "Weekly notes", css_class="week-doc-link")}
+            {_link(weekly_doc, "周记", css_class="week-doc-link")}
             {milestone}
           </div>
         </header>
         <p class="week-summary">{html.escape(week.summary)}</p>
         <div class="week-meta">
-          <span><strong>{complete_tasks}/{len(week.tasks)}</strong> tasks</span>
-          <span><strong>{week.tests_passed}</strong> tests passed</span>
+          <span><strong>{complete_tasks}/{len(week.tasks)}</strong> 个任务</span>
+          <span><strong>{week.tests_passed}</strong> 个测试通过</span>
           <span>{html.escape(week.period)}</span>
         </div>
         {test_note}
-        <ul class="task-list" aria-label="Week {week.number} tasks">{tasks}
+        <ul class="task-list" aria-label="第 {week.number} 周任务">{tasks}
         </ul>
       </article>"""
 
@@ -527,7 +527,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
 <body>
   <a class="skip-link" href="#top">Skip to content</a>
     <header class="site-header">
-      <a class="brand" href="#top" aria-label="{html.escape(data.project.name)} home">
+      <a class="brand" href="#top" aria-label="{html.escape(data.project.name)} 首页">
         <span class="brand-mark" aria-hidden="true">AS</span>
         <span>{html.escape(data.project.name)}</span>
         <span class="brand-badge" data-i18n="badge">工作台</span>
@@ -537,12 +537,12 @@ def build_workbench_html(data: WorkbenchData) -> str:
         <div id="search-results" class="search-results" hidden></div>
       </div>
             <button class="nav-burger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="top-nav">☰</button>
-      <nav class="top-nav" id="top-nav" aria-label="Project links">
+      <nav class="top-nav" id="top-nav" aria-label="项目链接">
         <a href="./mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="./docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
         <a href="./code/" data-i18n="navCode">代码运行区</a>
         <a href="./search/" data-i18n="navSearch">索引</a>
-        <button id="lang-toggle" class="theme-toggle" type="button" aria-label="Switch language">EN</button>
+        <button id="lang-toggle" class="theme-toggle" type="button" aria-label="切换语言">EN</button>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>
       </nav>
     </header>
@@ -593,13 +593,13 @@ def build_workbench_html(data: WorkbenchData) -> str:
 
 
       <noscript>
-        <p class="noscript-note">All milestone content is visible without JavaScript. Search and filters require it.</p>
+        <p class="noscript-note">不启用 JavaScript 也能看到全部里程碑内容；搜索与筛选需要 JavaScript。</p>
       </noscript>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>Updated {data.project.updated.isoformat()} · Static page generated from <code>docs/workbench/progress.json</code>.</p>
+      <p>更新于 {data.project.updated.isoformat()} · 静态页面由 <code>docs/workbench/progress.json</code> 生成。</p>
       <a href="{html.escape(repository_url, quote=True)}">code-chenxi/agent-starter</a>
     </footer>
   </div>
@@ -626,7 +626,7 @@ def build_search_html(data: WorkbenchData) -> str:
         search_entries, ensure_ascii=False, separators=(",", ":")
     ).replace("</", "<\\/")
     return f"""<!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -643,7 +643,7 @@ def build_search_html(data: WorkbenchData) -> str:
 </head>
 <body>
     <header class="site-header">
-      <a class="brand" href="../" aria-label="{html.escape(data.project.name)} home">
+      <a class="brand" href="../" aria-label="{html.escape(data.project.name)} 首页">
         <span class="brand-mark" aria-hidden="true">AS</span>
         <span>{html.escape(data.project.name)}</span>
         <span class="brand-badge" data-i18n="badge">工作台</span>
@@ -653,12 +653,12 @@ def build_search_html(data: WorkbenchData) -> str:
         <div id="search-results" class="search-results" hidden></div>
       </div>
             <button class="nav-burger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="top-nav">☰</button>
-      <nav class="top-nav" id="top-nav" aria-label="Project links">
+      <nav class="top-nav" id="top-nav" aria-label="项目链接">
         <a href="../mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="../docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
         <a href="../code/" data-i18n="navCode">代码运行区</a>
         <a href="./" data-i18n="navSearch" aria-current="page">索引</a>
-        <button id="lang-toggle" class="theme-toggle" type="button" aria-label="Switch language">EN</button>
+        <button id="lang-toggle" class="theme-toggle" type="button" aria-label="切换语言">EN</button>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>
       </nav>
     </header>
@@ -702,7 +702,7 @@ def build_search_html(data: WorkbenchData) -> str:
           <h1 id="board-title" data-i18n="weeksBoard">项目看板</h1>
         </div>
       </section>
-      <section class="toolbar" aria-label="Filter milestones">
+      <section class="toolbar" aria-label="筛选里程碑">
         <label class="filter-field">
           <span data-i18n="status">状态</span>
           <select id="workbench-status">
@@ -712,18 +712,18 @@ def build_search_html(data: WorkbenchData) -> str:
             <option value="pending" data-i18n="pending">待开始</option>
           </select>
         </label>
-        <p id="filter-count" class="filter-count" aria-live="polite">Showing {total_weeks} weeks</p>
+        <p id="filter-count" class="filter-count" aria-live="polite">显示 {total_weeks} / {total_weeks} 周</p>
       </section>
-      <section id="weeks" class="week-list" aria-label="Weekly milestones">{cards}
+      <section id="weeks" class="week-list" aria-label="每周里程碑">{cards}
       </section>
       <p id="empty-state" class="empty-state" hidden data-i18n="noMatch">没有符合筛选的周。</p>
       <noscript>
-        <p class="noscript-note">All milestone content is visible without JavaScript. Search and filters require it.</p>
+        <p class="noscript-note">不启用 JavaScript 也能看到全部里程碑内容；搜索与筛选需要 JavaScript。</p>
       </noscript>
       </section>
     </main>
     <footer class="site-footer">
-      <p>Updated {data.project.updated.isoformat()} · Static page generated from <code>docs/workbench/progress.json</code>.</p>
+      <p>更新于 {data.project.updated.isoformat()} · 静态页面由 <code>docs/workbench/progress.json</code> 生成。</p>
       <a href="{html.escape(repository_url, quote=True)}">code-chenxi/agent-starter</a>
     </footer>
   </div>

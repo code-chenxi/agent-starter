@@ -43,7 +43,7 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
     assert 'href="./search/"' in first
     board = build_board_html(data)
     for number in range(1, 13):
-        assert f"Week {number}" in board
+        assert f"第 {number} 周" in board
     assert "W01-T01" in board
     assert "W12-T05" in board
     # Top navigation spans the full viewport width on home and board:
@@ -122,9 +122,9 @@ def test_generated_summary_counts_tasks_completion_and_latest_tests():
     assert "data-learn-value" in rendered
     # Week 12 historical record stays untouched (on the board page).
     board = build_board_html(load_workbench_data(DATA_PATH))
-    assert "<strong>370</strong> tests passed" in board
+    assert "<strong>370</strong> 个测试通过" in board
     assert "agent-starter//blob" not in rendered
-    assert "Static workbench is live" in board
+    assert "静态工作台已上线" in board
 
 
 def test_generated_html_escapes_repository_text():
@@ -1518,7 +1518,7 @@ def test_search_page_filters_board_tab_and_nav() -> None:
                   'data-type="文档"', 'data-type="代码"',
                   'data-stage="0"', 'data-stage="4"', 'id="must"',
                   'id="pager"', 'data-tab="board"', 'id="tab-board"',
-                  "Week 12", "search-page.js"):
+                  "第 12 周", "search-page.js"):
         assert token in search, token
     page_js = (
         root / "docs/workbench/search/search-page.js"
