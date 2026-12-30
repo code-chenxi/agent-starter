@@ -3,7 +3,7 @@
 - 视频：[Python FastAPI Tutorial: Build a REST API in 15 Minutes](https://www.youtube.com/watch?v=iWS9ogMPOI0)（pixegami，YouTube）
 - 整理日期：2026-12-29
 - 一句话：15 分钟用一个待办清单应用，把 FastAPI 入门核心过一遍，适合学阶段 1 之前先看一遍当预告。
-- 截图说明：每次画面切换截一张，共 70 张按时间顺序排列；每张图下方写清画面内容（代码/命令/页面文字转录），不看图也能读懂。
+- 截图说明：每次画面切换截一张，共 85 张按时间顺序排列；每张图下方写清画面内容（代码/命令/页面文字转录），不看图也能读懂。
 
 
 ## 00:00 为什么用 FastAPI
@@ -122,9 +122,38 @@ pip install uvicorn
 
 VS Code 新建空白 `main.py`，光标在第 2 行，还没写代码。左侧 Explorer 有 `__pycache__`、`.git`、`.gitignore`、`main.py`、`README.md`。
 
+![](images/12a-0120.jpg)
+
+补截 01:20：`main.py` 第一个应用写完，导入 FastAPI、创建 `app`、根路径路由返回字典，`@app.get("/")` 一行被选中讲解。
+
+```python
+from fastapi import FastAPI
+
+app = FastAPI()
+
+
+@app.get("/")
+def root():
+    return {"Hello": "World"}
+```
+
 ![](images/13-0137.jpg)
 
 终端清屏后只剩提示符，准备输入启动命令。画面无命令输出。
+
+![](images/13a-0158.jpg)
+
+补截 01:58：终端执行启动命令后的完整输出，uvicorn 在 127.0.0.1:8000 运行、热重载进程启动、应用启动完成。
+
+```bash
+→ uvicorn main:app --reload
+INFO:     Will watch for changes in these directories: ['/Users/pixegami/tutorials/fastapi-tutorial']
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [27822] using StatReload
+INFO:     Started server process [27824]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+```
 
 ![](images/14-0200.jpg)
 
@@ -159,12 +188,32 @@ def root():
     return {"Hello": "World"}
 ```
 
+![](images/16a-0254.jpg)
+
+补截 02:54：POST 路由刚写好，编辑器悬停提示展开 `app.post` 的完整签名（path、response_model、status_code、tags 等参数）；此时函数最后一行还是 `return item`（只返回单个 item，后面才改成返回整个列表）。
+
+```python
+@app.post("/items")
+def create_item(item: str):
+    items.append(item)
+    return item
+```
+
 ![](images/17-0314.jpg)
 
 终端用 curl 向 `/items` 发 POST，item 用查询参数传 `item=apple`，画面还没显示响应。
 
 ```bash
 → curl -X POST -H "Content-Type: application/json" 'http://127.0.0.1:8000/items?item=apple'
+```
+
+![](images/17a-0328.jpg)
+
+补截 03:28：curl POST 执行后的响应，列表里已有第一个待办项 apple。
+
+```bash
+→ curl -X POST -H "Content-Type: application/json" 'http://127.0.0.1:8000/items?item=apple'
+["apple"]
 ```
 
 ![](images/18-0341.jpg)
@@ -181,6 +230,31 @@ def root():
 def create_item(item: str):
     items.append(item)
     return items
+```
+
+![](images/18a-0416.jpg)
+
+补截 04:16：三个路由同屏全貌——根路径、POST 添加、GET 按 `item_id` 取单项，内存列表 `items = []` 在顶部。
+
+```python
+items = []
+
+
+@app.get("/")
+def root():
+    return {"Hello": "World"}
+
+
+@app.post("/items")
+def create_item(item: str):
+    items.append(item)
+    return items
+
+
+@app.get("/items/{item_id}")
+def get_item(item_id: int) -> str:
+    item = items[item_id]
+    return item
 ```
 
 ![](images/19-0422.jpg)
@@ -306,6 +380,19 @@ def get_item(item_id: int) -> str:
     item = items[item_id]
 ```
 
+![](images/29a-0632.jpg)
+
+补截 06:32：错误处理第一版写好，下标越界时抛 404，`detail` 先写死 `Item not found`（后面才改成带 id 的 f-string）。
+
+```python
+@app.get("/items/{item_id}")
+def get_item(item_id: int) -> str:
+    if item_id < len(items):
+        return items[item_id]
+    else:
+        raise HTTPException(status_code=404, detail="Item not found")
+```
+
 ![](images/30-0639.jpg)
 
 改完再请求 `/items/3`：不再是 Internal Server Error，返回带 detail 的 JSON，说明抛 `HTTPException(404, detail=...)` 生效。
@@ -342,6 +429,19 @@ def create_item(item: str):
     return items
 
 
+@app.get("/items/{item_id}")
+def get_item(item_id: int) -> str:
+    if item_id < len(items):
+        return items[item_id]
+    else:
+        raise HTTPException(status_code=404, detail=f"Item {item_id} not found")
+```
+
+![](images/32a-0713.jpg)
+
+补截 07:13：`detail` 已改成 f-string 带上具体的 `item_id`，三个路由同屏。
+
+```python
 @app.get("/items/{item_id}")
 def get_item(item_id: int) -> str:
     if item_id < len(items):
@@ -406,6 +506,30 @@ def get_item(item_id: int) -> str:
 ![](images/39-0820.jpg)
 
 代码全貌：根路径返回值 + POST/GET 列表/GET 单项三个 items 接口，最后一行尾部被讲者小窗遮挡。讲者由此引出：待办项不该只是字符串，要用模型定义结构。
+
+![](images/39a-0850.jpg)
+
+补截 08:50：为请求体模型做准备，顶部新增 `from pydantic import BaseModel`，`HTTPException` 也已并入 FastAPI 导入行；下方已有 `list_items(limit: int = 10)` 查询参数路由。
+
+```python
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+app = FastAPI()
+
+
+items = []
+```
+
+![](images/39b-0902.jpg)
+
+补截 09:02：`Item` 模型定义完成，两个字段带默认值，之后 POST 改收这个模型。
+
+```python
+class Item(BaseModel):
+    text: str = None
+    is_done: bool = False
+```
 
 ![](images/40-0919.jpg)
 
@@ -491,6 +615,15 @@ items = []
 
 终端清屏，只剩空提示符，准备下一条命令。画面无命令输出。
 
+![](images/47a-1029.jpg)
+
+补截 10:29：故意传错字段名 `title`（模型要的是 `text`），FastAPI 自动返回校验错误，指出 body 里 `text` 字段缺失。
+
+```bash
+→ curl -X POST -H "Content-Type: application/json" -d '{"title":"apple"}' 'http://127.0.0.1:8000/items'
+{"detail":[{"loc":["body","text"],"msg":"field required","type":"value_error.missing"}]}
+```
+
 ![](images/48-1033.jpg)
 
 模型改动：删掉 `text` 的 `= None`，`text: str` 变必填字段，为演示校验失败做准备。
@@ -516,6 +649,53 @@ class Item(BaseModel):
 ## 11:42 交互式文档
 
 `/docs` Swagger UI 可 Try it out 真发请求并生成等价 curl；`/redoc` 是另一套排版；`/openapi.json` 是完整 API schema，可导出生成客户端。
+
+![](images/50a-1056.jpg)
+
+补截 10:56：加响应模型之前的代码全貌，POST 收 `Item`、`list_items` 切片返回、`get_item` 返回标注 `-> Item`。
+
+```python
+@app.post("/items")
+def create_item(item: Item):
+    items.append(item)
+    return items
+
+
+@app.get("/items")
+def list_items(limit: int = 10):
+    return items[0:limit]
+
+
+@app.get("/items/{item_id}")
+def get_item(item_id: int) -> Item:
+    if item_id < len(items):
+        return items[item_id]
+    else:
+        raise HTTPException(status_code=404, detail=f"Item {item_id} not found")
+```
+
+![](images/50b-1113.jpg)
+
+补截 11:13：先给单项 GET 加上 `response_model=Item`，列表 GET 还没加。
+
+```python
+@app.get("/items/{item_id}", response_model=Item)
+def get_item(item_id: int) -> Item:
+```
+
+![](images/50c-1128.jpg)
+
+补截 11:28：列表 GET 也加上 `response_model=list[Item]`，两个 GET 的响应模型都声明完（最后一行尾部被讲者小窗遮住）。
+
+```python
+@app.get("/items", response_model=list[Item])
+def list_items(limit: int = 10):
+    return items[0:limit]
+
+
+@app.get("/items/{item_id}", response_model=Item)
+def get_item(item_id: int) -> Item:
+```
 
 ![](images/51-1141.jpg)
 
@@ -661,6 +841,25 @@ limit  integer (Limit)  Default: 10
 GET /items
 ```
 
+![](images/66a-1259.jpg)
+
+补截 12:59：ReDoc 页面滚动后的全貌，左侧接口导航、中间 Root 与 List Items 说明（`limit` 整数默认 10、422 Validation Error）、右侧响应示例（Root 为 null，List Items 示例含 text/is_done）。
+
+```text
+FastAPI (0.1.0)
+Download OpenAPI specification: Download
+
+Root
+GET /
+Response samples 200: null
+
+List Items
+QUERY PARAMETERS
+limit  integer (Limit)  Default: 10
+GET /items
+Responses: 200 Successful Response / 422 Validation Error
+```
+
 ![](images/67-1303.jpg)
 
 回 Swagger UI 总览，鼠标指向标题下方 `/openapi.json` 链接，准备打开原始 schema。
@@ -718,6 +917,40 @@ GET /items
 ## 13:31 FastAPI vs Flask / Django
 
 FastAPI 默认异步、写法极简；Flask 生态更成熟；Django 是重型框架，轻量后端选 FastAPI。
+
+![](images/68a-1320.jpg)
+
+补截 13:20：`/openapi.json` 滚动到 `/items` 路径段，`list_items` 的 limit 参数、200 响应 schema 引用 `#/components/schemas/Item`、422 引用 HTTPValidationError，下方露出 POST Create Item。
+
+```json
+"get": {
+  "summary": "List Items",
+  "operationId": "list_items_items_get",
+  "parameters": [
+    {
+      "required": false,
+      "schema": {"title": "Limit", "type": "integer", "default": 10},
+      "name": "limit",
+      "in": "query"
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "Successful Response",
+      "content": {
+        "application/json": {
+          "schema": {
+            "title": "Response List Items Items Get",
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/Item"}
+          }
+        }
+      }
+    },
+    "422": {"description": "Validation Error"}
+  }
+}
+```
 
 ![](images/69-1331.jpg)
 
