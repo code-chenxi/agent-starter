@@ -686,6 +686,10 @@ class _Renderer:
             source.as_posix()
             == "docs/learning/fastapi-prerequisites.md"
         )
+        self._render_depth = 0
+        self._fold_seq = 0
+        self._has_manual_fold = False
+        self._manual_fold_depth = 0
 
     # -- link rewriting -------------------------------------------------
     def resolve(self, target: str) -> str:
@@ -1134,6 +1138,9 @@ class _Renderer:
         return self._tabs_html(tabs), i
 
     def render(self, text: str, in_tab: bool = False) -> str:
+        self._render_depth += 1
+        if self._render_depth == 1:
+            self._has_manual_fold = 'class="fold-list"' in text
         # Official admonitions arrive as **提示：提示**; keep one label.
         # Titled variants like **注意：技术细节** stay untouched.
         text = re.sub(
@@ -1301,6 +1308,11 @@ class _Renderer:
             if stripped.startswith("<details") or stripped.startswith(
                 "</details"
             ) or stripped.startswith("<summary"):
+                if stripped.startswith('<details class="fold-list"'):
+                    self._manual_fold_depth += 1
+                elif stripped.startswith("</details"):
+                    self._manual_fold_depth = max(
+                        0, self._manual_fold_depth - 1)
                 blocks.append(stripped)
                 i += 1
                 continue
@@ -1358,6 +1370,37 @@ class _Renderer:
                 continue
             if re.match(r"^\s*([-*+]|\d+[.)])\s+", line):
                 lst, i = self._render_list(lines, i, in_tab)
+                # Top-level unordered lists fold into panels (first
+                # group open); ordered steps, checklist items, tab /
+                # quote / admonition innards and nav lists stay plain.
+                count = len(re.findall(r"<li[ >]", lst))
+                if (
+                    lst.startswith("<ul>")
+                    and count >= 2
+                    and not in_tab
+                    and not self._is_checklist
+                    and self._render_depth == 1
+                    and self._manual_fold_depth == 0
+                ):
+                    self._fold_seq += 1
+                    open_attr = (
+                        " open"
+                        if self._fold_seq == 1
+                        and not self._has_manual_fold
+                        else ""
+                    )
+                    heading = self._last_heading
+                    label = (
+                        f"{heading} · 要点"
+                        if heading and heading != self._doc_title
+                        else "要点"
+                    )
+                    lst = (
+                        f'<details class="fold-list"{open_attr}>'
+                        f"<summary>{html.escape(label)}"
+                        f'<span class="fold-count">{count} 项</span>'
+                        f"</summary>{lst}</details>"
+                    )
                 blocks.append(lst)
                 continue
             para: list[str] = []
@@ -1395,6 +1438,7 @@ class _Renderer:
                 # Unrecognized block start; emit as paragraph, never stall.
                 blocks.append(f"<p>{self.inline(stripped)}</p>")
                 i += 1
+        self._render_depth -= 1
         return "\n".join(blocks)
 
     def _split_legend(self, raw: str) -> tuple[str, str]:
@@ -2059,10 +2103,8 @@ font-size:14.5px;letter-spacing:-.01em}
 padding:3px 7px;font-size:12px;font-weight:700;letter-spacing:.03em}
 .top-nav{margin-left:auto;display:flex;gap:16px;align-items:center;font-size:13.5px}
 .top-nav a{color:var(--muted);font-weight:500}
-.top-nav a,.top-nav button,.lang-select{display:inline-flex;align-items:center;gap:5px}
+.top-nav a,.top-nav button,.lang-menu{display:inline-flex;align-items:center;gap:5px}
 .nav-icon{width:15px;height:15px;flex:none}
-.lang-select select{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer}
-.lang-select select option{color:#111}
 .top-nav a:hover{color:var(--text);text-decoration:none}
 .top-nav a[aria-current="page"]{color:var(--text);font-weight:700}
 .brand-badge{padding:2px 8px;border:1px solid var(--border);border-radius:999px;
@@ -2386,6 +2428,7 @@ border-bottom:2px solid var(--text);transform:rotate(45deg);
 transition:transform .2s}
 article details.fold-list[open] summary::after{transform:rotate(225deg)}
 article details.fold-list ul{margin:0}
+article details.fold-list .fold-count{color:var(--muted);font-size:12px;font-weight:500}
 details.annot-fold{margin:0 0 16px;text-align:left}
 .annot-legend{display:grid;gap:8px}
 .task-done{color:var(--muted);list-style:none;margin-left:-22px}
@@ -4077,7 +4120,7 @@ def _page_html(
     <a href="{up}docs/learning/README.html"{notes_current}><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="notes">学习笔记</span></a>
     <a href="{up}code/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></svg><span data-i18n="code">代码运行区</span></a>
     <a href="{up}search/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-i18n="search">索引</span></a>
-    <label class="lang-select"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><select id="lang-select" aria-label="语言 / Language"><option value="zh">中文</option><option value="en">English</option></select></label>
+    <div class="lang-menu"><button type="button" class="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="语言 / Language"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-current">中文</span><svg class="lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="lang-options" role="listbox" hidden><button type="button" role="option" data-lang="zh" aria-selected="true"><span>中文</span><span class="lang-check" aria-hidden="true">✓</span></button><button type="button" role="option" data-lang="en" aria-selected="false"><span>English</span><span class="lang-check" aria-hidden="true">✓</span></button></div><select id="lang-select" hidden tabindex="-1" aria-hidden="true"><option value="zh">中文</option><option value="en">English</option></select></div>
     <button id="theme-toggle" class="theme-toggle" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg><span class="theme-label">深色</span></button>
   </nav>
 </header>

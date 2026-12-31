@@ -602,7 +602,8 @@ def test_context_menu_uses_doc_text_variable() -> None:
     assert "color:var(--text,var(--ink,#111))" in js
     # Copy actions toast, reload replaces mark-done, every item
     # carries an inline SVG icon, notes entry sits near home.
-    assert '"已复制"' in js and '"Copied"' in js
+    assert '"复制成功"' in js and '"Copied"' in js
+    assert "top:18px" in js  # toast slides in top-centre
     assert '"重新加载"' in js and '"Reload"' in js
     assert "location.reload()" in js
     assert "标记完成" not in js
