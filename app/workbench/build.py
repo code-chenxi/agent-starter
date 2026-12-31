@@ -545,7 +545,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
   <link rel="stylesheet" href="./header.css?v={_asset_version('header.css')}">
   <script src="./app.js?v={_asset_version('app.js')}" defer></script>
 </head>
-<body>
+<body class="home">
   <a class="skip-link" href="#top">Skip to content</a>
     <header class="site-header">
       <a class="brand" href="#top" aria-label="{html.escape(data.project.name)} 首页">

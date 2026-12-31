@@ -3571,14 +3571,21 @@ def _build_nav_tree(
     ]
     tree.append(group("工具", leaves("docs/learning/tools/")))
     stage_names = {
-        0: "阶段 0 前置基础",
-        1: "阶段 1 教程-用户指南",
-        2: "阶段 2 高级用户指南",
+        0: "阶段0 Python 学习",
+        1: "教程-用户指南",
+        2: "高级用户指南",
         3: "部署",
         "howto": "如何操作 - 诀窍",
         4: "配套知识",
     }
+    fastapi_nodes: list[_NavNode] = []
     for stage, name in stage_names.items():
+        # Everything FastAPI (guides, CLI/editor/AI, deployment,
+        # how-to recipes) sits under one "阶段1 FastAPI 学习" parent;
+        # stage 0 and 配套知识 stay outside it.
+        target = fastapi_nodes if stage in (1, 2, 3, "howto") else tree
+        if stage == 4 and fastapi_nodes:
+            tree.append(group("阶段1 FastAPI 学习", fastapi_nodes))
         dirname = f"stage{stage}" if isinstance(stage, int) else stage
         base = f"docs/learning/stages/{dirname}/"
         # Docs sit flat beside the stage README (学习计划); no
@@ -3619,20 +3626,20 @@ def _build_nav_tree(
             ]
             if overview_path is not None:
                 included.add(overview_rel)
-                tree.append(_NavNode(
+                target.append(_NavNode(
                     name,
                     doc_page_relpath(overview_rel),
                     children=[c for c in children if c],
                     title=titles[overview_path],
                 ))
             else:
-                tree.append(group(name, children))
+                target.append(group(name, children))
             for filename, label in standalone:
                 rel = base + filename
                 path = by_rel.get(rel)
                 if path is not None:
                     included.add(rel)
-                    tree.append(_NavNode(
+                    target.append(_NavNode(
                         label,
                         doc_page_relpath(rel),
                         title=titles[path],
@@ -3641,7 +3648,7 @@ def _build_nav_tree(
             continue
         children = [leaf(base + "README.md", "学习计划")]
         children += leaves(base)
-        tree.append(group(name, children))
+        target.append(group(name, children))
     tree.append(
         group(
             "周记",
