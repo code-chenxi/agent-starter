@@ -248,12 +248,12 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
             for child in node.get("children") or []:
                 walk(child, depth + 1, trail + [label])
         walk(tree, 0, [])
-    from app.workbench.code_render import code_page_relpath, example_files
+    from app.workbench.code_render import code_files, code_page_relpath
 
-    for stage, example in example_files():
+    for code_file in code_files():
         summary = ""
         try:
-            head = example.read_text(
+            head = code_file.path.read_text(
                 encoding="utf-8", errors="ignore")[:1500]
             m = re.search(r'"""(.+?)"""', head, re.S)
             if m:
@@ -264,9 +264,9 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
         except OSError:
             pass
         add(
-            example.name,
-            f"examples/stage{stage}/{example.name}",
-            "./" + code_page_relpath(stage, example.name),
+            code_file.display_name,
+            code_file.source_label,
+            "./" + code_page_relpath(code_file.stage, code_file.slug),
             "代码",
             summary=clean(summary),
         )

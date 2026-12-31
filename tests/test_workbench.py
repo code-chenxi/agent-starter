@@ -1221,7 +1221,11 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     from pathlib import Path
 
     from app.workbench.build import _search_index, load_workbench_data
-    from app.workbench.code_render import build_code_site, example_files
+    from app.workbench.code_render import (
+        build_code_site,
+        code_files,
+        example_files,
+    )
     from app.workbench.docs_render import _CHROME_STRINGS, _DOC_CSS
 
     root = Path(__file__).resolve().parents[1]
@@ -1230,6 +1234,28 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     assert [sum(1 for s, _ in files if s == stage) for stage in range(5)] == [
         20, 52, 39, 9, 8,
     ]
+    # Stages 1/2 must be the ai-lab version, not examples/; the
+    # other stages stay on examples/. Slugs keep the historical
+    # page URLs (code/stage1/01_first_steps.html).
+    labelled = code_files()
+    for code_file in labelled:
+        if code_file.stage in (1, 2):
+            assert code_file.source_label.startswith(
+                f"ai-lab/stage{code_file.stage}/"
+            ), code_file
+            assert code_file.source_label.endswith("/main.py")
+            assert code_file.path.name == "main.py"
+        else:
+            assert code_file.source_label.startswith(
+                f"examples/stage{code_file.stage}/"
+            ), code_file
+    stage1_first = next(
+        f for f in labelled if f.slug == "01_first_steps"
+    )
+    assert stage1_first.source_label == (
+        "ai-lab/stage1/01-first-steps/main.py"
+    )
+    assert stage1_first.doc_slug == "01-first-steps"
     out = tmp_path / "code"
     assert build_code_site(out_root=out) == 128
     pages = sorted(out.rglob("*.html"))
@@ -1329,6 +1355,16 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     for entry in entries:
         kinds[entry["k"]] = kinds.get(entry["k"], 0) + 1
     assert kinds["代码"] == 128
+    code_entries = [e for e in entries if e["k"] == "代码"]
+    ai_lab_entries = [
+        e for e in code_entries if e["p"].startswith("ai-lab/")
+    ]
+    assert len(ai_lab_entries) == 52 + 39
+    assert any(
+        e["p"] == "ai-lab/stage1/01-first-steps/main.py"
+        and e["u"].endswith("code/stage1/01_first_steps.html")
+        for e in ai_lab_entries
+    )
     assert kinds["清单项"] == 123
     assert kinds["子知识点"] >= 686
     assert all("github.com" not in entry["u"] for entry in entries)
