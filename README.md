@@ -65,8 +65,8 @@ GitHub Pages 站点是学习本仓库的主要入口：
 | 阶段 3 | 部署 | 9 | 9 | [stage3-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage3-v1.0.0) |
 | 阶段 4 | 配套主题 | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
 
-材料位于 `docs/learning/stages/stage0` … `stage4`；示例位于
-`examples/stage0` … `stage4`，其中阶段 1、2 的完整代码在
+材料位于 `docs/learning/stages/stage0` … `stage4`；阶段 0、3、4
+示例位于 `examples/`，阶段 1、2 的完整代码在
 `ai-lab/stage1`、`ai-lab/stage2`（每节一个 `main.py`），
 代码运行区阶段 1、2 直接读 `ai-lab`。项目本身发布为
 [v0.16.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.16.0)。
