@@ -146,6 +146,21 @@
 - [ ] 06-separate-openapi-schemas 输入输出分别生成 Schema（https://fastapi.tiangolo.com/how-to/separate-openapi-schemas/）
 - [ ] 07-custom-docs-ui-assets 自托管自定义文档 UI 静态资源（https://fastapi.tiangolo.com/how-to/custom-docs-ui-assets/）
 
+## 阶段2 12 周项目学习
+
+- [ ] week01 第 1 周：修复 starter，建立 pytest 基础
+- [ ] week02 第 2 周：真实模型 API 与结构化输出
+- [ ] week03 第 3 周：从零构建 Agent Loop
+- [ ] week04 第 4 周：流式响应与错误处理
+- [ ] week05 第 5 周：SQLite 持久化
+- [ ] week06 第 6 周：工具扩展、审批与评估
+- [ ] week07 第 7 周：最小 RAG
+- [ ] week08 第 8 周：MCP
+- [ ] week09 第 9 周：可选 LangGraph 编排
+- [ ] week10 第 10 周：可靠性与可观测性
+- [ ] week11 第 11 周：Docker 部署
+- [ ] week12 第 12 周：项目收尾与发布
+
 ## 配套知识
 
 - [ ] pytest：发现、断言、fixture、monkeypatch、异步测试

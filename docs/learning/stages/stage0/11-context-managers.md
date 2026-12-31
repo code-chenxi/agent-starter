@@ -1,6 +1,6 @@
-# 阶段 0-11：上下文管理器 with（清单 0.6）
+# 阶段0 Python 学习 · 11：上下文管理器 with（清单 0.6）
 
-配套代码：`examples/stage0/11_context_managers.py`。讲解与例子均为自写。
+配套代码：`python-lab/11-context-managers/main.py`。讲解与例子均为自写。
 
 ## 问题：资源要释放
 

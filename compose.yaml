@@ -32,7 +32,7 @@ services:
       AGENT_CORS_ORIGINS: ${AGENT_CORS_ORIGINS:-}
       AGENT_SHUTDOWN_TIMEOUT_SECONDS: ${AGENT_SHUTDOWN_TIMEOUT_SECONDS:-}
       AGENT_DATABASE_PATH: /data/agent.db
-      AGENT_KNOWLEDGE_DIR: /app/knowledge
+      AGENT_KNOWLEDGE_DIR: /app/docs/knowledge
     volumes:
       - agent-data:/data
     read_only: true

@@ -1,6 +1,6 @@
-# 阶段 0-13：async/await 与事件循环（清单 0.8）
+# 阶段0 Python 学习 · 13：async/await 与事件循环（清单 0.8）
 
-配套代码：`examples/stage0/13_async.py`。讲解与例子均为自写。
+配套代码：`python-lab/13-async/main.py`。讲解与例子均为自写。
 
 ## 问题：等待浪费
 

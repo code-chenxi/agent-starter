@@ -1,6 +1,6 @@
 # 严格 Content-Type
 
-清单：[阶段2 34-strict-content-type](../../fastapi-prerequisites.md#高级用户指南)
+清单：[高级用户指南 34-strict-content-type](../../fastapi-prerequisites.md#高级用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/strict-content-type/（MIT 许可）
 

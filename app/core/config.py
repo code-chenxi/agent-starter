@@ -533,7 +533,7 @@ class Settings:
     # and does not read this setting.
     retention_days: int = 0
     database_path: str = "data/agent.db"
-    knowledge_dir: str = "knowledge"
+    knowledge_dir: str = "docs/knowledge"
     orchestrator: str = "manual"
     # Optional single shared API token.  Unset (the default) means
     # no authentication, preserving the zero-config local workflow;
@@ -806,7 +806,7 @@ class Settings:
                 MAX_RETENTION_DAYS,
             ),
             database_path=source.get("AGENT_DATABASE_PATH") or "data/agent.db",
-            knowledge_dir=source.get("AGENT_KNOWLEDGE_DIR") or "knowledge",
+            knowledge_dir=source.get("AGENT_KNOWLEDGE_DIR") or "docs/knowledge",
             orchestrator=source.get("AGENT_ORCHESTRATOR") or "manual",
             api_token=source.get("AGENT_API_TOKEN") or None,
             rate_limit_per_minute=_read_bounded_int(

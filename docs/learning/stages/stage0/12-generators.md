@@ -1,6 +1,6 @@
-# 阶段 0-12：生成器与迭代器（清单 0.7）
+# 阶段0 Python 学习 · 12：生成器与迭代器（清单 0.7）
 
-配套代码：`examples/stage0/12_generators.py`。讲解与例子均为自写。
+配套代码：`python-lab/12-generators/main.py`。讲解与例子均为自写。
 
 ## 迭代器与 for 的底层
 

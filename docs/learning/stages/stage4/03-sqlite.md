@@ -1,4 +1,4 @@
-# SQLite 与 SQL 基础（清单 阶段4 03-sqlite）
+# SQLite 与 SQL 基础（清单 配套知识 03-sqlite）
 
 ## 1. SQLite 是什么
 
@@ -95,7 +95,7 @@ class Conversation(Base):
     title: Mapped[str] = mapped_column(String(200))
 ```
 
-FastAPI 官方教程的 SQL 数据库章节（阶段1 41-sql-databases）就是 SQLAlchemy 路线，依赖注入里用 yield 管理 session。理解顺序建议：先裸 SQL 搞懂表与查询，再上 ORM 看它替你生成了什么。
+FastAPI 官方教程的 SQL 数据库章节（教程-用户指南 41-sql-databases）就是 SQLAlchemy 路线，依赖注入里用 yield 管理 session。理解顺序建议：先裸 SQL 搞懂表与查询，再上 ORM 看它替你生成了什么。
 
 ## 7. 并发与连接管理
 

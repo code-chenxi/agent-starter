@@ -1,6 +1,6 @@
 # 编辑器支持
 
-清单：[阶段2 37-editor-support](../../fastapi-prerequisites.md#高级用户指南)
+清单：[高级用户指南 37-editor-support](../../fastapi-prerequisites.md#高级用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/editor-support/（MIT 许可）
 

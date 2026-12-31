@@ -1,6 +1,6 @@
 # 响应头
 
-清单：[阶段2 08-response-headers](../../fastapi-prerequisites.md#高级用户指南)
+清单：[高级用户指南 08-response-headers](../../fastapi-prerequisites.md#高级用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/response-headers/（MIT 许可）
 

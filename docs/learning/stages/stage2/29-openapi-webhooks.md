@@ -1,6 +1,6 @@
 # OpenAPI Webhooks
 
-清单：[阶段2 29-openapi-webhooks](../../fastapi-prerequisites.md#高级用户指南)
+清单：[高级用户指南 29-openapi-webhooks](../../fastapi-prerequisites.md#高级用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/openapi-webhooks/（MIT 许可）
 
