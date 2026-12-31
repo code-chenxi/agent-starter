@@ -187,3 +187,8 @@ display:block}
 .pager-size select{height:44px;font-size:16px}
 .pager-controls button{min-height:44px;min-width:44px}}
 @media(max-width:640px){.result-field{flex-wrap:wrap}.pager-controls{flex-wrap:wrap}}
+
+/* Index loading state (before search-index.json arrives). */
+.search-loading{margin:0;padding:36px 14px;text-align:center;
+color:var(--muted);font-size:14px;border:1px dashed var(--line);
+border-radius:12px;background:var(--surface)}

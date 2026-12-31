@@ -11,7 +11,8 @@
   --primary-ink: #faf7f0;
   --success: #16a34a;
   --success-soft: #f0fdf4;
-  --progress: #18181b;
+  --progress: #15803d;
+  --progress-track: #d9d1bf;
   --pending: #71717a;
   --pending-soft: #f4f4f5;
   --blocked: #dc2626;
@@ -44,7 +45,8 @@ pre { font-size: 13.5px; line-height: 1.7; tab-size: 4; }
   --primary-ink: #18181b;
   --success: #4ade80;
   --success-soft: rgba(74, 222, 128, 0.1);
-  --progress: #fafafa;
+  --progress: #4ade80;
+  --progress-track: #3f3f46;
   --pending: #a1a1aa;
   --pending-soft: #27272a;
   --blocked: #f87171;
@@ -68,7 +70,8 @@ pre { font-size: 13.5px; line-height: 1.7; tab-size: 4; }
     --primary-ink: #18181b;
     --success: #4ade80;
     --success-soft: rgba(74, 222, 128, 0.1);
-    --progress: #fafafa;
+    --progress: #4ade80;
+  --progress-track: #3f3f46;
     --pending: #a1a1aa;
     --pending-soft: #27272a;
     --blocked: #f87171;
@@ -176,8 +179,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .summary-value { font-size: 1.9rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; }
 .summary-sub { color: var(--muted); font-size: 0.78rem; }
 .progress-track {
-  height: 6px; margin-top: 10px; overflow: hidden;
-  border-radius: 999px; background: var(--pending-soft);
+  height: 8px; margin-top: 10px; overflow: hidden;
+  border-radius: 999px; background: var(--progress-track, var(--pending-soft));
 }
 .progress-track span { display: block; height: 100%; border-radius: inherit; background: var(--progress); }
 
@@ -209,7 +212,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .mini-bars { display: flex; flex-direction: column; gap: 5px; margin-top: auto; }
 .mini-bar { display: flex; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--muted); }
 .mini-bar-label { width: 20px; flex: none; font-weight: 600; }
-.mini-track { flex: 1; height: 5px; overflow: hidden; border-radius: 999px; background: var(--pending-soft); }
+.mini-track { flex: 1; height: 6px; overflow: hidden; border-radius: 999px; background: var(--progress-track, var(--pending-soft)); }
 .mini-track span { display: block; height: 100%; border-radius: inherit; background: var(--progress); }
 .mini-bar-count { width: 42px; flex: none; text-align: right; }
 .prereq-list { display: flex; flex-direction: column; gap: 8px; }
@@ -636,3 +639,20 @@ input,textarea,[contenteditable],pre,code{cursor:text}
 
 .top-nav a,.top-nav button,.lang-menu{display:inline-flex;align-items:center;gap:5px}
 .nav-icon{width:15px;height:15px;flex:none}
+
+/* Homepage cards fill the one-screen height with content anchored
+   top and bottom (stage name up, count + progress bar down; today
+   tasks spread through the card), so neither card leaves a large
+   blank area at its bottom. */
+@media (min-width: 1025px) {
+  body.home .stages-card .stage-grid { flex: 1; min-height: 0;
+    grid-auto-rows: 1fr; }
+  body.home .stage-card { padding: 16px; }
+  body.home .stage-name { font-size: 0.95rem; }
+  body.home .stage-count { margin-top: auto; }
+  body.home .stage-card .progress-track { margin-top: 8px; }
+  body.home .today-list { flex: 1; min-height: 0; display: flex;
+    flex-direction: column; justify-content: space-evenly; }
+  body.home .today-list li > a,
+  body.home .today-list li > .today-custom { padding: 16px 2px; }
+}
