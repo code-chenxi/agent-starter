@@ -113,6 +113,14 @@ def require_role(payload: dict, role: str) -> None:
 - [ ] 鉴权统一在中间件/依赖层，公开路径只有精确匹配的 `/health`；
 - [ ] 单 Token 与 JWT 的共存/切换方式写进配置并有说明；新增测试全绿，参考示例断言全过。
 
+## 进阶任务
+
+- 权限分级：加 `admin` / `user` 两级角色，管理员接口普通用户访问返回 403，并写测试。
+- Token 刷新：access token 短期有效，refresh token 换新；刷新时旧 refresh token 作废。
+- 登录限流：同一账号连续失败 5 次锁定一段时间，返回明确提示。
+
+验收：越权访问被拒且有测试；过期 access token 能刷新续用；爆破登录被限流。
+
 ## 常见坑
 
 - payload 放敏感数据：base64 不是加密，拿到 token 的人全能看。
