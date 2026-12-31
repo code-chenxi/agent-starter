@@ -1,6 +1,6 @@
 # 第 6 周：工具扩展、审批与评估
 
-参考：配套代码 `weekly-lab/week06/main.py`；项目代码位置 `app/tools/`、`app/approvals/`、`app/evaluation/` 与 `evaluation/tasks.json`。本文为原创表述，例子自写。
+参考：配套代码 `agent-lab/02-tool-loop/main.py`；项目代码位置 `app/tools/`、`app/approvals/`、`app/evaluation/` 与 `evaluation/tasks.json`。本文为原创表述，例子自写。
 
 周期：2026-12-19。预算：4–5 小时。目标：扩充安全的工具面，为高风险动作引入落库的人工审批，并用一套固定的离线评估集让 Agent 质量变得可测量。
 
@@ -102,7 +102,7 @@ Agent Loop 永远不会直接执行注册信息里标了 `requires_approval=True
 先跑配套示例，体会审批门与评估通过率的最小形态：
 
 ```bash
-python weekly-lab/week06/main.py
+python agent-lab/02-tool-loop/main.py
 ```
 
 示例里 `run_tool` 对危险工具先查审批状态，未批准直接返回 `pending_approval` 而不执行；`evaluate` 用「期望包含的关键词」判定每条用例是否通过并返回通过率。看懂这两块，再看项目实现如何把它们做成落库审批与固定评估集。
@@ -134,7 +134,7 @@ curl -s -X POST http://127.0.0.1:8000/approvals/<approval_id>/approve
 
 ### 分级练习（先示例、再项目、后自测）
 
-1. **读示例**：`weekly-lab/week06/main.py` 里 `run_tool()` 用 `DANGEROUS` 集合加一个布尔参数模拟审批门，`evaluate()` 用关键词包含判定通过。指出它与项目实现的差距：审批状态没落库、批准者身份没区分、通过标准太粗。
+1. **读示例**：`agent-lab/02-tool-loop/main.py` 里 `run_tool()` 用 `DANGEROUS` 集合加一个布尔参数模拟审批门，`evaluate()` 用关键词包含判定通过。指出它与项目实现的差距：审批状态没落库、批准者身份没区分、通过标准太粗。
 2. **改示例**：给示例的 `evaluate()` 加一条必失败的用例，确认通过率随之下降；再把判定从「包含关键词」改成「精确等于」，观察哪些用例由过变挂，体会通过标准松紧对数字的影响。
 3. **读项目**：对照 `app/tools/registry.py` 的五个参数模型，逐个写出一条会被拒绝的参数；再读 `app/approvals/service.py` 的 `approve()` 与 `reject()`，画出认领失败时走哪条分支。
 4. **动手验证**：按上文 curl 流程触发 `delete record-42`，先查审批详情再批准，重复批准一次确认只执行一次；另起一条走拒绝路径；最后跑 `.venv/bin/python -m app.evaluation` 生成报告，与 `docs/reports/week6-baseline.md` 逐项对数。

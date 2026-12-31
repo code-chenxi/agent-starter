@@ -2,8 +2,12 @@
 
 Every group reads ``<lab>/<section>/main.py`` from its own lab:
 ``python-lab/`` （阶段 0 Python 学习）, ``ai-lab/`` （阶段 1 FastAPI
-学习：stage1/stage2 guides, deploy, howto), ``weekly-lab/``
-（阶段 2 12 周项目学习） and ``companion-lab/`` （配套知识）.
+学习：tutorial/advanced guides, deploy, howto), ``app-lab/``
+（阶段 2 应用开发）, ``agent-lab/`` （阶段 3 Agent 开发）,
+``companion-lab/`` （配套知识） and ``misc-lab/`` （附录 · 杂项）.
+Section directory names match the learning-doc file names under
+``docs/learning/stages/<group>/``, so each code page links to its
+companion doc.
 
 Pages land in ``docs/workbench/code/`` (index plus one page per file,
 grouped by stage) at build time, reusing the doc pages' CSS/JS so
@@ -37,20 +41,22 @@ from app.workbench.docs_render import (
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _OUT_ROOT = _REPO_ROOT / "docs" / "workbench" / "code"
-# Display order: 阶段 0 / 阶段 1 FastAPI (guides, deploy, howto) /
-# 阶段 2 12 周项目学习 / 配套知识.  Each group reads
-# ``<lab>/<section>/main.py``; keys keep the historical stage
-# numbers (2 = 高级用户指南) so code/ URLs stay put, and the
-# 12-week group uses key "weekly".
+# Display order (six groups): 阶段 0 / 阶段 1 FastAPI (guides,
+# deploy, howto) / 阶段 2 应用开发 / 阶段 3 Agent 开发 / 配套知识 /
+# 附录 · 杂项.  Each group reads ``<lab>/<section>/main.py``; keys
+# keep the historical stage numbers (2 = 高级用户指南) so code/
+# URLs stay put, and the newer groups use keys "app" / "agent" /
+# "misc".
 _GROUPS: list[tuple[int | str, str, str]] = [
     (0, "阶段 0 Python 学习", "python-lab"),
-    (1, "教程-用户指南", "ai-lab/stage1"),
-    (2, "高级用户指南", "ai-lab/stage2"),
+    (1, "教程-用户指南", "ai-lab/tutorial"),
+    (2, "高级用户指南", "ai-lab/advanced"),
     (3, "部署", "ai-lab/deploy"),
     ("howto", "如何操作 - 诀窍", "ai-lab/howto"),
-    ("weekly", "阶段 2 12 周项目学习", "weekly-lab"),
-    ("misc", "阶段 3 杂项", "misc-lab"),
+    ("app", "阶段 2 应用开发", "app-lab"),
+    ("agent", "阶段 3 Agent 开发", "agent-lab"),
     (4, "配套知识", "companion-lab"),
+    ("misc", "附录 · 杂项", "misc-lab"),
 ]
 _FASTAPI_GROUPS = (1, 2, 3, "howto")
 _STAGE_NAMES = {key: name for key, name, _ in _GROUPS}
@@ -63,8 +69,11 @@ def _group_dir(stage: int | str) -> str:
 def _i18n_key(stage: int | str) -> str:
     if isinstance(stage, int):
         return f"stage{stage}"
-    return {"howto": "stageHowto", "weekly": "stageWeekly"}.get(
-        stage, "stageMisc")
+    return {
+        "howto": "stageHowto",
+        "app": "stageApp",
+        "agent": "stageAgent",
+    }.get(stage, "stageMisc")
 
 
 @dataclass(frozen=True)
@@ -86,19 +95,18 @@ class CodeFile:
 
 def _doc_title(repo_root: Path, stage: int | str, slug: str) -> str:
     """Chinese learning-doc title for the file list, slug fallback."""
-    if stage == "weekly":
-        week = int(slug.removeprefix("week"))
-        doc = repo_root / "docs" / "weekly" / f"WEEK{week}.md"
-    else:
-        doc = (repo_root / "docs" / "learning" / "stages"
-               / _group_dir(stage) / f"{slug}.md")
+    doc = (repo_root / "docs" / "learning" / "stages"
+           / _group_dir(stage) / f"{slug}.md")
     try:
         for line in doc.read_text(encoding="utf-8").splitlines():
             if line.startswith("# "):
                 title = line[2:].strip()
                 title = re.sub(r"\s*⭐.*$", "", title)
                 title = re.sub(r"（清单[^）]*）$", "", title)
-                title = re.sub(r"^(阶段 0 Python 学习|阶段 3 杂项) · ", "", title)
+                title = re.sub(
+                    r"^(阶段 0 Python 学习|阶段 2 应用开发|"
+                    r"阶段 3 Agent 开发|附录 · 杂项|阶段 3 杂项) · ",
+                    "", title)
                 return title.strip() or f"{slug}/main.py"
     except OSError:
         pass
@@ -359,13 +367,10 @@ def _notebook(path: Path) -> str:
 
 
 def _doc_links(code_file: CodeFile, up: str) -> str:
-    if code_file.stage == "weekly":
-        # Weekly learning docs are the week notes themselves.
-        week = int(code_file.doc_slug.removeprefix("week"))
-        href = f"{up}docs/weekly/WEEK{week}.html"
-    else:
-        base = f"{up}docs/learning/stages/{_group_dir(code_file.stage)}"
-        href = f"{base}/{code_file.doc_slug}.html"
+    # Section slug == learning-doc file name in every group
+    # (app-lab/01-project-structure -> stages/app/01-project-structure).
+    base = f"{up}docs/learning/stages/{_group_dir(code_file.stage)}"
+    href = f"{base}/{code_file.doc_slug}.html"
     return (
         '<span class="code-doc-links">'
         f'<a href="{href}" '

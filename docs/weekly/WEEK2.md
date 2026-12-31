@@ -1,6 +1,6 @@
 # 第 2 周：真实模型 API 与结构化输出
 
-参考：配套代码 `weekly-lab/week02/main.py`；项目代码在 `app/core/config.py`、`app/models/`、`app/tools/registry.py` 与 `app/main.py`。本文为原创表述，例子与讲解自写。
+参考：配套代码 `agent-lab/01-model-api/main.py`；项目代码在 `app/core/config.py`、`app/models/`、`app/tools/registry.py` 与 `app/main.py`。本文为原创表述，例子与讲解自写。
 
 周期：2026-12-19，预算投入 3–4 小时。
 
@@ -90,7 +90,7 @@ HTTP 客户端有一条硬规矩：错误信息里不透出上游响应体，也
 先跑配套示例，看结构化输出校验的最小形态：
 
 ```bash
-python weekly-lab/week02/main.py
+python agent-lab/01-model-api/main.py
 ```
 
 示例用标准库模拟解析：合法 JSON 校验成 `ToolCall`；不是 JSON、不是对象、缺 `tool` 字段、`arguments` 不是对象，四种坏输入全部被拒绝。自己再加一种坏输入（比如 `tool` 是空字符串），确认它也被拦下。
@@ -103,9 +103,9 @@ python weekly-lab/week02/main.py
 - 把模型客户端与工具注册表接入 `/health` 与 `/agent`；
 - 补离线接口测试、实现说明与运行说明，测试靠注入假客户端或假传输层完成。
 
-分步练习（weekly-lab 与项目任务一一对应）：
+分步练习（配套示例 与项目任务一一对应）：
 
-1. **先跑最小示例**：`python weekly-lab/week02/main.py`。读 `parse_tool_call` 的四道检查（合法 JSON、是对象、`tool` 非空、`arguments` 是对象），再自己加一种坏输入，如 `tool` 为纯空白或为数字，确认都被拒绝。
+1. **先跑最小示例**：`python agent-lab/01-model-api/main.py`。读 `parse_tool_call` 的四道检查（合法 JSON、是对象、`tool` 非空、`arguments` 是对象），再自己加一种坏输入，如 `tool` 为纯空白或为数字，确认都被拒绝。
 2. **对照真实解析**：打开 `app/models/openai_compat.py` 的 `_parse_response`，把示例里的四道检查逐条对应到真实代码：JSON 解析在哪、对象检查在哪、`ToolCall` 校验在哪、usage 校验在哪。注意真实代码多了一道 `finish_reason` 检查，想一想它防的是什么。
 3. **离线验证模式切换**：分别以 `AGENT_MODEL_MODE=mock`、不设 Key 的 `real`、不设 Key 的 `auto` 启动或构造 `Settings`，观察 `/health` 报告的 `mode` 与回退警告日志，验证三种模式的判定与概念讲解一致。
 4. **用假传输层测真实客户端**：读 `tests/test_model_client.py` 里 `test_openai_compatible_request_and_response_mapping` 与 `test_provider_timeout_is_explicit`，看 `httpx.MockTransport` 怎样在不联网的情况下模拟服务商响应与超时；再跑 `.venv/bin/python -m pytest tests/test_model_client.py tests/test_config.py -q`。

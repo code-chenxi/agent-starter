@@ -156,13 +156,14 @@ document.addEventListener('click',e=>{if(!e.target.closest('.site-header'))
 document.body.classList.remove('menu-open')});}
 
 // Checklist sync: localStorage overrides from the checklist page
-// (key "stage:token") drive the done badge on checklist nodes.
+// (key "stage:token", app/agent/misc likewise) drive the done badge.
 try{const overrides=JSON.parse(localStorage.getItem(
 'workbench-checklist')||'{}');
 (function walk(n){if(n&&typeof n==='object'){
 if('done' in n&&n.link){const m=String(n.link).match(/stage(\d)/);
+const g=String(n.link).match(/stages\/(app|agent)\//);
 const token=String(n.label||'').split(/\s+/)[0];
-if(token){const key=(/^week\d+$/.test(token)?'weekly':/misc/.test(String(n.link))?'misc':m&&m[1])+':'+token;
+if(token){const key=(/^week\d+$/.test(token)?'weekly':/misc/.test(String(n.link))?'misc':g?g[1]:m&&m[1])+':'+token;
 if(key in overrides)n.done=!!overrides[key];}}
 (n.children||[]).forEach(walk)}})(DATA);
 measureTree(DATA);DATA.children.forEach(measureTree);render();

@@ -1,4 +1,4 @@
-# 阶段 3 杂项 · 03：上下文管理器 with
+# 附录 · 杂项 · 03：上下文管理器 with
 
 参考：《流畅的 Python》上下文管理器与 else 块对应主题的脉络。配套代码：`misc-lab/03-context-managers/main.py`。讲解与例子均为原创表述，不照抄原书。
 

@@ -1,6 +1,6 @@
 # 第 11 周：Docker 部署
 
-参考：配套代码 `weekly-lab/week11/main.py`；项目代码在仓库根目录的 `Dockerfile`、`compose.yaml`、`.dockerignore`，部署校验与冒烟探针在 `app/deployment/`。本文为原创表述。
+参考：配套代码 `app-lab/06-logging-deploy/main.py`；项目代码在仓库根目录的 `Dockerfile`、`compose.yaml`、`.dockerignore`，部署校验与冒烟探针在 `app/deployment/`。本文为原创表述。
 
 周期：2026-12-19。预算：3–4 小时。
 **状态：代码、配置与离线验证已完成。** 当前执行环境没有 Docker CLI 与守护进程，所以没能在这里实际构建镜像、重启容器。
@@ -38,7 +38,7 @@
 
 `Dockerfile` 以 `python:3.12-slim-bookworm` 为基础镜像，按 `pyproject.toml` 安装本地项目与运行时依赖，只拷贝应用与默认知识库，然后切换到系统用户 `app` 运行。字节码与 pip 缓存被禁用，`/data` 目录归运行时用户所有，`HEALTHCHECK` 用标准库调用 `/health`，不用为了探活额外装 `curl`。
 
-配套代码 `weekly-lab/week11/main.py` 用纯标准库拼一份最小 `Dockerfile` 并自检关键项：非 root 用户、暴露端口、启动命令一个不能少。记住这三项的顺序也有讲究——先装依赖、拷代码，最后才 `USER app` 降权，构建阶段需要写权限的步骤别放到降权之后。
+配套代码 `app-lab/06-logging-deploy/main.py` 用纯标准库拼一份最小 `Dockerfile` 并自检关键项：非 root 用户、暴露端口、启动命令一个不能少。记住这三项的顺序也有讲究——先装依赖、拷代码，最后才 `USER app` 降权，构建阶段需要写权限的步骤别放到降权之后。
 
 `.dockerignore` 排除 Git 元数据、本地虚拟环境、缓存、数据库文件、测试、文档、示例、各种 `.env` 变体与快照同步文件。这样构建上下文里根本不包含本地凭据与状态——防泄露的第一道关是「不让它进构建上下文」，而不是「进了再小心」。凭据永远不嵌进镜像或 Compose 文件。
 
@@ -108,7 +108,7 @@ Compose 文件把「怎么跑」写成声明：服务名 `agent`，镜像 `agent
 1. 跑配套示例，看最小 `Dockerfile` 的拼装与关键项自检：
 
    ```bash
-   python weekly-lab/week11/main.py
+   python app-lab/06-logging-deploy/main.py
    ```
 
    预期输出断言通过一行。删掉示例里的 `USER app` 再跑，确认自检能报出缺失项——验证工具的价值在于能抓住错误，而不只是对正确的点头。

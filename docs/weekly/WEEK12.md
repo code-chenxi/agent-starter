@@ -1,6 +1,6 @@
 # 第 12 周：项目收尾与发布
 
-参考：配套代码 `weekly-lab/week12/main.py`；项目代码与材料在 `README.md`、`docs/architecture.md`、`docs/demo.md`，工作台生成器在 `app/workbench/`，结构化数据在 `docs/workbench/progress.json`，发布流水线在 `.github/workflows/pages.yml`。本文为原创表述。
+参考：配套代码 `app-lab/06-logging-deploy/main.py`；项目代码与材料在 `README.md`、`docs/architecture.md`、`docs/demo.md`，工作台生成器在 `app/workbench/`，结构化数据在 `docs/workbench/progress.json`，发布流水线在 `.github/workflows/pages.yml`。本文为原创表述。
 
 周期：2026-12-19。预算：3–4 小时。
 **状态：已完成，依赖环境的检查已注明。** 2026-12-19 全部代码、测试、文档与 Pages 部署工作通过，离线测试 **370 个**。
@@ -35,7 +35,7 @@
 
 ### 收尾不是「写完代码」，而是「别人能接手」
 
-最后一周的活儿看起来不性感：定稿 README、架构文档与五分钟演示指南，重跑最终评测存回归报告，生成工作台并部署，逐项验收交接。但这正是项目从「我机器上能跑」变成「别人能装、能验、能改」的分界线。配套代码 `weekly-lab/week12/main.py` 把发布纪律压成两个小函数：`next_version` 按语义化版本规则算下一个版本号——功能批次升 minor、纯修复升 patch、major 只在明确决定时才动；`release_ready` 逐项核对发布清单，返回是否就绪以及还缺哪几项。清单没全绿就不发版，缺什么说清楚，这就是收尾的态度。
+最后一周的活儿看起来不性感：定稿 README、架构文档与五分钟演示指南，重跑最终评测存回归报告，生成工作台并部署，逐项验收交接。但这正是项目从「我机器上能跑」变成「别人能装、能验、能改」的分界线。配套代码 `app-lab/06-logging-deploy/main.py` 把发布纪律压成两个小函数：`next_version` 按语义化版本规则算下一个版本号——功能批次升 minor、纯修复升 patch、major 只在明确决定时才动；`release_ready` 逐项核对发布清单，返回是否就绪以及还缺哪几项。清单没全绿就不发版，缺什么说清楚，这就是收尾的态度。
 
 ### 工作台：结构化数据生成页面
 
@@ -94,7 +94,7 @@ GitHub Actions 流水线跑完整测试套件，重新生成并核对页面，�
 1. 跑配套示例，练习语义化版本与发布清单核对：
 
    ```bash
-   python weekly-lab/week12/main.py
+   python app-lab/06-logging-deploy/main.py
    ```
 
    预期输出断言通过一行。给清单加一项你自己项目的检查（比如「更新日志已写」），确认未就绪时缺失项报得准确。
