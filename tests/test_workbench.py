@@ -1601,15 +1601,15 @@ def test_search_page_filters_board_tab_and_nav() -> None:
         encoding="utf-8"
     )
     assert "../search/#board" in board_stub
-    # Final top nav everywhere: mindmap/notes/code/board/search,
-    # no architecture. The 12-week board keeps a nav entry.
+    # Final top nav everywhere: mindmap/notes/code/search,
+    # no board, no architecture.
     for rel in ("docs/workbench/index.html",
                 "docs/workbench/search/index.html",
                 "docs/workbench/mindmap/index.html"):
         page = (root / rel).read_text(encoding="utf-8")
         nav = page[page.index('class="top-nav"'):]
         nav = nav[:nav.index("</nav>")]
-        for label in ("思维导图", "学习笔记", "代码运行区", "项目看板", "索引"):
+        for label in ("思维导图", "学习笔记", "代码运行区", "索引"):
             assert label in nav, (rel, label)
         assert "架构" not in nav, rel
         assert "仓库" not in nav, rel
