@@ -580,8 +580,21 @@ def test_pyodide_print_capture_uses_stringio() -> None:
 
     assert "_wb_out=_wb_io.StringIO()" in _DOC_JS
     assert "_wb_sys.stdout=_wb_out" in _DOC_JS
-    assert "_wb_captured_out=_wb_out.getvalue()" in _DOC_JS
-    assert "py.globals.get('_wb_captured_out')" in _DOC_JS
+    # Output returns as the single runPythonAsync call's value,
+    # not via globals (which showed "(no output)" in browser).
+    assert "JSON.parse(await py.runPythonAsync(wrapped))" in _DOC_JS
+    assert "_wb_captured_out" not in _DOC_JS
+
+
+def test_context_menu_uses_doc_text_variable() -> None:
+    # Regression: doc/code pages define --text (not --ink); using
+    # --ink fell back to #111 on the dark surface, so menu items
+    # rendered invisible in an empty black box.
+    from pathlib import Path
+
+    js = Path("docs/workbench/context-menu.js").read_text(
+        encoding="utf-8")
+    assert "color:var(--text,var(--ink,#111))" in js
 
 
 def test_stage_plans_fold_long_lists() -> None:

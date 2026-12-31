@@ -3315,30 +3315,38 @@ async function runBlock(btn){
       var showRoutes=missing.length>0||
         /(^|\\n)\\s*(app|router)\\s*(:[^=\\n]+)?=[^=]/.test(code)||
         (block.dataset.nb&&/@(app|router)\\./.test(code));
-      // Capture print output Python-side via StringIO: relying on
-      // setStdout alone lost intermediate cells' output in the
-      // browser (stdout buffering), only the last cell showed.
-      await py.runPythonAsync(
-        'import sys as _wb_sys, io as _wb_io\\n'+
-        '_wb_out=_wb_io.StringIO(); _wb_err=_wb_io.StringIO()\\n'+
-        '_wb_old_out,_wb_old_err=_wb_sys.stdout,_wb_sys.stderr\\n'+
-        '_wb_sys.stdout=_wb_out; _wb_sys.stderr=_wb_err');
-      var runErr=null;
-      try{
-        await py.runPythonAsync(scaffoldPrelude(missing)+code+
-          (showRoutes?'\\n'+ROUTES_EPILOGUE:''));
-      }catch(e){runErr=e;}
-      await py.runPythonAsync(
-        '_wb_sys.stdout=_wb_old_out; _wb_sys.stderr=_wb_old_err\\n'+
-        '_wb_captured_out=_wb_out.getvalue()\\n'+
-        '_wb_captured_err=_wb_err.getvalue()\\n'+
-        'del _wb_out,_wb_err,_wb_old_out,_wb_old_err,_wb_sys,_wb_io');
-      var capturedOut=py.globals.get('_wb_captured_out')||'';
-      var capturedErr=py.globals.get('_wb_captured_err')||'';
-      await py.runPythonAsync('del _wb_captured_out, _wb_captured_err');
-      if(runErr){
+      // Capture print output in ONE runPythonAsync call and take
+      // the output as its return value. Earlier multi-call schemes
+      // (setStdout, then StringIO via globals) showed
+      // "(no output)" for intermediate cells in the browser.
+      var fullCode=scaffoldPrelude(missing)+code+
+        (showRoutes?'\\n'+ROUTES_EPILOGUE:'');
+      var wrapped=[
+        'import sys as _wb_sys, io as _wb_io, ast as _wb_ast',
+        'import json as _wb_json, traceback as _wb_tb',
+        '_wb_out=_wb_io.StringIO(); _wb_err=_wb_io.StringIO()',
+        '_wb_old=_wb_sys.stdout, _wb_sys.stderr',
+        '_wb_sys.stdout=_wb_out; _wb_sys.stderr=_wb_err',
+        '_wb_exc=""',
+        'try:',
+        '    _wb_code=compile('+JSON.stringify(fullCode)+
+          ', "<cell>", "exec",',
+        '        flags=_wb_ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)',
+        '    _wb_res=eval(_wb_code, globals())',
+        '    if _wb_res is not None:',
+        '        await _wb_res',
+        'except BaseException:',
+        '    _wb_exc=_wb_tb.format_exc()',
+        'finally:',
+        '    _wb_sys.stdout, _wb_sys.stderr=_wb_old',
+        '_wb_json.dumps([_wb_out.getvalue(), _wb_err.getvalue(),',
+        '    _wb_exc])'
+      ].join('\\n');
+      var captured=JSON.parse(await py.runPythonAsync(wrapped));
+      var capturedOut=captured[0]||'', capturedErr=captured[1]||'';
+      if(captured[2]){
         if(capturedOut)buf=[capturedOut.replace(/\\n$/,'')];
-        throw runErr;
+        throw new Error(captured[2]);
       }
       var text=(capturedOut+capturedErr).replace(/\\n$/,'')||
         buf.join('\\n');

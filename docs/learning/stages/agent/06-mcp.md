@@ -135,6 +135,14 @@ class ToolServer:
 - [ ] `AGENT_ORCHESTRATOR=langgraph` 启动跑 multi 任务 steps 与 manual 一致，`/health` 显示当前编排；写错开关值启动即报错；
 - [ ] parity 6/6 一致；手动仍为默认；`.venv/bin/python -m pytest -q` 全绿。
 
+## 进阶任务
+
+- MCP 自建 server：把自己项目的一个能力（如查任务、查日志）做成 MCP server，Agent 能调用。
+- 权限控制：server 侧校验调用方，危险工具默认不暴露。
+- 多 server 管理：同时接 2 个以上 server，工具重名时能区分来源。
+
+验收：自建 server 被 Agent 成功调用并完成任务；未授权调用被拒。
+
 ## 常见坑
 
 - 往 stdout 打日志破 stdio 帧；发现后不校验直接调用。
