@@ -1,10 +1,10 @@
 # 阶段 1：教程-用户指南
 
-材料已全部生成（2026-12-18），学习顺序按清单编号推进，勾选以自测过关为准、只在总清单 `../../fastapi-prerequisites.md` 打勾。每项一份学习文档，与本学习计划同层、同名同编号对应示例代码；示例代码在仓库根 `ai-lab/stage1/`，每节一个目录、入口 `main.py`，与文档同编号对应。导航结构：「阶段 1 教程-用户指南」标题本身即 00-tutorial 单独文档，点击可看；学习计划、00-async 与 01–50 全部同层平铺。
+材料已全部生成（2026-12-18），学习顺序按清单编号推进，勾选以自测过关为准、只在总清单 `../../fastapi-prerequisites.md` 打勾。每项一份学习文档，与本学习计划同层、同名同编号对应示例代码；示例代码在仓库根 `ai-lab/stage1/`，每节一个目录、入口 `main.py`，与文档同编号对应。导航结构：「阶段1 FastAPI 学习」下先是单独成项的「并发 async / await」，再是「教程-用户指南」（标题本身即 00-tutorial 单独文档），学习计划与 01–50 同层平铺。
 
 查证以 FastAPI 官方网页 https://fastapi.tiangolo.com 为准，每篇注明对应官方链接。
 
-- [00-async 异步入门 async/await](00-async.md)
+- [并发 async / await](00-async.md)（单独成项，放在教程-用户指南上面）
 - [00-tutorial 教程-用户指南](00-tutorial.md)
 - [01-first-steps 第一步：创建应用与第一个接口](01-first-steps.md)
 - [02-path-params 路径参数](02-path-params.md)

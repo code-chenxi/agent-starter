@@ -265,4 +265,60 @@
     });
   }
 
+  // --- Custom today's tasks (localStorage, one per line) ---
+  const todayList = document.querySelector("#today-list");
+  const todayEditor = document.querySelector("#today-editor");
+  if (todayList && todayEditor) {
+    const KEY = "workbench-today-tasks";
+    const defaultNodes = [...todayList.childNodes].map((n) => n.cloneNode(true));
+    const load = () => {
+      try { return JSON.parse(window.localStorage.getItem(KEY)) || null; }
+      catch { return null; }
+    };
+    const renderToday = () => {
+      const tasks = load();
+      if (!tasks || !tasks.length) { todayList.replaceChildren(...defaultNodes.map((n) => n.cloneNode(true))); return; }
+      todayList.textContent = "";
+      tasks.forEach((task, idx) => {
+        const li = document.createElement("li");
+        const label = document.createElement("label");
+        label.className = "today-custom";
+        const box = document.createElement("input");
+        box.type = "checkbox"; box.checked = !!task.done;
+        box.addEventListener("change", () => {
+          const cur = load() || [];
+          if (cur[idx]) { cur[idx].done = box.checked;
+            window.localStorage.setItem(KEY, JSON.stringify(cur)); }
+          label.classList.toggle("is-done", box.checked);
+        });
+        const span = document.createElement("span");
+        span.className = "today-name"; span.textContent = task.text;
+        label.classList.toggle("is-done", !!task.done);
+        label.append(box, span); li.appendChild(label);
+        todayList.appendChild(li);
+      });
+    };
+    const input = document.querySelector("#today-input");
+    document.querySelector("#today-edit").addEventListener("click", () => {
+      const tasks = load();
+      input.value = tasks ? tasks.map((x) => x.text).join("\n") : "";
+      todayEditor.hidden = false; input.focus();
+    });
+    document.querySelector("#today-save").addEventListener("click", () => {
+      const tasks = input.value.split("\n").map((x) => x.trim())
+        .filter(Boolean).slice(0, 8).map((text) => ({ text, done: false }));
+      if (tasks.length) window.localStorage.setItem(KEY, JSON.stringify(tasks));
+      else window.localStorage.removeItem(KEY);
+      todayEditor.hidden = true; renderToday();
+    });
+    document.querySelector("#today-reset").addEventListener("click", () => {
+      window.localStorage.removeItem(KEY);
+      todayEditor.hidden = true; renderToday();
+    });
+    document.querySelector("#today-cancel").addEventListener("click", () => {
+      todayEditor.hidden = true;
+    });
+    renderToday();
+  }
+
 })();
