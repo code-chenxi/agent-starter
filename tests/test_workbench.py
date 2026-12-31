@@ -573,6 +573,29 @@ def test_stage0_repl_block_renders_terminal() -> None:
     assert "term-block" not in other
 
 
+def test_pyodide_print_capture_uses_stringio() -> None:
+    # Regression: setStdout alone lost intermediate cells' print
+    # output in the browser; capture Python-side via StringIO.
+    from app.workbench.docs_render import _DOC_JS
+
+    assert "_wb_out=_wb_io.StringIO()" in _DOC_JS
+    assert "_wb_sys.stdout=_wb_out" in _DOC_JS
+    assert "_wb_captured_out=_wb_out.getvalue()" in _DOC_JS
+    assert "py.globals.get('_wb_captured_out')" in _DOC_JS
+
+
+def test_stage_plans_fold_long_lists() -> None:
+    from pathlib import Path
+
+    for rel in ("docs/learning/stages/stage0/README.md",
+                "docs/learning/stages/stage1/README.md"):
+        text = Path(rel).read_text(encoding="utf-8")
+        assert text.count('<details class="fold-list"') >= 5
+        # First group open, the rest folded.
+        assert '<details class="fold-list" open>' in text
+        assert text.count('<details class="fold-list" open>') == 1
+
+
 def test_platform_specific_terminal_commands_are_not_converted() -> None:
     from pathlib import Path
 
@@ -853,15 +876,17 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
             yield from leaves(child)
 
     pages = [page for node in tree for page in leaves(node)]
-    # Every page appears once, except stage1/README which is both
-    # the clickable 阶段 1 FastAPI 学习 parent title and the
-    # standalone 学习计划 item above FastAPI 特性.
+    # Every page appears once, except stage0/stage1 README which
+    # are both the clickable stage parent title and the standalone
+    # 学习计划 item at the top of their stage.
     # Minus the three nav-excluded docs (WORKFLOW / index /
     # knowledge quickstart), kept in-repo but out of the nav.
-    assert len(pages) == len(md_files) + 1 - 3
+    assert len(pages) == len(md_files) + 2 - 3
     assert len(set(pages)) == len(md_files) - 3
     assert pages.count(
         "docs/learning/stages/stage1/README.html") == 2
+    assert pages.count(
+        "docs/learning/stages/stage0/README.html") == 2
 
     current = doc_page_relpath(
         "docs/learning/stages/misc/02-decorators.md"
@@ -1003,9 +1028,13 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     ) in _DOC_CSS
     # Other stages are flat: 学习计划 first, then numbered docs.
     stage0 = next(n for n in tree if n.label == "阶段 0 Python 学习")
-    # Title itself opens the 学习计划 README doc.
+    # Title opens the 学习计划 README; 学习计划 also stands alone
+    # as the first child above chapter 1 (like 阶段 1).
     assert stage0.page.endswith("stage0/README.html")
-    assert len(stage0.children) == 16
+    assert stage0.children[0].label == "学习计划"
+    assert stage0.children[0].page.endswith("stage0/README.html")
+    assert stage0.children[0].title_style
+    assert len(stage0.children) == 17
     assert all(not c.children for c in stage0.children)
     # Short table columns stay on one line; content column flexes.
     assert "td:not(:last-child){white-space:nowrap" in _DOC_CSS
