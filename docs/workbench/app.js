@@ -58,8 +58,8 @@
     document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
       el.placeholder = t(el.dataset.i18nPh);
     });
-    const langToggle = document.querySelector("#lang-toggle");
-    if (langToggle) langToggle.textContent = lang === "en" ? "中文" : "EN";
+    const langSelect = document.querySelector("#lang-select");
+    if (langSelect) langSelect.value = lang;
   };
 
   // Search lives in shared search.js (every page, fuzzy dropdown).
@@ -100,7 +100,7 @@
       (!root.dataset.theme &&
         window.matchMedia("(prefers-color-scheme: dark)").matches);
     const syncLabel = () => {
-      themeToggle.textContent = isDark() ? t("light") : t("dark");
+      themeToggle.querySelector(".theme-label").textContent = isDark() ? t("light") : t("dark");
     };
     themeToggle.addEventListener("click", () => {
       root.dataset.theme = isDark() ? "light" : "dark";
@@ -110,15 +110,15 @@
     syncLabel();
   }
 
-  const langToggle = document.querySelector("#lang-toggle");
-  if (langToggle) {
-    langToggle.addEventListener("click", () => {
-      lang = lang === "en" ? "zh" : "en";
+  const langSelect = document.querySelector("#lang-select");
+  if (langSelect) {
+    langSelect.addEventListener("change", () => {
+      lang = langSelect.value === "en" ? "en" : "zh";
       window.localStorage.setItem("workbench-lang", lang);
       applyLang();
       applyFilters();
       if (themeToggle) {
-        themeToggle.textContent = document.documentElement.dataset.theme === "dark" ? t("light") : t("dark");
+        themeToggle.querySelector(".theme-label").textContent = document.documentElement.dataset.theme === "dark" ? t("light") : t("dark");
       }
       document.dispatchEvent(new Event("workbench-lang"));
       renderContinue();
