@@ -387,6 +387,64 @@ def _render_terminal(
     )
 
 
+_REPL_OUT_RE = re.compile(r"^# 输出:\s?(.*)$")
+
+
+def _render_repl_terminal(code: str) -> str:
+    """Stage-0 REPL examples as an interactive terminal.
+
+    The official Python tutorial examples are interpreter sessions:
+    source lines type out (no ``>>>`` prompt), ``# 输出:`` lines
+    appear as terminal output. Copy yields the pure code only.
+    """
+    lines = code.split("\n")
+    rows = []
+    commands = []
+    for idx, line in enumerate(lines):
+        out = _REPL_OUT_RE.match(line)
+        if out:
+            rows.append(
+                '<span class="term-line term-out" data-kind="out">'
+                + html.escape(out.group(1)) + "</span>"
+            )
+        elif not line.strip():
+            # Blank separator before output is not part of the
+            # session; other blanks stay as spacing rows.
+            nxt = lines[idx + 1] if idx + 1 < len(lines) else ""
+            if not _REPL_OUT_RE.match(nxt):
+                rows.append(
+                    '<span class="term-line term-out" '
+                    'data-kind="out"></span>'
+                )
+                commands.append("")
+        else:
+            commands.append(line)
+            rows.append(
+                '<span class="term-line" data-kind="cmd" data-text="'
+                + html.escape(line, quote=True) + '"></span>'
+            )
+    while commands and not commands[-1].strip():
+        commands.pop()
+    copy = html.escape("\n".join(commands), quote=True)
+    fast_button = (
+        '<button type="button" class="term-fast" aria-label="fast">'
+        'fast <span aria-hidden="true">→</span></button>'
+        if len(rows) > 1 else ""
+    )
+    return (
+        '<div class="code-block term-block" data-term>'
+        '<div class="code-head term-head">'
+        '<span class="term-dots"><i></i><i></i><i></i></span>'
+        '<span class="code-lang">python</span>'
+        '<span class="code-actions">'
+        f'<button type="button" class="code-copy" data-copy="{copy}" '
+        'data-i18n="copy">复制</button></span></div>'
+        '<pre class="term-pre"><code>' + "\n".join(rows) + "</code></pre>"
+        + fast_button
+        + "</div>"
+    )
+
+
 # Must-learn marker: source Markdown keeps ⭐ for parsing, rendered
 # pages show a text badge instead (必学 / Required via i18n).
 _REQ_BADGE = '<span class="req-badge" data-i18n="required">必学</span>'
@@ -1111,6 +1169,16 @@ class _Renderer:
                             "\n".join(body), lang, in_tab=in_tab
                         )
                     )
+                elif (
+                    self.source.as_posix().startswith(
+                        "docs/learning/stages/stage0/"
+                    )
+                    and lang in ("python", "text", "")
+                    and any(_REPL_OUT_RE.match(ln) for ln in body)
+                ):
+                    # Stage 0 only: REPL examples with output render
+                    # as interactive terminal; other stages untouched.
+                    blocks.append(_render_repl_terminal("\n".join(body)))
                 else:
                     cls = f' class="language-{lang}"' if lang else ""
                     code = "\n".join(body)
