@@ -150,33 +150,28 @@
 - [ ] 06-separate-openapi-schemas 输入输出分别生成 Schema（https://fastapi.tiangolo.com/how-to/separate-openapi-schemas/）
 - [ ] 07-custom-docs-ui-assets 自托管自定义文档 UI 静态资源（https://fastapi.tiangolo.com/how-to/custom-docs-ui-assets/）
 
-## 阶段 2 12 周项目学习
+## 阶段 2 应用开发
 
-- [ ] week01 第 1 周：修复 starter，建立 pytest 基础
-- [ ] week02 第 2 周：真实模型 API 与结构化输出
-- [ ] week03 第 3 周：从零构建 Agent Loop
-- [ ] week04 第 4 周：流式响应与错误处理
-- [ ] week05 第 5 周：SQLite 持久化
-- [ ] week06 第 6 周：工具扩展、审批与评估
-- [ ] week07 第 7 周：最小 RAG
-- [ ] week08 第 8 周：MCP
-- [ ] week09 第 9 周：可选 LangGraph 编排
-- [ ] week10 第 10 周：可靠性与可观测性
-- [ ] week11 第 11 周：Docker 部署
-- [ ] week12 第 12 周：项目收尾与发布
+把 FastAPI 用进真实应用：项目结构、数据库、认证、测试、缓存任务与部署。文档在 `stages/app/`，代码在 `app-lab/`。
 
-## 阶段 3 杂项
+- [ ] 01-project-structure 项目结构与配置
+- [ ] 02-database-orm 数据库与 ORM
+- [ ] 03-auth-jwt 认证与 JWT
+- [ ] 04-testing 测试与质量保障
+- [ ] 05-cache-tasks 缓存与后台任务
+- [ ] 06-logging-deploy 日志、部署与发布
 
-官方教程未覆盖、学 FastAPI 用得上的主题。
+## 阶段 3 Agent 开发
 
-- [ ] 01-type-annotations 类型注解 ⭐
-- [ ] 02-decorators 装饰器原理 ⭐
-- [ ] 03-context-managers 上下文管理器 with
-- [ ] 04-async async/await 与事件循环 ⭐
-- [ ] 05-http HTTP 协议
-- [ ] 06-rest REST 接口设计概念
-- [ ] 07-pydantic Pydantic 基础 ⭐
-- [ ] 08-cli-git CLI 与 Git
+在应用之上构建 Agent：模型接口、工具循环、流式响应、持久化、RAG、MCP 与可靠性评估。文档在 `stages/agent/`，代码在 `agent-lab/`。
+
+- [ ] 01-model-api 模型 API 与结构化输出
+- [ ] 02-tool-loop 工具调用与 Agent Loop
+- [ ] 03-streaming-sse 流式响应 SSE
+- [ ] 04-persistence 会话持久化
+- [ ] 05-rag RAG 检索增强
+- [ ] 06-mcp MCP 工具协议
+- [ ] 07-reliability-eval 可靠性与评估
 
 ## 配套知识
 
@@ -188,6 +183,19 @@
 - [ ] LLM 接口：Chat Completions、Tool Calling、结构化输出、Token 与上下文
 - [ ] Agent Loop 与工具注册
 - [ ] 评估方法：用例集与通过率
+
+## 附录 · 杂项
+
+官方教程未覆盖、学 FastAPI 用得上的主题。
+
+- [ ] 01-type-annotations 类型注解 ⭐
+- [ ] 02-decorators 装饰器原理 ⭐
+- [ ] 03-context-managers 上下文管理器 with
+- [ ] 04-async async/await 与事件循环 ⭐
+- [ ] 05-http HTTP 协议
+- [ ] 06-rest REST 接口设计概念
+- [ ] 07-pydantic Pydantic 基础 ⭐
+- [ ] 08-cli-git CLI 与 Git
 
 ## 学法
 

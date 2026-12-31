@@ -40,11 +40,20 @@
     return needle.length === 0;
   };
   const stageOf = (entry) => {
+    // WEEK 周记是项目记录，不属于任何学习阶段组。
     if (/weekly|WEEK\d|week\d\d/.test(String(entry.u)) ||
-        /阶段 2 12 周|weekly-lab/.test(String(entry.p))) {
-      return "weekly";
+        /12 周项目学习/.test(String(entry.p))) {
+      return "";
     }
-    if (/misc/.test(String(entry.u)) || /阶段 3 杂项|misc-lab/.test(String(entry.p))) {
+    if (/stages\/app\/|code\/app\//.test(String(entry.u)) ||
+        /阶段 2 应用开发|app-lab/.test(String(entry.p))) {
+      return "app";
+    }
+    if (/stages\/agent\/|code\/agent\//.test(String(entry.u)) ||
+        /阶段 3 Agent 开发|agent-lab/.test(String(entry.p))) {
+      return "agent";
+    }
+    if (/misc/.test(String(entry.u)) || /附录 · 杂项|misc-lab/.test(String(entry.p))) {
       return "misc";
     }
     if (/howto/.test(String(entry.u)) || /如何操作/.test(String(entry.p))) {
@@ -166,7 +175,7 @@
 
       const stageTd = document.createElement("td");
       stageTd.className = "col-stage";
-      stageTd.textContent = stage === "fastapi" ? "阶段 1 FastAPI 学习" : stage === "weekly" ? "阶段 2 12 周项目学习" : stage === "misc" ? "阶段 3 杂项" : stage === "0" ? "阶段 0 Python 学习" : stage === "4" ? "配套知识" : "—";
+      stageTd.textContent = stage === "fastapi" ? "阶段 1 FastAPI 学习" : stage === "app" ? "阶段 2 应用开发" : stage === "agent" ? "阶段 3 Agent 开发" : stage === "misc" ? "附录 · 杂项" : stage === "0" ? "阶段 0 Python 学习" : stage === "4" ? "配套知识" : "—";
       tr.appendChild(stageTd);
 
       const mustTd = document.createElement("td");

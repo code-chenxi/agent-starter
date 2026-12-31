@@ -1,6 +1,6 @@
 # 第 4 周：流式响应与错误处理
 
-参考：配套代码 `weekly-lab/week04/main.py`；项目代码在 `app/` 的接口、中间件与流式事件代码，测试在 `tests/test_streaming.py`。本文为原创表述，例子与讲解自写。
+参考：配套代码 `agent-lab/03-streaming-sse/main.py`；项目代码在 `app/` 的接口、中间件与流式事件代码，测试在 `tests/test_streaming.py`。本文为原创表述，例子与讲解自写。
 
 周期：2026-12-19，预算投入 3–4 小时。
 
@@ -113,7 +113,7 @@ HTTP 错误与流式错误统一用 `code`、`message`、`request_id` 三字段�
 先跑配套示例，看流式事件的最小形态：
 
 ```bash
-python weekly-lab/week04/main.py
+python agent-lab/03-streaming-sse/main.py
 ```
 
 示例逐块产出事件：正常时依次是增量事件加 `done`；中途模拟上游出错时，产出明确的 `error` 事件后停止；事件再序列化成 SSE 风格的 `data:` 帧。自己改一处：把出错位置提前到第一块，观察客户端实际收到的事件序列。
@@ -126,9 +126,9 @@ python weekly-lab/week04/main.py
 - 统一 HTTP 与流式两种错误格式；
 - 补端到端测试、文档与可运行示例，覆盖帧顺序、超时事件、工具失败、断开取消等路径。
 
-分步练习（weekly-lab 与项目任务一一对应）：
+分步练习（配套示例 与项目任务一一对应）：
 
-1. **先跑最小示例**：`python weekly-lab/week04/main.py`。读 `stream_events` 与 `to_sse`：正常时事件序列是增量加 `done`，`fail_at` 处改为产出 `error` 后停止。再把 `fail_at` 改到 0，预测客户端实际收到的序列并验证。
+1. **先跑最小示例**：`python agent-lab/03-streaming-sse/main.py`。读 `stream_events` 与 `to_sse`：正常时事件序列是增量加 `done`，`fail_at` 处改为产出 `error` 后停止。再把 `fail_at` 改到 0，预测客户端实际收到的序列并验证。
 2. **对照真实帧序**：启动服务，用运行与验证里的 curl 发 multi 任务，把收到的帧按顺序列出来，逐帧对照五类正常帧的次序，并指出每帧由哪一层产出（循环、服务层还是 SSE 编码）。
 3. **验证两接口一致**：同一输入分别发 `/agent` 与 `/agent/stream`，比较普通响应的 `steps` 与结果和流式 `done` 帧里的 `result` 是否一致，体会「一条事件路径、两种出口」。
 4. **走一遍断开路径**：流进行中停掉 curl，再看服务日志里有没有 `agent.stream.disconnected` 且 `request_id` 与请求头传的一致；对照 `tests/test_streaming.py` 的 `test_disconnect_cancels_the_model_producer` 怎样在测试里模拟断开。

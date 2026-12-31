@@ -39,17 +39,18 @@ repository are linked from the homepage.
   stage entries, resume-reading, and fuzzy search over the checklist,
   knowledge points, documents, and code.
 - **[Mindmap](https://code-chenxi.github.io/agent-starter/mindmap/)** — three
-  views: the full 154-item map (stage level by default, expand level by
-  level, node search + minimap), per-stage maps (Stage 0 / Stage 1 / Stage 2 / Stage 3 Misc / Companion), and a per-week
+  views: the full 155-item map (stage level by default, expand level by
+  level, node search + minimap), per-stage maps (Stage 0 / Stage 1 / Stage 2 App Development / Stage 3 Agent Development / Companion / Appendix · Misc), and a per-week
   map of the project plan (62 tasks, week picked from a dropdown).
 - **[Code playground](https://code-chenxi.github.io/agent-starter/code/)** —
-  all 154 examples in a Jupyter-Notebook layout: collapsible file list,
+  all 155 examples in a Jupyter-Notebook layout: collapsible file list,
   highlighted `In [n]` code cells with green run buttons, separate `Out[n]`
   output cells, run-all, and jumps to the companion documents.
-  Five file-list groups: Stage 0 Python (`python-lab/`, 16), Stage 1
+  Six file-list groups: Stage 0 Python (`python-lab/`, 16), Stage 1
   FastAPI (`ai-lab/`, 110 with Tutorial/Advanced/Deployment/How-To
-  subgroups), Stage 2 12-Week Project (`weekly-lab/`, 12), Stage 3
-  Misc (`misc-lab/`, 8), and Companion topics (`companion-lab/`, 8),
+  subgroups), Stage 2 App Development (`app-lab/`, 6), Stage 3 Agent
+  Development (`agent-lab/`, 7), Companion topics (`companion-lab/`, 8),
+  and Appendix · Misc (`misc-lab/`, 8),
   with Chinese document titles in the file list.
 - **[Index](https://code-chenxi.github.io/agent-starter/search/)** — full
   search as an admin-style table (title / type tag / stage / required /
@@ -62,11 +63,11 @@ repository are linked from the homepage.
   in-browser Python examples, reading progress with resume, Chinese/English
   UI switching, dark mode, and mobile layout.
 
-## Learning curriculum (154 items)
+## Learning curriculum (155 items)
 
 The [FastAPI prerequisites checklist](docs/learning/fastapi-prerequisites.md)
-tracks 154 items across Stage 0 Python, Stage 1 FastAPI, Stage 2
-12-Week Project, Stage 3 Misc, and Companion topics. Every item has a learning
+tracks 155 items across Stage 0 Python, Stage 1 FastAPI, Stage 2 App
+Development, Stage 3 Agent Development, Companion topics, and Appendix · Misc. Every item has a learning
 document and a runnable example (learning materials are in Chinese).
 Start from the [learning index](docs/learning/README.md).
 
@@ -74,14 +75,15 @@ Start from the [learning index](docs/learning/README.md).
 |---|---|---:|---:|---|
 | Stage 0 Python | Official Python Tutorial 3.15 (Chinese), 16 chapters | 16 | 16 | [stage0-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage0-v1.0.0) |
 | Stage 1 FastAPI | Tutorial, Advanced, Deployment, How-To Recipes | 110 | 110 | [stage1-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage1-v1.0.0) |
-| Stage 2 12-Week Project | Build a testable FastAPI Agent in 12 weeks | 12 | 12 | — |
-| Stage 3 Misc | Type hints, decorators, async, HTTP, REST, Pydantic, CLI & Git | 8 | 8 | — |
+| Stage 2 App Development | Project structure & config, database & ORM, auth & permissions, API testing, cache & background tasks, logging, errors & deployment | 6 | 6 | — |
+| Stage 3 Agent Development | LLM API, tool calling & Agent loop, SSE, conversation persistence, RAG, MCP, reliability & evaluation | 7 | 7 | — |
 | Companion | pytest, httpx, SQLite, logging, Docker, LLM, Agent Loop, evaluation | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
+| Appendix · Misc | Type hints, decorators, async, HTTP, REST, Pydantic, CLI & Git | 8 | 8 | — |
 
 Materials live in `docs/learning/stages/` (stage0, stage1, stage2,
-stage3, howto, weekly, misc, stage4); example code lives per group in
+stage3, howto, app, agent, stage4, misc); example code lives per group in
 `python-lab/`, `ai-lab/` (stage1, stage2, deploy, howto),
-`weekly-lab/`, `misc-lab/`, and `companion-lab/` (one `main.py` per section),
+`app-lab/`, `agent-lab/`, `companion-lab/`, and `misc-lab/` (one `main.py` per section),
 which is what the code playground reads. The project itself is released as
 [v0.16.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.16.0).
 
@@ -139,14 +141,15 @@ permission system, Redis/task queues, and a vector database.
 
 ```text
 app/                 FastAPI service (agent loop, tools, persistence, RAG, MCP, workbench builder)
-docs/learning/       154-item checklist and stage materials
+docs/learning/       155-item checklist and stage materials
 docs/weekly/         weekly task and acceptance records
 docs/workbench/      Learning workbench source data and static pages
 python-lab/          Stage 0 Python code
 ai-lab/              Stage 1 FastAPI code
-weekly-lab/          Stage 2 12-Week Project code
-misc-lab/            Stage 3 Misc code
+app-lab/             Stage 2 App Development code
+agent-lab/           Stage 3 Agent Development code
 companion-lab/       Companion topics code
+misc-lab/            Appendix · Misc code
 evaluation/          Fixed evaluation tasks and question sets
 docs/knowledge/      Default local Markdown corpus
 tests/               Offline pytest suite (1212 tests)
@@ -282,7 +285,7 @@ docs/architecture.md       Architecture, request flow, trust boundaries
 docs/demo.md               3-5 minute demo script
 docs/workbench/            Structured progress data, static pages, styles, filter scripts
 .github/workflows/pages.yml  Pages tests, build, validation, deployment
-python-lab/ ai-lab/ weekly-lab/ misc-lab/ companion-lab/  Self-study examples only; not part of the application
+python-lab/ ai-lab/ app-lab/ agent-lab/ companion-lab/ misc-lab/  Self-study examples only; not part of the application
 Dockerfile                 Non-root production container image
 compose.yaml               Local safe binding, health checks, persistent volume
 ```

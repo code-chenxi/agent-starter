@@ -1,6 +1,6 @@
 # 第 3 周：从零构建 Agent Loop
 
-参考：配套代码 `weekly-lab/week03/main.py`；项目代码在 `app/agent/loop.py`、`app/agent/models.py` 与 `app/agent/service.py`。本文为原创表述，例子与讲解自写。
+参考：配套代码 `agent-lab/02-tool-loop/main.py`；项目代码在 `app/agent/loop.py`、`app/agent/models.py` 与 `app/agent/service.py`。本文为原创表述，例子与讲解自写。
 
 周期：2026-12-19，预算投入 3–4 小时。
 
@@ -98,7 +98,7 @@
 先跑配套示例，看最小循环的骨架：
 
 ```bash
-python weekly-lab/week03/main.py
+python agent-lab/02-tool-loop/main.py
 ```
 
 示例里 `decide` 根据历史决定下一步：没历史先调 `add` 工具，有结果再给最终回答；未知工具直接报错；无限调工具会被步数上限拦住。自己改一处：让 `decide` 连续调两次工具再回答，观察历史如何累积。
@@ -111,9 +111,9 @@ python weekly-lab/week03/main.py
 - 收容工具失败、执行步数上限、输出结构化执行日志；
 - 完成本周验证与文档，日志用 pytest 的 `caplog` 在 `tests/test_agent_loop.py` 中检查。
 
-分步练习（weekly-lab 与项目任务一一对应）：
+分步练习（配套示例 与项目任务一一对应）：
 
-1. **先跑最小示例**：`python weekly-lab/week03/main.py`。读 `run_agent(decide, tools, max_steps)`：`decide(history)` 返回调工具或最终回答两种动作，历史列表就是最小版消息历史。再让 `decide` 连续调两次 `add` 才回答，观察历史累积与最终结果。
+1. **先跑最小示例**：`python agent-lab/02-tool-loop/main.py`。读 `run_agent(decide, tools, max_steps)`：`decide(history)` 返回调工具或最终回答两种动作，历史列表就是最小版消息历史。再让 `decide` 连续调两次 `add` 才回答，观察历史累积与最终结果。
 2. **在示例里复现三种停机**：未知工具、无限调工具被步数上限拦住、正常完成，分别对应项目里的拒绝、超限、完成三种结局，写下三者在项目中的错误码或停止原因。
 3. **跑通两步任务并数步数**：启动服务发 `multi 23*4 -> plan review`，核对返回的 `steps` 是两条、`model_calls` 是三——想清楚为什么工具两步、模型三调。
 4. **缩小白名单做实验**：在测试或脚本里用只含 `calculator` 的 `allowed_tools` 构造 `AgentLoop`（配合 `MockModelClient` 与默认注册表），发 multi 任务，观察第二步 `make_todo` 被拒绝时步骤记录与最终响应的样子；对照 `tests/test_agent_loop.py` 的 `test_whitelist_rejects_tools_without_executing_them`。

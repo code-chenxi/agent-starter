@@ -2,6 +2,8 @@
 
 12 周计划每周一份任务清单：周期、预算投入、任务拆分、验收标准与完成状态。清单是当周执行的依据，写完即存档，完成后只更新状态与复盘，不改任务原文。
 
+> 说明：本目录是 12 周项目的按周记录（存档保留，导图的按周视图也保留）。学习清单已重组为六组——阶段 0 Python 学习、阶段 1 FastAPI 学习、阶段 2 应用开发（`docs/learning/stages/app/`）、阶段 3 Agent 开发（`docs/learning/stages/agent/`）、配套知识、附录 · 杂项，共 155 项；原 12 周项目学习分组的内容已拆入阶段 2 / 阶段 3，配套代码在 `app-lab/` 与 `agent-lab/`。
+
 命名规范：`WEEKN.md`，一周一份，按周次递增（WEEK1、WEEK2、…）。
 
 | 周 | 清单 | 周期 | 状态 |
@@ -23,5 +25,5 @@
 
 - 计划定稿：`docs/roadmap/`（03 为 12 周执行版定稿）
 - 当周学到的原理笔记：`docs/learning/weeks/`（与这里的周次对应，如 `weeks/week1/`）
-- 系统学习清单：`docs/learning/fastapi-prerequisites.md`（打勾只在总清单）
+- 系统学习清单：`docs/learning/fastapi-prerequisites.md`（六组共 155 项，打勾只在总清单）
 - 每任务的 Issue / 分支 / PR 流程：`docs/WORKFLOW.md`

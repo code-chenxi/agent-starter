@@ -1,6 +1,6 @@
 # 第 8 周：MCP
 
-参考：配套代码 `weekly-lab/week08/main.py`；项目代码位置 `app/mcp/`（`server.py`、`client.py`、`schema.py`、`bridge.py`）。本文为原创表述，例子自写。
+参考：配套代码 `agent-lab/06-mcp/main.py`；项目代码位置 `app/mcp/`（`server.py`、`client.py`、`schema.py`、`bridge.py`）。本文为原创表述，例子自写。
 
 周期：2026-12-19。预算：4–5 小时。目标：通过 MCP 暴露一个已有工具，用异步客户端消费它，并让 Agent Loop 经协议调用该工具。
 
@@ -95,7 +95,7 @@ MCP 里 Host 是承载模型的应用程序，Client 是 Host 内与某个 Serve
 先跑配套示例，体会 MCP 风格的 JSON-RPC 工具桥：
 
 ```bash
-python weekly-lab/week08/main.py
+python agent-lab/06-mcp/main.py
 ```
 
 示例用一个极简 `ToolServer` 演示协议骨架：`tools/list` 返回工具清单，`tools/call` 按名调用，未知方法以 error 对象返回而不是让进程崩溃。看懂「先列工具、再调工具、错误走协议」这三件事，再看项目如何用官方 SDK 把同一链路做成真实的 stdio 子进程通信。
@@ -112,7 +112,7 @@ python weekly-lab/week08/main.py
 
 ### 分级练习（先示例、再项目、后自测）
 
-1. **读示例**：`weekly-lab/week08/main.py` 的 `ToolServer.handle()` 用手写 JSON-RPC 演示 `tools/list` 与 `tools/call`，未知方法返回 error 对象。指出它与真实 MCP 的差距：没有初始化握手、没有 schema、没有子进程与传输层。
+1. **读示例**：`agent-lab/06-mcp/main.py` 的 `ToolServer.handle()` 用手写 JSON-RPC 演示 `tools/list` 与 `tools/call`，未知方法返回 error 对象。指出它与真实 MCP 的差距：没有初始化握手、没有 schema、没有子进程与传输层。
 2. **改示例**：给示例加一个 `tools/call` 调不存在工具的用例，确认走 error 分支而非崩溃；再把请求 `id` 改掉，观察响应如何回带同一个 `id`，理解请求—响应配对。
 3. **读项目**：依次读 `app/mcp/server.py`、`client.py` 的 `list_tools()` / `call_tool()`、`schema.py` 的 `build_arguments_model()`、`bridge.py` 的 `register()`，画出一次调用从 Agent 到子进程再返回的时序，并标出参数在哪一步被校验。
 4. **动手验证**：跑 `.venv/bin/python -m app.mcp --list` 看发现到的 schema，跑 `.venv/bin/python -m app.mcp '12*8+5'` 确认返回 `101`；再传一个非法表达式，观察错误如何被分型与脱敏。

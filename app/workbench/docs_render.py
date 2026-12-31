@@ -421,7 +421,8 @@ def _render_repl_terminal(code: str) -> str:
             commands.append(line)
             rows.append(
                 '<span class="term-line" data-kind="cmd" data-text="'
-                + html.escape(line, quote=True) + '"></span>'
+                + html.escape(line, quote=True) + '">'
+                + html.escape(line) + "</span>"
             )
     while commands and not commands[-1].strip():
         commands.pop()
@@ -640,6 +641,37 @@ def heading_anchor(md_relpath: str, label: str) -> str | None:
     return None
 
 
+def _checklist_group_key(title: str) -> int | str | None:
+    """Checklist heading -> group key (mirrors build._group_key).
+
+    Kept local: build.py imports this module, so importing back
+    would be circular.  Keys must match the homepage checklist
+    sync (``stage:token``), including "app" / "agent" / "misc".
+    """
+    text = title.strip()
+    if text.startswith("阶段 0"):
+        return 0
+    if text.startswith("阶段 1") or text.startswith("Python 类型提示"):
+        return 1
+    if text.startswith("教程-用户指南"):
+        return 1
+    if text.startswith("高级用户指南"):
+        return 2
+    if text.startswith("部署"):
+        return 3
+    if text.startswith("如何操作"):
+        return "howto"
+    if text.startswith("阶段 2"):
+        return "app"
+    if text.startswith("阶段 3"):
+        return "agent"
+    if text.startswith("配套知识"):
+        return 4
+    if text.startswith("附录"):
+        return "misc"
+    return None
+
+
 class _Renderer:
     def __init__(self, source: Path) -> None:
         self.source = source  # repo-relative posix path of the .md
@@ -647,7 +679,7 @@ class _Renderer:
         self._slugs: dict[str, int] = {}
         self.images: set[Path] = set()
         self.has_mermaid = False
-        self._stage = -1
+        self._stage: int | str | None = None
         self._tab_seq = 0
         self._doc_title = ""
         self._last_heading = ""
@@ -1227,8 +1259,8 @@ class _Renderer:
                 if attr:
                     raw_title = raw_title[:attr.start()].rstrip()
                 title = re.sub(r"[*`]", "", re.sub(r"</?(?:dfn|abbr)[^>]*>", "", raw_title))
-                if title.startswith("阶段"):
-                    self._stage += 1
+                if self._is_checklist:
+                    self._stage = _checklist_group_key(title)
                 if attr:
                     slug = attr.group(1)
                     self._slugs[slug] = self._slugs.get(slug, 0) + 1
@@ -1652,7 +1684,7 @@ class _Renderer:
                     done = check.group(1).lower() == "x"
                     mark = "☑" if done else "☐"
                     cls = "task-done" if done else "task-open"
-                    if self._is_checklist and self._stage >= 0:
+                    if self._is_checklist and self._stage is not None:
                         label = check.group(2)
                         token = label.split()[0] if label.split() else ""
                         key = f"{self._stage}:{token}"
@@ -1716,14 +1748,14 @@ _CHROME_STRINGS = {
         "exportCheck": "导出勾选变更", "exportCopied": "已复制变更文本",
         "exportNone": "与仓库清单一致，没有本地变更。",
         "routesTitle": "已注册路由：", "code": "代码运行区", "search": "索引",
-        "codeTitle": "代码运行区", "codeDesc": "全部 154 个示例文件（python-lab / ai-lab / weekly-lab / misc-lab / companion-lab），站内看源码、复制、直接运行。",
+        "codeTitle": "代码运行区", "codeDesc": "全部 155 个示例文件（python-lab / ai-lab / app-lab / agent-lab / companion-lab / misc-lab），站内看源码、复制、直接运行。",
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
         "backCode": "返回代码运行区", "codeList": "文件列表", "learningDoc": "学习文档",
         "runAll": "运行全部", "codeCells": "{a} 个 cell",
         "stage0": "阶段 0 Python 学习", "stage1": "教程-用户指南",
         "stage2": "高级用户指南", "stage3": "部署",
-        "stageHowto": "如何操作 - 诀窍", "stageWeekly": "阶段 2 12 周项目学习",
-        "stageMisc": "阶段 3 杂项",
+        "stageHowto": "如何操作 - 诀窍", "stageApp": "阶段 2 应用开发",
+        "stageAgent": "阶段 3 Agent 开发", "stageMisc": "附录 · 杂项",
         "stage4": "配套知识",
     },
     "en": {
@@ -1749,14 +1781,15 @@ _CHROME_STRINGS = {
         "exportCopied": "Change text copied",
         "exportNone": "Matches the repository checklist; no local changes.",
         "routesTitle": "Registered routes:", "code": "Code playground", "search": "Index",
-        "codeTitle": "Code playground", "codeDesc": "All 154 example files (python-lab / ai-lab / weekly-lab / misc-lab / companion-lab): read, copy and run in-site.",
+        "codeTitle": "Code playground", "codeDesc": "All 155 example files (python-lab / ai-lab / app-lab / agent-lab / companion-lab / misc-lab): read, copy and run in-site.",
         "codeFiles": "{a} files", "codeLines": "{a} lines",
         "backCode": "Back to code playground", "codeList": "Files", "learningDoc": "Learning doc",
         "runAll": "Run all", "codeCells": "{a} cells",
         "stage0": "Stage 0 · Python", "stage1": "Tutorial - User Guide",
         "stage2": "Advanced User Guide", "stage3": "Deployment",
-        "stageHowto": "How-To Recipes", "stageWeekly": "Stage 2 · 12-Week Project",
-        "stageMisc": "Stage 3 · Misc",
+        "stageHowto": "How-To Recipes", "stageApp": "Stage 2 · App Development",
+        "stageAgent": "Stage 3 · Agent Development",
+        "stageMisc": "Appendix · Misc",
         "stage4": "Companion topics",
     },
 }
@@ -3028,7 +3061,7 @@ document.querySelectorAll('[data-term]').forEach(function(term){
   lines.forEach(function(ln){ln.style.visibility='hidden';});
   new IntersectionObserver(function(es,obs){
     if(es[0].isIntersecting){obs.disconnect();play();}
-  },{threshold:.35}).observe(term);
+  },{threshold:0,rootMargin:'0px 0px -10% 0px'}).observe(term);
 });
 // Content tabs (=== "title"): underline-selected tab bar, one
 // panel visible at a time, scoped per tab group.
@@ -3054,11 +3087,11 @@ document.querySelectorAll('[data-content-tabs]').forEach(function(group){
 // (same feel as terminal blocks); copy uses data-copy, unaffected.
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   document.querySelectorAll('.code-block:not(.term-block) pre code').forEach(function(code){
-    if(code.textContent.split('\n').length<3)return;
+    if(code.textContent.split('\\n').length<3)return;
     var lines=[document.createElement('span')];
     lines[0].className='code-line reveal';
     Array.prototype.slice.call(code.childNodes).forEach(function(node){
-      var parts=node.textContent.split('\n');
+      var parts=node.textContent.split('\\n');
       parts.forEach(function(part,idx){
         if(idx>0){var sp=document.createElement('span');
           sp.className='code-line reveal';lines.push(sp);}
@@ -3686,17 +3719,20 @@ def _build_nav_tree(
         2: "高级用户指南",
         3: "部署",
         "howto": "如何操作 - 诀窍",
-        "weekly": "阶段 2 12 周项目学习",
-        "misc": "阶段 3 杂项",
+        "app": "阶段 2 应用开发",
+        "agent": "阶段 3 Agent 开发",
         4: "配套知识",
+        "misc": "附录 · 杂项",
     }
     fastapi_nodes: list[_NavNode] = []
     for stage, name in stage_names.items():
         # Everything FastAPI (guides, CLI/editor/AI, deployment,
         # how-to recipes) sits under one "阶段 1 FastAPI 学习" parent;
-        # stage 0 and 配套知识 stay outside it.
+        # stage 0, 阶段 2/3, 配套知识 and 附录 stay outside it.  The
+        # parent node is inserted just before 阶段 2 应用开发, once
+        # every FastAPI child has been collected.
         target = fastapi_nodes if stage in (1, 2, 3, "howto") else tree
-        if stage == "weekly" and fastapi_nodes:
+        if stage == "app" and fastapi_nodes:
             tree.append(_NavNode(
                 "阶段 1 FastAPI 学习",
                 doc_page_relpath(
@@ -3708,14 +3744,15 @@ def _build_nav_tree(
         base = f"docs/learning/stages/{dirname}/"
         # Docs sit flat beside the stage README (学习计划); no
         # version subgroups.  Stages 1-2 are one flat list under a
-        # clickable group title: "阶段 1 教程-用户指南" links to the
-        # standalone 00-tutorial doc (学习计划, 00-async, 01-50
-        # together), "阶段 2 高级用户指南" links to the standalone
-        # 00-advanced doc (学习计划, 01-35 together).  Stage 2 docs
+        # clickable group title: "教程-用户指南" links to the
+        # standalone 00-tutorial doc (01-50 together; 学习计划 /
+        # FastAPI 特性 / 类型提示 / 并发 stand alone above it),
+        # "高级用户指南" links to the standalone 00-advanced doc
+        # (学习计划, 01-35 together).  Stage 2 docs
         # 36-38 are pulled out as their own clickable top-level
         # titles right after the stage 2 group: FastAPI CLI,
         # 编辑器支持, 使用 AI 开发.  "配套知识" links to its README.
-        overview = {0: "README.md", 1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md", "howto": "00-index.md", "weekly": "README.md", "misc": "README.md", 4: "README.md"}.get(stage)
+        overview = {0: "README.md", 1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md", "howto": "00-index.md", "app": "README.md", "agent": "README.md", 4: "README.md", "misc": "README.md"}.get(stage)
         standalone = [
             ("36-fastapi-cli.md", "FastAPI CLI"),
             ("37-editor-support.md", "编辑器支持"),
@@ -3725,11 +3762,14 @@ def _build_nav_tree(
         if overview is not None:
             overview_rel = base + overview
             overview_path = by_rel.get(overview_rel)
-            # Stage 0 / 配套知识 titles open the 学习计划 README
-            # themselves, so no duplicate 学习计划 child there.
-            # 教程组第一项是学习计划（stage1/README）；阶段 1 父标题
+            # Stage 0 / 阶段 2 / 阶段 3 / 配套知识 / 附录 titles open
+            # the 学习计划 README themselves, so no duplicate 学习计划
+            # child there.  阶段 1 的学习计划单独成项（见下，排在
+            # FastAPI 特性上面），教程组内不再重复；阶段 1 父标题
             # 也链同一页，允许该页在导航出现两次。
-            children = [] if stage in (0, 4, "weekly", "misc") else [
+            children = [] if stage in (
+                0, 1, 4, "app", "agent", "misc"
+            ) else [
                 leaf(base + "README.md", "学习计划")
             ]
             if stage == "howto":
@@ -3748,15 +3788,12 @@ def _build_nav_tree(
                 for node in [leaf(rel)]
                 if node
             ]
-            if stage == "weekly":
-                # 每周一篇就是周记原文，不另抄学习文档。
-                children += [
-                    node
-                    for week in range(1, 13)
-                    for node in [leaf(f"docs/weekly/WEEK{week}.md")]
-                    if node
-                ]
             if stage == 1:
+                # 学习计划单独成项，排在 FastAPI 特性上面。
+                plan = leaf(base + "README.md", "学习计划")
+                if plan:
+                    plan.title_style = True
+                    target.append(plan)
                 for fname, label in (
                     ("00-features.md", "FastAPI 特性"),
                     ("00-python-types.md", "Python 类型提示简介"),

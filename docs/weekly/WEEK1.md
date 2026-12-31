@@ -1,6 +1,6 @@
 # 第 1 周：修复 starter，建立 pytest 基础
 
-参考：配套代码 `weekly-lab/week01/main.py`；项目代码与测试在接口、工具代码与 `tests/` 目录。本文为原创表述，例子与讲解自写。
+参考：配套代码 `app-lab/04-testing/main.py`；项目代码与测试在接口、工具代码与 `tests/` 目录。本文为原创表述，例子与讲解自写。
 
 周期：2026-12-15（周二）至 2026-12-21（周一），预算投入 3–4 小时。
 原则：先写失败测试，再逐个修复；一次修一个，修完跑全部测试。
@@ -96,7 +96,7 @@ pytest 不需要注册表，它靠命名约定收集用例：默认收集 `test_
 先跑配套示例，观察输入校验的最小实现：
 
 ```bash
-python weekly-lab/week01/main.py
+python app-lab/04-testing/main.py
 ```
 
 示例里 `calc` 先拒绝 bool，再用 `math.isfinite` 检查输入与结果；`clean_text` 去空白后为空即拒绝。读完后自己改一处：把 `calc(True, 1)` 的 bool 检查删掉再运行，看断言如何变红，体会先红后绿。
@@ -108,9 +108,9 @@ python weekly-lab/week01/main.py
 - 补齐未知工具、缺字段、缺参数、参数类型错误四个 monkeypatch 用例；
 - 更新 README 的环境安装、启动命令、测试命令与本周改动。
 
-分步练习（weekly-lab 与项目任务一一对应）：
+分步练习（配套示例 与项目任务一一对应）：
 
-1. **先跑最小示例**：`python weekly-lab/week01/main.py`。读 `calc` 与 `clean_text` 两个函数，指出 bool 检查、`math.isfinite` 检查、去空白判空各在哪一行；再把 `calc` 里的 bool 检查删掉重跑，确认断言变红后改回来——这就是红—绿循环的最小版。
+1. **先跑最小示例**：`python app-lab/04-testing/main.py`。读 `calc` 与 `clean_text` 两个函数，指出 bool 检查、`math.isfinite` 检查、去空白判空各在哪一行；再把 `calc` 里的 bool 检查删掉重跑，确认断言变红后改回来——这就是红—绿循环的最小版。
 2. **给示例加坏输入**：在 `main()` 的坏输入元组里加上 `calc(1e308, 1e308)`（结果溢出）与制表符加换行的纯空白字符串，先预测会不会被拒绝，再运行验证。
 3. **对照项目测试**：运行 `.venv/bin/python -m pytest tests/test_app.py -q -k "whitespace or non_finite or unknown_tool or invalid_tool"`，逐条读对应测试的参数表，把每组参数映射回路线里九类必写测试中的哪一类。
 4. **亲手复现起点问题**：用 `TestClient` 或 curl 依次发 `calc 1/0`、纯空白、`calc True+1`、`calc 1e999`、`calc 1e308*10`，记录现在的状态码与响应体，和概念讲解里的起点问题表逐行对照。
@@ -175,12 +175,12 @@ python weekly-lab/week01/main.py
 | 非法输入有明确错误 | 空白、bool、非有限值、溢出、坏参数、未知工具、缺字段各有拒绝用例 | 参数化用例逐组通过 |
 | 原有功能不变 | `/health` 正常，`calc 12*8+5` 等正常调用结果不变 | 正常路径用例保持绿灯 |
 
-复核顺序建议：先跑 weekly-lab 示例确认最小校验，再跑全量 pytest，最后手工发一遍起点问题表里的五条坏请求。三处都对上，本周才算真正收口；任何一处对不上，先修再进第 2 周，不要带着红灯往下走。
+复核顺序建议：先跑 配套示例 示例确认最小校验，再跑全量 pytest，最后手工发一遍起点问题表里的五条坏请求。三处都对上，本周才算真正收口；任何一处对不上，先修再进第 2 周，不要带着红灯往下走。
 
 ## 运行与验证
 
 ```bash
-python weekly-lab/week01/main.py
+python app-lab/04-testing/main.py
 .venv/bin/python -m pytest -q
 ```
 
