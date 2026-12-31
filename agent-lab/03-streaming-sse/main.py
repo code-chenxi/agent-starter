@@ -1,7 +1,7 @@
 # 运行：python agent-lab/03-streaming-sse/main.py
 """阶段 3 Agent 开发 · 03：流式响应 SSE（纯标准库）。
 
-改编 weekly-lab/week04：类型化事件是唯一事实来源，SSE 只是
+主题：类型化事件是唯一事实来源，SSE 只是
 一种出口；帧格式 event 名 + 单行 JSON data；流中出错先发
 error 帧再发 ok=false 的 done，已完成步骤不丢。对应项目：
 app/api/sse.py 的 format_sse/parse_sse、app/api/streaming.py 的

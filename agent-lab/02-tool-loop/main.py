@@ -1,7 +1,7 @@
 # 运行：python agent-lab/02-tool-loop/main.py
 """阶段 3 Agent 开发 · 02：工具调用与 Agent 循环（纯标准库）。
 
-改编 weekly-lab/week03 + week06：有界循环、白名单执行前审查、
+主题：有界循环、白名单执行前审查、
 tool_call_id 配对回填、工具失败收容、高风险工具暂停等审批且
 批准只执行一次。对应项目：app/agent/loop.py 的 AgentLoop、
 app/tools/registry.py 的 ToolRegistry、app/approvals/service.py

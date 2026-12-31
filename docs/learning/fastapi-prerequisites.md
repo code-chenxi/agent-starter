@@ -150,7 +150,7 @@
 - [ ] 06-separate-openapi-schemas 输入输出分别生成 Schema（https://fastapi.tiangolo.com/how-to/separate-openapi-schemas/）
 - [ ] 07-custom-docs-ui-assets 自托管自定义文档 UI 静态资源（https://fastapi.tiangolo.com/how-to/custom-docs-ui-assets/）
 
-## 阶段 2 应用开发
+## 阶段 2 项目实战
 
 把 FastAPI 用进真实应用：项目结构、数据库、认证、测试、缓存任务与部署。文档在 `stages/app/`，代码在 `app-lab/`。
 
@@ -173,7 +173,20 @@
 - [ ] 06-mcp MCP 工具协议
 - [ ] 07-reliability-eval 可靠性与评估
 
+## 阶段 4 前端开发
+
+React + TypeScript 给 Agent 接口做前端，任务驱动。文档在 `stages/frontend/`，代码在 `react-lab/`。
+
+- [ ] 01-environment-vite 环境与 Vite
+- [ ] 02-components-state 组件与状态
+- [ ] 03-api-client 调 FastAPI 接口
+- [ ] 04-sse-chat-ui SSE 流式聊天界面
+- [ ] 05-tool-call-ui 工具调用展示
+- [ ] 06-deploy 部署
+
 ## 配套知识
+
+### 配套
 
 - [ ] pytest：发现、断言、fixture、monkeypatch、异步测试
 - [ ] httpx：同步/异步客户端、超时、连接池
@@ -184,7 +197,7 @@
 - [ ] Agent Loop 与工具注册
 - [ ] 评估方法：用例集与通过率
 
-## 附录 · 杂项
+### 杂项
 
 官方教程未覆盖、学 FastAPI 用得上的主题。
 

@@ -49,7 +49,6 @@ class WeekProgress(BaseModel):
     summary: str = Field(min_length=1, max_length=220)
     tests_passed: int = Field(ge=0)
     test_note: str | None = Field(default=None, max_length=180)
-    doc: str = Field(pattern=r"^docs/weekly/WEEK(?:1[0-2]|[1-9])\.md$")
     milestone: int | None = Field(default=None, ge=1)
     tasks: list[TaskProgress] = Field(min_length=1, max_length=12)
 

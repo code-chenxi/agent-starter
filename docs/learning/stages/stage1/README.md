@@ -1,14 +1,27 @@
-# 教程-用户指南
+# 阶段 1 FastAPI 学习：学习计划
 
-> **前置（附录杂项，先读这三篇）**：阶段 1 大量用到装饰器、Pydantic 模型与 async，正式开始前先补附录杂项三篇——[02 装饰器原理](../misc/02-decorators.md)（路由与依赖的 `@app.get`、`@field_validator` 从哪来）、[07 Pydantic 基础](../misc/07-pydantic.md)（请求/响应模型的校验机制）、[04 async/await 与事件循环](../misc/04-async.md)（`async def` 路由与并发模型）。读完再按下面顺序推进，遇到不懂的语法回查对应篇。
+阶段 1 全部内容都在这一份计划里，按下面顺序学：前置三篇 → 特性与基础概念 → 教程-用户指南 → 高级用户指南 → CLI / 编辑器 / AI 开发 → 部署 → 诀窍。勾选以自测过关为准、只在总清单 `../../fastapi-prerequisites.md` 打勾。查证以 FastAPI 官方网页 https://fastapi.tiangolo.com 为准，每篇注明对应官方链接；示例代码在仓库根 `ai-lab/`（tutorial / advanced / deploy / howto 四组与下面各组对应），每节一个目录、入口 `main.py`，与文档同编号对应。
 
-材料已全部生成（2026-12-18），学习顺序按清单编号推进，勾选以自测过关为准、只在总清单 `../../fastapi-prerequisites.md` 打勾。每项一份学习文档，与本学习计划同层、同名同编号对应示例代码；示例代码在仓库根 `ai-lab/tutorial/`，每节一个目录、入口 `main.py`，与文档同编号对应。导航结构：「阶段 1 FastAPI 学习」下先是单独成项的「Python 类型提示简介」与「并发 async / await」，再是「教程-用户指南」（标题本身即 00-tutorial 单独文档），学习计划与 01–50 同层平铺。
+## 0. 前置三篇（配套知识杂项，先读）
 
-查证以 FastAPI 官方网页 https://fastapi.tiangolo.com 为准，每篇注明对应官方链接。
+阶段 1 大量用到装饰器、Pydantic 模型与 async，正式开始前先补这三篇，读完再往下，遇到不懂的语法回查对应篇。
 
-- [FastAPI 特性](00-features.md)（单独成项，阶段 1 第一篇）
-- [Python 类型提示简介](00-python-types.md)
-- [并发 async / await](00-async.md)
+- [02 装饰器原理](../misc/02-decorators.md)：路由与依赖的 `@app.get`、`@field_validator` 从哪来。验收：能说清装饰器是「接收函数、返回新函数」，`@` 只是语法糖。
+- [07 Pydantic 基础](../misc/07-pydantic.md)：请求/响应模型的校验机制。验收：能解释 `BaseModel` 为什么不用自己写校验代码。
+- [04 async/await 与事件循环](../misc/04-async.md)：`async def` 路由与并发模型。验收：能区分同步/异步等待，知道协程对象要 `await` 才执行。
+
+## 1. 特性与基础概念
+
+先建立全局印象，再补两个贯穿全程的概念。
+
+- [FastAPI 特性](00-features.md)：框架卖点总览，知道后面每块在解决什么。验收：能复述类型提示、依赖注入、自动文档三件事的关系。
+- [Python 类型提示简介](00-python-types.md)：注解写给编辑器与 FastAPI 看。验收：能读懂 `str | None`、`list[...]` 并给函数补注解。
+- [并发 async / await](00-async.md)：FastAPI 视角的并发模型。验收：能判断一个路由该用 `async def` 还是 `def`。
+
+## 2. 教程-用户指南
+
+主线。按编号推进：先请求进出（参数、请求体、响应），再依赖注入与安全，最后中间件、数据库、大型应用、流式、测试。示例在 `ai-lab/tutorial/`。
+
 - [00-tutorial 教程-用户指南](00-tutorial.md)
 - [01-first-steps 第一步：创建应用与第一个接口](01-first-steps.md)
 - [02-path-params 路径参数](02-path-params.md)
@@ -60,3 +73,90 @@
 - [48-static-files 静态文件](48-static-files.md)
 - [49-testing 测试 TestClient](49-testing.md)
 - [50-debugging 调试](50-debugging.md)
+
+验收：能从零写一个带校验、依赖注入、JWT 登录、测试的完整接口，并解释每个装饰器与参数声明的作用。
+
+## 3. 高级用户指南
+
+教程的深化：响应细节、高级依赖与安全、WebSockets、lifespan、测试进阶、配置、OpenAPI 进阶。示例在 `ai-lab/advanced/`，按编号推进，⭐ 项深学。
+
+- [00-advanced 进阶总览](../stage2/00-advanced.md)
+- [01-stream-data 流式数据](../stage2/01-stream-data.md)
+- [02-path-operation-advanced-configuration 路径操作高级配置](../stage2/02-path-operation-advanced-configuration.md)
+- [03-additional-status-codes 额外状态码](../stage2/03-additional-status-codes.md)
+- [04-response-directly 直接返回响应](../stage2/04-response-directly.md)
+- [05-custom-response 自定义响应](../stage2/05-custom-response.md)
+- [06-additional-responses 额外响应定义](../stage2/06-additional-responses.md)
+- [07-response-cookies 响应 Cookie](../stage2/07-response-cookies.md)
+- [08-response-headers 响应头](../stage2/08-response-headers.md)
+- [09-response-change-status-code 修改响应状态码](../stage2/09-response-change-status-code.md)
+- [10-advanced-dependencies 高级依赖](../stage2/10-advanced-dependencies.md)
+- [11-security 安全进阶](../stage2/11-security.md)
+- [12-security-oauth2-scopes OAuth2 作用域](../stage2/12-security-oauth2-scopes.md)
+- [13-security-http-basic-auth HTTP 基本认证](../stage2/13-security-http-basic-auth.md)
+- [14-using-request-directly 直接使用 Request 对象](../stage2/14-using-request-directly.md)
+- [15-dataclasses dataclass 支持](../stage2/15-dataclasses.md)
+- [16-middleware 中间件进阶](../stage2/16-middleware.md)
+- [17-sub-applications 子应用挂载](../stage2/17-sub-applications.md)
+- [18-behind-a-proxy 反向代理之后](../stage2/18-behind-a-proxy.md)
+- [19-templates 模板引擎](../stage2/19-templates.md)
+- [20-websockets WebSockets](../stage2/20-websockets.md)
+- [21-lifespan 生命周期事件 lifespan](../stage2/21-lifespan.md)
+- [22-opentelemetry OpenTelemetry 可观测性](../stage2/22-opentelemetry.md)
+- [23-testing-websockets 测试 WebSockets](../stage2/23-testing-websockets.md)
+- [24-testing-lifespan 测试 lifespan](../stage2/24-testing-lifespan.md)
+- [25-testing-dependencies 测试依赖覆盖](../stage2/25-testing-dependencies.md)
+- [26-async-tests 异步测试](../stage2/26-async-tests.md)
+- [27-settings 配置与环境变量](../stage2/27-settings.md)
+- [28-openapi-callbacks OpenAPI 回调](../stage2/28-openapi-callbacks.md)
+- [29-openapi-webhooks OpenAPI Webhooks](../stage2/29-openapi-webhooks.md)
+- [30-wsgi WSGI 兼容](../stage2/30-wsgi.md)
+- [31-generate-clients 生成客户端](../stage2/31-generate-clients.md)
+- [32-advanced-python-types 高级 Python 类型](../stage2/32-advanced-python-types.md)
+- [33-json-base64-bytes JSON 中的 base64 字节](../stage2/33-json-base64-bytes.md)
+- [34-strict-content-type 严格 Content-Type](../stage2/34-strict-content-type.md)
+- [35-request-body-limits 请求体大小限制](../stage2/35-request-body-limits.md)
+- [36-fastapi-cli FastAPI CLI](../stage2/36-fastapi-cli.md)
+- [37-editor-support 编辑器支持](../stage2/37-editor-support.md)
+- [38-ai-development 使用 AI 开发](../stage2/38-ai-development.md)
+
+验收：能处理自定义响应、作用域权限、WebSocket 与生命周期，并给依赖写覆盖测试。
+
+## 4. CLI、编辑器支持、使用 AI 开发
+
+工具链三篇，学完高级指南顺手过一遍，日常开发天天用。
+
+- [FastAPI CLI](../stage2/36-fastapi-cli.md)：`fastapi dev/run` 与 uvicorn 的关系。验收：能用 CLI 起服务并说清入口约定。
+- [编辑器支持](../stage2/37-editor-support.md)：类型检查与补全配置。验收：编辑器里能跳定义、报类型错。
+- [使用 AI 开发](../stage2/38-ai-development.md)：官方 skill 与 AI 协作方式。验收：知道 skill 随版本更新、怎么启用。
+
+## 5. 部署
+
+把应用送上线：版本、HTTPS、云与手动部署、Worker、Docker。示例在 `ai-lab/deploy/`。
+
+- [部署总览](../stage3/00-index.md)
+- [版本管理](../stage3/01-versions.md)
+- [FastAPI Cloud](../stage3/02-fastapicloud.md)
+- [HTTPS](../stage3/03-https.md)
+- [手动部署](../stage3/04-manually.md)
+- [部署概念](../stage3/05-concepts.md)
+- [云部署](../stage3/06-cloud.md)
+- [服务器与 Worker](../stage3/07-server-workers.md)
+- [Docker 部署](../stage3/08-docker.md)
+
+验收：能选一种方式部署并解释 HTTPS、Worker 数与容器各自解决什么。
+
+## 6. 如何操作 - 诀窍
+
+按需查的配方：Pydantic 迁移、GraphQL、自定义路由、OpenAPI 定制、文档 UI 自托管。示例在 `ai-lab/howto/`，不用顺序学完，遇到对应问题回来查。
+
+- [通用 - 如何操作 - 诀窍](../howto/00-index.md)
+- [从 Pydantic v1 迁移到 Pydantic v2](../howto/01-pydantic-v2-migration.md)
+- [GraphQL](../howto/02-graphql.md)
+- [自定义 Request 和 APIRoute 类](../howto/03-custom-request-and-route.md)
+- [按条件配置 OpenAPI](../howto/04-conditional-openapi.md)
+- [扩展 OpenAPI](../howto/05-extending-openapi.md)
+- [是否为输入和输出分别生成 OpenAPI JSON Schema](../howto/06-separate-openapi-schemas.md)
+- [自托管自定义文档 UI 静态资源](../howto/07-custom-docs-ui-assets.md)
+
+验收：能判断自己的问题属于哪篇诀窍并照着改出来。

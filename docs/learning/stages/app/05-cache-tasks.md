@@ -1,60 +1,153 @@
-# 阶段 2 应用开发 · 05：缓存与后台任务
+# 05 缓存与后台任务
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套代码：`app-lab/05-cache-tasks/main.py`（纯标准库 dict+TTL 与 queue，`python app-lab/05-cache-tasks/main.py`）。项目落点：`app/rag/service.py` 的索引缓存、`app/api/streaming.py` 的队列、`app/core/rate_limit.py` 的进程内限流。
+清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套参考：`app-lab/05-cache-tasks/main.py`（纯标准库 dict+TTL 与 queue，`python app-lab/05-cache-tasks/main.py`）。动手对象：`app/rag/service.py` 的索引缓存、`app/api/streaming.py` 的队列、`app/core/rate_limit.py` 的进程内限流，以及你选的一个读接口。
 
-> 现状说明：本项目没有引入 Redis，也没有 Celery。缓存是进程内的（RAG 索引按语料签名失效、限流计数按进程），后台协作靠 asyncio 队列与任务。这一节用 dict+TTL 等价演示 Redis 的核心语义、用 `queue.Queue`+工作线程演示后台任务，并标注什么时候该升级到 Redis / Celery / ARQ。
+> 本篇是任务单，不讲概念：后台任务已在阶段 1 学完（回链见下）。项目现状是没有引入 Redis/Celery，缓存与限流都在进程内；本篇的任务是给自己的项目加一处真实缓存和一处真实后台任务，并把多 worker 边界写清楚。
 
-## 本节目标
+## 目标
 
-- 能判断什么值得缓存、缓存键怎样设计、过期与失效策略怎样选；
-- 掌握 cache-aside 读路径与「先写库、再删缓存」的写路径；
-- 能把慢活移出请求路径：进程内后台任务与外部队列的边界；
-- 理解后台任务的失败可见性、幂等与重试，而不是发出去就不管。
+- 给一个真实读接口加上 cache-aside 缓存：读先查缓存、写后删键、过期回源；
+- 把一处慢活移出请求路径做成后台任务，失败可见、可重试、幂等；
+- 摸清项目现有进程内状态各属于哪类，多 worker 时哪些会出问题，并写明边界。
 
-## 这篇学什么
+## 动手任务
 
-两个性能问题长得很像：同一个贵计算被反复做（缓存解决），以及请求里夹着慢活让用户干等（后台任务解决）。缓存的本质是拿一致性换速度——副本可能陈旧，所以 TTL 与失效策略就是全部学问。后台任务的本质是把「做完才响应」改成「受理即响应」，代价是失败不再当场可见，必须另行记录与追踪。
+在 `app/` 自己的项目上做，按顺序执行：
 
-| 知识点 | 要弄清的问题 | 落点 |
-|---|---|---|
-| TTL 过期 | 陈旧容忍度怎样换算成过期时间 | 示例 `TtlCache`；Redis `SETEX/EXPIRE` |
-| cache-aside | 读未命中回源回填，写后失效 | 示例 `get_or_load` + `invalidate` |
-| 签名失效 | 数据变了怎样让缓存自动作废 | `RagService._load_index` 按语料签名比对 |
-| 进程内 vs Redis | 什么时候 dict 不够用 | 多进程/多机共享、持久化、分布式锁 |
-| 后台任务 | 哪些活该异步、失败怎样可见 | 示例 `BackgroundWorker`；FastAPI `BackgroundTasks` |
-| 队列解耦 | 生产者消费者速度不一致怎么办 | `stream_with_disconnect` 的 `asyncio.Queue` |
-| 任务队列升级 | 何时上 Celery/ARQ | 跨进程、重试、定时、持久化需求 |
+1. **跑参考示例**：`python app-lab/05-cache-tasks/main.py`；把 TTL 改短、用假时钟验证过期回源，再模拟「写后忘删缓存」看陈旧窗口有多大。
+2. **选缓存对象并定策略**：挑一个读多写少、能容忍短暂陈旧的接口（如会话列表、知识库索引状态）；写明陈旧容忍度，据此定 TTL 或签名失效，缓存键包含所有影响结果的维度（含用户/租户维度，防串数据），并设容量上限与淘汰。
+3. **实现 cache-aside**：参照代码示例 `TtlCache` 的形状接进所选接口：读路径先查缓存、未命中回源并回填；写路径先写库、再删缓存键（不直接更新缓存值）；给命中/未命中留可观察的日志或计数，能证明缓存真的在工作。
+4. **选一处慢活做后台任务**：如导出、索引重建、过期数据清理；接口只受理并返回任务标识，活在后台执行（进程内用 `BackgroundTasks`/asyncio 队列，参照代码示例 `BackgroundWorker`）；任务状态可查，单任务失败不拖垮队列。
+5. **失败、重试与幂等**：给后台任务加失败记录与有限重试（区分可重试与不可重试的失败），任务函数做成幂等——重复投递或重试不产生重复副作用；关停时排空或明确放弃在途任务（接 lifespan）。
+6. **盘点进程内状态**：列一张表：索引缓存、限流计数、审批、幂等声明各属于哪类、哪些已落库、开多 worker 时哪些会翻倍或不一致；把结论写进部署说明（单进程部署，或写明升级 Redis/外部队列的触发条件）。
+7. **补测试**：缓存命中不回源、写后读到新值、过期回源、后台任务失败可见且可重试、重复投递不重复执行。
 
-## 概念讲解
+## 回链原文（阶段 1 为主）
 
-### 缓存：先想清陈旧容忍度
+卡住时回看原文，不在本篇重复讲：
 
-缓存只适合「读多写少、算起来贵、短暂陈旧可接受」的数据：知识库索引、配置、热点查询结果。强一致数据（余额、库存扣减）不要靠缓存读。TTL 是最简单的失效策略：写入时定过期时间，到期自动回源。TTL 定多长取决于业务能容忍多旧：索引类分钟级无妨，价格类可能秒级都不行。示例的 `TtlCache` 用可注入时钟演示过期，测试不用真等——这是测时间相关逻辑的标准手法，项目里审批 TTL、限流窗口同理可测。
+- [后台任务：响应先走，杂活随后](../stage1/45-background-tasks.md)——`BackgroundTasks` 的框架接法；
+- [生命周期事件 lifespan](../stage2/21-lifespan.md)——后台任务的启停与排空放在哪；
+- [带 yield 的依赖](../stage1/33-dependencies-dependencies-with-yield.md)——请求级资源的获取与释放。
 
-cache-aside（旁路缓存）是最常用的读写模式：读时先查缓存、未命中回源数据库并回填；写时先写数据库、再删除缓存键（不是更新缓存——删比改简单，且避免并发写把旧值写回）。顺序反了（先删缓存再写库）会有竞态：删完、写库前另一个读请求把旧值又填回缓存。示例的 `get_or_load` + `invalidate` 就是这个形状，对应 Redis 的 `GET` / `SETEX` / `DEL`。
+## 代码示例（任务参考）
 
-### 签名失效：项目里的真实缓存
+以下代码块保留自原文配套示例/项目代码，动手时对照着改。
 
-`app/rag/service.py` 的 `RagService` 缓存构建好的 BM25 索引：每次查询先算语料签名（`app/rag/chunker.py` 的 `knowledge_corpus_signature()`，基于文件清单与元数据），签名没变就复用缓存索引，变了就重建。并发下多个请求同时发现签名变化时要避免重复构建与把旧索引缓存到新签名下，代码里用锁与双重检查处理。这类「内容寻址」失效比 TTL 更准：数据没变永不过期，数据一变立刻失效。限流（`app/core/rate_limit.py` 的 `RateLimitMiddleware`）是另一种进程内状态：滑动窗口计数，注释里明说单进程边界——多 worker 部署时每进程各算一份，限额实际翻倍，这正是升级 Redis 的典型触发点。
+配套示例 `app-lab/05-cache-tasks/main.py` 节选：
 
-### dict 什么时候不够：Redis 的位置
+```python
+class TtlCache:
+    """带过期时间的进程内缓存；clock 可注入，测试不用真等。"""
 
-进程内 dict 的边界：不跨进程共享（多 worker 各一份、失效互不知）、重启即失、容量与淘汰要自己管。出现以下任一需求就该上 Redis：多实例共享缓存/限流/会话、需要持久化或过期自动清理的大容量、分布式锁、发布订阅、把任务队列 broker 也放进来。Redis 的心智模型就是「带过期与数据结构的远程 dict」：`GET/SETEX/DEL` 对应示例三方法，另有 Hash/List/Set/ZSet 与原子操作。先用 dict 把语义写对，换 Redis 时业务代码只换存储实现——前提是缓存访问收在一层（如示例的 `TtlCache` 接口），而不是散落各处直接摸 dict。
+    def __init__(self, clock: Callable[[], float] = time.monotonic):
+        self._clock = clock
+        self._store: dict[str, tuple[float, object]] = {}
+        self.hits = self.misses = 0
 
-### 后台任务：受理与完成分离
+    def get(self, key: str):
+        item = self._store.get(key)
+        if item is None or item[0] <= self._clock():
+            self._store.pop(key, None)  # 过期即删，不返回陈旧值
+            self.misses += 1
+            return None
+        self.hits += 1
+        return item[1]
 
-发邮件、生成报表、调慢速第三方、写审计——这些不该堵在请求里。FastAPI 的 `BackgroundTasks`（阶段 1 第 45 节）在响应发出后于同进程执行，适合轻量、丢了可接受的活。示例的 `BackgroundWorker`（队列+工作线程）演示核心语义：提交即返回、顺序执行、单个任务失败记录下来且不拖垮后续任务。失败可见性是底线：后台失败若静默吞掉，等于数据悄悄丢了；至少记日志/指标，重要任务要能查状态（项目里 Agent 任务落库查状态就是这个思想，阶段 3 第 04 节）。
+    def set(self, key: str, value, ttl: float) -> None:
+        self._store[key] = (self._clock() + ttl, value)
 
-队列还解决速度解耦：`app/api/streaming.py` 的 `stream_with_disconnect()` 用 `asyncio.Queue` 连接事件生产者（Agent 循环）与消费者（SSE 发送），客户端断开时取消生产者，不做没人看的工。队列要有界意识：无界队列在生产快于消费时无限涨内存，生产系统要设上限与背压策略。
+    def invalidate(self, key: str) -> None:
+        self._store.pop(key, None)  # 写后失效：先写库，再删缓存
 
-升级到 Celery/ARQ 的信号：任务要跨进程/跨机执行、进程重启不能丢（持久化 broker）、需要重试退避与死信、定时/周期任务、任务量大到要独立扩缩。代价是多一套基础设施与运维；单机小应用先用进程内方案，把任务函数写成可重入、幂等（重复执行结果一致），将来迁移只是换投递方式。幂等在阶段 3 第 07 节细讲——后台任务与重试天然要求它。
 
-## 动手练习
+def get_or_load(cache: TtlCache, key: str, loader, ttl: float):
+    """cache-aside：先查缓存，未命中才回源并回填。"""
+    value = cache.get(key)
+    if value is None:
+        value = loader()
+        cache.set(key, value, ttl)
+    return value
+```
 
-1. 跑示例，把 TTL 改短并用假时钟验证过期回源；再模拟「写后忘删缓存」，看读到陈旧值的窗口有多大。
-2. 读 `RagService._load_index`，画出签名比对、加锁、双重检查的时序，想清去掉双重检查会出什么竞态。
-3. 给 `BackgroundWorker` 加重试：失败任务最多重试 2 次并记录尝试次数；想清哪些失败不该重试。
-4. 列一张表：项目里现有进程内状态（索引缓存、限流计数、审批、幂等声明）各属于哪类，哪些已落库、哪些多 worker 时会出问题。
+配套示例 `app-lab/05-cache-tasks/main.py` 节选：
+
+```python
+class BackgroundWorker:
+    """队列 + 单工作线程：请求先返回，慢活在后台做；失败记录不崩溃。"""
+
+    def __init__(self) -> None:
+        self._queue: queue.Queue = queue.Queue()
+        self.done: list[str] = []
+        self.failed: list[str] = []
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def submit(self, name: str, job: Callable[[], None]) -> None:
+        self._queue.put((name, job))
+
+    def _run(self) -> None:
+        while True:
+            item = self._queue.get()
+            if item is None:
+                return
+            name, job = item
+            try:
+                job()
+                self.done.append(name)
+            except Exception:
+                self.failed.append(name)  # 后台失败要可见，不能静默吞
+            finally:
+                self._queue.task_done()
+
+    def join(self) -> None:
+        self._queue.join()
+        self._queue.put(None)
+        self._thread.join(timeout=2)
+```
+
+项目代码 `app/api/streaming.py` 节选：
+
+```python
+    producer = asyncio.create_task(produce())
+    try:
+        while True:
+            if await request.is_disconnected():
+                producer.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await producer
+                log_event(
+                    logger,
+                    logging.INFO,
+                    "agent.stream.disconnected",
+                    request_id=request_id,
+                )
+                return
+
+            try:
+                event = await asyncio.wait_for(
+                    queue.get(),
+                    timeout=poll_interval,
+                )
+            except TimeoutError:
+                continue
+            if event is None:
+                return
+            yield format_sse(event)
+    finally:
+        if not producer.done():
+            producer.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await producer
+```
+
+## 验收标准
+
+- [ ] 所选接口缓存上线：命中/未命中可观察，写后读到新值，过期自动回源，均有测试；
+- [ ] 缓存键含用户/租户等全部结果维度，容量有界，TTL 与陈旧容忍度写明理由；
+- [ ] 一处慢活移出请求路径：接口快速受理、状态可查、失败可见、重试有限、重复投递幂等；
+- [ ] 进程内状态盘点表完成，多 worker 边界与升级触发条件写进部署说明；
+- [ ] 新增测试全绿；参考示例断言全过。
 
 ## 常见坑
 
@@ -66,12 +159,3 @@ cache-aside（旁路缓存）是最常用的读写模式：读时先查缓存、
 - 后台任务失败静默：发出去就不管，丢了没人知道；记录、指标、可查状态。
 - 后台任务不幂等：重试或重复投递造成重复副作用。
 - 多 worker 还用进程内限流/缓存且不自知：限额翻倍、失效不一致；要么单进程部署，要么上 Redis 并写明边界。
-
-## 验收
-
-- [ ] 能为一个场景选定缓存策略（TTL/签名失效/不缓存）并说明陈旧容忍度；
-- [ ] cache-aside 读写顺序正确，能演示写后失效与过期回源；
-- [ ] 能说清 dict 与 Redis 的边界及升级触发条件；
-- [ ] 后台任务失败可见、单任务失败不拖垮队列、任务函数幂等；
-- [ ] 能指出项目三处进程内状态及其多进程边界；
-- [ ] 示例断言全过。

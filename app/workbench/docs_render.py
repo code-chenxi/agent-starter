@@ -498,8 +498,6 @@ _SEGMENT_SLUGS = {
     "09-Pydantic数据校验详解": "09-pydantic-validation",
     "10-FastAPI官方教程练习截图": "10-fastapi-tutorial-screenshots",
     "99-FastAPI与uv日常命令速查": "99-fastapi-uv-cheatsheet",
-    "02-AI应用开发路线评审与12周适配版": "02-ai-app-roadmap-review",
-    "04-12周执行版评审与第1周清单": "04-12-week-plan-review-week1",
 }
 
 
@@ -1754,8 +1752,8 @@ _CHROME_STRINGS = {
         "runAll": "运行全部", "codeCells": "{a} 个 cell",
         "stage0": "阶段 0 Python 学习", "stage1": "教程-用户指南",
         "stage2": "高级用户指南", "stage3": "部署",
-        "stageHowto": "如何操作 - 诀窍", "stageApp": "阶段 2 应用开发",
-        "stageAgent": "阶段 3 Agent 开发", "stageMisc": "附录 · 杂项",
+        "stageHowto": "如何操作 - 诀窍", "stageApp": "阶段 2 项目实战",
+        "stageAgent": "阶段 3 Agent 开发", "stageFrontend": "阶段 4 前端开发", "stageMisc": "配套知识",
         "stage4": "配套知识",
     },
     "en": {
@@ -1787,7 +1785,7 @@ _CHROME_STRINGS = {
         "runAll": "Run all", "codeCells": "{a} cells",
         "stage0": "Stage 0 · Python", "stage1": "Tutorial - User Guide",
         "stage2": "Advanced User Guide", "stage3": "Deployment",
-        "stageHowto": "How-To Recipes", "stageApp": "Stage 2 · App Development",
+        "stageHowto": "How-To Recipes", "stageApp": "Stage 2 · Project Practice",
         "stageAgent": "Stage 3 · Agent Development",
         "stageMisc": "Appendix · Misc",
         "stage4": "Companion topics",
@@ -2112,7 +2110,7 @@ background:none}
    on the same surface-2 background as a hovered summary. */
 .side-nav a.nav-title:hover{color:var(--accent);
 background:var(--surface-2);text-decoration:none}
-/* Every left-nav title (stage groups, 部署/配套知识/周记/参考资料/
+/* Every left-nav title (stage groups, 部署/配套知识/参考资料/
    其他文档, nested groups, standalone FastAPI CLI etc.) uses the
    exact stage-title font; do not rely on summary/a inheritance. */
 .side-nav summary,.side-nav summary a,.side-nav a.nav-title{
@@ -2864,6 +2862,11 @@ article td:last-child{min-width:200px}
 min-height:40px}
 .pager a{padding:12px 14px;overflow-wrap:anywhere}
 .side-nav{padding-bottom:calc(32px + env(safe-area-inset-bottom))}}
+
+/* Gradient arrow cursor (user request). */
+body{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233b82f6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.4%22%20d%3D%22M5%203l14%208-6.2%201.6L16%2019l-2.8%201.4-3.1-6.2L5%2018z%22%2F%3E%3C%2Fsvg%3E") 5 3,auto}
+a,button,summary,label,[role="button"],input[type="checkbox"]{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233b82f6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.4%22%20d%3D%22M5%203l14%208-6.2%201.6L16%2019l-2.8%201.4-3.1-6.2L5%2018z%22%2F%3E%3C%2Fsvg%3E") 5 3,pointer}
+input,textarea,[contenteditable],pre,code{cursor:text}
 """
 
 _DOC_JS = """
@@ -3719,17 +3722,18 @@ def _build_nav_tree(
         2: "高级用户指南",
         3: "部署",
         "howto": "如何操作 - 诀窍",
-        "app": "阶段 2 应用开发",
+        "app": "阶段 2 项目实战",
         "agent": "阶段 3 Agent 开发",
+        "frontend": "阶段 4 前端开发",
         4: "配套知识",
-        "misc": "附录 · 杂项",
+        "misc": "配套知识",
     }
     fastapi_nodes: list[_NavNode] = []
     for stage, name in stage_names.items():
         # Everything FastAPI (guides, CLI/editor/AI, deployment,
         # how-to recipes) sits under one "阶段 1 FastAPI 学习" parent;
         # stage 0, 阶段 2/3, 配套知识 and 附录 stay outside it.  The
-        # parent node is inserted just before 阶段 2 应用开发, once
+        # parent node is inserted just before 阶段 2 项目实战, once
         # every FastAPI child has been collected.
         target = fastapi_nodes if stage in (1, 2, 3, "howto") else tree
         if stage == "app" and fastapi_nodes:
@@ -3752,7 +3756,7 @@ def _build_nav_tree(
         # 36-38 are pulled out as their own clickable top-level
         # titles right after the stage 2 group: FastAPI CLI,
         # 编辑器支持, 使用 AI 开发.  "配套知识" links to its README.
-        overview = {0: "README.md", 1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md", "howto": "00-index.md", "app": "README.md", "agent": "README.md", 4: "README.md", "misc": "README.md"}.get(stage)
+        overview = {0: "README.md", 1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md", "howto": "00-index.md", "app": "README.md", "agent": "README.md", "frontend": "README.md", 4: "README.md", "misc": "README.md"}.get(stage)
         standalone = [
             ("36-fastapi-cli.md", "FastAPI CLI"),
             ("37-editor-support.md", "编辑器支持"),
@@ -3767,8 +3771,9 @@ def _build_nav_tree(
             # child there.  阶段 1 的学习计划单独成项（见下，排在
             # FastAPI 特性上面），教程组内不再重复；阶段 1 父标题
             # 也链同一页，允许该页在导航出现两次。
+            # 高级用户指南不设学习计划：阶段 1 学习计划统一覆盖。
             children = [] if stage in (
-                0, 1, 4, "app", "agent", "misc"
+                0, 1, 2, 4, "app", "agent", "frontend", "misc"
             ) else [
                 leaf(base + "README.md", "学习计划")
             ]
@@ -3805,12 +3810,23 @@ def _build_nav_tree(
                         target.append(node)
             if overview_path is not None and stage != "howto":
                 included.add(overview_rel)
-                target.append(_NavNode(
-                    name,
-                    doc_page_relpath(overview_rel),
-                    children=[c for c in children if c],
-                    title=titles[overview_path],
-                ))
+                if stage == "misc":
+                    # 杂项并入配套知识一组，不再单独成组。
+                    companion = next(
+                        n for n in tree if n.label == "配套知识")
+                    companion.children.extend(
+                        c for c in children if c)
+                else:
+                    target.append(_NavNode(
+                        name,
+                        doc_page_relpath(overview_rel),
+                        children=[c for c in children if c],
+                        title=titles[overview_path],
+                    ))
+            elif stage == "misc":
+                companion = next(
+                    n for n in tree if n.label == "配套知识")
+                companion.children.extend(c for c in children if c)
             else:
                 target.append(group(name, children))
             for filename, label in standalone:
@@ -3828,15 +3844,6 @@ def _build_nav_tree(
         children = [leaf(base + "README.md", "学习计划")]
         children += leaves(base)
         target.append(group(name, children))
-    tree.append(
-        group(
-            "周记",
-            [
-                group("第 1 周笔记", leaves("docs/learning/weeks/week1/")),
-                group("每周任务", leaves("docs/weekly/")),
-            ],
-        )
-    )
     reference = [leaf("docs/learning/reference/windows-fastapi-setup/README.md")]
     reference += leaves("docs/learning/reference/windows-fastapi-setup/")
     reference.append(
@@ -3846,16 +3853,15 @@ def _build_nav_tree(
         leaf("docs/learning/reference/fastapi-official-guides/README.md")
     )
     tree.append(group("参考资料", reference))
-    # Kept in the repo (workflow rules / RAG corpus / index) but
-    # out of the learning nav per user cleanup 2026-12-31.
-    nav_excluded = {
-        "docs/WORKFLOW.md",
-        "docs/README.md",
-        "docs/knowledge/quickstart.md",
-    }
+    # 其他文档只留 ADR / Architecture / Five-Minute Demo
+    # (user cleanup 2026-12-31); workflow rules, the docs index
+    # and the RAG corpus stay in the repo but out of the nav.
     rest = [
         leaf(rel) for rel in sorted(by_rel)
-        if rel not in included and rel not in nav_excluded
+        if rel not in included and (
+            rel.startswith("docs/adr/")
+            or rel in {"docs/architecture.md", "docs/demo.md"}
+        )
     ]
     tree.append(group("其他文档", rest))
     return [node for node in tree if node.children or node.page]
@@ -4038,6 +4044,7 @@ def _page_html(
 </div>
 <script>{js}</script>
 <script src="{up}search.js" data-root="{up}" defer></script>
+<script src="{up}context-menu.js" data-root="{up}" defer></script>
 {mermaid_script}
 </body>
 </html>
