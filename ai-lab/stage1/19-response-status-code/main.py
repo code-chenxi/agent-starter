@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/19-response-status-code/main.py
-"""阶段1-19 响应状态码：在装饰器里声明这个接口成功时返回几号状态码。
+"""阶段 1-19 响应状态码：在装饰器里声明这个接口成功时返回几号状态码。
 
 运行（在 ai-lab 目录下）：uv run fastapi dev stage1/19-response-status-code/main.py
 """

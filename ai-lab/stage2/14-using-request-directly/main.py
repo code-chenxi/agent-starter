@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/14-using-request-directly/main.py
-"""阶段2 / 14-using-request-directly：直接使用 Request 对象。
+"""阶段 2 / 14-using-request-directly：直接使用 Request 对象。
 
 把参数类型声明为 Request，FastAPI 就把原始请求对象递进来，
 可以拿客户端地址等没法用普通参数声明的信息。

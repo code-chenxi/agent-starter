@@ -1,5 +1,5 @@
 # 运行：python weekly-lab/week02/main.py
-"""阶段2 / 第 2 周：真实模型 API 与结构化输出。
+"""阶段 2 / 第 2 周：真实模型 API 与结构化输出。
 
 对应周记：docs/weekly/WEEK2.md
 要点：模型输出先过结构校验再使用，缺字段直接报错而不是 500。

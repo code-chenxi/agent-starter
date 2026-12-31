@@ -2,7 +2,7 @@
 
 假设完全不懂 FastAPI，从头列全。查证以官方网页 https://fastapi.tiangolo.com 为准；仓库内 `reference/fastapi-official-guides/` 只是离线备份，不作依据。标记：⭐ 必学 / ✅ 已学过 / 其余按需。
 
-## 阶段0 Python 学习
+## 阶段 0 Python 学习
 
 按 Python 官方教程 3.15 中文版 16 章学（https://docs.python.org/zh-cn/3.15/tutorial/）。
 
@@ -23,11 +23,12 @@
 - [ ] 15-floatingpoint 15. 浮点算术：问题和限制
 - [ ] 16-appendix 16. 附录
 
-## 阶段1 FastAPI 学习
+## 阶段 1 FastAPI 学习
 
 ### Python 类型提示简介与并发
 
 
+- [ ] 00-features FastAPI 特性（https://fastapi.tiangolo.com/features/）
 - [ ] 00-python-types Python 类型提示简介 ⭐（https://fastapi.tiangolo.com/python-types/）
 - [ ] 00-async 并发 async / await ⭐（https://fastapi.tiangolo.com/async/）
 ### 教程-用户指南
@@ -149,7 +150,7 @@
 - [ ] 06-separate-openapi-schemas 输入输出分别生成 Schema（https://fastapi.tiangolo.com/how-to/separate-openapi-schemas/）
 - [ ] 07-custom-docs-ui-assets 自托管自定义文档 UI 静态资源（https://fastapi.tiangolo.com/how-to/custom-docs-ui-assets/）
 
-## 阶段2 12 周项目学习
+## 阶段 2 12 周项目学习
 
 - [ ] week01 第 1 周：修复 starter，建立 pytest 基础
 - [ ] week02 第 2 周：真实模型 API 与结构化输出
@@ -164,7 +165,7 @@
 - [ ] week11 第 11 周：Docker 部署
 - [ ] week12 第 12 周：项目收尾与发布
 
-## 阶段3 杂项
+## 阶段 3 杂项
 
 官方教程未覆盖、学 FastAPI 用得上的主题。
 

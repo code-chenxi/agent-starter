@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/18-behind-a-proxy/main.py
-"""阶段2 / 18-behind-a-proxy：反向代理之后。
+"""阶段 2 / 18-behind-a-proxy：反向代理之后。
 
 应用前面挡着 Traefik/Nginx 这类代理时要处理两件事：
 1. 转发头：代理用 X-Forwarded-For/Proto/Host 告诉服务器原始请求长什么样，

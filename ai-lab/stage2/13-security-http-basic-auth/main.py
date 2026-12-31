@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/13-security-http-basic-auth/main.py
-"""阶段2 / 13-security-http-basic-auth：HTTP 基本认证。
+"""阶段 2 / 13-security-http-basic-auth：HTTP 基本认证。
 
 浏览器把用户名密码放进 Authorization 头随请求发来；
 没带凭证或凭证不对就回 401，并用 WWW-Authenticate: Basic

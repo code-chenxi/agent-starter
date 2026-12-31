@@ -1,5 +1,5 @@
 # 运行：python misc-lab/06-rest/main.py
-# 阶段3 杂项 · 18：REST 接口设计概念（清单 0.13）——路由表演示
+# 阶段 3 杂项 · 18：REST 接口设计概念（清单 0.13）——路由表演示
 routes = [
     ("GET", "/users", "用户列表"),
     ("GET", "/users/{id}", "单个用户"),

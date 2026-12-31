@@ -1,4 +1,4 @@
-# 阶段0 Python 学习 · 07：7. 输入与输出
+# 阶段 0 Python 学习 · 07：7. 输入与输出
 
 > 参考：[Python 官方教程 3.15 中文版 · 7. 输入与输出](https://docs.python.org/zh-cn/3.15/tutorial/inputoutput.html)，Python Software Foundation（PSF 许可）出品，下文为官方正文原文。配套代码：`python-lab/07-inputoutput/main.py`。
 
@@ -47,26 +47,26 @@
 示例如下：
 
 ```python
->>> s = 'Hello, world.'
->>> str(s)
-'Hello, world.'
->>> repr(s)
-"'Hello, world.'"
->>> str(1/7)
-'0.14285714285714285'
->>> x = 10 * 3.25
->>> y = 200 * 200
->>> s = 'The value of x is ' + repr(x) + ', and y is ' + repr(y) + '...'
->>> print(s)
-The value of x is 32.5, and y is 40000...
->>> # 字符串的 repr() 会添加引号和反斜杠：
->>> hello = 'hello, world\n'
->>> hellos = repr(hello)
->>> print(hellos)
-'hello, world\n'
->>> # repr() 的参数可以是任何 Python 对象：
->>> repr((x, y, ('spam', 'eggs')))
-"(32.5, 40000, ('spam', 'eggs'))"
+s = 'Hello, world.'
+str(s)
+# 输出: 'Hello, world.'
+repr(s)
+# 输出: "'Hello, world.'"
+str(1/7)
+# 输出: '0.14285714285714285'
+x = 10 * 3.25
+y = 200 * 200
+s = 'The value of x is ' + repr(x) + ', and y is ' + repr(y) + '...'
+print(s)
+# 输出: The value of x is 32.5, and y is 40000...
+# 字符串的 repr() 会添加引号和反斜杠：
+hello = 'hello, world\n'
+hellos = repr(hello)
+print(hellos)
+# 输出: 'hello, world\n'
+# repr() 的参数可以是任何 Python 对象：
+repr((x, y, ('spam', 'eggs')))
+# 输出: "(32.5, 40000, ('spam', 'eggs'))"
 ```
 
 [`string`](https://docs.python.org/zh-cn/3.15/library/string.html#module-string) 模块通过 [`string.Template`](https://docs.python.org/zh-cn/3.15/library/string.html#string.Template) 提供了一种基于正则表达式的简单模板方法支持。这种方式为字符串中的值替换提供了另一种途径：使用类似 `$x` 的占位符，并将其替换为字典中的对应值。该语法使用简便，但在格式控制方面提供的功能较为有限。
@@ -78,41 +78,41 @@ The value of x is 32.5, and y is 40000...
 格式说明符是可选的，写在表达式后面，可以更好地控制格式化值的方式。下例将 pi 舍入到小数点后三位：
 
 ```python
->>> import math
->>> print(f'The value of pi is approximately {math.pi:.3f}.')
-The value of pi is approximately 3.142.
+import math
+print(f'The value of pi is approximately {math.pi:.3f}.')
+# 输出: The value of pi is approximately 3.142.
 ```
 
 在 `':'` 后传递整数，为该字段设置最小字符宽度，常用于列对齐：
 
 ```python
->>> table = {'Sjoerd': 4127, 'Jack': 4098, 'Dcab': 7678}
->>> for name, phone in table.items():
-...     print(f'{name:10} ==> {phone:10d}')
-...
-Sjoerd     ==>       4127
-Jack       ==>       4098
-Dcab       ==>       7678
+table = {'Sjoerd': 4127, 'Jack': 4098, 'Dcab': 7678}
+for name, phone in table.items():
+    print(f'{name:10} ==> {phone:10d}')
+
+# 输出: Sjoerd     ==>       4127
+# 输出: Jack       ==>       4098
+# 输出: Dcab       ==>       7678
 ```
 
 还有一些修饰符可以在格式化前转换值。 `'!a'` 应用 [`ascii()`](https://docs.python.org/zh-cn/3.15/library/functions.html#ascii) ，`'!s'` 应用 [`str()`](https://docs.python.org/zh-cn/3.15/library/functions.html#func-str)，`'!r'` 应用 [`repr()`](https://docs.python.org/zh-cn/3.15/library/functions.html#repr):
 
 ```python
->>> animals = 'eels'
->>> print(f'My hovercraft is full of {animals}.')
-My hovercraft is full of eels.
->>> print(f'My hovercraft is full of {animals!r}.')
-My hovercraft is full of 'eels'.
+animals = 'eels'
+print(f'My hovercraft is full of {animals}.')
+# 输出: My hovercraft is full of eels.
+print(f'My hovercraft is full of {animals!r}.')
+# 输出: My hovercraft is full of 'eels'.
 ```
 
 `=` 说明符可被用于将一个表达式扩展为表达式文本、等号再加表达式求值结果的形式。
 
 ```python
->>> bugs = 'roaches'
->>> count = 13
->>> area = 'living room'
->>> print(f'Debugging {bugs=} {count=} {area=}')
-Debugging bugs='roaches' count=13 area='living room'
+bugs = 'roaches'
+count = 13
+area = 'living room'
+print(f'Debugging {bugs=} {count=} {area=}')
+# 输出: Debugging bugs='roaches' count=13 area='living room'
 ```
 
 请参阅 [自说明型表达式](https://docs.python.org/zh-cn/3.15/reference/lexical_analysis.html#self-documenting-expressions) 以了解 `=` 说明符的更多信息。 有关这些格式说明的详情，请查看针对 [格式规格迷你语言](https://docs.python.org/zh-cn/3.15/library/string.html#format-specification-mini-language) 的参考指南。
@@ -122,77 +122,77 @@ Debugging bugs='roaches' count=13 area='living room'
 [`str.format()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#str.format) 方法的基本用法如下所示：
 
 ```python
->>> print('We are the {} who say "{}!"'.format('knights', 'Ni'))
-We are the knights who say "Ni!"
+print('We are the {} who say "{}!"'.format('knights', 'Ni'))
+# 输出: We are the knights who say "Ni!"
 ```
 
 花括号及之内的字符（称为格式字段）被替换为传递给 [`str.format()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#str.format) 方法的对象。花括号中的数字表示传递给 `str.format()` 方法的对象所在的位置。
 
 ```python
->>> print('{0} and {1}'.format('spam', 'eggs'))
-spam and eggs
->>> print('{1} and {0}'.format('spam', 'eggs'))
-eggs and spam
+print('{0} and {1}'.format('spam', 'eggs'))
+# 输出: spam and eggs
+print('{1} and {0}'.format('spam', 'eggs'))
+# 输出: eggs and spam
 ```
 
 [`str.format()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#str.format) 方法中使用关键字参数名引用值。
 
 ```python
->>> print('This {food} is {adjective}.'.format(
-...       food='spam', adjective='absolutely horrible'))
-This spam is absolutely horrible.
+print('This {food} is {adjective}.'.format(
+      food='spam', adjective='absolutely horrible'))
+# 输出: This spam is absolutely horrible.
 ```
 
 位置参数和关键字参数可以任意组合：
 
 ```python
->>> print('The story of {0}, {1}, and {other}.'.format('Bill', 'Manfred',
-...                                                    other='Georg'))
-The story of Bill, Manfred, and Georg.
+print('The story of {0}, {1}, and {other}.'.format('Bill', 'Manfred',
+                                                   other='Georg'))
+# 输出: The story of Bill, Manfred, and Georg.
 ```
 
 如果不想分拆较长的格式字符串，最好按名称引用变量进行格式化，不要按位置。这项操作可以通过传递字典，并用方括号 `'[]'` 访问键来完成。
 
 ```python
->>> table = {'Sjoerd': 4127, 'Jack': 4098, 'Dcab': 8637678}
->>> print('Jack: {0[Jack]:d}; Sjoerd: {0[Sjoerd]:d}; '
-...       'Dcab: {0[Dcab]:d}'.format(table))
-Jack: 4098; Sjoerd: 4127; Dcab: 8637678
+table = {'Sjoerd': 4127, 'Jack': 4098, 'Dcab': 8637678}
+print('Jack: {0[Jack]:d}; Sjoerd: {0[Sjoerd]:d}; '
+      'Dcab: {0[Dcab]:d}'.format(table))
+# 输出: Jack: 4098; Sjoerd: 4127; Dcab: 8637678
 ```
 
 这也可以通过将 `table` 字典作为采用 `**` 标记的关键字参数传入来实现。
 
 ```python
->>> table = {'Sjoerd': 4127, 'Jack': 4098, 'Dcab': 8637678}
->>> print('Jack: {Jack:d}; Sjoerd: {Sjoerd:d}; Dcab: {Dcab:d}'.format(**table))
-Jack: 4098; Sjoerd: 4127; Dcab: 8637678
+table = {'Sjoerd': 4127, 'Jack': 4098, 'Dcab': 8637678}
+print('Jack: {Jack:d}; Sjoerd: {Sjoerd:d}; Dcab: {Dcab:d}'.format(**table))
+# 输出: Jack: 4098; Sjoerd: 4127; Dcab: 8637678
 ```
 
 与内置函数 [`vars()`](https://docs.python.org/zh-cn/3.15/library/functions.html#vars) 一同使用时这种方式非常实用，它将返回一个包含所有局部变量的字典:
 
 ```python
->>> table = {k: str(v) for k, v in vars().items()}
->>> message = " ".join([f'{k}: ' + '{' + k +'};' for k in table.keys()])
->>> print(message.format(**table))
-__name__: __main__; __doc__: None; __package__: None; __loader__: ...
+table = {k: str(v) for k, v in vars().items()}
+message = " ".join([f'{k}: ' + '{' + k +'};' for k in table.keys()])
+print(message.format(**table))
+# 输出: __name__: __main__; __doc__: None; __package__: None; __loader__: ...
 ```
 
 举个例子，以下几行代码将产生一组整齐的数据列，包含给定的整数及其平方与立方:
 
 ```python
->>> for x in range(1, 11):
-...     print('{0:2d} {1:3d} {2:4d}'.format(x, x*x, x*x*x))
-...
- 1   1    1
- 2   4    8
- 3   9   27
- 4  16   64
- 5  25  125
- 6  36  216
- 7  49  343
- 8  64  512
- 9  81  729
-10 100 1000
+for x in range(1, 11):
+    print('{0:2d} {1:3d} {2:4d}'.format(x, x*x, x*x*x))
+
+# 输出:  1   1    1
+# 输出:  2   4    8
+# 输出:  3   9   27
+# 输出:  4  16   64
+# 输出:  5  25  125
+# 输出:  6  36  216
+# 输出:  7  49  343
+# 输出:  8  64  512
+# 输出:  9  81  729
+# 输出: 10 100 1000
 ```
 
 [`str.format()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#str.format) 进行字符串格式化的完整概述详见 [格式字符串语法](https://docs.python.org/zh-cn/3.15/library/string.html#format-string-syntax) 。
@@ -202,21 +202,21 @@ __name__: __main__; __doc__: None; __package__: None; __loader__: ...
 下面是使用手动格式化方式实现的同一个平方和立方的表：
 
 ```python
->>> for x in range(1, 11):
-...     print(repr(x).rjust(2), repr(x*x).rjust(3), end=' ')
-...     # 请注意上一行中 'end' 的使用
-...     print(repr(x*x*x).rjust(4))
-...
- 1   1    1
- 2   4    8
- 3   9   27
- 4  16   64
- 5  25  125
- 6  36  216
- 7  49  343
- 8  64  512
- 9  81  729
-10 100 1000
+for x in range(1, 11):
+    print(repr(x).rjust(2), repr(x*x).rjust(3), end=' ')
+    # 请注意上一行中 'end' 的使用
+    print(repr(x*x*x).rjust(4))
+
+# 输出:  1   1    1
+# 输出:  2   4    8
+# 输出:  3   9   27
+# 输出:  4  16   64
+# 输出:  5  25  125
+# 输出:  6  36  216
+# 输出:  7  49  343
+# 输出:  8  64  512
+# 输出:  9  81  729
+# 输出: 10 100 1000
 ```
 
 （注意，每列之间的空格是通过使用 [`print()`](https://docs.python.org/zh-cn/3.15/library/functions.html#print) 添加的：它总在其参数间添加空格。）
@@ -226,12 +226,12 @@ __name__: __main__; __doc__: None; __package__: None; __loader__: ...
 另一种方法是 [`str.zfill()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#str.zfill) ，该方法在数字字符串左边填充零，且能识别正负号：
 
 ```python
->>> '12'.zfill(5)
-'00012'
->>> '-3.14'.zfill(7)
-'-003.14'
->>> '3.14159265359'.zfill(5)
-'3.14159265359'
+'12'.zfill(5)
+# 输出: '00012'
+'-3.14'.zfill(7)
+# 输出: '-003.14'
+'3.14159265359'.zfill(5)
+# 输出: '3.14159265359'
 ```
 
 ### 7.1.4. 旧式字符串格式化方法
@@ -239,9 +239,9 @@ __name__: __main__; __doc__: None; __package__: None; __loader__: ...
 % 运算符 (求余) 也可被用于字符串格式化。 给定 `format % values` (其中 *format* 是一个字符串)，则 *format* 中的 `%` 转换占位符将以 *values* 中的零个或多个元素来替换。 此操作通常称为字符串插值。 例如:
 
 ```python
->>> import math
->>> print('The value of pi is approximately %5.3f.' % math.pi)
-The value of pi is approximately 3.142.
+import math
+print('The value of pi is approximately %5.3f.' % math.pi)
+# 输出: The value of pi is approximately 3.142.
 ```
 
 [printf 风格的字符串格式化](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#printf-style-string-formatting) 小节介绍更多相关内容。
@@ -251,7 +251,7 @@ The value of pi is approximately 3.142.
 [`open()`](https://docs.python.org/zh-cn/3.15/library/functions.html#open) 返回一个 [file object](https://docs.python.org/zh-cn/3.15/glossary.html#term-file-object)，最常见的用法是传入两个位置参数: `open(filename, mode)`
 
 ```python
->>> f = open('workfile', 'w')
+f = open('workfile', 'w')
 ```
 
 第一个实参是文件名字符串。第二个实参是包含描述文件使用方式字符的字符串。*mode* 的值包括 `'r'` ，表示文件只能读取；`'w'` 表示只能写入（现有同名文件会被覆盖）；`'a'` 表示打开文件并追加内容，任何写入的数据会自动添加到文件末尾。`'r+'` 表示打开文件进行读写。*mode* 实参是可选的，省略时的默认值为 `'r'`。
@@ -263,11 +263,11 @@ The value of pi is approximately 3.142.
 在处理文件对象时，最好使用 [`with`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#with) 关键字。优点是，子句体结束后，文件会正确关闭，即便触发异常也可以。而且，使用 `with` 相比等效的 [`try`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#try)-[`finally`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#finally) 代码块要简短得多：
 
 ```python
->>> with open('workfile') as f:
-...     read_data = f.read()
->>> # 我们可以检测文件是否已被自动关闭。
->>> f.closed
-True
+with open('workfile') as f:
+    read_data = f.read()
+# 我们可以检测文件是否已被自动关闭。
+f.closed
+# 输出: True
 ```
 
 如果没有使用 [`with`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#with) 关键字，则应调用 `f.close()` 关闭文件，即可释放文件占用的系统资源。
@@ -277,11 +277,11 @@ True
 通过 [`with`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#with) 语句，或调用 `f.close()` 关闭文件对象后，再次使用该文件对象将会失败。
 
 ```python
->>> f.close()
->>> f.read()
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-ValueError: I/O operation on closed file.
+f.close()
+f.read()
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出: ValueError: I/O operation on closed file.
 ```
 
 ### 7.2.1. 文件对象的方法
@@ -291,31 +291,31 @@ ValueError: I/O operation on closed file.
 `f.read(size)` 可用于读取文件内容，它会读取一些数据，并返回字符串（文本模式），或字节串对象（在二进制模式下）。 *size* 是可选的数值参数。省略 *size* 或 *size* 为负数时，读取并返回整个文件的内容；文件大小是内存的两倍时，会出现问题。*size* 取其他值时，读取并返回最多 *size* 个字符（文本模式）或 *size* 个字节（二进制模式）。如已到达文件末尾，`f.read()` 返回空字符串 (`''`)。
 
 ```python
->>> f.read()
-'This is the entire file.\n'
->>> f.read()
-''
+f.read()
+# 输出: 'This is the entire file.\n'
+f.read()
+# 输出: ''
 ```
 
 `f.readline()` 从文件中读取单行数据；字符串末尾保留换行符 (`\n`)，只有在文件不以换行符结尾时，文件的最后一行才会省略换行符。 这种方式让返回值清晰明确；只要 `f.readline()` 返回空字符串，就表示已经到达了文件末尾，空行使用 `'\n'` 表示，该字符串只包含一个换行符。
 
 ```python
->>> f.readline()
-'This is the first line of the file.\n'
->>> f.readline()
-'Second line of the file\n'
->>> f.readline()
-''
+f.readline()
+# 输出: 'This is the first line of the file.\n'
+f.readline()
+# 输出: 'Second line of the file\n'
+f.readline()
+# 输出: ''
 ```
 
 从文件中读取多行时，可以用循环遍历整个文件对象。这种操作能高效利用内存，快速，且代码简单：
 
 ```python
->>> for line in f:
-...     print(line, end='')
-...
-This is the first line of the file.
-Second line of the file
+for line in f:
+    print(line, end='')
+
+# 输出: This is the first line of the file.
+# 输出: Second line of the file
 ```
 
 如需以列表形式读取文件中的所有行，可以用 `list(f)` 或 `f.readlines()`。
@@ -323,17 +323,17 @@ Second line of the file
 `f.write(string)` 把 *string* 的内容写入文件，并返回写入的字符数。
 
 ```python
->>> f.write('This is a test\n')
-15
+f.write('This is a test\n')
+# 输出: 15
 ```
 
 写入其他类型的对象前，要先把它们转化为字符串（文本模式）或字节对象（二进制模式）：
 
 ```python
->>> value = ('the answer', 42)
->>> s = str(value)  # 将元组转换为字符串
->>> f.write(s)
-18
+value = ('the answer', 42)
+s = str(value)  # 将元组转换为字符串
+f.write(s)
+# 输出: 18
 ```
 
 `f.tell()` 返回整数，给出文件对象在文件中的当前位置，表示为二进制模式下时从文件开始的字节数，以及文本模式下的意义不明的数字。
@@ -341,17 +341,17 @@ Second line of the file
 `f.seek(offset, whence)` 可以改变文件对象的位置。通过向参考点添加 *offset* 计算位置；参考点由 *whence* 参数指定。 *whence* 值为 0 时，表示从文件开头计算，1 表示使用当前文件位置，2 表示使用文件末尾作为参考点。省略 *whence* 时，其默认值为 0，即使用文件开头作为参考点。
 
 ```python
->>> f = open('workfile', 'rb+')
->>> f.write(b'0123456789abcdef')
-16
->>> f.seek(5)      # 定位到文件中的第 6 个字节
-5
->>> f.read(1)
-b'5'
->>> f.seek(-3, 2)  # 定位到倒数第 3 个字节
-13
->>> f.read(1)
-b'd'
+f = open('workfile', 'rb+')
+f.write(b'0123456789abcdef')
+# 输出: 16
+f.seek(5)      # 定位到文件中的第 6 个字节
+# 输出: 5
+f.read(1)
+# 输出: b'5'
+f.seek(-3, 2)  # 定位到倒数第 3 个字节
+# 输出: 13
+f.read(1)
+# 输出: b'd'
 ```
 
 在文本文件（模式字符串未使用 `b` 时打开的文件）中，只允许相对于文件开头搜索（使用 `seek(0, 2)` 搜索到文件末尾是个例外），唯一有效的 *offset* 值是能从 `f.tell()` 中返回的，或 0。其他 *offset* 值都会产生未定义的行为。
@@ -369,10 +369,10 @@ Python 允许你使用流行的数据交换格式 [JSON (JavaScript Object Notat
 只需一行简单的代码即可查看某个对象的 JSON 字符串表现形式：
 
 ```python
->>> import json
->>> x = [1, 'simple', 'list']
->>> json.dumps(x)
-'[1, "simple", "list"]'
+import json
+x = [1, 'simple', 'list']
+json.dumps(x)
+# 输出: '[1, "simple", "list"]'
 ```
 
 [`dumps()`](https://docs.python.org/zh-cn/3.15/library/json.html#json.dumps) 函数还有一个变体， [`dump()`](https://docs.python.org/zh-cn/3.15/library/json.html#json.dump) ，它只将对象序列化为 [text file](https://docs.python.org/zh-cn/3.15/glossary.html#term-text-file) 。因此，如果 `f` 是 text file 对象，可以这样做：

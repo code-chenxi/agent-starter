@@ -14,6 +14,23 @@
 - 能理解任务状态机（`pending`、`running`、`completed`、`failed`）与终态不可变；
 - 能把存储故障映射成稳定的 HTTP 503 错误，而不是把底层异常原样抛给调用方。
 
+## 这周学什么
+
+路线图第 5 周的学习内容是 SQLite 基础、表/主键/外键、CRUD、事务、会话与消息的数据关系、数据库访问层与业务逻辑分离、数据库 Session 生命周期。落到本项目就是下面这张清单，建议按顺序学，不要一上来就读 `repository.py` 的全部实现——它后来又长出了审批、幂等、保留策略等后续周次的逻辑，本周只看会话、消息、任务三条线。
+
+| 知识点 | 在项目哪里看 | 学到什么程度算过 |
+| --- | --- | --- |
+| SQLite 是嵌入式库、一个文件一个库 | `app/persistence/repository.py` 的 `SQLiteRepository._connect()` | 能解释为什么不用单独起数据库服务、文件路径由谁决定 |
+| 表、主键、外键 | 同文件的建表语句；`app/persistence/models.py` 的三个 Record 模型 | 能画出三张表的关系，指出哪列是外键 |
+| CRUD 与参数化查询 | `create_conversation` / `get_conversation` / `list_conversations` / `add_message` / `list_messages` / `get_task` | 能自己写带 `?` 占位符的增查语句 |
+| 事务与原子更新 | `_transaction()`、`complete_task()`、`fail_task()` | 能解释「要么全成、要么全回滚」和条件更新为什么防竞态 |
+| WAL 与连接级 PRAGMA | `_connect()` 里的 `PRAGMA journal_mode=WAL`、`PRAGMA foreign_keys=ON` | 知道外键开关是每条连接都要开的 |
+| repository 分层 | 路由只调 repository 方法，不出现 SQL | 能说清路由、业务、存储三层各管什么 |
+| 任务状态机 | `models.py` 的 `TaskStatus` 字面量类型 | 能默写状态流转并指出终态 |
+| 故障映射 | `PersistenceError` 与接口层的 503 映射 | 能区分「记录不存在」和「存储故障」两种失败 |
+
+前置知识只需要阶段 0 的文件与异常、阶段 1 的路由与 Pydantic 模型；SQL 本周只用到建表、插入、按条件查询、条件更新四种句式，不需要先学完一本数据库教材。
+
 ## 概念讲解
 
 ### 为什么需要持久化
@@ -47,6 +64,27 @@ repository 的读方法还有一个细节：它在持有锁期间把查询行全
 ### 存储故障的错误映射
 
 数据库打不开、文件损坏、磁盘写满这类存储故障，不应该以原始异常的形式暴露给调用方。项目把它们统一映射为 HTTP 503，错误码为 `PERSISTENCE_ERROR`，并在日志里带上关联的请求编号，方便事后排查。503 表示「服务暂时不可用」，语义上也贴合存储层故障：请求本身没问题，是服务端状态出了状况。
+
+### CRUD 如何对应到 repository 方法
+
+把本周的接口和 repository 方法对上号，CRUD 就不再是抽象词：
+
+- **Create**：`create_conversation(title)` 建会话；`add_message(...)` 往会话里追加一条带 `role` 的消息；`create_task(...)` 为一次运行建任务行，初始状态 `pending`。
+- **Read**：`get_conversation(id)`、`list_conversations()`、`list_messages(conversation_id)`、`get_task(id)`。读不到时返回 `None`，由接口层转成 404——「查无此记录」是正常业务结果，不是异常。
+- **Update**：`mark_task_running()`、`complete_task()`、`fail_task()` 推进任务状态；会话的 `updated_at` 随新消息刷新，列表才能按最近活跃排序。
+- **Delete**：本周接口不提供删除。先想清楚级联语义（删会话要不要连消息和任务一起删）再开放删除，比先加个按钮再补规则安全。
+
+注意 `app/persistence/models.py` 里 `ConversationRecord`、`StoredMessage`、`AgentTaskRecord` 都是 Pydantic 模型：数据库行先经 `_conversation_from_row()`、`_message_from_row()`、`_task_from_row()` 转成带类型的对象才离开 repository。`steps` 与 `usage` 在库里是序列化文本，读出时还原成 `list[dict]` 与 `dict[str, int]`；`TaskStatus` 用 `Literal` 把状态限制在五个取值内，写错状态字符串在模型层就会被拦下。
+
+### 事务、连接与 Session 生命周期
+
+`_connect()` 每打开一条连接就执行两条 PRAGMA：`journal_mode=WAL` 让读写可并行，`foreign_keys=ON` 打开外键检查。第二条最容易被忽略：SQLite 的外键约束默认关闭且是**连接级**设置，只在建表时声明 `REFERENCES` 并不会自动生效；新开一条连接忘了开，孤儿记录就能悄悄写进去。所以项目把这两句收进 `_connect()`，保证任何路径拿到的连接配置一致。
+
+多步写入用 `_transaction()` 包起来：例如一次运行结束时要同时写助手消息、把任务置为 `completed`、记录用量与结束时间，这几步必须同生共死。进程在中间崩掉时，事务回滚，库里不会出现「消息存了但任务还停在 `running`」的半成品状态。读方法则在锁内用 `_fetch_one()` / `_fetch_all()` 把行物化成对象再返回（见下文「返回活游标」的坑）。
+
+### 顺序为什么可信
+
+消息历史的顺序不能靠时间戳猜：同一毫秒内写入的两条消息时间戳可能相同。`list_messages()` 按插入顺序返回，用户消息在前、助手回复在后，验收时逐条比对内容与角色即可。任务的 `created_at`、`started_at`、`finished_at` 三个时间戳则用来回答「排队等了多久、跑了多久」，`model_calls` 与 `usage` 记录这次运行花了多少模型调用与 token——这些字段本周只负责落库，后面做可观测性时直接复用。
 
 ## 动手练习
 
@@ -85,6 +123,14 @@ curl -s http://127.0.0.1:8000/tasks/<task_id>
 
 重启服务后重复上面两个 `GET` 请求，数据应仍然可用。后续请求 `/agent` 或 `/agent/stream` 时带上 `conversation_id`，新消息和新任务会追加到同一个会话里。
 
+### 分级练习（先示例、再项目、后自测）
+
+1. **读示例**：打开 `weekly-lab/week05/main.py`，指出 `open_db()`、`add_message()`、`history()` 各对应 CRUD 的哪一类；把 `:memory:` 换成一个临时文件路径跑两次，观察第二次运行为什么会因表已存在而报错，再想想项目建表语句里的 `IF NOT EXISTS` 解决了什么。
+2. **改示例**：给示例的 `messages` 表加一列时间戳并按它排序，故意让两条消息时间戳相同，看排序是否还稳定；再把 `history()` 的参数化查询改成字符串拼接（仅本地实验），验证注入字符串能查出全部行，改回来并写下差别。
+3. **读项目**：在 `app/persistence/repository.py` 里只读 `_connect()`、`create_conversation()`、`add_message()`、`complete_task()` 四个方法，画出一次 `POST /agent` 从建任务到落库的调用顺序；再找 `complete_task()` 的条件更新，写出它防住的竞态场景。
+4. **动手验证**：按上文 curl 流程建会话、发消息、查任务；停掉服务、用同一数据库文件重启，再查一遍；最后把 `AGENT_DATABASE_PATH` 指向一个不可写路径启动，确认拿到的是 503 与 `PERSISTENCE_ERROR` 而不是堆栈。
+5. **自测题**：为什么外键要在每条连接上单独打开？`get_task()` 查不到为什么返回 `None` 而不是抛异常？任务已 `completed` 后迟到的失败回调为什么改不动它？
+
 ## 常见坑
 
 - **在路由函数里直接写 SQL**：短期省事，长期让接口层和表结构耦合，换存储或写测试都痛苦；统一走 repository。
@@ -93,6 +139,27 @@ curl -s http://127.0.0.1:8000/tasks/<task_id>
 - **终态可被覆盖**：取消、超时、重复回调都可能在任务结束后姗姗来迟；用原子条件更新保证只有第一个终态转换生效。
 - **测试污染真实库**：测试注入 `:memory:` 或临时文件，不要指向 `data/agent.db`。
 - **把底层异常原样返回**：存储故障统一映射为 HTTP 503 与 `PERSISTENCE_ERROR`，细节只进带请求编号的日志。
+
+- **以为声明外键就自动生效**：SQLite 外键是连接级开关，新连接必须执行 `PRAGMA foreign_keys=ON`；项目收进 `_connect()` 就是为了不漏。
+- **只复制 `.db` 文件做备份**：WAL 模式下最新写入可能还在 `-wal` 日志文件里，只拷主文件会丢数据；停服务后再拷，或用 SQLite 的备份方式。
+- **用时间戳给消息排序**：同毫秒写入会并列；按插入序返回才稳定。
+- **把「查不到」当故障**：记录不存在返回 `None` 转 404，存储打不开才是 503，两者混为一谈会让调用方无法判断该重试还是改参数。
+- **忘记提交或提交一半**：多步写入放进同一事务，异常时整体回滚，不要逐步 `commit()` 留下半成品。
+
+## 验收标准
+
+对照路线图第 5 周验收逐项自查，每项都要能拿出可复现的证据，而不是「感觉能用」：
+
+| 验收项 | 怎么验 | 通过长什么样 |
+| --- | --- | --- |
+| 创建与查询会话 | `POST /conversations` 后 `GET /conversations` 与详情接口 | 新会话出现在列表，详情字段完整 |
+| 保存消息历史 | 带 `conversation_id` 连续发两轮 | 消息顺序为 user/assistant 交替，内容无误 |
+| 查询任务状态 | `GET /tasks/{id}` | 状态、步骤、用量、三个时间戳齐全 |
+| 重启后数据保留 | 停服务、用同一文件重启再查 | 会话、消息、已完成任务都在 |
+| 数据库异常有处理 | 数据库路径不可写时发请求 | HTTP 503 + `PERSISTENCE_ERROR`，日志带请求编号 |
+| repository/API 有测试 | `.venv/bin/python -m pytest -q` | 全绿，且覆盖不存在、取消、外键回滚、重连持久化 |
+
+自检口诀：重启不丢、顺序不乱、终态不改、故障不漏底。四句都能当场演示，本周才算真正过关。
 
 ## 本周任务
 

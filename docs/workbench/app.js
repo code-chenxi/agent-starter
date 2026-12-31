@@ -7,17 +7,17 @@
   const STRINGS = {
     zh: {badge:"工作台",navMindmap:"思维导图",navNotes:"学习笔记",navBoard:"项目看板",navCode:"代码运行区",navSearch:"索引",boardEyebrow:"项目看板 · 已完成",navArch:"架构",navRepo:"仓库",
       searchPh:"搜清单、知识点、文档…（ / ）",title:"学习工作台",
-      continueLearning:"继续学习",prereqProgress:"前置进度",openMindmap:"打开思维导图",githubRepo:"GitHub 仓库",
+      continueLearning:"继续学习",prereqProgress:"今日进度",openMindmap:"打开思维导图",githubRepo:"GitHub 仓库",
       statTasks:"任务进度",tasksDone:"{a}/{b} 个任务完成",statWeeks:"周里程碑",weeksDone:"周已完成",statTests:"测试",
       testsPassing:"最新全量测试通过",statLearn:"学习进度",learnDone:"清单勾选 · {a}%",
       today:"今日任务",todaySub:"默认三块前置，可点设置自己改",stages:"学习阶段",stagesSub:"点阶段看计划与材料",
-      stage0:"阶段0 Python 学习",stage1:"教程-用户指南",stage2:"高级用户指南",stage3:"部署",stageHowto:"如何操作 - 诀窍",stageWeekly:"阶段2 12 周项目学习",stageMisc:"阶段3 杂项",stage4:"配套知识",
+      stage0:"阶段 0 Python 学习",stage1:"教程-用户指南",stage2:"高级用户指南",stage3:"部署",stageHowto:"如何操作 - 诀窍",stageWeekly:"阶段 2 12 周项目学习",stageMisc:"阶段 3 杂项",stage4:"配套知识",
       stageDone:"{a}/{b} 已学",
-      todayDecName:"装饰器原理",todayDecDesc:"阶段3 杂项 02 · @app.get 的本质",
-      todayPydName:"Pydantic 基础",todayPydDesc:"阶段3 杂项 07 · BaseModel 声明即校验",
-      todayAsyncName:"async/await",todayAsyncDesc:"阶段3 杂项 04 · 协程与事件循环",
+      todayDecName:"装饰器原理",todayDecDesc:"阶段 3 杂项 02 · @app.get 的本质",
+      todayPydName:"Pydantic 基础",todayPydDesc:"阶段 3 杂项 07 · BaseModel 声明即校验",
+      todayAsyncName:"async/await",todayAsyncDesc:"阶段 3 杂项 04 · 协程与事件循环",
       entryMindmapDesc:"全清单 144 项，点开每项看子知识点",entryChecklist:"FastAPI 学习清单",
-      entryChecklistDesc:"唯一进度记录，学完一项勾一项",entryCurrent:"当前学习",entryCurrentDesc:"从阶段1 开始，先补三块前置",entryNext:"下一步",statItems:"清单项",statSub:"子知识点",statMust:"必学",prereqDec:"装饰器 · 杂项 02",prereqPyd:"Pydantic · 杂项 07",prereqAsync:"async/await · 杂项 04",prereqDone:"已勾选",prereqTodo:"待学习",entryStage1:"教程-用户指南",entryCurrentNote:"每块看学习文档、跑配套示例、做章末自检；三块勾完再进阶段1。",
+      entryChecklistDesc:"唯一进度记录，学完一项勾一项",entryCurrent:"当前学习",entryCurrentDesc:"从阶段 1 开始，先补三块前置",entryNext:"下一步",statItems:"清单项",statSub:"子知识点",statMust:"必学",prereqDec:"装饰器 · 杂项 02",prereqPyd:"Pydantic · 杂项 07",prereqAsync:"async/await · 杂项 04",prereqDone:"已勾选",prereqTodo:"待学习",entryStage1:"教程-用户指南",entryCurrentNote:"每块看学习文档、跑配套示例、做章末自检；三块勾完再进阶段 1。",
       weeksBoard:"项目看板",status:"状态",allWeeks:"全部周",completed:"已完成",
       inProgress:"进行中",pending:"待开始",noMatch:"没有符合筛选的周。",
       showing:"显示 {a} / {b} 周",searchNone:"没有找到，换个关键词试试",
@@ -26,7 +26,7 @@
     en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navBoard:"12-week board",navCode:"Code playground",navSearch:"Index",boardEyebrow:"项目看板 · 已完成",navArch:"Architecture",navRepo:"Repository",
       searchPh:"Search checklist, topics, docs… ( / )",title:"Learning Workbench",
       
-      continueLearning:"Continue learning",prereqProgress:"Prerequisites",openMindmap:"Open the mindmap",githubRepo:"GitHub repository",
+      continueLearning:"Continue learning",prereqProgress:"Today",openMindmap:"Open the mindmap",githubRepo:"GitHub repository",
       statTasks:"Task progress",tasksDone:"{a}/{b} tasks complete",statWeeks:"Weekly milestones",weeksDone:"weeks complete",
       statTests:"Tests",testsPassing:"latest tests passing",statLearn:"Learning progress",learnDone:"checklist · {a}%",
       today:"Today's tasks",todaySub:"Three default prerequisites — tap Settings to customize",stages:"Stages",stagesSub:"Open a stage for its plan and materials",
@@ -279,9 +279,19 @@
       try { return JSON.parse(window.localStorage.getItem(KEY)) || null; }
       catch { return null; }
     };
+    const syncProgress = (tasks) => {
+      const done = tasks.filter((x) => x.done).length;
+      document.querySelectorAll("[data-prereq-count]").forEach((el) => {
+        el.textContent = `${done}/${tasks.length}`;
+      });
+      document.querySelectorAll("[data-prereq-bar]").forEach((el) => {
+        el.style.width = `${tasks.length ? Math.round((done * 100) / tasks.length) : 0}%`;
+      });
+    };
     const renderToday = () => {
       const stored = load();
       const tasks = stored && stored.length ? stored : defaults;
+      syncProgress(tasks);
       todayList.textContent = "";
       tasks.forEach((task, idx) => {
         const li = document.createElement("li");
@@ -293,6 +303,7 @@
           const cur = load() || defaults.map((x) => ({ text: x.text, done: false }));
           if (cur[idx]) { cur[idx].done = box.checked;
             window.localStorage.setItem(KEY, JSON.stringify(cur)); }
+          syncProgress(cur);
           label.classList.toggle("is-done", box.checked);
         });
         const span = document.createElement(task.href ? "a" : "span");

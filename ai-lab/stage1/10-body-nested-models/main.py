@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/10-body-nested-models/main.py
-"""阶段1 / 10-body-nested-models：嵌套模型。
+"""阶段 1 / 10-body-nested-models：嵌套模型。
 
 字段类型可以是 list/set、另一个模型、模型列表，甚至任意 dict；
 校验会递归深入每一层。文档里 Item 逐步演进（裸 list → list[str] →
@@ -13,7 +13,7 @@ from pydantic import BaseModel, HttpUrl
 app = FastAPI()
 
 
-# --- 阶段1：裸 list 字段，元素是什么类型都不管 ---
+# --- 阶段 1：裸 list 字段，元素是什么类型都不管 ---
 class ItemPlainList(BaseModel):
     name: str
     description: str | None = None
@@ -27,7 +27,7 @@ async def update_item_plain_list(item_id: int, item: ItemPlainList):
     return {"item_id": item_id, "item": item}
 
 
-# --- 阶段2：list[str] 声明元素类型，逐个校验 ---
+# --- 阶段 2：list[str] 声明元素类型，逐个校验 ---
 # 片段 my_list: list[str] 就是这个意思：方括号里写元素类型。
 my_list: list[str] = []
 
@@ -45,7 +45,7 @@ async def update_item_typed_list(item_id: int, item: ItemTypedList):
     return {"item_id": item_id, "item": item}
 
 
-# --- 阶段3：set[str] 自动去重 ---
+# --- 阶段 3：set[str] 自动去重 ---
 class ItemSetTags(BaseModel):
     name: str
     description: str | None = None
@@ -60,7 +60,7 @@ async def update_item_set_tags(item_id: int, item: ItemSetTags):
     return {"item_id": item_id, "item": item}
 
 
-# --- 阶段4：嵌套模型——先定义子模型，再把它当字段类型 ---
+# --- 阶段 4：嵌套模型——先定义子模型，再把它当字段类型 ---
 class Image(BaseModel):
     url: str
     name: str
@@ -81,7 +81,7 @@ async def update_item_nested_image(item_id: int, item: ItemNestedImage):
     return {"item_id": item_id, "item": item}
 
 
-# --- 阶段5：特殊类型 HttpUrl，顺带校验 URL 格式 ---
+# --- 阶段 5：特殊类型 HttpUrl，顺带校验 URL 格式 ---
 class ImageHttpUrl(BaseModel):
     url: HttpUrl  # 不是合法 http(s) URL 就过不了校验，文档里也标成 uri 格式
     name: str
@@ -101,7 +101,7 @@ async def update_item_httpurl_image(item_id: int, item: ItemHttpUrlImage):
     return {"item_id": item_id, "item": item}
 
 
-# --- 阶段6：子模型列表 list[Image] ---
+# --- 阶段 6：子模型列表 list[Image] ---
 class ItemImageList(BaseModel):
     name: str
     description: str | None = None
@@ -116,7 +116,7 @@ async def update_item_image_list(item_id: int, item: ItemImageList):
     return {"item_id": item_id, "item": item}
 
 
-# --- 阶段7：深度嵌套——Offer 里装 Item 列表，Item 里再装 Image 列表 ---
+# --- 阶段 7：深度嵌套——Offer 里装 Item 列表，Item 里再装 Image 列表 ---
 # 文档最终版的类名就是 Image/Item/Offer，这里保留原名作为“定版”结构；
 # 上面各阶段的变体已改名共存，字段演进过程对照着看即可。
 class Item(BaseModel):

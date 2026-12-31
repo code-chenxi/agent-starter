@@ -1,4 +1,4 @@
-# 阶段0 Python 学习 · 06：6. 模块
+# 阶段 0 Python 学习 · 06：6. 模块
 
 > 参考：[Python 官方教程 3.15 中文版 · 6. 模块](https://docs.python.org/zh-cn/3.15/tutorial/modules.html)，Python Software Foundation（PSF 许可）出品，下文为官方正文原文。配套代码：`python-lab/06-modules/main.py`。
 
@@ -40,26 +40,26 @@ def fib2(n):
 现在，进入 Python 解释器，用以下命令导入该模块：
 
 ```python
->>> import fibo
+import fibo
 ```
 
 此操作不会直接把 `fibo` 中定义的函数名称添加到当前 [namespace](https://docs.python.org/zh-cn/3.15/glossary.html#term-namespace) 中（请参阅 [Python 作用域和命名空间](https://docs.python.org/zh-cn/3.15/tutorial/classes.html#python-scopes-and-namespaces) 了解详情）；它只是将模块名称 `fibo` 添加到那里。 使用该模块名称你可以访问其中的函数:
 
 ```python
->>> fibo.fib(1000)
-0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987
->>> fibo.fib2(100)
-[0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
->>> fibo.__name__
-'fibo'
+fibo.fib(1000)
+# 输出: 0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987
+fibo.fib2(100)
+# 输出: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+fibo.__name__
+# 输出: 'fibo'
 ```
 
 如果经常使用某个函数，可以把它赋值给局部变量：
 
 ```python
->>> fib = fibo.fib
->>> fib(500)
-0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+fib = fibo.fib
+fib(500)
+# 输出: 0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
 ```
 
 ## 6.1. 模块详解
@@ -69,9 +69,9 @@ A module can contain executable statements as well as function definitions. Thes
 A [lazy import](https://docs.python.org/zh-cn/3.15/glossary.html#term-lazy-import) delays this execution until the first use of the imported name. For example, in a new interpreter session:
 
 ```python
->>> lazy import fibo
->>> fibo.fib(10)  # 加载模块，然后调用 fib()。
-0 1 1 2 3 5 8
+lazy import fibo
+fibo.fib(10)  # 加载模块，然后调用 fib()。
+# 输出: 0 1 1 2 3 5 8
 ```
 
 Lazy imports are permitted only at module scope and outside [`try`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#try)/[`except`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#except)/[`finally`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#finally) blocks.
@@ -83,9 +83,9 @@ Lazy imports are permitted only at module scope and outside [`try`](https://docs
 还有一种 [`import`](https://docs.python.org/zh-cn/3.15/reference/simple_stmts.html#import) 语句的变化形式可以将来自某个模块的名称直接导入到导入方模块的命名空间中。 例如:
 
 ```python
->>> from fibo import fib, fib2
->>> fib(500)
-0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+from fibo import fib, fib2
+fib(500)
+# 输出: 0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
 ```
 
 这条语句不会将所导入的模块的名称引入到局部命名空间中（因此在本示例中，`fibo` 将是未定义的名称）。
@@ -93,9 +93,9 @@ Lazy imports are permitted only at module scope and outside [`try`](https://docs
 还有一种变体可以导入模块内定义的所有名称：
 
 ```python
->>> from fibo import *
->>> fib(500)
-0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+from fibo import *
+fib(500)
+# 输出: 0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
 ```
 
 这种方式会导入所有不以下划线 (`_`) 开头的名称。 大多数情况下，不要用这个功能，这种方式向解释器导入了一批未知的名称，可能会覆盖已经定义的名称。
@@ -105,9 +105,9 @@ Lazy imports are permitted only at module scope and outside [`try`](https://docs
 模块名后使用 `as` 时，直接把 `as` 后的名称与导入模块绑定。
 
 ```python
->>> import fibo as fib
->>> fib.fib(500)
-0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+import fibo as fib
+fib.fib(500)
+# 输出: 0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
 ```
 
 与 `import fibo` 一样，这种方式也可以有效地导入模块，唯一的区别是，导入的名称是 `fib`。
@@ -115,9 +115,9 @@ Lazy imports are permitted only at module scope and outside [`try`](https://docs
 [`from`](https://docs.python.org/zh-cn/3.15/reference/simple_stmts.html#from) 中也可以使用这种方式，效果类似：
 
 ```python
->>> from fibo import fib as fibonacci
->>> fibonacci(500)
-0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+from fibo import fib as fibonacci
+fibonacci(500)
+# 输出: 0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
 ```
 
 > **备注**：为了保证运行效率，每次解释器会话只导入一次模块。如果更改了模块内容，必须重启解释器；仅交互测试一个模块时，也可以使用 [`importlib.reload()`](https://docs.python.org/zh-cn/3.15/library/importlib.html#importlib.reload)，例如 `import importlib; importlib.reload(modulename)`。
@@ -148,8 +148,8 @@ $ python fibo.py 50
 当这个模块被导入到其它模块时，那两行代码不运行：
 
 ```python
->>> import fibo
->>>
+import fibo
+
 ```
 
 这常用于为模块提供一个便捷的用户接口，或用于测试（把模块作为执行测试套件的脚本运行）。
@@ -188,15 +188,15 @@ Python 在两种情况下不检查缓存。一，从命令行直接载入的模�
 Python 自带一个标准模块的库，它在 Python 库参考（此处以下称为"库参考" ）里另外描述。 一些模块是内嵌到解释器里面的， 它们给一些虽并非语言核心但却内嵌的操作提供接口，要么是为了效率，要么是给操作系统基础操作例如系统调用提供接口。 这些模块集是一个配置选项， 并且还依赖于底层的操作系统。 例如，[`winreg`](https://docs.python.org/zh-cn/3.15/library/winreg.html#module-winreg) 模块只在 Windows 系统上提供。一个特别值得注意的模块 [`sys`](https://docs.python.org/zh-cn/3.15/library/sys.html#module-sys)，它被内嵌到每一个 Python 解释器中。`sys.ps1` 和 `sys.ps2` 变量定义了一些字符，它们可以用作主提示符和辅助提示符:
 
 ```python
->>> import sys
->>> sys.ps1
-'>>> '
->>> sys.ps2
-'... '
->>> sys.ps1 = 'C> '
-C> print('Yuck!')
-Yuck!
-C>
+import sys
+sys.ps1
+# 输出: '>>> '
+sys.ps2
+# 输出: '... '
+sys.ps1 = 'C> '
+# 输出: C> print('Yuck!')
+# 输出: Yuck!
+# 输出: C>
 ```
 
 只有解释器用于交互模式时，才定义这两个变量。
@@ -204,8 +204,8 @@ C>
 变量 `sys.path` 是字符串列表，用于确定解释器的模块搜索路径。该变量以环境变量 [`PYTHONPATH`](https://docs.python.org/zh-cn/3.15/using/cmdline.html#envvar-PYTHONPATH) 提取的默认路径进行初始化，如未设置 `PYTHONPATH`，则使用内置的默认路径。可以用标准列表操作修改该变量：
 
 ```python
->>> import sys
->>> sys.path.append('/ufs/guido/lib/python')
+import sys
+sys.path.append('/ufs/guido/lib/python')
 ```
 
 ## 6.3. [`dir()`](https://docs.python.org/zh-cn/3.15/library/functions.html#dir) 函数
@@ -213,41 +213,41 @@ C>
 内置函数 [`dir()`](https://docs.python.org/zh-cn/3.15/library/functions.html#dir) 用于查找模块定义的名称。返回结果是经过排序的字符串列表：
 
 ```python
->>> import fibo, sys
->>> dir(fibo)
-['__name__', 'fib', 'fib2']
->>> dir(sys)
-['__breakpointhook__', '__displayhook__', '__doc__', '__excepthook__',
- '__interactivehook__', '__loader__', '__name__', '__package__', '__spec__',
- '__stderr__', '__stdin__', '__stdout__', '__unraisablehook__',
- '_clear_type_cache', '_current_frames', '_debugmallocstats', '_framework',
- '_getframe', '_git', '_home', '_xoptions', 'abiflags', 'addaudithook',
- 'api_version', 'argv', 'audit', 'base_exec_prefix', 'base_prefix',
- 'breakpointhook', 'builtin_module_names', 'byteorder', 'call_tracing',
- 'callstats', 'copyright', 'displayhook', 'dont_write_bytecode', 'exc_info',
- 'excepthook', 'exec_prefix', 'executable', 'exit', 'flags', 'float_info',
- 'float_repr_style', 'get_asyncgen_hooks', 'get_coroutine_origin_tracking_depth',
- 'getallocatedblocks', 'getdefaultencoding', 'getdlopenflags',
- 'getfilesystemencodeerrors', 'getfilesystemencoding', 'getprofile',
- 'getrecursionlimit', 'getrefcount', 'getsizeof', 'getswitchinterval',
- 'gettrace', 'hash_info', 'hexversion', 'implementation', 'int_info',
- 'intern', 'is_finalizing', 'last_traceback', 'last_type', 'last_value',
- 'maxsize', 'maxunicode', 'meta_path', 'modules', 'path', 'path_hooks',
- 'path_importer_cache', 'platform', 'prefix', 'ps1', 'ps2', 'pycache_prefix',
- 'set_asyncgen_hooks', 'set_coroutine_origin_tracking_depth', 'setdlopenflags',
- 'setprofile', 'setrecursionlimit', 'setswitchinterval', 'settrace', 'stderr',
- 'stdin', 'stdout', 'thread_info', 'unraisablehook', 'version', 'version_info',
- 'warnoptions']
+import fibo, sys
+dir(fibo)
+# 输出: ['__name__', 'fib', 'fib2']
+dir(sys)
+# 输出: ['__breakpointhook__', '__displayhook__', '__doc__', '__excepthook__',
+# 输出:  '__interactivehook__', '__loader__', '__name__', '__package__', '__spec__',
+# 输出:  '__stderr__', '__stdin__', '__stdout__', '__unraisablehook__',
+# 输出:  '_clear_type_cache', '_current_frames', '_debugmallocstats', '_framework',
+# 输出:  '_getframe', '_git', '_home', '_xoptions', 'abiflags', 'addaudithook',
+# 输出:  'api_version', 'argv', 'audit', 'base_exec_prefix', 'base_prefix',
+# 输出:  'breakpointhook', 'builtin_module_names', 'byteorder', 'call_tracing',
+# 输出:  'callstats', 'copyright', 'displayhook', 'dont_write_bytecode', 'exc_info',
+# 输出:  'excepthook', 'exec_prefix', 'executable', 'exit', 'flags', 'float_info',
+# 输出:  'float_repr_style', 'get_asyncgen_hooks', 'get_coroutine_origin_tracking_depth',
+# 输出:  'getallocatedblocks', 'getdefaultencoding', 'getdlopenflags',
+# 输出:  'getfilesystemencodeerrors', 'getfilesystemencoding', 'getprofile',
+# 输出:  'getrecursionlimit', 'getrefcount', 'getsizeof', 'getswitchinterval',
+# 输出:  'gettrace', 'hash_info', 'hexversion', 'implementation', 'int_info',
+# 输出:  'intern', 'is_finalizing', 'last_traceback', 'last_type', 'last_value',
+# 输出:  'maxsize', 'maxunicode', 'meta_path', 'modules', 'path', 'path_hooks',
+# 输出:  'path_importer_cache', 'platform', 'prefix', 'ps1', 'ps2', 'pycache_prefix',
+# 输出:  'set_asyncgen_hooks', 'set_coroutine_origin_tracking_depth', 'setdlopenflags',
+# 输出:  'setprofile', 'setrecursionlimit', 'setswitchinterval', 'settrace', 'stderr',
+# 输出:  'stdin', 'stdout', 'thread_info', 'unraisablehook', 'version', 'version_info',
+# 输出:  'warnoptions']
 ```
 
 没有参数时，[`dir()`](https://docs.python.org/zh-cn/3.15/library/functions.html#dir) 列出当前已定义的名称：
 
 ```python
->>> a = [1, 2, 3, 4, 5]
->>> import fibo
->>> fib = fibo.fib
->>> dir()
-['__builtins__', '__name__', 'a', 'fib', 'fibo', 'sys']
+a = [1, 2, 3, 4, 5]
+import fibo
+fib = fibo.fib
+dir()
+# 输出: ['__builtins__', '__name__', 'a', 'fib', 'fibo', 'sys']
 ```
 
 注意它列出所有类型的名称：变量，模块，函数，……。
@@ -255,37 +255,37 @@ C>
 [`dir()`](https://docs.python.org/zh-cn/3.15/library/functions.html#dir) 不会列出内置函数和变量的名称。这些内容的定义在标准模块 [`builtins`](https://docs.python.org/zh-cn/3.15/library/builtins.html#module-builtins) 中：
 
 ```python
->>> import builtins
->>> dir(builtins)
-['ArithmeticError', 'AssertionError', 'AttributeError', 'BaseException',
- 'BlockingIOError', 'BrokenPipeError', 'BufferError', 'BytesWarning',
- 'ChildProcessError', 'ConnectionAbortedError', 'ConnectionError',
- 'ConnectionRefusedError', 'ConnectionResetError', 'DeprecationWarning',
- 'EOFError', 'Ellipsis', 'EnvironmentError', 'Exception', 'False',
- 'FileExistsError', 'FileNotFoundError', 'FloatingPointError',
- 'FutureWarning', 'GeneratorExit', 'IOError', 'ImportError',
- 'ImportWarning', 'IndentationError', 'IndexError', 'InterruptedError',
- 'IsADirectoryError', 'KeyError', 'KeyboardInterrupt', 'LookupError',
- 'MemoryError', 'NameError', 'None', 'NotADirectoryError', 'NotImplemented',
- 'NotImplementedError', 'OSError', 'OverflowError',
- 'PendingDeprecationWarning', 'PermissionError', 'ProcessLookupError',
- 'ReferenceError', 'ResourceWarning', 'RuntimeError', 'RuntimeWarning',
- 'StopIteration', 'SyntaxError', 'SyntaxWarning', 'SystemError',
- 'SystemExit', 'TabError', 'TimeoutError', 'True', 'TypeError',
- 'UnboundLocalError', 'UnicodeDecodeError', 'UnicodeEncodeError',
- 'UnicodeError', 'UnicodeTranslateError', 'UnicodeWarning', 'UserWarning',
- 'ValueError', 'Warning', 'ZeroDivisionError', '_', '__build_class__',
- '__debug__', '__doc__', '__import__', '__name__', '__package__', 'abs',
- 'all', 'any', 'ascii', 'bin', 'bool', 'bytearray', 'bytes', 'callable',
- 'chr', 'classmethod', 'compile', 'complex', 'copyright', 'credits',
- 'delattr', 'dict', 'dir', 'divmod', 'enumerate', 'eval', 'exec', 'exit',
- 'filter', 'float', 'format', 'frozenset', 'getattr', 'globals', 'hasattr',
- 'hash', 'help', 'hex', 'id', 'input', 'int', 'isinstance', 'issubclass',
- 'iter', 'len', 'license', 'list', 'locals', 'map', 'max', 'memoryview',
- 'min', 'next', 'object', 'oct', 'open', 'ord', 'pow', 'print', 'property',
- 'quit', 'range', 'repr', 'reversed', 'round', 'set', 'setattr', 'slice',
- 'sorted', 'staticmethod', 'str', 'sum', 'super', 'tuple', 'type', 'vars',
- 'zip']
+import builtins
+dir(builtins)
+# 输出: ['ArithmeticError', 'AssertionError', 'AttributeError', 'BaseException',
+# 输出:  'BlockingIOError', 'BrokenPipeError', 'BufferError', 'BytesWarning',
+# 输出:  'ChildProcessError', 'ConnectionAbortedError', 'ConnectionError',
+# 输出:  'ConnectionRefusedError', 'ConnectionResetError', 'DeprecationWarning',
+# 输出:  'EOFError', 'Ellipsis', 'EnvironmentError', 'Exception', 'False',
+# 输出:  'FileExistsError', 'FileNotFoundError', 'FloatingPointError',
+# 输出:  'FutureWarning', 'GeneratorExit', 'IOError', 'ImportError',
+# 输出:  'ImportWarning', 'IndentationError', 'IndexError', 'InterruptedError',
+# 输出:  'IsADirectoryError', 'KeyError', 'KeyboardInterrupt', 'LookupError',
+# 输出:  'MemoryError', 'NameError', 'None', 'NotADirectoryError', 'NotImplemented',
+# 输出:  'NotImplementedError', 'OSError', 'OverflowError',
+# 输出:  'PendingDeprecationWarning', 'PermissionError', 'ProcessLookupError',
+# 输出:  'ReferenceError', 'ResourceWarning', 'RuntimeError', 'RuntimeWarning',
+# 输出:  'StopIteration', 'SyntaxError', 'SyntaxWarning', 'SystemError',
+# 输出:  'SystemExit', 'TabError', 'TimeoutError', 'True', 'TypeError',
+# 输出:  'UnboundLocalError', 'UnicodeDecodeError', 'UnicodeEncodeError',
+# 输出:  'UnicodeError', 'UnicodeTranslateError', 'UnicodeWarning', 'UserWarning',
+# 输出:  'ValueError', 'Warning', 'ZeroDivisionError', '_', '__build_class__',
+# 输出:  '__debug__', '__doc__', '__import__', '__name__', '__package__', 'abs',
+# 输出:  'all', 'any', 'ascii', 'bin', 'bool', 'bytearray', 'bytes', 'callable',
+# 输出:  'chr', 'classmethod', 'compile', 'complex', 'copyright', 'credits',
+# 输出:  'delattr', 'dict', 'dir', 'divmod', 'enumerate', 'eval', 'exec', 'exit',
+# 输出:  'filter', 'float', 'format', 'frozenset', 'getattr', 'globals', 'hasattr',
+# 输出:  'hash', 'help', 'hex', 'id', 'input', 'int', 'isinstance', 'issubclass',
+# 输出:  'iter', 'len', 'license', 'list', 'locals', 'map', 'max', 'memoryview',
+# 输出:  'min', 'next', 'object', 'oct', 'open', 'ord', 'pow', 'print', 'property',
+# 输出:  'quit', 'range', 'repr', 'reversed', 'round', 'set', 'setattr', 'slice',
+# 输出:  'sorted', 'staticmethod', 'str', 'sum', 'super', 'tuple', 'type', 'vars',
+# 输出:  'zip']
 ```
 
 ## 6.4. 包

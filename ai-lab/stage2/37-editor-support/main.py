@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/37-editor-support/main.py
-"""阶段2 / 37-editor-support：编辑器里的 FastAPI 扩展。
+"""阶段 2 / 37-editor-support：编辑器里的 FastAPI 扩展。
 
 这一节纯讲工具、没有代码，所以这里只放一个最小演示应用，
 方便装上扩展后拿它试路径操作浏览器和路由搜索。

@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/08-response-headers/main.py
-"""阶段2 / 08-response-headers：给响应设置自定义头。
+"""阶段 2 / 08-response-headers：给响应设置自定义头。
 
 和 Cookie 那节同理：要么往 Response 参数这个临时响应里写头后照常返回对象，
 要么自己拼 JSONResponse 并把 headers 一并传进去直接返回。

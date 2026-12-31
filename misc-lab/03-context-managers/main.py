@@ -1,5 +1,5 @@
 # 运行：python misc-lab/03-context-managers/main.py
-# 阶段3 杂项 · 11：上下文管理器 with（清单 0.6）
+# 阶段 3 杂项 · 11：上下文管理器 with（清单 0.6）
 # 内容：__enter__/__exit__ 返回值语义 / @contextmanager / suppress / ExitStack / 多 with
 import os
 import tempfile

@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/00-tutorial/main.py
-"""阶段1 / 00-tutorial：教程总览节的最小示例。
+"""阶段 1 / 00-tutorial：教程总览节的最小示例。
 
 这一节文档里没有 Python 代码，只有命令行说明：
 - 用 uv 建项目并添加 fastapi[standard]（本仓库 ai-lab 已这样配好）；

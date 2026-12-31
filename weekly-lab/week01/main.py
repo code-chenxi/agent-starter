@@ -1,5 +1,5 @@
 # 运行：python weekly-lab/week01/main.py
-"""阶段2 / 第 1 周：修复 starter，建立 pytest 基础。
+"""阶段 2 / 第 1 周：修复 starter，建立 pytest 基础。
 
 对应周记：docs/weekly/WEEK1.md
 要点：先写失败用例，再逐个修复；输入校验拒绝 bool、空白与非有限值。

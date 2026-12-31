@@ -1,5 +1,5 @@
 # 运行：python python-lab/13-whatnow/main.py
-"""阶段0 Python 学习 · 13：接下来？（官方教程第 13 章）。
+"""阶段 0 Python 学习 · 13：接下来？（官方教程第 13 章）。
 
 配套文档：docs/learning/stages/stage0/13-whatnow.md
 把本章推荐的文档与资源入口整理成字典，校验链接格式后打印，

@@ -1,4 +1,4 @@
-# 阶段0 Python 学习 · 01：1. 课前甜点
+# 阶段 0 Python 学习 · 01：1. 课前甜点
 
 官方链接：https://docs.python.org/zh-cn/3.15/tutorial/appetite.html（Python 官方教程 3.15 中文版，© Python Software Foundation，PSF 许可）
 

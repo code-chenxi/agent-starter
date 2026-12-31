@@ -1,4 +1,4 @@
-# 阶段0 Python 学习 · 10：10. 标准库概览
+# 阶段 0 Python 学习 · 10：10. 标准库概览
 
 官方链接：https://docs.python.org/zh-cn/3.15/tutorial/stdlib.html（Python 官方教程 3.15 中文版，© Python Software Foundation，PSF 许可）
 
@@ -16,12 +16,12 @@
 [`os`](https://docs.python.org/zh-cn/3.15/library/os.html#module-os) 模块提供了许多与操作系统交互的函数:
 
 ```python
->>> import os
->>> os.getcwd()      # 返回当前工作目录
-'C:\\Python315'
->>> os.chdir('/server/accesslogs')   # 改变当前工作目录
->>> os.system('mkdir today')   # 在系统 shell 中运行 mkdir 命令
-0
+import os
+os.getcwd()      # 返回当前工作目录
+# 输出: 'C:\\Python315'
+os.chdir('/server/accesslogs')   # 改变当前工作目录
+os.system('mkdir today')   # 在系统 shell 中运行 mkdir 命令
+# 输出: 0
 ```
 
 一定要使用 `import os` 而不是 `from os import *` 。这将避免内建的 [`open()`](https://docs.python.org/zh-cn/3.15/library/functions.html#open) 函数被 [`os.open()`](https://docs.python.org/zh-cn/3.15/library/os.html#os.open) 隐式替换掉，因为它们的使用方式大不相同。
@@ -29,21 +29,21 @@
 内置的 [`dir()`](https://docs.python.org/zh-cn/3.15/library/functions.html#dir) 和 [`help()`](https://docs.python.org/zh-cn/3.15/library/functions.html#help) 函数可用作交互式辅助工具，用于处理大型模块，如 [`os`](https://docs.python.org/zh-cn/3.15/library/os.html#module-os):
 
 ```python
->>> import os
->>> dir(os)
-<返回由模块的所有函数组成的列表>
->>> help(os)
-<返回根据模块文档字符串创建的详细说明页面>
+import os
+dir(os)
+# 输出: <返回由模块的所有函数组成的列表>
+help(os)
+# 输出: <返回根据模块文档字符串创建的详细说明页面>
 ```
 
 对于日常文件和目录管理任务，[`shutil`](https://docs.python.org/zh-cn/3.15/library/shutil.html#module-shutil) 模块提供了更易用的高层级接口:
 
 ```python
->>> import shutil
->>> shutil.copyfile('data.db', 'archive.db')
-'archive.db'
->>> shutil.move('/build/executables', 'installdir')
-'installdir'
+import shutil
+shutil.copyfile('data.db', 'archive.db')
+# 输出: 'archive.db'
+shutil.move('/build/executables', 'installdir')
+# 输出: 'installdir'
 ```
 
 ## 10.2. 文件通配符
@@ -51,9 +51,9 @@
 [`glob`](https://docs.python.org/zh-cn/3.15/library/glob.html#module-glob) 模块提供了一个在目录中使用通配符搜索创建文件列表的函数:
 
 ```python
->>> import glob
->>> glob.glob('*.py')
-['primes.py', 'random.py', 'quote.py']
+import glob
+glob.glob('*.py')
+# 输出: ['primes.py', 'random.py', 'quote.py']
 ```
 
 ## 10.3. 命令行参数
@@ -93,8 +93,8 @@ print(args)
 [`sys`](https://docs.python.org/zh-cn/3.15/library/sys.html#module-sys) 模块还具有 *stdin* ， *stdout* 和 *stderr* 的属性。后者对于发出警告和错误消息非常有用，即使在 *stdout* 被重定向后也可以看到它们:
 
 ```python
->>> sys.stderr.write('Warning, log file not found starting a new one\n')
-Warning, log file not found starting a new one
+sys.stderr.write('Warning, log file not found starting a new one\n')
+# 输出: Warning, log file not found starting a new one
 ```
 
 终止脚本的最直接方法是使用 `sys.exit()` 。
@@ -104,18 +104,18 @@ Warning, log file not found starting a new one
 [`re`](https://docs.python.org/zh-cn/3.15/library/re.html#module-re) 模块为高级字符串处理提供正则表达式工具。对于复杂的匹配和操作，正则表达式提供简洁，优化的解决方案:
 
 ```python
->>> import re
->>> re.findall(r'\bf[a-z]*', 'which foot or hand fell fastest')
-['foot', 'fell', 'fastest']
->>> re.sub(r'(\b[a-z]+) \1', r'\1', 'cat in the the hat')
-'cat in the hat'
+import re
+re.findall(r'\bf[a-z]*', 'which foot or hand fell fastest')
+# 输出: ['foot', 'fell', 'fastest']
+re.sub(r'(\b[a-z]+) \1', r'\1', 'cat in the the hat')
+# 输出: 'cat in the hat'
 ```
 
 当只需要简单的功能时，首选字符串方法因为它们更容易阅读和调试:
 
 ```python
->>> 'tea for too'.replace('too', 'two')
-'tea for two'
+'tea for too'.replace('too', 'two')
+# 输出: 'tea for two'
 ```
 
 ## 10.6. 数学
@@ -123,38 +123,38 @@ Warning, log file not found starting a new one
 [`math`](https://docs.python.org/zh-cn/3.15/library/math.html#module-math) 模块提供对用于浮点数学运算的下层 C 库函数的访问:
 
 ```python
->>> import math
->>> math.cos(math.pi / 4)
-0.70710678118654757
->>> math.log(1024, 2)
-10.0
+import math
+math.cos(math.pi / 4)
+# 输出: 0.70710678118654757
+math.log(1024, 2)
+# 输出: 10.0
 ```
 
 [`random`](https://docs.python.org/zh-cn/3.15/library/random.html#module-random) 模块提供了进行随机选择的工具:
 
 ```python
->>> import random
->>> random.choice(['apple', 'pear', 'banana'])
-'apple'
->>> random.sample(range(100), 10)   # 无放回抽样
-[30, 83, 16, 4, 8, 81, 41, 50, 18, 33]
->>> random.random()    # [0.0, 1.0) 区间的随机浮点数
-0.17970987693706186
->>> random.randrange(6)    # 从 range(6) 中随机选取的整数
-4
+import random
+random.choice(['apple', 'pear', 'banana'])
+# 输出: 'apple'
+random.sample(range(100), 10)   # 无放回抽样
+# 输出: [30, 83, 16, 4, 8, 81, 41, 50, 18, 33]
+random.random()    # [0.0, 1.0) 区间的随机浮点数
+# 输出: 0.17970987693706186
+random.randrange(6)    # 从 range(6) 中随机选取的整数
+# 输出: 4
 ```
 
 [`statistics`](https://docs.python.org/zh-cn/3.15/library/statistics.html#module-statistics) 模块计算数值数据的基本统计属性（均值，中位数，方差等）:
 
 ```python
->>> import statistics
->>> data = [2.75, 1.75, 1.25, 0.25, 0.5, 1.25, 3.5]
->>> statistics.mean(data)
-1.6071428571428572
->>> statistics.median(data)
-1.25
->>> statistics.variance(data)
-1.3720238095238095
+import statistics
+data = [2.75, 1.75, 1.25, 0.25, 0.5, 1.25, 3.5]
+statistics.mean(data)
+# 输出: 1.6071428571428572
+statistics.median(data)
+# 输出: 1.25
+statistics.variance(data)
+# 输出: 1.3720238095238095
 ```
 
 SciPy项目 <[https://scipy.org](https://scipy.org)> 有许多其他模块用于数值计算。
@@ -164,24 +164,24 @@ SciPy项目 <[https://scipy.org](https://scipy.org)> 有许多其他模块用于
 有许多模块可用于访问互联网和处理互联网协议。其中两个最简单的 [`urllib.request`](https://docs.python.org/zh-cn/3.15/library/urllib.request.html#module-urllib.request) 用于从URL检索数据，以及 [`smtplib`](https://docs.python.org/zh-cn/3.15/library/smtplib.html#module-smtplib) 用于发送邮件:
 
 ```python
->>> from urllib.request import urlopen
->>> with urlopen('https://docs.python.org/3/') as response:
-...     for line in response:
-...         line = line.decode()             # Convert bytes to a str
-...         if 'updated' in line:
-...             print(line.rstrip())         # Remove trailing newline
-...
-      Last updated on Nov 11, 2025 (20:11 UTC).
->>> import smtplib
->>> server = smtplib.SMTP('localhost')
->>> server.sendmail('soothsayer@example.org', 'jcaesar@example.org',
-... """To: jcaesar@example.org
-... From: soothsayer@example.org
-...
-... Beware the Ides of March.
-...
-... """)
->>> server.quit()
+from urllib.request import urlopen
+with urlopen('https://docs.python.org/3/') as response:
+    for line in response:
+        line = line.decode()             # Convert bytes to a str
+        if 'updated' in line:
+            print(line.rstrip())         # Remove trailing newline
+
+# 输出:       Last updated on Nov 11, 2025 (20:11 UTC).
+import smtplib
+server = smtplib.SMTP('localhost')
+server.sendmail('soothsayer@example.org', 'jcaesar@example.org',
+"""To: jcaesar@example.org
+From: soothsayer@example.org
+
+Beware the Ides of March.
+
+""")
+server.quit()
 ```
 
 （请注意，第二个示例需要在localhost上运行的邮件服务器。）
@@ -191,18 +191,18 @@ SciPy项目 <[https://scipy.org](https://scipy.org)> 有许多其他模块用于
 [`datetime`](https://docs.python.org/zh-cn/3.15/library/datetime.html#module-datetime) 模块提供了以简单和复杂的方式操作日期和时间的类。虽然支持日期和时间算法，但实现的重点是有效的成员提取以进行输出格式化和操作。该模块还支持可感知时区的对象。
 
 ```python
->>> # 方便地构造和格式化日期
->>> import datetime as dt
->>> now = dt.date.today()
->>> now
-datetime.date(2003, 12, 2)
->>> now.strftime("%m-%d-%y. %d %b %Y is a %A on the %d day of %B.")
-'12-02-03. 02 Dec 2003 is a Tuesday on the 02 day of December.'
->>> # 日期支持历法运算
->>> birthday = dt.date(1964, 7, 31)
->>> age = now - birthday
->>> age.days
-14368
+# 方便地构造和格式化日期
+import datetime as dt
+now = dt.date.today()
+now
+# 输出: datetime.date(2003, 12, 2)
+now.strftime("%m-%d-%y. %d %b %Y is a %A on the %d day of %B.")
+# 输出: '12-02-03. 02 Dec 2003 is a Tuesday on the 02 day of December.'
+# 日期支持历法运算
+birthday = dt.date(1964, 7, 31)
+age = now - birthday
+age.days
+# 输出: 14368
 ```
 
 ## 10.9. 数据压缩
@@ -210,17 +210,17 @@ datetime.date(2003, 12, 2)
 常见的数据存档和压缩格式由模块直接支持，包括：[`zlib`](https://docs.python.org/zh-cn/3.15/library/zlib.html#module-zlib), [`gzip`](https://docs.python.org/zh-cn/3.15/library/gzip.html#module-gzip), [`bz2`](https://docs.python.org/zh-cn/3.15/library/bz2.html#module-bz2), [`lzma`](https://docs.python.org/zh-cn/3.15/library/lzma.html#module-lzma), [`zipfile`](https://docs.python.org/zh-cn/3.15/library/zipfile.html#module-zipfile) 和 [`tarfile`](https://docs.python.org/zh-cn/3.15/library/tarfile.html#module-tarfile)。:
 
 ```python
->>> import zlib
->>> s = b'witch which has which witches wrist watch'
->>> len(s)
-41
->>> t = zlib.compress(s)
->>> len(t)
-37
->>> zlib.decompress(t)
-b'witch which has which witches wrist watch'
->>> zlib.crc32(s)
-226805979
+import zlib
+s = b'witch which has which witches wrist watch'
+len(s)
+# 输出: 41
+t = zlib.compress(s)
+len(t)
+# 输出: 37
+zlib.decompress(t)
+# 输出: b'witch which has which witches wrist watch'
+zlib.crc32(s)
+# 输出: 226805979
 ```
 
 ## 10.10. 性能测量
@@ -230,11 +230,11 @@ b'witch which has which witches wrist watch'
 例如，元组封包和拆包功能相比传统的交换参数可能更具吸引力。[`timeit`](https://docs.python.org/zh-cn/3.15/library/timeit.html#module-timeit) 模块可以快速演示在运行效率方面一定的优势:
 
 ```python
->>> from timeit import Timer
->>> Timer('t=a; a=b; b=t', 'a=1; b=2').timeit()
-0.57535828626024577
->>> Timer('a,b = b,a', 'a=1; b=2').timeit()
-0.54962537085770791
+from timeit import Timer
+Timer('t=a; a=b; b=t', 'a=1; b=2').timeit()
+# 输出: 0.57535828626024577
+Timer('a,b = b,a', 'a=1; b=2').timeit()
+# 输出: 0.54962537085770791
 ```
 
 与 [`timeit`](https://docs.python.org/zh-cn/3.15/library/timeit.html#module-timeit) 的精细粒度级别相反， [`profile`](https://docs.python.org/zh-cn/3.15/library/profile.html#module-profile) 和 [`pstats`](https://docs.python.org/zh-cn/3.15/library/profile.html#module-pstats) 模块提供了用于在较大的代码块中识别时间关键部分的工具。

@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/31-generate-clients/main.py
-"""阶段2 / 31-generate-clients：用 OpenAPI 规范生成客户端 SDK。
+"""阶段 2 / 31-generate-clients：用 OpenAPI 规范生成客户端 SDK。
 
 FastAPI 会把接口描述成标准的 OpenAPI（3.1 版）文档，生成器读这份
 描述就能产出带类型提示的客户端代码，前后端不用再手抄字段。

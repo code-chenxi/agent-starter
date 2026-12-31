@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/29-dependencies-classes-as-dependencies/main.py
-"""阶段1-29：类作为依赖。
+"""阶段 1-29：类作为依赖。
 
 依赖的关键不是“函数”，而是“可调用对象”。
 类被调用时就是在创建实例，所以类也能当依赖：

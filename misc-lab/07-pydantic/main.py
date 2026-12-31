@@ -1,5 +1,5 @@
 # 运行：python misc-lab/07-pydantic/main.py
-# 阶段3 杂项 · 19：Pydantic 基础（清单 0.14）
+# 阶段 3 杂项 · 19：Pydantic 基础（清单 0.14）
 from pydantic import BaseModel, Field, ValidationError
 
 

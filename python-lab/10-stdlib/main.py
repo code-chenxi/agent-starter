@@ -1,5 +1,5 @@
 # 运行：python python-lab/10-stdlib/main.py
-"""阶段0 · 10 标准库概览：官方教程第 10 章示例（os/glob/argparse/re/math/datetime/zlib 等）。
+"""阶段 0 · 10 标准库概览：官方教程第 10 章示例（os/glob/argparse/re/math/datetime/zlib 等）。
 
 互联网访问（10.7）需联网与本地邮件服务器，示例中只导入确认可用，不实际发请求。
 """

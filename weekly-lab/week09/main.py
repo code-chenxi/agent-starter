@@ -1,5 +1,5 @@
 # 运行：python weekly-lab/week09/main.py
-"""阶段2 / 第 9 周：可选 LangGraph 编排。
+"""阶段 2 / 第 9 周：可选 LangGraph 编排。
 
 对应周记：docs/weekly/WEEK9.md
 要点：把 Agent 流程拆成节点与条件边，状态在节点间传递；

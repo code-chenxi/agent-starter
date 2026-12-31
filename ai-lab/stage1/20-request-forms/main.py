@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/20-request-forms/main.py
-"""阶段1-20 表单请求：字段用 Form() 声明，从表单编码里取，不走 JSON。
+"""阶段 1-20 表单请求：字段用 Form() 声明，从表单编码里取，不走 JSON。
 
 运行（在 ai-lab 目录下）：uv run fastapi dev stage1/20-request-forms/main.py
 依赖提醒：解析表单需要 python-multipart，fastapi[standard] 已包含。

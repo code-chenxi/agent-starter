@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/36-security-get-current-user/main.py
-"""阶段1-36：获取当前用户。
+"""阶段 1-36：获取当前用户。
 
 上一节接口拿到的是令牌字符串，业务真正想要的是“当前用户”。
 做法是再叠一层依赖：oauth2_scheme 抽令牌 -> get_current_user

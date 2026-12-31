@@ -1,5 +1,5 @@
 # 运行：python weekly-lab/week07/main.py
-"""阶段2 / 第 7 周：最小 RAG。
+"""阶段 2 / 第 7 周：最小 RAG。
 
 对应周记：docs/weekly/WEEK7.md
 要点：本地 Markdown 切块后用词频打分检索；无证据时拒答，

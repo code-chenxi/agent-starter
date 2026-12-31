@@ -1,5 +1,5 @@
 # 运行：python python-lab/16-appendix/main.py
-"""阶段0 Python 学习 · 16：附录（官方教程第 16 章）。
+"""阶段 0 Python 学习 · 16：附录（官方教程第 16 章）。
 
 配套文档：docs/learning/stages/stage0/16-appendix.md
 演示附录要点：交互模式提示符与环境变量、可执行脚本 shebang、

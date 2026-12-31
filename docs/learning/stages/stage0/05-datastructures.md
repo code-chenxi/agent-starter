@@ -1,4 +1,4 @@
-# 阶段0 Python 学习 · 05：5. 数据结构
+# 阶段 0 Python 学习 · 05：5. 数据结构
 
 > 参考：[Python 官方教程 3.15 中文版 · 5. 数据结构](https://docs.python.org/zh-cn/3.15/tutorial/datastructures.html)，Python Software Foundation（PSF 许可）出品，下文为官方正文原文。配套代码：`python-lab/05-datastructures/main.py`。
 
@@ -65,26 +65,26 @@
 多数列表方法示例：
 
 ```python
->>> fruits = ['orange', 'apple', 'pear', 'banana', 'kiwi', 'apple', 'banana']
->>> fruits.count('apple')
-2
->>> fruits.count('tangerine')
-0
->>> fruits.index('banana')
-3
->>> fruits.index('banana', 4)  # 从 4 号位开始查找下一个 banana
-6
->>> fruits.reverse()
->>> fruits
-['banana', 'apple', 'kiwi', 'banana', 'pear', 'apple', 'orange']
->>> fruits.append('grape')
->>> fruits
-['banana', 'apple', 'kiwi', 'banana', 'pear', 'apple', 'orange', 'grape']
->>> fruits.sort()
->>> fruits
-['apple', 'apple', 'banana', 'banana', 'grape', 'kiwi', 'orange', 'pear']
->>> fruits.pop()
-'pear'
+fruits = ['orange', 'apple', 'pear', 'banana', 'kiwi', 'apple', 'banana']
+fruits.count('apple')
+# 输出: 2
+fruits.count('tangerine')
+# 输出: 0
+fruits.index('banana')
+# 输出: 3
+fruits.index('banana', 4)  # 从 4 号位开始查找下一个 banana
+# 输出: 6
+fruits.reverse()
+fruits
+# 输出: ['banana', 'apple', 'kiwi', 'banana', 'pear', 'apple', 'orange']
+fruits.append('grape')
+fruits
+# 输出: ['banana', 'apple', 'kiwi', 'banana', 'pear', 'apple', 'orange', 'grape']
+fruits.sort()
+fruits
+# 输出: ['apple', 'apple', 'banana', 'banana', 'grape', 'kiwi', 'orange', 'pear']
+fruits.pop()
+# 输出: 'pear'
 ```
 
 你可能已经注意到 `insert`, `remove` 或 `sort` 等仅修改列表的方法都不会打印返回值 -- 它们返回默认值 `None`。 这是适用于 Python 中所有可变数据结构的设计原则。
@@ -96,21 +96,21 @@
 列表方法使得将列表作为栈来使用非常容易，最后添加的元素会最先被取出（“后进先出”）。 要将一个条目添加到栈顶，可使用 [`append()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#list.append)。 要从栈顶取出一个条目，则使用 [`pop()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#list.pop) 而不必显式指定索引。 例如:
 
 ```python
->>> stack = [3, 4, 5]
->>> stack.append(6)
->>> stack.append(7)
->>> stack
-[3, 4, 5, 6, 7]
->>> stack.pop()
-7
->>> stack
-[3, 4, 5, 6]
->>> stack.pop()
-6
->>> stack.pop()
-5
->>> stack
-[3, 4]
+stack = [3, 4, 5]
+stack.append(6)
+stack.append(7)
+stack
+# 输出: [3, 4, 5, 6, 7]
+stack.pop()
+# 输出: 7
+stack
+# 输出: [3, 4, 5, 6]
+stack.pop()
+# 输出: 6
+stack.pop()
+# 输出: 5
+stack
+# 输出: [3, 4]
 ```
 
 ### 5.1.2. 用列表实现队列
@@ -120,16 +120,16 @@
 实现队列最好用 [`collections.deque`](https://docs.python.org/zh-cn/3.15/library/collections.html#collections.deque)，可以快速从两端添加或删除元素。例如：
 
 ```python
->>> from collections import deque
->>> queue = deque(["Eric", "John", "Michael"])
->>> queue.append("Terry")           # Terry 到了
->>> queue.append("Graham")          # Graham 到了
->>> queue.popleft()                 # 第一个到的现在走了
-'Eric'
->>> queue.popleft()                 # 第二个到的现在走了
-'John'
->>> queue                           # 按到达顺序排列的剩余队列
-deque(['Michael', 'Terry', 'Graham'])
+from collections import deque
+queue = deque(["Eric", "John", "Michael"])
+queue.append("Terry")           # Terry 到了
+queue.append("Graham")          # Graham 到了
+queue.popleft()                 # 第一个到的现在走了
+# 输出: 'Eric'
+queue.popleft()                 # 第二个到的现在走了
+# 输出: 'John'
+queue                           # 按到达顺序排列的剩余队列
+# 输出: deque(['Michael', 'Terry', 'Graham'])
 ```
 
 ### 5.1.3. 列表推导式
@@ -139,12 +139,12 @@ deque(['Michael', 'Terry', 'Graham'])
 例如，创建平方值的列表：
 
 ```python
->>> squares = []
->>> for x in range(10):
-...     squares.append(x**2)
-...
->>> squares
-[0, 1, 4, 9, 16, 25, 36, 49, 64, 81]
+squares = []
+for x in range(10):
+    squares.append(x**2)
+
+squares
+# 输出: [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]
 ```
 
 注意，这段代码创建（或覆盖）变量 `x`，该变量在循环结束后仍然存在。下述方法可以无副作用地计算平方列表：
@@ -164,21 +164,21 @@ squares = [x**2 for x in range(10)]
 列表推导式的方括号内包含以下内容：一个表达式，后面为一个 `for` 子句，然后，是零个或多个 `for` 或 `if` 子句。结果是由表达式依据 `for` 和 `if` 子句求值计算而得出一个新列表。 举例来说，以下列表推导式将两个列表中不相等的元素组合起来：
 
 ```python
->>> [(x, y) for x in [1,2,3] for y in [3,1,4] if x != y]
-[(1, 3), (1, 4), (2, 3), (2, 1), (2, 4), (3, 1), (3, 4)]
+[(x, y) for x in [1,2,3] for y in [3,1,4] if x != y]
+# 输出: [(1, 3), (1, 4), (2, 3), (2, 1), (2, 4), (3, 1), (3, 4)]
 ```
 
 等价于：
 
 ```python
->>> combs = []
->>> for x in [1,2,3]:
-...     for y in [3,1,4]:
-...         if x != y:
-...             combs.append((x, y))
-...
->>> combs
-[(1, 3), (1, 4), (2, 3), (2, 1), (2, 4), (3, 1), (3, 4)]
+combs = []
+for x in [1,2,3]:
+    for y in [3,1,4]:
+        if x != y:
+            combs.append((x, y))
+
+combs
+# 输出: [(1, 3), (1, 4), (2, 3), (2, 1), (2, 4), (3, 1), (3, 4)]
 ```
 
 注意，上面两段代码中，[`for`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#for) 和 [`if`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#if) 的顺序相同。
@@ -186,41 +186,41 @@ squares = [x**2 for x in range(10)]
 表达式是元组 (例如上例的 `(x, y)`) 时，必须加上圆括号。:
 
 ```python
->>> vec = [-4, -2, 0, 2, 4]
->>> # 新建一个将值翻倍的列表
->>> [x*2 for x in vec]
-[-8, -4, 0, 4, 8]
->>> # 过滤列表以排除负数
->>> [x for x in vec if x >= 0]
-[0, 2, 4]
->>> # 对所有元素应用一个函数
->>> [abs(x) for x in vec]
-[4, 2, 0, 2, 4]
->>> # 在每个元素上调用一个方法
->>> freshfruit = ['  banana', '  loganberry ', 'passion fruit  ']
->>> [weapon.strip() for weapon in freshfruit]
-['banana', 'loganberry', 'passion fruit']
->>> # 创建一个包含 (数字, 平方) 2 元组的列表
->>> [(x, x**2) for x in range(6)]
-[(0, 0), (1, 1), (2, 4), (3, 9), (4, 16), (5, 25)]
->>> # 元组必须加圆括号，否则会引发错误
->>> [x, x**2 for x in range(6)]
-  File "<stdin>", line 1
-    [x, x**2 for x in range(6)]
-     ^^^^^^^
-SyntaxError: did you forget parentheses around the comprehension target?
->>> # 使用两个 'for' 来展平嵌套的列表
->>> vec = [[1,2,3], [4,5,6], [7,8,9]]
->>> [num for elem in vec for num in elem]
-[1, 2, 3, 4, 5, 6, 7, 8, 9]
+vec = [-4, -2, 0, 2, 4]
+# 新建一个将值翻倍的列表
+[x*2 for x in vec]
+# 输出: [-8, -4, 0, 4, 8]
+# 过滤列表以排除负数
+[x for x in vec if x >= 0]
+# 输出: [0, 2, 4]
+# 对所有元素应用一个函数
+[abs(x) for x in vec]
+# 输出: [4, 2, 0, 2, 4]
+# 在每个元素上调用一个方法
+freshfruit = ['  banana', '  loganberry ', 'passion fruit  ']
+[weapon.strip() for weapon in freshfruit]
+# 输出: ['banana', 'loganberry', 'passion fruit']
+# 创建一个包含 (数字, 平方) 2 元组的列表
+[(x, x**2) for x in range(6)]
+# 输出: [(0, 0), (1, 1), (2, 4), (3, 9), (4, 16), (5, 25)]
+# 元组必须加圆括号，否则会引发错误
+[x, x**2 for x in range(6)]
+# 输出:   File "<stdin>", line 1
+# 输出:     [x, x**2 for x in range(6)]
+# 输出:      ^^^^^^^
+# 输出: SyntaxError: did you forget parentheses around the comprehension target?
+# 使用两个 'for' 来展平嵌套的列表
+vec = [[1,2,3], [4,5,6], [7,8,9]]
+[num for elem in vec for num in elem]
+# 输出: [1, 2, 3, 4, 5, 6, 7, 8, 9]
 ```
 
 列表推导式可以使用复杂的表达式和嵌套函数：
 
 ```python
->>> from math import pi
->>> [str(round(pi, i)) for i in range(1, 6)]
-['3.1', '3.14', '3.142', '3.1416', '3.14159']
+from math import pi
+[str(round(pi, i)) for i in range(1, 6)]
+# 输出: ['3.1', '3.14', '3.142', '3.1416', '3.14159']
 ```
 
 ### 5.1.4. 嵌套的列表推导式
@@ -230,51 +230,51 @@ SyntaxError: did you forget parentheses around the comprehension target?
 下面这个 3x4 矩阵，由 3 个长度为 4 的列表组成：
 
 ```python
->>> matrix = [
-...     [1, 2, 3, 4],
-...     [5, 6, 7, 8],
-...     [9, 10, 11, 12],
-... ]
+matrix = [
+    [1, 2, 3, 4],
+    [5, 6, 7, 8],
+    [9, 10, 11, 12],
+]
 ```
 
 下面的列表推导式可以转置行列：
 
 ```python
->>> [[row[i] for row in matrix] for i in range(4)]
-[[1, 5, 9], [2, 6, 10], [3, 7, 11], [4, 8, 12]]
+[[row[i] for row in matrix] for i in range(4)]
+# 输出: [[1, 5, 9], [2, 6, 10], [3, 7, 11], [4, 8, 12]]
 ```
 
 如我们在之前小节中看到的，内部的列表推导式是在它之后的 [`for`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#for) 的上下文中被求值的，所以这个例子等价于:
 
 ```python
->>> transposed = []
->>> for i in range(4):
-...     transposed.append([row[i] for row in matrix])
-...
->>> transposed
-[[1, 5, 9], [2, 6, 10], [3, 7, 11], [4, 8, 12]]
+transposed = []
+for i in range(4):
+    transposed.append([row[i] for row in matrix])
+
+transposed
+# 输出: [[1, 5, 9], [2, 6, 10], [3, 7, 11], [4, 8, 12]]
 ```
 
 反过来说，也等价于：
 
 ```python
->>> transposed = []
->>> for i in range(4):
-...     # 以下 3 行实现了嵌套的列表推导式
-...     transposed_row = []
-...     for row in matrix:
-...         transposed_row.append(row[i])
-...     transposed.append(transposed_row)
-...
->>> transposed
-[[1, 5, 9], [2, 6, 10], [3, 7, 11], [4, 8, 12]]
+transposed = []
+for i in range(4):
+    # 以下 3 行实现了嵌套的列表推导式
+    transposed_row = []
+    for row in matrix:
+        transposed_row.append(row[i])
+    transposed.append(transposed_row)
+
+transposed
+# 输出: [[1, 5, 9], [2, 6, 10], [3, 7, 11], [4, 8, 12]]
 ```
 
 实际应用中，最好用内置函数替代复杂的流程语句。此时，[`zip()`](https://docs.python.org/zh-cn/3.15/library/functions.html#zip) 函数更好用：
 
 ```python
->>> list(zip(*matrix))
-[(1, 5, 9), (2, 6, 10), (3, 7, 11), (4, 8, 12)]
+list(zip(*matrix))
+# 输出: [(1, 5, 9), (2, 6, 10), (3, 7, 11), (4, 8, 12)]
 ```
 
 关于本行中星号的详细说明，参见 [解包实参列表](https://docs.python.org/zh-cn/3.15/tutorial/controlflow.html#unpacking-argument-lists)。
@@ -284,36 +284,36 @@ SyntaxError: did you forget parentheses around the comprehension target?
 在 [解包实参列表](https://docs.python.org/zh-cn/3.15/tutorial/controlflow.html#unpacking-argument-lists) 一节中描述了如何使用 `*` 来“解包”可迭代对象的元素，将每个元素单独提供作为函数的参数。 解包还可在其他场景中使用，举例来说，在创建列表的时候。 在指定列表元素时，为一个表达式添加 `*` 前缀将对该表达式的结果执行解包，并把其中的元素逐一添加到我们创建的列表中:
 
 ```python
->>> x = [1, 2, 3]
->>> [0, *x, 4, 5, 6]
-[0, 1, 2, 3, 4, 5, 6]
+x = [1, 2, 3]
+[0, *x, 4, 5, 6]
+# 输出: [0, 1, 2, 3, 4, 5, 6]
 ```
 
 这仅适用于 `*` 后的表达式会被求值为一个可迭代对象的情况；尝试解包非可迭代对象将会引发异常:
 
 ```python
->>> x = 1
->>> [0, *x, 2, 3, 4]
-Traceback (most recent call last):
-  File "<python-input-1>", line 1, in <module>
-    [0, *x, 2, 3, 4]
-TypeError: Value after * must be an iterable, not int
+x = 1
+[0, *x, 2, 3, 4]
+# 输出: Traceback (most recent call last):
+# 输出:   File "<python-input-1>", line 1, in <module>
+# 输出:     [0, *x, 2, 3, 4]
+# 输出: TypeError: Value after * must be an iterable, not int
 ```
 
 解包还可在列表推导式中使用，作为一种构建代表任意多个可迭代对象的拼接结果的新列表的方式:
 
 ```python
->>> x = [[1, 2, 3], [4, 5, 6], [], [7], [8, 9]]
->>> [*element for element in x]
-[1, 2, 3, 4, 5, 6, 7, 8, 9]
+x = [[1, 2, 3], [4, 5, 6], [], [7], [8, 9]]
+[*element for element in x]
+# 输出: [1, 2, 3, 4, 5, 6, 7, 8, 9]
 ```
 
 请注意执行结果是来自 `x` 的每个元素都将被解包。 这适用于任意可迭代对象，而不仅是列表:
 
 ```python
->>> x = [[1, 2, 3], 'cat', {'spam': 'eggs'}]
->>> [*element for element in x]
-[1, 2, 3, 'c', 'a', 't', 'spam']
+x = [[1, 2, 3], 'cat', {'spam': 'eggs'}]
+[*element for element in x]
+# 输出: [1, 2, 3, 'c', 'a', 't', 'spam']
 ```
 
 但是如果 `x` 中的对象不是可迭代的，该表达式将再次引发异常。
@@ -323,22 +323,22 @@ TypeError: Value after * must be an iterable, not int
 可以按索引而不是按值从一个列表移除条目：即使用 [`del`](https://docs.python.org/zh-cn/3.15/reference/simple_stmts.html#del) 语句。 这不同于返回一个值的 [`pop()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#list.pop) 方法。 `del` 语句还可被用来从列表移除切片或清空整个列表（之前我们通过将一个空列表赋值给切片实现此功能）。 例如:
 
 ```python
->>> a = [-1, 1, 66.25, 333, 333, 1234.5]
->>> del a[0]
->>> a
-[1, 66.25, 333, 333, 1234.5]
->>> del a[2:4]
->>> a
-[1, 66.25, 1234.5]
->>> del a[:]
->>> a
-[]
+a = [-1, 1, 66.25, 333, 333, 1234.5]
+del a[0]
+a
+# 输出: [1, 66.25, 333, 333, 1234.5]
+del a[2:4]
+a
+# 输出: [1, 66.25, 1234.5]
+del a[:]
+a
+# 输出: []
 ```
 
 [`del`](https://docs.python.org/zh-cn/3.15/reference/simple_stmts.html#del) 也可以用来删除整个变量：
 
 ```python
->>> del a
+del a
 ```
 
 此后，再引用 `a` 就会报错（直到为它赋与另一个值）。后文会介绍 [`del`](https://docs.python.org/zh-cn/3.15/reference/simple_stmts.html#del) 的其他用法。
@@ -350,28 +350,28 @@ TypeError: Value after * must be an iterable, not int
 元组由多个用逗号隔开的值组成，例如：
 
 ```python
->>> t = 12345, 54321, 'hello!'
->>> t[0]
-12345
->>> t
-(12345, 54321, 'hello!')
->>> # 元组可以嵌套：
->>> u = t, (1, 2, 3, 4, 5)
->>> u
-((12345, 54321, 'hello!'), (1, 2, 3, 4, 5))
->>> # 元组是不可变对象：
->>> t[0] = 88888
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-TypeError: 'tuple' object does not support item assignment
->>> # 但它们可以包含可变对象：
->>> v = ([1, 2, 3], [3, 2, 1])
->>> v
-([1, 2, 3], [3, 2, 1])
->>> # 它们像列表一样支持解包：
->>> x = [1, 2, 3]
->>> 0, *x, 4
-(0, 1, 2, 3, 4)
+t = 12345, 54321, 'hello!'
+t[0]
+# 输出: 12345
+t
+# 输出: (12345, 54321, 'hello!')
+# 元组可以嵌套：
+u = t, (1, 2, 3, 4, 5)
+u
+# 输出: ((12345, 54321, 'hello!'), (1, 2, 3, 4, 5))
+# 元组是不可变对象：
+t[0] = 88888
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出: TypeError: 'tuple' object does not support item assignment
+# 但它们可以包含可变对象：
+v = ([1, 2, 3], [3, 2, 1])
+v
+# 输出: ([1, 2, 3], [3, 2, 1])
+# 它们像列表一样支持解包：
+x = [1, 2, 3]
+0, *x, 4
+# 输出: (0, 1, 2, 3, 4)
 ```
 
 输出时，元组都要由圆括号标注，这样才能正确地解释嵌套元组。输入时，圆括号可有可无，不过经常是必须的（如果元组是更大的表达式的一部分）。不允许为元组中的单个元素赋值，当然，可以创建含列表等可变对象的元组。
@@ -381,20 +381,20 @@ TypeError: 'tuple' object does not support item assignment
 构造 0 个或 1 个元素的元组比较特殊：为了适应这种情况，对句法有一些额外的改变。用一对空圆括号就可以创建空元组；只有一个元素的元组可以通过在这个元素后添加逗号来构建（圆括号里只有一个值的话不够明确）。丑陋，但是有效。例如：
 
 ```python
->>> empty = ()
->>> singleton = 'hello',    # <-- 注意末尾的逗号
->>> len(empty)
-0
->>> len(singleton)
-1
->>> singleton
-('hello',)
+empty = ()
+singleton = 'hello',    # <-- 注意末尾的逗号
+len(empty)
+# 输出: 0
+len(singleton)
+# 输出: 1
+singleton
+# 输出: ('hello',)
 ```
 
 语句 `t = 12345, 54321, 'hello!'` 是 *元组打包* 的例子：值 `12345`, `54321` 和 `'hello!'` 一起被打包进元组。逆操作也可以：
 
 ```python
->>> x, y, z = t
+x, y, z = t
 ```
 
 称之为 *序列解包* 也是妥妥的，适用于右侧的任何序列。序列解包时，左侧变量与右侧序列元素的数量应相等。注意，多重赋值其实只是元组打包和序列解包的组合。
@@ -410,38 +410,38 @@ Python 还包括一个表示 [集合](https://docs.python.org/zh-cn/3.15/library
 以下是一些简单的示例
 
 ```python
->>> basket = {'apple', 'orange', 'apple', 'pear', 'orange', 'banana'}
->>> print(basket)                      # 显示重复项已被移除
-{'orange', 'banana', 'pear', 'apple'}
->>> 'orange' in basket                 # 快速成员检测
-True
->>> 'crabgrass' in basket
-False
->>> # 演示针对两个单词中独有的字母进行集合运算
->>>
->>> a = set('abracadabra')
->>> b = set('alacazam')
->>> a                                  # a 中独有的字母
-{'a', 'r', 'b', 'c', 'd'}
->>> a - b                              # 存在于 a 中但不存在于 b 中的字母
-{'r', 'd', 'b'}
->>> a | b                              # 存在于 a 或 b 中或两者中皆有的字母
-{'a', 'c', 'r', 'd', 'b', 'm', 'z', 'l'}
->>> a & b                              # 同时存在于 a 和 b 中的字母
-{'a', 'c'}
->>> a ^ b                              # 存在于 a 或 b 中但非两者中皆有的字母
-{'r', 'd', 'b', 'm', 'z', 'l'}
+basket = {'apple', 'orange', 'apple', 'pear', 'orange', 'banana'}
+print(basket)                      # 显示重复项已被移除
+# 输出: {'orange', 'banana', 'pear', 'apple'}
+'orange' in basket                 # 快速成员检测
+# 输出: True
+'crabgrass' in basket
+# 输出: False
+# 演示针对两个单词中独有的字母进行集合运算
+
+a = set('abracadabra')
+b = set('alacazam')
+a                                  # a 中独有的字母
+# 输出: {'a', 'r', 'b', 'c', 'd'}
+a - b                              # 存在于 a 中但不存在于 b 中的字母
+# 输出: {'r', 'd', 'b'}
+a | b                              # 存在于 a 或 b 中或两者中皆有的字母
+# 输出: {'a', 'c', 'r', 'd', 'b', 'm', 'z', 'l'}
+a & b                              # 同时存在于 a 和 b 中的字母
+# 输出: {'a', 'c'}
+a ^ b                              # 存在于 a 或 b 中但非两者中皆有的字母
+# 输出: {'r', 'd', 'b', 'm', 'z', 'l'}
 ```
 
 类似于 列表推导式，集合推导式也受到支持，包括带有解包的推导式:
 
 ```python
->>> a = {x for x in 'abracadabra' if x not in 'abc'}
->>> a
-{'r', 'd'}
->>> fruits = [{'apple', 'avocado', 'apricot'}, {'banana', 'blueberry'}]
->>> {*fruit for fruit in fruits}
-{'blueberry', 'banana', 'avocado', 'apple', 'apricot'}
+a = {x for x in 'abracadabra' if x not in 'abc'}
+a
+# 输出: {'r', 'd'}
+fruits = [{'apple', 'avocado', 'apricot'}, {'banana', 'blueberry'}]
+{*fruit for fruit in fruits}
+# 输出: {'blueberry', 'banana', 'avocado', 'apple', 'apricot'}
 ```
 
 ## 5.5. 字典
@@ -459,63 +459,63 @@ False
 以下是一些字典的简单示例：
 
 ```python
->>> tel = {'jack': 4098, 'sape': 4139}
->>> tel['guido'] = 4127
->>> tel
-{'jack': 4098, 'sape': 4139, 'guido': 4127}
->>> tel['jack']
-4098
->>> tel['irv']
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-KeyError: 'irv'
->>> print(tel.get('irv'))
-None
->>> del tel['sape']
->>> tel['irv'] = 4127
->>> tel
-{'jack': 4098, 'guido': 4127, 'irv': 4127}
->>> list(tel)
-['jack', 'guido', 'irv']
->>> sorted(tel)
-['guido', 'irv', 'jack']
->>> 'guido' in tel
-True
->>> 'jack' not in tel
-False
+tel = {'jack': 4098, 'sape': 4139}
+tel['guido'] = 4127
+tel
+# 输出: {'jack': 4098, 'sape': 4139, 'guido': 4127}
+tel['jack']
+# 输出: 4098
+tel['irv']
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出: KeyError: 'irv'
+print(tel.get('irv'))
+# 输出: None
+del tel['sape']
+tel['irv'] = 4127
+tel
+# 输出: {'jack': 4098, 'guido': 4127, 'irv': 4127}
+list(tel)
+# 输出: ['jack', 'guido', 'irv']
+sorted(tel)
+# 输出: ['guido', 'irv', 'jack']
+'guido' in tel
+# 输出: True
+'jack' not in tel
+# 输出: False
 ```
 
 [`dict()`](https://docs.python.org/zh-cn/3.15/library/functions.html#func-dict) 构造函数可以直接用键值对序列创建字典：
 
 ```python
->>> dict([('sape', 4139), ('guido', 4127), ('jack', 4098)])
-{'sape': 4139, 'guido': 4127, 'jack': 4098}
+dict([('sape', 4139), ('guido', 4127), ('jack', 4098)])
+# 输出: {'sape': 4139, 'guido': 4127, 'jack': 4098}
 ```
 
 字典推导式可以用任意键值表达式创建字典：
 
 ```python
->>> {x: x**2 for x in (2, 4, 6)}
-{2: 4, 4: 16, 6: 36}
+{x: x**2 for x in (2, 4, 6)}
+# 输出: {2: 4, 4: 16, 6: 36}
 ```
 
 而字典解包 (通过 `**`) 则可被用来合并多个字典:
 
 ```python
->>> odds = {i: i**2 for i in (1, 3, 5)}
->>> evens = {i: i**2 for i in (2, 4, 6)}
->>> {**odds, **evens}
-{1: 1, 3: 9, 5: 25, 2: 4, 4: 16, 6: 36}
->>> all_values = [odds, evens, {0: 0}]
->>> {**i for i in all_values}
-{1: 1, 3: 9, 5: 25, 2: 4, 4: 16, 6: 36, 0: 0}
+odds = {i: i**2 for i in (1, 3, 5)}
+evens = {i: i**2 for i in (2, 4, 6)}
+{**odds, **evens}
+# 输出: {1: 1, 3: 9, 5: 25, 2: 4, 4: 16, 6: 36}
+all_values = [odds, evens, {0: 0}]
+{**i for i in all_values}
+# 输出: {1: 1, 3: 9, 5: 25, 2: 4, 4: 16, 6: 36, 0: 0}
 ```
 
 关键字是比较简单的字符串时，直接用关键字参数指定键值对更便捷：
 
 ```python
->>> dict(sape=4139, guido=4127, jack=4098)
-{'sape': 4139, 'guido': 4127, 'jack': 4098}
+dict(sape=4139, guido=4127, jack=4098)
+# 输出: {'sape': 4139, 'guido': 4127, 'jack': 4098}
 ```
 
 ## 5.6. 循环的技巧
@@ -523,91 +523,91 @@ False
 当对字典执行循环时，可以使用 [`items()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#dict.items) 方法同时提取键及其对应的值。
 
 ```python
->>> knights = {'gallahad': 'the pure', 'robin': 'the brave'}
->>> for k, v in knights.items():
-...     print(k, v)
-...
-gallahad the pure
-robin the brave
+knights = {'gallahad': 'the pure', 'robin': 'the brave'}
+for k, v in knights.items():
+    print(k, v)
+
+# 输出: gallahad the pure
+# 输出: robin the brave
 ```
 
 在序列中循环时，用 [`enumerate()`](https://docs.python.org/zh-cn/3.15/library/functions.html#enumerate) 函数可以同时取出位置索引和对应的值：
 
 ```python
->>> for i, v in enumerate(['tic', 'tac', 'toe']):
-...     print(i, v)
-...
-0 tic
-1 tac
-2 toe
+for i, v in enumerate(['tic', 'tac', 'toe']):
+    print(i, v)
+
+# 输出: 0 tic
+# 输出: 1 tac
+# 输出: 2 toe
 ```
 
 同时循环两个或多个序列时，用 [`zip()`](https://docs.python.org/zh-cn/3.15/library/functions.html#zip) 函数可以将其内的元素一一匹配：
 
 ```python
->>> questions = ['name', 'quest', 'favorite color']
->>> answers = ['lancelot', 'the holy grail', 'blue']
->>> for q, a in zip(questions, answers):
-...     print('What is your {0}?  It is {1}.'.format(q, a))
-...
-What is your name?  It is lancelot.
-What is your quest?  It is the holy grail.
-What is your favorite color?  It is blue.
+questions = ['name', 'quest', 'favorite color']
+answers = ['lancelot', 'the holy grail', 'blue']
+for q, a in zip(questions, answers):
+    print('What is your {0}?  It is {1}.'.format(q, a))
+
+# 输出: What is your name?  It is lancelot.
+# 输出: What is your quest?  It is the holy grail.
+# 输出: What is your favorite color?  It is blue.
 ```
 
 为了逆向对序列进行循环，可以求出欲循环的正向序列，然后调用 [`reversed()`](https://docs.python.org/zh-cn/3.15/library/functions.html#reversed) 函数：
 
 ```python
->>> for i in reversed(range(1, 10, 2)):
-...     print(i)
-...
-9
-7
-5
-3
-1
+for i in reversed(range(1, 10, 2)):
+    print(i)
+
+# 输出: 9
+# 输出: 7
+# 输出: 5
+# 输出: 3
+# 输出: 1
 ```
 
 按指定顺序循环序列，可以用 [`sorted()`](https://docs.python.org/zh-cn/3.15/library/functions.html#sorted) 函数，在不改动原序列的基础上，返回一个重新排序的序列：
 
 ```python
->>> basket = ['apple', 'orange', 'apple', 'pear', 'orange', 'banana']
->>> for i in sorted(basket):
-...     print(i)
-...
-apple
-apple
-banana
-orange
-orange
-pear
+basket = ['apple', 'orange', 'apple', 'pear', 'orange', 'banana']
+for i in sorted(basket):
+    print(i)
+
+# 输出: apple
+# 输出: apple
+# 输出: banana
+# 输出: orange
+# 输出: orange
+# 输出: pear
 ```
 
 使用 [`set()`](https://docs.python.org/zh-cn/3.15/library/functions.html#func-set) 去除序列中的重复元素。使用 [`sorted()`](https://docs.python.org/zh-cn/3.15/library/functions.html#sorted) 加 `set()` 则按排序后的顺序，循环遍历序列中的唯一元素：
 
 ```python
->>> basket = ['apple', 'orange', 'apple', 'pear', 'orange', 'banana']
->>> for f in sorted(set(basket)):
-...     print(f)
-...
-apple
-banana
-orange
-pear
+basket = ['apple', 'orange', 'apple', 'pear', 'orange', 'banana']
+for f in sorted(set(basket)):
+    print(f)
+
+# 输出: apple
+# 输出: banana
+# 输出: orange
+# 输出: pear
 ```
 
 一般来说，在循环中修改列表的内容时，创建新列表比较简单，且安全：
 
 ```python
->>> import math
->>> raw_data = [56.2, float('NaN'), 51.7, 55.3, 52.5, float('NaN'), 47.8]
->>> filtered_data = []
->>> for value in raw_data:
-...     if not math.isnan(value):
-...         filtered_data.append(value)
-...
->>> filtered_data
-[56.2, 51.7, 55.3, 52.5, 47.8]
+import math
+raw_data = [56.2, float('NaN'), 51.7, 55.3, 52.5, float('NaN'), 47.8]
+filtered_data = []
+for value in raw_data:
+    if not math.isnan(value):
+        filtered_data.append(value)
+
+filtered_data
+# 输出: [56.2, 51.7, 55.3, 52.5, 47.8]
 ```
 
 ## 5.7. 深入条件控制
@@ -625,10 +625,10 @@ pear
 还可以把比较运算或其它布尔表达式的结果赋值给变量，例如：
 
 ```python
->>> string1, string2, string3 = '', 'Trondheim', 'Hammer Dance'
->>> non_null = string1 or string2 or string3
->>> non_null
-'Trondheim'
+string1, string2, string3 = '', 'Trondheim', 'Hammer Dance'
+non_null = string1 or string2 or string3
+non_null
+# 输出: 'Trondheim'
 ```
 
 注意，Python 与 C 不同，在表达式内部赋值必须显式使用 [海象运算符](https://docs.python.org/zh-cn/3.15/reference/expressions.html#assignment-expressions) `:=`。 这避免了 C 程序中常见的问题：要在表达式中写 `==` 时，却写成了 `=`。

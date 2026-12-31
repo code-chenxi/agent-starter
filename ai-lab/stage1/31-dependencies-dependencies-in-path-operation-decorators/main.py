@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/31-dependencies-dependencies-in-path-operation-decorators/main.py
-"""阶段1-31：装饰器中的依赖。
+"""阶段 1-31：装饰器中的依赖。
 
 有些依赖只做校验、不需要把返回值给接口用（比如验请求头）。
 这时把 Depends 写进装饰器的 dependencies 列表：
