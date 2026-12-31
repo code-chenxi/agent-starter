@@ -1,6 +1,6 @@
 # 03 流式响应 SSE
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套：`agent-lab/03-streaming-sse/main.py`。项目落点：`app/api/sse.py`、`app/api/streaming.py`、`app/agent/models.py`、`app/observability/context.py`。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套：`agent-lab/03-streaming-sse/main.py`。项目落点：`app/api/sse.py`、`app/api/streaming.py`、`app/agent/models.py`、`app/observability/context.py`。
 
 ## 目标
 

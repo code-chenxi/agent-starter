@@ -1,6 +1,6 @@
 # 请求体字段 Field ⭐
 
-清单：[教程-用户指南 09-body-fields](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 09-body-fields](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/body-fields/（MIT 许可）
 

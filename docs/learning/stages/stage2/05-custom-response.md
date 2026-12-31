@@ -1,6 +1,6 @@
 # 自定义响应
 
-清单：[高级用户指南 05-custom-response](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 05-custom-response](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/custom-response/（MIT 许可）
 

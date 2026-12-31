@@ -1,6 +1,6 @@
 # SQL 数据库：用 SQLAlchemy 存会话与消息 ⭐
 
-清单：[教程-用户指南 41-sql-databases](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 41-sql-databases](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/sql-databases/（MIT 许可）
 

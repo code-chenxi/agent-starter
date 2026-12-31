@@ -1,6 +1,6 @@
 # 响应模型 ⭐
 
-清单：[教程-用户指南 17-response-model](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 17-response-model](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/response-model/（MIT 许可）
 

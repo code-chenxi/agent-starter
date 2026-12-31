@@ -1,6 +1,6 @@
 # HTTPS
 
-清单：[部署 03-https](../../fastapi-prerequisites.md#部署)
+学习索引：[部署 03-https](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/deployment/https/（MIT 许可）
 

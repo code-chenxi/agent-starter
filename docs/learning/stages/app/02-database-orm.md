@@ -1,6 +1,6 @@
 # 02 数据库与 ORM（SQLAlchemy 与迁移）
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套参考：`app-lab/02-database-orm/main.py`（纯标准库 sqlite3，`python app-lab/02-database-orm/main.py`）。动手对象：`app/persistence/repository.py`、`app/persistence/models.py`。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套参考：`app-lab/02-database-orm/main.py`（纯标准库 sqlite3，`python app-lab/02-database-orm/main.py`）。动手对象：`app/persistence/repository.py`、`app/persistence/models.py`。
 
 > 本篇是任务单，不讲概念：SQL 数据库与 ORM 已在阶段 1 学完（回链见下）。项目现状是没有引入 SQLAlchemy，用标准库 `sqlite3` + 手写 SQL + Pydantic 记录模型（`SQLiteRepository`）；本篇就在这套实现上给自己的项目加一张新表，走完建表、迁移、repository、接口、测试全链路。等关联查询复杂到要换 PostgreSQL 时再迁 SQLAlchemy，概念与阶段 1 原文一一对应。
 

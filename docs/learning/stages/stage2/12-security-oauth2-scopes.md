@@ -1,6 +1,6 @@
 # OAuth2 作用域
 
-清单：[高级用户指南 12-security-oauth2-scopes](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 12-security-oauth2-scopes](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/security/oauth2-scopes/（MIT 许可）
 

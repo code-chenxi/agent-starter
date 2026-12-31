@@ -1,6 +1,6 @@
 # 额外数据类型
 
-清单：[教程-用户指南 12-extra-data-types](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 12-extra-data-types](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/extra-data-types/（MIT 许可）
 

@@ -1,6 +1,6 @@
 # 高级 Python 类型
 
-清单：[高级用户指南 32-advanced-python-types](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 32-advanced-python-types](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/advanced-python-types/（MIT 许可）
 

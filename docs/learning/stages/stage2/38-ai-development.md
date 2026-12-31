@@ -1,6 +1,6 @@
 # 使用 AI 开发
 
-清单：[高级用户指南 38-ai-development](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 38-ai-development](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/ai-development/（MIT 许可）
 

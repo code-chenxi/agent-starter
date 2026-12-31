@@ -1,6 +1,6 @@
 # HTTP 基本认证
 
-清单：[高级用户指南 13-security-http-basic-auth](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 13-security-http-basic-auth](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/security/http-basic-auth/（MIT 许可）
 

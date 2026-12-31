@@ -1,6 +1,6 @@
 # 流式数据 ⭐
 
-清单：[高级用户指南 01-stream-data](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 01-stream-data](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/stream-data/（MIT 许可）
 

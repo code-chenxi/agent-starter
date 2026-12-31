@@ -1,6 +1,6 @@
 # 阶段 1 FastAPI 学习：学习计划
 
-阶段 1 全部内容都在这一份计划里，按下面顺序学：前置三篇 → 特性与基础概念 → 教程-用户指南 → 高级用户指南 → CLI / 编辑器 / AI 开发 → 部署 → 诀窍。勾选以自测过关为准、只在总清单 `../../fastapi-prerequisites.md` 打勾。查证以 FastAPI 官方网页 https://fastapi.tiangolo.com 为准，每篇注明对应官方链接；示例代码在仓库根 `ai-lab/`（tutorial / advanced / deploy / howto 四组与下面各组对应），每节一个目录、入口 `main.py`，与文档同编号对应。
+阶段 1 全部内容都在这一份计划里，按下面顺序学：前置三篇 → 特性与基础概念 → 教程-用户指南 → 高级用户指南 → CLI / 编辑器 / AI 开发 → 部署 → 诀窍。勾选以自测过关为准、在工作台/思维导图打勾。查证以 FastAPI 官方网页 https://fastapi.tiangolo.com 为准，每篇注明对应官方链接；示例代码在仓库根 `ai-lab/`（tutorial / advanced / deploy / howto 四组与下面各组对应），每节一个目录、入口 `main.py`，与文档同编号对应。
 
 ## 0. 前置三篇（配套知识杂项，先读）
 

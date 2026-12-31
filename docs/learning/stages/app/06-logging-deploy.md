@@ -1,6 +1,6 @@
 # 06 日志、错误处理与部署（Docker）
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套参考：`app-lab/06-logging-deploy/main.py`（`python app-lab/06-logging-deploy/main.py`）。动手对象：根目录 `Dockerfile`、`compose.yaml`、`app/observability/`、`app/core/errors.py`、`app/core/error_handlers.py`。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套参考：`app-lab/06-logging-deploy/main.py`（`python app-lab/06-logging-deploy/main.py`）。动手对象：根目录 `Dockerfile`、`compose.yaml`、`app/observability/`、`app/core/errors.py`、`app/core/error_handlers.py`。
 
 > 本篇是任务单，不讲概念：中间件、错误处理与 Docker 部署已在阶段 1 学完（回链见下）。本篇的任务是把自己的项目真正用 Docker 部署起来并验证：冷构建、启动、真实请求、重启不丢数据。
 
