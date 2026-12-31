@@ -43,10 +43,11 @@ _OUT_ROOT = _REPO_ROOT / "docs" / "workbench" / "code"
 _AI_LAB_STAGES = (1, 2)
 # Display order: stages 0-3, How-To Recipes, stage 4.
 _GROUPS: list[tuple[int | str, str]] = [
-    (0, "阶段 0 · 前置基础"), (1, "阶段 1 · 教程-用户指南"),
-    (2, "阶段 2 · 高级用户指南"), (3, "阶段 3 · 部署"),
-    ("howto", "如何操作 · 诀窍"), (4, "阶段 4 · 配套知识"),
+    (0, "阶段0 Python 学习"), (1, "教程-用户指南"),
+    (2, "高级用户指南"), (3, "部署"),
+    ("howto", "如何操作 - 诀窍"), (4, "配套知识"),
 ]
+_FASTAPI_GROUPS = (1, 2, 3, "howto")
 _STAGE_NAMES = dict(_GROUPS)
 
 
@@ -362,6 +363,7 @@ def _index_body(files: list[CodeFile]) -> str:
     still generated for search deep links.
     """
     groups: list[str] = []
+    fastapi_blocks: list[str] = []
     panes: list[str] = []
     for stage, _name in _GROUPS:
         in_stage = [f for f in files if f.stage == stage]
@@ -376,12 +378,27 @@ def _index_body(files: list[CodeFile]) -> str:
             for f in in_stage
         )
         open_attr = " open" if stage == 0 else ""
-        groups.append(
+        block = (
             f"<details{open_attr}><summary>"
             f'<span data-i18n="{_i18n_key(stage)}">{_STAGE_NAMES[stage]}</span>'
             f'<span class="code-count">{len(in_stage)}</span></summary>'
             f'<div class="nav-children">{items}</div></details>'
         )
+        if stage in _FASTAPI_GROUPS:
+            fastapi_blocks.append(block)
+            if stage == "howto":
+                total = sum(
+                    1 for f in files if f.stage in _FASTAPI_GROUPS
+                )
+                groups.append(
+                    "<details><summary>"
+                    "<span>阶段1 FastAPI 学习</span>"
+                    f'<span class="code-count">{total}</span></summary>'
+                    f'<div class="nav-children">{"".join(fastapi_blocks)}'
+                    "</div></details>"
+                )
+        else:
+            groups.append(block)
         for f in in_stage:
             lines = len(f.path.read_text(encoding="utf-8").splitlines())
             panes.append(

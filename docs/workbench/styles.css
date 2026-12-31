@@ -595,9 +595,32 @@ body.home .learn-strip { margin-top: 14px; }
 body.home .continue-card { margin-top: 12px; }
 body.home .learn-grid { flex: 1; min-height: 0; margin-top: 16px; }
 body.home .today-card, body.home .stages-card { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-body.home .stage-grid { flex: 1; min-height: 0; grid-auto-rows: 1fr; }
+body.home .stage-grid { grid-template-columns: repeat(3, 1fr); }
+body.home .stage-card { grid-column: span 1; }
 body.home .site-footer { margin-top: 14px; padding: 10px 0 14px; }
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   body.home { height: auto; overflow: visible; display: block; }
   body.home .page-shell, body.home main { display: block; }
+}
+
+/* Mobile adaptation: iPad / iPhone / Android. Homepage one-screen
+   is desktop-only (>1024px); below that, compact stacked layout. */
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* iPad portrait/landscape: three stage cards in one row. */
+  body.home .stage-grid { grid-template-columns: repeat(3, 1fr); }
+  body.home .stage-card, body.home .stage-card:last-child { grid-column: span 1; }
+  body.home .hero { padding-top: 28px; }
+}
+@media (max-width: 640px) {
+  /* Phones: single column, compact cards, no horizontal overflow. */
+  body.home .hero { padding-top: 18px; }
+  body.home .hero h1 { font-size: 1.65rem; }
+  body.home .hero-actions { gap: 8px; margin-top: 12px; }
+  body.home .hero-actions .btn { flex: 1 1 calc(50% - 8px); justify-content: center; padding: 0 8px; }
+  body.home .learn-strip { flex-wrap: wrap; gap: 6px 10px; }
+  body.home .learn-grid { margin-top: 14px; gap: 12px; }
+  body.home .stage-grid { grid-template-columns: 1fr; gap: 8px; }
+  body.home .stage-card, body.home .stage-card:last-child { grid-column: span 1; padding: 10px 12px; }
+  body.home .today-list a { padding: 7px 2px; }
+  body.home .site-footer { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
