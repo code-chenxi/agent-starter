@@ -124,3 +124,8 @@ font-size:16px}
 .site-header .search-hit{min-height:48px;justify-content:center}
 .site-header .search-all{display:flex;align-items:center;
 justify-content:center;min-height:44px}}
+
+.top-nav a,.top-nav button,.lang-select{display:inline-flex;align-items:center;gap:5px}
+.nav-icon{width:15px;height:15px;flex:none}
+.lang-select select{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer}
+.lang-select select option{color:#111}

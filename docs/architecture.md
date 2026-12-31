@@ -1,168 +1,132 @@
-# Architecture
+# 架构
 
-Agent Starter is a single-process FastAPI service with SQLite persistence and a
-provider-neutral Agent runtime. The manual loop and the optional LangGraph
-orchestrator (the dependency is installed with the package; only the choice of
-orchestrator is optional) share the same model, tool, approval, persistence,
-and public-error boundaries.
+Agent Starter 是一个单进程 FastAPI 服务，SQLite 持久化，Agent 运行时与模型
+供应商无关。手动循环与可选的 LangGraph 编排器（依赖随包安装，可选的只是
+编排方式）共用同一套模型、工具、审批、持久化与公开错误边界。
 
-## Request Flow
+## 请求流程
 
 ```mermaid
 flowchart TB
-    Client[HTTP or SSE client] --> Metrics[MetricsMiddleware]
-    Metrics --> Auth[Optional API token auth]
-    Auth --> Rate[Optional rate limiter]
-    Rate --> Context[RequestContextMiddleware: request id + 64 KiB body bound]
-    Context --> API[FastAPI routes]
-    API --> Probes[GET /health, /ready, /metrics]
-    API --> Conversations[Conversations, tasks, approvals]
+    Client[HTTP 或 SSE 客户端] --> Metrics[MetricsMiddleware]
+    Metrics --> Auth[可选 API Token 认证]
+    Auth --> Rate[可选限流]
+    Rate --> Context[RequestContextMiddleware：请求 id + 64 KiB 请求体上限]
+    Context --> API[FastAPI 路由]
+    API --> Probes[GET /health、/ready、/metrics]
+    API --> Conversations[对话、任务、审批]
     API --> Execution[AgentExecutionStore]
     Execution --> Persistence[(SQLite)]
     Execution --> Service[AgentService]
-    Service --> Manual[Manual AgentLoop]
-    Service --> Graph[Optional LangGraph adapter]
+    Service --> Manual[手动 AgentLoop]
+    Service --> Graph[可选 LangGraph 适配器]
     Manual --> Model[ModelClient]
     Graph --> Model
-    Manual --> Runtime[Shared tool runtime]
+    Manual --> Runtime[共享工具运行时]
     Graph --> Runtime
-    Runtime --> Registry[Typed ToolRegistry]
-    Registry --> Approval[Human approval gate]
-    Approval --> Idempotency[(Persistent idempotency claim)]
-    Registry --> Tools[Safe and side-effect tools]
-    Model --> Provider[Mock or OpenAI-compatible provider]
+    Runtime --> Registry[类型化 ToolRegistry]
+    Registry --> Approval[人工审批门]
+    Approval --> Idempotency[(持久化幂等声明)]
+    Registry --> Tools[安全工具与副作用工具]
+    Model --> Provider[Mock 或 OpenAI 兼容供应商]
     API --> RAG[Markdown BM25 RAG]
     RAG --> Model
-    API --> Trace[Task trace and cost estimate]
+    API --> Trace[任务轨迹与成本估算]
     Trace --> Persistence
-    Context --> Logs[Structured JSON logs]
+    Context --> Logs[结构化 JSON 日志]
 ```
 
-Middleware runs outermost-first in the order shown: metrics count every
-response (including `401`/`429`/`413` rejections and `/health`), then the
-optional shared-token gate, then the optional per-client rate limiter, then
-request-context/body bounding. Authentication and rate limiting are off
-unless `AGENT_API_TOKEN` / `AGENT_RATE_LIMIT_PER_MINUTE` are configured; when
-auth is on, `/health` is the only public path and every other route —
-including `/ready`, `/metrics`, and the OpenAPI docs — requires the Bearer
-token.
+中间件按图中顺序由外到内运行：指标先统计每个响应（包括 `401`/`429`/`413`
+拒绝与 `/health`），然后是可选的共享 Token 门、可选的按客户端限流，最后是
+请求上下文/请求体上限。认证与限流默认关闭，除非配置了 `AGENT_API_TOKEN` /
+`AGENT_RATE_LIMIT_PER_MINUTE`；认证开启时 `/health` 是唯一公开路径，其他所有
+路由——包括 `/ready`、`/metrics` 与 OpenAPI 文档——都需要 Bearer Token。
 
-## Request Lifecycle
+## 请求生命周期
 
-1. `MetricsMiddleware` times and counts the response; the optional
-   `ApiTokenAuthMiddleware` rejects unauthenticated requests before the body
-   is read, and the optional `RateLimitMiddleware` rejects over-limit
-   clients before body buffering. `RequestContextMiddleware` validates or
-   creates `X-Request-ID`, bounds the request body at 64 KiB, and attaches
-   the id to response headers and structured logs. Agent run/model/tool
-   and approval logs additionally carry the persisted `task_id`, bound
-   for the turn or decision, so one task's whole chain correlates.
-2. FastAPI validates input and creates or reuses a conversation plus a
-   pending task in SQLite. Turns on the same conversation are serialized
-   (per-conversation lock, plus a database guard against a second process
-   preparing a turn while one is active); different conversations run in
-   parallel.
-3. `AgentService` selects the manual loop or `AGENT_ORCHESTRATOR=langgraph`.
-4. Both orchestrators call the same provider-neutral `ModelClient`, validate
-   the response with Pydantic, and stop on a final answer, approval pause,
-   step limit (`AGENT_AGENT_MAX_STEPS`), or the per-turn tool-call cap
-   (`AGENT_MAX_TOOL_CALLS_PER_TURN`). Tool results and model content are
-   size-bounded before they are recorded or fed back to the model.
-5. Tool calls pass registry lookup, allow-list validation, argument
-   validation, a timeout, and an approval gate when required. Side-effect
-   tools also use a persistent operation key so duplicate approvals cannot
-   repeat the effect; pending approvals expire after
-   `AGENT_APPROVAL_TTL_SECONDS` (lazily on read and by startup sweep), and
-   terminal idempotency records are swept after
-   `AGENT_IDEMPOTENCY_RETENTION_SECONDS`, which is therefore the dedup
-   window. Terminal tasks/approvals and idle-conversation messages are
-   kept forever unless the operator opts into retention pruning
-   (`AGENT_RETENTION_DAYS` startup sweep or the `prune` CLI, disabled by
-   default; active/pending work, conversations, and idempotency records
-   are never pruned).
-6. Successful output, failed status, steps, usage, and request correlation
-   are persisted. `GET /tasks/{id}/trace` reconstructs a restart-safe
-   execution trail and cost estimate; `GET /tasks` and `GET /approvals`
-   list cross-conversation summaries with exact status filters, and
-   `GET /conversations/{id}/export` returns a redacted JSON archive
-   (outcome summaries only — raw tool arguments/results and `decided_by`
-   are never exported).
-7. SSE execution sends typed frames (`status`, `tool_call`, `tool_result`,
-   `token`, `error`, `done`) and cancels the active manual or LangGraph
-   work when the client disconnects.
-8. Shutdown is graceful and ordered: lifespan shutdown refuses new
-   agent work (`503 SERVICE_SHUTTING_DOWN`), waits the configured grace
-   period (`AGENT_SHUTDOWN_TIMEOUT_SECONDS`, default 30s) for in-flight
-   turns/streams/approval executions/knowledge queries, cancels and
-   terminalizes whatever remains (`SERVICE_SHUTTING_DOWN`, distinct from
-   client disconnect), then closes the tool registry's shutdown hooks
-   (MCP subprocess connections), the model client's connection pool, and
-   the internally owned repository — each close failure-isolated and
-   logged by type only. An injected repository stays caller-owned; the
-   model client and registry closeables passed to `create_app` are
-   shutdown-owned, so an app instance is single-lifecycle.
-9. Probes are split by purpose: `GET /health` is liveness only (open, no
-   dependency checks, used by the container health check), `GET /ready`
-   reports database writability, model-mode sanity, knowledge-base
-   state, and shutdown state (not ready once graceful shutdown begins,
-   while liveness stays up) with `503 NOT_READY` on any failure, and `GET /metrics` returns
-   in-process request/run/model/tool/approval counters.
+1. `MetricsMiddleware` 计时并统计响应；可选的 `ApiTokenAuthMiddleware` 在
+   读取请求体之前拒绝未认证请求，可选的 `RateLimitMiddleware` 在缓冲请求体
+   之前拒绝超限客户端。`RequestContextMiddleware` 校验或生成
+   `X-Request-ID`，把请求体限制在 64 KiB，并把 id 附到响应头与结构化日志。
+   Agent 运行/模型/工具与审批日志还带持久化的 `task_id`，按轮次或决策绑定，
+   整个任务链可关联。
+2. FastAPI 校验输入，在 SQLite 中创建或复用对话与待处理任务。同一对话的轮次
+   串行执行（按对话加锁，另有数据库防护，防止第二个进程在活跃轮次期间准备
+   新轮次）；不同对话并行。
+3. `AgentService` 选择手动循环或 `AGENT_ORCHESTRATOR=langgraph`。
+4. 两种编排都调用同一个与供应商无关的 `ModelClient`，用 Pydantic 校验响应，
+   在最终回答、审批暂停、步数上限（`AGENT_AGENT_MAX_STEPS`）或单轮工具调用
+   上限（`AGENT_MAX_TOOL_CALLS_PER_TURN`）时停止。工具结果与模型内容在记录
+   或回喂模型之前都有大小上限。
+5. 工具调用依次经过注册表查找、白名单校验、参数校验、超时，以及需要时的
+   审批门。副作用工具还使用持久化操作键，重复审批不会重复执行；待审批在
+   `AGENT_APPROVAL_TTL_SECONDS` 后过期（读取时惰性过期 + 启动时清理），终态
+   幂等记录在 `AGENT_IDEMPOTENCY_RETENTION_SECONDS` 后清理，这就是去重窗口。
+   终态任务/审批与闲置对话消息默认永久保留，除非运维开启保留期清理
+   （`AGENT_RETENTION_DAYS` 启动清理或 `prune` CLI，默认关闭；活跃/待处理
+   工作、对话与幂等记录永不清理）。
+6. 成功输出、失败状态、步数、用量与请求关联都会持久化。
+   `GET /tasks/{id}/trace` 重建重启安全的执行轨迹与成本估算；`GET /tasks`
+   与 `GET /approvals` 列出跨对话摘要，支持精确状态过滤；
+   `GET /conversations/{id}/export` 返回脱敏 JSON 归档（只有结果摘要——原始
+   工具参数/结果与 `decided_by` 永不导出）。
+7. SSE 执行发送类型化帧（`status`、`tool_call`、`tool_result`、`token`、
+   `error`、`done`），客户端断开时取消正在进行的手动或 LangGraph 工作。
+8. 关机优雅且有序：lifespan 关机先拒绝新的 Agent 工作
+   （`503 SERVICE_SHUTTING_DOWN`），等待配置的宽限期
+   （`AGENT_SHUTDOWN_TIMEOUT_SECONDS`，默认 30s）让在途轮次/流/审批执行/
+   知识查询完成，取消并终结其余工作（`SERVICE_SHUTTING_DOWN`，与客户端断开
+   区分），然后关闭工具注册表的关机钩子（MCP 子进程连接）、模型客户端连接池
+   与内部持有的仓库——每次关闭失败隔离，只按类型记录日志。注入的仓库仍归
+   调用方所有；传给 `create_app` 的模型客户端与注册表可关闭对象归关机所有，
+   因此一个应用实例只有一个生命周期。
+9. 探针按用途拆分：`GET /health` 只做存活检查（公开、无依赖检查，供容器
+   健康检查），`GET /ready` 报告数据库可写性、模型模式合理性、知识库状态与
+   关机状态（优雅关机开始后不再就绪，存活仍保持），任一失败返回
+   `503 NOT_READY`，`GET /metrics` 返回进程内请求/运行/模型/工具/审批计数。
 
-## Module Ownership
+## 模块职责
 
-| Area | Module | Responsibility |
+| 区域 | 模块 | 职责 |
 | --- | --- | --- |
-| API | `app/main.py`, `app/api/` | Validation, routes, SSE framing and disconnect handling |
-| Core | `app/core/` | Configuration, optional token auth, rate limiting, CORS, graceful-shutdown tracking, stable HTTP errors, bounded JSON |
-| Agent | `app/agent/` | Manual loop, shared runtime, task lifecycle, response shaping |
-| Framework adapter | `app/frameworks/` | Optional LangGraph graph and parity benchmark |
-| Models | `app/models/` | Mock/provider contract, structured output, retries |
-| Tools | `app/tools/` | Typed schemas, validation, timeouts, registered handlers |
-| Approvals | `app/approvals/` | Human decision and at-most-once side-effect claims |
-| Persistence | `app/persistence/` | SQLite schema, migrations, repository, records, backup/restore/prune CLI |
-| RAG | `app/rag/` | Markdown loading, chunking, BM25, citations, abstention, retrieval evaluation |
-| MCP | `app/mcp/` | stdio server/client, schema conversion, registry bridge |
-| Evaluation | `app/evaluation/`, `evaluation/` | Fixed offline task suite and report generation |
-| Observability | `app/observability/` | Request/task correlation context, redacting structured logs, metrics, traces, failure classes, cost |
-| Deployment | `app/deployment/`, `Dockerfile`, `compose.yaml` | Image/Compose invariants and smoke probes |
-| Workbench | `app/workbench/`, `docs/workbench/` | project progress schema, static page generation, Pages deploy |
+| API | `app/main.py`、`app/api/` | 校验、路由、SSE 帧与断开处理 |
+| 核心 | `app/core/` | 配置、可选 Token 认证、限流、CORS、优雅关机跟踪、稳定 HTTP 错误、有界 JSON |
+| Agent | `app/agent/` | 手动循环、共享运行时、任务生命周期、响应整形 |
+| 框架适配 | `app/frameworks/` | 可选 LangGraph 图与对等基准 |
+| 模型 | `app/models/` | Mock/供应商契约、结构化输出、重试 |
+| 工具 | `app/tools/` | 类型化 schema、校验、超时、注册处理器 |
+| 审批 | `app/approvals/` | 人工决策与至多一次副作用声明 |
+| 持久化 | `app/persistence/` | SQLite schema、迁移、仓库、记录、备份/恢复/清理 CLI |
+| RAG | `app/rag/` | Markdown 加载、切分、BM25、引用、拒答、检索评估 |
+| MCP | `app/mcp/` | stdio server/client、schema 转换、注册表桥接 |
+| 评估 | `app/evaluation/`、`evaluation/` | 固定离线任务集与报告生成 |
+| 可观测性 | `app/observability/` | 请求/任务关联上下文、脱敏结构化日志、指标、轨迹、失败分类、成本 |
+| 部署 | `app/deployment/`、`Dockerfile`、`compose.yaml` | 镜像/Compose 不变量与冒烟探针 |
+| 工作台 | `app/workbench/`、`docs/workbench/` | 项目进度 schema、静态页面生成、Pages 部署 |
 
-## Trust and Data Boundaries
+## 信任与数据边界
 
-- API keys and the optional API token are read only from runtime environment
-  variables and are not returned by APIs, task traces, metrics, or logs;
-  approval audit records store only a token fingerprint (`decided_by`).
-  In real mode the provider base URL is validated before the key is sent
-  (remote hosts must be `https`; embedded credentials and query/fragment
-  are rejected).
-- Model output, tool arguments, tool results, and task records use explicit
-  Pydantic contracts, with size bounds on recorded arguments, tool results,
-  model content, provider responses, and request bodies.
-- SQLite access is centralized in the repository layer. Conversations,
-  messages, tasks, approvals, and idempotency claims survive process
-  restarts. List/export summary queries never read raw argument/result
-  columns, so corruption there cannot block them while detail reads fail
-  closed.
-- Approval endpoints are human-operated; the model cannot approve its own
-  high-risk tool call. MCP-bridged tools need approval unless explicitly
-  annotated read-only and non-destructive.
-- Public errors contain `code`, `message`, and `request_id`; raw provider
-  responses never reach clients or logs. Agent/tool/approval/model logs
-  record ids, codes, counts, and exception types only — never tool
-  argument names or values, handler exception messages, or credentials
-  (sensitive log field names are redacted by the logging adapter).
-  Metrics record only
-  aggregate counters — never request parameters, tool arguments, tokens,
-  or client IPs.
-- Docker Compose binds to `127.0.0.1` by default and passes documented
-  settings through from the shell environment. The built-in auth is a
-  single shared token (not a user/role system) and the rate limiter and
-  metrics are in-memory, single-process; production exposure still
-  requires TLS termination and secret management outside this starter.
+- API Key 与可选 API Token 只从运行时环境变量读取，不通过 API、任务轨迹、
+  指标或日志返回；审批审计记录只存 Token 指纹（`decided_by`）。真实模式下
+  发送 Key 前先校验供应商 base URL（远程主机必须是 `https`；拒绝内嵌凭据与
+  query/fragment）。
+- 模型输出、工具参数、工具结果与任务记录使用显式 Pydantic 契约，记录的
+  参数、工具结果、模型内容、供应商响应与请求体都有大小上限。
+- SQLite 访问集中在仓库层。对话、消息、任务、审批与幂等声明在进程重启后
+  保留。列表/导出摘要查询从不读取原始参数/结果列，那里的数据损坏不会阻塞
+  它们，而详情读取会失败关闭。
+- 审批端点由人工操作；模型不能批准自己的高风险工具调用。MCP 桥接工具需要
+  审批，除非显式标注只读且非破坏性。
+- 公开错误包含 `code`、`message` 与 `request_id`；原始供应商响应永不到达
+  客户端或日志。Agent/工具/审批/模型日志只记录 id、代码、计数与异常类型——
+  永不记录工具参数名或值、处理器异常消息或凭据（敏感日志字段名由日志适配器
+  脱敏）。指标只记录聚合计数——永不记录请求参数、工具参数、Token 或客户端 IP。
+- Docker Compose 默认绑定 `127.0.0.1`，从 shell 环境透传已文档化的设置。
+  内置认证是单个共享 Token（不是用户/角色系统），限流器与指标是内存单进程；
+  生产暴露仍需要在本 starter 之外做 TLS 终止与密钥管理。
 
-## Deliberate Boundaries
+## 刻意的边界
 
-This project is a testable single-Agent service, not a multi-tenant platform.
-It has no user/role system, background queue, Redis, vector database,
-multi-Agent handoff system, or hosted tracing backend. Each omission is deliberate;
-revisit it only when a concrete need appears.
+本项目是可测试的单 Agent 服务，不是多租户平台。它没有用户/角色系统、后台
+队列、Redis、向量数据库、多 Agent 交接系统或托管轨迹后端。每处省略都是
+刻意的；只在出现具体需求时再重新考虑。
