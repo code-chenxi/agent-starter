@@ -116,4 +116,54 @@ TOOLS["greet"]("chenxi")
 # 作用域：函数内变量外面看不到
 # print(username)   # 取消注释会 NameError
 
+# ---- 默认值不用可变对象：None 占位 ----
+def add_item(item, box=None):
+    if box is None:
+        box = []                               # 每次调用新建，互不干扰
+    box.append(item)
+    return box
+
+assert add_item("a") == ["a"] and add_item("b") == ["b"]
+print(add_item("a"), add_item("b"))
+
+# ---- 返回多值：本质是元组，展开接住 ----
+def min_max(nums):
+    """返回 (最小, 最大)。"""
+    return min(nums), max(nums)
+
+lo, hi = min_max([3, 1, 4])
+assert (lo, hi) == (1, 4)
+assert min_max([3, 1, 4]) == (1, 4)            # 也可以整体接住
+first_only, *_ = min_max([3, 1, 4])
+assert first_only == 1
+print(lo, hi)
+
+# ---- 调用时展开：* 散列表、** 散字典 ----
+def add3(a, b, c):
+    return a + b + c
+
+assert add3(*[1, 2, 3]) == 6
+assert add3(**{"a": 1, "b": 2, "c": 3}) == 6
+print(add3(*[1, 2, 3]))
+
+# ---- 传副本保护原列表：lst[:] ----
+def drain(queue):
+    taken = []
+    while queue:
+        taken.append(queue.pop(0))
+    return taken
+
+tasks = ["a", "b"]
+assert drain(tasks[:]) == ["a", "b"] and tasks == ["a", "b"]   # 副本，原列表完好
+assert drain(tasks) == ["a", "b"] and tasks == []              # 原列表被掏空
+print("传副本 ok")
+
+# ---- 关键字实参表意：布尔参数写名字 ----
+def describe_tool(name, verbose=False):
+    return f"{name}（详细）" if verbose else name
+
+assert describe_tool("calc", verbose=True) == "calc（详细）"
+assert describe_tool("calc") == "calc"
+print(describe_tool("calc", verbose=True))
+
 print("06 跑完")
