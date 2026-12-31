@@ -3585,7 +3585,13 @@ def _build_nav_tree(
         # stage 0 and 配套知识 stay outside it.
         target = fastapi_nodes if stage in (1, 2, 3, "howto") else tree
         if stage == 4 and fastapi_nodes:
-            tree.append(group("阶段1 FastAPI 学习", fastapi_nodes))
+            tree.append(_NavNode(
+                "阶段1 FastAPI 学习",
+                doc_page_relpath(
+                    "docs/learning/stages/stage1/README.md"),
+                children=fastapi_nodes,
+                title="阶段1 FastAPI 学习",
+            ))
         dirname = f"stage{stage}" if isinstance(stage, int) else stage
         base = f"docs/learning/stages/{dirname}/"
         # Docs sit flat beside the stage README (学习计划); no
@@ -3609,9 +3615,11 @@ def _build_nav_tree(
             overview_path = by_rel.get(overview_rel)
             # Stage 0 / 配套知识 titles open the 学习计划 README
             # themselves, so no duplicate 学习计划 child there.
-            children = [] if stage in (0, 4) else [
+            children = [] if stage in (0, 1, 4) else [
                 leaf(base + "README.md", "学习计划")
             ]
+            if stage == 1:
+                included.add(base + "README.md")
             if stage == "howto":
                 # 通用页作子项出现；组标题不再链接同一页，避免重复。
                 children.append(
