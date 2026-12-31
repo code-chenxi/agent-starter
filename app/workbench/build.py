@@ -322,8 +322,19 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
         except OSError:
             pass
         title_en = ""
-        for en_doc in (_REPO_ROOT / "docs/learning/stages").glob(
-                f"*/{code_file.doc_slug}.en.md"):
+        # Deterministic: the same slug can exist in several stage
+        # groups (00-index in howto and stage3); glob order varies
+        # by filesystem, so prefer the code file's own group and
+        # sort the rest.  Without this the committed homepage only
+        # matches the machine that generated it.
+        group_dir = (f"stage{code_file.stage}"
+                     if isinstance(code_file.stage, int)
+                     else str(code_file.stage))
+        en_candidates = sorted(
+            (_REPO_ROOT / "docs/learning/stages").glob(
+                f"*/{code_file.doc_slug}.en.md"),
+            key=lambda d: (d.parent.name != group_dir, d.as_posix()))
+        for en_doc in en_candidates:
             try:
                 en_head = en_doc.read_text(
                     encoding="utf-8", errors="ignore")[:2000]
