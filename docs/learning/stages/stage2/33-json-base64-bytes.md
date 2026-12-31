@@ -1,6 +1,6 @@
 # JSON 中的 base64 字节
 
-清单：[高级用户指南 33-json-base64-bytes](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 33-json-base64-bytes](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/json-base64-bytes/（MIT 许可）
 

@@ -1,6 +1,6 @@
 # 第一步：创建应用与第一个接口 ⭐
 
-清单：[教程-用户指南 01-first-steps](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 01-first-steps](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/first-steps/（MIT 许可）
 

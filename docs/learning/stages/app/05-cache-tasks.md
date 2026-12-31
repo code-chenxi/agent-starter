@@ -1,6 +1,6 @@
 # 05 缓存与后台任务
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套参考：`app-lab/05-cache-tasks/main.py`（纯标准库 dict+TTL 与 queue，`python app-lab/05-cache-tasks/main.py`）。动手对象：`app/rag/service.py` 的索引缓存、`app/api/streaming.py` 的队列、`app/core/rate_limit.py` 的进程内限流，以及你选的一个读接口。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套参考：`app-lab/05-cache-tasks/main.py`（纯标准库 dict+TTL 与 queue，`python app-lab/05-cache-tasks/main.py`）。动手对象：`app/rag/service.py` 的索引缓存、`app/api/streaming.py` 的队列、`app/core/rate_limit.py` 的进程内限流，以及你选的一个读接口。
 
 > 本篇是任务单，不讲概念：后台任务已在阶段 1 学完（回链见下）。项目现状是没有引入 Redis/Celery，缓存与限流都在进程内；本篇的任务是给自己的项目加一处真实缓存和一处真实后台任务，并把多 worker 边界写清楚。
 

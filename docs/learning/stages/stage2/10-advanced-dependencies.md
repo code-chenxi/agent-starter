@@ -1,6 +1,6 @@
 # 高级依赖
 
-清单：[高级用户指南 10-advanced-dependencies](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 10-advanced-dependencies](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/advanced-dependencies/（MIT 许可）
 

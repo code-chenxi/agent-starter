@@ -1,6 +1,6 @@
 # Python 类型提示简介 ⭐
 
-清单：[教程-用户指南 00-python-types](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 00-python-types](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/python-types/（MIT 许可）
 

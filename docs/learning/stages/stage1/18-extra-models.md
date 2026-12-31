@@ -1,6 +1,6 @@
 # 额外模型⭐
 
-清单：[教程-用户指南 18-extra-models](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 18-extra-models](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/extra-models/（MIT 许可）
 

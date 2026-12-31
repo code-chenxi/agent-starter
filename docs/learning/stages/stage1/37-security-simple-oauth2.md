@@ -1,6 +1,6 @@
 # 简单 OAuth2：把登录校验补真
 
-清单：[教程-用户指南 37-security-simple-oauth2](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 37-security-simple-oauth2](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/simple-oauth2/（MIT 许可）
 

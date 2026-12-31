@@ -1,6 +1,6 @@
 # 安全第一步：OAuth2 密码模式的骨架
 
-清单：[教程-用户指南 35-security-first-steps](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 35-security-first-steps](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/first-steps/（MIT 许可）
 

@@ -1,6 +1,6 @@
 # 01 项目结构与配置管理
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套参考：`app-lab/01-project-structure/main.py`（`python app-lab/01-project-structure/main.py`）。动手对象：仓库根 `app/` 自己的项目，重点 `app/main.py`、`app/core/config.py`。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套参考：`app-lab/01-project-structure/main.py`（`python app-lab/01-project-structure/main.py`）。动手对象：仓库根 `app/` 自己的项目，重点 `app/main.py`、`app/core/config.py`。
 
 > 本篇是任务单，不讲概念：分层、依赖注入、配置与环境变量已在阶段 1 学完（回链见下）。这里只在自己的项目上把结构梳理一遍、把配置归口做实。
 

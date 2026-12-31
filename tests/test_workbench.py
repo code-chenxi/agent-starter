@@ -81,29 +81,16 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
     assert "localStorage.getItem('workbench-theme')" in mindmap_html
     assert "prefers-color-scheme: dark" in mindmap_html
     assert "localStorage.setItem('workbench-theme'" in mindmap_js
-    # Checklist stage headings carry no parenthesized descriptions.
-    checklist = (ROOT / "docs/learning/fastapi-prerequisites.md").read_text(
-        encoding="utf-8"
-    )
-    stage_headings = [
-        line for line in checklist.splitlines() if line.startswith("## 阶段")
-    ]
-    assert stage_headings == [
-        "## 阶段 0 Python 学习", "## 阶段 1 FastAPI 学习",
-        "## 阶段 2 项目实战",
-        "## 阶段 3 Agent 开发", "## 阶段 4 前端开发",
-    ]
-    # Six groups in order; 附录 · 杂项 last, after 配套知识.
-    group_headings = [
-        line for line in checklist.splitlines()
-        if line.startswith("## ") and line != "## 学法"
-    ]
-    assert group_headings == [
-        "## 阶段 0 Python 学习", "## 阶段 1 FastAPI 学习",
-        "## 阶段 2 项目实战", "## 阶段 3 Agent 开发",
-        "## 阶段 4 前端开发", "## 配套知识",
-    ]
-    assert all("（" not in line for line in stage_headings)
+    # Old standalone checklist page is gone; data lives in JSON,
+    # ticking on homepage/mindmap, entries via 学习索引.
+    assert not (ROOT / "docs/learning/fastapi-prerequisites.md").exists()
+    assert (ROOT / "docs/workbench/checklist.json").is_file()
+    # Soft warm light theme (米白底) unified across pages.
+    assert "--bg: #f4f1ea" in styles and "--surface: #faf7f0" in styles
+    assert "--bg:#f4f1ea" in _DOC_CSS and "--surface:#faf7f0" in _DOC_CSS
+    mindmap_css = (ROOT / "docs/workbench/mindmap/mindmap.css").read_text(
+        encoding="utf-8")
+    assert "--bg:#f4f1ea" in mindmap_css
     # Code font is self-hosted JetBrains Mono (no Google Fonts dependency),
     # unified at 13.5px/1.7 across doc and code-area blocks.
     assert "pre,code,kbd,samp{font-family:var(--font-code)}" in _DOC_CSS
@@ -287,11 +274,11 @@ def test_docs_render_in_site_pages() -> None:
     renderer = _Renderer(Path("docs/learning/README.md"))
     body = renderer.render(
         "# T\n\n``` text\nx\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n"
-        "[清单](fastapi-prerequisites.md)\n"
+        "[学习索引](README.md)\n"
     )
     assert "<pre><code" in body
     assert "<table>" in body
-    assert "fastapi-prerequisites.html" in body
+    assert "README.html" in body
 
 
 def test_code_annotation_diagram_renders_as_html() -> None:
@@ -608,7 +595,7 @@ def test_context_menu_uses_doc_text_variable() -> None:
     assert "location.reload()" in js
     assert "标记完成" not in js
     assert "currentColor" in js and "createElementNS" in js
-    assert '"去学习笔记"' in js and '"Learning notes"' in js
+    assert '"去学习索引"' in js and '"Learning index"' in js
     assert "docs/learning/README.html" in js
     assert "innerHTML" not in js
 
@@ -727,7 +714,7 @@ def test_single_line_terminal_has_no_fast_or_restart_button() -> None:
 def test_doc_strong_text_is_red_in_both_themes() -> None:
     from app.workbench.docs_render import _DOC_CSS
 
-    assert "--strong:#dc2626" in _DOC_CSS
+    assert "--strong:#b91c1c" in _DOC_CSS
     assert _DOC_CSS.count("--strong:#f87171") == 2
     assert "article strong{font-weight:700;color:var(--strong)}" in _DOC_CSS
 
@@ -735,7 +722,7 @@ def test_doc_strong_text_is_red_in_both_themes() -> None:
 def test_doc_links_are_green_with_external_icon() -> None:
     from app.workbench.docs_render import _DOC_CSS
 
-    assert "--link:#059669" in _DOC_CSS
+    assert "--link:#047857" in _DOC_CSS
     assert _DOC_CSS.count("--link:#34d399") == 2
     assert "article a{color:var(--link)}" in _DOC_CSS
     assert 'article a[href^="http"]:not(.ext-link):not(:has(img))::after,' in _DOC_CSS
@@ -748,7 +735,7 @@ def test_doc_links_are_green_with_external_icon() -> None:
 def test_doc_inline_code_background_is_stronger_only_in_dark_mode() -> None:
     from app.workbench.docs_render import _DOC_CSS
 
-    assert "--inline-code-bg:#f6f6f7;--inline-code-border:#e4e4e7" in _DOC_CSS
+    assert "--inline-code-bg:#efeadf;--inline-code-border:#ddd6c7" in _DOC_CSS
     assert _DOC_CSS.count("--inline-code-bg:#303038") == 2
     assert _DOC_CSS.count("--inline-code-border:#4b4b55") == 2
     assert "article code{background:var(--inline-code-bg);" in _DOC_CSS
@@ -799,7 +786,7 @@ def test_doc_code_blocks_syntax_highlighted() -> None:
     assert _DOC_CSS.count("--tok-k:") == 3  # light, dark, media-dark
     # Code/terminal surfaces follow the theme (light block in light
     # mode); plain-text blocks must not be dark-on-dark.
-    assert "--cb-bg:#f6f6f7" in _DOC_CSS and "--cb-bg:#1e1e24" in _DOC_CSS
+    assert "--cb-bg:#efeadf" in _DOC_CSS and "--cb-bg:#1e1e24" in _DOC_CSS
     assert "background:var(--cb-bg);color:var(--cb-text)" in _DOC_CSS
     assert ".term-tab.active{background:var(--cb-tab-active)" in _DOC_CSS
     assert ".annot-img-light" in _DOC_CSS and ".annot-img-dark" in _DOC_CSS
@@ -1372,7 +1359,7 @@ def test_search_keys_reading_time_and_checklist_sync() -> None:
         assert dates["docs/learning/tools/01-uv-install.md"] == "2026-12-25"
         assert all(len(v) == 10 for v in dates.values())
     assert "data-i18n-tpl" in _DOC_JS
-    # Checklist sync: 155 stable unique keys, localStorage only.
+    # Checklist sync: 161 stable unique keys, localStorage only.
     items = _checklist_items()
     assert len(items) == 161
     assert len({item["key"] for item in items}) == 161
@@ -1390,19 +1377,23 @@ def test_search_keys_reading_time_and_checklist_sync() -> None:
         for stage in ("app", "agent", 4, "misc")
     ] == [6, 7, 8, 8]
     assert "workbench-checklist" in app_js
-    assert "workbench-checklist" in _DOC_JS
     assert "workbench-checklist" in mindmap
     assert "checklist-data" in (
         root / "app/workbench/build.py"
     ).read_text(encoding="utf-8")
-    renderer = _Renderer(
-        Path("docs/learning/fastapi-prerequisites.md")
-    )
-    body = renderer.render(
-        "## 阶段 0：前置基础\n\n- [ ] 0.4 Python 装饰器原理\n"
-    )
-    assert 'data-check-key="0:0.4"' in body
-    assert 'type="checkbox"' in body
+    # 学习索引 page: expandable panels with summary + 正文入口;
+    # architecture standalone page has no side nav, TOC clickable.
+    index_page = (root / "docs/workbench/docs/learning/README.html").read_text(
+        encoding="utf-8")
+    assert 'class="fold-list index-panel"' in index_page
+    assert "打开正文" in index_page and "学习索引" in index_page
+    assert "学习笔记" not in index_page
+    arch_page = (root / "docs/workbench/docs/architecture.html").read_text(
+        encoding="utf-8")
+    assert 'class="arch-page"' in arch_page
+    assert 'class="side-nav"' not in arch_page.split("<body", 1)[1]
+    assert 'href="#刻意的边界"' in arch_page
+    assert "tocLockUntil" in arch_page and "tocScrollspy" in arch_page
 
 
 def test_code_playground_and_unified_search(tmp_path) -> None:
@@ -1724,6 +1715,16 @@ def test_architecture_out_of_top_bar_homepage_entry() -> None:
         assert 'value="zh">中文' in text, rel
         assert 'value="en">English' in text, rel
         assert text.count('class="nav-icon"') >= 6, rel
+    # Mindmap canvas svg rule must stay scoped to #edges: a global
+    # svg{position:absolute} pulled every header icon out of flow
+    # (icons vanished, language globe overlapped its label).
+    mindmap_css = (root / "docs/workbench/mindmap/mindmap.css").read_text(
+        encoding="utf-8")
+    assert "#edges{position:absolute" in mindmap_css
+    assert "\nsvg{position:absolute" not in mindmap_css
+    header_css = (root / "docs/workbench/header.css").read_text(
+        encoding="utf-8")
+    assert ".site-header svg{position:static" in header_css
     from app.workbench.build import _search_index, load_workbench_data
 
     entries = _search_index(
@@ -1879,7 +1880,7 @@ def test_search_page_filters_board_tab_and_nav() -> None:
         page = (root / rel).read_text(encoding="utf-8")
         nav = page[page.index('class="top-nav"'):]
         nav = nav[:nav.index("</nav>")]
-        for label in ("思维导图", "学习笔记", "代码运行区", "索引"):
+        for label in ("思维导图", "学习索引", "代码运行区", "索引"):
             assert label in nav, (rel, label)
         assert "架构" not in nav, rel
         assert "仓库" not in nav, rel
@@ -2245,7 +2246,7 @@ def test_rendered_docs_have_no_markdown_residue() -> None:
         for p in Path("docs").rglob("*.md")
         if "workbench" not in p.parts
     )
-    assert len(docs) == 195
+    assert len(docs) == 194
     leaks = []
     for path in docs:
         body = _Renderer(path).render(path.read_text(encoding="utf-8"))

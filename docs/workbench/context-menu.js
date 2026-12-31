@@ -100,10 +100,10 @@
   const STR = {
     zh: { copySel: "复制选中文本", copyLink: "复制本页链接",
           reload: "重新加载", top: "回到顶部", home: "去首页",
-          notes: "去学习笔记", index: "去索引", code: "去代码运行区" },
+          notes: "去学习索引", index: "去索引", code: "去代码运行区" },
     en: { copySel: "Copy selection", copyLink: "Copy page link",
           reload: "Reload", top: "Back to top", home: "Home",
-          notes: "Learning notes", index: "Index",
+          notes: "Learning index", index: "Index",
           code: "Code playground" },
   };
 

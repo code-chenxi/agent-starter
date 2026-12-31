@@ -1,6 +1,6 @@
 # 03 调 FastAPI 接口
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套：`react-lab/03-api-client/`（`api.ts` + `App.tsx`）。项目落点：`app/main.py` 的会话与 `POST /agent` 路由、`app/core/errors.py` 的错误信封、`app/core/auth.py` 的 Bearer Token。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套：`react-lab/03-api-client/`（`api.ts` + `App.tsx`）。项目落点：`app/main.py` 的会话与 `POST /agent` 路由、`app/core/errors.py` 的错误信封、`app/core/auth.py` 的 Bearer Token。
 
 ## 目标
 

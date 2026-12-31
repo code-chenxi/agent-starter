@@ -1,6 +1,6 @@
 # 测试依赖覆盖 ⭐
 
-清单：[高级用户指南 25-testing-dependencies](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 25-testing-dependencies](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/testing-dependencies/（MIT 许可）
 

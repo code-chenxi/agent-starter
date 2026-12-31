@@ -1,6 +1,6 @@
 # OpenTelemetry 可观测性
 
-清单：[高级用户指南 22-opentelemetry](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 22-opentelemetry](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/opentelemetry/（MIT 许可）
 

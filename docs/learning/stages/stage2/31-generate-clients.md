@@ -1,6 +1,6 @@
 # 生成客户端
 
-清单：[高级用户指南 31-generate-clients](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 31-generate-clients](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/generate-clients/（MIT 许可）
 

@@ -1,6 +1,6 @@
 # 直接返回响应
 
-清单：[高级用户指南 04-response-directly](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 04-response-directly](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/response-directly/（MIT 许可）
 

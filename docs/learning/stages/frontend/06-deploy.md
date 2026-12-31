@@ -1,6 +1,6 @@
 # 06 部署
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套：`react-lab/06-deploy/`。项目落点：`Dockerfile`、`compose.yaml`（后端只绑 `127.0.0.1:8000`）、`app/core/config.py` 的 `AGENT_CORS_ORIGINS` / `AGENT_API_TOKEN`。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套：`react-lab/06-deploy/`。项目落点：`Dockerfile`、`compose.yaml`（后端只绑 `127.0.0.1:8000`）、`app/core/config.py` 的 `AGENT_CORS_ORIGINS` / `AGENT_API_TOKEN`。
 
 ## 目标
 

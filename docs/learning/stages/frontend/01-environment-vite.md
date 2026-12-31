@@ -1,6 +1,6 @@
 # 01 环境与 Vite
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套：`react-lab/01-environment-vite/`。项目落点：`app/main.py` 的 `GET /health`、`app/core/cors.py`、根 `README.md` 的启动命令。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套：`react-lab/01-environment-vite/`。项目落点：`app/main.py` 的 `GET /health`、`app/core/cors.py`、根 `README.md` 的启动命令。
 
 ## 目标
 

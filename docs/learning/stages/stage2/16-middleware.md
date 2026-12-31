@@ -1,6 +1,6 @@
 # 中间件进阶
 
-清单：[高级用户指南 16-middleware](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 16-middleware](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/middleware/（MIT 许可）
 

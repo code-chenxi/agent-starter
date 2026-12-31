@@ -1,6 +1,6 @@
 # 全局依赖
 
-清单：[教程-用户指南 32-dependencies-global-dependencies](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 32-dependencies-global-dependencies](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/global-dependencies/（MIT 许可）
 

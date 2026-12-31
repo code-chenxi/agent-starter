@@ -1,6 +1,6 @@
 # 是否为输入和输出分别生成 OpenAPI JSON Schema
 
-清单：[如何操作 06-separate-openapi-schemas](../../fastapi-prerequisites.md#如何操作---诀窍)
+学习索引：[如何操作 06-separate-openapi-schemas](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/how-to/separate-openapi-schemas/（MIT 许可）
 

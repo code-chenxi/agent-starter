@@ -1,6 +1,6 @@
 # 路径参数 ⭐
 
-清单：[教程-用户指南 02-path-params](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 02-path-params](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/path-params/（MIT 许可）
 

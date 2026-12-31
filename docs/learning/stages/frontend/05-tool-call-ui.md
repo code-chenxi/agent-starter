@@ -1,6 +1,6 @@
 # 05 工具调用展示
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套：`react-lab/05-tool-call-ui/`。项目落点：`app/agent/loop.py` 的 `tool_call`/`tool_result` 事件、`app/tools/registry.py` 的工具注册（`delete_record` 需审批）、`app/main.py` 的审批端点。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套：`react-lab/05-tool-call-ui/`。项目落点：`app/agent/loop.py` 的 `tool_call`/`tool_result` 事件、`app/tools/registry.py` 的工具注册（`delete_record` 需审批）、`app/main.py` 的审批端点。
 
 ## 目标
 

@@ -1,6 +1,6 @@
 # OAuth2 与 JWT：带签名的 token
 
-清单：[教程-用户指南 38-security-oauth2-jwt](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 38-security-oauth2-jwt](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/oauth2-jwt/（MIT 许可）
 

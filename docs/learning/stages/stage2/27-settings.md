@@ -1,6 +1,6 @@
 # 配置与环境变量 ⭐
 
-清单：[高级用户指南 27-settings](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 27-settings](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/settings/（MIT 许可）
 

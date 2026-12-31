@@ -1,6 +1,6 @@
 # 04 接口测试（pytest 与 TestClient）
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套参考：`app-lab/04-testing/main.py`（`python app-lab/04-testing/main.py`）。动手对象：`tests/` 全目录与 `app/` 接口。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套参考：`app-lab/04-testing/main.py`（`python app-lab/04-testing/main.py`）。动手对象：`tests/` 全目录与 `app/` 接口。
 
 > 本篇是任务单，不讲概念：TestClient 与依赖覆盖已在阶段 1 学完（回链见下）。本篇的任务是给自己的项目补齐测试：盘点缺口、先红后绿修一个真问题、把坏输入成表参数化。
 

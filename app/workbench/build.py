@@ -55,7 +55,7 @@ def load_workbench_data(path: str | Path) -> WorkbenchData:
 
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_CHECKLIST = _REPO_ROOT / "docs/learning/fastapi-prerequisites.md"
+_CHECKLIST = _REPO_ROOT / "docs/workbench/checklist.json"
 _MINDMAP = _REPO_ROOT / "docs/workbench/mindmap/data.js"
 _WORKBENCH_DIR = _REPO_ROOT / "docs/workbench"
 
@@ -93,102 +93,47 @@ _GROUPS: list[tuple[int | str, str, str]] = [
 ]
 
 
-def _group_key(heading: str) -> int | str | None:
-    """Checklist heading -> group key, or None if not a group.
+def _checklist_items() -> list[dict[str, object]]:
+    """Checklist items with stable keys (``stage:token``) for sync.
 
-    Structure: ## 阶段 0 Python 学习 / ## 阶段 1 FastAPI 学习 with
-    ### subsections （教程-用户指南=1, 高级用户指南=2, 部署=3,
-    如何操作-诀窍=howto) / ## 阶段 2 项目实战 (=app) /
-    ## 阶段 3 Agent 开发 (=agent) / ## 配套知识 (=4) /
-    ## 附录 · 杂项 (=misc, key unchanged so saved checklist ticks
-    ``misc:token`` keep working).
+    Data lives in ``docs/workbench/checklist.json`` (161 items);
+    the old standalone checklist page was removed (#932) and
+    ticking happens on the homepage / mindmap, keyed the same.
     """
-    text = heading.lstrip("#").strip()
-    if text.startswith("阶段 0"):
-        return 0
-    if text.startswith("阶段 1") or text.startswith("Python 类型提示"):
-        return 1
-    if text.startswith("教程-用户指南"):
-        return 1
-    if text.startswith("高级用户指南"):
-        return 2
-    if text.startswith("部署"):
-        return 3
-    if text.startswith("如何操作"):
-        return "howto"
-    if text.startswith("阶段 2"):
-        return "app"
-    if text.startswith("阶段 3"):
-        return "agent"
-    if text.startswith("阶段 4"):
-        return "frontend"
-    if text.startswith("配套"):
-        return 4
-    if text.startswith("杂项") or text.startswith("附录"):
-        return "misc"
-    return None
+    try:
+        items = json.loads(_CHECKLIST.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return items if isinstance(items, list) else []
 
 
 def _learning_progress() -> list[tuple[int, int]]:
-    """Real checked/total counts per group, parsed from the checklist.
+    """Real checked/total counts per group, from checklist data.
 
     Returned in ``_GROUPS`` display order (howto between stages 3/4).
     """
     counts: dict[int | str, list[int]] = {key: [0, 0] for key, _, _ in _GROUPS}
-    try:
-        lines = _CHECKLIST.read_text(encoding="utf-8").splitlines()
-    except OSError:
-        return [(0, 0)] * len(_GROUPS)
-    current: int | str | None = None
-    for line in lines:
-        if line.startswith("#"):
-            current = _group_key(line)
-        elif current in counts and line.startswith("- ["):
-            counts[current][1] += 1
-            if line.startswith("- [x]"):
-                counts[current][0] += 1
+    for item in _checklist_items():
+        stage = item.get("stage")
+        if stage in counts:
+            counts[stage][1] += 1
+            if item.get("done"):
+                counts[stage][0] += 1
     return [(counts[key][0], counts[key][1]) for key, _, _ in _GROUPS]
 
 
 def _checklist_stats() -> tuple[int, dict[str, bool]]:
-    """Must-learn count and prerequisite checked state from the checklist."""
-    stars = 0
+    """Must-learn count and prerequisite checked state."""
     prereq = {"02-decorators": False, "07-pydantic": False, "04-async": False}
-    try:
-        lines = _CHECKLIST.read_text(encoding="utf-8").splitlines()
-    except OSError:
-        return stars, prereq
-    for line in lines:
-        if line.startswith("- ["):
-            if "⭐" in line:
-                stars += 1
-            for key in prereq:
-                if line[6:].startswith(key + " "):
-                    prereq[key] = line.startswith("- [x]")
+    stars = 0
+    for item in _checklist_items():
+        if item.get("star"):
+            stars += 1
+        label = str(item.get("label", ""))
+        for key in prereq:
+            if label.startswith(key + " "):
+                prereq[key] = bool(item.get("done"))
     return stars, prereq
-
-
-def _checklist_items() -> list[dict[str, object]]:
-    """Checklist items with stable keys (``stage:token``) for sync."""
-    items: list[dict[str, object]] = []
-    stage: int | str | None = None
-    try:
-        lines = _CHECKLIST.read_text(encoding="utf-8").splitlines()
-    except OSError:
-        return items
-    for line in lines:
-        if line.startswith("#"):
-            stage = _group_key(line)
-        elif stage is not None and line.startswith("- ["):
-            text = line[6:].strip()
-            token = text.split()[0] if text.split() else ""
-            items.append({
-                "key": f"{stage}:{token}",
-                "stage": stage,
-                "label": text,
-                "done": line.startswith("- [x]"),
-            })
-    return items
 
 
 def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
@@ -599,7 +544,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
             <button class="nav-burger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="top-nav">☰</button>
       <nav class="top-nav" id="top-nav" aria-label="项目链接">
         <a href="./mindmap/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="5" r="1.8"/><circle cx="19.5" cy="5" r="1.8"/><circle cx="4.5" cy="19" r="1.8"/><circle cx="19.5" cy="19" r="1.8"/><path d="M10.2 10.2 6 6.3M13.8 10.2l4.2-3.9M10.2 13.8 6 17.7M13.8 13.8l4.2 3.9"/></svg><span data-i18n="navMindmap">思维导图</span></a>
-        <a href="./docs/learning/README.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="navNotes">学习笔记</span></a>
+        <a href="./docs/learning/README.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="navNotes">学习索引</span></a>
         <a href="./code/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></svg><span data-i18n="navCode">代码运行区</span></a>
         <a href="./search/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-i18n="navSearch">索引</span></a>
         <div class="lang-menu"><button type="button" class="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="语言 / Language"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-current">中文</span><svg class="lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="lang-options" role="listbox" hidden><button type="button" role="option" data-lang="zh" aria-selected="true"><span>中文</span><span class="lang-check" aria-hidden="true">✓</span></button><button type="button" role="option" data-lang="en" aria-selected="false"><span>English</span><span class="lang-check" aria-hidden="true">✓</span></button></div><select id="lang-select" hidden tabindex="-1" aria-hidden="true"><option value="zh">中文</option><option value="en">English</option></select></div>
@@ -623,7 +568,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
           <strong data-learn-value>{learn_done}/{learn_total}</strong>
           <span class="progress-track" role="progressbar" aria-label="Learning progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{learn_percent}"><span data-learn-bar style="width: {learn_percent}%"></span></span>
           <span data-learn-pct data-i18n-tpl="learnDone" data-a="{learn_percent}">清单勾选 · {learn_percent}%</span>
-          <a class="learn-strip-link" href="./docs/learning/fastapi-prerequisites.html" data-i18n="entryChecklist">FastAPI 学习清单</a>
+          <a class="learn-strip-link" href="./docs/learning/README.html" data-i18n="entryChecklist">学习索引</a>
         </div>
       </section>
 
@@ -724,7 +669,7 @@ def build_search_html(data: WorkbenchData) -> str:
             <button class="nav-burger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="top-nav">☰</button>
       <nav class="top-nav" id="top-nav" aria-label="项目链接">
         <a href="../mindmap/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="5" r="1.8"/><circle cx="19.5" cy="5" r="1.8"/><circle cx="4.5" cy="19" r="1.8"/><circle cx="19.5" cy="19" r="1.8"/><path d="M10.2 10.2 6 6.3M13.8 10.2l4.2-3.9M10.2 13.8 6 17.7M13.8 13.8l4.2 3.9"/></svg><span data-i18n="navMindmap">思维导图</span></a>
-        <a href="../docs/learning/README.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="navNotes">学习笔记</span></a>
+        <a href="../docs/learning/README.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="navNotes">学习索引</span></a>
         <a href="../code/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></svg><span data-i18n="navCode">代码运行区</span></a>
         <a href="./" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-i18n="navSearch">索引</span></a>
         <div class="lang-menu"><button type="button" class="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="语言 / Language"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-current">中文</span><svg class="lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="lang-options" role="listbox" hidden><button type="button" role="option" data-lang="zh" aria-selected="true"><span>中文</span><span class="lang-check" aria-hidden="true">✓</span></button><button type="button" role="option" data-lang="en" aria-selected="false"><span>English</span><span class="lang-check" aria-hidden="true">✓</span></button></div><select id="lang-select" hidden tabindex="-1" aria-hidden="true"><option value="zh">中文</option><option value="en">English</option></select></div>

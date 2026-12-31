@@ -1,6 +1,6 @@
 # 大型应用拆分：APIRouter 分模块 ⭐
 
-清单：[教程-用户指南 42-bigger-applications](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 42-bigger-applications](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/bigger-applications/（MIT 许可）
 

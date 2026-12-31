@@ -1,6 +1,6 @@
 # 从 Pydantic v1 迁移到 Pydantic v2
 
-清单：[如何操作 01-pydantic-v2-migration](../../fastapi-prerequisites.md#如何操作---诀窍)
+学习索引：[如何操作 01-pydantic-v2-migration](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/how-to/migrate-from-pydantic-v1-to-pydantic-v2/（MIT 许可）
 
