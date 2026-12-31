@@ -4,7 +4,7 @@
 
 ## 阶段 0 Python 学习
 
-按 Python 官方教程 3.15 中文版 16 章学（https://docs.python.org/zh-cn/3.15/tutorial/）。
+按 Python 官方教程 3.15 中文版 16 章学（https://docs.python.org/zh-cn/3.15/tutorial/），顺序与验收见[阶段 0 学习计划](stages/stage0/README.md)。
 
 - [ ] 01-appetizer 1. 课前甜点
 - [ ] 02-interpreter 2. 使用 Python 的解释器
