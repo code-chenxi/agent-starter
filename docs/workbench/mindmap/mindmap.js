@@ -39,7 +39,7 @@ el.style.left=n.x+'px';el.style.top=n.y+'px';el.style.width=n.w+'px';if(n.color)
 if(selected===n)el.classList.add('selected');
 if(located===n)el.classList.add('located');
 el.innerHTML=(n.color?`<span class="dot" style="background:${n.color}"></span>`:'')+
-`<span class="label">${n.label.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`+(n.star?'<span class="req-badge">'+MM[mlang].required+'</span>':'')+(n.done?'<span class="done">已学</span>':'')+
+`<span class="label">${n.label.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`+(n.star?'<span class="req-badge">'+MM[mlang].required+'</span>':'')+(n.done?'<span class="done">'+MM[mlang].done+'</span>':'')+
 (n.children?`<span class="toggle">${n.open?'−':'+'}</span>`:'');
 el.onclick=()=>{if(Date.now()<suppressClick)return;if(n.children)n.open=!n.open;select(n)};
 nodesEl.appendChild(el)}
@@ -116,18 +116,18 @@ document.getElementById('expand').onclick=()=>{(function o(n){n.open=true;(n.chi
 document.getElementById('collapse').onclick=()=>{switchView(mode,stageIdx)};
 document.getElementById('fit').onclick=fit;
 document.getElementById('theme-toggle').onclick=e=>{const h=document.documentElement;const dark=h.dataset.theme!=='dark';h.dataset.theme=dark?'dark':'light';try{localStorage.setItem('workbench-theme',h.dataset.theme)}catch(err){}e.currentTarget.querySelector('.theme-label').textContent=dark?MM[mlang].light:MM[mlang].dark};
-const MM={zh:{expand:'展开全部',collapse:'收起',fit:'适应屏幕',dark:'深色',light:'浅色',required:'必学',hint:'默认只展开到阶段层 · 点节点逐层展开/收起 · 拖动画布 · 滚轮缩放',open:'打开对应文档',notes:'学习索引',board:'项目看板',code:'代码运行区',search:'索引',mindmap:'思维导图',arch:'架构',repo:'仓库',badge:'工作台',searchPh:'搜清单、知识点、文档…（ / ）',views:['大思维导图','阶段思维导图'],stage:'阶段 '},
-en:{expand:'Expand all',collapse:'Collapse',fit:'Fit screen',dark:'Dark',light:'Light',required:'Required',hint:'Stage level by default · click a node to expand/collapse · drag to pan · scroll to zoom',open:'Open document',notes:'Learning index',board:'Project board',code:'Code playground',search:'Index',mindmap:'Mindmap',arch:'Architecture',repo:'Repository',badge:'Learning hub',searchPh:'Search checklist, topics, docs… ( / )',views:['Full mindmap','By stage'],stage:'Stage '}};
+const MM={zh:{expand:'展开全部',collapse:'收起',fit:'适应屏幕',dark:'深色',light:'浅色',required:'必学',hint:'默认只展开到阶段层 · 点节点逐层展开/收起 · 拖动画布 · 滚轮缩放',open:'打开对应文档',notes:'学习笔记',board:'项目看板',code:'代码运行区',search:'索引',mindmap:'思维导图',arch:'架构',repo:'仓库',badge:'工作台',searchPh:'搜清单、知识点、文档…（ / ）',views:['大思维导图','阶段思维导图'],stage:'阶段 ',done:'已学',stages:null},
+en:{expand:'Expand all',collapse:'Collapse',fit:'Fit screen',dark:'Dark',light:'Light',required:'Required',hint:'Stage level by default · click a node to expand/collapse · drag to pan · scroll to zoom',open:'Open document',notes:'Learning notes',board:'Project board',code:'Code playground',search:'Index',mindmap:'Mindmap',arch:'Architecture',repo:'Repository',badge:'Learning hub',searchPh:'Search checklist, topics, docs… ( / )',views:['Full mindmap','By stage'],stage:'Stage ',done:'Done',stages:['Stage 0 · Python','Stage 1 · FastAPI','Stage 2 · Project Practice','Stage 3 · Agent Development','Stage 4 · Frontend','Companion topics']}};
 let mlang=localStorage.getItem('workbench-lang')==='en'?'en':'zh';
 function applyMlang(){const d=MM[mlang];document.getElementById('expand').textContent=d.expand;
 document.getElementById('collapse').textContent=d.collapse;document.getElementById('fit').textContent=d.fit;
 document.querySelectorAll('.req-badge').forEach(b=>b.textContent=d.required);document.getElementById('nav-mindmap').querySelector('span').textContent=d.mindmap;document.getElementById('badge').textContent=d.badge;document.getElementById('site-search').placeholder=d.searchPh;document.querySelector('.hint').textContent=d.hint;
 document.getElementById('p-link').textContent=d.open;document.getElementById('notes').querySelector('span').textContent=d.notes;document.getElementById('nav-code').querySelector('span').textContent=d.code;document.getElementById('nav-search').querySelector('span').textContent=d.search;document.dispatchEvent(new Event('workbench-lang'));
 document.querySelectorAll('.view-tab').forEach((b,i)=>b.textContent=d.views[i]);
-document.querySelectorAll('.stage-tab').forEach((b,i)=>b.textContent=DATA.children[i].label);
+document.querySelectorAll('.stage-tab').forEach((b,i)=>b.textContent=(d.stages&&d.stages[i])||DATA.children[i].label);
 document.getElementById('lang-select').value=mlang;
 document.getElementById('theme-toggle').querySelector('.theme-label').textContent=document.documentElement.dataset.theme==='dark'?d.light:d.dark}
-document.getElementById('lang-select').onchange=e=>{mlang=e.target.value==='en'?'en':'zh';localStorage.setItem('workbench-lang',mlang);applyMlang()};
+document.getElementById('lang-select').onchange=e=>{mlang=e.target.value==='en'?'en':'zh';localStorage.setItem('workbench-lang',mlang);applyMlang();render()};
 const headerEl=document.querySelector('.site-header');
 function syncChrome(){if(headerEl)document.documentElement.style
 .setProperty('--mm-header-h',headerEl.offsetHeight+'px')}

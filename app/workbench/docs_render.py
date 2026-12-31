@@ -640,8 +640,11 @@ def heading_anchor(md_relpath: str, label: str) -> str | None:
 
 
 class _Renderer:
-    def __init__(self, source: Path) -> None:
+    def __init__(self, source: Path, lang: str = "zh") -> None:
         self.source = source  # repo-relative posix path of the .md
+        # UI language for generated copy (code annotations, fold
+        # summaries); "en" for the English twin pages.
+        self.lang = lang
         self.toc: list[tuple[int, str, str]] = []
         self._slugs: dict[str, int] = {}
         self.images: set[Path] = set()
@@ -1214,7 +1217,8 @@ class _Renderer:
                              if ln.strip()), "")
                         if not nxt.startswith(
                                 '<div class="code-annot"'):
-                            annot = auto_annot_html(code, lang)
+                            annot = auto_annot_html(
+                                code, lang, ui_lang=self.lang)
                             if annot:
                                 blocks.append(
                                     self._annot_card(annot))
@@ -1351,15 +1355,26 @@ class _Renderer:
                         else ""
                     )
                     heading = self._last_heading
-                    label = (
-                        f"{heading} · 要点"
-                        if heading and heading != self._doc_title
-                        else "要点"
-                    )
+                    if self.lang == "en":
+                        label = (
+                            f"{heading} · Key points"
+                            if heading
+                            and heading != self._doc_title
+                            else "Key points"
+                        )
+                        count_text = f"({count})"
+                    else:
+                        label = (
+                            f"{heading} · 要点"
+                            if heading
+                            and heading != self._doc_title
+                            else "要点"
+                        )
+                        count_text = f"{count} 项"
                     lst = (
                         f'<details class="fold-list"{open_attr}>'
                         f"<summary>{html.escape(label)}"
-                        f'<span class="fold-count">{count} 项</span>'
+                        f'<span class="fold-count">{count_text}</span>'
                         f"</summary>{lst}</details>"
                     )
                 blocks.append(lst)
@@ -1436,7 +1451,7 @@ class _Renderer:
             r'data-legend-title="([^"]+)"', raw
         )
         title = (
-            title_match.group(1) if title_match else "这些命令的作用"
+            title_match.group(1) if title_match else ("What these commands do" if self.lang == "en" else "这些命令的作用")
         )
         folded = (
             '<details class="fold-quote annot-fold">'
@@ -1462,7 +1477,7 @@ class _Renderer:
         if 'class="project-tree"' in raw:
             # Already a window card: move the figure name top-right,
             # replacing the generic header note.
-            name = caption or "项目目录结构"
+            name = caption or ("Project layout" if self.lang == "en" else "项目目录结构")
             raw = re.sub(
                 r'(<span style="margin-left:auto[^"]*">)[^<]*(</span>)',
                 lambda m: m.group(1) + html.escape(name) + m.group(2),
@@ -1472,7 +1487,7 @@ class _Renderer:
             return raw
         # Top-right card name is always 标注图 -- never the section
         # heading (e.g. 本节目标) or the document title.
-        name = "标注图"
+        name = "Annotated" if self.lang == "en" else "标注图"
         raw, folded = self._split_legend(raw)
         dots = "".join(
             f'<span class="annot-dot" style="background:{c}"></span>'
@@ -1713,7 +1728,7 @@ class _Renderer:
 
 _CHROME_STRINGS = {
     "zh": {
-        "home": "工作台", "mindmap": "思维导图", "notes": "学习索引", "board": "项目看板",
+        "home": "工作台", "mindmap": "思维导图", "notes": "学习笔记", "board": "项目看板",
         "docs": "文档", "arch": "架构", "badge": "工作台", "searchPh": "搜清单、知识点、文档…（ / ）",
         "repo": "仓库", "toc": "本页目录", "prev": "上一篇",
         "next": "下一篇", "back": "返回工作台", "dark": "深色",
@@ -1745,7 +1760,7 @@ _CHROME_STRINGS = {
         "stage4": "配套知识",
     },
     "en": {
-        "home": "Workbench", "mindmap": "Mindmap", "notes": "Learning index", "board": "Project board",
+        "home": "Workbench", "mindmap": "Mindmap", "notes": "Learning notes", "board": "Project board",
         "docs": "Docs", "arch": "Architecture", "badge": "Learning hub", "searchPh": "Search checklist, topics, docs… ( / )",
         "repo": "Repository", "toc": "On this page", "prev": "Previous",
         "next": "Next", "back": "Back to hub", "dark": "Dark",
@@ -2867,7 +2882,13 @@ input,textarea,[contenteditable],pre,code{cursor:text}
 _DOC_JS = """
 (function(){
 var STR=__STRINGS__;
-var lang=localStorage.getItem('workbench-lang')==='en'?'en':'zh';
+var lang=document.body.dataset.pageLang==='en'?'en':
+  (localStorage.getItem('workbench-lang')==='en'?'en':'zh');
+var storedLang=localStorage.getItem('workbench-lang');
+if(document.body.dataset.twin&&storedLang&&
+   storedLang!==document.body.dataset.pageLang){
+  location.replace(document.body.dataset.twin+location.hash);}
+if(document.body.dataset.pageLang)localStorage.setItem('workbench-lang',lang);
 function apply(){
   document.documentElement.lang=lang==='en'?'en':'zh-CN';
   document.querySelectorAll('[data-i18n]').forEach(function(el){
@@ -2896,8 +2917,9 @@ document.getElementById('lang-select').onchange=function(){
   lang=this.value==='en'?'en':'zh';
   localStorage.setItem('workbench-lang',lang);apply();
   document.dispatchEvent(new Event('workbench-lang'));
-  if(/\\/architecture(\\.en)?\\.html$/.test(location.pathname))
-    location.href=lang==='en'?'architecture.en.html':'architecture.html';};
+  var twin=document.body.dataset.twin;
+  if(twin&&lang!==document.body.dataset.pageLang)
+    location.href=twin+location.hash;};
 document.getElementById('theme-toggle').onclick=function(){
   var dark=document.documentElement.dataset.theme==='dark'||
     (!document.documentElement.dataset.theme&&
@@ -3622,6 +3644,8 @@ def _short_nav_label(title: str, filename: str) -> str:
     label = re.sub(r"⭐.*$", "", label).strip()
     label = re.sub(r"^阶段\s*\d+ Python 学习 · \d+\s*[：:]\s*", "", label)
     label = re.sub(r"^阶段\s*\d+-\d+\s*[：:]\s*", "", label)
+    label = re.sub(r"^Stage\s*\d+[^·:]*[·:]\s*\d+\s*:\s*", "", label)
+    label = re.sub(r"^Stage\s*\d+\s*[·-]\s*", "", label)
     # Numbered titles read "01 uv 安装", never "01-uv 安装"
     # (00-async keeps its slug-like hyphen).
     label = re.sub(r"^(0[1-9]|[1-9]\d)[-_]\s*", r"\1 ", label)
@@ -3693,12 +3717,11 @@ def _build_nav_tree(
     def group(label: str, children: list[_NavNode | None]) -> _NavNode:
         return _NavNode(label, children=[c for c in children if c])
 
-    tree: list[_NavNode] = [
-        group(
-            "学习索引",
-            [leaf("docs/learning/README.md", "学习索引")],
-        )
-    ]
+    # 学习索引 is one flat top-level item, no parent/child pair.
+    index_leaf = leaf("docs/learning/README.md", "学习索引")
+    if index_leaf is not None:
+        index_leaf.title_style = True
+    tree: list[_NavNode] = [index_leaf] if index_leaf else []
     tree.append(group("工具", leaves("docs/learning/tools/")))
     stage_names = {
         0: "阶段 0 Python 学习",
@@ -3854,8 +3877,47 @@ def _build_nav_tree(
     return [node for node in tree if node.children or node.page]
 
 
+_NAV_LABEL_EN = {
+    "学习索引": "Learning index", "工具": "Tools",
+    "阶段 0 Python 学习": "Stage 0 · Python",
+    "阶段 1 FastAPI 学习": "Stage 1 · FastAPI",
+    "教程-用户指南": "Tutorial - User Guide",
+    "高级用户指南": "Advanced User Guide", "部署": "Deployment",
+    "如何操作 - 诀窍": "How-To Recipes",
+    "阶段 2 项目实战": "Stage 2 · Project Practice",
+    "阶段 3 Agent 开发": "Stage 3 · Agent Development",
+    "阶段 4 前端开发": "Stage 4 · Frontend",
+    "配套知识": "Companion topics", "参考资料": "Reference",
+    "其他文档": "Other docs", "学习计划": "Study plan",
+    "FastAPI 特性": "FastAPI features",
+    "Python 类型提示简介": "Python type hints",
+    "并发 async / await": "Concurrency: async / await",
+    "通用 - 如何操作 - 诀窍": "How-To Recipes · Overview",
+}
+
+
+def _nav_tree_en(tree, en_titles):
+    """Clone the nav tree with English labels and .en.html links."""
+    def clone(node):
+        page = node.page
+        label = _NAV_LABEL_EN.get(node.label)
+        title = node.title
+        if page and page in en_titles:
+            en_page, title = en_titles[page]
+            if True:
+                if label is None:
+                    label = _short_nav_label(title, "")
+                page = en_page
+        return _NavNode(label or node.label, page,
+                        children=[clone(c) for c in node.children],
+                        title=title, title_style=node.title_style)
+    return [clone(n) for n in tree]
+
+
+
 def _learning_index_html(
-    nav_tree: list[_NavNode], md_files: list[Path], up: str
+    nav_tree: list[_NavNode], md_files: list[Path], up: str,
+    lang: str = "zh",
 ) -> str:
     """Expandable index panels for the 学习索引 page.
 
@@ -3907,7 +3969,8 @@ def _learning_index_html(
                 f"<summary>{html.escape(_plain_marker(node.title))}"
                 "</summary>"
                 + (f"<p>{html.escape(desc)}</p>" if desc else "")
-                + f'<p><a href="{up}{quote(node.page)}">打开正文 →</a></p>'
+                + f'<p><a href="{up}{quote(node.page)}">'
+                + ("Open →" if lang == "en" else "打开正文 →") + "</a></p>"
                 "</details>"
             )
         for child in node.children:
@@ -3915,12 +3978,12 @@ def _learning_index_html(
         return "".join(parts)
 
     # Stages first, tools/reference/other docs last.
-    tail = {"工具", "参考资料", "其他文档"}
+    tail = {"工具", "参考资料", "其他文档", "Tools", "Reference", "Other docs"}
     ordered = sorted(
         nav_tree, key=lambda n: n.label in tail)
     blocks: list[str] = []
     for node in ordered:
-        if node.label == "学习索引":
+        if node.label in ("学习索引", "Learning index"):
             continue
         inner = panel(node)
         if inner:
@@ -3988,6 +4051,8 @@ def _page_html(
     word_count: int = 0,
     reading_minutes: int = 0,
     created_date: str = "",
+    lang: str = "zh",
+    twin_page: str = "",
 ) -> str:
     depth = len(PurePosixPath(doc_page_relpath(source_rel)).parts) - 1
     up = "../" * depth
@@ -4060,8 +4125,8 @@ def _page_html(
         "'dark':'neutral'});</script>"
         if has_mermaid else ""
     )
-    return f"""<!doctype html>
-<html lang="zh-CN">
+    page = f"""<!doctype html>
+<html lang="{"en" if lang == "en" else "zh-CN"}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4076,7 +4141,7 @@ def _page_html(
 <style>{_DOC_CSS}</style>
 <link rel="stylesheet" href="{up}header.css">
 </head>
-<body{body_class}>
+<body{body_class} data-page-lang="{lang}" data-twin="{html.escape(twin_page, quote=True)}">
 <header class="site-header">
   <button id="menu-toggle" class="theme-toggle menu-toggle" type="button"
     data-i18n="menu" aria-controls="side-nav">菜单</button>
@@ -4091,7 +4156,7 @@ def _page_html(
   <button class="nav-burger" id="nav-burger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="top-nav">☰</button>
   <nav class="top-nav" id="top-nav">
     <a href="{up}mindmap/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="5" r="1.8"/><circle cx="19.5" cy="5" r="1.8"/><circle cx="4.5" cy="19" r="1.8"/><circle cx="19.5" cy="19" r="1.8"/><path d="M10.2 10.2 6 6.3M13.8 10.2l4.2-3.9M10.2 13.8 6 17.7M13.8 13.8l4.2 3.9"/></svg><span data-i18n="mindmap">思维导图</span></a>
-    <a href="{up}docs/learning/README.html"{notes_current}><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="notes">学习索引</span></a>
+    <a href="{up}docs/learning/README.html"{notes_current}><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="notes">学习笔记</span></a>
     <a href="{up}code/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></svg><span data-i18n="code">代码运行区</span></a>
     <a href="{up}search/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-i18n="search">索引</span></a>
     <div class="lang-menu"><button type="button" class="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="语言 / Language"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-current">中文</span><svg class="lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="lang-options" role="listbox" hidden><button type="button" role="option" data-lang="zh" aria-selected="true"><span>中文</span><span class="lang-check" aria-hidden="true">✓</span></button><button type="button" role="option" data-lang="en" aria-selected="false"><span>English</span><span class="lang-check" aria-hidden="true">✓</span></button></div><select id="lang-select" hidden tabindex="-1" aria-hidden="true"><option value="zh">中文</option><option value="en">English</option></select></div>
@@ -4117,6 +4182,30 @@ def _page_html(
 </body>
 </html>
 """
+    if lang == "en":
+        en = _CHROME_STRINGS["en"]
+        page = re.sub(
+            r'(data-i18n="([A-Za-z]+)"[^>]*>)[^<]*(</)',
+            lambda m: m.group(1) + en.get(m.group(2), m.group(0)) + m.group(3)
+            if m.group(2) in en else m.group(0), page)
+        page = page.replace(
+            'placeholder="搜清单、知识点、文档…（ / ）"',
+            f'placeholder="{en["searchPh"]}"')
+        page = page.replace('aria-label="搜索学习内容"',
+                            'aria-label="Search learning content"')
+        page = page.replace('aria-label="菜单"', 'aria-label="Menu"')
+        page = page.replace('<span class="lang-current">中文</span>',
+                            '<span class="lang-current">English</span>')
+        page = page.replace("docs/learning/README.html",
+                            "docs/learning/README.en.html")
+        page = page.replace("必学", "Required")
+        page = page.replace('<span class="theme-label">深色</span>',
+                            '<span class="theme-label">Dark</span>')
+        page = re.sub(r"创建于 ([\d-]+) · 约 (\d+) 字 · 预计阅读 (\d+) 分钟",
+                      r"Created \1 · ~\2 words · \3 min read", page)
+        page = re.sub(r"约 (\d+) 字 · 预计阅读 (\d+) 分钟",
+                      r"~\1 words · \2 min read", page)
+    return page
 
 
 def _reading_stats(markdown: str) -> tuple[int, int]:
@@ -4166,14 +4255,19 @@ def build_docs_site(
     docs_root: Path = _DOCS_ROOT, out_root: Path = _OUT_ROOT
 ) -> int:
     """Render all docs Markdown into ``out_root``; return page count."""
-    md_files = sorted(
+    all_md = sorted(
         p
         for p in docs_root.rglob("*.md")
         if "workbench" not in p.relative_to(docs_root).parts
     )
+    md_files = [p for p in all_md if not p.name.endswith(".en.md")]
+    en_by_zh = {
+        p.with_name(p.name[:-len(".en.md")] + ".md"): p
+        for p in all_md if p.name.endswith(".en.md")
+    }
     # Title + sibling order per directory for prev/next.
     titles: dict[Path, str] = {}
-    for path in md_files:
+    for path in all_md:
         head = path.read_text(encoding="utf-8", errors="ignore")[:4000]
         match = re.search(r"^# (.+)$", head, re.M)
         titles[path] = (
@@ -4189,6 +4283,14 @@ def build_docs_site(
         siblings.sort(key=lambda p: (p.name != "README.md", p.name))
 
     nav_tree = _build_nav_tree(md_files, titles)
+    en_titles = {
+        doc_page_relpath(zh.relative_to(_REPO_ROOT).as_posix()): (
+            doc_page_relpath(en.relative_to(_REPO_ROOT).as_posix()),
+            titles[en],
+        )
+        for zh, en in en_by_zh.items()
+    }
+    nav_tree_en = _nav_tree_en(nav_tree, en_titles)
     created_dates = _created_dates()
     if out_root.exists():
         shutil.rmtree(out_root)
@@ -4224,6 +4326,13 @@ def build_docs_site(
             if idx + 1 < len(siblings)
             else None
         )
+        en_path = en_by_zh.get(path)
+        zh_page = doc_page_relpath(rel)
+        en_page = (
+            doc_page_relpath(
+                en_path.relative_to(_REPO_ROOT).as_posix())
+            if en_path else ""
+        )
         page = _page_html(
             title=titles[path],
             body=body,
@@ -4236,12 +4345,51 @@ def build_docs_site(
             word_count=word_count,
             reading_minutes=reading_minutes,
             created_date=created_dates.get(rel, ""),
+            twin_page=PurePosixPath(en_page).name if en_page else "",
         )
-        target = out_root / PurePosixPath(
-            doc_page_relpath(rel)[len("docs/"):]
-        )
+        target = out_root / PurePosixPath(zh_page[len("docs/"):])
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(page, encoding="utf-8")
+        if en_path is not None:
+            en_rel = en_path.relative_to(_REPO_ROOT).as_posix()
+            en_renderer = _Renderer(Path(en_rel), lang="en")
+            en_md = en_path.read_text(encoding="utf-8")
+            en_body = en_renderer.render(en_md)
+            if rel == "docs/learning/README.md":
+                en_body += _learning_index_html(
+                    nav_tree_en,
+                    [en_by_zh[q] for q in md_files if q in en_by_zh],
+                    "../../", lang="en")
+            images |= en_renderer.images
+            def en_sibling(sib):
+                sib_en = en_by_zh.get(sib)
+                if sib_en is None:
+                    return (doc_page_relpath(
+                        sib.relative_to(_REPO_ROOT).as_posix()),
+                        titles[sib])
+                return (doc_page_relpath(
+                    sib_en.relative_to(_REPO_ROOT).as_posix()),
+                    titles[sib_en])
+            en_wc, en_rm = _reading_stats(en_md)
+            en_html = _page_html(
+                title=titles[en_path],
+                body=en_body,
+                toc=en_renderer.toc,
+                source_rel=en_rel,
+                prev_page=en_sibling(siblings[idx - 1]) if idx > 0 else None,
+                next_page=(en_sibling(siblings[idx + 1])
+                           if idx + 1 < len(siblings) else None),
+                nav_tree=nav_tree_en,
+                has_mermaid=en_renderer.has_mermaid,
+                word_count=en_wc,
+                reading_minutes=en_rm,
+                created_date=created_dates.get(rel, ""),
+                lang="en",
+                twin_page=PurePosixPath(zh_page).name,
+            )
+            en_target = out_root / PurePosixPath(en_page[len("docs/"):])
+            en_target.parent.mkdir(parents=True, exist_ok=True)
+            en_target.write_text(en_html, encoding="utf-8")
     # Legacy URLs keep working: redirect pages at the old paths
     # pointing at the current page (anchor preserved via JS).
     def write_redirect(old_page: str, new_page: str) -> None:
