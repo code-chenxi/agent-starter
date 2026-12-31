@@ -4,15 +4,16 @@
   const style = document.createElement("style");
   style.textContent = [
     ".wb-ctx{position:fixed;z-index:9999;min-width:190px;padding:6px;",
-    "background:var(--surface,#fff);color:var(--ink,#111);",
-    "border:1px solid var(--border,#ddd);border-radius:10px;",
+    "background:var(--surface,#fff);",
+    "color:var(--text,var(--ink,#111));",
+    "border:1px solid var(--border,var(--line,#ddd));border-radius:10px;",
     "box-shadow:0 10px 32px rgba(0,0,0,.22);font-size:14px}",
     ".wb-ctx button{display:block;width:100%;text-align:left;",
     "background:none;border:0;padding:8px 10px;border-radius:6px;",
     "color:inherit;font:inherit;cursor:pointer}",
     ".wb-ctx button:hover:not(:disabled){background:var(--surface-2,#eee)}",
     ".wb-ctx button:disabled{opacity:.45;cursor:default}",
-    ".wb-ctx hr{border:0;border-top:1px solid var(--border,#ddd);margin:5px 4px}",
+    ".wb-ctx hr{border:0;border-top:1px solid var(--border,var(--line,#ddd));margin:5px 4px}",
   ].join("");
   document.head.appendChild(style);
 

@@ -106,6 +106,14 @@ def classify_http_error(status: int) -> ModelError:
 - [ ] 429 与 401 分别映射为 retryable / 不可重试；代码、响应、日志里搜不到 Key；
 - [ ] 断网或无 Key 时 `.venv/bin/python -m pytest -q` 全绿。
 
+## 进阶任务
+
+- 成本统计：每次调用记录 token 用量与估算费用，按天汇总，超预算告警或拒绝。
+- 多模型切换：同一接口可切换两个模型，配置里改，不改代码。
+- 结构化输出兜底：模型返回不合 schema 时自动重试一次，再失败返回明确错误。
+
+验收：能查到每次调用花了多少 token；切模型只改配置；构造坏输出能被兜底逻辑接住。
+
 ## 常见坑
 
 - Key 进 Git、日志或 `/health`；以为设了 real 就在调真实模型（无 Key 回退 mock）。
