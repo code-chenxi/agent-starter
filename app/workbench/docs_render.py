@@ -1647,13 +1647,13 @@ _CHROME_STRINGS = {
         "exportCheck": "导出勾选变更", "exportCopied": "已复制变更文本",
         "exportNone": "与仓库清单一致，没有本地变更。",
         "routesTitle": "已注册路由：", "code": "代码运行区", "search": "索引",
-        "codeTitle": "代码运行区", "codeDesc": "全部 128 个示例文件（阶段 1、2 用 ai-lab 代码），站内看源码、复制、直接运行。",
+        "codeTitle": "代码运行区", "codeDesc": "全部 136 个示例文件（阶段 1、2 用 ai-lab 代码），站内看源码、复制、直接运行。",
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
         "backCode": "返回代码运行区", "codeList": "文件列表", "learningDoc": "学习文档",
         "runAll": "运行全部", "codeCells": "{a} 个 cell",
         "stage0": "阶段 0 · 前置基础", "stage1": "阶段 1 · 教程-用户指南",
         "stage2": "阶段 2 · 高级用户指南", "stage3": "阶段 3 · 部署",
-        "stage4": "阶段 4 · 配套知识",
+        "stageHowto": "如何操作 · 诀窍", "stage4": "阶段 4 · 配套知识",
     },
     "en": {
         "home": "Workbench", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
@@ -1678,13 +1678,13 @@ _CHROME_STRINGS = {
         "exportCopied": "Change text copied",
         "exportNone": "Matches the repository checklist; no local changes.",
         "routesTitle": "Registered routes:", "code": "Code playground", "search": "Index",
-        "codeTitle": "Code playground", "codeDesc": "All 128 example files (Stages 1-2 from ai-lab): read, copy and run in-site.",
+        "codeTitle": "Code playground", "codeDesc": "All 136 example files (Stages 1-2 from ai-lab): read, copy and run in-site.",
         "codeFiles": "{a} files", "codeLines": "{a} lines",
         "backCode": "Back to code playground", "codeList": "Files", "learningDoc": "Learning doc",
         "runAll": "Run all", "codeCells": "{a} cells",
         "stage0": "Stage 0 · Foundations", "stage1": "Stage 1 · Tutorial",
         "stage2": "Stage 2 · Advanced", "stage3": "Stage 3 · Deployment",
-        "stage4": "Stage 4 · Companion topics",
+        "stageHowto": "How-To Recipes", "stage4": "Stage 4 · Companion topics",
     },
 }
 
@@ -3575,10 +3575,12 @@ def _build_nav_tree(
         1: "阶段 1 教程-用户指南",
         2: "阶段 2 高级用户指南",
         3: "部署",
+        "howto": "如何操作 - 诀窍",
         4: "配套知识",
     }
     for stage, name in stage_names.items():
-        base = f"docs/learning/stages/stage{stage}/"
+        dirname = f"stage{stage}" if isinstance(stage, int) else stage
+        base = f"docs/learning/stages/{dirname}/"
         # Docs sit flat beside the stage README (学习计划); no
         # version subgroups.  Stages 1-2 are one flat list under a
         # clickable group title: "阶段 1 教程-用户指南" links to the
@@ -3588,7 +3590,7 @@ def _build_nav_tree(
         # 36-38 are pulled out as their own clickable top-level
         # titles right after the stage 2 group: FastAPI CLI,
         # 编辑器支持, 使用 AI 开发.  "配套知识" links to its README.
-        overview = {0: "README.md", 1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md", 4: "README.md"}.get(stage)
+        overview = {0: "README.md", 1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md", "howto": "00-index.md", 4: "README.md"}.get(stage)
         standalone = [
             ("36-fastapi-cli.md", "FastAPI CLI"),
             ("37-editor-support.md", "编辑器支持"),

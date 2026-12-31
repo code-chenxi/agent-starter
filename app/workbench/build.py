@@ -75,27 +75,48 @@ def _asset_version(name: str) -> str:
     except OSError:
         return "0"
     return digest[:10]
-_STAGE_NAMES = ["阶段 0 · 前置基础", "阶段 1 · 教程-用户指南", "阶段 2 · 高级用户指南",
-                "阶段 3 · 部署", "阶段 4 · 配套知识"]
+# Learning groups in display order: stages 0-3, then the official
+# How-To Recipes （如何操作 - 诀窍， key "howto"), then stage 4.
+# Existing stage numbers/keys are unchanged.
+_GROUPS: list[tuple[int | str, str, str]] = [
+    (0, "阶段 0 · 前置基础", "stage0"),
+    (1, "阶段 1 · 教程-用户指南", "stage1"),
+    (2, "阶段 2 · 高级用户指南", "stage2"),
+    (3, "阶段 3 · 部署", "stage3"),
+    ("howto", "如何操作 · 诀窍", "howto"),
+    (4, "阶段 4 · 配套知识", "stage4"),
+]
+
+
+def _group_key(heading: str) -> int | str | None:
+    """Checklist ``## `` heading -> group key, or None if not a group."""
+    m = re.match(r"## 阶段\s*(\d)", heading)
+    if m:
+        return int(m.group(1))
+    if heading.startswith("## 如何操作"):
+        return "howto"
+    return None
 
 
 def _learning_progress() -> list[tuple[int, int]]:
-    """Real checked/total counts per stage, parsed from the checklist."""
-    stages: list[list[int]] = []
+    """Real checked/total counts per group, parsed from the checklist.
+
+    Returned in ``_GROUPS`` display order (howto between stages 3/4).
+    """
+    counts: dict[int | str, list[int]] = {key: [0, 0] for key, _, _ in _GROUPS}
     try:
         lines = _CHECKLIST.read_text(encoding="utf-8").splitlines()
     except OSError:
-        return [(0, 0)] * 5
+        return [(0, 0)] * len(_GROUPS)
+    current: int | str | None = None
     for line in lines:
-        if line.startswith("## 阶段"):
-            stages.append([0, 0])
-        elif stages and line.startswith("- ["):
-            stages[-1][1] += 1
+        if line.startswith("## "):
+            current = _group_key(line)
+        elif current in counts and line.startswith("- ["):
+            counts[current][1] += 1
             if line.startswith("- [x]"):
-                stages[-1][0] += 1
-    while len(stages) < 5:
-        stages.append([0, 0])
-    return [(done, total) for done, total in stages[:5]]
+                counts[current][0] += 1
+    return [(counts[key][0], counts[key][1]) for key, _, _ in _GROUPS]
 
 
 def _checklist_stats() -> tuple[int, dict[str, bool]]:
@@ -119,15 +140,15 @@ def _checklist_stats() -> tuple[int, dict[str, bool]]:
 def _checklist_items() -> list[dict[str, object]]:
     """Checklist items with stable keys (``stage:token``) for sync."""
     items: list[dict[str, object]] = []
-    stage = -1
+    stage: int | str | None = None
     try:
         lines = _CHECKLIST.read_text(encoding="utf-8").splitlines()
     except OSError:
         return items
     for line in lines:
-        if line.startswith("## 阶段"):
-            stage += 1
-        elif stage >= 0 and line.startswith("- ["):
+        if line.startswith("## "):
+            stage = _group_key(line)
+        elif stage is not None and line.startswith("- ["):
             text = line[6:].strip()
             token = text.split()[0] if text.split() else ""
             items.append({
@@ -449,12 +470,12 @@ def build_workbench_html(data: WorkbenchData) -> str:
     learn_total = sum(total for _, total in stages)
     learn_percent = round(learn_done * 100 / learn_total) if learn_total else 0
     stage_cards = "".join(
-        f'<a class="stage-card" href="{_doc_url(f"docs/learning/stages/stage{i}/README.md")}">'
-        f'<span class="stage-name" data-i18n="stage{i}">{_STAGE_NAMES[i]}</span>'
-        f'<span class="stage-count" data-stage-count="{i}" data-i18n-tpl="stageDone" data-a="{done}" data-b="{total}">{done}/{total} 已学</span>'
-        f'<span class="progress-track"><span data-stage-bar="{i}" style="width: '
+        f'<a class="stage-card" href="{_doc_url(f"docs/learning/stages/{dirname}/README.md")}">'
+        f'<span class="stage-name" data-i18n="stage{key if key != "howto" else "Howto"}">{name}</span>'
+        f'<span class="stage-count" data-stage-count="{key}" data-i18n-tpl="stageDone" data-a="{done}" data-b="{total}">{done}/{total} 已学</span>'
+        f'<span class="progress-track"><span data-stage-bar="{key}" style="width: '
         f'{round(done * 100 / total) if total else 0}%"></span></span></a>'
-        for i, (done, total) in enumerate(stages)
+        for (key, name, dirname), (done, total) in zip(_GROUPS, stages)
     )
     today = "".join(
         f'<li><a href="{_doc_url(path)}"><span class="today-name" data-i18n="{key}Name">{name}</span>'
@@ -688,6 +709,7 @@ def build_search_html(data: WorkbenchData) -> str:
           <button type="button" class="chip" data-stage="1">阶段 1</button>
           <button type="button" class="chip" data-stage="2">阶段 2</button>
           <button type="button" class="chip" data-stage="3">阶段 3</button>
+          <button type="button" class="chip" data-stage="howto">诀窍</button>
           <button type="button" class="chip" data-stage="4">阶段 4</button>
           <label class="must-toggle"><input type="checkbox" id="must"> 只看必学</label>
         </div>

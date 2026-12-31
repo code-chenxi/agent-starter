@@ -40,6 +40,9 @@
     return needle.length === 0;
   };
   const stageOf = (entry) => {
+    if (/howto/.test(String(entry.u)) || /如何操作/.test(String(entry.p))) {
+      return "howto";
+    }
     const m = String(entry.u).match(/stage(\d)/) ||
       String(entry.p).match(/阶段\s*(\d)/);
     return m ? m[1] : "";
@@ -155,7 +158,7 @@
 
       const stageTd = document.createElement("td");
       stageTd.className = "col-stage";
-      stageTd.textContent = stage ? `阶段 ${stage}` : "—";
+      stageTd.textContent = stage === "howto" ? "诀窍" : stage ? `阶段 ${stage}` : "—";
       tr.appendChild(stageTd);
 
       const mustTd = document.createElement("td");
