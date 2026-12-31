@@ -3315,9 +3315,33 @@ async function runBlock(btn){
       var showRoutes=missing.length>0||
         /(^|\\n)\\s*(app|router)\\s*(:[^=\\n]+)?=[^=]/.test(code)||
         (block.dataset.nb&&/@(app|router)\\./.test(code));
-      await py.runPythonAsync(scaffoldPrelude(missing)+code+
-        (showRoutes?'\\n'+ROUTES_EPILOGUE:''));
-      var text=buf.join('\\n');
+      // Capture print output Python-side via StringIO: relying on
+      // setStdout alone lost intermediate cells' output in the
+      // browser (stdout buffering), only the last cell showed.
+      await py.runPythonAsync(
+        'import sys as _wb_sys, io as _wb_io\\n'+
+        '_wb_out=_wb_io.StringIO(); _wb_err=_wb_io.StringIO()\\n'+
+        '_wb_old_out,_wb_old_err=_wb_sys.stdout,_wb_sys.stderr\\n'+
+        '_wb_sys.stdout=_wb_out; _wb_sys.stderr=_wb_err');
+      var runErr=null;
+      try{
+        await py.runPythonAsync(scaffoldPrelude(missing)+code+
+          (showRoutes?'\\n'+ROUTES_EPILOGUE:''));
+      }catch(e){runErr=e;}
+      await py.runPythonAsync(
+        '_wb_sys.stdout=_wb_old_out; _wb_sys.stderr=_wb_old_err\\n'+
+        '_wb_captured_out=_wb_out.getvalue()\\n'+
+        '_wb_captured_err=_wb_err.getvalue()\\n'+
+        'del _wb_out,_wb_err,_wb_old_out,_wb_old_err,_wb_sys,_wb_io');
+      var capturedOut=py.globals.get('_wb_captured_out')||'';
+      var capturedErr=py.globals.get('_wb_captured_err')||'';
+      await py.runPythonAsync('del _wb_captured_out, _wb_captured_err');
+      if(runErr){
+        if(capturedOut)buf=[capturedOut.replace(/\\n$/,'')];
+        throw runErr;
+      }
+      var text=(capturedOut+capturedErr).replace(/\\n$/,'')||
+        buf.join('\\n');
       var marker=text.indexOf('__WB_ROUTES__');
       if(marker>=0)text=text.slice(0,marker)+STR[lang].routesTitle+'\\n'+
         text.slice(marker+'__WB_ROUTES__'.length).replace(/^\\n/,'');
@@ -3766,14 +3790,15 @@ def _build_nav_tree(
         if overview is not None:
             overview_rel = base + overview
             overview_path = by_rel.get(overview_rel)
-            # Stage 0 / 阶段 2 / 阶段 3 / 配套知识 / 附录 titles open
-            # the 学习计划 README themselves, so no duplicate 学习计划
-            # child there.  阶段 1 的学习计划单独成项（见下，排在
+            # 阶段 2 / 阶段 3 / 配套知识 titles open the 学习计划 README
+            # themselves, so no duplicate 学习计划 child there;
+            # 阶段 0 与阶段 1 一样，学习计划单独成项排最前，
+            # 组标题也链同一页，允许该页在导航出现两次。  阶段 1 的学习计划单独成项（见下，排在
             # FastAPI 特性上面），教程组内不再重复；阶段 1 父标题
             # 也链同一页，允许该页在导航出现两次。
             # 高级用户指南不设学习计划：阶段 1 学习计划统一覆盖。
             children = [] if stage in (
-                0, 1, 2, 4, "app", "agent", "frontend", "misc"
+                1, 2, 4, "app", "agent", "frontend", "misc"
             ) else [
                 leaf(base + "README.md", "学习计划")
             ]
@@ -3793,6 +3818,9 @@ def _build_nav_tree(
                 for node in [leaf(rel)]
                 if node
             ]
+            if stage == 0 and children and children[0]:
+                # 阶段 0 学习计划单独成项，排在第 1 章上面（仿阶段 1）。
+                children[0].title_style = True
             if stage == 1:
                 # 学习计划单独成项，排在 FastAPI 特性上面。
                 plan = leaf(base + "README.md", "学习计划")
