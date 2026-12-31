@@ -1,4 +1,4 @@
-# Agent Loop 与工具注册（清单 阶段4 07-agent-loop）
+# Agent Loop 与工具注册（清单 配套知识 07-agent-loop）
 
 > 说明：示例用 mock 模型驱动循环，不真连任何模型服务；循环结构与真实接入时一致。
 

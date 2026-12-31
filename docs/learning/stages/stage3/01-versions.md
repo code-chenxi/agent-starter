@@ -1,6 +1,6 @@
 # 版本管理
 
-清单：[阶段3 01-versions](../../fastapi-prerequisites.md#部署)
+清单：[部署 01-versions](../../fastapi-prerequisites.md#部署)
 
 官方链接：https://fastapi.tiangolo.com/zh/deployment/versions/（MIT 许可）
 

@@ -1,6 +1,6 @@
-# 阶段 0-05：用户输入和 while 循环（清单 0.1）
+# 阶段0 Python 学习 · 05：用户输入和 while 循环（清单 0.1）
 
-参考结构：《Python 编程：从入门到实践（第三版）》第 7 章。配套代码：`examples/stage0/05_input_and_while.py`（用预置输入模拟，可直接运行）。讲解与例子均为自写。
+参考结构：《Python 编程：从入门到实践（第三版）》第 7 章。配套代码：`python-lab/05-input-and-while/main.py`（用预置输入模拟，可直接运行）。讲解与例子均为自写。
 
 ## input() 拿用户输入
 

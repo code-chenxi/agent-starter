@@ -12,7 +12,7 @@ RUN groupadd --system app \
 
 COPY pyproject.toml ./
 COPY app ./app
-COPY knowledge ./knowledge
+COPY docs/knowledge ./docs/knowledge
 
 RUN python -m pip install --no-cache-dir . \
     && install -d -o app -g app -m 0750 /data
@@ -20,7 +20,7 @@ RUN python -m pip install --no-cache-dir . \
 USER app
 
 ENV AGENT_DATABASE_PATH=/data/agent.db \
-    AGENT_KNOWLEDGE_DIR=/app/knowledge
+    AGENT_KNOWLEDGE_DIR=/app/docs/knowledge
 
 EXPOSE 8000
 

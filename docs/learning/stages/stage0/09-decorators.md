@@ -1,6 +1,6 @@
-# 阶段 0-09：装饰器原理（清单 0.4）
+# 阶段0 Python 学习 · 09：装饰器原理（清单 0.4）
 
-配套代码：`examples/stage0/09_decorators.py`。讲解与例子均为自写。
+配套代码：`python-lab/09-decorators/main.py`。讲解与例子均为自写。
 
 ## 前提：函数是一等公民
 

@@ -1,6 +1,6 @@
 # 错误处理⭐
 
-清单：[阶段1 24-handling-errors](../../fastapi-prerequisites.md#教程-用户指南)
+清单：[教程-用户指南 24-handling-errors](../../fastapi-prerequisites.md#教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/handling-errors/（MIT 许可）
 

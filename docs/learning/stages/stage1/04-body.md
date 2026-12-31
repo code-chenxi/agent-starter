@@ -1,6 +1,6 @@
 # 请求体 ⭐
 
-清单：[阶段1 04-body](../../fastapi-prerequisites.md#教程-用户指南)
+清单：[教程-用户指南 04-body](../../fastapi-prerequisites.md#教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/body/（MIT 许可）
 

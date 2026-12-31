@@ -1,6 +1,6 @@
 # 高级用户指南
 
-清单：[阶段2 00-advanced](../../fastapi-prerequisites.md#高级用户指南)
+清单：[高级用户指南 00-advanced](../../fastapi-prerequisites.md#高级用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/（MIT 许可）
 
