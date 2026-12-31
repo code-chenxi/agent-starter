@@ -469,13 +469,24 @@ def build_workbench_html(data: WorkbenchData) -> str:
     learn_done = sum(done for done, _ in stages)
     learn_total = sum(total for _, total in stages)
     learn_percent = round(learn_done * 100 / learn_total) if learn_total else 0
+    # Homepage cards mirror the nav: 阶段0 Python 学习 /
+    # 阶段1 FastAPI 学习 (guides + deployment + how-to) / 配套知识.
+    by_key = {key: counts for (key, _, _), counts in zip(_GROUPS, stages)}
+    fastapi_done = sum(by_key[k][0] for k in (1, 2, 3, "howto"))
+    fastapi_total = sum(by_key[k][1] for k in (1, 2, 3, "howto"))
+    card_defs = [
+        ("0", "阶段0 Python 学习", "stage0", by_key[0]),
+        ("fastapi", "阶段1 FastAPI 学习", "stage1",
+         (fastapi_done, fastapi_total)),
+        ("4", "配套知识", "stage4", by_key[4]),
+    ]
     stage_cards = "".join(
         f'<a class="stage-card" href="{_doc_url(f"docs/learning/stages/{dirname}/README.md")}">'
-        f'<span class="stage-name" data-i18n="stage{key if key != "howto" else "Howto"}">{name}</span>'
+        f'<span class="stage-name">{name}</span>'
         f'<span class="stage-count" data-stage-count="{key}" data-i18n-tpl="stageDone" data-a="{done}" data-b="{total}">{done}/{total} 已学</span>'
         f'<span class="progress-track"><span data-stage-bar="{key}" style="width: '
         f'{round(done * 100 / total) if total else 0}%"></span></span></a>'
-        for (key, name, dirname), (done, total) in zip(_GROUPS, stages)
+        for key, name, dirname, (done, total) in card_defs
     )
     today = "".join(
         f'<li><a href="{_doc_url(path)}"><span class="today-name" data-i18n="{key}Name">{name}</span>'
