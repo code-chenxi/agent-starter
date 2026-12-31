@@ -1838,16 +1838,17 @@ def test_search_page_filters_board_tab_and_nav() -> None:
     assert 'return "weekly"' not in page_js
     assert "阶段 3 杂项" not in page_js
     # Expanded detail: summary + path only, no repeated type/stage.
-    assert '["摘要", entry.d]' in page_js
+    assert "fields.push([t().summary, desc])" in page_js
     assert '["类型", entry.k]' not in page_js
     assert '["阶段", `阶段 ${stage}`]' not in page_js
     assert "e.s" in page_js  # required-only filter on star flag
     # Admin-style table: separate 标题/类型/阶段/必学/操作 columns,
     # multi-colour type tags, 打开 action, standard pager.
-    for token in ('"标题", "类型", "阶段", "必学", "操作"',
+    for token in ('cols:["","标题","类型","阶段","必学","操作"]',
+                  'cols:["","Title","Type","Stage","Required","Action"]',
                   "result-table", "type-tag", "type-checklist",
                   "type-point", "type-doc", "type-code", "type-topic",
-                  'open.textContent = "打开"', "pager-size",
+                  'open.textContent = t().open', "pager-size",
                   "PAGE_SIZES = [10, 20, 50]"):
         assert token in page_js, token
     search_css = (
@@ -2263,3 +2264,77 @@ def test_rendered_docs_have_no_markdown_residue() -> None:
             if marker in text:
                 leaks.append(f"{path}: {marker!r}")
     assert leaks == []
+
+
+def test_mindmap_search_bilingual_and_index_groups() -> None:
+    import json
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    raw = (root / "docs/workbench/mindmap/data.js").read_text(
+        encoding="utf-8")
+    tree = json.JSONDecoder().raw_decode(
+        raw[raw.find("const DATA=") + len("const DATA="):])[0]
+    nodes = []
+
+    def walk(node):
+        nodes.append(node)
+        for child in node.get("children") or []:
+            walk(child)
+
+    walk(tree)
+    cjk = re.compile(r"[一-鿿]")
+    for node in nodes:
+        if cjk.search(node["label"]):
+            assert node.get("label_en"), node["label"]
+            assert not cjk.search(node["label_en"]), node["label"]
+        if node.get("desc"):
+            assert node.get("desc_en"), node["desc"]
+            assert not cjk.search(node["desc_en"]), node["desc"]
+        if node.get("link"):
+            assert node.get("link_en", "").endswith(".en.html") or (
+                ".en.html#" in node.get("link_en", "")
+            ), node["link"]
+    mindmap_js = (
+        root / "docs/workbench/mindmap/mindmap.js").read_text(
+            encoding="utf-8")
+    assert "n.label_en" in mindmap_js and "n.link_en" in mindmap_js
+
+    from app.workbench.build import _search_index, load_workbench_data
+
+    entries = _search_index(
+        load_workbench_data(root / "docs/workbench/progress.json"))
+    assert entries
+    for entry in entries:
+        assert entry.get("te") and entry.get("pe") and entry.get("ue")
+        assert not cjk.search(entry["te"]), entry["t"]
+        if entry.get("d"):
+            assert entry.get("de"), entry["t"]
+    # No duplicate English-twin document entries.
+    assert not any(
+        e["k"] == "文档" and ".en.html" in e["u"] for e in entries)
+    search_js = (root / "docs/workbench/search.js").read_text(
+        encoding="utf-8")
+    page_js = (
+        root / "docs/workbench/search/search-page.js").read_text(
+            encoding="utf-8")
+    assert "entry.ue" in search_js and "entry.te" in search_js
+    assert "entry.ue" in page_js and "workbench-lang" in page_js
+
+    # 学习索引: stage groups fold, only the first starts open.
+    index_page = (
+        root / "docs/workbench/docs/learning/README.html").read_text(
+            encoding="utf-8")
+    assert index_page.count('class="fold-list index-group"') >= 9
+    assert index_page.count('index-group" open') == 1
+    assert "阶段 0 Python 学习" in index_page
+
+    # 390px guards: no sideways page scroll, lightbox fits.
+    header = (root / "docs/workbench/header.css").read_text(
+        encoding="utf-8")
+    assert "html,body{overflow-x:clip}" in header
+    ctx = (root / "docs/workbench/context-menu.js").read_text(
+        encoding="utf-8")
+    assert "max-width:100%;max-height:100%" in ctx
+    assert "calc(100vw - 16px)" in ctx

@@ -8,7 +8,7 @@
     "color:var(--text,var(--ink,#111));",
     "border:1px solid var(--border,var(--line,#ddd));border-radius:10px;",
     "box-shadow:0 10px 32px rgba(0,0,0,.22);font-size:14px}",
-    ".wb-ctx button{display:flex;align-items:center;gap:9px;width:100%;",
+    ".wb-ctx button{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;",
     "text-align:left;background:none;border:0;padding:8px 10px;",
     "border-radius:6px;color:inherit;font:inherit;cursor:pointer}",
     ".wb-ctx button:hover:not(:disabled){background:var(--surface-2,#eee)}",
@@ -20,7 +20,7 @@
     "display:flex;align-items:center;gap:8px;",
     "background:#16a34a;color:#fff;font-weight:600;",
     "border:1px solid #15803d;border-radius:999px;",
-    "padding:9px 20px;font-size:14px;pointer-events:none;",
+    "padding:9px 20px;font-size:14px;pointer-events:none;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;",
     ".wb-toast svg{flex:none;width:17px;height:17px}",
     "box-shadow:0 10px 32px rgba(0,0,0,.28);",
     "transition:opacity .18s ease,transform .18s ease}",
@@ -146,8 +146,8 @@
         () => { location.href = root + "code/"; });
     document.body.appendChild(menu);
     const r = menu.getBoundingClientRect();
-    menu.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + "px";
-    menu.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + "px";
+    menu.style.left = Math.max(8, Math.min(e.clientX, innerWidth - r.width - 8)) + "px";
+    menu.style.top = Math.max(8, Math.min(e.clientY, innerHeight - r.height - 8)) + "px";
   });
 })();
 
@@ -210,10 +210,10 @@
   const style = document.createElement("style");
   style.textContent = [
     "img.wb-zoomable{cursor:zoom-in}",
-    ".wb-lightbox{position:fixed;inset:0;z-index:10001;display:flex;",
-    "align-items:center;justify-content:center;padding:24px;",
+    ".wb-lightbox{position:fixed;inset:0;z-index:10001;display:flex;box-sizing:border-box;",
+    "align-items:center;justify-content:center;padding:16px;",
     "background:rgba(0,0,0,.82);cursor:zoom-out}",
-    ".wb-lightbox img{max-width:92vw;max-height:92vh;object-fit:contain;",
+    ".wb-lightbox img{max-width:100%;max-height:100%;object-fit:contain;",
     "border-radius:8px;box-shadow:0 18px 60px rgba(0,0,0,.5)}",
     ".wb-lightbox[hidden]{display:none}",
   ].join("");

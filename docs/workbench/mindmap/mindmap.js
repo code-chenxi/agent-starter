@@ -1,4 +1,8 @@
 let uid=0;
+let mlang=localStorage.getItem('workbench-lang')==='en'?'en':'zh';
+const L=n=>mlang==='en'&&n.label_en?n.label_en:n.label;
+const D=n=>mlang==='en'&&n.desc_en?n.desc_en:(n.desc||'');
+const LK=n=>mlang==='en'&&n.link_en?n.link_en:n.link;
 function prep(n,d,parent){n.id=uid++;n.depth=d;n.parent=parent||null;(n.children||[]).forEach(c=>prep(c,d+1,n))}
 prep(DATA,0);
 const GAP=72,ROWPAD=12,FONT='"JetBrains Mono","Noto Sans SC","PingFang SC","Microsoft YaHei",ui-monospace,monospace';
@@ -7,7 +11,7 @@ let view={x:40,y:20,k:1},selected=null,located=null,mode='big',stageIdx=0,ROOT=D
 const mctx=document.createElement('canvas').getContext('2d');
 function measure(n){const rd=n.depth-(n._base||0);const fs=rd===0?18:rd===1?16:rd>=3?13.5:15;
 mctx.font=(rd===0?'700 ':rd===1?'600 ':'')+fs+'px '+FONT;
-const tw=mctx.measureText(n.label).width;
+const tw=mctx.measureText(L(n)).width;
 const padX=rd===0?44:rd===1?32:rd>=3?24:28;
 const extra=(n.color?15:0)+(n.children?30:0)+(n.star?72:0)+(n.done?56:0);
 n.w=Math.min(rd===0?440:380,Math.ceil(tw+padX+extra+10));
@@ -39,15 +43,15 @@ el.style.left=n.x+'px';el.style.top=n.y+'px';el.style.width=n.w+'px';if(n.color)
 if(selected===n)el.classList.add('selected');
 if(located===n)el.classList.add('located');
 el.innerHTML=(n.color?`<span class="dot" style="background:${n.color}"></span>`:'')+
-`<span class="label">${n.label.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`+(n.star?'<span class="req-badge">'+MM[mlang].required+'</span>':'')+(n.done?'<span class="done">'+MM[mlang].done+'</span>':'')+
+`<span class="label">${L(n).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`+(n.star?'<span class="req-badge">'+MM[mlang].required+'</span>':'')+(n.done?'<span class="done">'+MM[mlang].done+'</span>':'')+
 (n.children?`<span class="toggle">${n.open?'−':'+'}</span>`:'');
 el.onclick=()=>{if(Date.now()<suppressClick)return;if(n.children)n.open=!n.open;select(n)};
 nodesEl.appendChild(el)}
 apply()}
 function select(n){selected=n;document.getElementById('panel').style.display='block';
-document.getElementById('p-title').textContent=n.label+(n.star?' · '+MM[mlang].required:'');
-document.getElementById('p-desc').textContent=n.desc||(n.star?'必学项，点开看学习材料。':'点开看学习材料与示例。');
-const a=document.getElementById('p-link');if(n.link){a.href=n.link;a.style.display='inline-block'}else a.style.display='none';render()}
+document.getElementById('p-title').textContent=L(n)+(n.star?' · '+MM[mlang].required:'');
+document.getElementById('p-desc').textContent=D(n)||(mlang==='en'?(n.star?'Required item — open for study material.':'Open for study material and examples.'):(n.star?'必学项，点开看学习材料。':'点开看学习材料与示例。'));
+const a=document.getElementById('p-link');if(LK(n)){a.href=LK(n);a.style.display='inline-block'}else a.style.display='none';render()}
 function apply(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;drawMinimap()}
 function fit(){const{vis}=layout();const w=canvas.clientWidth,h=canvas.clientHeight;
 const minX=Math.min(...vis.map(n=>n.x)),maxX=Math.max(...vis.map(n=>n.x+n.w));
@@ -69,7 +73,7 @@ COLX=columns(ROOT);render();
 if(mode==='big')fit();else initialView()}
 const stageTabs=document.getElementById('stage-tabs');
 DATA.children.forEach((st,i)=>{const b=document.createElement('button');b.className='stage-tab';b.dataset.stage=i;
-b.textContent=st.label;b.onclick=()=>switchView('stage',i);stageTabs.appendChild(b)});
+b.textContent=L(st);b.onclick=()=>switchView('stage',i);stageTabs.appendChild(b)});
 document.querySelectorAll('.view-tab').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 function initialView(){const{vis}=layout();const w=canvas.clientWidth,h=canvas.clientHeight;
 const contentW=Math.max(...vis.map(n=>n.x+n.w));
@@ -116,18 +120,17 @@ document.getElementById('expand').onclick=()=>{(function o(n){n.open=true;(n.chi
 document.getElementById('collapse').onclick=()=>{switchView(mode,stageIdx)};
 document.getElementById('fit').onclick=fit;
 document.getElementById('theme-toggle').onclick=e=>{const h=document.documentElement;const dark=h.dataset.theme!=='dark';h.dataset.theme=dark?'dark':'light';try{localStorage.setItem('workbench-theme',h.dataset.theme)}catch(err){}e.currentTarget.querySelector('.theme-label').textContent=dark?MM[mlang].light:MM[mlang].dark};
-const MM={zh:{expand:'展开全部',collapse:'收起',fit:'适应屏幕',dark:'深色',light:'浅色',required:'必学',hint:'默认只展开到阶段层 · 点节点逐层展开/收起 · 拖动画布 · 滚轮缩放',open:'打开对应文档',notes:'学习笔记',board:'项目看板',code:'代码运行区',search:'索引',mindmap:'思维导图',arch:'架构',repo:'仓库',badge:'工作台',searchPh:'搜清单、知识点、文档…（ / ）',views:['大思维导图','阶段思维导图'],stage:'阶段 ',done:'已学',stages:null},
-en:{expand:'Expand all',collapse:'Collapse',fit:'Fit screen',dark:'Dark',light:'Light',required:'Required',hint:'Stage level by default · click a node to expand/collapse · drag to pan · scroll to zoom',open:'Open document',notes:'Learning notes',board:'Project board',code:'Code playground',search:'Index',mindmap:'Mindmap',arch:'Architecture',repo:'Repository',badge:'Learning hub',searchPh:'Search checklist, topics, docs… ( / )',views:['Full mindmap','By stage'],stage:'Stage ',done:'Done',stages:['Stage 0 · Python','Stage 1 · FastAPI','Stage 2 · Project Practice','Stage 3 · Agent Development','Stage 4 · Frontend','Companion topics']}};
-let mlang=localStorage.getItem('workbench-lang')==='en'?'en':'zh';
+const MM={zh:{expand:'展开全部',collapse:'收起',fit:'适应屏幕',dark:'深色',light:'浅色',required:'必学',hint:'默认只展开到阶段层 · 点节点逐层展开/收起 · 拖动画布 · 滚轮缩放',open:'打开对应文档',notes:'学习笔记',board:'项目看板',code:'代码运行区',search:'索引',mindmap:'思维导图',arch:'架构',repo:'仓库',badge:'工作台',searchPh:'搜清单、知识点、文档…（ / ）',nodePh:'定位节点…（回车下一个）',views:['大思维导图','阶段思维导图'],stage:'阶段 ',done:'已学',stages:null},
+en:{expand:'Expand all',collapse:'Collapse',fit:'Fit screen',dark:'Dark',light:'Light',required:'Required',hint:'Stage level by default · click a node to expand/collapse · drag to pan · scroll to zoom',open:'Open document',notes:'Learning notes',board:'Project board',code:'Code playground',search:'Index',mindmap:'Mindmap',arch:'Architecture',repo:'Repository',badge:'Learning hub',searchPh:'Search checklist, topics, docs… ( / )',nodePh:'Locate node… (Enter for next)',views:['Full mindmap','By stage'],stage:'Stage ',done:'Done',stages:['Stage 0 · Python','Stage 1 · FastAPI','Stage 2 · Project Practice','Stage 3 · Agent Development','Stage 4 · Frontend','Companion topics']}};
 function applyMlang(){const d=MM[mlang];document.getElementById('expand').textContent=d.expand;
 document.getElementById('collapse').textContent=d.collapse;document.getElementById('fit').textContent=d.fit;
-document.querySelectorAll('.req-badge').forEach(b=>b.textContent=d.required);document.getElementById('nav-mindmap').querySelector('span').textContent=d.mindmap;document.getElementById('badge').textContent=d.badge;document.getElementById('site-search').placeholder=d.searchPh;document.querySelector('.hint').textContent=d.hint;
+document.querySelectorAll('.req-badge').forEach(b=>b.textContent=d.required);document.getElementById('nav-mindmap').querySelector('span').textContent=d.mindmap;document.getElementById('badge').textContent=d.badge;document.getElementById('site-search').placeholder=d.searchPh;const ns=document.getElementById('node-search');if(ns)ns.placeholder=d.nodePh;document.querySelector('.hint').textContent=d.hint;
 document.getElementById('p-link').textContent=d.open;document.getElementById('notes').querySelector('span').textContent=d.notes;document.getElementById('nav-code').querySelector('span').textContent=d.code;document.getElementById('nav-search').querySelector('span').textContent=d.search;document.dispatchEvent(new Event('workbench-lang'));
 document.querySelectorAll('.view-tab').forEach((b,i)=>b.textContent=d.views[i]);
-document.querySelectorAll('.stage-tab').forEach((b,i)=>b.textContent=(d.stages&&d.stages[i])||DATA.children[i].label);
+document.querySelectorAll('.stage-tab').forEach((b,i)=>b.textContent=L(DATA.children[i]));
 document.getElementById('lang-select').value=mlang;
 document.getElementById('theme-toggle').querySelector('.theme-label').textContent=document.documentElement.dataset.theme==='dark'?d.light:d.dark}
-document.getElementById('lang-select').onchange=e=>{mlang=e.target.value==='en'?'en':'zh';localStorage.setItem('workbench-lang',mlang);applyMlang();render()};
+document.getElementById('lang-select').onchange=e=>{mlang=e.target.value==='en'?'en':'zh';localStorage.setItem('workbench-lang',mlang);applyMlang();measureTree(DATA);DATA.children.forEach(measureTree);COLX=columns(ROOT);if(selected)select(selected);else render()};
 const headerEl=document.querySelector('.site-header');
 function syncChrome(){if(headerEl)document.documentElement.style
 .setProperty('--mm-header-h',headerEl.offsetHeight+'px')}
@@ -218,7 +221,7 @@ function drawMinimap(){
   function find(q){
     const out=[];
     (function go(n){
-      if(n.label.toLowerCase().includes(q))out.push(n);
+      if(n.label.toLowerCase().includes(q)||(n.label_en||'').toLowerCase().includes(q))out.push(n);
       (n.children||[]).forEach(go);
     })(ROOT);
     return out;
@@ -243,10 +246,10 @@ function drawMinimap(){
     apply();
     const panel=document.getElementById('panel');
     panel.style.display='block';
-    document.getElementById('p-title').textContent=n.label;
-    document.getElementById('p-desc').textContent=n.desc||'';
+    document.getElementById('p-title').textContent=L(n);
+    document.getElementById('p-desc').textContent=D(n);
     const a=document.getElementById('p-link');
-    if(n.link){a.href=n.link;a.style.display='inline-block'}
+    if(LK(n)){a.href=LK(n);a.style.display='inline-block'}
     else a.style.display='none';
   }
   input.addEventListener('keydown',e=>{
