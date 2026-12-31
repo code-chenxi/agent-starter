@@ -819,11 +819,13 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     stage1 = next(n for n in fastapi.children if n.label == "教程-用户指南")
     assert stage1.page.endswith("stage1/00-tutorial.html")
     assert [c.label for c in stage1.children[:2]] == [
-        "学习计划", "00-async",
+        "学习计划", "01 first-steps",
     ]
-    assert len(stage1.children) == 52
+    assert len(stage1.children) == 51
+    # 并发 async / await stands alone above the tutorial group.
+    assert fastapi.children[0].label == "并发 async / await"
     assert all(not c.children for c in stage1.children)
-    assert stage1.children[2].page.endswith("01-first-steps.html")
+    assert stage1.children[1].page.endswith("01-first-steps.html")
     assert stage1.children[-1].page.endswith("50-debugging.html")
     # Stage 2: same shape under clickable "阶段 2 高级用户指南"
     # (title itself is the standalone 00-advanced doc);

@@ -6,8 +6,8 @@
 
 | 清单 | 内容 |
 |---|---|
-| [FastAPI 从零完整学习清单](fastapi-prerequisites.md) | 前置、教程、进阶、部署、配套共 114 项，标注 ⭐ 必学与 ✅ 已学；**打勾只在这里** |
-| [学习清单思维导图](https://code-chenxi.github.io/agent-starter/mindmap/) | 网页版交互导图：阶段 0–4 展开折叠、缩放拖动，点节点跳对应文档，看结构和顺序用，不打勾 |
+| [FastAPI 从零完整学习清单](fastapi-prerequisites.md) | Python、FastAPI、配套共 131 项，标注 ⭐ 必学与 ✅ 已学；**打勾只在这里** |
+| [思维导图](https://code-chenxi.github.io/agent-starter/mindmap/) | 网页版交互导图：阶段0 Python 学习、阶段1 FastAPI 学习、配套知识展开折叠、缩放拖动，点节点跳对应文档，看结构和顺序用，不打勾 |
 
 ## 分阶段学习
 
@@ -15,11 +15,11 @@
 
 | 阶段 | 入口 | 状态 | 内容 |
 |---|---|---|---|
-| 阶段 0 前置基础 | [学习计划](stages/stage0/README.md) | 进行中 | 0.1–0.15 共 15 项，分 6 次学完 |
-| 阶段 1 教程-用户指南 | [学习计划](stages/stage1/README.md) | 材料已齐，未开始学 | 学习计划 + 00-async + 01–50 同层，标题即 00-tutorial 文档，深学 ⭐ 项 |
-| 阶段 2 高级用户指南 | [学习计划](stages/stage2/README.md) | 材料已齐，未开始学 | advanced 39 节，深学 ⭐ 项 |
-| 阶段 3 部署 | [学习计划](stages/stage3/README.md) | 材料已齐，未开始学 | deployment 9 节 |
-| 如何操作 - 诀窍 | [学习计划](stages/howto/README.md) | 材料已齐，未开始学 | how-to 8 节：Pydantic 迁移、GraphQL、自定义路由、OpenAPI 与文档 UI 定制 |
+| 阶段0 Python 学习 | [学习计划](stages/stage0/README.md) | 进行中 | 0.1–0.15 共 15 项，分 6 次学完 |
+| 阶段1 FastAPI 学习 · 教程-用户指南 | [学习计划](stages/stage1/README.md) | 材料已齐，未开始学 | 学习计划 + 00-async + 01–50 同层，标题即 00-tutorial 文档，深学 ⭐ 项 |
+| 阶段1 FastAPI 学习 · 高级用户指南 | [学习计划](stages/stage2/README.md) | 材料已齐，未开始学 | advanced 39 节，深学 ⭐ 项 |
+| 阶段1 FastAPI 学习 · 部署 | [学习计划](stages/stage3/README.md) | 材料已齐，未开始学 | deployment 9 节 |
+| 阶段1 FastAPI 学习 · 如何操作 - 诀窍 | [学习计划](stages/howto/README.md) | 材料已齐，未开始学 | how-to 8 节：Pydantic 迁移、GraphQL、自定义路由、OpenAPI 与文档 UI 定制 |
 | 配套知识 | [学习计划](stages/stage4/README.md) | 材料已齐，未开始学 | pytest、httpx、SQLite、日志、Docker、LLM 接口、Agent Loop、评估 |
 
 ## 项目笔记

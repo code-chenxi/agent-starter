@@ -1,4 +1,4 @@
-# 异步入门 async/await ⭐
+# 并发 async / await ⭐
 
 清单：[阶段1 00-async](../../fastapi-prerequisites.md#阶段-1教程-用户指南)
 

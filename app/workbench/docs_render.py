@@ -3612,8 +3612,7 @@ def _build_nav_tree(
             children = [] if stage in (0, 4) else [
                 leaf(base + "README.md", "学习计划")
             ]
-            if stage == 1:
-                children.append(leaf(base + "00-async.md"))
+
             children += [
                 node
                 for rel in sorted(by_rel)
@@ -3624,6 +3623,11 @@ def _build_nav_tree(
                 for node in [leaf(rel)]
                 if node
             ]
+            if stage == 1:
+                async_node = leaf(base + "00-async.md", "并发 async / await")
+                if async_node:
+                    async_node.title_style = True
+                    target.append(async_node)
             if overview_path is not None:
                 included.add(overview_rel)
                 target.append(_NavNode(
