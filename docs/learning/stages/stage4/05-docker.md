@@ -1,6 +1,6 @@
-# Docker 基础（清单 阶段4 05-docker）
+# Docker 基础（清单 配套知识 05-docker）
 
-> 说明：当前虚拟机无 Docker（容器运行被内核限制挡住），本节命令为学习清单，示例只模拟生成配置；实操请在本地电脑上进行。阶段3 08-docker 讲 FastAPI 部署，本节补通用基础。
+> 说明：当前虚拟机无 Docker（容器运行被内核限制挡住），本节命令为学习清单，示例只模拟生成配置；实操请在本地电脑上进行。部署 08-docker 讲 FastAPI 部署，本节补通用基础。
 
 ## 1. 容器解决什么问题
 
@@ -16,7 +16,7 @@
 | Volume | 外接硬盘 | 持久化数据，独立于容器生命周期 |
 | Registry | 镜像仓库 | Docker Hub 等，分发镜像 |
 
-镜像分层：每条 Dockerfile 指令生成一层，层可缓存复用。这就是「先装依赖后拷代码」构建快的原因（阶段3 08 已讲）。
+镜像分层：每条 Dockerfile 指令生成一层，层可缓存复用。这就是「先装依赖后拷代码」构建快的原因（部署 08 已讲）。
 
 ## 3. 容器与虚拟机
 
@@ -81,7 +81,7 @@ volumes:
 
 ## 8. 与本项目的关系
 
-starter：本地用 compose 起依赖、应用容器化部署（阶段3 08）。车联网项目：MQTT broker（EMQX/Mosquitto）用容器本地联调，T-Box 模拟器与 FastAPI 各一个服务，compose 一份文件拉起全套。掌握 Docker 基础后，云容器平台（阶段3 06）只是把 compose 的思想搬到云上。
+starter：本地用 compose 起依赖、应用容器化部署（部署 08）。车联网项目：MQTT broker（EMQX/Mosquitto）用容器本地联调，T-Box 模拟器与 FastAPI 各一个服务，compose 一份文件拉起全套。掌握 Docker 基础后，云容器平台（部署 06）只是把 compose 的思想搬到云上。
 
 ## 常见坑
 

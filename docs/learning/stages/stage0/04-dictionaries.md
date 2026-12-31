@@ -1,6 +1,6 @@
-# 阶段 0-04：字典（清单 0.1）
+# 阶段0 Python 学习 · 04：字典（清单 0.1）
 
-参考结构：《Python 编程：从入门到实践（第三版）》第 6 章。配套代码：`examples/stage0/04_dictionaries.py`。讲解与例子均为自写。
+参考结构：《Python 编程：从入门到实践（第三版）》第 6 章。配套代码：`python-lab/04-dictionaries/main.py`。讲解与例子均为自写。
 
 ## 字典是什么
 

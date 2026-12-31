@@ -1,6 +1,6 @@
-# 阶段 0-19：Pydantic 基础（清单 0.14）
+# 阶段0 Python 学习 · 19：Pydantic 基础（清单 0.14）
 
-配套代码：`examples/stage0/19_pydantic.py`。讲解均为自写。注：晨曦虚拟机未装 pydantic，示例代码做了降级演示；你本地项目环境里有，直接跑真校验。
+配套代码：`python-lab/19-pydantic/main.py`。讲解均为自写。注：晨曦虚拟机未装 pydantic，示例代码做了降级演示；你本地项目环境里有，直接跑真校验。
 
 ## BaseModel：注解即规格
 

@@ -40,6 +40,10 @@
     return needle.length === 0;
   };
   const stageOf = (entry) => {
+    if (/weekly|WEEK\d|week\d\d/.test(String(entry.u)) ||
+        /阶段2 12 周|weekly-lab/.test(String(entry.p))) {
+      return "weekly";
+    }
     if (/howto/.test(String(entry.u)) || /如何操作/.test(String(entry.p))) {
       return "fastapi";
     }
@@ -159,7 +163,7 @@
 
       const stageTd = document.createElement("td");
       stageTd.className = "col-stage";
-      stageTd.textContent = stage === "fastapi" ? "阶段1 FastAPI 学习" : stage === "0" ? "阶段0 Python 学习" : stage === "4" ? "配套知识" : "—";
+      stageTd.textContent = stage === "fastapi" ? "阶段1 FastAPI 学习" : stage === "weekly" ? "阶段2 12 周项目学习" : stage === "0" ? "阶段0 Python 学习" : stage === "4" ? "配套知识" : "—";
       tr.appendChild(stageTd);
 
       const mustTd = document.createElement("td");

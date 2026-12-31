@@ -35,14 +35,15 @@ GitHub Pages 站点是学习本仓库的主要入口：
   真实清单进度（勾选本地同步）、阶段入口、继续上次，以及覆盖清单、
   知识点、文档与代码的模糊搜索。
 - **[思维导图](https://code-chenxi.github.io/agent-starter/mindmap/)** — 三种
-  视图：完整的 132 项导图（默认只展开阶段层、逐层展开、节点定位与
-  小地图）、分阶段导图（阶段 0–4），以及项目计划的分周导图
+  视图：完整的 144 项导图（默认只展开阶段层、逐层展开、节点定位与
+  小地图）、分阶段导图（阶段0 / 阶段1 / 阶段2 / 配套知识），以及项目计划的分周导图
   （62 个任务，周次下拉选择）。
-- **[代码运行区](https://code-chenxi.github.io/agent-starter/code/)** — 137 个
+- **[代码运行区](https://code-chenxi.github.io/agent-starter/code/)** — 149 个
   示例的 Jupyter Notebook 式布局：左侧文件列表可折叠，`In [n]` 代码格
   高亮带绿色运行按钮，`Out[n]` 输出格单独区分，可运行全部，可跳配套文档。
-  阶段 1、2 显示 `ai-lab/` 里每节的 `main.py`（完整注释版），
-  阶段 0、3、4 与诀窍显示 `examples/` 示例。
+  四组文件列表：阶段0 Python 学习（`python-lab/` 20）、阶段1 FastAPI
+  学习（`ai-lab/` 109，含教程/高级/部署/诀窍子组）、阶段2 12 周项目
+  学习（`weekly-lab/` 12）、配套知识（`companion-lab/` 8）。
 - **[索引](https://code-chenxi.github.io/agent-starter/search/)** — 全量搜索的
   后台式表格（标题 / 类型多色 tag / 阶段 / 必学 / 操作打开），带类型、
   阶段、只看必学筛选与分页，展开详情显示内容摘要与路径；项目看板
@@ -51,25 +52,23 @@ GitHub Pages 站点是学习本仓库的主要入口：
   GitHub），带左侧导航、本页目录、带复制按钮的语法高亮代码块、浏览器内
   Python 示例、阅读进度与续读、中英界面切换、深色模式与移动端布局。
 
-## 学习课程（132 项）
+## 学习课程（144 项）
 
-[FastAPI 前置清单](docs/learning/fastapi-prerequisites.md)跨五个阶段与
-「如何操作 - 诀窍」一节跟踪 132 项。每一项都有学习文档与可运行示例（学习材料为中文）。
+[FastAPI 前置清单](docs/learning/fastapi-prerequisites.md)跨阶段0 Python
+学习、阶段1 FastAPI 学习、阶段2 12 周项目学习与配套知识跟踪 144 项。每一项都有学习文档与可运行示例（学习材料为中文）。
 从[学习索引](docs/learning/README.md)开始。
 
 | 阶段 | 重点 | 项数 | 示例 | 发布 |
 |---|---|---:|---:|---|
-| 阶段 0 | FastAPI 之前的 Python 基础 | 15 | 20 | [stage0-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage0-v1.0.0) |
-| 阶段 1 | FastAPI 教程 | 52 | 52 | [stage1-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage1-v1.0.0) |
-| 阶段 2 | 高级用户指南 | 39 | 39 | [stage2-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage2-v1.0.0) |
-| 阶段 3 | 部署 | 9 | 9 | [stage3-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage3-v1.0.0) |
-| 诀窍 | 如何操作 - 诀窍（部署与配套之间） | 8 | 8 | — |
-| 阶段 4 | 配套主题 | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
+| 阶段0 Python 学习 | FastAPI 之前的 Python 基础 | 15 | 20 | [stage0-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage0-v1.0.0) |
+| 阶段1 FastAPI 学习 | 教程-用户指南、高级用户指南、部署、如何操作 - 诀窍 | 109 | 109 | [stage1-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage1-v1.0.0) |
+| 阶段2 12 周项目学习 | 12 周把 starter 做成可测试的 FastAPI Agent | 12 | 12 | — |
+| 配套知识 | pytest、httpx、SQLite、日志、Docker、LLM、Agent Loop、评估 | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
 
-材料位于 `docs/learning/stages/stage0` … `stage4` 与 `stages/howto`；
-阶段 0、3、4 与诀窍示例位于 `examples/`，阶段 1、2 的完整代码在
-`ai-lab/stage1`、`ai-lab/stage2`（每节一个 `main.py`），
-代码运行区阶段 1、2 直接读 `ai-lab`。项目本身发布为
+材料位于 `docs/learning/stages/`（stage0、stage1、stage2、stage3、
+howto、weekly、stage4）；示例代码按组放 `python-lab/`、`ai-lab/`
+（stage1、stage2、deploy、howto）、`weekly-lab/`、`companion-lab/`，
+每节一个 `main.py`，代码运行区直接读这四个 lab。项目本身发布为
 [v0.16.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.16.0)。
 
 ## 快速开始
@@ -125,12 +124,15 @@ curl -s -X POST http://127.0.0.1:8000/agent \
 
 ```text
 app/                 FastAPI 服务（Agent Loop、工具、持久化、RAG、MCP、工作台构建器）
-docs/learning/       132 项清单与阶段 0–4、诀窍材料
+docs/learning/       144 项清单与各阶段学习材料
 docs/weekly/         每周任务与验收记录
 docs/workbench/      学习工作台源数据与静态页面
-examples/            各学习阶段的可运行示例
+python-lab/          阶段0 Python 学习代码
+ai-lab/              阶段1 FastAPI 学习代码
+weekly-lab/          阶段2 12 周项目学习代码
+companion-lab/       配套知识代码
 evaluation/          固定评估任务与问题集
-knowledge/           默认本地 Markdown 语料
+docs/knowledge/      默认本地 Markdown 语料
 tests/               离线 pytest 套件（1212 个测试）
 ```
 
@@ -225,7 +227,7 @@ app/
   observability/           请求上下文、日志、指标、轨迹、失败分类与成本
   deployment/              容器配置检查与 HTTP 冒烟
   workbench/               项目进度 Schema、HTML 生成器与 CLI
-knowledge/                 默认本地 Markdown 语料
+docs/knowledge/            默认本地 Markdown 语料
 evaluation/                固定任务、RAG 语料与问题集
 tests/                     离线 pytest 测试
 docs/roadmap/              项目计划与定稿依据
@@ -235,7 +237,7 @@ docs/architecture.md       架构、请求流与信任边界
 docs/demo.md               3–5 分钟演示脚本
 docs/workbench/            结构化进度数据、静态页面、样式与筛选脚本
 .github/workflows/pages.yml  Pages 测试、构建、校验与部署
-examples/                  仅保留自学示例，不属于应用实现
+python-lab/ ai-lab/ weekly-lab/ companion-lab/  各组自学示例，不属于应用实现
 Dockerfile                 非 root 生产容器镜像
 compose.yaml               本地安全绑定、健康检查与持久化卷
 ```
@@ -280,7 +282,7 @@ Windows 使用 `.venv\Scripts\python.exe`。
 | `AGENT_CORS_ORIGINS` | 无 | 可选的浏览器跨源访问白名单（见下「CORS」）；未配置/空白=不启用、不返回任何 `Access-Control-*` 头，配置为逗号分隔的精确 Origin（如 `https://app.example.com,http://localhost:5173`，至多 32 个），通配符 `*` 一律拒绝 |
 | `AGENT_SHUTDOWN_TIMEOUT_SECONDS` | `30` | 优雅停机宽限期（秒，0–300，见下「优雅停机」）；关闭时在途 Agent 运行先等这么久自行完成、超时取消，`0`=立即取消 |
 | `AGENT_DATABASE_PATH` | `data/agent.db` | SQLite 文件路径（备份/恢复/清扫 CLI 的默认数据库，见下「数据库备份与恢复」与「数据保留清扫」） |
-| `AGENT_KNOWLEDGE_DIR` | `knowledge` | Markdown 知识库目录 |
+| `AGENT_KNOWLEDGE_DIR` | `docs/knowledge` | Markdown 知识库目录 |
 
 `real` 模式缺少 Key 时仍回退 Mock；`mock` 始终离线。`/health` 只返回最终生效
 模式。真实模型 Key 只通过 operator shell 或部署平台的运行时环境注入。

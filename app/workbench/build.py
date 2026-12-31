@@ -75,16 +75,17 @@ def _asset_version(name: str) -> str:
     except OSError:
         return "0"
     return digest[:10]
-# Learning groups in display order: stages 0-3, then the official
-# How-To Recipes （如何操作 - 诀窍， key "howto"), then stage 4.
-# Existing stage numbers/keys are unchanged.
+# Learning groups in display order: 阶段0, 阶段1 FastAPI (guides,
+# deploy, howto), 阶段2 12 周项目学习 (key "weekly"), 配套知识.
+# Existing stage numbers/keys are unchanged so saved ticks work.
 _GROUPS: list[tuple[int | str, str, str]] = [
-    (0, "阶段 0 · 前置基础", "stage0"),
-    (1, "阶段 1 · 教程-用户指南", "stage1"),
-    (2, "阶段 2 · 高级用户指南", "stage2"),
-    (3, "阶段 3 · 部署", "stage3"),
-    ("howto", "如何操作 · 诀窍", "howto"),
-    (4, "阶段 4 · 配套知识", "stage4"),
+    (0, "阶段0 Python 学习", "stage0"),
+    (1, "教程-用户指南", "stage1"),
+    (2, "高级用户指南", "stage2"),
+    (3, "部署", "stage3"),
+    ("howto", "如何操作 - 诀窍", "howto"),
+    ("weekly", "阶段2 12 周项目学习", "weekly"),
+    (4, "配套知识", "stage4"),
 ]
 
 
@@ -93,8 +94,9 @@ def _group_key(heading: str) -> int | str | None:
 
     Structure: ## 阶段0 Python 学习 / ## 阶段1 FastAPI 学习 with
     ### subsections （教程-用户指南=1, 高级用户指南=2, 部署=3,
-    如何操作-诀窍=howto) / ## 配套知识 (=4).  Keys unchanged so
-    saved checklist ticks (``stage:token``) keep working.
+    如何操作-诀窍=howto) / ## 阶段2 12 周项目学习 (=weekly) /
+    ## 配套知识 (=4).  Keys unchanged so saved checklist ticks
+    (``stage:token``) keep working.
     """
     text = heading.lstrip("#").strip()
     if text.startswith("阶段0"):
@@ -109,6 +111,8 @@ def _group_key(heading: str) -> int | str | None:
         return 3
     if text.startswith("如何操作"):
         return "howto"
+    if text.startswith("阶段2"):
+        return "weekly"
     if text.startswith("配套知识"):
         return 4
     return None
@@ -259,7 +263,7 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
                 link = str(node.get("link", ""))
                 blob_prefix = ("https://github.com/code-chenxi/"
                                "agent-starter/blob/main/")
-                if link.startswith("../docs/"):
+                if link.startswith(("../docs/", "../code/")):
                     # Mindmap links are relative to /mindmap/; the
                     # search index lives at the workbench root.
                     link = "./" + link[len("../"):]
@@ -491,7 +495,8 @@ def build_workbench_html(data: WorkbenchData) -> str:
     learn_total = sum(total for _, total in stages)
     learn_percent = round(learn_done * 100 / learn_total) if learn_total else 0
     # Homepage cards mirror the nav: 阶段0 Python 学习 /
-    # 阶段1 FastAPI 学习 (guides + deployment + how-to) / 配套知识.
+    # 阶段1 FastAPI 学习 (guides + deployment + how-to) /
+    # 阶段2 12 周项目学习 / 配套知识.
     by_key = {key: counts for (key, _, _), counts in zip(_GROUPS, stages)}
     fastapi_done = sum(by_key[k][0] for k in (1, 2, 3, "howto"))
     fastapi_total = sum(by_key[k][1] for k in (1, 2, 3, "howto"))
@@ -499,6 +504,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
         ("0", "阶段0 Python 学习", "stage0", by_key[0]),
         ("fastapi", "阶段1 FastAPI 学习", "stage1",
          (fastapi_done, fastapi_total)),
+        ("weekly", "阶段2 12 周项目学习", "weekly", by_key["weekly"]),
         ("4", "配套知识", "stage4", by_key[4]),
     ]
     stage_cards = "".join(
@@ -748,6 +754,7 @@ def build_search_html(data: WorkbenchData) -> str:
           <button type="button" class="chip is-on" data-stage="">全部</button>
           <button type="button" class="chip" data-stage="0">阶段0 Python 学习</button>
           <button type="button" class="chip" data-stage="fastapi">阶段1 FastAPI 学习</button>
+          <button type="button" class="chip" data-stage="weekly">阶段2 12 周项目学习</button>
           <button type="button" class="chip" data-stage="4">配套知识</button>
           <label class="must-toggle"><input type="checkbox" id="must"> 只看必学</label>
         </div>

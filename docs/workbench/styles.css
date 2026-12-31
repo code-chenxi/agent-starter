@@ -406,15 +406,12 @@ input::placeholder { color: var(--muted); }
 .today-list a:hover { color: var(--ink); }
 .today-name { font-size: 0.9rem; font-weight: 600; }
 .today-desc { color: var(--muted); font-size: 0.78rem; }
-/* Five stage cards on a 6-column grid: 3 across, then 2 stretched,
-   so the second row never leaves an empty sixth cell. */
-.stage-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+/* Four stage cards, 2 x 2. */
+.stage-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .stage-card {
-  grid-column: span 2;
   display: flex; flex-direction: column; gap: 5px; padding: 12px;
   border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2);
 }
-.stage-card:nth-child(n+4) { grid-column: span 3; }
 .stage-card:hover { border-color: var(--muted); color: var(--ink); }
 .stage-name { font-size: 0.85rem; font-weight: 600; }
 .stage-count { color: var(--muted); font-size: 0.75rem; }
@@ -428,10 +425,7 @@ input::placeholder { color: var(--muted); }
 @media (max-width: 620px) {
   .header-search { order: 3; flex-basis: 100%; max-width: none; margin: 0 0 10px; }
   .site-header { flex-wrap: wrap; }
-  /* 2 + 2 + 1 stretched: full-width last card, no empty cell, no squeeze. */
   .stage-grid { grid-template-columns: repeat(2, 1fr); }
-  .stage-card, .stage-card:nth-child(n+4) { grid-column: span 1; }
-  .stage-card:last-child { grid-column: span 2; }
 }
 
 /* thin scrollbars, theme-aware */
@@ -484,8 +478,6 @@ min-height:44px}
   .learn-grid{grid-template-columns:1fr 1fr}
   .week-list{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stage-grid{grid-template-columns:repeat(2,1fr)}
-  .stage-card,.stage-card:nth-child(n+4){grid-column:span 1}
-  .stage-card:last-child{grid-column:span 2}
   .hero h1{font-size:2.4rem}
 }
 @media (max-width:640px){

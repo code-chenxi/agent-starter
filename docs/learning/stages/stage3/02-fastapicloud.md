@@ -1,6 +1,6 @@
 # FastAPI Cloud
 
-清单：[阶段3 02-fastapicloud](../../fastapi-prerequisites.md#部署)
+清单：[部署 02-fastapicloud](../../fastapi-prerequisites.md#部署)
 
 官方链接：https://fastapi.tiangolo.com/zh/deployment/fastapicloud/（MIT 许可）
 

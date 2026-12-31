@@ -1,6 +1,6 @@
 # 反向代理之后
 
-清单：[阶段2 18-behind-a-proxy](../../fastapi-prerequisites.md#高级用户指南)
+清单：[高级用户指南 18-behind-a-proxy](../../fastapi-prerequisites.md#高级用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/behind-a-proxy/（MIT 许可）
 

@@ -646,7 +646,7 @@ class _Renderer:
             if (_REPO_ROOT / readme).is_file():
                 return self._rel_url(doc_page_relpath(readme))
             return self._rel_url("docs/README.html")
-        # Non-doc files (examples/, app/) open via in-site search so
+        # Non-doc files (labs, app/) open via in-site search so
         # document pages never bounce readers to GitHub.
         return self._rel_url("index.html") + "?q=" + quote(
             PurePosixPath(repo_rel).name
@@ -1647,13 +1647,14 @@ _CHROME_STRINGS = {
         "exportCheck": "导出勾选变更", "exportCopied": "已复制变更文本",
         "exportNone": "与仓库清单一致，没有本地变更。",
         "routesTitle": "已注册路由：", "code": "代码运行区", "search": "索引",
-        "codeTitle": "代码运行区", "codeDesc": "全部 137 个示例文件（阶段 1、2 用 ai-lab 代码），站内看源码、复制、直接运行。",
+        "codeTitle": "代码运行区", "codeDesc": "全部 149 个示例文件（python-lab / ai-lab / weekly-lab / companion-lab），站内看源码、复制、直接运行。",
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
         "backCode": "返回代码运行区", "codeList": "文件列表", "learningDoc": "学习文档",
         "runAll": "运行全部", "codeCells": "{a} 个 cell",
         "stage0": "阶段0 Python 学习", "stage1": "教程-用户指南",
         "stage2": "高级用户指南", "stage3": "部署",
-        "stageHowto": "如何操作 - 诀窍", "stage4": "配套知识",
+        "stageHowto": "如何操作 - 诀窍", "stageWeekly": "阶段2 12 周项目学习",
+        "stage4": "配套知识",
     },
     "en": {
         "home": "Workbench", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
@@ -1678,13 +1679,14 @@ _CHROME_STRINGS = {
         "exportCopied": "Change text copied",
         "exportNone": "Matches the repository checklist; no local changes.",
         "routesTitle": "Registered routes:", "code": "Code playground", "search": "Index",
-        "codeTitle": "Code playground", "codeDesc": "All 137 example files (Stages 1-2 from ai-lab): read, copy and run in-site.",
+        "codeTitle": "Code playground", "codeDesc": "All 149 example files (python-lab / ai-lab / weekly-lab / companion-lab): read, copy and run in-site.",
         "codeFiles": "{a} files", "codeLines": "{a} lines",
         "backCode": "Back to code playground", "codeList": "Files", "learningDoc": "Learning doc",
         "runAll": "Run all", "codeCells": "{a} cells",
         "stage0": "Stage 0 · Python", "stage1": "Tutorial - User Guide",
         "stage2": "Advanced User Guide", "stage3": "Deployment",
-        "stageHowto": "How-To Recipes", "stage4": "Companion topics",
+        "stageHowto": "How-To Recipes", "stageWeekly": "Stage 2 · 12-Week Project",
+        "stage4": "Companion topics",
     },
 }
 
@@ -3490,6 +3492,7 @@ def _short_nav_label(title: str, filename: str) -> str:
     """Menu label without group-redundant prefixes / checklist suffix."""
     label = re.sub(r"（清单[^）]*）", "", title)
     label = re.sub(r"⭐.*$", "", label).strip()
+    label = re.sub(r"^阶段\d+ Python 学习 · \d+\s*[：:]\s*", "", label)
     label = re.sub(r"^阶段\s*\d+-\d+\s*[：:]\s*", "", label)
     # Numbered titles read "01 uv 安装", never "01-uv 安装"
     # (00-async keeps its slug-like hyphen).
@@ -3576,6 +3579,7 @@ def _build_nav_tree(
         2: "高级用户指南",
         3: "部署",
         "howto": "如何操作 - 诀窍",
+        "weekly": "阶段2 12 周项目学习",
         4: "配套知识",
     }
     fastapi_nodes: list[_NavNode] = []
@@ -3584,7 +3588,7 @@ def _build_nav_tree(
         # how-to recipes) sits under one "阶段1 FastAPI 学习" parent;
         # stage 0 and 配套知识 stay outside it.
         target = fastapi_nodes if stage in (1, 2, 3, "howto") else tree
-        if stage == 4 and fastapi_nodes:
+        if stage == "weekly" and fastapi_nodes:
             tree.append(_NavNode(
                 "阶段1 FastAPI 学习",
                 doc_page_relpath(
@@ -3603,7 +3607,7 @@ def _build_nav_tree(
         # 36-38 are pulled out as their own clickable top-level
         # titles right after the stage 2 group: FastAPI CLI,
         # 编辑器支持, 使用 AI 开发.  "配套知识" links to its README.
-        overview = {0: "README.md", 1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md", "howto": "00-index.md", 4: "README.md"}.get(stage)
+        overview = {0: "README.md", 1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md", "howto": "00-index.md", "weekly": "README.md", 4: "README.md"}.get(stage)
         standalone = [
             ("36-fastapi-cli.md", "FastAPI CLI"),
             ("37-editor-support.md", "编辑器支持"),
@@ -3615,11 +3619,11 @@ def _build_nav_tree(
             overview_path = by_rel.get(overview_rel)
             # Stage 0 / 配套知识 titles open the 学习计划 README
             # themselves, so no duplicate 学习计划 child there.
-            children = [] if stage in (0, 1, 4) else [
+            # 教程组第一项是学习计划（stage1/README）；阶段1 父标题
+            # 也链同一页，允许该页在导航出现两次。
+            children = [] if stage in (0, 4, "weekly") else [
                 leaf(base + "README.md", "学习计划")
             ]
-            if stage == 1:
-                included.add(base + "README.md")
             if stage == "howto":
                 # 通用页作子项出现；组标题不再链接同一页，避免重复。
                 children.append(
@@ -3636,6 +3640,14 @@ def _build_nav_tree(
                 for node in [leaf(rel)]
                 if node
             ]
+            if stage == "weekly":
+                # 每周一篇就是周记原文，不另抄学习文档。
+                children += [
+                    node
+                    for week in range(1, 13)
+                    for node in [leaf(f"docs/weekly/WEEK{week}.md")]
+                    if node
+                ]
             if stage == 1:
                 for fname, label in (
                     ("00-python-types.md", "Python 类型提示简介"),

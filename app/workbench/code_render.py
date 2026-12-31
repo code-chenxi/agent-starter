@@ -1,9 +1,9 @@
 """Render learning Python files as Jupyter-style notebooks.
 
-Stage 1/2 code comes from ``ai-lab/stageN/<section>/main.py`` (the
-complete, annotated version); stages 0/3/4 and the How-To Recipes
-group (key ``"howto"``, between stages 3 and 4) come from
-``examples/<group>/*.py``.
+Every group reads ``<lab>/<section>/main.py`` from its own lab:
+``python-lab/`` （阶段0 Python 学习）, ``ai-lab/`` （阶段1 FastAPI
+学习：stage1/stage2 guides, deploy, howto), ``weekly-lab/``
+（阶段2 12 周项目学习） and ``companion-lab/`` （配套知识）.
 
 Pages land in ``docs/workbench/code/`` (index plus one page per file,
 grouped by stage) at build time, reusing the doc pages' CSS/JS so
@@ -36,19 +36,23 @@ from app.workbench.docs_render import (
 )
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_EXAMPLES_ROOT = _REPO_ROOT / "examples"
-_AI_LAB_ROOT = _REPO_ROOT / "ai-lab"
 _OUT_ROOT = _REPO_ROOT / "docs" / "workbench" / "code"
-# Stages whose playground code is the ai-lab version, not examples/.
-_AI_LAB_STAGES = (1, 2)
-# Display order: stages 0-3, How-To Recipes, stage 4.
-_GROUPS: list[tuple[int | str, str]] = [
-    (0, "阶段0 Python 学习"), (1, "教程-用户指南"),
-    (2, "高级用户指南"), (3, "部署"),
-    ("howto", "如何操作 - 诀窍"), (4, "配套知识"),
+# Display order: 阶段0 / 阶段1 FastAPI (guides, deploy, howto) /
+# 阶段2 12 周项目学习 / 配套知识.  Each group reads
+# ``<lab>/<section>/main.py``; keys keep the historical stage
+# numbers (2 = 高级用户指南) so code/ URLs stay put, and the
+# 12-week group uses key "weekly".
+_GROUPS: list[tuple[int | str, str, str]] = [
+    (0, "阶段0 Python 学习", "python-lab"),
+    (1, "教程-用户指南", "ai-lab/stage1"),
+    (2, "高级用户指南", "ai-lab/stage2"),
+    (3, "部署", "ai-lab/deploy"),
+    ("howto", "如何操作 - 诀窍", "ai-lab/howto"),
+    ("weekly", "阶段2 12 周项目学习", "weekly-lab"),
+    (4, "配套知识", "companion-lab"),
 ]
 _FASTAPI_GROUPS = (1, 2, 3, "howto")
-_STAGE_NAMES = dict(_GROUPS)
+_STAGE_NAMES = {key: name for key, name, _ in _GROUPS}
 
 
 def _group_dir(stage: int | str) -> str:
@@ -56,7 +60,9 @@ def _group_dir(stage: int | str) -> str:
 
 
 def _i18n_key(stage: int | str) -> str:
-    return f"stage{stage}" if isinstance(stage, int) else "stageHowto"
+    if isinstance(stage, int):
+        return f"stage{stage}"
+    return "stageHowto" if stage == "howto" else "stageWeekly"
 
 
 @dataclass(frozen=True)
@@ -65,7 +71,7 @@ class CodeFile:
 
     stage: int | str
     path: Path
-    # Page/hash key; keeps the historical examples/ stem form
+    # Page/hash key; keeps the historical stem form
     # (``01_first_steps``) so existing code/ URLs keep working.
     slug: str
     # Companion learning-doc slug (``01-first-steps``).
@@ -77,58 +83,41 @@ class CodeFile:
 
 
 def code_files(
-    examples_root: Path = _EXAMPLES_ROOT,
-    ai_lab_root: Path = _AI_LAB_ROOT,
+    repo_root: Path = _REPO_ROOT,
 ) -> list[CodeFile]:
     """Every playground file, grouped by stage and sorted.
 
-    Stages 1/2 read ``ai-lab/stageN/<section>/main.py``; the other
-    groups read ``examples/<group>/*.py``.
+    Each group reads ``<lab>/<section>/main.py`` from its lab
+    directory (see ``_GROUPS``).
     """
     found: list[CodeFile] = []
-    for stage, _name in _GROUPS:
-        if stage in _AI_LAB_STAGES:
-            stage_dir = ai_lab_root / f"stage{stage}"
-            if not stage_dir.is_dir():
-                continue
-            for section in sorted(
-                (d for d in stage_dir.iterdir() if d.is_dir()),
-                key=lambda d: (d.name != "00-python-types", d.name),
-            ):
-                main = section / "main.py"
-                if not main.is_file():
-                    continue
-                found.append(CodeFile(
-                    stage=stage,
-                    path=main,
-                    slug=section.name.replace("-", "_"),
-                    doc_slug=section.name,
-                    display_name=f"{section.name}/main.py",
-                    source_label=(
-                        f"ai-lab/stage{stage}/{section.name}/main.py"
-                    ),
-                ))
+    for stage, _name, lab in _GROUPS:
+        lab_dir = repo_root / lab
+        if not lab_dir.is_dir():
             continue
-        stage_dir = examples_root / _group_dir(stage)
-        if stage_dir.is_dir():
-            for path in sorted(stage_dir.glob("*.py")):
-                found.append(CodeFile(
-                    stage=stage,
-                    path=path,
-                    slug=path.stem,
-                    doc_slug=path.stem.replace("_", "-"),
-                    display_name=path.name,
-                    source_label=f"examples/{_group_dir(stage)}/{path.name}",
-                ))
+        for section in sorted(
+            (d for d in lab_dir.iterdir() if d.is_dir()),
+            key=lambda d: (d.name != "00-python-types", d.name),
+        ):
+            main = section / "main.py"
+            if not main.is_file():
+                continue
+            found.append(CodeFile(
+                stage=stage,
+                path=main,
+                slug=section.name.replace("-", "_"),
+                doc_slug=section.name,
+                display_name=f"{section.name}/main.py",
+                source_label=f"{lab}/{section.name}/main.py",
+            ))
     return found
 
 
 def example_files(
-    examples_root: Path = _EXAMPLES_ROOT,
-    ai_lab_root: Path = _AI_LAB_ROOT,
+    repo_root: Path = _REPO_ROOT,
 ) -> list[tuple[int | str, Path]]:
     """(stage, path) pairs for every playground file, sorted."""
-    return [(f.stage, f.path) for f in code_files(examples_root, ai_lab_root)]
+    return [(f.stage, f.path) for f in code_files(repo_root)]
 
 
 def code_page_relpath(stage: int | str, name: str) -> str:
@@ -347,10 +336,16 @@ def _notebook(path: Path) -> str:
 
 
 def _doc_links(code_file: CodeFile, up: str) -> str:
-    base = f"{up}docs/learning/stages/{_group_dir(code_file.stage)}"
+    if code_file.stage == "weekly":
+        # Weekly learning docs are the week notes themselves.
+        week = int(code_file.doc_slug.removeprefix("week"))
+        href = f"{up}docs/weekly/WEEK{week}.html"
+    else:
+        base = f"{up}docs/learning/stages/{_group_dir(code_file.stage)}"
+        href = f"{base}/{code_file.doc_slug}.html"
     return (
         '<span class="code-doc-links">'
-        f'<a href="{base}/{code_file.doc_slug}.html" '
+        f'<a href="{href}" '
         'data-i18n="learningDoc">学习文档</a></span>'
     )
 
@@ -366,7 +361,7 @@ def _index_body(files: list[CodeFile]) -> str:
     groups: list[str] = []
     fastapi_blocks: list[str] = []
     panes: list[str] = []
-    for stage, _name in _GROUPS:
+    for stage, _name, _lab in _GROUPS:
         in_stage = [f for f in files if f.stage == stage]
         gdir = _group_dir(stage)
         if not in_stage:
@@ -489,12 +484,11 @@ def _file_body(code_file: CodeFile) -> str:
 
 
 def build_code_site(
-    examples_root: Path = _EXAMPLES_ROOT,
     out_root: Path = _OUT_ROOT,
-    ai_lab_root: Path = _AI_LAB_ROOT,
+    repo_root: Path = _REPO_ROOT,
 ) -> int:
     """Render all code files into ``out_root``; return file count."""
-    files = code_files(examples_root, ai_lab_root)
+    files = code_files(repo_root)
     if out_root.exists():
         shutil.rmtree(out_root)
     out_root.mkdir(parents=True, exist_ok=True)

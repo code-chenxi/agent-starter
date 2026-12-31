@@ -1,6 +1,6 @@
-# 阶段 0-17：JSON 数据格式（清单 0.12）
+# 阶段0 Python 学习 · 17：JSON 数据格式（清单 0.12）
 
-配套代码：`examples/stage0/17_json.py`。讲解均为自写。
+配套代码：`python-lab/17-json/main.py`。讲解均为自写。
 
 ## JSON 长什么样
 

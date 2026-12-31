@@ -162,7 +162,7 @@ try{const overrides=JSON.parse(localStorage.getItem(
 (function walk(n){if(n&&typeof n==='object'){
 if('done' in n&&n.link){const m=String(n.link).match(/stage(\d)/);
 const token=String(n.label||'').split(/\s+/)[0];
-if(m&&token){const key=m[1]+':'+token;
+if(token){const key=(/^week\d+$/.test(token)?'weekly':m&&m[1])+':'+token;
 if(key in overrides)n.done=!!overrides[key];}}
 (n.children||[]).forEach(walk)}})(DATA);
 measureTree(DATA);DATA.children.forEach(measureTree);render();

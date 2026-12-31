@@ -1,6 +1,6 @@
 # 流式 JSON Lines：逐条推送结构化数据 ⭐
 
-清单：[阶段1 43-stream-json-lines](../../fastapi-prerequisites.md#教程-用户指南)
+清单：[教程-用户指南 43-stream-json-lines](../../fastapi-prerequisites.md#教程-用户指南)
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/stream-json-lines/（MIT 许可）
 

@@ -10,14 +10,14 @@
       continueLearning:"继续学习",prereqProgress:"前置进度",openMindmap:"打开思维导图",githubRepo:"GitHub 仓库",
       statTasks:"任务进度",tasksDone:"{a}/{b} 个任务完成",statWeeks:"周里程碑",weeksDone:"周已完成",statTests:"测试",
       testsPassing:"最新全量测试通过",statLearn:"学习进度",learnDone:"清单勾选 · {a}%",
-      today:"今日任务",todaySub:"阶段 0 三块先行，学完进阶段 1",stages:"学习阶段",stagesSub:"点阶段看计划与材料",
-      stage0:"阶段 0 · 前置基础",stage1:"阶段 1 · 官方教程",stage2:"阶段 2 · 进阶主题",stage3:"阶段 3 · 部署",stageHowto:"如何操作 · 诀窍",stage4:"阶段 4 · 配套知识",
+      today:"今日任务",todaySub:"阶段0 三块先行，学完进阶段1",stages:"学习阶段",stagesSub:"点阶段看计划与材料",
+      stage0:"阶段0 Python 学习",stage1:"教程-用户指南",stage2:"高级用户指南",stage3:"部署",stageHowto:"如何操作 - 诀窍",stageWeekly:"阶段2 12 周项目学习",stage4:"配套知识",
       stageDone:"{a}/{b} 已学",
       todayDecName:"装饰器原理（0.4）",todayDecDesc:"文档 09 · @app.get 的本质",
       todayPydName:"Pydantic 基础（0.14）",todayPydDesc:"文档 19 · BaseModel 声明即校验",
       todayAsyncName:"async/await（0.8）",todayAsyncDesc:"文档 13 · 协程与事件循环",
-      entryMindmapDesc:"阶段 0–4 全清单，点开每项看子知识点",entryChecklist:"FastAPI 学习清单",
-      entryChecklistDesc:"唯一进度记录，学完一项勾一项",entryCurrent:"当前学习",entryCurrentDesc:"从阶段 1 开始，先补三块前置",entryNext:"下一步",statItems:"清单项",statSub:"子知识点",statMust:"必学",prereqDec:"装饰器 0.4 · 文档 09",prereqPyd:"Pydantic 0.14 · 文档 19",prereqAsync:"async/await 0.8 · 文档 13",prereqDone:"已勾选",prereqTodo:"待学习",entryStage1:"阶段 1 · 官方教程",entryCurrentNote:"每块看学习文档、跑配套示例、做章末自检；三块勾完再进阶段 1。",
+      entryMindmapDesc:"全清单 144 项，点开每项看子知识点",entryChecklist:"FastAPI 学习清单",
+      entryChecklistDesc:"唯一进度记录，学完一项勾一项",entryCurrent:"当前学习",entryCurrentDesc:"从阶段1 开始，先补三块前置",entryNext:"下一步",statItems:"清单项",statSub:"子知识点",statMust:"必学",prereqDec:"装饰器 0.4 · 文档 09",prereqPyd:"Pydantic 0.14 · 文档 19",prereqAsync:"async/await 0.8 · 文档 13",prereqDone:"已勾选",prereqTodo:"待学习",entryStage1:"教程-用户指南",entryCurrentNote:"每块看学习文档、跑配套示例、做章末自检；三块勾完再进阶段1。",
       weeksBoard:"项目看板",status:"状态",allWeeks:"全部周",completed:"已完成",
       inProgress:"进行中",pending:"待开始",noMatch:"没有符合筛选的周。",
       showing:"显示 {a} / {b} 周",searchNone:"没有找到，换个关键词试试",
@@ -30,12 +30,12 @@
       statTasks:"Task progress",tasksDone:"{a}/{b} tasks complete",statWeeks:"Weekly milestones",weeksDone:"weeks complete",
       statTests:"Tests",testsPassing:"latest tests passing",statLearn:"Learning progress",learnDone:"checklist · {a}%",
       today:"Today's tasks",todaySub:"Three Stage 0 blocks first, then Stage 1",stages:"Stages",stagesSub:"Open a stage for its plan and materials",
-      stage0:"Stage 0 · Foundations",stage1:"Stage 1 · Tutorial",stage2:"Stage 2 · Advanced",stage3:"Stage 3 · Deployment",stageHowto:"How-To Recipes",stage4:"Stage 4 · Companion topics",
+      stage0:"Stage 0 · Python",stage1:"Tutorial - User Guide",stage2:"Advanced User Guide",stage3:"Deployment",stageHowto:"How-To Recipes",stageWeekly:"Stage 2 · 12-Week Project",stage4:"Companion topics",
       stageDone:"{a}/{b} done",
       todayDecName:"Decorators (0.4)",todayDecDesc:"Doc 09 · what @app.get really does",
       todayPydName:"Pydantic basics (0.14)",todayPydDesc:"Doc 19 · declare fields, get validation",
       todayAsyncName:"async/await (0.8)",todayAsyncDesc:"Doc 13 · coroutines and the event loop",
-      entryMindmapDesc:"Full Stage 0–4 checklist, expand any item for sub-topics",entryChecklist:"FastAPI checklist",
+      entryMindmapDesc:"Full 144-item checklist, expand any item for sub-topics",entryChecklist:"FastAPI checklist",
       entryChecklistDesc:"The single progress record — check items off as you learn",entryCurrent:"Current learning",entryCurrentDesc:"Start at Stage 1 after three prerequisites",entryNext:"Next",statItems:"items",statSub:"sub-topics",statMust:"Required",prereqDec:"Decorators 0.4 · Doc 09",prereqPyd:"Pydantic 0.14 · Doc 19",prereqAsync:"async/await 0.8 · Doc 13",prereqDone:"Checked",prereqTodo:"To learn",entryStage1:"Stage 1 · Tutorial",entryCurrentNote:"For each block: read the learning doc, run its example, and do the end-of-chapter check; then start Stage 1.",
       weeksBoard:"项目看板",status:"状态",allWeeks:"全部周",completed:"已完成",
       inProgress:"进行中",pending:"待开始",noMatch:"没有符合筛选的周。",
@@ -172,7 +172,7 @@
       const track = el.closest("[role=progressbar]");
       if (track) track.setAttribute("aria-valuenow", pct);
     });
-    for (const stage of [0, 1, 2, 3, "howto", 4, "fastapi"]) {
+    for (const stage of [0, 1, 2, 3, "howto", "weekly", 4, "fastapi"]) {
       const inStage = stage === "fastapi"
         ? items.filter((i) => [1, 2, 3, "howto"].includes(i.stage))
         : items.filter((i) => i.stage === stage);
