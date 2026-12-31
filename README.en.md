@@ -46,6 +46,8 @@ repository are linked from the homepage.
   all 128 examples in a Jupyter-Notebook layout: collapsible file list,
   highlighted `In [n]` code cells with green run buttons, separate `Out[n]`
   output cells, run-all, and jumps to the companion documents.
+  Stages 1-2 show each section's `main.py` from `ai-lab/` (the complete
+  annotated version); Stages 0, 3 and 4 show the `examples/` files.
 - **[Index](https://code-chenxi.github.io/agent-starter/search/)** — full
   search as an admin-style table (title / type tag / stage / required /
   open) with type, stage, and required-only filters, pagination, and an
@@ -73,7 +75,9 @@ Start from the [learning index](docs/learning/README.md).
 | Stage 4 | Companion topics | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
 
 Materials live in `docs/learning/stages/stage0` … `stage4`; examples live in
-`examples/stage0` … `stage4`. The project itself is released as
+`examples/stage0` … `stage4`, with the complete Stage 1-2 code in
+`ai-lab/stage1` and `ai-lab/stage2` (one `main.py` per section), which is
+what the code playground reads for Stages 1-2. The project itself is released as
 [v0.16.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.16.0).
 
 ## Quick start
