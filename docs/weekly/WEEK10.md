@@ -1,6 +1,6 @@
 # 第 10 周：可靠性与可观测性
 
-参考：配套代码 `weekly-lab/week10/main.py`；项目代码在 `app/agent/`（循环、运行时、执行与服务层）与 `app/observability/`（日志、指标、追踪），固定评测对比报告在 `docs/reports/week10-evaluation.md`。本文为原创表述。
+参考：配套代码 `agent-lab/07-reliability-eval/main.py`；项目代码在 `app/agent/`（循环、运行时、执行与服务层）与 `app/observability/`（日志、指标、追踪），固定评测对比报告在 `docs/reports/week10-evaluation.md`。本文为原创表述。
 
 周期：2026-12-19。预算：3–4 小时。
 **状态：已完成。** 2026-12-19 五项任务与六项验收全部通过，离线测试 **226 个**。
@@ -34,7 +34,7 @@
 
 ### 重试与超时：先分清「暂时」和「必然」
 
-`AGENT_MODEL_MAX_ATTEMPTS` 把模型调用的尝试次数限制在 1–5 次，`AGENT_MODEL_RETRY_BACKOFF_SECONDS` 控制指数退避。只有超时和服务商的暂时性响应可以重试；鉴权失败、模型输出不合法这类「再试多少次都一样」的错误立刻失败。配套代码 `weekly-lab/week10/main.py` 里的 `call_with_retry` 是最小版：失败先记下、继续试，全部失败才抛最后一次的异常——注意它演示的是骨架，项目里还多了「哪些异常值得重试」的分类判断。
+`AGENT_MODEL_MAX_ATTEMPTS` 把模型调用的尝试次数限制在 1–5 次，`AGENT_MODEL_RETRY_BACKOFF_SECONDS` 控制指数退避。只有超时和服务商的暂时性响应可以重试；鉴权失败、模型输出不合法这类「再试多少次都一样」的错误立刻失败。配套代码 `agent-lab/07-reliability-eval/main.py` 里的 `call_with_retry` 是最小版：失败先记下、继续试，全部失败才抛最后一次的异常——注意它演示的是骨架，项目里还多了「哪些异常值得重试」的分类判断。
 
 每次工具执行都受 `AGENT_TOOL_TIMEOUT_SECONDS` 约束，默认 10 秒，人工审批后恢复执行的那次也不例外。手动与 LangGraph 两种运行共用同一执行原语，所以超时统一变成失败的 `TOOL_TIMEOUT` 步骤与 HTTP 504，且不把原始异常文本暴露出去。计划外的加固把审批执行也挪到了同一条异步注册表路径上：审批通过的同步与异步处理函数都遵守配置的超时，超时失败会把审批与任务都持久化为失败、错误码 `TOOL_TIMEOUT`；对已超时副作用的重复请求复用失败的幂等记录，不再调用处理函数。
 
@@ -106,7 +106,7 @@
 1. 跑配套示例，观察重试次数、指标计数与就绪判断：
 
    ```bash
-   python weekly-lab/week10/main.py
+   python agent-lab/07-reliability-eval/main.py
    ```
 
    预期输出断言通过一行。把示例里「第 3 次才成功」改成「永远失败」，确认抛的是最后一次异常；再想一想：哪些异常根本不该进重试。

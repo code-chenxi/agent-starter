@@ -1,6 +1,6 @@
 # 第 5 周：SQLite 持久化
 
-参考：配套代码 `weekly-lab/week05/main.py`；项目代码位置 `app/persistence/repository.py` 及会话、任务相关接口。本文为原创表述，例子自写。
+参考：配套代码 `agent-lab/04-persistence/main.py`；项目代码位置 `app/persistence/repository.py` 及会话、任务相关接口。本文为原创表述，例子自写。
 
 周期：2026-12-19。预算：3–4 小时。目标：让会话、消息与任务执行状态在进程重启后依然保留，同时不把数据库细节泄漏到接口层。
 
@@ -91,7 +91,7 @@ repository 的读方法还有一个细节：它在持有锁期间把查询行全
 先跑配套示例，体会最小的落库与读回：
 
 ```bash
-python weekly-lab/week05/main.py
+python agent-lab/04-persistence/main.py
 ```
 
 示例用 `:memory:` 建一张 `messages` 表，写入两个会话的消息后断言能按会话读回历史，并验证参数化查询能挡住注入字符串（把 `s1' OR '1'='1` 当普通文本查，结果为空）。注意示例里所有 SQL 都用 `?` 占位符传参，这是防注入的基本功。
@@ -125,7 +125,7 @@ curl -s http://127.0.0.1:8000/tasks/<task_id>
 
 ### 分级练习（先示例、再项目、后自测）
 
-1. **读示例**：打开 `weekly-lab/week05/main.py`，指出 `open_db()`、`add_message()`、`history()` 各对应 CRUD 的哪一类；把 `:memory:` 换成一个临时文件路径跑两次，观察第二次运行为什么会因表已存在而报错，再想想项目建表语句里的 `IF NOT EXISTS` 解决了什么。
+1. **读示例**：打开 `agent-lab/04-persistence/main.py`，指出 `open_db()`、`add_message()`、`history()` 各对应 CRUD 的哪一类；把 `:memory:` 换成一个临时文件路径跑两次，观察第二次运行为什么会因表已存在而报错，再想想项目建表语句里的 `IF NOT EXISTS` 解决了什么。
 2. **改示例**：给示例的 `messages` 表加一列时间戳并按它排序，故意让两条消息时间戳相同，看排序是否还稳定；再把 `history()` 的参数化查询改成字符串拼接（仅本地实验），验证注入字符串能查出全部行，改回来并写下差别。
 3. **读项目**：在 `app/persistence/repository.py` 里只读 `_connect()`、`create_conversation()`、`add_message()`、`complete_task()` 四个方法，画出一次 `POST /agent` 从建任务到落库的调用顺序；再找 `complete_task()` 的条件更新，写出它防住的竞态场景。
 4. **动手验证**：按上文 curl 流程建会话、发消息、查任务；停掉服务、用同一数据库文件重启，再查一遍；最后把 `AGENT_DATABASE_PATH` 指向一个不可写路径启动，确认拿到的是 503 与 `PERSISTENCE_ERROR` 而不是堆栈。

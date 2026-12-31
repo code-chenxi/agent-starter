@@ -6,8 +6,8 @@
 
 | 清单 | 内容 |
 |---|---|
-| [FastAPI 从零完整学习清单](fastapi-prerequisites.md) | 阶段 0 Python 学习、阶段 1 FastAPI 学习、阶段 2 12 周项目学习、阶段 3 杂项、配套知识共 154 项，标注 ⭐ 必学与 ✅ 已学；**打勾只在这里** |
-| [思维导图](https://code-chenxi.github.io/agent-starter/mindmap/) | 网页版交互导图：阶段 0 Python 学习、阶段 1 FastAPI 学习、阶段 2 12 周项目学习、阶段 3 杂项、配套知识展开折叠、缩放拖动，点节点跳对应文档，看结构和顺序用，不打勾 |
+| [FastAPI 从零完整学习清单](fastapi-prerequisites.md) | 阶段 0 Python 学习、阶段 1 FastAPI 学习、阶段 2 应用开发、阶段 3 Agent 开发、配套知识、附录 · 杂项共 155 项，标注 ⭐ 必学与 ✅ 已学；**打勾只在这里** |
+| [思维导图](https://code-chenxi.github.io/agent-starter/mindmap/) | 网页版交互导图：阶段 0 Python 学习、阶段 1 FastAPI 学习、阶段 2 应用开发、阶段 3 Agent 开发、配套知识、附录 · 杂项展开折叠、缩放拖动，点节点跳对应文档，看结构和顺序用，不打勾 |
 
 ## 分阶段学习
 
@@ -20,9 +20,10 @@
 | 阶段 1 FastAPI 学习 · 高级用户指南 | [学习计划](stages/stage2/README.md) | 材料已齐，未开始学 | advanced 39 节，深学 ⭐ 项 |
 | 阶段 1 FastAPI 学习 · 部署 | [学习计划](stages/stage3/README.md) | 材料已齐，未开始学 | deployment 9 节 |
 | 阶段 1 FastAPI 学习 · 如何操作 - 诀窍 | [学习计划](stages/howto/README.md) | 材料已齐，未开始学 | how-to 8 节：Pydantic 迁移、GraphQL、自定义路由、OpenAPI 与文档 UI 定制 |
-| 阶段 2 12 周项目学习 | [学习计划](stages/weekly/README.md) | 材料已齐 | 第 1–12 周周记即学习文档，代码在 `weekly-lab/` |
-| 阶段 3 杂项 | [学习计划](stages/misc/README.md) | 材料已齐 | 类型注解、装饰器、上下文管理器、async、HTTP、REST、Pydantic、CLI 与 Git |
+| 阶段 2 应用开发 | [学习计划](stages/app/README.md) | 材料已齐，未开始学 | 项目结构与配置、数据库与 ORM、认证与 JWT、测试与质量保障、缓存与后台任务、日志部署与发布；代码在 `app-lab/` |
+| 阶段 3 Agent 开发 | [学习计划](stages/agent/README.md) | 材料已齐，未开始学 | 模型 API 与结构化输出、工具调用与 Agent Loop、流式响应 SSE、会话持久化、RAG、MCP、可靠性与评估；代码在 `agent-lab/` |
 | 配套知识 | [学习计划](stages/stage4/README.md) | 材料已齐，未开始学 | pytest、httpx、SQLite、日志、Docker、LLM 接口、Agent Loop、评估 |
+| 附录 · 杂项 | [学习计划](stages/misc/README.md) | 材料已齐 | 类型注解、装饰器、上下文管理器、async、HTTP、REST、Pydantic、CLI 与 Git |
 
 ## 项目笔记
 

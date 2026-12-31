@@ -89,8 +89,18 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
     ]
     assert stage_headings == [
         "## 阶段 0 Python 学习", "## 阶段 1 FastAPI 学习",
-        "## 阶段 2 12 周项目学习",
-        "## 阶段 3 杂项",
+        "## 阶段 2 应用开发",
+        "## 阶段 3 Agent 开发",
+    ]
+    # Six groups in order; 附录 · 杂项 last, after 配套知识.
+    group_headings = [
+        line for line in checklist.splitlines()
+        if line.startswith("## ") and line != "## 学法"
+    ]
+    assert group_headings == [
+        "## 阶段 0 Python 学习", "## 阶段 1 FastAPI 学习",
+        "## 阶段 2 应用开发", "## 阶段 3 Agent 开发",
+        "## 配套知识", "## 附录 · 杂项",
     ]
     assert all("（" not in line for line in stage_headings)
     # Code font is self-hosted JetBrains Mono (no Google Fonts dependency),
@@ -526,7 +536,7 @@ def test_console_progress_block_renders_interactive_terminal() -> None:
 def test_stage0_repl_block_renders_terminal() -> None:
     from pathlib import Path
 
-    from app.workbench.docs_render import _Renderer
+    from app.workbench.docs_render import _DOC_JS, _Renderer
 
     src = "```python\nfor n in range(2, 4):\n    print(n)\n\n# 输出: 2\n# 输出: 3\n```\n"
     body = _Renderer(
@@ -535,6 +545,16 @@ def test_stage0_repl_block_renders_terminal() -> None:
     assert 'class="code-block term-block" data-term' in body
     assert '<span class="code-lang">python</span>' in body
     assert 'data-kind="cmd" data-text="for n in range(2, 4):"' in body
+    # Command text is in the HTML itself, visible before the
+    # typing animation runs (regression: empty cmd rows).
+    assert '>for n in range(2, 4):</span>' in body
+    assert '>    print(n)</span>' in body
+    # The reveal JS must not contain a literal newline inside a
+    # string literal; that syntax error killed every handler on
+    # the page (terminal typing and Pyodide Run alike).
+    assert "split('\\n')" in _DOC_JS
+    assert "split('\n')" not in _DOC_JS
+    assert "threshold:0" in _DOC_JS
     assert 'data-kind="out">2</span>' in body
     assert "&gt;&gt;&gt;" not in body and "# 输出" not in body
     # Copy is pure code, no output lines.
@@ -833,8 +853,8 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
 
     pages = [page for node in tree for page in leaves(node)]
     # Every page appears once, except stage1/README which is both
-    # the clickable 阶段 1 FastAPI 学习 parent title and the 教程组
-    # 学习计划 child.
+    # the clickable 阶段 1 FastAPI 学习 parent title and the
+    # standalone 学习计划 item above FastAPI 特性.
     # Minus the three nav-excluded docs (WORKFLOW / index /
     # knowledge quickstart), kept in-repo but out of the nav.
     assert len(pages) == len(md_files) + 1 - 3
@@ -854,22 +874,25 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert "教程-用户指南" in nav and "阶段 1 教程" not in nav
     assert "01-学习版" not in nav and "02-复习版" not in nav
     # Stage 1: one flat list under the clickable title
-    # "阶段 1 教程-用户指南" (the title itself is the standalone
-    # 00-tutorial doc); 学习计划 + 00-async + 01-50 together.
+    # "教程-用户指南" (the title itself is the standalone
+    # 00-tutorial doc); 01-50 together, no 学习计划 child inside
+    # the tutorial group (it stands alone above FastAPI 特性).
     fastapi = next(n for n in tree if n.label == "阶段 1 FastAPI 学习")
     stage1 = next(n for n in fastapi.children if n.label == "教程-用户指南")
     assert stage1.page.endswith("stage1/00-tutorial.html")
-    assert stage1.children[0].label == "学习计划"
-    assert stage1.children[0].page.endswith("stage1/README.html")
-    assert stage1.children[1].label == "01 first-steps"
-    assert len(stage1.children) == 51
+    assert stage1.children[0].label == "01 first-steps"
+    assert len(stage1.children) == 50
+    assert all(c.label != "学习计划" for c in stage1.children)
     assert fastapi.page.endswith("stage1/README.html")
-    # 并发 async / await stands alone above the tutorial group.
-    assert fastapi.children[0].label == "FastAPI 特性"
-    assert fastapi.children[1].label == "Python 类型提示简介"
-    assert fastapi.children[2].label == "并发 async / await"
+    # 学习计划 stands alone above FastAPI 特性, linking stage1/README.
+    assert fastapi.children[0].label == "学习计划"
+    assert fastapi.children[0].page.endswith("stage1/README.html")
+    assert fastapi.children[0].title_style
+    assert fastapi.children[1].label == "FastAPI 特性"
+    assert fastapi.children[2].label == "Python 类型提示简介"
+    assert fastapi.children[3].label == "并发 async / await"
     assert all(not c.children for c in stage1.children)
-    assert stage1.children[1].page.endswith("01-first-steps.html")
+    assert stage1.children[0].page.endswith("01-first-steps.html")
     assert stage1.children[-1].page.endswith("50-debugging.html")
     # Stage 2: same shape under clickable "阶段 2 高级用户指南"
     # (title itself is the standalone 00-advanced doc);
@@ -914,18 +937,36 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert stage4.children[0].page.endswith("01-pytest.html")
     assert stage4.children[-1].page.endswith("08-evaluation.html")
     assert "阶段 4 配套知识" not in nav
-    # 阶段 2 12 周项目学习: clickable 学习计划 title + 12 week notes,
-    # between 阶段 1 FastAPI 学习 and 配套知识.
-    weekly = next(n for n in tree if n.label == "阶段 2 12 周项目学习")
-    assert weekly.page.endswith("stages/weekly/README.html")
-    assert len(weekly.children) == 12
-    assert weekly.children[0].page.endswith("docs/weekly/WEEK1.html")
-    assert weekly.children[-1].page.endswith("docs/weekly/WEEK12.html")
+    # 阶段 2 应用开发 / 阶段 3 Agent 开发: clickable 学习计划 titles
+    # + numbered docs; 附录 · 杂项 after 配套知识.  The old weekly
+    # group is gone; WEEK notes stay under the 周记 group.
+    app = next(n for n in tree if n.label == "阶段 2 应用开发")
+    assert app.page.endswith("stages/app/README.html")
+    assert len(app.children) == 6
+    assert app.children[0].page.endswith("01-project-structure.html")
+    assert app.children[-1].page.endswith("06-logging-deploy.html")
+    agent = next(n for n in tree if n.label == "阶段 3 Agent 开发")
+    assert agent.page.endswith("stages/agent/README.html")
+    assert len(agent.children) == 7
+    assert agent.children[0].page.endswith("01-model-api.html")
+    assert agent.children[-1].page.endswith("07-reliability-eval.html")
+    misc = next(n for n in tree if n.label == "附录 · 杂项")
+    assert misc.page.endswith("stages/misc/README.html")
+    assert len(misc.children) == 8
+    assert "阶段 2 12 周项目学习" not in nav
+    assert "阶段 3 杂项" not in nav
+    weekly_notes = next(n for n in tree if n.label == "周记")
+    week_pages = [
+        page for node in weekly_notes.children for page in leaves(node)
+    ]
+    assert any(p.endswith("docs/weekly/WEEK1.html") for p in week_pages)
+    assert any(p.endswith("docs/weekly/WEEK12.html") for p in week_pages)
     top_labels = [n.label for n in tree]
     assert top_labels.index("阶段 1 FastAPI 学习") < \
-        top_labels.index("阶段 2 12 周项目学习") < \
-        top_labels.index("阶段 3 杂项") < \
-        top_labels.index("配套知识")
+        top_labels.index("阶段 2 应用开发") < \
+        top_labels.index("阶段 3 Agent 开发") < \
+        top_labels.index("配套知识") < \
+        top_labels.index("附录 · 杂项")
     # Standalone titles turn accent-blue when selected, like stage titles.
     assert ".side-nav a.nav-title.active{color:var(--accent)" in _DOC_CSS
     # Standalone titles hover like stage titles: accent text on
@@ -1257,11 +1298,23 @@ def test_search_keys_reading_time_and_checklist_sync() -> None:
         assert dates["docs/learning/tools/01-uv-install.md"] == "2026-12-25"
         assert all(len(v) == 10 for v in dates.values())
     assert "data-i18n-tpl" in _DOC_JS
-    # Checklist sync: 154 stable unique keys, localStorage only.
+    # Checklist sync: 155 stable unique keys, localStorage only.
     items = _checklist_items()
-    assert len(items) == 154
-    assert len({item["key"] for item in items}) == 154
+    assert len(items) == 155
+    assert len({item["key"] for item in items}) == 155
     assert items[3]["key"] == "0:04-controlflow"
+    keys = {item["key"] for item in items}
+    assert "app:01-project-structure" in keys
+    assert "app:06-logging-deploy" in keys
+    assert "agent:01-model-api" in keys
+    assert "agent:07-reliability-eval" in keys
+    # 附录 keeps the historical misc key; weekly keys are gone.
+    assert "misc:02-decorators" in keys
+    assert not any(key.startswith("weekly:") for key in keys)
+    assert [
+        sum(1 for i in items if i["stage"] == stage)
+        for stage in ("app", "agent", 4, "misc")
+    ] == [6, 7, 8, 8]
     assert "workbench-checklist" in app_js
     assert "workbench-checklist" in _DOC_JS
     assert "workbench-checklist" in mindmap
@@ -1291,17 +1344,18 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
 
     root = Path(__file__).resolve().parents[1]
     files = example_files()
-    assert len(files) == 154
+    assert len(files) == 155
     assert [
         sum(1 for s, _ in files if s == stage)
-        for stage in (0, 1, 2, 3, "howto", "weekly", "misc", 4)
-    ] == [16, 54, 39, 9, 8, 12, 8, 8]
+        for stage in (0, 1, 2, 3, "howto", "app", "agent", 4, "misc")
+    ] == [16, 54, 39, 9, 8, 6, 7, 8, 8]
     # Each group reads its own lab; slugs keep the historical
     # page URLs (code/stage1/01_first_steps.html).
     lab_of = {
-        0: "python-lab/", 1: "ai-lab/stage1/", 2: "ai-lab/stage2/",
+        0: "python-lab/", 1: "ai-lab/tutorial/", 2: "ai-lab/advanced/",
         3: "ai-lab/deploy/", "howto": "ai-lab/howto/",
-        "weekly": "weekly-lab/", "misc": "misc-lab/", 4: "companion-lab/",
+        "app": "app-lab/", "agent": "agent-lab/",
+        4: "companion-lab/", "misc": "misc-lab/",
     }
     labelled = code_files()
     for code_file in labelled:
@@ -1314,19 +1368,34 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
         f for f in labelled if f.slug == "01_first_steps"
     )
     assert stage1_first.source_label == (
-        "ai-lab/stage1/01-first-steps/main.py"
+        "ai-lab/tutorial/01-first-steps/main.py"
     )
     assert stage1_first.doc_slug == "01-first-steps"
     out = tmp_path / "code"
-    assert build_code_site(out_root=out) == 154
+    assert build_code_site(out_root=out) == 155
     pages = sorted(out.rglob("*.html"))
-    assert len(pages) == 155  # index + one page per file
+    assert len(pages) == 156  # index + one page per file
     index_page = (out / "index.html").read_text(encoding="utf-8")
     # Single-page layout: stage-grouped file list + highlighted panes,
     # no card grid.
     assert 'class="code-card"' not in index_page
-    assert index_page.count('class="code-file"') == 154
-    assert index_page.count('class="code-pane-file"') == 154
+    assert index_page.count('class="code-file"') == 155
+    assert index_page.count('class="code-pane-file"') == 155
+    # Six groups in order; app/agent replace weekly, misc last.
+    group_labels = [
+        "阶段 0 Python 学习", "阶段 1 FastAPI 学习", "阶段 2 应用开发",
+        "阶段 3 Agent 开发", "配套知识", "附录 · 杂项",
+    ]
+    positions = [index_page.index(">" + label + "</span>")
+                 for label in group_labels]
+    assert positions == sorted(positions)
+    assert "阶段 2 12 周项目学习" not in index_page
+    assert "阶段 3 杂项" not in index_page
+    # Code pages link to the companion learning doc by section slug.
+    assert "docs/learning/stages/app/01-project-structure.html" in \
+        index_page
+    assert "docs/learning/stages/agent/07-reliability-eval.html" in \
+        index_page
     # Notebook cells: every file split into In[n] code cells with a
     # separate Out[n] output cell; run buttons = code cells.
     from app.workbench.code_render import split_cells
@@ -1339,12 +1408,12 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
         for cell in cells:
             if cell.kind == "code":
                 compile(cell.source, str(path), "exec")
-    assert code_cells > 154 and md_cells > 0
+    assert code_cells > 155 and md_cells > 0
     assert index_page.count('class="code-run"') == code_cells
     assert index_page.count('class="nb-row nb-out"') == code_cells
     assert index_page.count('class="nb-in-label"') == code_cells
     assert index_page.count('class="nb-out-label"') == code_cells
-    assert index_page.count('class="nb-run-all"') == 154
+    assert index_page.count('class="nb-run-all"') == 155
     assert index_page.count('class="nb-cell nb-md"') == md_cells
     assert "tok-" in index_page  # highlighted in the pane
     assert ".nb-out .code-output" in _DOC_CSS  # distinct output cell
@@ -1415,18 +1484,18 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     kinds = {}
     for entry in entries:
         kinds[entry["k"]] = kinds.get(entry["k"], 0) + 1
-    assert kinds["代码"] == 154
+    assert kinds["代码"] == 155
     code_entries = [e for e in entries if e["k"] == "代码"]
     ai_lab_entries = [
         e for e in code_entries if e["p"].startswith("ai-lab/")
     ]
     assert len(ai_lab_entries) == 54 + 39 + 9 + 8
     assert any(
-        e["p"] == "ai-lab/stage1/01-first-steps/main.py"
+        e["p"] == "ai-lab/tutorial/01-first-steps/main.py"
         and e["u"].endswith("code/stage1/01_first_steps.html")
         for e in ai_lab_entries
     )
-    assert kinds["清单项"] == 154
+    assert kinds["清单项"] == 155
     assert kinds["子知识点"] >= 686
     assert all("github.com" not in entry["u"] for entry in entries)
     assert all(entry["u"].startswith("./") for entry in entries)
@@ -1600,6 +1669,36 @@ def test_homepage_learning_workbench_hierarchy() -> None:
     assert "今日任务" in home and "学习阶段" in home
     assert 'data-prereq="misc:02-decorators"' not in home
     assert 'id="today-list"' in home and "data-prereq-count" in home
+    # Six stage cards in order (in-memory render; the shipped page
+    # is regenerated at integration time).
+    from app.workbench.build import load_workbench_data
+
+    rendered = build_workbench_html(
+        load_workbench_data(root / "docs/workbench/progress.json")
+    )
+    assert rendered.count('class="stage-card"') == 6
+    card_labels = [
+        "阶段 0 Python 学习", "阶段 1 FastAPI 学习", "阶段 2 应用开发",
+        "阶段 3 Agent 开发", "配套知识", "附录 · 杂项",
+    ]
+    positions = [rendered.index(label) for label in card_labels]
+    assert positions == sorted(positions)
+    for key in ("app", "agent", "misc"):
+        assert f'data-stage-count="{key}"' in rendered
+    # (The embedded search index may still carry old group names
+    # from the mindmap / doc titles until integration regenerates;
+    # the cards themselves must not.)
+    cards = rendered.split('class="stage-grid"', 1)[1].split(
+        "</section>", 1)[0]
+    assert "阶段 2 12 周项目学习" not in cards
+    assert "阶段 3 杂项" not in cards
+    # app.js i18n + stage list follow the same six groups.
+    for token in ('stageApp:"阶段 2 应用开发"',
+                  'stageAgent:"阶段 3 Agent 开发"',
+                  'stageMisc:"附录 · 杂项"',
+                  '"app", "agent", 4, "misc"'):
+        assert token in app_js, token
+    assert "stageWeekly" not in app_js
 
 
 def test_search_page_filters_board_tab_and_nav() -> None:
@@ -1618,10 +1717,34 @@ def test_search_page_filters_board_tab_and_nav() -> None:
                   'id="pager"', 'data-tab="board"', 'id="tab-board"',
                   "第 12 周", "search-page.js"):
         assert token in search, token
+    # Six stage filter chips in order (in-memory render; the
+    # shipped page is regenerated at integration time).
+    from app.workbench.build import build_search_html, load_workbench_data
+
+    rendered = build_search_html(
+        load_workbench_data(root / "docs/workbench/progress.json")
+    )
+    chip_labels = [
+        'data-stage="0">阶段 0 Python 学习',
+        'data-stage="fastapi">阶段 1 FastAPI 学习',
+        'data-stage="app">阶段 2 应用开发',
+        'data-stage="agent">阶段 3 Agent 开发',
+        'data-stage="4">配套知识',
+        'data-stage="misc">附录 · 杂项',
+    ]
+    positions = [rendered.index(label) for label in chip_labels]
+    assert positions == sorted(positions)
+    assert 'data-stage="weekly"' not in rendered
     page_js = (
         root / "docs/workbench/search/search-page.js"
     ).read_text(encoding="utf-8")
     assert "PER_PAGE = 20" in page_js
+    # stageOf maps the new groups; WEEK notes stay ungrouped.
+    for token in ('return "app"', 'return "agent"', 'return "misc"',
+                  "阶段 2 应用开发", "阶段 3 Agent 开发", "附录 · 杂项"):
+        assert token in page_js, token
+    assert 'return "weekly"' not in page_js
+    assert "阶段 3 杂项" not in page_js
     # Expanded detail: summary + path only, no repeated type/stage.
     assert '["摘要", entry.d]' in page_js
     assert '["类型", entry.k]' not in page_js
@@ -2037,7 +2160,7 @@ def test_rendered_docs_have_no_markdown_residue() -> None:
         for p in Path("docs").rglob("*.md")
         if "workbench" not in p.parts
     )
-    assert len(docs) == 201
+    assert len(docs) == 216
     leaks = []
     for path in docs:
         body = _Renderer(path).render(path.read_text(encoding="utf-8"))

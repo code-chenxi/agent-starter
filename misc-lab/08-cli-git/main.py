@@ -1,5 +1,5 @@
 # 运行：python misc-lab/08-cli-git/main.py
-# 阶段 3 杂项 · 20：命令行与 Git 基础（清单 0.15）——速查打印
+# 附录 · 杂项 · 20：命令行与 Git 基础（清单 0.15）——速查打印
 cheatsheet = [
     "pwd / cd / ls(dir)        看目录、切目录、列文件",
     "git status               看三区状态，先敲这个",

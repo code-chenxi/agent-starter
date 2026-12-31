@@ -1,6 +1,6 @@
 # 第 7 周：最小 RAG
 
-参考：配套代码 `weekly-lab/week07/main.py`；项目代码位置 `app/rag/`，评估语料在 `evaluation/rag_corpus/`。本文为原创表述，例子自写。
+参考：配套代码 `agent-lab/05-rag/main.py`；项目代码位置 `app/rag/`，评估语料在 `evaluation/rag_corpus/`。本文为原创表述，例子自写。
 
 周期：2026-12-19。预算：4–5 小时。目标：检索本地 Markdown 知识并保留确定性的出处，生成有依据的回答；文档里证据不足时明确拒答。
 
@@ -92,7 +92,7 @@
 先跑配套示例，体会最小 RAG 的检索与拒答：
 
 ```bash
-python weekly-lab/week07/main.py
+python agent-lab/05-rag/main.py
 ```
 
 示例用词频给两篇内存文档打分：问「启动 端口」命中 `quickstart.md`，回答带上来源名；问「量子物理」无命中，直接返回无法回答。注意示例的分词把中文切成单字，项目实现则用双字组，对照着看能理解分词粒度对命中的影响。
@@ -120,7 +120,7 @@ curl -s -X POST http://127.0.0.1:8000/knowledge/query \
 
 ### 分级练习（先示例、再项目、后自测）
 
-1. **读示例**：`weekly-lab/week07/main.py` 的 `tokenize()` 把中文切单字、`search()` 用词频交集打分、`answer()` 无命中时拒答。指出它与项目的三处差距：分词粒度、打分公式、引用只有文件名没有偏移。
+1. **读示例**：`agent-lab/05-rag/main.py` 的 `tokenize()` 把中文切单字、`search()` 用词频交集打分、`answer()` 无命中时拒答。指出它与项目的三处差距：分词粒度、打分公式、引用只有文件名没有偏移。
 2. **改示例**：往示例语料加一篇与 `quickstart.md` 用词高度重叠的文档，观察词频打分把谁排第一；再把查询换成同义改写（不含原文词），确认漏检，写下词法检索的边界。
 3. **读项目**：手工对「评估成本如何计算」跑一遍 `tokenize()` 的切法；读 `chunk_document()`，找出一块的来源、标题、偏移分别在哪一步写入；读 `_ground_answer()`，写出模型编造引用时发生什么。
 4. **动手验证**：查 `GET /knowledge/status`，用 `POST /knowledge/query` 问一个语料内问题并核对 `citations` 的来源与片段；再问一个语料外问题确认拒答；把 `AGENT_KNOWLEDGE_DIR` 指向空目录重启，确认 409。

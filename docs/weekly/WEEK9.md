@@ -1,6 +1,6 @@
 # 第 9 周：可选 LangGraph 编排
 
-参考：配套代码 `weekly-lab/week09/main.py`；项目代码在 `app/frameworks/`（适配层与基准对比）、`app/agent/runtime.py`（两种编排共用的执行原语），选型记录在 `docs/adr/0001-agent-framework.md`，对比报告在 `docs/reports/week9-framework-comparison.md`。本文为原创表述。
+参考：配套代码 `agent-lab/06-mcp/main.py`；项目代码在 `app/frameworks/`（适配层与基准对比）、`app/agent/runtime.py`（两种编排共用的执行原语），选型记录在 `docs/adr/0001-agent-framework.md`，对比报告在 `docs/reports/week9-framework-comparison.md`。本文为原创表述。
 
 周期：2026-12-19。预算：3–4 小时。
 **状态：已完成。** 2026-12-19 五项任务与五项验收全部通过，离线测试 **195 个**。
@@ -28,7 +28,7 @@
 | 基准的读法 | 代码面与本地延迟能说明什么、不能说明什么 | `run_benchmark`、`render_markdown` 与对比报告 |
 | 依赖约束 | 版本范围写进 `pyproject.toml`，升级是显式决策而不是顺手的事 | `langgraph>=0.2.74,<0.3` |
 
-学习顺序建议：先跑 `weekly-lab/week09/main.py` 看清图编排的最小骨架，再读 ADR 理解选型，然后对照 `app/agent/loop.py` 的手动循环读 `app/frameworks/langgraph_adapter.py`，最后看 `app/frameworks/benchmark.py` 如何证明两者等价。读的时候始终问同一个问题：**这一步是框架在做，还是应用自己在做？**
+学习顺序建议：先跑 `agent-lab/06-mcp/main.py` 看清图编排的最小骨架，再读 ADR 理解选型，然后对照 `app/agent/loop.py` 的手动循环读 `app/frameworks/langgraph_adapter.py`，最后看 `app/frameworks/benchmark.py` 如何证明两者等价。读的时候始终问同一个问题：**这一步是框架在做，还是应用自己在做？**
 
 ## 概念讲解
 
@@ -38,7 +38,7 @@
 
 ### 图编排的三个要素：状态、节点、条件边
 
-LangGraph 提供的是显式状态、具名节点、条件路由和图执行。配套代码 `weekly-lab/week09/main.py` 用纯标准库把这三件事拆开演示：状态是一个在节点间传递的 `dict`；节点是「输入状态、输出新状态」的函数；边是「看状态决定下一个节点名」的函数，返回 `None` 表示结束。`run_graph` 还带 `max_steps` 上限——图可以有环（比如 `act` 反复重试自己），没有步数上限就会死循环，这和 Agent 循环的步数限制是同一个道理。
+LangGraph 提供的是显式状态、具名节点、条件路由和图执行。配套代码 `agent-lab/06-mcp/main.py` 用纯标准库把这三件事拆开演示：状态是一个在节点间传递的 `dict`；节点是「输入状态、输出新状态」的函数；边是「看状态决定下一个节点名」的函数，返回 `None` 表示结束。`run_graph` 还带 `max_steps` 上限——图可以有环（比如 `act` 反复重试自己），没有步数上限就会死循环，这和 Agent 循环的步数限制是同一个道理。
 
 项目里的图有三个节点：
 
@@ -120,7 +120,7 @@ LangGraph 提供的是显式状态、具名节点、条件路由和图执行。�
 1. 跑配套示例，看清节点、条件边与步数上限的最小实现：
 
    ```bash
-   python weekly-lab/week09/main.py
+   python agent-lab/06-mcp/main.py
    ```
 
    预期输出断言通过一行。改一改 `act` 的重试条件，观察 `retries` 计数与结束时机；再把 `max_steps` 调小，确认超限会抛错而不是挂死。
