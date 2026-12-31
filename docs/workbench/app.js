@@ -172,8 +172,10 @@
       const track = el.closest("[role=progressbar]");
       if (track) track.setAttribute("aria-valuenow", pct);
     });
-    for (const stage of [0, 1, 2, 3, "howto", 4]) {
-      const inStage = items.filter((i) => i.stage === stage);
+    for (const stage of [0, 1, 2, 3, "howto", 4, "fastapi"]) {
+      const inStage = stage === "fastapi"
+        ? items.filter((i) => [1, 2, 3, "howto"].includes(i.stage))
+        : items.filter((i) => i.stage === stage);
       const stageDone = inStage.filter(doneOf).length;
       const stagePct = inStage.length
         ? Math.round((stageDone * 100) / inStage.length) : 0;
