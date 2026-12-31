@@ -39,11 +39,11 @@ repository are linked from the homepage.
   stage entries, resume-reading, and fuzzy search over the checklist,
   knowledge points, documents, and code.
 - **[Mindmap](https://code-chenxi.github.io/agent-starter/mindmap/)** — three
-  views: the full 131-item map (stage level by default, expand level by
+  views: the full 132-item map (stage level by default, expand level by
   level, node search + minimap), per-stage maps (Stages 0-4), and a per-week
   map of the project plan (62 tasks, week picked from a dropdown).
 - **[Code playground](https://code-chenxi.github.io/agent-starter/code/)** —
-  all 136 examples in a Jupyter-Notebook layout: collapsible file list,
+  all 137 examples in a Jupyter-Notebook layout: collapsible file list,
   highlighted `In [n]` code cells with green run buttons, separate `Out[n]`
   output cells, run-all, and jumps to the companion documents.
   Stages 1-2 show each section's `main.py` from `ai-lab/` (the complete
@@ -59,10 +59,10 @@ repository are linked from the homepage.
   in-browser Python examples, reading progress with resume, Chinese/English
   UI switching, dark mode, and mobile layout.
 
-## Learning curriculum (131 items)
+## Learning curriculum (132 items)
 
 The [FastAPI prerequisites checklist](docs/learning/fastapi-prerequisites.md)
-tracks 131 items across five stages plus the How-To Recipes section. Every item has a learning
+tracks 132 items across five stages plus the How-To Recipes section. Every item has a learning
 document and a runnable example (learning materials are in Chinese).
 Start from the [learning index](docs/learning/README.md).
 
@@ -135,7 +135,7 @@ permission system, Redis/task queues, and a vector database.
 
 ```text
 app/                 FastAPI service (agent loop, tools, persistence, RAG, MCP, workbench builder)
-docs/learning/       131-item checklist and Stage 0-4 + How-To materials
+docs/learning/       132-item checklist and Stage 0-4 + How-To materials
 docs/weekly/         weekly task and acceptance records
 docs/workbench/      Learning workbench source data and static pages
 examples/            Runnable examples per learning stage
