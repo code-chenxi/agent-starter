@@ -41,6 +41,8 @@ GitHub Pages 站点是学习本仓库的主要入口：
 - **[代码运行区](https://code-chenxi.github.io/agent-starter/code/)** — 128 个
   示例的 Jupyter Notebook 式布局：左侧文件列表可折叠，`In [n]` 代码格
   高亮带绿色运行按钮，`Out[n]` 输出格单独区分，可运行全部，可跳配套文档。
+  阶段 1、2 显示 `ai-lab/` 里每节的 `main.py`（完整注释版），
+  阶段 0、3、4 显示 `examples/` 示例。
 - **[索引](https://code-chenxi.github.io/agent-starter/search/)** — 全量搜索的
   后台式表格（标题 / 类型多色 tag / 阶段 / 必学 / 操作打开），带类型、
   阶段、只看必学筛选与分页，展开详情显示内容摘要与路径；项目看板
@@ -64,7 +66,9 @@ GitHub Pages 站点是学习本仓库的主要入口：
 | 阶段 4 | 配套主题 | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
 
 材料位于 `docs/learning/stages/stage0` … `stage4`；示例位于
-`examples/stage0` … `stage4`。项目本身发布为
+`examples/stage0` … `stage4`，其中阶段 1、2 的完整代码在
+`ai-lab/stage1`、`ai-lab/stage2`（每节一个 `main.py`），
+代码运行区阶段 1、2 直接读 `ai-lab`。项目本身发布为
 [v0.16.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.16.0)。
 
 ## 快速开始
