@@ -1715,6 +1715,16 @@ def test_architecture_out_of_top_bar_homepage_entry() -> None:
         assert 'value="zh">中文' in text, rel
         assert 'value="en">English' in text, rel
         assert text.count('class="nav-icon"') >= 6, rel
+    # Mindmap canvas svg rule must stay scoped to #edges: a global
+    # svg{position:absolute} pulled every header icon out of flow
+    # (icons vanished, language globe overlapped its label).
+    mindmap_css = (root / "docs/workbench/mindmap/mindmap.css").read_text(
+        encoding="utf-8")
+    assert "#edges{position:absolute" in mindmap_css
+    assert "\nsvg{position:absolute" not in mindmap_css
+    header_css = (root / "docs/workbench/header.css").read_text(
+        encoding="utf-8")
+    assert ".site-header svg{position:static" in header_css
     from app.workbench.build import _search_index, load_workbench_data
 
     entries = _search_index(

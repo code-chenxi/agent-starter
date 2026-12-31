@@ -23,7 +23,7 @@ header a.nav-link:hover{border-color:var(--muted)}
 #canvas{position:fixed;inset:105px 0 0 0;cursor:grab;touch-action:none;background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:24px 24px}
 #canvas.dragging{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+#edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 path.edge{fill:none;stroke-width:1.8;opacity:.55}
 .node{position:absolute;transform:translateY(-50%);background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:8px 12px;font-size:13px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;cursor:pointer;user-select:none;display:flex;align-items:center;gap:7px}
 .node:hover{border-color:var(--muted)}
