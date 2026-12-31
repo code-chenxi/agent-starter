@@ -90,6 +90,7 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
     assert stage_headings == [
         "## 阶段0 Python 学习", "## 阶段1 FastAPI 学习",
         "## 阶段2 12 周项目学习",
+        "## 阶段3 杂项",
     ]
     assert all("（" not in line for line in stage_headings)
     # Code font is self-hosted JetBrains Mono (no Google Fonts dependency),
@@ -811,7 +812,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
         "docs/learning/stages/stage1/README.html") == 2
 
     current = doc_page_relpath(
-        "docs/learning/stages/stage0/09-decorators.md"
+        "docs/learning/stages/misc/02-decorators.md"
     )
     nav = _nav_html(tree, current, "../../../")
     assert 'class="active" aria-current="page"' in nav
@@ -891,6 +892,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     top_labels = [n.label for n in tree]
     assert top_labels.index("阶段1 FastAPI 学习") < \
         top_labels.index("阶段2 12 周项目学习") < \
+        top_labels.index("阶段3 杂项") < \
         top_labels.index("配套知识")
     # Standalone titles turn accent-blue when selected, like stage titles.
     assert ".side-nav a.nav-title.active{color:var(--accent)" in _DOC_CSS
@@ -914,7 +916,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     stage0 = next(n for n in tree if n.label == "阶段0 Python 学习")
     # Title itself opens the 学习计划 README doc.
     assert stage0.page.endswith("stage0/README.html")
-    assert len(stage0.children) == 20
+    assert len(stage0.children) == 16
     assert all(not c.children for c in stage0.children)
     # Short table columns stay on one line; content column flexes.
     assert "td:not(:last-child){white-space:nowrap" in _DOC_CSS
@@ -930,7 +932,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert "scroll-margin-top:76px" in _DOC_CSS
     assert ".toc a.active{color:var(--text);border-left-color" in _DOC_CSS
     # Current doc (stage 0 doc 09) is the highlighted nav leaf.
-    assert '09-decorators.html" class="active"' in nav
+    assert '02-decorators.html" class="active"' in nav
     # Menu labels are single-line with ellipsis + full-title tooltip.
     assert ".side-nav a{display:block" in _DOC_CSS
     assert "text-overflow:ellipsis" in _DOC_CSS
@@ -957,8 +959,8 @@ def test_doc_urls_use_english_slugs_with_legacy_redirects(tmp_path) -> None:
 
     # Stage docs are flat beside the stage README.
     assert doc_page_relpath(
-        "docs/learning/stages/stage0/09-decorators.md"
-    ) == "docs/learning/stages/stage0/09-decorators.html"
+        "docs/learning/stages/misc/02-decorators.md"
+    ) == "docs/learning/stages/misc/02-decorators.html"
     assert doc_page_relpath(
         "docs/learning/stages/stage1/01-first-steps.md"
     ) == "docs/learning/stages/stage1/01-first-steps.html"
@@ -977,12 +979,12 @@ def test_doc_urls_use_english_slugs_with_legacy_redirects(tmp_path) -> None:
     # redirect to the flattened doc; anchors survive via JS.
     out = tmp_path / "site"
     build_docs_site(out_root=out)
-    assert (out / "learning/stages/stage0/09-decorators.html").is_file()
+    assert (out / "learning/stages/stage1/01-first-steps.html").is_file()
     for old_dir in ("detailed", "concise", "详细版", "提炼版"):
-        legacy = out / f"learning/stages/stage0/{old_dir}/09-decorators.html"
+        legacy = out / f"learning/stages/stage1/{old_dir}/01-first-steps.html"
         assert legacy.is_file(), old_dir
         redirect = legacy.read_text(encoding="utf-8")
-        assert "stage0/09-decorators.html" in redirect
+        assert "stage1/01-first-steps.html" in redirect
         assert "location.hash" in redirect
     for old_dir in ("01-study", "02-review", "01-学习版", "02-复习版"):
         legacy = out / f"learning/stages/stage2/{old_dir}/00-advanced.html"
@@ -1223,11 +1225,11 @@ def test_search_keys_reading_time_and_checklist_sync() -> None:
         assert dates["docs/learning/tools/01-uv-install.md"] == "2026-12-25"
         assert all(len(v) == 10 for v in dates.values())
     assert "data-i18n-tpl" in _DOC_JS
-    # Checklist sync: 144 stable unique keys, localStorage only.
+    # Checklist sync: 153 stable unique keys, localStorage only.
     items = _checklist_items()
-    assert len(items) == 144
-    assert len({item["key"] for item in items}) == 144
-    assert items[3]["key"] == "0:0.4"
+    assert len(items) == 153
+    assert len({item["key"] for item in items}) == 153
+    assert items[3]["key"] == "0:04-controlflow"
     assert "workbench-checklist" in app_js
     assert "workbench-checklist" in _DOC_JS
     assert "workbench-checklist" in mindmap
@@ -1257,17 +1259,17 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
 
     root = Path(__file__).resolve().parents[1]
     files = example_files()
-    assert len(files) == 149
+    assert len(files) == 153
     assert [
         sum(1 for s, _ in files if s == stage)
-        for stage in (0, 1, 2, 3, "howto", "weekly", 4)
-    ] == [20, 53, 39, 9, 8, 12, 8]
+        for stage in (0, 1, 2, 3, "howto", "weekly", "misc", 4)
+    ] == [16, 53, 39, 9, 8, 12, 8, 8]
     # Each group reads its own lab; slugs keep the historical
     # page URLs (code/stage1/01_first_steps.html).
     lab_of = {
         0: "python-lab/", 1: "ai-lab/stage1/", 2: "ai-lab/stage2/",
         3: "ai-lab/deploy/", "howto": "ai-lab/howto/",
-        "weekly": "weekly-lab/", 4: "companion-lab/",
+        "weekly": "weekly-lab/", "misc": "misc-lab/", 4: "companion-lab/",
     }
     labelled = code_files()
     for code_file in labelled:
@@ -1284,15 +1286,15 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     )
     assert stage1_first.doc_slug == "01-first-steps"
     out = tmp_path / "code"
-    assert build_code_site(out_root=out) == 149
+    assert build_code_site(out_root=out) == 153
     pages = sorted(out.rglob("*.html"))
-    assert len(pages) == 150  # index + one page per file
+    assert len(pages) == 154  # index + one page per file
     index_page = (out / "index.html").read_text(encoding="utf-8")
     # Single-page layout: stage-grouped file list + highlighted panes,
     # no card grid.
     assert 'class="code-card"' not in index_page
-    assert index_page.count('class="code-file"') == 149
-    assert index_page.count('class="code-pane-file"') == 149
+    assert index_page.count('class="code-file"') == 153
+    assert index_page.count('class="code-pane-file"') == 153
     # Notebook cells: every file split into In[n] code cells with a
     # separate Out[n] output cell; run buttons = code cells.
     from app.workbench.code_render import split_cells
@@ -1305,12 +1307,12 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
         for cell in cells:
             if cell.kind == "code":
                 compile(cell.source, str(path), "exec")
-    assert code_cells > 149 and md_cells > 0
+    assert code_cells > 153 and md_cells > 0
     assert index_page.count('class="code-run"') == code_cells
     assert index_page.count('class="nb-row nb-out"') == code_cells
     assert index_page.count('class="nb-in-label"') == code_cells
     assert index_page.count('class="nb-out-label"') == code_cells
-    assert index_page.count('class="nb-run-all"') == 149
+    assert index_page.count('class="nb-run-all"') == 153
     assert index_page.count('class="nb-cell nb-md"') == md_cells
     assert "tok-" in index_page  # highlighted in the pane
     assert ".nb-out .code-output" in _DOC_CSS  # distinct output cell
@@ -1325,11 +1327,11 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     assert "nbNamespaceKey" in index_page  # shared per-file namespace
     assert 'id="code-list-btn"' in index_page  # mobile drawer
     assert "pre .tok-k" in _DOC_CSS  # highlight not scoped to article
-    sample = (out / "stage0/09_decorators.html").read_text(encoding="utf-8")
+    sample = (out / "misc/02_decorators.html").read_text(encoding="utf-8")
     assert 'class="language-python"' in sample
     sample_cells = [
         c for c in split_cells(
-            (root / "python-lab/09-decorators/main.py").read_text(
+            (root / "misc-lab/02-decorators/main.py").read_text(
                 encoding="utf-8"
             )
         ) if c.kind == "code"
@@ -1381,7 +1383,7 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     kinds = {}
     for entry in entries:
         kinds[entry["k"]] = kinds.get(entry["k"], 0) + 1
-    assert kinds["代码"] == 149
+    assert kinds["代码"] == 153
     code_entries = [e for e in entries if e["k"] == "代码"]
     ai_lab_entries = [
         e for e in code_entries if e["p"].startswith("ai-lab/")
@@ -1392,7 +1394,7 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
         and e["u"].endswith("code/stage1/01_first_steps.html")
         for e in ai_lab_entries
     )
-    assert kinds["清单项"] == 144
+    assert kinds["清单项"] == 153
     assert kinds["子知识点"] >= 686
     assert all("github.com" not in entry["u"] for entry in entries)
     assert all(entry["u"].startswith("./") for entry in entries)
@@ -1564,7 +1566,7 @@ def test_homepage_learning_workbench_hierarchy() -> None:
     assert "learn-strip" in home and "data-learn-value" in home
     # Today + stages remain, prereq rows carry their sync hook.
     assert "今日任务" in home and "学习阶段" in home
-    assert 'data-prereq="0:0.4"' in home
+    assert 'data-prereq="misc:02-decorators"' in home
 
 
 def test_search_page_filters_board_tab_and_nav() -> None:
@@ -1615,7 +1617,7 @@ def test_search_page_filters_board_tab_and_nav() -> None:
     index = _search_index(
         load_workbench_data(root / "docs/workbench/progress.json")
     )
-    assert sum(1 for e in index if e.get("s")) == 27
+    assert sum(1 for e in index if e.get("s")) == 37
     # Dropdown footer jumps to the search page with the keyword.
     search_js = (root / "docs/workbench/search.js").read_text(
         encoding="utf-8"
@@ -1995,7 +1997,7 @@ def test_rendered_docs_have_no_markdown_residue() -> None:
         for p in Path("docs").rglob("*.md")
         if "workbench" not in p.parts
     )
-    assert len(docs) == 197
+    assert len(docs) == 202
     leaks = []
     for path in docs:
         body = _Renderer(path).render(path.read_text(encoding="utf-8"))
