@@ -66,4 +66,45 @@ for person in ["alice", "bob"]:
 print(responses)
 
 # 项目对照：agent_tools.py 末尾就是 while True + input + break 退出
+# ---- while True + break：与标志写法对照 ----
+fake_inputs = iter(["hello", "python", "QUIT "])
+seen = []
+while True:
+    message = fake_input(prompt)
+    if message.strip().lower() == "quit":      # 归一化后再判退出
+        break
+    seen.append(message)
+assert seen == ["hello", "python"]
+print(seen)
+
+# ---- input 校验循环：不合规重问，合格 break（预置输入模拟） ----
+fake_inputs = iter(["abc", "", "150", "42"])
+attempts = 0
+while True:
+    raw = fake_input("请输入 1-100 的整数：").strip()
+    attempts += 1
+    if not raw.isdigit():
+        print("请输入数字")
+        continue
+    value = int(raw)
+    if not 1 <= value <= 100:                  # 比较链判范围
+        print("超出范围")
+        continue
+    break
+assert value == 42 and attempts == 4
+print(f"校验通过：{value}，共尝试 {attempts} 次")
+
+# ---- 标志变量多退出点 ----
+fake_inputs = iter(["run", "exit"])
+active = True
+steps = []
+while active:
+    cmd = fake_input("命令（exit/quit 退出）：").strip().lower()
+    if cmd in ("quit", "exit"):
+        active = False                         # 本轮剩余代码还会跑完
+    else:
+        steps.append(cmd)
+assert steps == ["run"]
+print(steps)
+
 print("05 跑完")

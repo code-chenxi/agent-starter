@@ -69,4 +69,46 @@ dimensions = (400, 100)              # 元组不能改元素，但变量可重�
 print(dimensions)
 single = (3,)                        # 单元素元组要加逗号
 
+# ---- sort 的 key：按什么排 ----
+words = ["banana", "fig", "apple"]
+words.sort(key=len)                            # 传函数本身，不带括号
+assert words == ["fig", "apple", "banana"]
+assert sorted(["Ada", "bob", "Carol"], key=str.lower) == ["Ada", "bob", "Carol"]
+tool_calls = [("calc", 3), ("search", 1), ("weather", 2)]
+assert [t[0] for t in sorted(tool_calls, key=lambda t: t[1])] == ["search", "weather", "calc"]
+assert [t[0] for t in sorted(tool_calls, key=lambda t: -t[1])] == ["calc", "weather", "search"]
+print(words, sorted(tool_calls, key=lambda t: t[1]))
+
+# ---- 推导式条件：for 后 if 是过滤，三元是二选一 ----
+evens = [x for x in range(10) if x % 2 == 0]
+labels = ["偶" if x % 2 == 0 else "奇" for x in range(4)]
+assert evens == [0, 2, 4, 6, 8] and labels == ["偶", "奇", "偶", "奇"]
+assert [x ** 2 for x in range(10) if x > 5] == [36, 49, 64, 81]
+print(evens, labels)
+
+# ---- 切片赋值：整段替换、插入、删除 ----
+nums = [1, 2, 3, 4, 5]
+nums[1:3] = [20, 30, 40]
+assert nums == [1, 20, 30, 40, 4, 5]
+nums[2:2] = [99]                               # 插入，不删元素
+assert nums == [1, 20, 99, 30, 40, 4, 5]
+nums[1:3] = []                                 # 删除一段
+assert nums == [1, 30, 40, 4, 5]
+alias_nums = nums
+nums[:] = [7, 8]                               # 改原列表，别名可见
+assert alias_nums == [7, 8]
+print(nums)
+
+# ---- 元组展开：解包与星号收集 ----
+px, py = (200, 50)
+assert (px, py) == (200, 50)
+first, *rest = [1, 2, 3, 4]
+head, *mid, tail = [1, 2, 3, 4]
+*init, last_item = [1, 2, 3]
+assert first == 1 and rest == [2, 3, 4] and isinstance(rest, list)
+assert (head, mid, tail) == (1, [2, 3], 4)
+assert init == [1, 2] and last_item == 3
+for tool_name, score in [("ada", 90), ("bob", 85)]:
+    print(tool_name, score)
+
 print("02 跑完")

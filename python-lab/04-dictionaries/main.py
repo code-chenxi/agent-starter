@@ -67,4 +67,38 @@ for username, info in users.items():
 call = {"tool": "calculator", "args": {"expr": "12*8+5"}}
 print(call["tool"], call["args"]["expr"], call.get("reply", ""))
 
+# ---- 遍历三件套细看：keys / values / items 与视图 ----
+user = {"name": "ada", "age": 28, "city": "london"}
+assert list(user.keys()) == ["name", "age", "city"]
+assert list(user.values()) == ["ada", 28, "london"]
+assert list(user.items()) == [("name", "ada"), ("age", 28), ("city", "london")]
+assert [k for k in sorted(user)] == ["age", "city", "name"]   # 按键排序遍历
+langs = {"jen": "python", "sarah": "c", "phil": "python"}
+assert sorted(set(langs.values())) == ["c", "python"]          # 值去重
+for key, value in user.items():
+    print(key, value)
+
+# ---- setdefault：分组「没有就建」；get 计数 ----
+groups = {}
+for person, lang in [("ada", "python"), ("bob", "c"), ("cy", "python")]:
+    groups.setdefault(lang, []).append(person)
+assert groups == {"python": ["ada", "cy"], "c": ["bob"]}
+counts = {}
+for word in ["a", "b", "a"]:
+    counts[word] = counts.get(word, 0) + 1     # get 只读不写，计数更顺
+assert counts == {"a": 2, "b": 1}
+print(groups, counts)
+
+# ---- 嵌套三形态与逐层 get 兜底 ----
+records = [{"name": "ada", "tools": ["calc", "search"]}, {"name": "bob", "tools": ["weather"]}]
+assert records[0]["tools"][1] == "search"
+by_id = {"u1": {"name": "ada"}, "u2": {"name": "bob"}}
+assert by_id["u1"]["name"] == "ada"
+call2 = {"tool": "calculator", "args": {"expr": "1+1"}}
+assert call2.get("args", {}).get("expr") == "1+1"
+assert call2.get("missing", {}).get("expr") is None   # 中间缺层也不崩
+records[0]["tools"].append("translate")        # 改里层直接生效
+assert records[0]["tools"][-1] == "translate"
+print(records)
+
 print("04 跑完")

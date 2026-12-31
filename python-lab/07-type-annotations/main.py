@@ -52,4 +52,50 @@ print(count, reply)
 # 真正强制校验的是框架：FastAPI/Pydantic 读注解校验请求，
 # 类型不对、缺字段直接 422。项目 AgentRequest / ToolCall 就是例子。
 
+# ---- 容器泛型：嵌套从外往里读 ----
+from collections.abc import Callable
+from typing import Optional
+
+def history() -> list[dict[str, str]]:
+    """对话历史：字典列表，键值都是字符串。"""
+    return [{"role": "user", "content": "你好"}]
+
+def scores() -> dict[str, int]:
+    return {"ada": 90, "bob": 85}
+
+def point() -> tuple[int, int]:                # 定长定型
+    return (200, 50)
+
+def tags() -> set[str]:
+    return {"python", "agent"}
+
+def names() -> tuple[str, ...]:                # 不定长同型
+    return ("ada", "bob", "cy")
+
+assert history()[0]["role"] == "user"
+assert scores()["ada"] == 90 and point() == (200, 50)
+assert "python" in tags() and names()[0] == "ada"
+print(history(), scores(), point(), names())
+
+# ---- Callable：注解传进来的函数 ----
+def apply_twice(fn: Callable[[int], int], value: int) -> int:
+    return fn(fn(value))
+
+assert apply_twice(lambda x: x + 1, 10) == 12
+print(apply_twice(lambda x: x + 1, 10))
+
+# ---- Optional：X | None 与老写法等价；调用处先判 None ----
+def find_tool_opt(name: str) -> Optional[str]:
+    return name if name in {"calculator"} else None
+
+found = find_tool("calculator")
+missing = find_tool("unknown")
+assert found == "calculator" and missing is None
+assert find_tool_opt("calculator") == "calculator"
+print(found.upper() if found is not None else "没找到")   # 先判 None 再用
+
+# ---- 注解不强制：存在 __annotations__ 里备查 ----
+assert add.__annotations__ == {"a": int, "b": int, "return": int}
+print(add.__annotations__)
+
 print("07 跑完")

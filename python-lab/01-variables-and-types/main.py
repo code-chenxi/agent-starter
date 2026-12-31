@@ -91,4 +91,35 @@ poem = """line one
 line two"""
 print(poem)
 
+# ---- 字符串方法四件套：split / join / replace / find ----
+cmd = "calc 12*8+5"
+parts = cmd.split()
+print(parts)                                   # ['calc', '12*8+5']
+assert parts == ["calc", "12*8+5"]
+assert "a,b,c".split(",") == ["a", "b", "c"]
+assert "a,b,c".split(",", 1) == ["a", "b,c"]
+assert ",".join(["a", "b"]) == "a,b"
+assert "-".join(["2026", "12", "31"]) == "2026-12-31"
+assert ",".join(str(n) for n in [1, 2]) == "1,2"   # join 元素须是字符串
+greeting = "hello world"
+assert greeting.replace("world", "python") == "hello python"
+assert greeting == "hello world"               # replace 不改原串
+assert "aaa".replace("a", "b", 2) == "bba"
+assert cmd.find("12") == 5
+assert cmd.find("x") == -1                     # 没找到返回 -1，不报错
+assert cmd.find("c") == 0                      # 位置 0 是假值，判断要用 != -1
+assert "calc" in cmd and cmd.startswith("calc ")
+print("split/join/replace/find ok")
+
+# ---- 数制与 round ----
+assert 0b1010 == 10 and 0o17 == 15 and 0xFF == 255
+assert bin(10) == "0b1010" and hex(255) == "0xff"
+assert int("ff", 16) == 255 and int("1010", 2) == 10
+assert f"{255:#x}" == "0xff" and f"{10:b}" == "1010"
+print(0b1010, 0xFF, bin(10), hex(255))
+assert round(3.14159, 2) == 3.14
+assert round(2.5) == 2 and round(3.5) == 4     # 银行家舍入：一半向偶数靠
+assert round(1234, -2) == 1200                 # 负数位：四舍五入到百位
+print(round(2.5), round(3.5), round(1234, -2), f"{2.675:.2f}")
+
 print("01 跑完")
