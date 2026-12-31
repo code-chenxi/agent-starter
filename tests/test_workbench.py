@@ -596,7 +596,7 @@ def test_context_menu_uses_doc_text_variable() -> None:
     assert "标记完成" not in js
     assert "currentColor" in js and "createElementNS" in js
     assert '"去学习索引"' in js and '"Learning index"' in js
-    assert "docs/learning/README.html" in js
+    assert "docs/learning/README" in js
     assert "innerHTML" not in js
 
 
@@ -881,6 +881,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
         p
         for p in docs_root.rglob("*.md")
         if "workbench" not in p.relative_to(docs_root).parts
+        and not p.name.endswith(".en.md")
     )
     titles = {path: path.stem for path in md_files}
     tree = _build_nav_tree(md_files, titles)
@@ -896,9 +897,10 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     # are both the clickable stage parent title and the standalone
     # 学习计划 item at the top of their stage.
     # Minus nav-excluded docs (WORKFLOW / index / knowledge
-    # quickstart / architecture zh+en standalone pages).
-    assert len(pages) == len(md_files) + 2 - 5
-    assert len(set(pages)) == len(md_files) - 5
+    # quickstart / architecture standalone page). English twins
+    # (*.en.md) are not in the Chinese nav tree.
+    assert len(pages) == len(md_files) + 2 - 4
+    assert len(set(pages)) == len(md_files) - 4
     assert pages.count(
         "docs/learning/stages/stage1/README.html") == 2
     assert pages.count(
@@ -1387,7 +1389,11 @@ def test_search_keys_reading_time_and_checklist_sync() -> None:
         encoding="utf-8")
     assert 'class="fold-list index-panel"' in index_page
     assert "打开正文" in index_page and "学习索引" in index_page
-    assert "学习笔记" not in index_page
+    assert 'data-i18n="notes">学习笔记</span>' in index_page
+    side = index_page[index_page.index('class="side-nav"'):]
+    side = side[:side.index("</aside>")]
+    assert side.count(">学习索引</a>") == 1
+    assert "<summary>学习索引</summary>" not in side
     arch_page = (root / "docs/workbench/docs/architecture.html").read_text(
         encoding="utf-8")
     assert 'class="arch-page"' in arch_page
@@ -1602,7 +1608,7 @@ def test_mindmap_split_assets_and_expand_collapse() -> None:
     # #nav-repo element (that TypeError aborted the script before the
     # initial switchView), and the initial render runs before i18n.
     assert "nav-repo" not in js and "nav-repo" not in index
-    assert js.index("switchView('big');") < js.index("applyMlang();")
+    assert js.index("switchView('big');") < js.rindex("applyMlang();")
     # No by-week view: only the full map and the by-stage map.
     assert 'data-view="week"' not in index
     assert 'id="week-select"' not in index and 'id="week-sep"' not in index
@@ -1705,7 +1711,7 @@ def test_architecture_out_of_top_bar_homepage_entry() -> None:
     assert (root / "docs/architecture.en.md").is_file()
     docs_render = (root / "app/workbench/docs_render.py").read_text(
         encoding="utf-8")
-    assert "architecture.en.html" in docs_render
+    assert "data-twin" in docs_render  # zh/en twin redirect
     # Top nav: language dropdown + icon on every item.
     for rel in ("app/workbench/build.py", "app/workbench/code_render.py",
                 "app/workbench/docs_render.py",
@@ -1880,7 +1886,7 @@ def test_search_page_filters_board_tab_and_nav() -> None:
         page = (root / rel).read_text(encoding="utf-8")
         nav = page[page.index('class="top-nav"'):]
         nav = nav[:nav.index("</nav>")]
-        for label in ("思维导图", "学习索引", "代码运行区", "索引"):
+        for label in ("思维导图", "学习笔记", "代码运行区", "索引"):
             assert label in nav, (rel, label)
         assert "架构" not in nav, rel
         assert "仓库" not in nav, rel
@@ -2246,7 +2252,7 @@ def test_rendered_docs_have_no_markdown_residue() -> None:
         for p in Path("docs").rglob("*.md")
         if "workbench" not in p.parts
     )
-    assert len(docs) == 194
+    assert len(docs) == 386  # 193 zh + 193 en twins
     leaks = []
     for path in docs:
         body = _Renderer(path).render(path.read_text(encoding="utf-8"))

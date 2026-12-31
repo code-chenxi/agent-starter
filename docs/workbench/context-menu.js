@@ -17,9 +17,11 @@
     ".wb-ctx hr{border:0;border-top:1px solid var(--border,var(--line,#ddd));margin:5px 4px}",
     ".wb-toast{position:fixed;left:50%;top:18px;z-index:10000;",
     "transform:translateX(-50%) translateY(-16px);opacity:0;",
-    "background:var(--surface,#222);color:var(--text,var(--ink,#fff));",
-    "border:1px solid var(--border,var(--line,#444));border-radius:999px;",
-    "padding:8px 18px;font-size:14px;pointer-events:none;",
+    "display:flex;align-items:center;gap:8px;",
+    "background:#16a34a;color:#fff;font-weight:600;",
+    "border:1px solid #15803d;border-radius:999px;",
+    "padding:9px 20px;font-size:14px;pointer-events:none;",
+    ".wb-toast svg{flex:none;width:17px;height:17px}",
     "box-shadow:0 10px 32px rgba(0,0,0,.28);",
     "transition:opacity .18s ease,transform .18s ease}",
     ".wb-toast.show{opacity:1;transform:translateX(-50%)}",
@@ -37,6 +39,7 @@
     notes: ["M5 3h14v18H5z", "M9 8h6M9 12h6M9 16h4"],
     index: ["M4 5h16M4 12h16M4 19h10"],
     code: ["M8 6l-6 6 6 6", "M16 6l6 6-6 6"],
+    check: ["M4 12.5l5 5L20 6.5"],
   };
   const icon = (name) => {
     const svg = document.createElementNS(
@@ -66,7 +69,9 @@
       toast.setAttribute("role", "status");
       document.body.appendChild(toast);
     }
-    toast.textContent = text;
+    toast.textContent = "";
+    toast.appendChild(icon("check"));
+    toast.appendChild(document.createTextNode(text));
     requestAnimationFrame(() => toast.classList.add("show"));
     clearTimeout(toastTimer);
     toastTimer = setTimeout(
@@ -135,7 +140,7 @@
         () => window.scrollTo({ top: 0, behavior: "smooth" }));
     add("home", t.home, () => { location.href = root + "index.html"; });
     add("notes", t.notes,
-        () => { location.href = root + "docs/learning/README.html"; });
+        () => { location.href = root + "docs/learning/README" + (lang() === "en" ? ".en" : "") + ".html"; });
     add("index", t.index, () => { location.href = root + "search/"; });
     add("code", t.code,
         () => { location.href = root + "code/"; });
@@ -197,4 +202,46 @@
       localStorage.getItem("workbench-lang") === "en" ? "en" : "zh";
   } catch (err) { /* keep markup default */ }
   sync();
+})();
+
+// Image lightbox: click any doc image to preview enlarged;
+// Esc or click outside (or on the image) closes.
+(() => {
+  const style = document.createElement("style");
+  style.textContent = [
+    "img.wb-zoomable{cursor:zoom-in}",
+    ".wb-lightbox{position:fixed;inset:0;z-index:10001;display:flex;",
+    "align-items:center;justify-content:center;padding:24px;",
+    "background:rgba(0,0,0,.82);cursor:zoom-out}",
+    ".wb-lightbox img{max-width:92vw;max-height:92vh;object-fit:contain;",
+    "border-radius:8px;box-shadow:0 18px 60px rgba(0,0,0,.5)}",
+    ".wb-lightbox[hidden]{display:none}",
+  ].join("");
+  document.head.appendChild(style);
+
+  const box = document.createElement("div");
+  box.className = "wb-lightbox";
+  box.hidden = true;
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  const big = document.createElement("img");
+  box.appendChild(big);
+  document.body.appendChild(box);
+
+  const close = () => { box.hidden = true; big.removeAttribute("src"); };
+  box.addEventListener("click", close);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !box.hidden) close();
+  });
+
+  document.querySelectorAll("img").forEach((img) => {
+    if (img.closest(".wb-lightbox")) return;
+    img.classList.add("wb-zoomable");
+    img.addEventListener("click", (e) => {
+      e.preventDefault();
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt || "";
+      box.hidden = false;
+    });
+  });
 })();
