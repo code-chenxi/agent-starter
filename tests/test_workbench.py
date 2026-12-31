@@ -523,6 +523,35 @@ def test_console_progress_block_renders_interactive_terminal() -> None:
     assert "restart" in _DOC_JS
 
 
+def test_stage0_repl_block_renders_terminal() -> None:
+    from pathlib import Path
+
+    from app.workbench.docs_render import _Renderer
+
+    src = "```python\nfor n in range(2, 4):\n    print(n)\n\n# 输出: 2\n# 输出: 3\n```\n"
+    body = _Renderer(
+        Path("docs/learning/stages/stage0/04-controlflow.md")
+    ).render(src)
+    assert 'class="code-block term-block" data-term' in body
+    assert '<span class="code-lang">python</span>' in body
+    assert 'data-kind="cmd" data-text="for n in range(2, 4):"' in body
+    assert 'data-kind="out">2</span>' in body
+    assert "&gt;&gt;&gt;" not in body and "# 输出" not in body
+    # Copy is pure code, no output lines.
+    assert 'data-copy="for n in range(2, 4):\n    print(n)"' in body
+    # Pure code (no output) stays a highlighted block.
+    plain = _Renderer(
+        Path("docs/learning/stages/stage0/04-controlflow.md")
+    ).render("```python\nx = 1\nprint(x)\n```\n")
+    assert "term-block" not in plain
+    assert '<pre class="hl">' in plain
+    # Other stages are untouched even with the output marker.
+    other = _Renderer(
+        Path("docs/learning/stages/stage1/01-first-steps.md")
+    ).render(src)
+    assert "term-block" not in other
+
+
 def test_platform_specific_terminal_commands_are_not_converted() -> None:
     from pathlib import Path
 
