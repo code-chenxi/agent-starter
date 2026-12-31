@@ -35,14 +35,14 @@ GitHub Pages 站点是学习本仓库的主要入口：
   真实清单进度（勾选本地同步）、阶段入口、继续上次，以及覆盖清单、
   知识点、文档与代码的模糊搜索。
 - **[思维导图](https://code-chenxi.github.io/agent-starter/mindmap/)** — 三种
-  视图：完整的 123 项导图（默认只展开阶段层、逐层展开、节点定位与
+  视图：完整的 131 项导图（默认只展开阶段层、逐层展开、节点定位与
   小地图）、分阶段导图（阶段 0–4），以及项目计划的分周导图
   （62 个任务，周次下拉选择）。
-- **[代码运行区](https://code-chenxi.github.io/agent-starter/code/)** — 128 个
+- **[代码运行区](https://code-chenxi.github.io/agent-starter/code/)** — 136 个
   示例的 Jupyter Notebook 式布局：左侧文件列表可折叠，`In [n]` 代码格
   高亮带绿色运行按钮，`Out[n]` 输出格单独区分，可运行全部，可跳配套文档。
   阶段 1、2 显示 `ai-lab/` 里每节的 `main.py`（完整注释版），
-  阶段 0、3、4 显示 `examples/` 示例。
+  阶段 0、3、4 与诀窍显示 `examples/` 示例。
 - **[索引](https://code-chenxi.github.io/agent-starter/search/)** — 全量搜索的
   后台式表格（标题 / 类型多色 tag / 阶段 / 必学 / 操作打开），带类型、
   阶段、只看必学筛选与分页，展开详情显示内容摘要与路径；项目看板
@@ -51,10 +51,10 @@ GitHub Pages 站点是学习本仓库的主要入口：
   GitHub），带左侧导航、本页目录、带复制按钮的语法高亮代码块、浏览器内
   Python 示例、阅读进度与续读、中英界面切换、深色模式与移动端布局。
 
-## 学习课程（123 项）
+## 学习课程（131 项）
 
-[FastAPI 前置清单](docs/learning/fastapi-prerequisites.md)跨五个阶段跟踪
-123 项。每一项都有学习文档与可运行示例（学习材料为中文）。
+[FastAPI 前置清单](docs/learning/fastapi-prerequisites.md)跨五个阶段与
+「如何操作 - 诀窍」一节跟踪 131 项。每一项都有学习文档与可运行示例（学习材料为中文）。
 从[学习索引](docs/learning/README.md)开始。
 
 | 阶段 | 重点 | 项数 | 示例 | 发布 |
@@ -63,10 +63,11 @@ GitHub Pages 站点是学习本仓库的主要入口：
 | 阶段 1 | FastAPI 教程 | 52 | 52 | [stage1-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage1-v1.0.0) |
 | 阶段 2 | 高级用户指南 | 39 | 39 | [stage2-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage2-v1.0.0) |
 | 阶段 3 | 部署 | 9 | 9 | [stage3-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage3-v1.0.0) |
+| 诀窍 | 如何操作 - 诀窍（部署与配套之间） | 8 | 8 | — |
 | 阶段 4 | 配套主题 | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
 
-材料位于 `docs/learning/stages/stage0` … `stage4`；阶段 0、3、4
-示例位于 `examples/`，阶段 1、2 的完整代码在
+材料位于 `docs/learning/stages/stage0` … `stage4` 与 `stages/howto`；
+阶段 0、3、4 与诀窍示例位于 `examples/`，阶段 1、2 的完整代码在
 `ai-lab/stage1`、`ai-lab/stage2`（每节一个 `main.py`），
 代码运行区阶段 1、2 直接读 `ai-lab`。项目本身发布为
 [v0.16.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.16.0)。
@@ -124,7 +125,7 @@ curl -s -X POST http://127.0.0.1:8000/agent \
 
 ```text
 app/                 FastAPI 服务（Agent Loop、工具、持久化、RAG、MCP、工作台构建器）
-docs/learning/       123 项清单与阶段 0–4 材料
+docs/learning/       131 项清单与阶段 0–4、诀窍材料
 docs/weekly/         每周任务与验收记录
 docs/workbench/      学习工作台源数据与静态页面
 examples/            各学习阶段的可运行示例

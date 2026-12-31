@@ -1,8 +1,9 @@
 """Render learning Python files as Jupyter-style notebooks.
 
 Stage 1/2 code comes from ``ai-lab/stageN/<section>/main.py`` (the
-complete, annotated version); stages 0/3/4 come from
-``examples/stageN/*.py``.
+complete, annotated version); stages 0/3/4 and the How-To Recipes
+group (key ``"howto"``, between stages 3 and 4) come from
+``examples/<group>/*.py``.
 
 Pages land in ``docs/workbench/code/`` (index plus one page per file,
 grouped by stage) at build time, reusing the doc pages' CSS/JS so
@@ -40,17 +41,28 @@ _AI_LAB_ROOT = _REPO_ROOT / "ai-lab"
 _OUT_ROOT = _REPO_ROOT / "docs" / "workbench" / "code"
 # Stages whose playground code is the ai-lab version, not examples/.
 _AI_LAB_STAGES = (1, 2)
-_STAGE_NAMES = [
-    "阶段 0 · 前置基础", "阶段 1 · 教程-用户指南", "阶段 2 · 高级用户指南",
-    "阶段 3 · 部署", "阶段 4 · 配套知识",
+# Display order: stages 0-3, How-To Recipes, stage 4.
+_GROUPS: list[tuple[int | str, str]] = [
+    (0, "阶段 0 · 前置基础"), (1, "阶段 1 · 教程-用户指南"),
+    (2, "阶段 2 · 高级用户指南"), (3, "阶段 3 · 部署"),
+    ("howto", "如何操作 · 诀窍"), (4, "阶段 4 · 配套知识"),
 ]
+_STAGE_NAMES = dict(_GROUPS)
+
+
+def _group_dir(stage: int | str) -> str:
+    return f"stage{stage}" if isinstance(stage, int) else stage
+
+
+def _i18n_key(stage: int | str) -> str:
+    return f"stage{stage}" if isinstance(stage, int) else "stageHowto"
 
 
 @dataclass(frozen=True)
 class CodeFile:
     """One playground file and how it is labelled and linked."""
 
-    stage: int
+    stage: int | str
     path: Path
     # Page/hash key; keeps the historical examples/ stem form
     # (``01_first_steps``) so existing code/ URLs keep working.
@@ -70,10 +82,10 @@ def code_files(
     """Every playground file, grouped by stage and sorted.
 
     Stages 1/2 read ``ai-lab/stageN/<section>/main.py``; the other
-    stages read ``examples/stageN/*.py``.
+    groups read ``examples/<group>/*.py``.
     """
     found: list[CodeFile] = []
-    for stage in range(5):
+    for stage, _name in _GROUPS:
         if stage in _AI_LAB_STAGES:
             stage_dir = ai_lab_root / f"stage{stage}"
             if not stage_dir.is_dir():
@@ -95,7 +107,7 @@ def code_files(
                     ),
                 ))
             continue
-        stage_dir = examples_root / f"stage{stage}"
+        stage_dir = examples_root / _group_dir(stage)
         if stage_dir.is_dir():
             for path in sorted(stage_dir.glob("*.py")):
                 found.append(CodeFile(
@@ -104,7 +116,7 @@ def code_files(
                     slug=path.stem,
                     doc_slug=path.stem.replace("_", "-"),
                     display_name=path.name,
-                    source_label=f"examples/stage{stage}/{path.name}",
+                    source_label=f"examples/{_group_dir(stage)}/{path.name}",
                 ))
     return found
 
@@ -112,18 +124,18 @@ def code_files(
 def example_files(
     examples_root: Path = _EXAMPLES_ROOT,
     ai_lab_root: Path = _AI_LAB_ROOT,
-) -> list[tuple[int, Path]]:
+) -> list[tuple[int | str, Path]]:
     """(stage, path) pairs for every playground file, sorted."""
     return [(f.stage, f.path) for f in code_files(examples_root, ai_lab_root)]
 
 
-def code_page_relpath(stage: int, name: str) -> str:
+def code_page_relpath(stage: int | str, name: str) -> str:
     """Workbench-root-relative URL path for one code page.
 
     ``name`` may be a slug (``01_first_steps``) or a file name
     (``09_decorators.py``); both map to the same page.
     """
-    return f"code/stage{stage}/{Path(name).stem}.html"
+    return f"code/{_group_dir(stage)}/{Path(name).stem}.html"
 
 
 def _chrome(*, title: str, up: str, body: str) -> str:
@@ -333,7 +345,7 @@ def _notebook(path: Path) -> str:
 
 
 def _doc_links(code_file: CodeFile, up: str) -> str:
-    base = f"{up}docs/learning/stages/stage{code_file.stage}"
+    base = f"{up}docs/learning/stages/{_group_dir(code_file.stage)}"
     return (
         '<span class="code-doc-links">'
         f'<a href="{base}/{code_file.doc_slug}.html" '
@@ -351,13 +363,14 @@ def _index_body(files: list[CodeFile]) -> str:
     """
     groups: list[str] = []
     panes: list[str] = []
-    for stage in range(5):
+    for stage, _name in _GROUPS:
         in_stage = [f for f in files if f.stage == stage]
+        gdir = _group_dir(stage)
         if not in_stage:
             continue
         items = "".join(
             f'<button type="button" class="code-file" '
-            f'data-target="stage{stage}/{f.slug}" '
+            f'data-target="{gdir}/{f.slug}" '
             f'title="{html.escape(f.source_label)}">'
             f"{html.escape(f.display_name)}</button>"
             for f in in_stage
@@ -365,7 +378,7 @@ def _index_body(files: list[CodeFile]) -> str:
         open_attr = " open" if stage == 0 else ""
         groups.append(
             f"<details{open_attr}><summary>"
-            f'<span data-i18n="stage{stage}">{_STAGE_NAMES[stage]}</span>'
+            f'<span data-i18n="{_i18n_key(stage)}">{_STAGE_NAMES[stage]}</span>'
             f'<span class="code-count">{len(in_stage)}</span></summary>'
             f'<div class="nav-children">{items}</div></details>'
         )
@@ -373,8 +386,8 @@ def _index_body(files: list[CodeFile]) -> str:
             lines = len(f.path.read_text(encoding="utf-8").splitlines())
             panes.append(
                 f'<section class="code-pane-file" '
-                f'id="pane-stage{stage}-{f.slug}" '
-                f'data-key="stage{stage}/{f.slug}" hidden>'
+                f'id="pane-{gdir}-{f.slug}" '
+                f'data-key="{gdir}/{f.slug}" hidden>'
                 '<div class="code-pane-head">'
                 f"<h1>{html.escape(f.display_name)}</h1>"
                 f'<span class="code-meta">'
@@ -442,13 +455,13 @@ def _file_body(code_file: CodeFile) -> str:
         code_file.path.read_text(encoding="utf-8").splitlines()
     )
     return (
-        f'<p class="crumb"><a href="../#stage{code_file.stage}/'
+        f'<p class="crumb"><a href="../#{_group_dir(code_file.stage)}/'
         f'{code_file.slug}" '
         'data-i18n="backCode">返回代码运行区</a>'
         f" · {html.escape(code_file.source_label)}</p>"
         f"<h1>{html.escape(code_file.display_name)}</h1>"
         f'<p class="reading-meta">'
-        f'<span data-i18n="stage{code_file.stage}">'
+        f'<span data-i18n="{_i18n_key(code_file.stage)}">'
         f"{_STAGE_NAMES[code_file.stage]}</span> · "
         f'<span data-i18n-tpl="codeLines" data-a="{lines}">'
         f"{lines} 行</span> "
@@ -473,7 +486,7 @@ def build_code_site(
     )
     for code_file in files:
         target = (
-            out_root / f"stage{code_file.stage}"
+            out_root / _group_dir(code_file.stage)
             / f"{code_file.slug}.html"
         )
         target.parent.mkdir(parents=True, exist_ok=True)

@@ -129,6 +129,17 @@
 - [ ] 07-server-workers 服务器与 Worker（https://fastapi.tiangolo.com/deployment/server-workers/）
 - [ ] 08-docker Docker 部署（https://fastapi.tiangolo.com/deployment/docker/）
 
+## 如何操作 - 诀窍
+
+- [ ] 00-index 通用总览（https://fastapi.tiangolo.com/how-to/general/）
+- [ ] 01-pydantic-v2-migration 从 Pydantic v1 迁移到 Pydantic v2（https://fastapi.tiangolo.com/how-to/migrate-from-pydantic-v1-to-pydantic-v2/）
+- [ ] 02-graphql GraphQL（https://fastapi.tiangolo.com/how-to/graphql/）
+- [ ] 03-custom-request-and-route 自定义 Request 和 APIRoute 类（https://fastapi.tiangolo.com/how-to/custom-request-and-route/）
+- [ ] 04-conditional-openapi 按条件配置 OpenAPI（https://fastapi.tiangolo.com/how-to/conditional-openapi/）
+- [ ] 05-extending-openapi 扩展 OpenAPI（https://fastapi.tiangolo.com/how-to/extending-openapi/）
+- [ ] 06-separate-openapi-schemas 输入输出分别生成 Schema（https://fastapi.tiangolo.com/how-to/separate-openapi-schemas/）
+- [ ] 07-custom-docs-ui-assets 自托管自定义文档 UI 静态资源（https://fastapi.tiangolo.com/how-to/custom-docs-ui-assets/）
+
 ## 阶段 4：配套知识
 
 - [ ] pytest：发现、断言、fixture、monkeypatch、异步测试
