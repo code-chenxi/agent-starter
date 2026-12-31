@@ -35,15 +35,16 @@ GitHub Pages 站点是学习本仓库的主要入口：
   真实清单进度（勾选本地同步）、阶段入口、继续上次，以及覆盖清单、
   知识点、文档与代码的模糊搜索。
 - **[思维导图](https://code-chenxi.github.io/agent-starter/mindmap/)** — 三种
-  视图：完整的 144 项导图（默认只展开阶段层、逐层展开、节点定位与
-  小地图）、分阶段导图（阶段0 / 阶段1 / 阶段2 / 配套知识），以及项目计划的分周导图
+  视图：完整的 153 项导图（默认只展开阶段层、逐层展开、节点定位与
+  小地图）、分阶段导图（阶段0 / 阶段1 / 阶段2 / 阶段3 杂项 / 配套知识），以及项目计划的分周导图
   （62 个任务，周次下拉选择）。
-- **[代码运行区](https://code-chenxi.github.io/agent-starter/code/)** — 149 个
+- **[代码运行区](https://code-chenxi.github.io/agent-starter/code/)** — 153 个
   示例的 Jupyter Notebook 式布局：左侧文件列表可折叠，`In [n]` 代码格
   高亮带绿色运行按钮，`Out[n]` 输出格单独区分，可运行全部，可跳配套文档。
-  四组文件列表：阶段0 Python 学习（`python-lab/` 20）、阶段1 FastAPI
+  五组文件列表：阶段0 Python 学习（`python-lab/` 16）、阶段1 FastAPI
   学习（`ai-lab/` 109，含教程/高级/部署/诀窍子组）、阶段2 12 周项目
-  学习（`weekly-lab/` 12）、配套知识（`companion-lab/` 8）。
+  学习（`weekly-lab/` 12）、阶段3 杂项（`misc-lab/` 8）、配套知识
+  （`companion-lab/` 8），文件列表标题为中文文档名。
 - **[索引](https://code-chenxi.github.io/agent-starter/search/)** — 全量搜索的
   后台式表格（标题 / 类型多色 tag / 阶段 / 必学 / 操作打开），带类型、
   阶段、只看必学筛选与分页，展开详情显示内容摘要与路径；项目看板
@@ -52,23 +53,24 @@ GitHub Pages 站点是学习本仓库的主要入口：
   GitHub），带左侧导航、本页目录、带复制按钮的语法高亮代码块、浏览器内
   Python 示例、阅读进度与续读、中英界面切换、深色模式与移动端布局。
 
-## 学习课程（144 项）
+## 学习课程（153 项）
 
 [FastAPI 前置清单](docs/learning/fastapi-prerequisites.md)跨阶段0 Python
-学习、阶段1 FastAPI 学习、阶段2 12 周项目学习与配套知识跟踪 144 项。每一项都有学习文档与可运行示例（学习材料为中文）。
+学习、阶段1 FastAPI 学习、阶段2 12 周项目学习、阶段3 杂项与配套知识跟踪 153 项。每一项都有学习文档与可运行示例（学习材料为中文）。
 从[学习索引](docs/learning/README.md)开始。
 
 | 阶段 | 重点 | 项数 | 示例 | 发布 |
 |---|---|---:|---:|---|
-| 阶段0 Python 学习 | FastAPI 之前的 Python 基础 | 15 | 20 | [stage0-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage0-v1.0.0) |
+| 阶段0 Python 学习 | Python 官方教程 3.15 中文版 16 章 | 16 | 16 | [stage0-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage0-v1.0.0) |
 | 阶段1 FastAPI 学习 | 教程-用户指南、高级用户指南、部署、如何操作 - 诀窍 | 109 | 109 | [stage1-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage1-v1.0.0) |
 | 阶段2 12 周项目学习 | 12 周把 starter 做成可测试的 FastAPI Agent | 12 | 12 | — |
+| 阶段3 杂项 | 类型注解、装饰器、async、HTTP、REST、Pydantic、CLI 与 Git | 8 | 8 | — |
 | 配套知识 | pytest、httpx、SQLite、日志、Docker、LLM、Agent Loop、评估 | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
 
 材料位于 `docs/learning/stages/`（stage0、stage1、stage2、stage3、
-howto、weekly、stage4）；示例代码按组放 `python-lab/`、`ai-lab/`
-（stage1、stage2、deploy、howto）、`weekly-lab/`、`companion-lab/`，
-每节一个 `main.py`，代码运行区直接读这四个 lab。项目本身发布为
+howto、weekly、misc、stage4）；示例代码按组放 `python-lab/`、`ai-lab/`
+（stage1、stage2、deploy、howto）、`weekly-lab/`、`misc-lab/`、
+`companion-lab/`，每节一个 `main.py`，代码运行区直接读这五个 lab。项目本身发布为
 [v0.16.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.16.0)。
 
 ## 快速开始
@@ -124,12 +126,13 @@ curl -s -X POST http://127.0.0.1:8000/agent \
 
 ```text
 app/                 FastAPI 服务（Agent Loop、工具、持久化、RAG、MCP、工作台构建器）
-docs/learning/       144 项清单与各阶段学习材料
+docs/learning/       153 项清单与各阶段学习材料
 docs/weekly/         每周任务与验收记录
 docs/workbench/      学习工作台源数据与静态页面
 python-lab/          阶段0 Python 学习代码
 ai-lab/              阶段1 FastAPI 学习代码
 weekly-lab/          阶段2 12 周项目学习代码
+misc-lab/            阶段3 杂项代码
 companion-lab/       配套知识代码
 evaluation/          固定评估任务与问题集
 docs/knowledge/      默认本地 Markdown 语料
@@ -237,7 +240,7 @@ docs/architecture.md       架构、请求流与信任边界
 docs/demo.md               3–5 分钟演示脚本
 docs/workbench/            结构化进度数据、静态页面、样式与筛选脚本
 .github/workflows/pages.yml  Pages 测试、构建、校验与部署
-python-lab/ ai-lab/ weekly-lab/ companion-lab/  各组自学示例，不属于应用实现
+python-lab/ ai-lab/ weekly-lab/ misc-lab/ companion-lab/  各组自学示例，不属于应用实现
 Dockerfile                 非 root 生产容器镜像
 compose.yaml               本地安全绑定、健康检查与持久化卷
 ```

@@ -49,6 +49,7 @@ _GROUPS: list[tuple[int | str, str, str]] = [
     (3, "部署", "ai-lab/deploy"),
     ("howto", "如何操作 - 诀窍", "ai-lab/howto"),
     ("weekly", "阶段2 12 周项目学习", "weekly-lab"),
+    ("misc", "阶段3 杂项", "misc-lab"),
     (4, "配套知识", "companion-lab"),
 ]
 _FASTAPI_GROUPS = (1, 2, 3, "howto")
@@ -62,7 +63,8 @@ def _group_dir(stage: int | str) -> str:
 def _i18n_key(stage: int | str) -> str:
     if isinstance(stage, int):
         return f"stage{stage}"
-    return "stageHowto" if stage == "howto" else "stageWeekly"
+    return {"howto": "stageHowto", "weekly": "stageWeekly"}.get(
+        stage, "stageMisc")
 
 
 @dataclass(frozen=True)
@@ -80,6 +82,27 @@ class CodeFile:
     display_name: str
     # Repository-relative source path shown next to the heading.
     source_label: str
+
+
+def _doc_title(repo_root: Path, stage: int | str, slug: str) -> str:
+    """Chinese learning-doc title for the file list, slug fallback."""
+    if stage == "weekly":
+        week = int(slug.removeprefix("week"))
+        doc = repo_root / "docs" / "weekly" / f"WEEK{week}.md"
+    else:
+        doc = (repo_root / "docs" / "learning" / "stages"
+               / _group_dir(stage) / f"{slug}.md")
+    try:
+        for line in doc.read_text(encoding="utf-8").splitlines():
+            if line.startswith("# "):
+                title = line[2:].strip()
+                title = re.sub(r"\s*⭐.*$", "", title)
+                title = re.sub(r"（清单[^）]*）$", "", title)
+                title = re.sub(r"^(阶段0 Python 学习|阶段3 杂项) · ", "", title)
+                return title.strip() or f"{slug}/main.py"
+    except OSError:
+        pass
+    return f"{slug}/main.py"
 
 
 def code_files(
@@ -107,7 +130,7 @@ def code_files(
                 path=main,
                 slug=section.name.replace("-", "_"),
                 doc_slug=section.name,
-                display_name=f"{section.name}/main.py",
+                display_name=_doc_title(repo_root, stage, section.name),
                 source_label=f"{lab}/{section.name}/main.py",
             ))
     return found

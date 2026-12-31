@@ -85,6 +85,7 @@ _GROUPS: list[tuple[int | str, str, str]] = [
     (3, "部署", "stage3"),
     ("howto", "如何操作 - 诀窍", "howto"),
     ("weekly", "阶段2 12 周项目学习", "weekly"),
+    ("misc", "阶段3 杂项", "misc"),
     (4, "配套知识", "stage4"),
 ]
 
@@ -113,6 +114,8 @@ def _group_key(heading: str) -> int | str | None:
         return "howto"
     if text.startswith("阶段2"):
         return "weekly"
+    if text.startswith("阶段3"):
+        return "misc"
     if text.startswith("配套知识"):
         return 4
     return None
@@ -142,7 +145,7 @@ def _learning_progress() -> list[tuple[int, int]]:
 def _checklist_stats() -> tuple[int, dict[str, bool]]:
     """Must-learn count and prerequisite checked state from the checklist."""
     stars = 0
-    prereq = {"0.4": False, "0.14": False, "0.8": False}
+    prereq = {"02-decorators": False, "07-pydantic": False, "04-async": False}
     try:
         lines = _CHECKLIST.read_text(encoding="utf-8").splitlines()
     except OSError:
@@ -505,6 +508,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
         ("fastapi", "阶段1 FastAPI 学习", "stage1",
          (fastapi_done, fastapi_total)),
         ("weekly", "阶段2 12 周项目学习", "weekly", by_key["weekly"]),
+        ("misc", "阶段3 杂项", "misc", by_key["misc"]),
         ("4", "配套知识", "stage4", by_key[4]),
     ]
     stage_cards = "".join(
@@ -515,34 +519,22 @@ def build_workbench_html(data: WorkbenchData) -> str:
         f'{round(done * 100 / total) if total else 0}%"></span></span></a>'
         for key, name, dirname, (done, total) in card_defs
     )
-    today = "".join(
-        f'<li><a href="{_doc_url(path)}"><span class="today-name" data-i18n="{key}Name">{name}</span>'
-        f'<span class="today-desc" data-i18n="{key}Desc">{desc}</span></a></li>'
-        for key, name, desc, path in (
-            ("todayDec", "装饰器原理（0.4）", "文档 09 · @app.get 的本质",
-             "docs/learning/stages/stage0/09-decorators.md"),
-            ("todayPyd", "Pydantic 基础（0.14）", "文档 19 · BaseModel 声明即校验",
-             "docs/learning/stages/stage0/19-pydantic.md"),
-            ("todayAsync", "async/await（0.8）", "文档 13 · 协程与事件循环",
-             "docs/learning/stages/stage0/13-async.md"),
-        )
-    )
     _, prereq = _checklist_stats()
     prereq_done = sum(prereq.values())
     prereq_items = (
-        ("0.4", "prereqDec", "装饰器 0.4 · 文档 09", "todayDecDesc",
+        ("02-decorators", "prereqDec", "装饰器 · 杂项 02", "todayDecDesc",
          "@app.get 的本质",
-         "docs/learning/stages/stage0/09-decorators.md"),
-        ("0.14", "prereqPyd", "Pydantic 0.14 · 文档 19", "todayPydDesc",
+         "docs/learning/stages/misc/02-decorators.md"),
+        ("07-pydantic", "prereqPyd", "Pydantic · 杂项 07", "todayPydDesc",
          "BaseModel 声明即校验",
-         "docs/learning/stages/stage0/19-pydantic.md"),
-        ("0.8", "prereqAsync", "async/await 0.8 · 文档 13",
+         "docs/learning/stages/misc/07-pydantic.md"),
+        ("04-async", "prereqAsync", "async/await · 杂项 04",
          "todayAsyncDesc", "协程与事件循环",
-         "docs/learning/stages/stage0/13-async.md"),
+         "docs/learning/stages/misc/04-async.md"),
     )
     prereq_rows = "".join(
         f'<span class="prereq-row{" is-done" if prereq[key] else ""}" '
-        f'data-prereq="0:{key}">'
+        f'data-prereq="misc:{key}">'
         f'<span class="prereq-check" aria-hidden="true">'
         f'{"✓" if prereq[key] else "○"}</span>'
         f'<span class="prereq-main"><span data-i18n="{i18n}">{label}</span>'
@@ -637,8 +629,8 @@ def build_workbench_html(data: WorkbenchData) -> str:
         <div class="today-card">
           <div class="today-head"><h2 data-i18n="today">今日任务</h2>
           <button type="button" class="today-edit" id="today-edit">设置</button></div>
-          <p class="today-sub" data-i18n="todaySub">阶段 0 三块先行，学完进阶段 1</p>
-          <ul class="today-list" id="today-list">{today}</ul>
+          <p class="today-sub" data-i18n="todaySub">默认三块前置，可点「设置」自己改</p>
+          <ul class="today-list" id="today-list"></ul>
           <div class="today-editor" id="today-editor" hidden>
             <textarea id="today-input" rows="4" placeholder="一行一个任务，例如：&#10;学完装饰器原理&#10;跑通 async 示例"></textarea>
             <div class="today-editor-actions">
@@ -755,6 +747,7 @@ def build_search_html(data: WorkbenchData) -> str:
           <button type="button" class="chip" data-stage="0">阶段0 Python 学习</button>
           <button type="button" class="chip" data-stage="fastapi">阶段1 FastAPI 学习</button>
           <button type="button" class="chip" data-stage="weekly">阶段2 12 周项目学习</button>
+          <button type="button" class="chip" data-stage="misc">阶段3 杂项</button>
           <button type="button" class="chip" data-stage="4">配套知识</button>
           <label class="must-toggle"><input type="checkbox" id="must"> 只看必学</label>
         </div>

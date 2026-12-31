@@ -1647,13 +1647,14 @@ _CHROME_STRINGS = {
         "exportCheck": "导出勾选变更", "exportCopied": "已复制变更文本",
         "exportNone": "与仓库清单一致，没有本地变更。",
         "routesTitle": "已注册路由：", "code": "代码运行区", "search": "索引",
-        "codeTitle": "代码运行区", "codeDesc": "全部 149 个示例文件（python-lab / ai-lab / weekly-lab / companion-lab），站内看源码、复制、直接运行。",
+        "codeTitle": "代码运行区", "codeDesc": "全部 153 个示例文件（python-lab / ai-lab / weekly-lab / misc-lab / companion-lab），站内看源码、复制、直接运行。",
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
         "backCode": "返回代码运行区", "codeList": "文件列表", "learningDoc": "学习文档",
         "runAll": "运行全部", "codeCells": "{a} 个 cell",
         "stage0": "阶段0 Python 学习", "stage1": "教程-用户指南",
         "stage2": "高级用户指南", "stage3": "部署",
         "stageHowto": "如何操作 - 诀窍", "stageWeekly": "阶段2 12 周项目学习",
+        "stageMisc": "阶段3 杂项",
         "stage4": "配套知识",
     },
     "en": {
@@ -1679,13 +1680,14 @@ _CHROME_STRINGS = {
         "exportCopied": "Change text copied",
         "exportNone": "Matches the repository checklist; no local changes.",
         "routesTitle": "Registered routes:", "code": "Code playground", "search": "Index",
-        "codeTitle": "Code playground", "codeDesc": "All 149 example files (python-lab / ai-lab / weekly-lab / companion-lab): read, copy and run in-site.",
+        "codeTitle": "Code playground", "codeDesc": "All 153 example files (python-lab / ai-lab / weekly-lab / misc-lab / companion-lab): read, copy and run in-site.",
         "codeFiles": "{a} files", "codeLines": "{a} lines",
         "backCode": "Back to code playground", "codeList": "Files", "learningDoc": "Learning doc",
         "runAll": "Run all", "codeCells": "{a} cells",
         "stage0": "Stage 0 · Python", "stage1": "Tutorial - User Guide",
         "stage2": "Advanced User Guide", "stage3": "Deployment",
         "stageHowto": "How-To Recipes", "stageWeekly": "Stage 2 · 12-Week Project",
+        "stageMisc": "Stage 3 · Misc",
         "stage4": "Companion topics",
     },
 }
@@ -3580,6 +3582,7 @@ def _build_nav_tree(
         3: "部署",
         "howto": "如何操作 - 诀窍",
         "weekly": "阶段2 12 周项目学习",
+        "misc": "阶段3 杂项",
         4: "配套知识",
     }
     fastapi_nodes: list[_NavNode] = []
@@ -3607,7 +3610,7 @@ def _build_nav_tree(
         # 36-38 are pulled out as their own clickable top-level
         # titles right after the stage 2 group: FastAPI CLI,
         # 编辑器支持, 使用 AI 开发.  "配套知识" links to its README.
-        overview = {0: "README.md", 1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md", "howto": "00-index.md", "weekly": "README.md", 4: "README.md"}.get(stage)
+        overview = {0: "README.md", 1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md", "howto": "00-index.md", "weekly": "README.md", "misc": "README.md", 4: "README.md"}.get(stage)
         standalone = [
             ("36-fastapi-cli.md", "FastAPI CLI"),
             ("37-editor-support.md", "编辑器支持"),
@@ -3621,7 +3624,7 @@ def _build_nav_tree(
             # themselves, so no duplicate 学习计划 child there.
             # 教程组第一项是学习计划（stage1/README）；阶段1 父标题
             # 也链同一页，允许该页在导航出现两次。
-            children = [] if stage in (0, 4, "weekly") else [
+            children = [] if stage in (0, 4, "weekly", "misc") else [
                 leaf(base + "README.md", "学习计划")
             ]
             if stage == "howto":

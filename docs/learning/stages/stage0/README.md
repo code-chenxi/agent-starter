@@ -1,127 +1,20 @@
-# 阶段0 Python 学习：学习计划（15 项）
+# 阶段0 Python 学习：学习计划（16 项）
 
-对应清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md) 阶段 0（0.1–0.15）。
-节奏：6 次学习，每次 60–90 分钟，总计约 6–8 小时；按每周 3–4 小时算约 2 周。
-学法：每项先预测运行结果 → 在 openidea 亲手写一小段并运行 → 对照项目代码 → 口头讲清才算过。只看懂不打勾。
+按 Python 官方教程 3.15 中文版 16 章学，正文为官方原文（© Python Software Foundation，PSF 许可），官方入口 https://docs.python.org/zh-cn/3.15/tutorial/ 。配套代码在仓库根 `python-lab/`，每章一个 `main.py`。勾选只在总清单 `../../fastapi-prerequisites.md` 打勾。官方未覆盖的主题（类型注解、装饰器、async 等）在阶段3 杂项。
 
-## 参考书目
-
-阶段0 文档按两本参考书的脉络组织，讲解与例子均为原创表述，不照抄原文：
-
-- 《Python编程：从入门到实践》（Eric Matthes）：01–06、08 篇按其第 2–9 章顺序展开，适合零基础顺读。
-- 《流畅的 Python》（Luciano Ramalho）：09、11–13 篇按其装饰器与闭包、上下文管理器、迭代器与生成器、asyncio 主题补深，适合学完基础后精读对应章。
-- 07、10、14、15 参考 Python 官方文档；16–20 参考 MDN、Pydantic 与 Git 官方文档。
-
-| 文档 | 参考 |
-|---|---|
-| 01 变量和简单的数据类型 | 《从入门到实践》第 2 章 |
-| 02 列表 | 《从入门到实践》第 3、4 章 |
-| 03 if 语句 | 《从入门到实践》第 5 章 |
-| 04 字典 | 《从入门到实践》第 6 章 |
-| 05 用户输入和 while 循环 | 《从入门到实践》第 7 章 |
-| 06 函数 | 《从入门到实践》第 8 章 |
-| 07 类型注解 | Python 官方 typing 文档 |
-| 08 类与对象、继承 | 《从入门到实践》第 9 章 |
-| 09 装饰器原理 | 《流畅的 Python》装饰器与闭包 |
-| 10 异常处理 | Python 官方文档 |
-| 11 上下文管理器 with | 《流畅的 Python》上下文管理器与 else 块 |
-| 12 生成器与迭代器 | 《流畅的 Python》迭代器、生成器 |
-| 13 async/await 与事件循环 | 《流畅的 Python》asyncio |
-| 14 模块与包、导入机制 | Python 官方文档 |
-| 15 虚拟环境与包管理 | Python 官方文档、uv 文档 |
-| 16 HTTP 协议 | MDN |
-| 17 JSON 数据格式 | 官方 json 文档 |
-| 18 REST 接口设计概念 | MDN |
-| 19 Pydantic 基础 | Pydantic 官方文档 |
-| 20 命令行与 Git 基础 | Git 官方文档 |
-
-## 第 1 次：基础语法、函数与类型注解（0.1、0.2）
-
-- 学什么：基础语法（文档 01–05）——变量与简单数据类型、列表、if 语句、字典、用户输入与 while 循环；函数（文档 06）——`def` 定义与调用、参数、缩进、`return` 与 `print` 的区别；类型注解（文档 07）——`str`、`dict`、`str | None`、`list[...]` 等注解写给谁看（人、编辑器、FastAPI/Pydantic），运行时默认不强制。
-- 动手：跑 `python-lab/` 01–07 示例并改值预测输出；亲手验证列表别名坑（`b = a` 改 b 影响 a，复制要用 `a[:]`/`list(a)`）；用字典 `get` 取不存在的键对比直接索引报错；写 while 循环并用条件/`break` 两种方式退出；练习文件里写 `add`、`greet` 并预测输出；给自己写的函数补注解；对照 `agent_tools.py` 的 `make_todo(text: str) -> str` 和 `app.py` 的 `tool: str | None`。
-- 验收：能解释变量是贴在值上的标签、列表别名为什么互相影响、字典 `get` 与直接索引的区别、while 的退出方式；能解释为什么没写 `return` 的函数拿到的是 `None`；能读懂项目里所有函数签名。
-
-## 第 2 次：类与装饰器（0.3、0.4）
-
-- 学什么：类是模板、对象是实例、`self` 是什么、继承为什么能复用；装饰器本质是「把函数传进去、返回一个新函数」，`@` 只是语法糖。
-- 动手：写一个简单类并实例化；自己写一个打印日志的装饰器并套到函数上；对照 `class AgentRequest(BaseModel)`、`@app.get("/health")`、`@field_validator("text")`。
-- 验收：能说清 `@app.get` 在什么时候执行、做了什么；能解释 `AgentRequest` 为什么不用自己写校验代码。
-
-## 第 3 次：异常、with、生成器（0.5、0.6、0.7）
-
-- 学什么：`try/except` 兜底、异常向上抛的路径、`raise`；`with` 自动释放资源；`yield` 逐个产出、和 `return` 一次给完的区别（为后面流式输出打底）。
-- 动手：故意触发并捕获一个异常；用 `with` 读一个文件；写一个 `yield` 逐个产出数字的生成器并迭代；对照 `run_once` 的 `try/except` 兜底。
-- 验收：能追踪 `calculator` 抛出的 `ValueError` 最后在哪里被接住、变成什么响应。
-
-## 第 4 次：async/await、模块、虚拟环境（0.8、0.9、0.10）
-
-- 学什么：同步等待 vs 异步等待、事件循环一句话模型、`async def` 调用得到的是协程对象；`import` 如何找模块、包与 `__init__.py`；venv 隔离什么、`pyproject.toml` 记录什么。
-- 动手：写两个 `async` 假任务用 `asyncio.gather` 并发跑，对比同步耗时；画出 `app.py → agent_tools.py` 的导入关系；看一遍项目 `pyproject.toml` 并说清每段用途。
-- 验收：能解释模型调用为什么要用异步；能说清 `.venv` 和全局 Python 的区别、包装到哪里去了。
-
-## 第 5 次：HTTP、JSON、REST（0.11、0.12、0.13）
-
-- 学什么：请求/响应结构、GET/POST 等方法、常用状态码（200/404/422/500）；JSON 的类型与 Python 对象的对应；REST 是用方法和路径表达资源的约定。
-- 动手：启动项目后用浏览器 `/docs` 和 PowerShell 分别调 `/health`、`/agent`，故意发错参数看 422 长什么样；把一次请求和响应逐行拆开标注。
-- 验收：看到任意一次接口调用，能指出方法、路径、请求体、状态码、响应体各是哪部分。
-
-## 第 6 次：Pydantic、命令行与 Git、阶段验收（0.14、0.15）
-
-- 学什么：`BaseModel` 声明字段即校验、`Field` 约束、校验失败如何变成 422；常用命令与 Git 的工作区/暂存/提交/远程四区模型（推送仍由 Muse 做，用户只需会看状态、Pull 同步）。
-- 动手：改一个字段约束并观察 422 变化；给 `ToolCall` 喂缺字段数据看报错；本地看 `git status`、`git diff` 并 Pull 一次。
-- 阶段验收：合上笔记，逐项口头讲 0.1–0.15 每项一句话 + 指出项目里对应的代码位置；讲不清的项回炉，不进教程-用户指南。
-
-## 目录规划
-
-本文件是阶段 0 的入口（计划 + 进度索引）。自学模式：每次学习由 Muse 推送一篇讲解文档（本目录）+ 一份可运行示例代码（仓库根目录 `python-lab/`，代码与文档分开、按阶段分子文件夹），学习者 Pull 下来自己看、自己跑，不懂再问。2026-12-18 学习者要求 0.3–0.15 材料全部先生成、后面慢慢看，08–20 已全部入仓（学习文档+示例代码），学习顺序仍按 0.1→0.15 推进，勾清单以自测过关为准。
-
-| 次 | 笔记文件（学完后创建） | 内容 |
-|---|---|---|
-| 第 1 次 | 01–07 共 7 篇（见下） | 清单 0.1、0.2 |
-| 第 2 次 | 08–09 | 清单 0.3 类、0.4 装饰器 |
-| 第 3 次 | 10–12 | 清单 0.5 异常、0.6 with、0.7 生成器 |
-| 第 4 次 | 13–15 | 清单 0.8 async、0.9 模块、0.10 虚拟环境 |
-| 第 5 次 | 16–18 | 清单 0.11 HTTP、0.12 JSON、0.13 REST |
-| 第 6 次 | 19–20 | 清单 0.14 Pydantic、0.15 命令行与 Git、阶段验收 |
-
-
-
-
-
-
-示例代码进 `python-lab/`，与本文档同编号对应；自己改着玩的练习不用提交。
-
-第 1 次按《Python编程：从入门到实践》第 2–8 章结构拆为 7 篇；参考书目与每篇对应章节见上表。
-
-每篇一份学习文档，与本学习计划同层，同名同编号对应示例代码。
-
-1. [变量和简单的数据类型](01-variables-and-types.md)
-2. [列表](02-lists.md)
-3. [if 语句](03-if-statements.md)
-4. [字典](04-dictionaries.md)
-5. [用户输入和 while 循环](05-input-and-while.md)
-6. [函数](06-functions.md)
-7. [类型注解](07-type-annotations.md)
-8. [类与对象、继承（清单 0.3）](08-classes.md)
-9. [装饰器原理（清单 0.4）](09-decorators.md)
-10. [异常处理（清单 0.5）](10-exceptions.md)
-11. [上下文管理器 with（清单 0.6）](11-context-managers.md)
-12. [生成器与迭代器（清单 0.7）](12-generators.md)
-13. [async/await 与事件循环（清单 0.8）](13-async.md)
-14. [模块与包、导入机制（清单 0.9）](14-modules.md)
-15. [虚拟环境与包管理（清单 0.10）](15-venv.md)
-16. [HTTP 协议（清单 0.11）](16-http.md)
-17. [JSON 数据格式（清单 0.12）](17-json.md)
-18. [REST 接口设计概念（清单 0.13）](18-rest.md)
-19. [Pydantic 基础（清单 0.14）](19-pydantic.md)
-20. [命令行与 Git 基础（清单 0.15）](20-cli-git.md)
-## 记录方式
-
-- 每学完一项：清单 `fastapi-prerequisites.md` 对应项打勾，笔记写进本目录（`docs/learning/stages/stage0/`），由 Muse 提交推送（走 Issue/PR 流程），用户本地 Pull 同步。
-- 已在第 1 周接触过的项（0.5、0.10、0.11、0.12、0.14、0.15）不跳过，但以快速验收为主，讲得清就过。
-
-## 阶段 0 之后
-
-- 教程-用户指南 教程-用户指南 52 项（含两个 00）：只深学 ⭐ 项（约 20 节），其余理解概念、用到再学；与项目周任务穿插推进。
-- 高级用户指南 高级用户指南 39 节、部署 部署 9 节：只学 ⭐ 项，其余按需。
-- 配套知识 配套知识（pytest、httpx、SQLite、日志、Docker、LLM 接口、Agent Loop、评估）：随项目进度逐项落进代码。
+- [1. 课前甜点](01-appetizer.md)（代码 `python-lab/01-appetizer/main.py`）
+- [2. 使用 Python 的解释器](02-interpreter.md)（代码 `python-lab/02-interpreter/main.py`）
+- [3. Python 速览](03-introduction.md)（代码 `python-lab/03-introduction/main.py`）
+- [4. 更多控制流工具](04-controlflow.md)（代码 `python-lab/04-controlflow/main.py`）
+- [5. 数据结构](05-datastructures.md)（代码 `python-lab/05-datastructures/main.py`）
+- [6. 模块](06-modules.md)（代码 `python-lab/06-modules/main.py`）
+- [7. 输入与输出](07-inputoutput.md)（代码 `python-lab/07-inputoutput/main.py`）
+- [8. 错误和异常](08-errors.md)（代码 `python-lab/08-errors/main.py`）
+- [9. 类](09-classes.md)（代码 `python-lab/09-classes/main.py`）
+- [10. 标准库概览](10-stdlib.md)（代码 `python-lab/10-stdlib/main.py`）
+- [11. 标准库概览 --- 第二部分](11-stdlib2.md)（代码 `python-lab/11-stdlib2/main.py`）
+- [12. 虚拟环境和包](12-venv.md)（代码 `python-lab/12-venv/main.py`）
+- [13. 接下来？](13-whatnow.md)（代码 `python-lab/13-whatnow/main.py`）
+- [14. 交互式编辑和编辑历史](14-interactive.md)（代码 `python-lab/14-interactive/main.py`）
+- [15. 浮点算术：问题和限制](15-floatingpoint.md)（代码 `python-lab/15-floatingpoint/main.py`）
+- [16. 附录](16-appendix.md)（代码 `python-lab/16-appendix/main.py`）

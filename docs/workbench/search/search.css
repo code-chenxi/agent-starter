@@ -17,7 +17,7 @@ font-weight:700}
 .must-toggle{display:inline-flex;align-items:center;gap:6px;font-size:13px;
 color:var(--muted);cursor:pointer;margin-left:8px}
 .must-toggle input{appearance:none;-webkit-appearance:none;width:18px;
-height:18px;margin:0;display:inline-grid;place-content:center;
+height:18px;min-height:0;padding:0;flex:none;margin:0;display:inline-grid;place-content:center;
 border:1.5px solid color-mix(in srgb,var(--muted) 55%,transparent);
 border-radius:5px;background:var(--surface-2);accent-color:#16a34a;
 cursor:pointer;transition:background .15s ease,border-color .15s ease}

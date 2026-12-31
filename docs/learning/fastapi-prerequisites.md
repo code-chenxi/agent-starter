@@ -4,21 +4,24 @@
 
 ## 阶段0 Python 学习
 
-- [ ] 0.1 Python 基础语法与函数
-- [ ] 0.2 Python 类型注解（str | None、list、dict、泛型）
-- [ ] 0.3 Python 类与对象、继承
-- [ ] 0.4 Python 装饰器原理
-- [ ] 0.5 Python 异常处理
-- [ ] 0.6 Python 上下文管理器 with
-- [ ] 0.7 Python 生成器与迭代器
-- [ ] 0.8 Python async/await 与事件循环
-- [ ] 0.9 Python 模块与包、导入机制
-- [ ] 0.10 虚拟环境与包管理（venv/uv、pyproject.toml）
-- [ ] 0.11 HTTP 协议：请求/响应、方法、状态码
-- [ ] 0.12 JSON 数据格式
-- [ ] 0.13 REST 接口设计概念
-- [ ] 0.14 Pydantic 基础：BaseModel 与校验
-- [ ] 0.15 命令行与 Git 基础
+按 Python 官方教程 3.15 中文版 16 章学（https://docs.python.org/zh-cn/3.15/tutorial/）。
+
+- [ ] 01-appetizer 1. 课前甜点
+- [ ] 02-interpreter 2. 使用 Python 的解释器
+- [ ] 03-introduction 3. Python 速览 ⭐
+- [ ] 04-controlflow 4. 更多控制流工具 ⭐
+- [ ] 05-datastructures 5. 数据结构 ⭐
+- [ ] 06-modules 6. 模块 ⭐
+- [ ] 07-inputoutput 7. 输入与输出
+- [ ] 08-errors 8. 错误和异常 ⭐
+- [ ] 09-classes 9. 类 ⭐
+- [ ] 10-stdlib 10. 标准库概览
+- [ ] 11-stdlib2 11. 标准库概览 --- 第二部分
+- [ ] 12-venv 12. 虚拟环境和包
+- [ ] 13-whatnow 13. 接下来？
+- [ ] 14-interactive 14. 交互式编辑和编辑历史
+- [ ] 15-floatingpoint 15. 浮点算术：问题和限制
+- [ ] 16-appendix 16. 附录
 
 ## 阶段1 FastAPI 学习
 
@@ -160,6 +163,19 @@
 - [ ] week10 第 10 周：可靠性与可观测性
 - [ ] week11 第 11 周：Docker 部署
 - [ ] week12 第 12 周：项目收尾与发布
+
+## 阶段3 杂项
+
+官方教程未覆盖、学 FastAPI 用得上的主题。
+
+- [ ] 01-type-annotations 类型注解 ⭐
+- [ ] 02-decorators 装饰器原理 ⭐
+- [ ] 03-context-managers 上下文管理器 with
+- [ ] 04-async async/await 与事件循环 ⭐
+- [ ] 05-http HTTP 协议
+- [ ] 06-rest REST 接口设计概念
+- [ ] 07-pydantic Pydantic 基础 ⭐
+- [ ] 08-cli-git CLI 与 Git
 
 ## 配套知识
 
