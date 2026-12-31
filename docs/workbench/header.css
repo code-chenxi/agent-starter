@@ -133,6 +133,9 @@ justify-content:center;min-height:44px}}
 line-height:1}
 .site-header .nav-icon,.site-header .lang-chevron{display:block;
 width:15px;height:15px;flex:none}
+/* Page sheets must never pull header icons out of flow (mindmap's
+   canvas svg rule did: icons vanished / globe overlapped text). */
+.site-header svg{position:static;pointer-events:auto}
 .site-header .top-nav span{line-height:1}
 /* Custom language dropdown: same surface/border/radius as the nav
    buttons and search dropdown, in both themes (no native select). */
