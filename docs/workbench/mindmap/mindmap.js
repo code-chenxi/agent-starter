@@ -72,7 +72,7 @@ COLX=columns(ROOT);render();
 if(mode==='big')fit();else initialView()}
 const stageTabs=document.getElementById('stage-tabs');
 DATA.children.forEach((st,i)=>{const b=document.createElement('button');b.className='stage-tab';b.dataset.stage=i;
-b.textContent='阶段 '+i;b.onclick=()=>switchView('stage',i);stageTabs.appendChild(b)});
+b.textContent=st.label;b.onclick=()=>switchView('stage',i);stageTabs.appendChild(b)});
 const weekSelectEl=document.getElementById('week-select');
 WEEK.children.forEach((wk,i)=>{const o=document.createElement('option');o.value=String(i);
 o.textContent='周 '+(i+1);weekSelectEl.appendChild(o)});
@@ -131,7 +131,7 @@ document.getElementById('collapse').textContent=d.collapse;document.getElementBy
 document.querySelectorAll('.req-badge').forEach(b=>b.textContent=d.required);document.getElementById('nav-mindmap').textContent=d.mindmap;document.getElementById('badge').textContent=d.badge;document.getElementById('site-search').placeholder=d.searchPh;document.querySelector('.hint').textContent=d.hint;
 document.getElementById('p-link').textContent=d.open;document.getElementById('notes').textContent=d.notes;document.getElementById('nav-code').textContent=d.code;document.getElementById('nav-search').textContent=d.search;document.dispatchEvent(new Event('workbench-lang'));
 document.querySelectorAll('.view-tab').forEach((b,i)=>b.textContent=d.views[i]);
-document.querySelectorAll('.stage-tab').forEach((b,i)=>b.textContent=d.stage+i);
+document.querySelectorAll('.stage-tab').forEach((b,i)=>b.textContent=DATA.children[i].label);
 document.querySelectorAll('#week-select option').forEach((o,i)=>o.textContent=d.week+(i+1));
 document.getElementById('lang-toggle').textContent=mlang==='en'?'中文':'EN';
 document.getElementById('theme').textContent=document.documentElement.dataset.theme==='dark'?d.light:d.dark}

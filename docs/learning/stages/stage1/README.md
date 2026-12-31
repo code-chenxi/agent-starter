@@ -5,7 +5,7 @@
 查证以 FastAPI 官方网页 https://fastapi.tiangolo.com 为准，每篇注明对应官方链接。
 
 - [Python 类型提示简介](00-python-types.md)（单独成项，阶段1 第一篇）
-- [并发 async / await](00-async.md)（单独成项，放在教程-用户指南上面）
+- [并发 async / await](00-async.md)
 - [00-tutorial 教程-用户指南](00-tutorial.md)
 - [01-first-steps 第一步：创建应用与第一个接口](01-first-steps.md)
 - [02-path-params 路径参数](02-path-params.md)

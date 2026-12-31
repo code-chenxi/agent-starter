@@ -41,11 +41,12 @@
   };
   const stageOf = (entry) => {
     if (/howto/.test(String(entry.u)) || /如何操作/.test(String(entry.p))) {
-      return "howto";
+      return "fastapi";
     }
     const m = String(entry.u).match(/stage(\d)/) ||
       String(entry.p).match(/阶段\s*(\d)/);
-    return m ? m[1] : "";
+    if (!m) return "";
+    return m[1] === "0" || m[1] === "4" ? m[1] : "fastapi";
   };
   const resolve = (url) =>
     url.startsWith("./") ? "../" + url.slice(2) : url;
@@ -158,7 +159,7 @@
 
       const stageTd = document.createElement("td");
       stageTd.className = "col-stage";
-      stageTd.textContent = stage === "howto" ? "诀窍" : stage ? `阶段 ${stage}` : "—";
+      stageTd.textContent = stage === "fastapi" ? "阶段1 FastAPI 学习" : stage === "0" ? "阶段0 Python 学习" : stage === "4" ? "配套知识" : "—";
       tr.appendChild(stageTd);
 
       const mustTd = document.createElement("td");
