@@ -808,12 +808,15 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert 'class="active" aria-current="page"' in nav
     # Stage groups auto-expand; no version subgroups remain.
     assert nav.count("<details open>") >= 1
-    assert "阶段 0 前置基础" in nav
+    assert "阶段0 Python 学习" in nav
+    assert "阶段1 FastAPI 学习" in nav
+    assert "教程-用户指南" in nav and "阶段 1 教程" not in nav
     assert "01-学习版" not in nav and "02-复习版" not in nav
     # Stage 1: one flat list under the clickable title
     # "阶段 1 教程-用户指南" (the title itself is the standalone
     # 00-tutorial doc); 学习计划 + 00-async + 01-50 together.
-    stage1 = next(n for n in tree if n.label == "阶段 1 教程-用户指南")
+    fastapi = next(n for n in tree if n.label == "阶段1 FastAPI 学习")
+    stage1 = next(n for n in fastapi.children if n.label == "教程-用户指南")
     assert stage1.page.endswith("stage1/00-tutorial.html")
     assert [c.label for c in stage1.children[:2]] == [
         "学习计划", "00-async",
@@ -826,7 +829,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     # (title itself is the standalone 00-advanced doc);
     # 学习计划 + 01-35 together.  Docs 36-38 are pulled out as
     # their own clickable top-level titles after the group.
-    stage2 = next(n for n in tree if n.label == "阶段 2 高级用户指南")
+    stage2 = next(n for n in fastapi.children if n.label == "高级用户指南")
     assert stage2.page.endswith("stage2/00-advanced.html")
     assert stage2.children[0].label == "学习计划"
     assert len(stage2.children) == 36
@@ -835,13 +838,13 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert stage2.children[-1].page.endswith(
         "35-request-body-limits.html"
     )
-    labels = [n.label for n in tree]
-    i = labels.index("阶段 2 高级用户指南")
+    labels = [n.label for n in fastapi.children]
+    i = labels.index("高级用户指南")
     assert labels[i + 1:i + 4] == [
         "FastAPI CLI", "编辑器支持", "使用 AI 开发",
     ]
     for node, page in zip(
-        tree[i + 1:i + 4],
+        fastapi.children[i + 1:i + 4],
         ["36-fastapi-cli.html", "37-editor-support.html",
          "38-ai-development.html"],
     ):
@@ -851,7 +854,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
         assert node.title_style
     # Stage 3 renamed to clickable "部署" (00-index doc);
     # 学习计划 + 01-08 together.
-    stage3 = next(n for n in tree if n.label == "部署")
+    stage3 = next(n for n in fastapi.children if n.label == "部署")
     assert stage3.page.endswith("stage3/00-index.html")
     assert stage3.children[0].label == "学习计划"
     assert len(stage3.children) == 9
@@ -884,7 +887,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
         "line-height:1.55}"
     ) in _DOC_CSS
     # Other stages are flat: 学习计划 first, then numbered docs.
-    stage0 = next(n for n in tree if n.label == "阶段 0 前置基础")
+    stage0 = next(n for n in tree if n.label == "阶段0 Python 学习")
     # Title itself opens the 学习计划 README doc.
     assert stage0.page.endswith("stage0/README.html")
     assert len(stage0.children) == 20
