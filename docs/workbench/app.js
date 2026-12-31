@@ -11,7 +11,7 @@
       statTasks:"任务进度",tasksDone:"{a}/{b} 个任务完成",statWeeks:"周里程碑",weeksDone:"周已完成",statTests:"测试",
       testsPassing:"最新全量测试通过",statLearn:"学习进度",learnDone:"清单勾选 · {a}%",
       today:"今日任务",todaySub:"阶段 0 三块先行，学完进阶段 1",stages:"学习阶段",stagesSub:"点阶段看计划与材料",
-      stage0:"阶段 0 · 前置基础",stage1:"阶段 1 · 官方教程",stage2:"阶段 2 · 进阶主题",stage3:"阶段 3 · 部署",stage4:"阶段 4 · 配套知识",
+      stage0:"阶段 0 · 前置基础",stage1:"阶段 1 · 官方教程",stage2:"阶段 2 · 进阶主题",stage3:"阶段 3 · 部署",stageHowto:"如何操作 · 诀窍",stage4:"阶段 4 · 配套知识",
       stageDone:"{a}/{b} 已学",
       todayDecName:"装饰器原理（0.4）",todayDecDesc:"文档 09 · @app.get 的本质",
       todayPydName:"Pydantic 基础（0.14）",todayPydDesc:"文档 19 · BaseModel 声明即校验",
@@ -30,7 +30,7 @@
       statTasks:"Task progress",tasksDone:"{a}/{b} tasks complete",statWeeks:"Weekly milestones",weeksDone:"weeks complete",
       statTests:"Tests",testsPassing:"latest tests passing",statLearn:"Learning progress",learnDone:"checklist · {a}%",
       today:"Today's tasks",todaySub:"Three Stage 0 blocks first, then Stage 1",stages:"Stages",stagesSub:"Open a stage for its plan and materials",
-      stage0:"Stage 0 · Foundations",stage1:"Stage 1 · Tutorial",stage2:"Stage 2 · Advanced",stage3:"Stage 3 · Deployment",stage4:"Stage 4 · Companion topics",
+      stage0:"Stage 0 · Foundations",stage1:"Stage 1 · Tutorial",stage2:"Stage 2 · Advanced",stage3:"Stage 3 · Deployment",stageHowto:"How-To Recipes",stage4:"Stage 4 · Companion topics",
       stageDone:"{a}/{b} done",
       todayDecName:"Decorators (0.4)",todayDecDesc:"Doc 09 · what @app.get really does",
       todayPydName:"Pydantic basics (0.14)",todayPydDesc:"Doc 19 · declare fields, get validation",
@@ -172,7 +172,7 @@
       const track = el.closest("[role=progressbar]");
       if (track) track.setAttribute("aria-valuenow", pct);
     });
-    for (let stage = 0; stage < 5; stage += 1) {
+    for (const stage of [0, 1, 2, 3, "howto", 4]) {
       const inStage = items.filter((i) => i.stage === stage);
       const stageDone = inStage.filter(doneOf).length;
       const stagePct = inStage.length
