@@ -39,17 +39,18 @@ repository are linked from the homepage.
   stage entries, resume-reading, and fuzzy search over the checklist,
   knowledge points, documents, and code.
 - **[Mindmap](https://code-chenxi.github.io/agent-starter/mindmap/)** — three
-  views: the full 144-item map (stage level by default, expand level by
-  level, node search + minimap), per-stage maps (Stage 0 / Stage 1 / Stage 2 / Companion), and a per-week
+  views: the full 153-item map (stage level by default, expand level by
+  level, node search + minimap), per-stage maps (Stage 0 / Stage 1 / Stage 2 / Stage 3 Misc / Companion), and a per-week
   map of the project plan (62 tasks, week picked from a dropdown).
 - **[Code playground](https://code-chenxi.github.io/agent-starter/code/)** —
-  all 149 examples in a Jupyter-Notebook layout: collapsible file list,
+  all 153 examples in a Jupyter-Notebook layout: collapsible file list,
   highlighted `In [n]` code cells with green run buttons, separate `Out[n]`
   output cells, run-all, and jumps to the companion documents.
-  Four file-list groups: Stage 0 Python (`python-lab/`, 20), Stage 1
+  Five file-list groups: Stage 0 Python (`python-lab/`, 16), Stage 1
   FastAPI (`ai-lab/`, 109 with Tutorial/Advanced/Deployment/How-To
-  subgroups), Stage 2 12-Week Project (`weekly-lab/`, 12), and
-  Companion topics (`companion-lab/`, 8).
+  subgroups), Stage 2 12-Week Project (`weekly-lab/`, 12), Stage 3
+  Misc (`misc-lab/`, 8), and Companion topics (`companion-lab/`, 8),
+  with Chinese document titles in the file list.
 - **[Index](https://code-chenxi.github.io/agent-starter/search/)** — full
   search as an admin-style table (title / type tag / stage / required /
   open) with type, stage, and required-only filters, pagination, and an
@@ -61,25 +62,26 @@ repository are linked from the homepage.
   in-browser Python examples, reading progress with resume, Chinese/English
   UI switching, dark mode, and mobile layout.
 
-## Learning curriculum (144 items)
+## Learning curriculum (153 items)
 
 The [FastAPI prerequisites checklist](docs/learning/fastapi-prerequisites.md)
-tracks 144 items across Stage 0 Python, Stage 1 FastAPI, Stage 2
-12-Week Project, and Companion topics. Every item has a learning
+tracks 153 items across Stage 0 Python, Stage 1 FastAPI, Stage 2
+12-Week Project, Stage 3 Misc, and Companion topics. Every item has a learning
 document and a runnable example (learning materials are in Chinese).
 Start from the [learning index](docs/learning/README.md).
 
 | Stage | Focus | Items | Examples | Release |
 |---|---|---:|---:|---|
-| Stage 0 Python | Python foundations before FastAPI | 15 | 20 | [stage0-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage0-v1.0.0) |
+| Stage 0 Python | Official Python Tutorial 3.15 (Chinese), 16 chapters | 16 | 16 | [stage0-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage0-v1.0.0) |
 | Stage 1 FastAPI | Tutorial, Advanced, Deployment, How-To Recipes | 109 | 109 | [stage1-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage1-v1.0.0) |
 | Stage 2 12-Week Project | Build a testable FastAPI Agent in 12 weeks | 12 | 12 | — |
+| Stage 3 Misc | Type hints, decorators, async, HTTP, REST, Pydantic, CLI & Git | 8 | 8 | — |
 | Companion | pytest, httpx, SQLite, logging, Docker, LLM, Agent Loop, evaluation | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
 
 Materials live in `docs/learning/stages/` (stage0, stage1, stage2,
-stage3, howto, weekly, stage4); example code lives per group in
+stage3, howto, weekly, misc, stage4); example code lives per group in
 `python-lab/`, `ai-lab/` (stage1, stage2, deploy, howto),
-`weekly-lab/`, and `companion-lab/` (one `main.py` per section),
+`weekly-lab/`, `misc-lab/`, and `companion-lab/` (one `main.py` per section),
 which is what the code playground reads. The project itself is released as
 [v0.16.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.16.0).
 
@@ -137,12 +139,13 @@ permission system, Redis/task queues, and a vector database.
 
 ```text
 app/                 FastAPI service (agent loop, tools, persistence, RAG, MCP, workbench builder)
-docs/learning/       144-item checklist and stage materials
+docs/learning/       153-item checklist and stage materials
 docs/weekly/         weekly task and acceptance records
 docs/workbench/      Learning workbench source data and static pages
 python-lab/          Stage 0 Python code
 ai-lab/              Stage 1 FastAPI code
 weekly-lab/          Stage 2 12-Week Project code
+misc-lab/            Stage 3 Misc code
 companion-lab/       Companion topics code
 evaluation/          Fixed evaluation tasks and question sets
 docs/knowledge/      Default local Markdown corpus
@@ -279,7 +282,7 @@ docs/architecture.md       Architecture, request flow, trust boundaries
 docs/demo.md               3-5 minute demo script
 docs/workbench/            Structured progress data, static pages, styles, filter scripts
 .github/workflows/pages.yml  Pages tests, build, validation, deployment
-python-lab/ ai-lab/ weekly-lab/ companion-lab/  Self-study examples only; not part of the application
+python-lab/ ai-lab/ weekly-lab/ misc-lab/ companion-lab/  Self-study examples only; not part of the application
 Dockerfile                 Non-root production container image
 compose.yaml               Local safe binding, health checks, persistent volume
 ```

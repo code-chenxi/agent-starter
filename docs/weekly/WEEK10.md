@@ -1,131 +1,113 @@
-# Week 10: Reliability and observability
+# 第 10 周：可靠性与可观测性
 
-Period: 2026-12-19. Budget: 3–4 hours.
-Goal: make retries, tool timeouts, duplicate side effects, cancellation, and
-task traces predictable across both orchestration modes.
+参考：配套代码 `weekly-lab/week10/main.py`；项目代码在 `app/agent/`（循环、运行时、执行与服务层）与 `app/observability/`（日志、指标、追踪），固定评测对比报告在 `docs/reports/week10-evaluation.md`。本文为原创表述。
 
-**Status: Complete.** All five tasks and six acceptance checks passed on
-2026-12-19 with **226 offline tests**.
+周期：2026-12-19。预算：3–4 小时。
+**状态：已完成。** 2026-12-19 五项任务与六项验收全部通过，离线测试 **226 个**。
 
-## Tasks
+## 本节目标
+
+- 让重试、工具超时、重复副作用、取消与任务追踪在两种编排方式下行为可预测；
+- 分清哪些失败可以重试、哪些必须立刻失败，重试有上限、有退避、有日志；
+- 副作用操作至多执行一次，重复请求与重复审批都不能让它再跑一遍；
+- 任务出了问题能事后查：追踪记录重启后还在，失败有稳定分类，成本有估算。
+
+## 概念讲解
+
+### 重试与超时：先分清「暂时」和「必然」
+
+`AGENT_MODEL_MAX_ATTEMPTS` 把模型调用的尝试次数限制在 1–5 次，`AGENT_MODEL_RETRY_BACKOFF_SECONDS` 控制指数退避。只有超时和服务商的暂时性响应可以重试；鉴权失败、模型输出不合法这类「再试多少次都一样」的错误立刻失败。配套代码 `weekly-lab/week10/main.py` 里的 `call_with_retry` 是最小版：失败先记下、继续试，全部失败才抛最后一次的异常——注意它演示的是骨架，项目里还多了「哪些异常值得重试」的分类判断。
+
+每次工具执行都受 `AGENT_TOOL_TIMEOUT_SECONDS` 约束，默认 10 秒，人工审批后恢复执行的那次也不例外。手动与 LangGraph 两种运行共用同一执行原语，所以超时统一变成失败的 `TOOL_TIMEOUT` 步骤与 HTTP 504，且不把原始异常文本暴露出去。计划外的加固把审批执行也挪到了同一条异步注册表路径上：审批通过的同步与异步处理函数都遵守配置的超时，超时失败会把审批与任务都持久化为失败、错误码 `TOOL_TIMEOUT`；对已超时副作用的重复请求复用失败的幂等记录，不再调用处理函数。
+
+### 超时不等于「没发生」：未知结果
+
+这是本周最容易想错的一点。超时限制的是调用方等多久，不必然限制工作本身：同步处理函数跑在工作线程里，超时和取消都终止不了它，所以它可能在超时报告之后才把副作用落下去；异步处理函数也可能在超时前已经动过手。因此已超时的副作用记为**未知结果**，而不是已知失败：审批、任务与幂等声明都以 `TOOL_OPERATION_OUTCOME_UNKNOWN` 失败，并给出「重试前先核实」的提示；声明保持终态，副作用永不重新执行；完全相同的重试会回放这个未知结果。取消一个已审批的副作用执行时，操作声明上记同样的未知结果，而审批与任务保持 `CLIENT_DISCONNECTED`。被放弃的同步处理函数迟到的完成或失败会被记录日志，只记工具名与结果。还有一条快速失败规则：注册 `side_effect` 工具却不带 `requires_approval` 直接报错，因为只有审批路径会声明幂等记录。
+
+### 副作用幂等：先声明，再执行
+
+副作用工具的操作键由工具名与规范化参数推导。SQLite 原子地插入第一条 `in_progress` 声明——「原子」的意思是并发下只有一个能抢到。完成的结果会被存下来，后续审批或重复请求直接复用；失败的副作用绝不悄悄再执行一次。审批声明与副作用声明是两个独立的持久化边界，但都原子、都能熬过进程重启。
+
+### 取消：断开要一路传到底
+
+`stream_with_disconnect` 在 SSE 客户端离开时取消它的生产者。取消要穿过服务层、手动循环或 LangGraph 流、模型调用、工具调用，一直到持久化清理；`AgentExecutionStore` 记录 `CLIENT_DISCONNECTED`，LangGraph 在 `finally` 里关闭自己的异步流。计划外的加固还处理了「请求被取消时正好有已审批工具在飞」的情况：审批、父任务与副作用幂等声明在一个事务里一起进入终态失败、错误码 `CLIENT_DISCONNECTED`，重试不会卡在 `executing`，也不会把同一副作用再做一遍。
+
+### 追踪与失败分类：事后能查
+
+追踪记录从持久化的任务行推导，而不是只存在内存里，所以已完成、已失败、等待审批的任务在重启后仍可查。稳定的失败分类区分：模型超时、服务商失败、模型输出不合法、工具超时、工具失败、审批被拒、客户端断开、持久化问题、步数上限、内部错误。
+
+流式执行中的领域失败到达执行存储时保留其经校验的运行结果，失败任务因此留得住模型调用次数、token 用量与产生错误的那几步，不会塌缩成空指标。后续模型调用失败时同样如此：流式结果保留此前成功的调用、累计用量与已完成的工具步骤，两种编排的持久化追踪都成立。
+
+成本按累计的提示与补全 token 计算：
+
+- `AGENT_PROMPT_COST_PER_MILLION`（默认 `0.50`）；
+- `AGENT_COMPLETION_COST_PER_MILLION`（默认 `1.50`）。
+
+这是可配置的估算，不是服务商账单。追踪里永远不包含 API 密钥、原始上游响应体或完整的工具参数。配套示例里的 `Metrics` 计数器与 `readiness` 就绪检查演示的是可观测性的另一面：指标让问题可数，就绪检查要求依赖全好才算就绪——任一依赖坏掉就返回 `False`，别把流量放进来。
+
+### 当前限制
+
+- 幂等覆盖已注册的副作用工具及其人工审批路径，不是通用的 HTTP 请求回放缓存；
+- 同步处理函数无法被超时或取消强制终止；副作用超时后效果仍可能落地，所以记录为未知结果，用不同参数重试前必须人工核实；
+- 第一条声明还在 `in_progress` 时，并发的相同副作用会明确失败，而不是等它完成；
+- 成本用配置的 token 价格，不含服务商折扣、缓存 token、推理 token 或传输费用；
+- 追踪里的模型调用条目由持久化的调用次数重建；单次重试尝试的载荷留在结构化日志里，不进任务行。
+
+## 动手练习
+
+1. 跑配套示例，观察重试次数、指标计数与就绪判断：
+
+   ```bash
+   python weekly-lab/week10/main.py
+   ```
+
+   预期输出断言通过一行。把示例里「第 3 次才成功」改成「永远失败」，确认抛的是最后一次异常；再想一想：哪些异常根本不该进重试。
+
+2. 项目任务要点（对应下方本周任务）：给模型重试加上限与指数退避并做成可配置；强制工具超时，为副作用工具持久化原子幂等声明；做重启后仍可查的任务追踪、失败分类与可配置成本估算；加固两种编排的取消；最后重跑固定评测，记录本周基线。
+
+## 常见坑
+
+- **什么都重试**：鉴权失败、输出不合法重试多少次都一样，只会放大延迟与账单。先分类，再重试。
+- **重试无上限、无退避**：故障时所有请求一起猛敲服务商，把暂时故障打成雪崩。
+- **把超时当失败**：超时只说明没等到结果，副作用可能已经落地。记未知结果、禁止自动重跑、要求人工核实。
+- **幂等靠内存集合**：进程一重启就忘光，重复请求照样重复执行。声明必须落库且原子抢占。
+- **取消只停表面**：客户端断开了，后台还在跑模型和工具，既费钱又可能落副作用。取消要一路传到最底层并落终态。
+- **追踪里塞敏感信息**：密钥、原始响应体、完整工具参数都不该进追踪与日志，查问题不需要它们。
+
+## 本周任务
 
 - [x] W10-T01（[Issue #147](https://github.com/code-chenxi/agent-starter/issues/147) /
-  [PR #152](https://github.com/code-chenxi/agent-starter/pull/152)）Add bounded,
-  configurable model retries with exponential backoff.
+  [PR #152](https://github.com/code-chenxi/agent-starter/pull/152)）加入有上限、
+  可配置、带指数退避的模型重试。
 - [x] W10-T02（[Issue #148](https://github.com/code-chenxi/agent-starter/issues/148) /
-  [PR #153](https://github.com/code-chenxi/agent-starter/pull/153)）Enforce tool
-  timeouts and persist atomic idempotency claims for side-effect tools.
+  [PR #153](https://github.com/code-chenxi/agent-starter/pull/153)）强制工具超时，
+  并为副作用工具持久化原子幂等声明。
 - [x] W10-T03（[Issue #149](https://github.com/code-chenxi/agent-starter/issues/149) /
-  [PR #154](https://github.com/code-chenxi/agent-starter/pull/154)）Add
-  restart-safe task traces, failure classes, and configurable cost estimates.
+  [PR #154](https://github.com/code-chenxi/agent-starter/pull/154)）加入重启后仍可查的
+  任务追踪、失败分类与可配置成本估算。
 - [x] W10-T04（[Issue #150](https://github.com/code-chenxi/agent-starter/issues/150) /
-  [PR #155](https://github.com/code-chenxi/agent-starter/pull/155)）Harden
-  cancellation for manual and LangGraph execution.
+  [PR #155](https://github.com/code-chenxi/agent-starter/pull/155)）加固手动与
+  LangGraph 两种执行的取消。
 - [x] W10-T05（[Issue #151](https://github.com/code-chenxi/agent-starter/issues/151) /
   [PR #156](https://github.com/code-chenxi/agent-starter/pull/156)）
-  Rerun the fixed evaluation and document the Week 10 baseline.
+  重跑固定评测，记录第 10 周基线。
 
-## Acceptance
+## 验收清单
 
-- [x] Model and tool calls have explicit timeouts; only transient model errors
-  retry within a validated maximum.
-- [x] Retry attempts are bounded, logged, and mapped to stable public errors.
-- [x] Duplicate requests and repeated approval calls execute a persisted
-  side-effect operation at most once.
-- [x] Client disconnects cancel both orchestrators, persist
-  `CLIENT_DISCONNECTED`, and leave no residual tasks.
-- [x] `GET /tasks/{id}/trace` exposes lifecycle, model, and tool events,
-  durations, usage, model calls, failure class, and estimated cost after
-  restart.
-- [x] The fixed evaluation has no behavioral regression against Week 6.
+- [x] 模型与工具调用都有显式超时；只有暂时性的模型错误在经校验的上限内重试。
+- [x] 重试次数有上限、有日志，并映射为稳定的对外错误。
+- [x] 重复请求与重复审批调用让已持久化的副作用操作至多执行一次。
+- [x] 客户端断开会取消两种编排、持久化 `CLIENT_DISCONNECTED`，且不留残余任务。
+- [x] `GET /tasks/{id}/trace` 在重启后仍能给出生命周期、模型与工具事件、耗时、用量、模型调用次数、失败分类与估算成本。
+- [x] 固定评测相对第 6 周无行为回归。
 
-## Reliability Behavior
-
-### Retries and Timeouts
-
-`AGENT_MODEL_MAX_ATTEMPTS` limits retries to 1–5 attempts.
-`AGENT_MODEL_RETRY_BACKOFF_SECONDS` controls exponential backoff. Only timeouts
-and transient provider responses are retryable; authentication failures and
-invalid model output fail immediately.
-
-Every tool execution, including actions resumed after human approval, receives
-`AGENT_TOOL_TIMEOUT_SECONDS`, which defaults to 10 seconds. Manual and LangGraph
-runs share the same execution primitive, so a timeout becomes a failed
-`TOOL_TIMEOUT` step and HTTP 504 without exposing raw exception text.
-
-Post-plan hardening moved approval execution onto the same async registry path.
-Approved synchronous and asynchronous handlers now honor the configured
-timeout, and timeout failures persist both the approval and task as failed with
-`TOOL_TIMEOUT`. Repeated requests for a timed-out side effect reuse the failed
-idempotency record instead of invoking the handler again.
-
-A timeout bounds how long the caller waits, not necessarily the work: a
-synchronous handler runs in a worker thread that neither timeout nor
-cancellation can terminate, so it may still land its side effect after the
-timeout is reported (an async handler may also have acted before the
-timeout). A timed-out side effect is therefore recorded as an unknown
-outcome, not a known failure: approval, task, and idempotency claim fail
-with `TOOL_OPERATION_OUTCOME_UNKNOWN` and a verify-before-retrying message,
-the claim stays terminal so the effect is never re-executed, and an
-identical retry replays the unknown outcome. Cancelling an approved
-side-effect execution records the same unknown outcome on the operation
-claim while the approval and task remain `CLIENT_DISCONNECTED`. The late
-completion or failure of an abandoned synchronous handler is logged (tool
-name and outcome only). Registering a `side_effect` tool without
-`requires_approval` fails fast, since only the approval path claims an
-idempotency record.
-
-### Side-effect Idempotency
-
-Side-effect tools receive an operation key derived from the tool name and
-canonical arguments. SQLite atomically inserts the first `in_progress` claim.
-Completed results are stored and reused by later approvals or duplicate
-requests; a failed side effect is never silently executed again. The approval
-claim and side-effect claim are separate persistence boundaries, but both are
-atomic and survive process restarts.
-
-### Cancellation
-
-`stream_with_disconnect` cancels its producer when an SSE client goes away.
-The cancellation crosses service, manual loop or LangGraph stream, model call,
-tool call, and persistence cleanup. `AgentExecutionStore` records
-`CLIENT_DISCONNECTED`; LangGraph closes its async stream in `finally`.
-
-Post-plan hardening also settles an in-flight approved tool when its request is
-cancelled. The approval, parent task, and side-effect idempotency claim move to
-terminal failed states with `CLIENT_DISCONNECTED` in one transaction, so a
-retry cannot remain stuck in `executing` or repeat the same side effect.
-
-### Traces and Failure Classes
-
-Traces are derived from persisted task rows rather than memory-only state, so
-completed, failed, and awaiting-approval tasks remain inspectable after a
-restart. Stable classes distinguish model timeout, provider failure, invalid
-model output, tool timeout, tool failure, approval rejection, disconnect,
-persistence, step limit, and internal errors.
-
-Streamed domain failures retain their validated run result when they reach the
-execution store, so failed tasks keep the model call count, token usage, and
-steps that produced the error instead of collapsing to empty metrics.
-The same continuity now applies when a later model call fails: the streamed
-result preserves the successful earlier calls, accumulated usage, and completed
-tool steps for persisted task traces in both orchestrators.
-
-Cost is calculated from accumulated prompt and completion tokens using:
-
-- `AGENT_PROMPT_COST_PER_MILLION` (default `0.50`);
-- `AGENT_COMPLETION_COST_PER_MILLION` (default `1.50`).
-
-These are configurable estimates, not provider billing records. Traces never
-include API keys, raw upstream response bodies, or full tool arguments.
-
-## Run and Verify
+## 运行与验证
 
 ```bash
 .venv/bin/python -m pytest -q
 ```
 
-Run one task and inspect its trace:
+跑一个任务并查看它的追踪：
 
 ```bash
 .venv/bin/python -m uvicorn app:app --reload
@@ -137,7 +119,7 @@ curl -s -X POST http://127.0.0.1:8000/agent \
 curl -s http://127.0.0.1:8000/tasks/<task_id>/trace
 ```
 
-Regenerate the fixed evaluation:
+重新生成固定评测：
 
 ```bash
 .venv/bin/python -m app.evaluation \
@@ -145,27 +127,12 @@ Regenerate the fixed evaluation:
   --markdown-output /tmp/week10-evaluation.md
 ```
 
-Verification on 2026-12-19:
+2026-12-19 的验证结果：
 
-- `226 passed`, fully offline.
-- Fixed evaluation: `25/25`, with no change to tool, argument, exception, token,
-  or cost metrics relative to Week 6.
-- Saved comparison:
-  `docs/reports/week10-evaluation.md` and
-  `docs/reports/week10-evaluation.json`.
+- `226 passed`，完全离线；
+- 固定评测 `25/25`，相对第 6 周，工具、参数、异常、token 与成本指标均无变化；
+- 保存的对比报告：`docs/reports/week10-evaluation.md` 与 `docs/reports/week10-evaluation.json`。
 
-## Current Limits
+## 小结
 
-- Idempotency covers registered side-effect tools and their human-approval
-  path; it is not a general HTTP request replay cache.
-- A synchronous handler cannot be forcibly terminated by timeout or
-  cancellation; after a side-effect timeout the effect may still land, so
-  the recorded outcome is unknown and must be verified manually before any
-  retry with different arguments.
-- Concurrent identical side effects while the first claim is still
-  `in_progress` fail explicitly instead of waiting for completion.
-- Cost uses configured token prices and does not include provider-specific
-  discounts, cached tokens, reasoning tokens, or transport charges.
-- Trace model-call entries are reconstructed from the persisted call count;
-  individual retry-attempt payloads remain in structured logs rather than the
-  task row.
+可靠性不是「不出错」，而是出错时行为可预测：暂时错误有限重试、必然错误立刻失败、超时记未知结果而不是假装失败、副作用先原子声明再执行且至多一次、断开取消一路传到底并落终态。可观测性则保证事后查得清：追踪落库、失败有分类、成本有估算、敏感信息不进记录。两种编排共用同一套原语，这些保证才不会因切换编排而失效。

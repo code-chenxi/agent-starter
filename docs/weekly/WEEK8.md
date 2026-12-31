@@ -1,90 +1,129 @@
-# Week 8: MCP
+# 第 8 周：MCP
 
-Period: 2026-12-19. Budget: 4–5 hours.
-Goal: expose one existing tool through MCP, consume it with an async client,
-and let the Agent Loop invoke it through the protocol.
+参考：配套代码 `weekly-lab/week08/main.py`；项目代码位置 `app/mcp/`（`server.py`、`client.py`、`schema.py`、`bridge.py`）。本文为原创表述，例子自写。
 
-**Status: Complete.** All five tasks and five acceptance checks passed on
-2026-12-19 with **177 offline tests**.
+周期：2026-12-19。预算：4–5 小时。目标：通过 MCP 暴露一个已有工具，用异步客户端消费它，并让 Agent Loop 经协议调用该工具。
 
-## Tasks
+**状态：已完成。** 全部 5 项任务与 5 项验收检查已于 2026-12-19 通过，共 **177 个离线测试**。
+
+## 本节目标
+
+- 能说清 MCP 解决什么问题：工具以协议形式暴露，客户端先发现再调用；
+- 能独立启动一个 stdio 传输的 MCP 服务端，并用异步客户端连接、初始化、发现工具；
+- 能把发现到的 MCP 工具桥接进 Agent 的工具注册表，调用走协议而非本地函数；
+- 能把发现到的 JSON 输入 schema 转成严格的 Pydantic 模型，参数在本地先校验；
+- 能把连接失败、超时、协议错误、工具错误映射成稳定的错误类型，并保证子进程干净退出。
+
+## 概念讲解
+
+### 为什么用协议暴露工具
+
+前几周的工具都是进程内的 Python 函数，Agent 直接调用。MCP（Model Context Protocol）把工具搬到协议层：服务端声明自己提供哪些工具、每个工具的参数 schema 是什么，客户端连接后先发现工具清单，再按 schema 发起调用。这样工具可以跑在另一个进程甚至另一台机器上，Agent 不需要知道工具的实现细节，只认协议。本周只暴露一个已有的 `calculator` 工具，把链路走通。
+
+### 架构：五块分工
+
+1. `app/mcp/server.py` 创建一个 `FastMCP` 服务端，把有界的计算器作为带类型的工具经 stdio 暴露。stdio 传输即通过子进程的标准输入输出收发协议消息，不占网络端口。
+2. `app/mcp/client.py` 独占一个子进程和一个已初始化的 `ClientSession`：捕获子进程的 stderr，给连接与请求都设超时，返回带类型的工具定义与调用结果。
+3. `app/mcp/schema.py` 把发现到的 JSON 输入 schema 转成严格的 Pydantic 模型，覆盖必填字段、枚举、可空值，以及常见的长度与范围约束。转换在本地完成，参数不合法时在发出调用之前就被拦下。
+4. `app/mcp/bridge.py` 把协议支撑的 `ToolSpec` 处理器注册进工具表：非法参数在本地失败，不发请求；MCP 侧的失败则转成工具错误。
+5. `ToolRegistry.execute_async` 负责等待异步处理器；同步工具与人工审批继续走原有的同步路径，两条路径互不干扰。
+
+传输与协议细节全部关在 `app/mcp` 包内，Agent Loop 看到的只是普通的已注册工具——这是桥接层的价值：上层不用感知工具到底是本地函数还是远程协议。
+
+### 失败处理：错误分型
+
+| 失败情形 | 对外结果 |
+| --- | --- |
+| 服务端无法启动，或会话未连接 | `McpConnectionError` |
+| 连接、发现或调用超过超时 | `McpTimeoutError` |
+| 协议或 SDK 错误，或工具 schema 畸形 | `McpProtocolError` |
+| 服务端返回工具错误 | `McpToolError`，文本经脱敏处理 |
+| Agent 调用的桥接工具失败 | `TOOL_EXECUTION_FAILED` |
+
+子进程的 stderr 被捕获，不会出现在接口或客户端的错误消息里；工具错误文本中的绝对路径（POSIX 与 Windows 两种）都会被打码。原因很直接：错误消息会流到调用方甚至日志聚合系统，里面不该带本机目录结构这类内部信息。
+
+超时与取消同样要收尾干净：连接、发现、调用各自有界超时，取消时会话与子进程都要关闭，不能留下孤儿进程占着资源。
+
+### 当前局限
+
+- 本里程碑只暴露一个工具 `calculator`；发现与桥接是通用的，但其他内置工具尚未导出；
+- MCP 客户端按工作流连接，不维护共享的常驻守护进程；
+- MCP 工具调用出现在离线冒烟与 Agent 测试里，不进默认的生产 `/agent` 注册表，启动时不会额外拉起进程；
+- 动态 schema 转换器只覆盖本地 MCP 工具需要的 JSON Schema 子集，不支持的复杂 schema 结构会显式报错，而不是悄悄放行。
+
+## 动手练习
+
+先跑配套示例，体会 MCP 风格的 JSON-RPC 工具桥：
+
+```bash
+python weekly-lab/week08/main.py
+```
+
+示例用一个极简 `ToolServer` 演示协议骨架：`tools/list` 返回工具清单，`tools/call` 按名调用，未知方法以 error 对象返回而不是让进程崩溃。看懂「先列工具、再调工具、错误走协议」这三件事，再看项目如何用官方 SDK 把同一链路做成真实的 stdio 子进程通信。
+
+再到项目里动手，任务要点如下：
+
+1. 引入官方 MCP SDK 与独立的计算器 stdio 服务端；
+2. 实现异步 stdio 客户端，带有限超时与带类型的错误；
+3. 把发现到的 MCP 工具桥接进异步 Agent 工具注册表；
+4. 验证 MCP 错误、取消、干净关闭与离线冒烟命令；
+5. 记录 MCP 流程、命令与边界。
+
+手动冒烟一遍真实协议链路（命令见「运行与验证」）：先 `--list` 看发现到的工具 schema，再传一个表达式看计算结果。冒烟命令不需要模型 API 密钥——注意密钥只放本地 `.env`，不要写进文档或代码。
+
+## 常见坑
+
+- **把协议细节漏到上层**：Agent Loop 只应看到普通注册工具，传输与会话管理关在 `app/mcp` 内。
+- **参数不校验就发请求**：发现到的 schema 先转 Pydantic 模型在本地校验，非法参数不该浪费一次协议往返。
+- **超时不设界**：连接、发现、调用都要有超时，否则子进程卡死会把整个工作流拖住。
+- **错误消息带内部信息**：子进程 stderr 与绝对路径不能原样外泄，工具错误文本要脱敏。
+- **子进程变孤儿**：取消或异常时必须关闭会话并退出子进程，测试要覆盖无孤儿关闭。
+- **不支持的 schema 悄悄放行**：转换器覆盖不了的复杂结构应显式报错，宁可失败也不要生成错误的校验模型。
+
+## 本周任务
 
 - [x] W08-T01（[Issue #127](https://github.com/code-chenxi/agent-starter/issues/127) /
-  [PR #132](https://github.com/code-chenxi/agent-starter/pull/132)）Add the
-  official MCP SDK and a standalone calculator stdio server.
+  [PR #132](https://github.com/code-chenxi/agent-starter/pull/132)）引入官方 MCP
+  SDK 与独立的计算器 stdio 服务端。
 - [x] W08-T02（[Issue #128](https://github.com/code-chenxi/agent-starter/issues/128) /
-  [PR #133](https://github.com/code-chenxi/agent-starter/pull/133)）Implement
-  the async stdio client with bounded timeouts and typed errors.
+  [PR #133](https://github.com/code-chenxi/agent-starter/pull/133)）实现异步
+  stdio 客户端，带有限超时与带类型的错误。
 - [x] W08-T03（[Issue #129](https://github.com/code-chenxi/agent-starter/issues/129) /
-  [PR #134](https://github.com/code-chenxi/agent-starter/pull/134)）Bridge
-  discovered MCP tools into the async Agent tool registry.
+  [PR #134](https://github.com/code-chenxi/agent-starter/pull/134)）把发现到的
+  MCP 工具桥接进异步 Agent 工具注册表。
 - [x] W08-T04（[Issue #130](https://github.com/code-chenxi/agent-starter/issues/130) /
-  [PR #135](https://github.com/code-chenxi/agent-starter/pull/135)）Verify MCP
-  errors, cancellation, clean shutdown, and the offline smoke command.
+  [PR #135](https://github.com/code-chenxi/agent-starter/pull/135)）验证 MCP
+  错误、取消、干净关闭与离线冒烟命令。
 - [x] W08-T05（[Issue #131](https://github.com/code-chenxi/agent-starter/issues/131) /
-  [PR #136](https://github.com/code-chenxi/agent-starter/pull/136)）Document
-  the MCP workflow, commands, and boundaries.
+  [PR #136](https://github.com/code-chenxi/agent-starter/pull/136)）记录 MCP
+  流程、命令与边界。
 
-## Acceptance
+## 验收清单
 
-- [x] The MCP server starts independently over stdio.
-- [x] The MCP client connects, initializes, discovers tools, and invokes calls.
-- [x] The Agent discovers `calculator` from the MCP server.
-- [x] The Agent executes `calculator` through the protocol instead of a local
-  Python function.
-- [x] Tool errors, invalid schema arguments, timeouts, cancellation, and
-  shutdown failures map to stable errors.
+- [x] MCP 服务端可经 stdio 独立启动。
+- [x] MCP 客户端能连接、初始化、发现工具并发起调用。
+- [x] Agent 能从 MCP 服务端发现 `calculator`。
+- [x] Agent 经协议执行 `calculator`，而不是调用本地 Python 函数。
+- [x] 工具错误、schema 参数不合法、超时、取消与关闭失败都映射为稳定错误。
 
-## Architecture
+## 运行与验证
 
-1. `app/mcp/server.py` creates a `FastMCP` server and exposes the bounded
-   calculator as a typed tool over stdio.
-2. `app/mcp/client.py` owns one subprocess and initialized `ClientSession`.
-   It captures child stderr, applies connection and request timeouts, and
-   returns typed tool definitions and results.
-3. `app/mcp/schema.py` converts the discovered JSON input schema into a strict
-   Pydantic model, including required fields, enums, nullable values, and
-   common length/range constraints.
-4. `app/mcp/bridge.py` registers protocol-backed `ToolSpec` handlers. Invalid
-   arguments fail locally before a call; MCP failures become tool errors.
-5. `ToolRegistry.execute_async` awaits async handlers while sync tools and
-   human approval continue to use the existing synchronous path.
-
-Transport and protocol details remain inside `app/mcp`; the Agent Loop only
-sees normal registered tools.
-
-## Failure Handling
-
-| Failure | Public result |
-|---|---|
-| Server cannot start or session is not connected | `McpConnectionError` |
-| Connect, discovery, or call exceeds its timeout | `McpTimeoutError` |
-| Protocol/SDK error or malformed tool schema | `McpProtocolError` |
-| Server returns a tool error | `McpToolError` with sanitized text |
-| Agent invokes a bridge tool that fails | `TOOL_EXECUTION_FAILED` |
-
-Child stderr is captured and not included in API or client error messages.
-Absolute POSIX and Windows paths in tool error text are redacted.
-
-## Run and Verify
-
-The server normally runs as a child process owned by the client:
+服务端通常作为客户端拥有的子进程运行：
 
 ```bash
 .venv/bin/python -m app.mcp.server
 ```
 
-Discover tools and run one call through the real MCP protocol:
+经真实 MCP 协议发现工具并跑一次调用：
 
 ```bash
 .venv/bin/python -m app.mcp --list
 .venv/bin/python -m app.mcp '12*8+5'
 ```
 
-The smoke command starts the local server, initializes a session, lists the
-tool schema, calls `calculator`, closes the session, and exits the child.
+冒烟命令会启动本地服务端、初始化会话、列出工具 schema、调用 `calculator`，然后关闭会话并退出子进程。
 
-Programmatic use inside one event loop:
+在单个事件循环里以编程方式使用：
 
 ```python
 from app.mcp.bridge import register_discovered_tools
@@ -96,25 +135,18 @@ async with McpStdioClient(local_server_parameters()) as client:
     result = await registry.execute_async("calculator", {"expr": "6*7"})
 ```
 
-Run the full offline suite:
+运行完整的离线测试套件：
 
 ```bash
 .venv/bin/python -m pytest -q
 ```
 
-Verification on 2026-12-19:
+2026-12-19 的验证结果：
 
-- `177 passed`, with only the existing Starlette/httpx warning.
-- Discovery, real stdio calls, invalid arguments, unknown tools, tool failures,
-  timeouts, cancellation, and no-orphan shutdown are covered.
-- `python -m app.mcp '12*8+5'` returns `101` without a model API key.
+- `177 passed`，只有既有的 Starlette/httpx 警告；
+- 发现、真实 stdio 调用、参数不合法、未知工具、工具失败、超时、取消与无孤儿关闭均有覆盖；
+- `python -m app.mcp '12*8+5'` 在没有模型 API 密钥时返回 `101`。
 
-## Current Limits
+## 小结
 
-- This milestone exposes one tool, `calculator`; discovery and bridging are
-  generic, but no other built-in tool is exported yet.
-- The MCP client connects per workflow instead of maintaining a shared daemon.
-- MCP tool calls are part of the offline smoke and Agent tests, not the default
-  production `/agent` registry, so startup does not spawn extra processes.
-- The dynamic schema converter covers the JSON Schema subset needed by local
-  MCP tools; unsupported complex schema constructs fail explicitly.
+本周把 `calculator` 从进程内函数变成了协议工具：`FastMCP` 服务端经 stdio 暴露，异步客户端负责子进程与会话生命周期，schema 转换让参数在本地先校验，桥接层则让 Agent Loop 对协议无感知。错误分型、超时有界、stderr 与路径脱敏、子进程干净退出，是这条链路能进生产的前提。
