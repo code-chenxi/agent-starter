@@ -1,4 +1,4 @@
-# 阶段0 Python 学习 · 09：9. 类
+# 阶段 0 Python 学习 · 09：9. 类
 
 官方链接：https://docs.python.org/zh-cn/3.15/tutorial/classes.html（Python 官方教程 3.15 中文版，© Python Software Foundation，PSF 许可）
 
@@ -166,14 +166,14 @@ x = MyClass()
 当然，[`__init__()`](https://docs.python.org/zh-cn/3.15/reference/datamodel.html#object.__init__) 方法还有一些参数用于实现更高的灵活性。 在这种情况下，提供给类实例化运算符的参数将被传递给 `__init__()`。 例如，
 
 ```python
->>> class Complex:
-...     def __init__(self, realpart, imagpart):
-...         self.r = realpart
-...         self.i = imagpart
-...
->>> x = Complex(3.0, -4.5)
->>> x.r, x.i
-(3.0, -4.5)
+class Complex:
+    def __init__(self, realpart, imagpart):
+        self.r = realpart
+        self.i = imagpart
+
+x = Complex(3.0, -4.5)
+x.r, x.i
+# 输出: (3.0, -4.5)
 ```
 
 ### 9.3.3. 实例对象
@@ -223,63 +223,63 @@ while True:
 一般来说，实例变量用于每个实例的唯一数据，而类变量用于类的所有实例共享的属性和方法:
 
 ```python
-class Dog:
-    kind = 'canine'         # 类变量被所有实例所共享
+# 输出: class Dog:
+# 输出:     kind = 'canine'         # 类变量被所有实例所共享
 
-    def __init__(self, name):
-        self.name = name    # 实例变量为每个实例所独有
+# 输出:     def __init__(self, name):
+# 输出:         self.name = name    # 实例变量为每个实例所独有
 
->>> d = Dog('Fido')
->>> e = Dog('Buddy')
->>> d.kind                  # 被所有的 Dog 实例所共享
-'canine'
->>> e.kind                  # 被所有的 Dog 实例所共享
-'canine'
->>> d.name                  # 为 d 所独有
-'Fido'
->>> e.name                  # 为 e 所独有
-'Buddy'
+d = Dog('Fido')
+e = Dog('Buddy')
+d.kind                  # 被所有的 Dog 实例所共享
+# 输出: 'canine'
+e.kind                  # 被所有的 Dog 实例所共享
+# 输出: 'canine'
+d.name                  # 为 d 所独有
+# 输出: 'Fido'
+e.name                  # 为 e 所独有
+# 输出: 'Buddy'
 ```
 
 正如在 [名称和对象](https://docs.python.org/zh-cn/3.15/tutorial/classes.html#python-scopes-and-namespaces) 中所讨论的，共享数据可能在涉及 [mutable](https://docs.python.org/zh-cn/3.15/glossary.html#term-mutable) 对象如列表和字典时导致令人惊讶的结果。 例如，以下代码中的 *tricks* 列表不应被用作类变量因为所有 *Dog* 实例将共享一个单独的列表:
 
 ```python
-class Dog:
-    tricks = []             # 类变量的错误用法
+# 输出: class Dog:
+# 输出:     tricks = []             # 类变量的错误用法
 
-    def __init__(self, name):
-        self.name = name
+# 输出:     def __init__(self, name):
+# 输出:         self.name = name
 
-    def add_trick(self, trick):
-        self.tricks.append(trick)
+# 输出:     def add_trick(self, trick):
+# 输出:         self.tricks.append(trick)
 
->>> d = Dog('Fido')
->>> e = Dog('Buddy')
->>> d.add_trick('roll over')
->>> e.add_trick('play dead')
->>> d.tricks                # 非预期地被所有的 Dog 实例所共享
-['roll over', 'play dead']
+d = Dog('Fido')
+e = Dog('Buddy')
+d.add_trick('roll over')
+e.add_trick('play dead')
+d.tricks                # 非预期地被所有的 Dog 实例所共享
+# 输出: ['roll over', 'play dead']
 ```
 
 正确的类设计应该使用实例变量:
 
 ```python
-class Dog:
-    def __init__(self, name):
-        self.name = name
-        self.tricks = []    # 为每个 Dog 实例新建一个空列表
+# 输出: class Dog:
+# 输出:     def __init__(self, name):
+# 输出:         self.name = name
+# 输出:         self.tricks = []    # 为每个 Dog 实例新建一个空列表
 
-    def add_trick(self, trick):
-        self.tricks.append(trick)
+# 输出:     def add_trick(self, trick):
+# 输出:         self.tricks.append(trick)
 
->>> d = Dog('Fido')
->>> e = Dog('Buddy')
->>> d.add_trick('roll over')
->>> e.add_trick('play dead')
->>> d.tricks
-['roll over']
->>> e.tricks
-['play dead']
+d = Dog('Fido')
+e = Dog('Buddy')
+d.add_trick('roll over')
+e.add_trick('play dead')
+d.tricks
+# 输出: ['roll over']
+e.tricks
+# 输出: ['play dead']
 ```
 
 ## 9.4. 补充说明
@@ -287,17 +287,17 @@ class Dog:
 如果同样的属性名称同时出现在实例和类中，则属性查找会优先选择实例:
 
 ```python
->>> class Warehouse:
-...    purpose = 'storage'
-...    region = 'west'
-...
->>> w1 = Warehouse()
->>> print(w1.purpose, w1.region)
-storage west
->>> w2 = Warehouse()
->>> w2.region = 'east'
->>> print(w2.purpose, w2.region)
-storage east
+class Warehouse:
+   purpose = 'storage'
+   region = 'west'
+
+w1 = Warehouse()
+print(w1.purpose, w1.region)
+# 输出: storage west
+w2 = Warehouse()
+w2.region = 'east'
+print(w2.purpose, w2.region)
+# 输出: storage east
 ```
 
 数据属性可以被方法以及一个对象的普通用户（“客户端”）所引用。 换句话说，类不能用于实现纯抽象数据类型。 实际上，在 Python 中没有任何东西能强制隐藏数据 --- 它是完全基于约定的。 （而在另一方面，用 C 语言编写的 Python 实现则可以完全隐藏实现细节，并在必要时控制对象的访问；此特性可以通过用 C 编写 Python 扩展来使用。）
@@ -447,11 +447,11 @@ class Employee:
 ```
 
 ```python
->>> john = Employee('john', 'computer lab', 1000)
->>> john.dept
-'computer lab'
->>> john.salary
-1000
+john = Employee('john', 'computer lab', 1000)
+john.dept
+# 输出: 'computer lab'
+john.salary
+# 输出: 1000
 ```
 
 一段期望使用特定抽象数据类型的 Python 代码通常可以通过传入一个模拟了该数据类型的方法的类作为替代。 例如，如果你有一个基于文件对象来格式化某些数据的函数，你可以定义一个带有 [`read()`](https://docs.python.org/zh-cn/3.15/library/io.html#io.IOBase.read) 和 [`readline()`](https://docs.python.org/zh-cn/3.15/library/io.html#io.IOBase.readline) 方法以便从字符串缓冲区获取数据的类，并将其作为参数传入。
@@ -478,21 +478,21 @@ for line in open("myfile.txt"):
 这种访问风格清晰、简洁又方便。 迭代器的使用非常普遍并使得 Python 成为一个统一的整体。 在幕后，[`for`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#for) 语句会在容器对象上调用 [`iter()`](https://docs.python.org/zh-cn/3.15/library/functions.html#iter)。 该函数返回一个定义了 [`__next__()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#iterator.__next__) 方法的迭代器对象，此方法将逐一访问容器中的元素。 当元素用尽时，`__next__()` 将引发 [`StopIteration`](https://docs.python.org/zh-cn/3.15/library/exceptions.html#StopIteration) 异常来通知终止 `for` 循环。 你可以使用 [`next()`](https://docs.python.org/zh-cn/3.15/library/functions.html#next) 内置函数来调用 `__next__()` 方法；这个例子显示了它的运作方式:
 
 ```python
->>> s = 'abc'
->>> it = iter(s)
->>> it
-<str_iterator object at 0x10c90e650>
->>> next(it)
-'a'
->>> next(it)
-'b'
->>> next(it)
-'c'
->>> next(it)
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-    next(it)
-StopIteration
+s = 'abc'
+it = iter(s)
+it
+# 输出: <str_iterator object at 0x10c90e650>
+next(it)
+# 输出: 'a'
+next(it)
+# 输出: 'b'
+next(it)
+# 输出: 'c'
+next(it)
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出:     next(it)
+# 输出: StopIteration
 ```
 
 了解了迭代器协议背后的机制后，就可以轻松地为你的类添加迭代器行为了。 定义 [`__iter__()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#iterator.__iter__) 方法用于返回一个带有 [`__next__()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#iterator.__next__) 方法的对象。 如果类已定义了 `__next__()`，那么 `__iter__()` 可以简单地返回 `self`:
@@ -516,16 +516,16 @@ class Reverse:
 ```
 
 ```python
->>> rev = Reverse('spam')
->>> iter(rev)
-<__main__.Reverse object at 0x00A1DB50>
->>> for char in rev:
-...     print(char)
-...
-m
-a
-p
-s
+rev = Reverse('spam')
+iter(rev)
+# 输出: <__main__.Reverse object at 0x00A1DB50>
+for char in rev:
+    print(char)
+
+# 输出: m
+# 输出: a
+# 输出: p
+# 输出: s
 ```
 
 ## 9.9. 生成器
@@ -539,13 +539,13 @@ def reverse(data):
 ```
 
 ```python
->>> for char in reverse('golf'):
-...     print(char)
-...
-f
-l
-o
-g
+for char in reverse('golf'):
+    print(char)
+
+# 输出: f
+# 输出: l
+# 输出: o
+# 输出: g
 ```
 
 可以用生成器来完成的任何功能同样可以通过前一节所描述的基于类的迭代器来完成。 但生成器的写法更为紧凑，因为它会自动创建 [`__iter__()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#iterator.__iter__) 和 [`__next__()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#iterator.__next__) 方法。
@@ -561,33 +561,37 @@ g
 示例:
 
 ```python
->>> sum(i*i for i in range(10))                 # 平方和
-285
->>> xvec = [10, 20, 30]
->>> yvec = [7, 5, 3]
->>> sum(x*y for x,y in zip(xvec, yvec))         # 点积
-260
->>> unique_words = set(word for line in page  for word in line.split())
->>> valedictorian = max((student.gpa, student.name) for student in graduates)
->>> data = 'golf'
->>> list(data[i] for i in range(len(data)-1, -1, -1))
-['f', 'l', 'o', 'g']
->>> x = [[1,2,3], [], [4, 5]]
->>> g = (*i for i in x)
->>> list(g)
-[1, 2, 3, 4, 5]
+sum(i*i for i in range(10))                 # 平方和
+# 输出: 285
+xvec = [10, 20, 30]
+yvec = [7, 5, 3]
+sum(x*y for x,y in zip(xvec, yvec))         # 点积
+# 输出: 260
+unique_words = set(word for line in page  for word in line.split())
+valedictorian = max((student.gpa, student.name) for student in graduates)
+data = 'golf'
+list(data[i] for i in range(len(data)-1, -1, -1))
+# 输出: ['f', 'l', 'o', 'g']
+x = [[1,2,3], [], [4, 5]]
+g = (*i for i in x)
+list(g)
+# 输出: [1, 2, 3, 4, 5]
 ```
 
 在大多数情况下，生成器表达式必须包裹在圆括号中。 不过，有一个特殊情况，当作为函数唯一的参数被提供时（如在上面使用了 `sum`, `set`, `max` 和 `list` 的例子中），生成器表达式不需要再额外包裹一层圆括号。 也就是说，以下两段代码在语法上是等价的:
 
 ```python
->>> f(x for x in y)
->>> f((x for x in y))
+f(x for x in y)
+f((x for x in y))
 ```
 
 下面的也是一样:
 
 ```python
->>> f(*x for x in y)
->>> f((*x for x in y))
+f(*x for x in y)
+f((*x for x in y))
 ```
+
+## 备注
+
+[1] 存在一个例外：模块对象有一个秘密的只读属性 `__dict__`，它返回实现该模块命名空间的字典；`__dict__` 是属性，却不是模块全局命名空间中的名称。显然，使用它违反了命名空间抽象，应该只限于调试器之类的用途。

@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/32-dependencies-global-dependencies/main.py
-"""阶段1-32：全局依赖。
+"""阶段 1-32：全局依赖。
 
 把 dependencies 写进 FastAPI(...) 构造参数，
 这组依赖会对应用里每一个接口生效，适合统一校验。

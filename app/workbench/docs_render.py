@@ -1128,6 +1128,7 @@ class _Renderer:
                         f'<span class="code-lang">{label}</span>'
                         '<span class="code-actions">'
                         '<button type="button" class="code-copy" '
+                        f'data-copy="{html.escape(code, quote=True)}" '
                         'data-i18n="copy">复制</button></span></div>'
                         f"<pre{pre_cls}><code{cls}>"
                         + inner
@@ -1647,14 +1648,14 @@ _CHROME_STRINGS = {
         "exportCheck": "导出勾选变更", "exportCopied": "已复制变更文本",
         "exportNone": "与仓库清单一致，没有本地变更。",
         "routesTitle": "已注册路由：", "code": "代码运行区", "search": "索引",
-        "codeTitle": "代码运行区", "codeDesc": "全部 153 个示例文件（python-lab / ai-lab / weekly-lab / misc-lab / companion-lab），站内看源码、复制、直接运行。",
+        "codeTitle": "代码运行区", "codeDesc": "全部 154 个示例文件（python-lab / ai-lab / weekly-lab / misc-lab / companion-lab），站内看源码、复制、直接运行。",
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
         "backCode": "返回代码运行区", "codeList": "文件列表", "learningDoc": "学习文档",
         "runAll": "运行全部", "codeCells": "{a} 个 cell",
-        "stage0": "阶段0 Python 学习", "stage1": "教程-用户指南",
+        "stage0": "阶段 0 Python 学习", "stage1": "教程-用户指南",
         "stage2": "高级用户指南", "stage3": "部署",
-        "stageHowto": "如何操作 - 诀窍", "stageWeekly": "阶段2 12 周项目学习",
-        "stageMisc": "阶段3 杂项",
+        "stageHowto": "如何操作 - 诀窍", "stageWeekly": "阶段 2 12 周项目学习",
+        "stageMisc": "阶段 3 杂项",
         "stage4": "配套知识",
     },
     "en": {
@@ -1680,7 +1681,7 @@ _CHROME_STRINGS = {
         "exportCopied": "Change text copied",
         "exportNone": "Matches the repository checklist; no local changes.",
         "routesTitle": "Registered routes:", "code": "Code playground", "search": "Index",
-        "codeTitle": "Code playground", "codeDesc": "All 153 example files (python-lab / ai-lab / weekly-lab / misc-lab / companion-lab): read, copy and run in-site.",
+        "codeTitle": "Code playground", "codeDesc": "All 154 example files (python-lab / ai-lab / weekly-lab / misc-lab / companion-lab): read, copy and run in-site.",
         "codeFiles": "{a} files", "codeLines": "{a} lines",
         "backCode": "Back to code playground", "codeList": "Files", "learningDoc": "Learning doc",
         "runAll": "Run all", "codeCells": "{a} cells",
@@ -2109,6 +2110,10 @@ line-height:1.7;tab-size:4;white-space:pre-wrap}
 font-family:var(--font-code);font-size:inherit;line-height:inherit;
 overflow-wrap:normal;white-space:pre}
 .term-block{position:relative}
+.code-line{display:block;min-height:1.7em}
+.code-line.reveal{opacity:0;transform:translateY(3px)}
+.code-line.reveal.shown{opacity:1;transform:none;transition:opacity .25s ease,transform .25s ease}
+@media (prefers-reduced-motion: reduce){.code-line.reveal{opacity:1;transform:none;transition:none}}
 .term-tabs{display:inline-flex;gap:2px;background:var(--cb-bg);border:1px solid var(--cb-border);
 border-radius:8px;padding:2px;justify-self:center}
 .term-tab{font:inherit;font-family:var(--font-code);font-size:12px;color:var(--cb-muted);
@@ -2977,6 +2982,33 @@ document.querySelectorAll('[data-content-tabs]').forEach(function(group){
     });
   });
 });
+// Multi-line code blocks reveal line by line on scroll into view
+// (same feel as terminal blocks); copy uses data-copy, unaffected.
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  document.querySelectorAll('.code-block:not(.term-block) pre code').forEach(function(code){
+    if(code.textContent.split('\n').length<3)return;
+    var lines=[document.createElement('span')];
+    lines[0].className='code-line reveal';
+    Array.prototype.slice.call(code.childNodes).forEach(function(node){
+      var parts=node.textContent.split('\n');
+      parts.forEach(function(part,idx){
+        if(idx>0){var sp=document.createElement('span');
+          sp.className='code-line reveal';lines.push(sp);}
+        if(part){var clone=node.cloneNode(false);
+          clone.textContent=part;lines[lines.length-1].appendChild(clone);}
+      });
+    });
+    code.textContent='';
+    lines.forEach(function(ln){code.appendChild(ln);});
+    new IntersectionObserver(function(es,obs){
+      if(!es[0].isIntersecting)return;
+      obs.disconnect();
+      var step=Math.min(90,1400/Math.max(1,lines.length));
+      lines.forEach(function(ln,i){
+        setTimeout(function(){ln.classList.add('shown');},i*step);});
+    },{threshold:.2}).observe(code);
+  });
+}
 document.querySelectorAll('.code-copy').forEach(function(btn){
   btn.addEventListener('click',function(){
     var code=btn.closest('.code-block').querySelector('code');
@@ -3494,13 +3526,18 @@ def _short_nav_label(title: str, filename: str) -> str:
     """Menu label without group-redundant prefixes / checklist suffix."""
     label = re.sub(r"（清单[^）]*）", "", title)
     label = re.sub(r"⭐.*$", "", label).strip()
-    label = re.sub(r"^阶段\d+ Python 学习 · \d+\s*[：:]\s*", "", label)
+    label = re.sub(r"^阶段\s*\d+ Python 学习 · \d+\s*[：:]\s*", "", label)
     label = re.sub(r"^阶段\s*\d+-\d+\s*[：:]\s*", "", label)
     # Numbered titles read "01 uv 安装", never "01-uv 安装"
     # (00-async keeps its slug-like hyphen).
     label = re.sub(r"^(0[1-9]|[1-9]\d)[-_]\s*", r"\1 ", label)
     number = re.match(r"(\d+)[-_]", filename)
-    if number and not label.startswith(number.group(1)):
+    # Official-tutorial titles already carry their chapter number
+    # ("1. 课前甜点" in 01-appetizer.md); don't prefix a second one.
+    titled = re.match(r"(\d+)\.", label)
+    if number and not label.startswith(number.group(1)) and not (
+        titled and int(titled.group(1)) == int(number.group(1))
+    ):
         label = f"{number.group(1)} {label}"
     return label.strip() or title
 
@@ -3576,28 +3613,28 @@ def _build_nav_tree(
     ]
     tree.append(group("工具", leaves("docs/learning/tools/")))
     stage_names = {
-        0: "阶段0 Python 学习",
+        0: "阶段 0 Python 学习",
         1: "教程-用户指南",
         2: "高级用户指南",
         3: "部署",
         "howto": "如何操作 - 诀窍",
-        "weekly": "阶段2 12 周项目学习",
-        "misc": "阶段3 杂项",
+        "weekly": "阶段 2 12 周项目学习",
+        "misc": "阶段 3 杂项",
         4: "配套知识",
     }
     fastapi_nodes: list[_NavNode] = []
     for stage, name in stage_names.items():
         # Everything FastAPI (guides, CLI/editor/AI, deployment,
-        # how-to recipes) sits under one "阶段1 FastAPI 学习" parent;
+        # how-to recipes) sits under one "阶段 1 FastAPI 学习" parent;
         # stage 0 and 配套知识 stay outside it.
         target = fastapi_nodes if stage in (1, 2, 3, "howto") else tree
         if stage == "weekly" and fastapi_nodes:
             tree.append(_NavNode(
-                "阶段1 FastAPI 学习",
+                "阶段 1 FastAPI 学习",
                 doc_page_relpath(
                     "docs/learning/stages/stage1/README.md"),
                 children=fastapi_nodes,
-                title="阶段1 FastAPI 学习",
+                title="阶段 1 FastAPI 学习",
             ))
         dirname = f"stage{stage}" if isinstance(stage, int) else stage
         base = f"docs/learning/stages/{dirname}/"
@@ -3622,7 +3659,7 @@ def _build_nav_tree(
             overview_path = by_rel.get(overview_rel)
             # Stage 0 / 配套知识 titles open the 学习计划 README
             # themselves, so no duplicate 学习计划 child there.
-            # 教程组第一项是学习计划（stage1/README）；阶段1 父标题
+            # 教程组第一项是学习计划（stage1/README）；阶段 1 父标题
             # 也链同一页，允许该页在导航出现两次。
             children = [] if stage in (0, 4, "weekly", "misc") else [
                 leaf(base + "README.md", "学习计划")
@@ -3653,6 +3690,7 @@ def _build_nav_tree(
                 ]
             if stage == 1:
                 for fname, label in (
+                    ("00-features.md", "FastAPI 特性"),
                     ("00-python-types.md", "Python 类型提示简介"),
                     ("00-async.md", "并发 async / await"),
                 ):
@@ -3703,7 +3741,17 @@ def _build_nav_tree(
         leaf("docs/learning/reference/fastapi-official-guides/README.md")
     )
     tree.append(group("参考资料", reference))
-    rest = [leaf(rel) for rel in sorted(by_rel) if rel not in included]
+    # Kept in the repo (workflow rules / RAG corpus / index) but
+    # out of the learning nav per user cleanup 2026-12-31.
+    nav_excluded = {
+        "docs/WORKFLOW.md",
+        "docs/README.md",
+        "docs/knowledge/quickstart.md",
+    }
+    rest = [
+        leaf(rel) for rel in sorted(by_rel)
+        if rel not in included and rel not in nav_excluded
+    ]
     tree.append(group("其他文档", rest))
     return [node for node in tree if node.children or node.page]
 

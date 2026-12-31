@@ -1,5 +1,5 @@
 # 运行：python python-lab/05-datastructures/main.py
-"""阶段0 Python 学习 · 05：5. 数据结构（官方教程第 5 章配套代码）。
+"""阶段 0 Python 学习 · 05：5. 数据结构（官方教程第 5 章配套代码）。
 
 配套文档：docs/learning/stages/stage0/05-datastructures.md
 覆盖：列表方法、堆栈/队列、列表推导式与解包、del、元组、集合、字典、

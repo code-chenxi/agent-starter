@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/00-python-types/main.py
-"""阶段1 / 00-python-types：Python 类型提示的最小可运行对照。
+"""阶段 1 / 00-python-types：Python 类型提示的最小可运行对照。
 
 文档讲的是标准 Python 类型提示，这里把片段补全成能跑的函数并挂到路由上：
 - 参数用冒号声明类型（first_name: str），编辑器据此补全与查错；

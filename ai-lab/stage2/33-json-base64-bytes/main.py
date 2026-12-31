@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/33-json-base64-bytes/main.py
-"""阶段2 / 33-json-base64-bytes：在 JSON 里塞二进制数据。
+"""阶段 2 / 33-json-base64-bytes：在 JSON 里塞二进制数据。
 
 JSON 本身只能装 UTF-8 字符串，原始字节进不去，只能先 base64 编码成字符串。
 但 base64 会让体积变大，所以能用文件上传/下载（UploadFile、FileResponse）

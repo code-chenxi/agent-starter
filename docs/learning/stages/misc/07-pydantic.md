@@ -1,4 +1,4 @@
-# 阶段3 杂项 · 07：Pydantic 基础
+# 阶段 3 杂项 · 07：Pydantic 基础
 
 > 参考来源：Pydantic 官方文档（v2）的模型、字段与校验说明；配套代码：`misc-lab/07-pydantic/main.py`（需要装有 pydantic 的环境运行）。本文为原创表述，仅借鉴概念框架，不复制原文。
 

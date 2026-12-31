@@ -1,4 +1,4 @@
-# 阶段0 Python 学习 · 14：交互式编辑和编辑历史
+# 阶段 0 Python 学习 · 14：14. 交互式编辑和编辑历史
 
 参考：[Python 官方教程 3.15 中文版 · 14. 交互式编辑和编辑历史](https://docs.python.org/zh-cn/3.15/tutorial/interactive.html)，原文 © Python Software Foundation，采用 PSF 许可（Python Software Foundation License）。配套代码：`python-lab/14-interactive/main.py`。以下正文为官方教程原文。
 

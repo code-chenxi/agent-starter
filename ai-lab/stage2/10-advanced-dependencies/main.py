@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/10-advanced-dependencies/main.py
-"""阶段2 / 10-advanced-dependencies：高级依赖。
+"""阶段 2 / 10-advanced-dependencies：高级依赖。
 
 三件事：用可调用类实例做带参数的依赖、用 max_concurrency 给依赖限流、
 分清 yield 依赖三种 scope 的退出时机。文档里的数据库会话例子依赖

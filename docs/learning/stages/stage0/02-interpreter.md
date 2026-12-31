@@ -1,4 +1,4 @@
-# 阶段0 Python 学习 · 02：2. 使用 Python 的解释器
+# 阶段 0 Python 学习 · 02：2. 使用 Python 的解释器
 
 官方链接：https://docs.python.org/zh-cn/3.15/tutorial/interpreter.html（Python 官方教程 3.15 中文版，© Python Software Foundation，PSF 许可）
 
@@ -47,21 +47,21 @@ Python 模块也可以当作脚本使用。输入：`python -m module [arg] ...`
 在终端输入并执行指令时，解释器在 *交互模式* 中运行。在这种模式中，会显示 *主提示符*，提示输入下一条指令，主提示符通常用三个大于号 (`>>>`) 表示；输入连续行时，显示 *次要提示符*，默认是三个点 (`...`)。 进入解释器时，首先显示欢迎信息、版本信息、版权声明，然后才是提示符：
 
 ```console
-$ python3.15
-Python 3.15 (default, May 7 2025, 15:46:04)
-[GCC 10.2.0] on linux
-Type "help", "copyright", "credits" or "license" for more information.
->>>
+# 输出: $ python3.15
+# 输出: Python 3.15 (default, May 7 2025, 15:46:04)
+# 输出: [GCC 10.2.0] on linux
+# 输出: Type "help", "copyright", "credits" or "license" for more information.
+
 ```
 
 输入多行结构的语句时，要用连续行。以 [`if`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#if) 为例：
 
 ```python
->>> the_world_is_flat = True
->>> if the_world_is_flat:
-...     print("Be careful not to fall off!")
-...
-Be careful not to fall off!
+the_world_is_flat = True
+if the_world_is_flat:
+    print("Be careful not to fall off!")
+
+# 输出: Be careful not to fall off!
 ```
 
 交互模式的内容详见 [交互模式](https://docs.python.org/zh-cn/3.15/tutorial/appendix.html)。
@@ -95,4 +95,4 @@ Be careful not to fall off!
 
 ## 备注
 
-[1] 脚注原文见官方链接。
+[1] 在 Unix 上，Python 3.x 解释器默认不以 `python` 之名安装，以免与同时安装的 Python 2.x 可执行文件冲突。

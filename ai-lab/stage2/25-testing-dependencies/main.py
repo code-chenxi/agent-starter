@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/25-testing-dependencies/main.py
-"""阶段2 / 25-testing-dependencies：测试时覆盖依赖。
+"""阶段 2 / 25-testing-dependencies：测试时覆盖依赖。
 
 有些依赖背后是外部服务（比如第三方鉴权）：真调用又慢又可能收费，
 测试时没必要每次都打过去。这时把依赖换成一个返回写死值的假版本，

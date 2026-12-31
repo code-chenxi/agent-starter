@@ -1,5 +1,5 @@
 # 运行：python python-lab/15-floatingpoint/main.py
-"""阶段0 Python 学习 · 15：浮点算术：问题和限制（官方教程第 15 章）。
+"""阶段 0 Python 学习 · 15：浮点算术：问题和限制（官方教程第 15 章）。
 
 配套文档：docs/learning/stages/stage0/15-floatingpoint.md
 复现本章关键例子：0.1 的表示性错误、格式化显示、math.isclose 比较、

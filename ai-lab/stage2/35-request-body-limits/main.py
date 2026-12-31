@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/35-request-body-limits/main.py
-"""阶段2 / 35-request-body-limits：给请求体设大小上限。
+"""阶段 2 / 35-request-body-limits：给请求体设大小上限。
 
 限制可以分三层设：整个应用、某个路由器、单个路径操作，越具体的优先。
 算的是整个请求体（多文件、表单字段、multipart 编码开销都算），

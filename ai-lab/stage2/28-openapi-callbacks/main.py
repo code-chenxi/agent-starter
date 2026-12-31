@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/28-openapi-callbacks/main.py
-"""阶段2 / 28-openapi-callbacks：在 OpenAPI 里声明回调。
+"""阶段 2 / 28-openapi-callbacks：在 OpenAPI 里声明回调。
 
 场景：外部开发者调用你的 API 创建发票，并留一个 callback_url；
 等发票付完款，你的 API 要反过来向他的系统发一个 POST 通知——

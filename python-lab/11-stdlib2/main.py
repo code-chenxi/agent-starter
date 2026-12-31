@@ -1,5 +1,5 @@
 # 运行：python python-lab/11-stdlib2/main.py
-"""阶段0 · 11 标准库概览第二部分：官方教程第 11 章示例（格式化/模板/struct/线程/日志/弱引用/列表工具/decimal）。"""
+"""阶段 0 · 11 标准库概览第二部分：官方教程第 11 章示例（格式化/模板/struct/线程/日志/弱引用/列表工具/decimal）。"""
 
 import bisect
 import gc

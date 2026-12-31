@@ -1,4 +1,4 @@
-# 阶段3 杂项：学习计划（8 项）
+# 阶段 3 杂项：学习计划（8 项）
 
 Python 官方教程未覆盖、但学 FastAPI 用得上的主题：类型注解、装饰器、上下文管理器、async/await、HTTP、REST、Pydantic、CLI 与 Git。配套代码在仓库根 `misc-lab/`，勾选只在总清单 `../../fastapi-prerequisites.md` 打勾。
 

@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/05-custom-response/main.py
-"""阶段2 / 05-custom-response：自定义响应类。
+"""阶段 2 / 05-custom-response：自定义响应类。
 
 默认回 JSON；想回 HTML、纯文本、重定向、文件、流，
 要么在装饰器里用 response_class 声明用哪个响应类包装返回值，

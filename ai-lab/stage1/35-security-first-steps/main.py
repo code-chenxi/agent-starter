@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/35-security-first-steps/main.py
-"""阶段1-35：安全第一步，OAuth2 密码模式骨架。
+"""阶段 1-35：安全第一步，OAuth2 密码模式骨架。
 
 流程形状先搭起来：前端把用户名密码以表单形式发到 tokenUrl，
 换回一个令牌；之后每次请求带 "Authorization: Bearer <令牌>"。

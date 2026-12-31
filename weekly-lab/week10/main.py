@@ -1,5 +1,5 @@
 # 运行：python weekly-lab/week10/main.py
-"""阶段2 / 第 10 周：可靠性与可观测性。
+"""阶段 2 / 第 10 周：可靠性与可观测性。
 
 对应周记：docs/weekly/WEEK10.md
 要点：失败重试要有上限与退避；健康检查分 liveness/readiness，

@@ -1,5 +1,5 @@
 # 运行：python misc-lab/04-async/main.py
-# 阶段3 杂项 · 13：async/await 与事件循环（清单 0.8）
+# 阶段 3 杂项 · 13：async/await 与事件循环（清单 0.8）
 # 内容：事件循环交错推进 / create_task / gather / wait_for 超时 / async for / async with
 import asyncio
 import time

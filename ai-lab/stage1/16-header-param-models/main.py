@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/16-header-param-models/main.py
-"""阶段1-16 请求头参数模型：一组请求头打包成一个 Pydantic 模型。
+"""阶段 1-16 请求头参数模型：一组请求头打包成一个 Pydantic 模型。
 
 运行（在 ai-lab 目录下）：uv run fastapi dev stage1/16-header-param-models/main.py
 """

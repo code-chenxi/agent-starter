@@ -1,4 +1,4 @@
-# 阶段0 Python 学习 · 11：11. 标准库概览 --- 第二部分
+# 阶段 0 Python 学习 · 11：11. 标准库概览 --- 第二部分
 
 官方链接：https://docs.python.org/zh-cn/3.15/tutorial/stdlib2.html（Python 官方教程 3.15 中文版，© Python Software Foundation，PSF 许可）
 
@@ -18,54 +18,54 @@
 [`reprlib`](https://docs.python.org/zh-cn/3.15/library/reprlib.html#module-reprlib) 模块提供了一个定制化版本的 [`repr()`](https://docs.python.org/zh-cn/3.15/library/functions.html#repr) 函数，用于缩略显示大型或深层嵌套的容器对象:
 
 ```python
->>> import reprlib
->>> reprlib.repr(set('supercalifragilisticexpialidocious'))
-"{'a', 'c', 'd', 'e', 'f', 'g', ...}"
+import reprlib
+reprlib.repr(set('supercalifragilisticexpialidocious'))
+# 输出: "{'a', 'c', 'd', 'e', 'f', 'g', ...}"
 ```
 
 [`pprint`](https://docs.python.org/zh-cn/3.15/library/pprint.html#module-pprint) 模块提供了更加复杂的打印控制，其输出的内置对象和用户自定义对象能够被解释器直接读取。当输出结果过长而需要折行时，“美化输出机制”会添加换行符和缩进，以更清楚地展示数据结构:
 
 ```python
->>> import pprint
->>> t = [[[['black', 'cyan'], 'white', ['green', 'red']], [['magenta',
-...     'yellow'], 'blue']]]
-...
->>> pprint.pprint(t, width=30)
-[[[['black', 'cyan'],
-   'white',
-   ['green', 'red']],
-  [['magenta', 'yellow'],
-   'blue']]]
+import pprint
+t = [[[['black', 'cyan'], 'white', ['green', 'red']], [['magenta',
+    'yellow'], 'blue']]]
+
+pprint.pprint(t, width=30)
+# 输出: [[[['black', 'cyan'],
+# 输出:    'white',
+# 输出:    ['green', 'red']],
+# 输出:   [['magenta', 'yellow'],
+# 输出:    'blue']]]
 ```
 
 [`textwrap`](https://docs.python.org/zh-cn/3.15/library/textwrap.html#module-textwrap) 模块能够格式化文本段落，以适应给定的屏幕宽度:
 
 ```python
->>> import textwrap
->>> doc = """The wrap() method is just like fill() except that it returns
-... a list of strings instead of one big string with newlines to separate
-... the wrapped lines."""
-...
->>> print(textwrap.fill(doc, width=40))
-The wrap() method is just like fill()
-except that it returns a list of strings
-instead of one big string with newlines
-to separate the wrapped lines.
+import textwrap
+doc = """The wrap() method is just like fill() except that it returns
+a list of strings instead of one big string with newlines to separate
+the wrapped lines."""
+
+print(textwrap.fill(doc, width=40))
+# 输出: The wrap() method is just like fill()
+# 输出: except that it returns a list of strings
+# 输出: instead of one big string with newlines
+# 输出: to separate the wrapped lines.
 ```
 
 [`locale`](https://docs.python.org/zh-cn/3.15/library/locale.html#module-locale) 模块处理与特定地域文化相关的数据格式。locale 模块的 format 函数包含一个 grouping 属性，可直接将数字格式化为带有组分隔符的样式:
 
 ```python
->>> import locale
->>> locale.setlocale(locale.LC_ALL, 'English_United States.1252')
-'English_United States.1252'
->>> conv = locale.localeconv()          # 获取语言区域设置的映射
->>> x = 1234567.8
->>> locale.format_string("%d", x, grouping=True)
-'1,234,567'
->>> locale.format_string("%s%.*f", (conv['currency_symbol'],
-...                      conv['frac_digits'], x), grouping=True)
-'$1,234,567.80'
+import locale
+locale.setlocale(locale.LC_ALL, 'English_United States.1252')
+# 输出: 'English_United States.1252'
+conv = locale.localeconv()          # 获取语言区域设置的映射
+x = 1234567.8
+locale.format_string("%d", x, grouping=True)
+# 输出: '1,234,567'
+locale.format_string("%s%.*f", (conv['currency_symbol'],
+                     conv['frac_digits'], x), grouping=True)
+# 输出: '$1,234,567.80'
 ```
 
 ## 11.2. 模板
@@ -75,44 +75,44 @@ to separate the wrapped lines.
 上述格式化操作是通过占位符实现的，占位符由 `$` 加上合法的 Python 标识符（只能包含字母、数字和下划线）构成。一旦使用花括号将占位符括起来，就可以在后面直接跟上更多的字母和数字而无需空格分割。`$$` 将被转义成单个字符 `$`:
 
 ```python
->>> from string import Template
->>> t = Template('${village}folk send $$10 to $cause.')
->>> t.substitute(village='Nottingham', cause='the ditch fund')
-'Nottinghamfolk send $10 to the ditch fund.'
+from string import Template
+t = Template('${village}folk send $$10 to $cause.')
+t.substitute(village='Nottingham', cause='the ditch fund')
+# 输出: 'Nottinghamfolk send $10 to the ditch fund.'
 ```
 
 如果在字典或关键字参数中未提供某个占位符的值，那么 [`substitute()`](https://docs.python.org/zh-cn/3.15/library/string.html#string.Template.substitute) 方法将抛出 [`KeyError`](https://docs.python.org/zh-cn/3.15/library/exceptions.html#KeyError)。对于邮件合并类型的应用，用户提供的数据有可能是不完整的，此时使用 [`safe_substitute()`](https://docs.python.org/zh-cn/3.15/library/string.html#string.Template.safe_substitute) 方法更加合适 —— 如果数据缺失，它会直接将占位符原样保留。
 
 ```python
->>> t = Template('Return the $item to $owner.')
->>> d = dict(item='unladen swallow')
->>> t.substitute(d)
-Traceback (most recent call last):
-  ...
-KeyError: 'owner'
->>> t.safe_substitute(d)
-'Return the unladen swallow to $owner.'
+t = Template('Return the $item to $owner.')
+d = dict(item='unladen swallow')
+t.substitute(d)
+# 输出: Traceback (most recent call last):
+# 输出:   ...
+# 输出: KeyError: 'owner'
+t.safe_substitute(d)
+# 输出: 'Return the unladen swallow to $owner.'
 ```
 
 Template 的子类可以自定义分隔符。例如，以下是某个照片浏览器的批量重命名功能，采用了百分号作为日期、照片序号和照片格式的占位符:
 
 ```python
->>> import time, os.path
->>> photofiles = ['img_1074.jpg', 'img_1076.jpg', 'img_1077.jpg']
->>> class BatchRename(Template):
-...     delimiter = '%'
-...
->>> fmt = input('Enter rename style (%d-date %n-seqnum %f-format):  ')
-Enter rename style (%d-date %n-seqnum %f-format):  Ashley_%n%f
->>> t = BatchRename(fmt)
->>> date = time.strftime('%d%b%y')
->>> for i, filename in enumerate(photofiles):
-...     base, ext = os.path.splitext(filename)
-...     newname = t.substitute(d=date, n=i, f=ext)
-...     print('{0} --> {1}'.format(filename, newname))
-img_1074.jpg --> Ashley_0.jpg
-img_1076.jpg --> Ashley_1.jpg
-img_1077.jpg --> Ashley_2.jpg
+import time, os.path
+photofiles = ['img_1074.jpg', 'img_1076.jpg', 'img_1077.jpg']
+class BatchRename(Template):
+    delimiter = '%'
+
+fmt = input('Enter rename style (%d-date %n-seqnum %f-format):  ')
+# 输出: Enter rename style (%d-date %n-seqnum %f-format):  Ashley_%n%f
+t = BatchRename(fmt)
+date = time.strftime('%d%b%y')
+for i, filename in enumerate(photofiles):
+    base, ext = os.path.splitext(filename)
+    newname = t.substitute(d=date, n=i, f=ext)
+    print('{0} --> {1}'.format(filename, newname))
+# 输出: img_1074.jpg --> Ashley_0.jpg
+# 输出: img_1076.jpg --> Ashley_1.jpg
+# 输出: img_1077.jpg --> Ashley_2.jpg
 ```
 
 模板的另一个应用是将程序逻辑与多样的格式化输出细节分离开来。这使得对 XML 文件、纯文本报表和 HTML 网络报表使用自定义模板成为可能。
@@ -206,28 +206,28 @@ Python 会自动进行内存管理（对大多数对象进行引用计数并使�
 此方式对大多数应用来说都适用，但偶尔也必须在对象持续被其他对象所使用时跟踪它们。 不幸的是，跟踪它们将创建一个会令其永久化的引用。 [`weakref`](https://docs.python.org/zh-cn/3.15/library/weakref.html#module-weakref) 模块提供的工具可以不必创建引用就能跟踪对象。 当对象不再需要时，它将自动从一个弱引用表中被移除，并为弱引用对象触发一个回调。 典型应用包括对创建开销较大的对象进行缓存:
 
 ```python
->>> import weakref, gc
->>> class A:
-...     def __init__(self, value):
-...         self.value = value
-...     def __repr__(self):
-...         return str(self.value)
-...
->>> a = A(10)                   # 创建引用
->>> d = weakref.WeakValueDictionary()
->>> d['primary'] = a            # 不创建引用
->>> d['primary']                # 如果对象仍存在则提取它
-10
->>> del a                       # 移除一个引用
->>> gc.collect()                # 立即运行垃圾收集
-0
->>> d['primary']                # 条目已被自动移除
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-    d['primary']                # 条目已被自动移除
-  File "C:/python315/lib/weakref.py", line 46, in __getitem__
-    o = self.data[key]()
-KeyError: 'primary'
+import weakref, gc
+class A:
+    def __init__(self, value):
+        self.value = value
+    def __repr__(self):
+        return str(self.value)
+
+a = A(10)                   # 创建引用
+d = weakref.WeakValueDictionary()
+d['primary'] = a            # 不创建引用
+d['primary']                # 如果对象仍存在则提取它
+# 输出: 10
+del a                       # 移除一个引用
+gc.collect()                # 立即运行垃圾收集
+# 输出: 0
+d['primary']                # 条目已被自动移除
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出:     d['primary']                # 条目已被自动移除
+# 输出:   File "C:/python315/lib/weakref.py", line 46, in __getitem__
+# 输出:     o = self.data[key]()
+# 输出: KeyError: 'primary'
 ```
 
 ## 11.7. 用于操作列表的工具
@@ -237,22 +237,22 @@ KeyError: 'primary'
 [`array`](https://docs.python.org/zh-cn/3.15/library/array.html#module-array) 模块提供了一种 [`array`](https://docs.python.org/zh-cn/3.15/library/array.html#array.array) 对象，它类似于列表，但只能存储类型一致的数据且存储密度更高。 下面的例子显示了一个由存储为双字节无符号整数的数字 (类型码 `"H"`) 组成的元组，而不是常规 Python int 对象列表所采用的每个条目 16 字节:
 
 ```python
->>> from array import array
->>> a = array('H', [4000, 10, 700, 22222])
->>> sum(a)
-26932
->>> a[1:3]
-array('H', [10, 700])
+from array import array
+a = array('H', [4000, 10, 700, 22222])
+sum(a)
+# 输出: 26932
+a[1:3]
+# 输出: array('H', [10, 700])
 ```
 
 [`collections`](https://docs.python.org/zh-cn/3.15/library/collections.html#module-collections) 模块提供了一种 [`deque`](https://docs.python.org/zh-cn/3.15/library/collections.html#collections.deque) 对象，它类似于列表，但从左端添加和弹出的速度较快而在中间查找的速度较慢。 此种对象适用于实现队列和广度优先树搜索:
 
 ```python
->>> from collections import deque
->>> d = deque(["task1", "task2", "task3"])
->>> d.append("task4")
->>> print("Handling", d.popleft())
-Handling task1
+from collections import deque
+d = deque(["task1", "task2", "task3"])
+d.append("task4")
+print("Handling", d.popleft())
+# 输出: Handling task1
 ```
 
 ```python
@@ -268,22 +268,22 @@ def breadth_first_search(starting_node):
 在替代的列表实现以外，标准库也提供了其他工具，例如 [`bisect`](https://docs.python.org/zh-cn/3.15/library/bisect.html#module-bisect) 模块具有用于操作有序列表的函数:
 
 ```python
->>> import bisect
->>> scores = [(100, 'perl'), (200, 'tcl'), (400, 'lua'), (500, 'python')]
->>> bisect.insort(scores, (300, 'ruby'))
->>> scores
-[(100, 'perl'), (200, 'tcl'), (300, 'ruby'), (400, 'lua'), (500, 'python')]
+import bisect
+scores = [(100, 'perl'), (200, 'tcl'), (400, 'lua'), (500, 'python')]
+bisect.insort(scores, (300, 'ruby'))
+scores
+# 输出: [(100, 'perl'), (200, 'tcl'), (300, 'ruby'), (400, 'lua'), (500, 'python')]
 ```
 
 [`heapq`](https://docs.python.org/zh-cn/3.15/library/heapq.html#module-heapq) 模块提供了基于常规列表来实现堆的函数。 最小值的条目总是保持在位置零。 这对于需要重复访问最小元素而不希望运行完整列表排序的应用来说非常有用:
 
 ```python
->>> from heapq import heapify, heappop, heappush
->>> data = [1, 3, 5, 7, 9, 2, 4, 6, 8, 0]
->>> heapify(data)                      # 将列表重新调整为堆顺序
->>> heappush(data, -5)                 # 添加一个新条目
->>> [heappop(data) for i in range(3)]  # 获取三个最小的条目
-[-5, 0, 1]
+from heapq import heapify, heappop, heappush
+data = [1, 3, 5, 7, 9, 2, 4, 6, 8, 0]
+heapify(data)                      # 将列表重新调整为堆顺序
+heappush(data, -5)                 # 添加一个新条目
+[heappop(data) for i in range(3)]  # 获取三个最小的条目
+# 输出: [-5, 0, 1]
 ```
 
 ## 11.8. 十进制浮点算术
@@ -299,11 +299,11 @@ def breadth_first_search(starting_node):
 例如，对 70 美分的电话费计算 5% 的税，使用十进制浮点数和二进制浮点数会产生不同的结果。如果结果四舍五入到最接近的分，差异会更大:
 
 ```python
->>> from decimal import *
->>> round(Decimal('0.70') * Decimal('1.05'), 2)
-Decimal('0.74')
->>> round(.70 * 1.05, 2)
-0.73
+from decimal import *
+round(Decimal('0.70') * Decimal('1.05'), 2)
+# 输出: Decimal('0.74')
+round(.70 * 1.05, 2)
+# 输出: 0.73
 ```
 
 [`Decimal`](https://docs.python.org/zh-cn/3.15/library/decimal.html#decimal.Decimal) 表示的结果会保留尾部的零，并根据具有两个有效位的被乘数自动推出四个有效位。 Decimal 可以模拟手工运算来避免当二进制浮点数无法精确表示十进制数时会导致的问题。
@@ -311,20 +311,20 @@ Decimal('0.74')
 精确表示特性使得 [`Decimal`](https://docs.python.org/zh-cn/3.15/library/decimal.html#decimal.Decimal) 类能够执行对于二进制浮点数来说不适用的模运算和相等性检测:
 
 ```python
->>> Decimal('1.00') % Decimal('.10')
-Decimal('0.00')
->>> 1.00 % 0.10
-0.09999999999999995
->>> sum([Decimal('0.1')]*10) == Decimal('1.0')
-True
->>> 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 == 1.0
-False
+Decimal('1.00') % Decimal('.10')
+# 输出: Decimal('0.00')
+1.00 % 0.10
+# 输出: 0.09999999999999995
+sum([Decimal('0.1')]*10) == Decimal('1.0')
+# 输出: True
+0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 == 1.0
+# 输出: False
 ```
 
 [`decimal`](https://docs.python.org/zh-cn/3.15/library/decimal.html#module-decimal) 模块提供了运算所需要的足够精度:
 
 ```python
->>> getcontext().prec = 36
->>> Decimal(1) / Decimal(7)
-Decimal('0.142857142857142857142857142857142857')
+getcontext().prec = 36
+Decimal(1) / Decimal(7)
+# 输出: Decimal('0.142857142857142857142857142857142857')
 ```

@@ -1,5 +1,5 @@
 # 运行：python python-lab/06-modules/main.py
-"""阶段0 Python 学习 · 06：6. 模块（官方教程第 6 章配套代码）。
+"""阶段 0 Python 学习 · 06：6. 模块（官方教程第 6 章配套代码）。
 
 配套文档：docs/learning/stages/stage0/06-modules.md
 覆盖：import 的各种形式、__name__、模块搜索路径 sys.path、标准模块、

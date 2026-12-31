@@ -1,9 +1,9 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/01-stream-data/main.py
-"""阶段2 / 01-stream-data：流式发送纯文本与二进制数据。
+"""阶段 2 / 01-stream-data：流式发送纯文本与二进制数据。
 
 在装饰器里声明 response_class=StreamingResponse，函数里用 yield
 一块一块往外送，框架原样转发、不转 JSON。结构化数据别用这个，
-那是阶段1 JSON Lines 流的活；这里适合 LLM 逐字输出、大文件、音视频这类原始流。
+那是阶段 1 JSON Lines 流的活；这里适合 LLM 逐字输出、大文件、音视频这类原始流。
 启动方式：在 ai-lab 目录执行 `uv run fastapi dev stage2/01-stream-data/main.py`
 """
 

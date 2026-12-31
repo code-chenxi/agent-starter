@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/32-advanced-python-types/main.py
-"""阶段2 / 32-advanced-python-types：Union、Optional 与竖线写法。
+"""阶段 2 / 32-advanced-python-types：Union、Optional 与竖线写法。
 
 一句话：三种写法表达的是同一件事——「这个值可以是某类型，也可以是 None」。
 差别只在可读性，以及个别场合（比如把类型当参数传）竖线用不了。

@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/02-path-params/main.py
-"""阶段1 / 02-path-params：路径参数。
+"""阶段 1 / 02-path-params：路径参数。
 
 覆盖文档的几组例子：无类型声明、带 int 类型（自动转换+校验）、
 固定路径与参数路径的先后顺序、重复注册同一路径、Enum 预设值、

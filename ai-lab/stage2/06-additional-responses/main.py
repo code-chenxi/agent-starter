@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/06-additional-responses/main.py
-"""阶段2 / 06-additional-responses：在 OpenAPI 里声明额外响应。
+"""阶段 2 / 06-additional-responses：在 OpenAPI 里声明额外响应。
 
 直接返回 JSONResponse 给出的额外状态码默认不进文档；
 用装饰器的 responses 参数把它们声明出来，文档里才看得到。

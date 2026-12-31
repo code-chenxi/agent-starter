@@ -1,5 +1,5 @@
 # 运行：python weekly-lab/week11/main.py
-"""阶段2 / 第 11 周：Docker 部署。
+"""阶段 2 / 第 11 周：Docker 部署。
 
 对应周记：docs/weekly/WEEK11.md
 要点：镜像只装运行需要的东西，非 root 运行，配置走环境变量；

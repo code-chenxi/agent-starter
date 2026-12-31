@@ -1,5 +1,5 @@
 # 运行：python weekly-lab/week08/main.py
-"""阶段2 / 第 8 周：MCP。
+"""阶段 2 / 第 8 周：MCP。
 
 对应周记：docs/weekly/WEEK8.md
 要点：MCP 用 JSON-RPC 暴露工具清单与调用；客户端先 list_tools

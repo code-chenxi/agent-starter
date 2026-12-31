@@ -15,6 +15,24 @@
 - 能把工具失败收容成记录在案的失败步骤，而不是让服务崩掉；
 - 能输出可查的结构化日志，串起一次运行的每一步。
 
+## 这周学什么
+
+对照路线第 3 周：不用 Agent 框架，手写多步工具调用循环。知识点清单如下，本周的每个概念后面几周都会复用——流式、持久化、审批都是挂在这个循环上的。
+
+| 知识点 | 要弄清的问题 | 在本项目里的落点 |
+|---|---|---|
+| Tool Calling / Function Calling | 模型怎样「要求」调工具，而不是自己执行 | `ModelResponse.tool_calls` 里的 `ToolCall` |
+| 工具名称、描述与参数 Schema | 模型靠什么知道有哪些工具、参数长什么样 | `ToolRegistry.schemas` 与 `ToolSpec.to_schema` |
+| 工具调用请求与执行结果 | 请求与结果怎样配对回填给模型 | assistant 的 `tool_calls` 与 `role="tool"` 消息的 `tool_call_id` |
+| Agent Loop | 一圈做哪几件事，什么时候停 | `app/agent/loop.py` 的 `AgentLoop._stream` |
+| 多轮工具调用 | 上一步结果怎样成为下一步输入 | `multi 23*4 -> plan review` 两步串联 |
+| 最大执行步数 | 模型不收敛时谁来踩刹车 | `max_steps` 与 `AGENT_MAX_STEPS_EXCEEDED` |
+| 工具白名单 | 模型点名的工具为什么不能无条件执行 | `AgentLoop.allowed_tools` 与执行前检查 |
+| 工具异常与超时 | 工具坏了怎样不拖垮整次运行 | 失败步骤收容，错误码记录在案 |
+| 执行日志 | 事后怎样还原每一步发生了什么 | 结构化 JSON 日志与 `request_id` 串联 |
+
+路线实际任务共八步：保留 `calculator` 与 `make_todo`、统一工具注册与查找、工具定义转模型 Schema、解析工具调用请求、执行并回填结果、允许下一轮调用、设最大步数、记录每轮请求与结果。建议测试任务是「计算 23 乘以 4，然后把结果添加到待办事项中」——必须真的经过两次工具调用，而不是模型直接编一句像样的回答。
+
 ## 概念讲解
 
 ### Agent Loop 的一圈在做什么
@@ -51,6 +69,30 @@
 
 结构化 JSON 日志包含 `request_id`、步骤、调用标识、工具、参数键、状态、耗时与停止原因。注意只记参数键、不记参数值：排查问题够用，又不把用户数据写进日志。凭 `request_id` 能把同一次运行的所有日志串起来，逐步还原执行过程。
 
+### 一圈的时序：以 multi 任务走一遍
+
+拿 `multi 23*4 -> plan review` 走一遍 `AgentLoop._stream`（`app/agent/loop.py`），看清消息列表怎样生长：
+
+1. 循环先组装初始消息：一条 `system` 消息加一条 `user` 消息，并从注册表取白名单内的工具 Schema；
+2. 第 1 次调模型，模型返回要求调 `calculator`（参数为表达式 `23*4`），循环先把这条带 `tool_calls` 的 assistant 消息追加进历史，再执行工具；
+3. 执行结果 `92` 以 `role="tool"`、带相同 `tool_call_id` 的消息追加回历史，并记一条完成步骤；
+4. 第 2 次调模型，模型看到 `92` 后要求调 `make_todo`，同样先追加 assistant 消息、再执行、再回填结果；
+5. 第 3 次调模型，模型不再要求调工具、给出最终文本，循环以 `stopped_reason="completed"` 结束。
+
+两个细节决定成败：一是 assistant 消息必须先于 tool 消息入历史，顺序反了模型就对不上上下文；二是每轮都把完整历史发给模型，模型本身无状态，「记忆」全靠这份消息列表。`MockModelClient` 的 `_multi_step` 与 `_tool_result_map` 就是按这份历史决定下一步的，读它能反推出循环的契约。
+
+### 步数上限数的是模型调用，不是工具个数
+
+`AgentLoop.__init__` 接收 `max_steps`（默认 6，允许 1–20），`_stream` 的循环条件是 `while model_calls < self.max_steps`。注意计数单位是模型调用次数：一轮里模型可以同时要求调多个工具，那只算一步；最终给出回答的那次调用也占一步。所以上限太小时，多步任务可能在「工具都执行完了、只差最终回答」时被截断，返回 `stopped_reason="max_steps"`，服务层 `AgentService.error_for` 再把它映射成 `AGENT_MAX_STEPS_EXCEEDED`。调上限时要把「最终回答那一轮」算进去，而不是只数工具步数。
+
+### 执行前审资格，执行后记结果
+
+单个工具调用的执行收在 `app/agent/runtime.py` 的 `execute_tool_call`：先查工具是否已注册（否则 `TOOL_NOT_FOUND`）、是否在白名单内（否则 `TOOL_NOT_ALLOWED`），都通过才调用 `registry.execute_async` 真正执行；参数不合法、执行抛错、超时分别记成 `TOOL_ARGUMENTS_INVALID`、`TOOL_EXECUTION_FAILED`、`TOOL_TIMEOUT`。无论成败都产出一条 `ToolExecutionStep` 和一条回填给模型的 tool 消息——失败也回填，是为了让模型知道这一步没成、可以换个办法，而不是让循环直接死掉。原始异常文本不进步骤记录，只留错误码与安全文案，避免把内部细节泄露给调用方。
+
+### 契约的不变式：坏数据构造不出来
+
+`app/agent/models.py` 的 `ToolExecutionStep.validate_status_fields` 规定：完成步骤必须有 `result` 且不能带 `error_code`，非完成步骤必须带 `error_code`。`AgentRunResult.validate_completion` 规定：`stopped_reason="completed"` 时必须有非空 `content`。这些不变式把「状态说失败却没有原因」「说完成却没有回答」这类半成品挡在构造期，后续持久化、流式、评估拿到的运行记录因此永远自洽。`AgentService.to_response` 再把运行结果翻译成公开响应，保留旧的 `tool`、`args`、`result` 字段并增补 `steps`、`model_calls`、累计 `usage`，兼容与信息量兼得。
+
 ## 动手练习
 
 先跑配套示例，看最小循环的骨架：
@@ -69,6 +111,15 @@ python weekly-lab/week03/main.py
 - 收容工具失败、执行步数上限、输出结构化执行日志；
 - 完成本周验证与文档，日志用 pytest 的 `caplog` 在 `tests/test_agent_loop.py` 中检查。
 
+分步练习（weekly-lab 与项目任务一一对应）：
+
+1. **先跑最小示例**：`python weekly-lab/week03/main.py`。读 `run_agent(decide, tools, max_steps)`：`decide(history)` 返回调工具或最终回答两种动作，历史列表就是最小版消息历史。再让 `decide` 连续调两次 `add` 才回答，观察历史累积与最终结果。
+2. **在示例里复现三种停机**：未知工具、无限调工具被步数上限拦住、正常完成，分别对应项目里的拒绝、超限、完成三种结局，写下三者在项目中的错误码或停止原因。
+3. **跑通两步任务并数步数**：启动服务发 `multi 23*4 -> plan review`，核对返回的 `steps` 是两条、`model_calls` 是三——想清楚为什么工具两步、模型三调。
+4. **缩小白名单做实验**：在测试或脚本里用只含 `calculator` 的 `allowed_tools` 构造 `AgentLoop`（配合 `MockModelClient` 与默认注册表），发 multi 任务，观察第二步 `make_todo` 被拒绝时步骤记录与最终响应的样子；对照 `tests/test_agent_loop.py` 的 `test_whitelist_rejects_tools_without_executing_them`。
+5. **压步数上限**：把 `max_steps` 设为 1 再发 multi 任务，确认返回 `AGENT_MAX_STEPS_EXCEEDED` 且已完成步骤仍在记录里；对照 `test_loop_stops_at_maximum_model_steps` 与 `tests/test_app.py` 的 `test_agent_step_limit_returns_stable_error`。
+6. **读日志还原一次运行**：跑 `test_loop_writes_structured_tool_and_run_logs`，看 `caplog` 里怎样按 `request_id` 串起工具与运行日志，并确认日志只记参数键、不记参数值。
+
 ## 常见坑
 
 - 循环不设步数上限：模型反复调工具时无限转，时间和 token 一起烧掉；
@@ -77,6 +128,13 @@ python weekly-lab/week03/main.py
 - 工具异常直接穿透成 500：应收容为失败步骤，并避免泄露原始异常文本；
 - 日志记录参数值：容易把用户数据写进日志，只记参数键即可；
 - 改响应时删掉旧字段：`tool`、`args`、`result` 要保留兼容，新字段只做增补。
+
+- 把步数上限理解成工具个数：上限数的是模型调用，最终回答也占一轮，设太小会在临门一脚时截断；
+- 先追加 tool 消息、后追加 assistant 消息：历史顺序错了，模型对不上哪次调用的结果；
+- 一轮多工具调用共用一个 `tool_call_id`：标识必须逐调用唯一，`ModelResponse.require_output` 会拒绝重复标识；
+- 工具失败就抛异常出循环：应收容为失败步骤并回填模型，让它有机会改道，而不是整次运行崩掉；
+- 白名单只过滤 Schema、不查执行：模型仍可能点名未暴露的工具，执行前必须再查 `allowed_tools`；
+- 忘记累计 usage：每轮 `response.usage` 要用 `add_usage` 累加，否则成本与用量统计只剩最后一轮。
 
 ## 本周任务
 
@@ -99,6 +157,19 @@ python weekly-lab/week03/main.py
 - [x] 到达 `max_agent_steps` 时停机，并返回 `AGENT_MAX_STEPS_EXCEEDED`。
 - [x] 工具异常与非法参数变成记录在案的失败步骤，而不是让服务崩掉或泄露原始异常文本。
 - [x] 结构化 JSON 日志包含 `request_id`、步骤、调用标识、工具、参数键、状态、耗时与停止原因。
+
+## 验收标准
+
+| 路线验收项 | 判定标准 | 证据 |
+|---|---|---|
+| 连续调用 2–3 个工具 | multi 任务真实经过 `calculator` 到 `make_todo` 两步，结果 `92` 被传进待办 | `test_loop_runs_sequential_tools_and_correlates_results` + 手工请求 |
+| 调用与结果正确关联 | 每条 tool 消息的 `tool_call_id` 与对应调用一致 | `test_loop_passes_tool_results_back_under_matching_call_id` |
+| 未授权工具不执行 | 未知或白名单外工具在执行前被拒绝，处理器未被调用 | `test_whitelist_rejects_tools_without_executing_them`、`test_unknown_tool_is_recorded_without_crashing` |
+| 达到最大步数停止 | 超限停机并返回 `AGENT_MAX_STEPS_EXCEEDED`，不无限转 | `test_loop_stops_at_maximum_model_steps` |
+| 工具失败不崩服务 | 异常与坏参数变成失败步骤，原始异常文本不外泄 | 失败收容相关用例 |
+| 有可检查的执行日志 | 日志含 `request_id`、步骤、工具、状态、耗时、停止原因 | `test_loop_writes_structured_tool_and_run_logs`（`caplog`） |
+
+验收时全量 70 passed、全程离线。复核重点是「真的调了两次工具」：看 `steps` 明细与 `model_calls` 计数，而不是只看最终回答像不像——模型编一句像样的回答蒙混过关，正是这周要防的事。
 
 ## 运行与验证
 

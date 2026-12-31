@@ -1,5 +1,5 @@
 # 运行：python misc-lab/01-type-annotations/main.py
-"""阶段3 杂项 · 07：类型注解（清单 0.2；书中未覆盖，为 FastAPI/Pydantic 打底）。
+"""阶段 3 杂项 · 07：类型注解（清单 0.2；书中未覆盖，为 FastAPI/Pydantic 打底）。
 
 配套文档：docs/learning/stages/misc/01-type-annotations.md
 """

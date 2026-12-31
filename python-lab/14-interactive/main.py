@@ -1,5 +1,5 @@
 # 运行：python python-lab/14-interactive/main.py
-"""阶段0 Python 学习 · 14：交互式编辑和编辑历史（官方教程第 14 章）。
+"""阶段 0 Python 学习 · 14：交互式编辑和编辑历史（官方教程第 14 章）。
 
 配套文档：docs/learning/stages/stage0/14-interactive.md
 在脚本里演示交互式解释器背后的补全机制：rlcompleter 按 Tab 时查找

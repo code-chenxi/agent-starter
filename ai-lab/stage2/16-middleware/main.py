@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/16-middleware/main.py
-"""阶段2 / 16-middleware：中间件进阶。
+"""阶段 2 / 16-middleware：中间件进阶。
 
 FastAPI 基于 Starlette、遵循 ASGI，所以任意 ASGI 中间件都能挂：
 用 app.add_middleware(中间件类, 配置...) 添加，第一参数是类本身，
