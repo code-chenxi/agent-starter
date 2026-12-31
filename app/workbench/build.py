@@ -541,6 +541,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
         <a href="./mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="./docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
         <a href="./code/" data-i18n="navCode">代码运行区</a>
+        <a href="./search/#board" data-i18n="navBoard">项目看板</a>
         <a href="./search/" data-i18n="navSearch">索引</a>
         <button id="lang-toggle" class="theme-toggle" type="button" aria-label="切换语言">EN</button>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>
@@ -657,6 +658,7 @@ def build_search_html(data: WorkbenchData) -> str:
         <a href="../mindmap/" data-i18n="navMindmap">思维导图</a>
         <a href="../docs/learning/README.html" data-i18n="navNotes">学习笔记</a>
         <a href="../code/" data-i18n="navCode">代码运行区</a>
+        <a href="./#board" data-i18n="navBoard">项目看板</a>
         <a href="./" data-i18n="navSearch" aria-current="page">索引</a>
         <button id="lang-toggle" class="theme-toggle" type="button" aria-label="切换语言">EN</button>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">深色</button>

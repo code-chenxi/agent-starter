@@ -3821,6 +3821,7 @@ def _page_html(
     <a href="{up}mindmap/" data-i18n="mindmap">思维导图</a>
     <a href="{up}docs/learning/README.html" data-i18n="notes"{notes_current}>学习笔记</a>
     <a href="{up}code/" data-i18n="code">代码运行区</a>
+    <a href="{up}search/#board" data-i18n="board">项目看板</a>
     <a href="{up}search/" data-i18n="search">索引</a>
     <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
     <button id="theme-toggle" class="theme-toggle" type="button">深色</button>
