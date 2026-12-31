@@ -92,7 +92,8 @@ def code_files(
             if not stage_dir.is_dir():
                 continue
             for section in sorted(
-                d for d in stage_dir.iterdir() if d.is_dir()
+                (d for d in stage_dir.iterdir() if d.is_dir()),
+                key=lambda d: (d.name != "00-python-types", d.name),
             ):
                 main = section / "main.py"
                 if not main.is_file():

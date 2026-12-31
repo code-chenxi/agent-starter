@@ -1647,7 +1647,7 @@ _CHROME_STRINGS = {
         "exportCheck": "导出勾选变更", "exportCopied": "已复制变更文本",
         "exportNone": "与仓库清单一致，没有本地变更。",
         "routesTitle": "已注册路由：", "code": "代码运行区", "search": "索引",
-        "codeTitle": "代码运行区", "codeDesc": "全部 136 个示例文件（阶段 1、2 用 ai-lab 代码），站内看源码、复制、直接运行。",
+        "codeTitle": "代码运行区", "codeDesc": "全部 137 个示例文件（阶段 1、2 用 ai-lab 代码），站内看源码、复制、直接运行。",
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
         "backCode": "返回代码运行区", "codeList": "文件列表", "learningDoc": "学习文档",
         "runAll": "运行全部", "codeCells": "{a} 个 cell",
@@ -1678,7 +1678,7 @@ _CHROME_STRINGS = {
         "exportCopied": "Change text copied",
         "exportNone": "Matches the repository checklist; no local changes.",
         "routesTitle": "Registered routes:", "code": "Code playground", "search": "Index",
-        "codeTitle": "Code playground", "codeDesc": "All 136 example files (Stages 1-2 from ai-lab): read, copy and run in-site.",
+        "codeTitle": "Code playground", "codeDesc": "All 137 example files (Stages 1-2 from ai-lab): read, copy and run in-site.",
         "codeFiles": "{a} files", "codeLines": "{a} lines",
         "backCode": "Back to code playground", "codeList": "Files", "learningDoc": "Learning doc",
         "runAll": "Run all", "codeCells": "{a} cells",
@@ -3612,6 +3612,11 @@ def _build_nav_tree(
             children = [] if stage in (0, 4) else [
                 leaf(base + "README.md", "学习计划")
             ]
+            if stage == "howto":
+                # 通用页作子项出现；组标题不再链接同一页，避免重复。
+                children.append(
+                    leaf(base + "00-index.md", "通用 - 如何操作 - 诀窍")
+                )
 
             children += [
                 node
@@ -3624,11 +3629,15 @@ def _build_nav_tree(
                 if node
             ]
             if stage == 1:
-                async_node = leaf(base + "00-async.md", "并发 async / await")
-                if async_node:
-                    async_node.title_style = True
-                    target.append(async_node)
-            if overview_path is not None:
+                for fname, label in (
+                    ("00-python-types.md", "Python 类型提示简介"),
+                    ("00-async.md", "并发 async / await"),
+                ):
+                    node = leaf(base + fname, label)
+                    if node:
+                        node.title_style = True
+                        target.append(node)
+            if overview_path is not None and stage != "howto":
                 included.add(overview_rel)
                 target.append(_NavNode(
                     name,

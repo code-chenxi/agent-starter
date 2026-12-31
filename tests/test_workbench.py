@@ -87,7 +87,7 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
     stage_headings = [
         line for line in checklist.splitlines() if line.startswith("## 阶段")
     ]
-    assert len(stage_headings) == 5
+    assert stage_headings == ["## 阶段0 Python 学习", "## 阶段1 FastAPI 学习"]
     assert all("（" not in line for line in stage_headings)
     # Code font is self-hosted JetBrains Mono (no Google Fonts dependency),
     # unified at 13.5px/1.7 across doc and code-area blocks.
@@ -823,7 +823,8 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     ]
     assert len(stage1.children) == 51
     # 并发 async / await stands alone above the tutorial group.
-    assert fastapi.children[0].label == "并发 async / await"
+    assert fastapi.children[0].label == "Python 类型提示简介"
+    assert fastapi.children[1].label == "并发 async / await"
     assert all(not c.children for c in stage1.children)
     assert stage1.children[1].page.endswith("01-first-steps.html")
     assert stage1.children[-1].page.endswith("50-debugging.html")
@@ -1201,10 +1202,10 @@ def test_search_keys_reading_time_and_checklist_sync() -> None:
         assert dates["docs/learning/tools/01-uv-install.md"] == "2026-12-25"
         assert all(len(v) == 10 for v in dates.values())
     assert "data-i18n-tpl" in _DOC_JS
-    # Checklist sync: 131 stable unique keys, localStorage only.
+    # Checklist sync: 132 stable unique keys, localStorage only.
     items = _checklist_items()
-    assert len(items) == 131
-    assert len({item["key"] for item in items}) == 131
+    assert len(items) == 132
+    assert len({item["key"] for item in items}) == 132
     assert items[3]["key"] == "0:0.4"
     assert "workbench-checklist" in app_js
     assert "workbench-checklist" in _DOC_JS
@@ -1235,11 +1236,11 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
 
     root = Path(__file__).resolve().parents[1]
     files = example_files()
-    assert len(files) == 136
+    assert len(files) == 137
     assert [
         sum(1 for s, _ in files if s == stage)
         for stage in (0, 1, 2, 3, "howto", 4)
-    ] == [20, 52, 39, 9, 8, 8]
+    ] == [20, 53, 39, 9, 8, 8]
     # Stages 1/2 must be the ai-lab version, not examples/; the
     # other stages stay on examples/. Slugs keep the historical
     # page URLs (code/stage1/01_first_steps.html).
@@ -1268,15 +1269,15 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     )
     assert stage1_first.doc_slug == "01-first-steps"
     out = tmp_path / "code"
-    assert build_code_site(out_root=out) == 136
+    assert build_code_site(out_root=out) == 137
     pages = sorted(out.rglob("*.html"))
-    assert len(pages) == 137  # index + one page per file
+    assert len(pages) == 138  # index + one page per file
     index_page = (out / "index.html").read_text(encoding="utf-8")
     # Single-page layout: stage-grouped file list + highlighted panes,
     # no card grid.
     assert 'class="code-card"' not in index_page
-    assert index_page.count('class="code-file"') == 136
-    assert index_page.count('class="code-pane-file"') == 136
+    assert index_page.count('class="code-file"') == 137
+    assert index_page.count('class="code-pane-file"') == 137
     # Notebook cells: every file split into In[n] code cells with a
     # separate Out[n] output cell; run buttons = code cells.
     from app.workbench.code_render import split_cells
@@ -1289,12 +1290,12 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
         for cell in cells:
             if cell.kind == "code":
                 compile(cell.source, str(path), "exec")
-    assert code_cells > 136 and md_cells > 0
+    assert code_cells > 137 and md_cells > 0
     assert index_page.count('class="code-run"') == code_cells
     assert index_page.count('class="nb-row nb-out"') == code_cells
     assert index_page.count('class="nb-in-label"') == code_cells
     assert index_page.count('class="nb-out-label"') == code_cells
-    assert index_page.count('class="nb-run-all"') == 136
+    assert index_page.count('class="nb-run-all"') == 137
     assert index_page.count('class="nb-cell nb-md"') == md_cells
     assert "tok-" in index_page  # highlighted in the pane
     assert ".nb-out .code-output" in _DOC_CSS  # distinct output cell
@@ -1365,18 +1366,18 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     kinds = {}
     for entry in entries:
         kinds[entry["k"]] = kinds.get(entry["k"], 0) + 1
-    assert kinds["代码"] == 136
+    assert kinds["代码"] == 137
     code_entries = [e for e in entries if e["k"] == "代码"]
     ai_lab_entries = [
         e for e in code_entries if e["p"].startswith("ai-lab/")
     ]
-    assert len(ai_lab_entries) == 52 + 39
+    assert len(ai_lab_entries) == 53 + 39
     assert any(
         e["p"] == "ai-lab/stage1/01-first-steps/main.py"
         and e["u"].endswith("code/stage1/01_first_steps.html")
         for e in ai_lab_entries
     )
-    assert kinds["清单项"] == 131
+    assert kinds["清单项"] == 132
     assert kinds["子知识点"] >= 686
     assert all("github.com" not in entry["u"] for entry in entries)
     assert all(entry["u"].startswith("./") for entry in entries)
@@ -1599,7 +1600,7 @@ def test_search_page_filters_board_tab_and_nav() -> None:
     index = _search_index(
         load_workbench_data(root / "docs/workbench/progress.json")
     )
-    assert sum(1 for e in index if e.get("s")) == 26
+    assert sum(1 for e in index if e.get("s")) == 27
     # Dropdown footer jumps to the search page with the keyword.
     search_js = (root / "docs/workbench/search.js").read_text(
         encoding="utf-8"
@@ -1979,7 +1980,7 @@ def test_rendered_docs_have_no_markdown_residue() -> None:
         for p in Path("docs").rglob("*.md")
         if "workbench" not in p.parts
     )
-    assert len(docs) == 194
+    assert len(docs) == 195
     leaks = []
     for path in docs:
         body = _Renderer(path).render(path.read_text(encoding="utf-8"))

@@ -1,6 +1,6 @@
 # 服务器与 Worker
 
-清单：[阶段3 07-server-workers](../../fastapi-prerequisites.md#阶段-3部署)
+清单：[阶段3 07-server-workers](../../fastapi-prerequisites.md#部署)
 
 官方链接：https://fastapi.tiangolo.com/zh/deployment/server-workers/（MIT 许可）
 

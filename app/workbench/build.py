@@ -89,12 +89,28 @@ _GROUPS: list[tuple[int | str, str, str]] = [
 
 
 def _group_key(heading: str) -> int | str | None:
-    """Checklist ``## `` heading -> group key, or None if not a group."""
-    m = re.match(r"## 阶段\s*(\d)", heading)
-    if m:
-        return int(m.group(1))
-    if heading.startswith("## 如何操作"):
+    """Checklist heading -> group key, or None if not a group.
+
+    Structure: ## 阶段0 Python 学习 / ## 阶段1 FastAPI 学习 with
+    ### subsections （教程-用户指南=1, 高级用户指南=2, 部署=3,
+    如何操作-诀窍=howto) / ## 配套知识 (=4).  Keys unchanged so
+    saved checklist ticks (``stage:token``) keep working.
+    """
+    text = heading.lstrip("#").strip()
+    if text.startswith("阶段0"):
+        return 0
+    if text.startswith("阶段1") or text.startswith("Python 类型提示"):
+        return 1
+    if text.startswith("教程-用户指南"):
+        return 1
+    if text.startswith("高级用户指南"):
+        return 2
+    if text.startswith("部署"):
+        return 3
+    if text.startswith("如何操作"):
         return "howto"
+    if text.startswith("配套知识"):
+        return 4
     return None
 
 
@@ -110,7 +126,7 @@ def _learning_progress() -> list[tuple[int, int]]:
         return [(0, 0)] * len(_GROUPS)
     current: int | str | None = None
     for line in lines:
-        if line.startswith("## "):
+        if line.startswith("#"):
             current = _group_key(line)
         elif current in counts and line.startswith("- ["):
             counts[current][1] += 1
@@ -146,7 +162,7 @@ def _checklist_items() -> list[dict[str, object]]:
     except OSError:
         return items
     for line in lines:
-        if line.startswith("## "):
+        if line.startswith("#"):
             stage = _group_key(line)
         elif stage is not None and line.startswith("- ["):
             text = line[6:].strip()
