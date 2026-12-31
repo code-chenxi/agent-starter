@@ -608,9 +608,18 @@ def build_workbench_html(data: WorkbenchData) -> str:
 
       <section class="learn-grid" aria-label="Today and stages">
         <div class="today-card">
-          <h2 data-i18n="today">今日任务</h2>
+          <div class="today-head"><h2 data-i18n="today">今日任务</h2>
+          <button type="button" class="today-edit" id="today-edit">设置</button></div>
           <p class="today-sub" data-i18n="todaySub">阶段 0 三块先行，学完进阶段 1</p>
-          <ul class="today-list">{today}</ul>
+          <ul class="today-list" id="today-list">{today}</ul>
+          <div class="today-editor" id="today-editor" hidden>
+            <textarea id="today-input" rows="4" placeholder="一行一个任务，例如：&#10;学完装饰器原理&#10;跑通 async 示例"></textarea>
+            <div class="today-editor-actions">
+              <button type="button" id="today-save">保存</button>
+              <button type="button" id="today-reset">恢复默认</button>
+              <button type="button" id="today-cancel">取消</button>
+            </div>
+          </div>
           <span class="prereq-list">{prereq_rows}</span>
           <span class="entry-next"><span data-i18n="prereqProgress">前置进度</span>
             <span class="entry-next-count" data-prereq-count>{prereq_done}/3</span></span>
