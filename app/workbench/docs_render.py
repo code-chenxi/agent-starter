@@ -2392,6 +2392,12 @@ transition:transform .2s}
 article details.fold-list[open] summary::after{transform:rotate(225deg)}
 article details.fold-list ul{margin:0}
 article details.fold-list .fold-count{color:var(--muted);font-size:12px;font-weight:500}
+article details.index-group{margin:0 0 18px;border:none;background:none;box-shadow:none;padding:0}
+article details.index-group>summary{font-size:22px;font-weight:700;
+padding:6px 0 12px;border-bottom:1px solid var(--border);margin-bottom:14px}
+article details.index-group>summary .fold-count{font-size:13px}
+@media (max-width:640px){article details.index-group>summary{
+font-size:19px;flex-wrap:wrap}}
 details.annot-fold{margin:0 0 16px;text-align:left}
 .annot-legend{display:grid;gap:8px}
 .task-done{color:var(--muted);list-style:none;margin-left:-22px}
@@ -3985,10 +3991,19 @@ def _learning_index_html(
     for node in ordered:
         if node.label in ("学习索引", "Learning index"):
             continue
+        before = len(seen)
         inner = panel(node)
         if inner:
+            # Stage/group title is itself a fold panel wrapping its
+            # entries; only the first group starts expanded.
+            count = len(seen) - before
+            open_attr = " open" if not blocks else ""
+            unit = "items" if lang == "en" else "项"
             blocks.append(
-                f"<h2>{html.escape(_plain_marker(node.label))}</h2>{inner}"
+                f'<details class="fold-list index-group"{open_attr}>'
+                f"<summary>{html.escape(_plain_marker(node.label))}"
+                f' <span class="fold-count">{count} {unit}</span>'
+                f"</summary>{inner}</details>"
             )
     return "".join(blocks)
 
