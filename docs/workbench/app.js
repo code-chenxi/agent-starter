@@ -23,7 +23,7 @@
       showing:"显示 {a} / {b} 周",searchNone:"没有找到，换个关键词试试",
       searchCount:"索引 {a} 条 · 显示前 {b} 条",dark:"深色",light:"浅色",continueReading:"继续上次",continueMeta:"读到 {a}%",
       kinds:{"主题":"主题","清单项":"清单项","子知识点":"子知识点","文档":"文档"}},
-    en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navBoard:"项目看板",navCode:"Code playground",navSearch:"Index",boardEyebrow:"项目看板 · 已完成",navArch:"Architecture",navRepo:"Repository",
+    en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navBoard:"12-week board",navCode:"Code playground",navSearch:"Index",boardEyebrow:"项目看板 · 已完成",navArch:"Architecture",navRepo:"Repository",
       searchPh:"Search checklist, topics, docs… ( / )",title:"Learning Workbench",
       
       continueLearning:"Continue learning",prereqProgress:"Prerequisites",openMindmap:"Open the mindmap",githubRepo:"GitHub repository",

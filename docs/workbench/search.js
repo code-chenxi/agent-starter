@@ -157,7 +157,12 @@
   input.addEventListener("input", render);
   input.addEventListener("focus", render);
   const initialQuery = new URLSearchParams(location.search).get("q");
-  if (initialQuery) { input.value = initialQuery; render(); }
+  // On the index page (#q present) the page's own search box carries
+  // the query; keep the header search empty instead of reopening
+  // the dropdown over the results.
+  if (initialQuery && !document.querySelector("#q")) {
+    input.value = initialQuery; render();
+  }
   document.addEventListener("click", (event) => {
     if (!event.target.closest(".header-search")) box.hidden = true;
   });
