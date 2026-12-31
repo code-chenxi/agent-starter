@@ -2,7 +2,7 @@
 
 假设完全不懂 FastAPI，从头列全。查证以官方网页 https://fastapi.tiangolo.com 为准；仓库内 `reference/fastapi-official-guides/` 只是离线备份，不作依据。标记：⭐ 必学 / ✅ 已学过 / 其余按需。
 
-## 阶段 0：前置基础
+## 阶段0 Python 学习
 
 - [ ] 0.1 Python 基础语法与函数
 - [ ] 0.2 Python 类型注解（str | None、list、dict、泛型）
@@ -20,9 +20,15 @@
 - [ ] 0.14 Pydantic 基础：BaseModel 与校验
 - [ ] 0.15 命令行与 Git 基础
 
-## 阶段 1：教程-用户指南
+## 阶段1 FastAPI 学习
 
+### Python 类型提示简介与并发
+
+
+- [ ] 00-python-types Python 类型提示简介 ⭐（https://fastapi.tiangolo.com/python-types/）
 - [ ] 00-async 并发 async / await ⭐（https://fastapi.tiangolo.com/async/）
+### 教程-用户指南
+
 - [ ] 00-tutorial 教程-用户指南（https://fastapi.tiangolo.com/tutorial/tutorial/）
 - [ ] 01-first-steps 第一步：创建应用与第一个接口 ⭐ ✅（https://fastapi.tiangolo.com/tutorial/first-steps/）
 - [ ] 02-path-params 路径参数 ⭐ ✅（https://fastapi.tiangolo.com/tutorial/path-params/）
@@ -75,7 +81,7 @@
 - [ ] 49-testing 测试 TestClient ⭐ ✅（https://fastapi.tiangolo.com/tutorial/testing/）
 - [ ] 50-debugging 调试（https://fastapi.tiangolo.com/tutorial/debugging/）
 
-## 阶段 2：高级用户指南
+### 高级用户指南
 
 - [ ] 00-advanced 进阶总览（https://fastapi.tiangolo.com/advanced/advanced/）
 - [ ] 01-stream-data 流式数据 ⭐（https://fastapi.tiangolo.com/advanced/stream-data/）
@@ -117,7 +123,7 @@
 - [ ] 37-editor-support 编辑器支持（https://fastapi.tiangolo.com/advanced/editor-support/）
 - [ ] 38-ai-development 使用 AI 开发（https://fastapi.tiangolo.com/advanced/ai-development/）
 
-## 阶段 3：部署
+### 部署
 
 - [ ] 00-index 部署总览（https://fastapi.tiangolo.com/deployment/index/）
 - [ ] 01-versions 版本管理（https://fastapi.tiangolo.com/deployment/versions/）
@@ -129,9 +135,9 @@
 - [ ] 07-server-workers 服务器与 Worker（https://fastapi.tiangolo.com/deployment/server-workers/）
 - [ ] 08-docker Docker 部署（https://fastapi.tiangolo.com/deployment/docker/）
 
-## 如何操作 - 诀窍
+### 如何操作 - 诀窍
 
-- [ ] 00-index 通用总览（https://fastapi.tiangolo.com/how-to/general/）
+- [ ] 00-index 通用 - 如何操作 - 诀窍（https://fastapi.tiangolo.com/how-to/general/）
 - [ ] 01-pydantic-v2-migration 从 Pydantic v1 迁移到 Pydantic v2（https://fastapi.tiangolo.com/how-to/migrate-from-pydantic-v1-to-pydantic-v2/）
 - [ ] 02-graphql GraphQL（https://fastapi.tiangolo.com/how-to/graphql/）
 - [ ] 03-custom-request-and-route 自定义 Request 和 APIRoute 类（https://fastapi.tiangolo.com/how-to/custom-request-and-route/）
@@ -140,7 +146,7 @@
 - [ ] 06-separate-openapi-schemas 输入输出分别生成 Schema（https://fastapi.tiangolo.com/how-to/separate-openapi-schemas/）
 - [ ] 07-custom-docs-ui-assets 自托管自定义文档 UI 静态资源（https://fastapi.tiangolo.com/how-to/custom-docs-ui-assets/）
 
-## 阶段 4：配套知识
+## 配套知识
 
 - [ ] pytest：发现、断言、fixture、monkeypatch、异步测试
 - [ ] httpx：同步/异步客户端、超时、连接池

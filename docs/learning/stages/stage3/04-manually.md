@@ -1,6 +1,6 @@
 # 手动部署
 
-清单：[阶段3 04-manually](../../fastapi-prerequisites.md#阶段-3部署)
+清单：[阶段3 04-manually](../../fastapi-prerequisites.md#部署)
 
 官方链接：https://fastapi.tiangolo.com/zh/deployment/manually/（MIT 许可）
 

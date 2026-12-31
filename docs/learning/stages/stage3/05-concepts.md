@@ -1,6 +1,6 @@
 # 部署概念
 
-清单：[阶段3 05-concepts](../../fastapi-prerequisites.md#阶段-3部署)
+清单：[阶段3 05-concepts](../../fastapi-prerequisites.md#部署)
 
 官方链接：https://fastapi.tiangolo.com/zh/deployment/concepts/（MIT 许可）
 

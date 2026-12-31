@@ -1,6 +1,6 @@
 # HTTPS
 
-清单：[阶段3 03-https](../../fastapi-prerequisites.md#阶段-3部署)
+清单：[阶段3 03-https](../../fastapi-prerequisites.md#部署)
 
 官方链接：https://fastapi.tiangolo.com/zh/deployment/https/（MIT 许可）
 
