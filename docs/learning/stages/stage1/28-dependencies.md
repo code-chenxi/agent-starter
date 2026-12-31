@@ -1,6 +1,6 @@
 # 依赖注入入门⭐
 
-清单：[教程-用户指南 28-dependencies](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 28-dependencies](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/dependencies/（MIT 许可）
 

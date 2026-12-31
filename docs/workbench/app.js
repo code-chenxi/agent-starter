@@ -5,7 +5,7 @@
 
   // --- Language (default Chinese, remembered) ---
   const STRINGS = {
-    zh: {badge:"工作台",navMindmap:"思维导图",navNotes:"学习笔记",navBoard:"项目看板",navCode:"代码运行区",navSearch:"索引",boardEyebrow:"项目看板 · 已完成",navArch:"架构",navRepo:"仓库",
+    zh: {badge:"工作台",navMindmap:"思维导图",navNotes:"学习索引",navBoard:"项目看板",navCode:"代码运行区",navSearch:"索引",boardEyebrow:"项目看板 · 已完成",navArch:"架构",navRepo:"仓库",
       searchPh:"搜清单、知识点、文档…（ / ）",title:"学习工作台",
       continueLearning:"继续学习",prereqProgress:"今日进度",openMindmap:"打开思维导图",githubRepo:"GitHub 仓库",
       statTasks:"任务进度",tasksDone:"{a}/{b} 个任务完成",statWeeks:"周里程碑",weeksDone:"周已完成",statTests:"测试",
@@ -16,14 +16,14 @@
       todayDecName:"装饰器原理",todayDecDesc:"配套知识 02 · @app.get 的本质",
       todayPydName:"Pydantic 基础",todayPydDesc:"配套知识 07 · BaseModel 声明即校验",
       todayAsyncName:"async/await",todayAsyncDesc:"配套知识 04 · 协程与事件循环",
-      entryMindmapDesc:"全清单 155 项，点开每项看子知识点",entryChecklist:"FastAPI 学习清单",
-      entryChecklistDesc:"唯一进度记录，学完一项勾一项",entryCurrent:"当前学习",entryCurrentDesc:"从阶段 1 开始，先补三块前置",entryNext:"下一步",statItems:"清单项",statSub:"子知识点",statMust:"必学",prereqDec:"装饰器 · 配套 02",prereqPyd:"Pydantic · 配套 07",prereqAsync:"async/await · 配套 04",prereqDone:"已勾选",prereqTodo:"待学习",entryStage1:"教程-用户指南",entryCurrentNote:"每块看学习文档、跑配套示例、做章末自检；三块勾完再进阶段 1。",
+      entryMindmapDesc:"全清单 161 项，点开每项看子知识点",entryChecklist:"学习索引",
+      entryChecklistDesc:"点开条目预览内容，勾选在工作台",entryCurrent:"当前学习",entryCurrentDesc:"从阶段 1 开始，先补三块前置",entryNext:"下一步",statItems:"清单项",statSub:"子知识点",statMust:"必学",prereqDec:"装饰器 · 配套 02",prereqPyd:"Pydantic · 配套 07",prereqAsync:"async/await · 配套 04",prereqDone:"已勾选",prereqTodo:"待学习",entryStage1:"教程-用户指南",entryCurrentNote:"每块看学习文档、跑配套示例、做章末自检；三块勾完再进阶段 1。",
       weeksBoard:"项目看板",status:"状态",allWeeks:"全部周",completed:"已完成",
       inProgress:"进行中",pending:"待开始",noMatch:"没有符合筛选的周。",
       showing:"显示 {a} / {b} 周",searchNone:"没有找到，换个关键词试试",
       searchCount:"索引 {a} 条 · 显示前 {b} 条",dark:"深色",light:"浅色",continueReading:"继续上次",continueMeta:"读到 {a}%",
       kinds:{"主题":"主题","清单项":"清单项","子知识点":"子知识点","文档":"文档"}},
-    en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Notes",navBoard:"12-week board",navCode:"Code playground",navSearch:"Index",boardEyebrow:"项目看板 · 已完成",navArch:"Architecture",navRepo:"Repository",
+    en: {badge:"Workbench",navMindmap:"Mindmap",navNotes:"Learning index",navBoard:"12-week board",navCode:"Code playground",navSearch:"Index",boardEyebrow:"项目看板 · 已完成",navArch:"Architecture",navRepo:"Repository",
       searchPh:"Search checklist, topics, docs… ( / )",title:"Learning Workbench",
       
       continueLearning:"Continue learning",prereqProgress:"Today",openMindmap:"Open the mindmap",githubRepo:"GitHub repository",
@@ -35,8 +35,8 @@
       todayDecName:"Decorators",todayDecDesc:"Companion topics 02 · what @app.get really does",
       todayPydName:"Pydantic basics",todayPydDesc:"Companion topics 07 · declare fields, get validation",
       todayAsyncName:"async/await",todayAsyncDesc:"Companion topics 04 · coroutines and the event loop",
-      entryMindmapDesc:"Full 155-item checklist, expand any item for sub-topics",entryChecklist:"FastAPI checklist",
-      entryChecklistDesc:"The single progress record — check items off as you learn",entryCurrent:"Current learning",entryCurrentDesc:"Start at Stage 1 after three prerequisites",entryNext:"Next",statItems:"items",statSub:"sub-topics",statMust:"Required",prereqDec:"Decorators · Appendix 02",prereqPyd:"Pydantic · Appendix 07",prereqAsync:"async/await · Appendix 04",prereqDone:"Checked",prereqTodo:"To learn",entryStage1:"Stage 1 · Tutorial",entryCurrentNote:"For each block: read the learning doc, run its example, and do the end-of-chapter check; then start Stage 1.",
+      entryMindmapDesc:"Full 161-item checklist, expand any item for sub-topics",entryChecklist:"Learning index",
+      entryChecklistDesc:"Expand entries to preview, tick off on the workbench",entryCurrent:"Current learning",entryCurrentDesc:"Start at Stage 1 after three prerequisites",entryNext:"Next",statItems:"items",statSub:"sub-topics",statMust:"Required",prereqDec:"Decorators · Appendix 02",prereqPyd:"Pydantic · Appendix 07",prereqAsync:"async/await · Appendix 04",prereqDone:"Checked",prereqTodo:"To learn",entryStage1:"Stage 1 · Tutorial",entryCurrentNote:"For each block: read the learning doc, run its example, and do the end-of-chapter check; then start Stage 1.",
       weeksBoard:"项目看板",status:"状态",allWeeks:"全部周",completed:"已完成",
       inProgress:"进行中",pending:"待开始",noMatch:"没有符合筛选的周。",
       showing:"显示 {a} / {b} 周",searchNone:"No results — try another keyword",

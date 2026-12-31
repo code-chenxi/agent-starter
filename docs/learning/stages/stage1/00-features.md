@@ -1,6 +1,6 @@
 # FastAPI 特性
 
-清单：[教程-用户指南 00-features](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 00-features](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/features/（MIT 许可）
 

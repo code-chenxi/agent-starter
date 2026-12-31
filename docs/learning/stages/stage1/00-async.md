@@ -1,6 +1,6 @@
 # 并发 async / await ⭐
 
-清单：[教程-用户指南 00-async](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 00-async](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/async/（MIT 许可）
 

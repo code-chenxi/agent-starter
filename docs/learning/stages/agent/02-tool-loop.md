@@ -1,6 +1,6 @@
 # 02 工具调用与 Agent 循环
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套：`agent-lab/02-tool-loop/main.py`。项目落点：`app/agent/`、`app/tools/`、`app/approvals/`。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套：`agent-lab/02-tool-loop/main.py`。项目落点：`app/agent/`、`app/tools/`、`app/approvals/`。
 
 ## 目标
 

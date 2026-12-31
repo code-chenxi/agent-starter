@@ -1,6 +1,6 @@
 # 模板引擎
 
-清单：[高级用户指南 19-templates](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 19-templates](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/templates/（MIT 许可）
 

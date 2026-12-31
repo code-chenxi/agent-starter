@@ -1,6 +1,6 @@
 # 自托管自定义文档 UI 静态资源
 
-清单：[如何操作 07-custom-docs-ui-assets](../../fastapi-prerequisites.md#如何操作---诀窍)
+学习索引：[如何操作 07-custom-docs-ui-assets](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/how-to/custom-docs-ui-assets/（MIT 许可）
 

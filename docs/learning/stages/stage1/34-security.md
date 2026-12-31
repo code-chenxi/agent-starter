@@ -1,6 +1,6 @@
 # 安全总览
 
-清单：[教程-用户指南 34-security](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 34-security](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/（MIT 许可）
 

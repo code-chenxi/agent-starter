@@ -1,6 +1,6 @@
 # 06 MCP（模型上下文协议）
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套：`agent-lab/06-mcp/main.py`。项目落点：`app/mcp/`，LangGraph 在 `app/frameworks/`。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套：`agent-lab/06-mcp/main.py`。项目落点：`app/mcp/`，LangGraph 在 `app/frameworks/`。
 
 ## 目标
 

@@ -16,7 +16,7 @@ Markdown RAG、MCP、可选 LangGraph 编排器、可靠性、可观测性与容
 
 **[学习工作台](https://code-chenxi.github.io/agent-starter/)** ·
 [思维导图](https://code-chenxi.github.io/agent-starter/mindmap/) ·
-[学习笔记](https://code-chenxi.github.io/agent-starter/docs/learning/README.html) ·
+[学习索引](https://code-chenxi.github.io/agent-starter/docs/learning/README.html) ·
 [代码运行区](https://code-chenxi.github.io/agent-starter/code/) ·
 [索引](https://code-chenxi.github.io/agent-starter/search/) ·
 [发布](https://github.com/code-chenxi/agent-starter/releases)
@@ -28,14 +28,14 @@ Markdown RAG、MCP、可选 LangGraph 编排器、可靠性、可观测性与容
 
 GitHub Pages 站点是学习本仓库的主要入口：
 
-顶栏只有四项——**思维导图 / 学习笔记 / 代码运行区 / 索引**——全站一致不
+顶栏只有四项——**思维导图 / 学习索引 / 代码运行区 / 索引**——全站一致不
 跳动；架构与 GitHub 仓库从首页按钮进入。
 
 - **[学习工作台](https://code-chenxi.github.io/agent-starter/)** — 今日任务、
   真实清单进度（勾选本地同步）、阶段入口、继续上次，以及覆盖清单、
   知识点、文档与代码的模糊搜索。
 - **[思维导图](https://code-chenxi.github.io/agent-starter/mindmap/)** — 三种
-  视图：完整的 155 项导图（默认只展开阶段层、逐层展开、节点定位与
+  视图：完整的 161 项导图（默认只展开阶段层、逐层展开、节点定位与
   小地图）、分阶段导图（阶段 0 / 阶段 1 / 阶段 2 项目实战 / 阶段 3 Agent 开发 / 配套知识 / 配套知识），以及项目计划的分周导图
   （62 个任务，周次下拉选择）。
 - **[代码运行区](https://code-chenxi.github.io/agent-starter/code/)** — 155 个
@@ -53,11 +53,12 @@ GitHub Pages 站点是学习本仓库的主要入口：
   GitHub），带左侧导航、本页目录、带复制按钮的语法高亮代码块、浏览器内
   Python 示例、阅读进度与续读、中英界面切换、深色模式与移动端布局。
 
-## 学习课程（155 项）
+## 学习课程（161 项）
 
-[FastAPI 前置清单](docs/learning/fastapi-prerequisites.md)跨阶段 0 Python
-学习、阶段 1 FastAPI 学习、阶段 2 项目实战、阶段 3 Agent 开发与配套知识跟踪 155 项。每一项都有学习文档与可运行示例（学习材料为中文）。
-从[学习索引](docs/learning/README.md)开始。
+[学习索引](docs/learning/README.md)跨阶段 0 Python 学习、阶段 1 FastAPI
+学习、阶段 2 项目实战、阶段 3 Agent 开发、阶段 4 前端开发与配套知识
+跟踪 161 项，点开条目预览内容；勾选在工作台/思维导图。每一项都有学习
+文档与可运行示例（学习材料为中文）。
 
 | 阶段 | 重点 | 项数 | 示例 | 发布 |
 |---|---|---:|---:|---|
@@ -65,6 +66,7 @@ GitHub Pages 站点是学习本仓库的主要入口：
 | 阶段 1 FastAPI 学习 | 教程-用户指南、高级用户指南、部署、如何操作 - 诀窍 | 110 | 110 | [stage1-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage1-v1.0.0) |
 | 阶段 2 项目实战 | 项目结构与配置、数据库与 ORM、认证与权限、接口测试、缓存与后台任务、日志错误处理与部署 | 6 | 6 | — |
 | 阶段 3 Agent 开发 | 大模型 API、工具调用与 Agent 循环、SSE、对话持久化、RAG、MCP、可靠性与评估 | 7 | 7 | — |
+| 阶段 4 前端开发 | React + TypeScript、Vite、SSE 聊天界面 | 6 | 0 | — |
 | 配套知识 | pytest、httpx、SQLite、日志、Docker、LLM、Agent Loop、评估 | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
 | 配套知识 | 类型注解、装饰器、async、HTTP、REST、Pydantic、CLI 与 Git | 8 | 8 | — |
 
@@ -127,7 +129,7 @@ curl -s -X POST http://127.0.0.1:8000/agent \
 
 ```text
 app/                 FastAPI 服务（Agent Loop、工具、持久化、RAG、MCP、工作台构建器）
-docs/learning/       155 项清单与各阶段学习材料
+docs/learning/       学习索引与各阶段学习材料
 docs/workbench/      学习工作台源数据与静态页面
 python-lab/          阶段 0 Python 学习代码
 ai-lab/              阶段 1 FastAPI 学习代码

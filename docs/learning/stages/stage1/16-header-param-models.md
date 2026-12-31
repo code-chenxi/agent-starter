@@ -1,6 +1,6 @@
 # 请求头参数模型
 
-清单：[教程-用户指南 16-header-param-models](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 16-header-param-models](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/header-param-models/（MIT 许可）
 

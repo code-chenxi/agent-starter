@@ -1,6 +1,6 @@
 # WebSockets 长连接
 
-清单：[高级用户指南 20-websockets](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 20-websockets](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/websockets/（MIT 许可）
 

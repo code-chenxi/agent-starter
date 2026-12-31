@@ -1,6 +1,6 @@
 # 05 RAG 检索增强生成
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套：`agent-lab/05-rag/main.py`。项目落点：`app/rag/`。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套：`agent-lab/05-rag/main.py`。项目落点：`app/rag/`。
 
 ## 目标
 

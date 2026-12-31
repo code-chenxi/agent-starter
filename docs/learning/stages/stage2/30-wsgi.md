@@ -1,6 +1,6 @@
 # WSGI 兼容
 
-清单：[高级用户指南 30-wsgi](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 30-wsgi](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/wsgi/（MIT 许可）
 

@@ -1,6 +1,6 @@
 # 03 认证与权限（JWT）
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套参考：`app-lab/03-auth-jwt/main.py`（纯标准库 hmac/hashlib，`python app-lab/03-auth-jwt/main.py`）。动手对象：`app/core/auth.py`、`app/core/config.py`，用户表落在第 02 篇的 repository 上。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套参考：`app-lab/03-auth-jwt/main.py`（纯标准库 hmac/hashlib，`python app-lab/03-auth-jwt/main.py`）。动手对象：`app/core/auth.py`、`app/core/config.py`，用户表落在第 02 篇的 repository 上。
 
 > 本篇是任务单，不讲概念：OAuth2 与 JWT 已在阶段 1 学完（回链见下）。项目现状是单共享 API Token（`app/core/auth.py` 的 `ApiTokenAuthMiddleware`，除 `/health` 外要求 `Authorization: Bearer <token>`，常数时间比较，审计只记指纹）；本篇的任务是把它演进成多用户 JWT：加用户表、登录发 token、依赖里验签、角色授权。
 

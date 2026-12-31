@@ -1,6 +1,6 @@
 # 生命周期事件 lifespan ⭐
 
-清单：[高级用户指南 21-lifespan](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 21-lifespan](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/lifespan/（MIT 许可）
 

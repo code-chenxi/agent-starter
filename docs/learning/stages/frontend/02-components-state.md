@@ -1,6 +1,6 @@
 # 02 组件与状态
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套：`react-lab/02-components-state/`。项目落点：`app/persistence/models.py` 的 `ConversationRecord` / `StoredMessage` 数据形状（本节先用本地假数据，03 节接真接口）。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套：`react-lab/02-components-state/`。项目落点：`app/persistence/models.py` 的 `ConversationRecord` / `StoredMessage` 数据形状（本节先用本地假数据，03 节接真接口）。
 
 ## 目标
 

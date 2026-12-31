@@ -1,6 +1,6 @@
 # 额外响应定义
 
-清单：[高级用户指南 06-additional-responses](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 06-additional-responses](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/additional-responses/（MIT 许可）
 

@@ -12,7 +12,7 @@ and the test suite needs no API key.
 
 **[Learning workbench](https://code-chenxi.github.io/agent-starter/)** ·
 [Mindmap](https://code-chenxi.github.io/agent-starter/mindmap/) ·
-[Learning notes](https://code-chenxi.github.io/agent-starter/docs/learning/README.html) ·
+[Learning index](https://code-chenxi.github.io/agent-starter/docs/learning/README.html) ·
 [Code playground](https://code-chenxi.github.io/agent-starter/code/) ·
 [Index](https://code-chenxi.github.io/agent-starter/search/) ·
 [Releases](https://github.com/code-chenxi/agent-starter/releases)
@@ -30,7 +30,7 @@ The GitHub Pages site is the main entry point for studying this repository:
 - `dev` is the integration branch (protected against force pushes and deletion). **Task PRs target `dev` by default.**
 - At stage/milestone end, merge `dev` into `main`, tag a release, and confirm the Pages deployment. See [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
-The top navigation has four entries — **Mindmap / Learning notes / Code
+The top navigation has four entries — **Mindmap / Learning index / Code
 playground / Index** — identical on every page; architecture and the GitHub
 repository are linked from the homepage.
 
@@ -39,7 +39,7 @@ repository are linked from the homepage.
   stage entries, resume-reading, and fuzzy search over the checklist,
   knowledge points, documents, and code.
 - **[Mindmap](https://code-chenxi.github.io/agent-starter/mindmap/)** — three
-  views: the full 155-item map (stage level by default, expand level by
+  views: the full 161-item map (stage level by default, expand level by
   level, node search + minimap), per-stage maps (Stage 0 / Stage 1 / Stage 2 App Development / Stage 3 Agent Development / Companion / Appendix · Misc), and a per-week
   map of the project plan (62 tasks, week picked from a dropdown).
 - **[Code playground](https://code-chenxi.github.io/agent-starter/code/)** —
@@ -63,13 +63,13 @@ repository are linked from the homepage.
   in-browser Python examples, reading progress with resume, Chinese/English
   UI switching, dark mode, and mobile layout.
 
-## Learning curriculum (155 items)
+## Learning curriculum (161 items)
 
-The [FastAPI prerequisites checklist](docs/learning/fastapi-prerequisites.md)
-tracks 155 items across Stage 0 Python, Stage 1 FastAPI, Stage 2 App
-Development, Stage 3 Agent Development, Companion topics, and Appendix · Misc. Every item has a learning
-document and a runnable example (learning materials are in Chinese).
-Start from the [learning index](docs/learning/README.md).
+The [learning index](docs/learning/README.md) tracks 161 items across
+Stage 0 Python, Stage 1 FastAPI, Stage 2 App Development, Stage 3 Agent
+Development, Stage 4 Frontend, and Companion topics; expand an entry to
+preview it, and tick items off on the workbench / mindmap. Every item has
+a learning document and a runnable example (materials are in Chinese).
 
 | Stage | Focus | Items | Examples | Release |
 |---|---|---:|---:|---|
@@ -77,6 +77,7 @@ Start from the [learning index](docs/learning/README.md).
 | Stage 1 FastAPI | Tutorial, Advanced, Deployment, How-To Recipes | 110 | 110 | [stage1-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage1-v1.0.0) |
 | Stage 2 App Development | Project structure & config, database & ORM, auth & permissions, API testing, cache & background tasks, logging, errors & deployment | 6 | 6 | — |
 | Stage 3 Agent Development | LLM API, tool calling & Agent loop, SSE, conversation persistence, RAG, MCP, reliability & evaluation | 7 | 7 | — |
+| Stage 4 Frontend | React + TypeScript, Vite, SSE chat UI | 6 | 0 | — |
 | Companion | pytest, httpx, SQLite, logging, Docker, LLM, Agent Loop, evaluation | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
 | Appendix · Misc | Type hints, decorators, async, HTTP, REST, Pydantic, CLI & Git | 8 | 8 | — |
 
@@ -141,7 +142,7 @@ permission system, Redis/task queues, and a vector database.
 
 ```text
 app/                 FastAPI service (agent loop, tools, persistence, RAG, MCP, workbench builder)
-docs/learning/       155-item checklist and stage materials
+docs/learning/       Learning index and stage materials
 docs/workbench/      Learning workbench source data and static pages
 python-lab/          Stage 0 Python code
 ai-lab/              Stage 1 FastAPI code

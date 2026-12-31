@@ -1,6 +1,6 @@
 # 额外状态码
 
-清单：[高级用户指南 03-additional-status-codes](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 03-additional-status-codes](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/additional-status-codes/（MIT 许可）
 

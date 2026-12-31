@@ -1,6 +1,6 @@
 # 请求体大小限制
 
-清单：[高级用户指南 35-request-body-limits](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 35-request-body-limits](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/request-body-limits/（MIT 许可）
 

@@ -1,6 +1,6 @@
 # 表单与文件
 
-清单：[教程-用户指南 23-request-forms-and-files](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 23-request-forms-and-files](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/request-forms-and-files/（MIT 许可）
 

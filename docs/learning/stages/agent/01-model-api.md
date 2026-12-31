@@ -1,6 +1,6 @@
 # 01 调用大模型 API 与结构化输出
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套：`agent-lab/01-model-api/main.py`。项目落点：`app/models/`。
+索引：[学习索引](../../README.md)（勾选在工作台/思维导图）。配套：`agent-lab/01-model-api/main.py`。项目落点：`app/models/`。
 
 ## 目标
 

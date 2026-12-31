@@ -1,6 +1,6 @@
 # 获取当前用户：从 token 到用户对象
 
-清单：[教程-用户指南 36-security-get-current-user](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 36-security-get-current-user](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/security/get-current-user/（MIT 许可）
 

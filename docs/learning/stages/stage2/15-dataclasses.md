@@ -1,6 +1,6 @@
 # dataclass 支持
 
-清单：[高级用户指南 15-dataclasses](../../fastapi-prerequisites.md#高级用户指南)
+学习索引：[高级用户指南 15-dataclasses](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/advanced/dataclasses/（MIT 许可）
 

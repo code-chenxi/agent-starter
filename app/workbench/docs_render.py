@@ -639,37 +639,6 @@ def heading_anchor(md_relpath: str, label: str) -> str | None:
     return None
 
 
-def _checklist_group_key(title: str) -> int | str | None:
-    """Checklist heading -> group key (mirrors build._group_key).
-
-    Kept local: build.py imports this module, so importing back
-    would be circular.  Keys must match the homepage checklist
-    sync (``stage:token``), including "app" / "agent" / "misc".
-    """
-    text = title.strip()
-    if text.startswith("阶段 0"):
-        return 0
-    if text.startswith("阶段 1") or text.startswith("Python 类型提示"):
-        return 1
-    if text.startswith("教程-用户指南"):
-        return 1
-    if text.startswith("高级用户指南"):
-        return 2
-    if text.startswith("部署"):
-        return 3
-    if text.startswith("如何操作"):
-        return "howto"
-    if text.startswith("阶段 2"):
-        return "app"
-    if text.startswith("阶段 3"):
-        return "agent"
-    if text.startswith("配套知识"):
-        return 4
-    if text.startswith("附录"):
-        return "misc"
-    return None
-
-
 class _Renderer:
     def __init__(self, source: Path) -> None:
         self.source = source  # repo-relative posix path of the .md
@@ -677,15 +646,10 @@ class _Renderer:
         self._slugs: dict[str, int] = {}
         self.images: set[Path] = set()
         self.has_mermaid = False
-        self._stage: int | str | None = None
         self._tab_seq = 0
         self._doc_title = ""
         self._last_heading = ""
         self._in_annot_section = False
-        self._is_checklist = (
-            source.as_posix()
-            == "docs/learning/fastapi-prerequisites.md"
-        )
         self._render_depth = 0
         self._fold_seq = 0
         self._has_manual_fold = False
@@ -1264,8 +1228,6 @@ class _Renderer:
                 if attr:
                     raw_title = raw_title[:attr.start()].rstrip()
                 title = re.sub(r"[*`]", "", re.sub(r"</?(?:dfn|abbr)[^>]*>", "", raw_title))
-                if self._is_checklist:
-                    self._stage = _checklist_group_key(title)
                 if attr:
                     slug = attr.group(1)
                     self._slugs[slug] = self._slugs.get(slug, 0) + 1
@@ -1378,7 +1340,6 @@ class _Renderer:
                     lst.startswith("<ul>")
                     and count >= 2
                     and not in_tab
-                    and not self._is_checklist
                     and self._render_depth == 1
                     and self._manual_fold_depth == 0
                 ):
@@ -1726,27 +1687,10 @@ class _Renderer:
                     done = check.group(1).lower() == "x"
                     mark = "☑" if done else "☐"
                     cls = "task-done" if done else "task-open"
-                    if self._is_checklist and self._stage is not None:
-                        label = check.group(2)
-                        token = label.split()[0] if label.split() else ""
-                        key = f"{self._stage}:{token}"
-                        checked = " checked" if done else ""
-                        parts.append(
-                            f'<li class="{cls} check-item">'
-                            f'<label class="check-label">'
-                            f'<input type="checkbox" class="check-box" '
-                            f'data-check-key="{html.escape(key, quote=True)}" '
-                            f'data-repo-checked="{"1" if done else "0"}"'
-                            f"{checked}> "
-                            f'<span data-check-label="'
-                            f'{html.escape(label, quote=True)}">'
-                            f"{self.inline(label)}</span></label></li>"
-                        )
-                    else:
-                        parts.append(
-                            f'<li class="{cls}"><span class="check">{mark}</span> '
-                            f"{self.inline(check.group(2))}</li>"
-                        )
+                    parts.append(
+                        f'<li class="{cls}"><span class="check">{mark}</span> '
+                        f"{self.inline(check.group(2))}</li>"
+                    )
                 else:
                     parts.append(f"<li>{self.inline(text)}</li>")
                 if blocks:
@@ -1769,7 +1713,7 @@ class _Renderer:
 
 _CHROME_STRINGS = {
     "zh": {
-        "home": "工作台", "mindmap": "思维导图", "notes": "学习笔记", "board": "项目看板",
+        "home": "工作台", "mindmap": "思维导图", "notes": "学习索引", "board": "项目看板",
         "docs": "文档", "arch": "架构", "badge": "工作台", "searchPh": "搜清单、知识点、文档…（ / ）",
         "repo": "仓库", "toc": "本页目录", "prev": "上一篇",
         "next": "下一篇", "back": "返回工作台", "dark": "深色",
@@ -1801,7 +1745,7 @@ _CHROME_STRINGS = {
         "stage4": "配套知识",
     },
     "en": {
-        "home": "Workbench", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
+        "home": "Workbench", "mindmap": "Mindmap", "notes": "Learning index", "board": "Project board",
         "docs": "Docs", "arch": "Architecture", "badge": "Learning hub", "searchPh": "Search checklist, topics, docs… ( / )",
         "repo": "Repository", "toc": "On this page", "prev": "Previous",
         "next": "Next", "back": "Back to hub", "dark": "Dark",
@@ -2052,13 +1996,13 @@ if "pydantic" not in _sys.modules:
 """
 
 _DOC_CSS = """
-:root{--bg:#fff;--surface:#fafafa;--surface-2:#f4f4f5;--text:#18181b;
---muted:#52525b;--border:#e4e4e7;--accent:#2563eb;--strong:#dc2626;--link:#059669;
---code-bg:#f6f6f7;--inline-code-bg:#f6f6f7;--inline-code-border:#e4e4e7;
---quote-bg:#fafafa;--shadow:0 1px 2px rgba(0,0,0,.05);
+:root{--bg:#f4f1ea;--surface:#faf7f0;--surface-2:#ede8dd;--text:#33302a;
+--muted:#5f5a4f;--border:#ddd6c7;--accent:#2f5fb3;--strong:#b91c1c;--link:#047857;
+--code-bg:#efeadf;--inline-code-bg:#efeadf;--inline-code-border:#ddd6c7;
+--quote-bg:#faf7f0;--shadow:0 1px 2px rgba(60,50,30,.06);
 --tok-k:#cf222e;--tok-s:#0a3069;--tok-c:#6e7781;--tok-n:#0550ae;
 --tok-f:#8250df;--tok-d:#953800;--tok-b:#0550ae;--tok-t:#116329;
---req-fg:#92400e;--req-bg:#fef3c7;--req-border:#fcd34d;--cb-bg:#f6f6f7;--cb-head:#ececef;--cb-border:#d4d4d8;--cb-text:#18181b;--cb-muted:#52525b;--cb-ctl:#ffffff;--cb-ctl-border:#d4d4d8;--cb-ctl-hover:#e4e4e7;--cb-hover-text:#18181b;--cb-tab-active:#ffffff;--cb-tab-active-text:#18181b;--cb-progress:#e4e4e7;--cb-bar:#52525b;
+--req-fg:#92400e;--req-bg:#fef3c7;--req-border:#fcd34d;--cb-bg:#efeadf;--cb-head:#e7e1d2;--cb-border:#d8d0bd;--cb-text:#33302a;--cb-muted:#5f5a4f;--cb-ctl:#faf7f0;--cb-ctl-border:#d8d0bd;--cb-ctl-hover:#e7e1d2;--cb-hover-text:#33302a;--cb-tab-active:#faf7f0;--cb-tab-active-text:#33302a;--cb-progress:#ddd6c7;--cb-bar:#6f6a5e;
 --font-code:"JetBrains Mono","Noto Sans SC","PingFang SC",
 "Microsoft YaHei",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 :root[data-theme="dark"]{--bg:#09090b;--surface:#101012;--surface-2:#18181b;
@@ -2176,6 +2120,10 @@ overflow:hidden;padding:5px 8px 5px 16px;margin-left:-1px;color:var(--muted);
 border-left:2px solid transparent;border-radius:0 8px 8px 0;
 overflow-wrap:anywhere}
 .toc a:hover{color:var(--text);text-decoration:none;border-left-color:var(--accent)}
+body.arch-page .layout{grid-template-columns:minmax(0,800px) 292px}
+body.arch-page .menu-toggle{display:none!important}
+@media (max-width:1380px){body.arch-page .layout{
+grid-template-columns:minmax(0,800px)}}
 .toc a.active{color:var(--text);border-left-color:var(--accent);
 background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .toc .lvl3 a{padding-left:32px;font-size:12.5px}
@@ -2989,25 +2937,49 @@ document.querySelectorAll('.toc a[href^="#"]').forEach(function(a){
   tocLinks[decodeURIComponent(a.getAttribute('href').slice(1))]=a;});
 var tocHeadings=Object.keys(tocLinks).map(function(id){
   return document.getElementById(id);}).filter(Boolean);
+function setTocActive(id){
+  Object.values(tocLinks).forEach(function(a){
+    a.classList.remove('active');a.removeAttribute('aria-current');});
+  var link=tocLinks[id];if(!link)return;
+  link.classList.add('active');link.setAttribute('aria-current','true');
+  if(window.__workbenchTocExpand)window.__workbenchTocExpand(id);
+  var toc=document.getElementById('toc');
+  if(toc){var lr=link.getBoundingClientRect();
+    var tr=toc.getBoundingClientRect();
+    if(lr.top<tr.top+40||lr.bottom>tr.bottom-40)
+      toc.scrollTop+=lr.top-tr.top-toc.clientHeight/2;}
+}
+// Clicking a TOC entry selects it immediately (the last section
+// may be too short to ever enter the scrollspy band).
+Object.keys(tocLinks).forEach(function(id){
+  tocLinks[id].addEventListener('click',function(){
+    tocLockUntil=Date.now()+900;setTocActive(id);});});
 if(tocHeadings.length&&'IntersectionObserver' in window){
   var tocObserver=new IntersectionObserver(function(entries){
     entries.forEach(function(entry){
-      if(!entry.isIntersecting)return;
-      Object.values(tocLinks).forEach(function(a){
-        a.classList.remove('active');a.removeAttribute('aria-current');});
-      var link=tocLinks[entry.target.id];
-      if(link){link.classList.add('active');
-        link.setAttribute('aria-current','true');
-        if(window.__workbenchTocExpand)
-          window.__workbenchTocExpand(entry.target.id);
-        var toc=document.getElementById('toc');
-        if(toc){var lr=link.getBoundingClientRect();
-          var tr=toc.getBoundingClientRect();
-          if(lr.top<tr.top+40||lr.bottom>tr.bottom-40)
-            toc.scrollTop+=lr.top-tr.top-toc.clientHeight/2;}}
+      if(entry.isIntersecting&&Date.now()>=tocLockUntil)
+        setTocActive(entry.target.id);
     });},{rootMargin:'-76px 0px -70% 0px'});
   tocHeadings.forEach(function(h){tocObserver.observe(h);});
 }
+// Scroll fallback: nearest heading above the fold wins, and at
+// page bottom the last heading is selected even if its section
+// is shorter than the viewport (e.g. 架构「刻意的边界」).
+var tocTick=false,tocLockUntil=0;
+function tocScrollspy(){
+  tocTick=false;if(!tocHeadings.length||Date.now()<tocLockUntil)return;
+  var doc=document.documentElement;
+  if(window.scrollY+innerHeight>=doc.scrollHeight-4){
+    setTocActive(tocHeadings[tocHeadings.length-1].id);return;}
+  var current=null;
+  tocHeadings.forEach(function(h){
+    if(h.getBoundingClientRect().top<=120)current=h;});
+  if(current)setTocActive(current.id);
+}
+addEventListener('scroll',function(){
+  if(!tocTick){tocTick=true;requestAnimationFrame(tocScrollspy);}
+},{passive:true});
+tocScrollspy();
 // Expanding an answer must not move the page or the sticky side nav:
 // scroll anchoring can shift scrollY when content below grows, which
 // drags the sticky nav with it. Pin both positions across the toggle.
@@ -3638,78 +3610,6 @@ if(burger){
   },{passive:true});
 })();
 
-// Checklist page: clickable boxes, localStorage overrides shared
-// with homepage/mindmap, export of changes vs the repository file.
-// No GitHub token is stored or used in the browser.
-(function(){
-  var boxes=[].slice.call(
-    document.querySelectorAll('.check-box[data-check-key]'));
-  document.querySelectorAll('.ext-link').forEach(function(a){
-    a.addEventListener('click',function(e){e.stopPropagation();});});
-  if(!boxes.length)return;
-  var overrides={};
-  try{overrides=JSON.parse(localStorage.getItem(
-    'workbench-checklist')||'{}');}catch(e){}
-  var article=document.querySelector('article');
-  var bar=document.createElement('div');
-  bar.className='check-toolbar';
-  bar.innerHTML='<span class="check-progress"></span>'+
-    '<button type="button" class="check-export-btn"></button>'+
-    '<textarea class="check-export" rows="6" hidden readonly></textarea>';
-  var h1=article.querySelector('h1');
-  if(h1&&h1.nextSibling)article.insertBefore(bar,h1.nextSibling);
-  else article.insertBefore(bar,article.firstChild);
-  var progress=bar.querySelector('.check-progress');
-  var btn=bar.querySelector('.check-export-btn');
-  var out=bar.querySelector('.check-export');
-  function labelOf(box){
-    var span=box.closest('li').querySelector('[data-check-label]');
-    return span?span.getAttribute('data-check-label'):'';
-  }
-  function refresh(){
-    var done=0;
-    boxes.forEach(function(box){
-      var key=box.getAttribute('data-check-key');
-      if(key in overrides)box.checked=!!overrides[key];
-      box.closest('li').classList.toggle('is-done',box.checked);
-      if(box.checked)done++;
-    });
-    progress.textContent=STR[lang].checkProgress
-      .replace('{a}',done).replace('{b}',boxes.length);
-    btn.textContent=STR[lang].exportCheck;
-  }
-  boxes.forEach(function(box){
-    box.addEventListener('change',function(){
-      overrides[box.getAttribute('data-check-key')]=box.checked;
-      try{localStorage.setItem('workbench-checklist',
-        JSON.stringify(overrides));}catch(e){}
-      refresh();
-    });
-  });
-  btn.onclick=function(){
-    var lines=[];
-    boxes.forEach(function(box){
-      var repo=box.getAttribute('data-repo-checked')==='1';
-      if(box.checked!==repo)
-        lines.push('- ['+(box.checked?'x':' ')+'] '+labelOf(box));
-    });
-    out.hidden=false;
-    out.value=lines.length?
-      '# Checklist changes for docs/learning/'+
-      'fastapi-prerequisites.md\\n'+lines.join('\\n')+'\\n':
-      STR[lang].exportNone;
-    out.select();
-    if(navigator.clipboard&&navigator.clipboard.writeText&&lines.length)
-      navigator.clipboard.writeText(out.value).then(function(){
-        btn.textContent=STR[lang].exportCopied;
-        setTimeout(refresh,1600);},function(){});
-  };
-  refresh();
-  // Keep toolbar labels in the active language.
-  var langBtn=document.getElementById('lang-select');
-  if(langBtn)langBtn.addEventListener('change',function(){
-    setTimeout(refresh,0);});
-})();
 apply();
 railLabels();
 })();
@@ -3795,14 +3695,8 @@ def _build_nav_tree(
 
     tree: list[_NavNode] = [
         group(
-            "学习笔记",
-            [
-                leaf("docs/learning/README.md", "学习索引"),
-                leaf(
-                    "docs/learning/fastapi-prerequisites.md",
-                    "FastAPI 学习清单",
-                ),
-            ],
+            "学习索引",
+            [leaf("docs/learning/README.md", "学习索引")],
         )
     ]
     tree.append(group("工具", leaves("docs/learning/tools/")))
@@ -3947,9 +3841,8 @@ def _build_nav_tree(
         leaf("docs/learning/reference/fastapi-official-guides/README.md")
     )
     tree.append(group("参考资料", reference))
-    # 其他文档只留 ADR / Five-Minute Demo（架构独立页）
-    # (user cleanup 2026-12-31); workflow rules, the docs index
-    # and the RAG corpus stay in the repo but out of the nav.
+    # 其他文档只留 ADR / Five-Minute Demo（架构独立页，
+    # 不进侧栏/顶栏）；workflow、docs 索引、RAG 语料不进导航。
     rest = [
         leaf(rel) for rel in sorted(by_rel)
         if rel not in included and (
@@ -3959,6 +3852,82 @@ def _build_nav_tree(
     ]
     tree.append(group("其他文档", rest))
     return [node for node in tree if node.children or node.page]
+
+
+def _learning_index_html(
+    nav_tree: list[_NavNode], md_files: list[Path], up: str
+) -> str:
+    """Expandable index panels for the 学习索引 page.
+
+    Every entry is a fold panel: click to preview the doc summary
+    in place, then 打开正文 for the full page. Built from the same
+    nav tree as the side menu so the two never drift apart.
+    """
+    page_to_md = {
+        doc_page_relpath(path.relative_to(_REPO_ROOT).as_posix()): path
+        for path in md_files
+    }
+
+    def summary(page: str) -> str:
+        path = page_to_md.get(page)
+        if path is None:
+            return ""
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            return ""
+        for line in text.splitlines():
+            line = line.strip()
+            if (
+                len(line) >= 16
+                and not line.startswith(
+                    ("#", "```", "|", "- [", ">", "<", "清单", "学习索引",
+                     "索引：", "官方链接")
+                )
+            ):
+                clean = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", line)
+                clean = re.sub(r"[`*_]", "", clean)
+                clean = re.sub(r"\s+", " ", clean).strip()
+                return clean[:180] + ("…" if len(clean) > 180 else "")
+        return ""
+
+    seen: set[str] = set()
+    first = True
+
+    def panel(node: _NavNode) -> str:
+        nonlocal first
+        parts: list[str] = []
+        if node.page and node.page not in seen:
+            seen.add(node.page)
+            open_attr = " open" if first else ""
+            first = False
+            desc = summary(node.page)
+            parts.append(
+                f'<details class="fold-list index-panel"{open_attr}>'
+                f"<summary>{html.escape(_plain_marker(node.title))}"
+                "</summary>"
+                + (f"<p>{html.escape(desc)}</p>" if desc else "")
+                + f'<p><a href="{up}{quote(node.page)}">打开正文 →</a></p>'
+                "</details>"
+            )
+        for child in node.children:
+            parts.append(panel(child))
+        return "".join(parts)
+
+    # Stages first, tools/reference/other docs last.
+    tail = {"工具", "参考资料", "其他文档"}
+    ordered = sorted(
+        nav_tree, key=lambda n: n.label in tail)
+    blocks: list[str] = []
+    for node in ordered:
+        if node.label == "学习索引":
+            continue
+        inner = panel(node)
+        if inner:
+            blocks.append(
+                f"<h2>{html.escape(_plain_marker(node.label))}</h2>{inner}"
+            )
+    return "".join(blocks)
 
 
 def _nav_html(tree: list[_NavNode], current_page: str, up: str) -> str:
@@ -4076,8 +4045,13 @@ def _page_html(
         .replace("__FASTAPI_STUB__", json.dumps(_FASTAPI_STUB))
         .replace("__PYDANTIC_STUB__", json.dumps(_PYDANTIC_STUB))
     )
-    is_arch = source_rel == "docs/architecture.md"
+    is_arch = source_rel in (
+        "docs/architecture.md", "docs/architecture.en.md")
     notes_current = "" if is_arch else ' aria-current="page"'
+    # Architecture is a standalone page: no left document nav.
+    side_nav = "" if is_arch else _nav_html(
+        nav_tree, doc_page_relpath(source_rel), up)
+    body_class = ' class="arch-page"' if is_arch else ""
     mermaid_script = (
         '<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/'
         'mermaid.min.js"></script><script>'
@@ -4102,7 +4076,7 @@ def _page_html(
 <style>{_DOC_CSS}</style>
 <link rel="stylesheet" href="{up}header.css">
 </head>
-<body>
+<body{body_class}>
 <header class="site-header">
   <button id="menu-toggle" class="theme-toggle menu-toggle" type="button"
     data-i18n="menu" aria-controls="side-nav">菜单</button>
@@ -4117,7 +4091,7 @@ def _page_html(
   <button class="nav-burger" id="nav-burger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="top-nav">☰</button>
   <nav class="top-nav" id="top-nav">
     <a href="{up}mindmap/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="5" r="1.8"/><circle cx="19.5" cy="5" r="1.8"/><circle cx="4.5" cy="19" r="1.8"/><circle cx="19.5" cy="19" r="1.8"/><path d="M10.2 10.2 6 6.3M13.8 10.2l4.2-3.9M10.2 13.8 6 17.7M13.8 13.8l4.2 3.9"/></svg><span data-i18n="mindmap">思维导图</span></a>
-    <a href="{up}docs/learning/README.html"{notes_current}><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="notes">学习笔记</span></a>
+    <a href="{up}docs/learning/README.html"{notes_current}><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="notes">学习索引</span></a>
     <a href="{up}code/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></svg><span data-i18n="code">代码运行区</span></a>
     <a href="{up}search/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-i18n="search">索引</span></a>
     <div class="lang-menu"><button type="button" class="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="语言 / Language"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-current">中文</span><svg class="lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="lang-options" role="listbox" hidden><button type="button" role="option" data-lang="zh" aria-selected="true"><span>中文</span><span class="lang-check" aria-hidden="true">✓</span></button><button type="button" role="option" data-lang="en" aria-selected="false"><span>English</span><span class="lang-check" aria-hidden="true">✓</span></button></div><select id="lang-select" hidden tabindex="-1" aria-hidden="true"><option value="zh">中文</option><option value="en">English</option></select></div>
@@ -4127,7 +4101,7 @@ def _page_html(
 <div class="reading-progress" id="reading-progress"></div>
 <div class="nav-overlay" id="nav-overlay"></div>
 <div class="layout">
-{_nav_html(nav_tree, doc_page_relpath(source_rel), up)}
+{side_nav}
 <article>
 <p class="crumb"><a href="{up}index.html" data-i18n="back">返回工作台</a>
  · {html.escape(source_rel)}</p>
@@ -4224,6 +4198,8 @@ def build_docs_site(
         renderer = _Renderer(Path(rel))
         markdown = path.read_text(encoding="utf-8")
         body = renderer.render(markdown)
+        if rel == "docs/learning/README.md":
+            body += _learning_index_html(nav_tree, md_files, "../../")
         word_count, reading_minutes = _reading_stats(markdown)
         images |= renderer.images
         siblings = by_dir[path.parent]

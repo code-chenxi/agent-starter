@@ -1,6 +1,6 @@
 # 中间件：在每个请求前后插一手
 
-清单：[教程-用户指南 39-middleware](../../fastapi-prerequisites.md#教程-用户指南)
+学习索引：[教程-用户指南 39-middleware](../../README.md)（勾选在工作台）
 
 官方链接：https://fastapi.tiangolo.com/zh/tutorial/middleware/（MIT 许可）
 
