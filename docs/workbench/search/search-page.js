@@ -11,6 +11,40 @@
     "代码": "type-code",
     "主题": "type-topic",
   };
+  const STRINGS = {
+    zh: {kinds: {"清单项":"清单项","子知识点":"子知识点","文档":"文档",
+      "代码":"代码","主题":"主题"},
+      stages: {fastapi:"阶段 1 FastAPI 学习",app:"阶段 2 项目实战",
+      agent:"阶段 3 Agent 开发",frontend:"阶段 4 前端开发",
+      "0":"阶段 0 Python 学习","4":"配套知识"},
+      all:"全部",type:"类型",stage:"阶段",must:"只看必学",index:"索引",
+      ph:"输入关键词，搜全部清单、子知识点、文档、代码…",
+      cols:["","标题","类型","阶段","必学","操作"],required:"必学",
+      open:"打开",summary:"摘要",path:"路径",empty:"暂无数据",
+      expand:"展开详情",perPage:"条/页",perPageLabel:"每页条数",
+      prev:"上一页",next:"下一页",
+      count:(n)=>n?`匹配 ${n} 条`:"没有匹配结果，换个关键词或放宽筛选。",
+      total:(n,a,b)=>n?`共 ${n} 条 · 第 ${a}–${b} 条`:"共 0 条"},
+    en: {kinds: {"清单项":"Checklist","子知识点":"Sub-topic",
+      "文档":"Document","代码":"Code","主题":"Theme"},
+      stages: {fastapi:"Stage 1 · FastAPI",app:"Stage 2 · Project Practice",
+      agent:"Stage 3 · Agent Development",frontend:"Stage 4 · Frontend",
+      "0":"Stage 0 · Python","4":"Companion topics"},
+      all:"All",type:"Type",stage:"Stage",must:"Required only",
+      index:"Index",
+      ph:"Search checklist, sub-topics, docs and code…",
+      cols:["","Title","Type","Stage","Required","Action"],
+      required:"Required",open:"Open",summary:"Summary",path:"Path",
+      empty:"No data",expand:"Expand details",perPage:"/ page",
+      perPageLabel:"Results per page",prev:"Previous page",
+      next:"Next page",
+      count:(n)=>n?`${n} matches`
+        :"No matches — try another keyword or loosen the filters.",
+      total:(n,a,b)=>n?`${n} total · showing ${a}–${b}`:"0 total"},
+  };
+  const lang = () =>
+    localStorage.getItem("workbench-lang") === "en" ? "en" : "zh";
+  const t = () => STRINGS[lang()];
   const params = new URLSearchParams(location.search);
   const state = {
     q: params.get("q") || "",
@@ -84,8 +118,9 @@
       .map((entry) => {
         let score = 0;
         if (terms.length) {
-          if (entry._title.startsWith(terms[0])) score = 0;
-          else if (entry._title.includes(terms[0])) score = 1;
+          const title = lang() === "en" ? entry._titleEn : entry._title;
+          if (title.startsWith(terms[0])) score = 0;
+          else if (title.includes(terms[0])) score = 1;
           else if (terms.every((t) => entry._hay.includes(t))) score = 2;
           else if (terms.every((t) => subsequence(t, entry._hay))) score = 3;
           else return null;
@@ -106,9 +141,7 @@
     state.page = Math.min(state.page, pages);
     const start = (state.page - 1) * state.perPage;
     const pageHits = hits.slice(start, start + state.perPage);
-    countEl.textContent = hits.length
-      ? `匹配 ${hits.length} 条`
-      : "没有匹配结果，换个关键词或放宽筛选。";
+    countEl.textContent = t().count(hits.length);
 
     // Admin-style table: 标题 / 类型 / 阶段 / 必学 / 操作, with an
     // expandable detail row (full path) under each result.
@@ -119,7 +152,7 @@
     table.className = "result-table";
     const thead = document.createElement("thead");
     const headRow = document.createElement("tr");
-    ["", "标题", "类型", "阶段", "必学", "操作"].forEach((label) => {
+    t().cols.forEach((label) => {
       const th = document.createElement("th");
       th.scope = "col";
       th.textContent = label;
@@ -134,7 +167,7 @@
       const td = document.createElement("td");
       td.colSpan = 6;
       td.className = "table-empty";
-      td.textContent = "暂无数据";
+      td.textContent = t().empty;
       tr.appendChild(td);
       tbody.appendChild(tr);
     }
@@ -151,7 +184,7 @@
       expandBtn.className = "row-expand";
       expandBtn.textContent = "›";
       expandBtn.setAttribute("aria-expanded", "false");
-      expandBtn.setAttribute("aria-label", "展开详情");
+      expandBtn.setAttribute("aria-label", t().expand);
       expandTd.appendChild(expandBtn);
       tr.appendChild(expandTd);
 
@@ -159,8 +192,9 @@
       titleTd.className = "col-title";
       const title = document.createElement("span");
       title.className = "result-title";
-      title.textContent = entry.t;
-      title.title = entry.t;
+      title.textContent = lang() === "en" && entry.te
+        ? entry.te : entry.t;
+      title.title = title.textContent;
       titleTd.appendChild(title);
       tr.appendChild(titleTd);
 
@@ -168,13 +202,13 @@
       typeTd.className = "col-type";
       const tag = document.createElement("span");
       tag.className = `type-tag ${TYPE_CLASS[entry.k] || "type-topic"}`;
-      tag.textContent = entry.k;
+      tag.textContent = t().kinds[entry.k] || entry.k;
       typeTd.appendChild(tag);
       tr.appendChild(typeTd);
 
       const stageTd = document.createElement("td");
       stageTd.className = "col-stage";
-      stageTd.textContent = stage === "fastapi" ? "阶段 1 FastAPI 学习" : stage === "app" ? "阶段 2 项目实战" : stage === "agent" ? "阶段 3 Agent 开发" : stage === "frontend" ? "阶段 4 前端开发" : stage === "0" ? "阶段 0 Python 学习" : stage === "4" ? "配套知识" : "—";
+      stageTd.textContent = t().stages[stage] || "—";
       tr.appendChild(stageTd);
 
       const mustTd = document.createElement("td");
@@ -182,7 +216,7 @@
       if (entry.s) {
         const badge = document.createElement("span");
         badge.className = "req-badge";
-        badge.textContent = "必学";
+        badge.textContent = t().required;
         mustTd.appendChild(badge);
       } else {
         mustTd.textContent = "—";
@@ -194,8 +228,9 @@
       actionTd.className = "col-action";
       const open = document.createElement("a");
       open.className = "result-open";
-      open.href = resolve(entry.u);
-      open.textContent = "打开";
+      open.href = resolve(lang() === "en" && entry.ue
+        ? entry.ue : entry.u);
+      open.textContent = t().open;
       actionTd.appendChild(open);
       tr.appendChild(actionTd);
       tbody.appendChild(tr);
@@ -208,8 +243,10 @@
       // Detail: content summary + path only. Type/stage/required
       // already have their own columns, so do not repeat them.
       const fields = [];
-      if (entry.d) fields.push(["摘要", entry.d]);
-      fields.push(["路径", entry.p]);
+      const en = lang() === "en";
+      const desc = en && entry.de ? entry.de : entry.d;
+      if (desc) fields.push([t().summary, desc]);
+      fields.push([t().path, en && entry.pe ? entry.pe : entry.p]);
       fields.forEach(([label, value]) => {
         const line = document.createElement("div");
         line.className = "result-field";
@@ -248,19 +285,18 @@
     pagerEl.textContent = "";
     const total = document.createElement("span");
     total.className = "pager-total";
-    total.textContent = hits.length
-      ? `共 ${hits.length} 条 · 第 ${start + 1}–${start + pageHits.length} 条`
-      : "共 0 条";
+    total.textContent = t().total(
+      hits.length, start + 1, start + pageHits.length);
     pagerEl.appendChild(total);
 
     const sizeWrap = document.createElement("label");
     sizeWrap.className = "pager-size";
     const sizeSelect = document.createElement("select");
-    sizeSelect.setAttribute("aria-label", "每页条数");
+    sizeSelect.setAttribute("aria-label", t().perPageLabel);
     PAGE_SIZES.forEach((size) => {
       const option = document.createElement("option");
       option.value = String(size);
-      option.textContent = `${size} 条/页`;
+      option.textContent = `${size} ${t().perPage}`;
       option.selected = size === state.perPage;
       sizeSelect.appendChild(option);
     });
@@ -296,7 +332,7 @@
     };
     btn("‹", state.page - 1, {
       disabled: state.page <= 1,
-      label: "上一页",
+      label: t().prev,
     });
     const windowPages = [];
     for (
@@ -321,7 +357,7 @@
     });
     btn("›", state.page + 1, {
       disabled: state.page >= pages,
-      label: "下一页",
+      label: t().next,
     });
     pagerEl.appendChild(controls);
   }
@@ -365,12 +401,43 @@
     .then((entries) => {
       index = Array.isArray(entries) ? entries : [];
       index.forEach((e) => {
-        e._hay = normalize(`${e.t} ${e.p} ${e.k} ${e.d || ""}`);
+        e._hay = normalize(`${e.t} ${e.p} ${e.k} ${e.d || ""} ` +
+          `${e.te || ""} ${e.pe || ""} ${e.de || ""}`);
         e._title = normalize(e.t);
+        e._titleEn = normalize(e.te || e.t);
       });
       render();
     })
     .catch(() => render());
+
+  function applyChrome() {
+    const d = t();
+    qInput.placeholder = d.ph;
+    document.querySelectorAll(".filter-label").forEach((el, i) => {
+      el.textContent = i === 0 ? d.type : d.stage;
+    });
+    document.querySelectorAll("[data-type]").forEach((chip) => {
+      chip.textContent = chip.dataset.type
+        ? d.kinds[chip.dataset.type] : d.all;
+    });
+    document.querySelectorAll("[data-stage]").forEach((chip) => {
+      chip.textContent = chip.dataset.stage
+        ? d.stages[chip.dataset.stage] : d.all;
+    });
+    const mustLabel = document.querySelector(".must-toggle");
+    if (mustLabel) {
+      mustLabel.childNodes.forEach((node) => {
+        if (node.nodeType === 3) node.textContent = ` ${d.must}`;
+      });
+    }
+    const searchTab = document.querySelector('[data-tab="search"]');
+    if (searchTab) searchTab.textContent = d.index;
+  }
+  applyChrome();
+  document.addEventListener("workbench-lang", () => {
+    applyChrome();
+    render();
+  });
 
   // Tabs: search / project board (merged page).
   const tabs = document.querySelectorAll("[data-tab]");

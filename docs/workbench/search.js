@@ -36,8 +36,11 @@
   const prepare = (entries) => {
     index = Array.isArray(entries) ? entries : [];
     index.forEach((entry) => {
-      entry._hay = normalize(`${entry.t} ${entry.p} ${entry.k}`);
+      entry._hay = normalize(
+        `${entry.t} ${entry.p} ${entry.k} ${entry.te || ""} ` +
+        `${entry.pe || ""} ${entry.d || ""} ${entry.de || ""}`);
       entry._title = normalize(entry.t);
+      entry._titleEn = normalize(entry.te || entry.t);
     });
     if (normalize(input.value)) render();
   };
@@ -86,8 +89,9 @@
     return needle.length === 0;
   };
   const rank = (entry, terms) => {
-    if (entry._title.startsWith(terms[0])) return 0;
-    if (entry._title.includes(terms[0])) return 1;
+    const title = lang() === "en" ? entry._titleEn : entry._title;
+    if (title.startsWith(terms[0])) return 0;
+    if (title.includes(terms[0])) return 1;
     if (terms.every((term) => entry._hay.includes(term))) return 2;
     if (terms.every((term) => subsequence(term, entry._hay))) return 3;
     return -1;
@@ -123,16 +127,18 @@
       box.appendChild(empty);
     }
     hits.forEach((entry) => {
+      const en = lang() === "en";
       const link = document.createElement("a");
       link.className = "search-hit";
-      link.href = resolve(entry.u);
+      link.href = resolve(en && entry.ue ? entry.ue : entry.u);
       const title = document.createElement("span");
       title.className = "search-hit-title";
-      title.textContent = entry.t;
+      title.textContent = en && entry.te ? entry.te : entry.t;
       const meta = document.createElement("span");
       meta.className = "search-hit-meta";
       meta.textContent =
-        `${t("kinds")[entry.k] || entry.k} · ${shortPath(entry.p)}`;
+        `${t("kinds")[entry.k] || entry.k} · ` +
+        shortPath(en && entry.pe ? entry.pe : entry.p);
       link.append(title, meta);
       link.addEventListener("mouseenter", () => {
         const all = [...box.querySelectorAll(".search-hit")];

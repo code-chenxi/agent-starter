@@ -44,7 +44,7 @@ border-color:var(--ink);font-weight:700}
 .pager button:disabled{opacity:.45;cursor:default}
 .pager .pager-info{color:var(--muted);font-size:13px;margin-left:6px}
 @media(max-width:640px){.search-main{padding:22px 14px 48px}
-.chip{min-height:40px}.pager button{min-height:44px}}
+.chip{min-height:44px}.pager button{min-height:44px}}
 .page-tabs{display:flex;gap:8px;margin:28px 0 6px}
 .page-tab{font:inherit;font-size:15px;font-weight:600;padding:9px 20px;
 border-radius:999px;border:1px solid var(--line);background:var(--surface);
@@ -186,3 +186,4 @@ display:block}
 .pager-total{flex:1 1 100%}
 .pager-size select{height:44px;font-size:16px}
 .pager-controls button{min-height:44px;min-width:44px}}
+@media(max-width:640px){.result-field{flex-wrap:wrap}.pager-controls{flex-wrap:wrap}}

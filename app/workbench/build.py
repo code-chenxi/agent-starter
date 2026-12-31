@@ -177,7 +177,9 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
         return ""
 
     def add(title: str, path: str, url: str, kind: str,
-            star: bool = False, summary: str = "") -> None:
+            star: bool = False, summary: str = "",
+            title_en: str = "", path_en: str = "", url_en: str = "",
+            summary_en: str = "") -> None:
         title = re.sub(r"⭐\s*（12 周计划必学）", "必学", title)
         title = re.sub(r"⭐\s*必学", "必学", title).replace("⭐", "必学")
         if path.startswith("docs/") and path.endswith(".md"):
@@ -189,6 +191,16 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
             entry = {"t": title, "p": path, "u": url, "k": kind}
             if summary:
                 entry["d"] = summary
+            # Bilingual fields: English UI shows te/pe/de and
+            # links to ue (the English twin page) instead.
+            if title_en:
+                entry["te"] = clean(title_en)
+            if path_en:
+                entry["pe"] = path_en
+            if url_en:
+                entry["ue"] = url_en
+            if summary_en:
+                entry["de"] = clean(summary_en)
             if star:
                 entry["s"] = 1
             entries.append(entry)
@@ -207,8 +219,11 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
         tree = None
     if tree:
         def walk(node: dict, depth: int, trail: list[str],
-                 parent_kind: str = "") -> None:
+                 parent_kind: str = "",
+                 trail_en: list[str] | None = None) -> None:
             label = str(node.get("label", ""))
+            label_en = str(node.get("label_en", "")) or label
+            trail_en = trail_en or []
             # Checklist items carry a done flag wherever they sit
             # (FastAPI items nest one level deeper under their
             # parent group); their children are sub-topics.
@@ -245,10 +260,25 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
                                if inner.endswith(".md") else "")
                 else:
                     summary = str(node.get("desc", ""))
+                link_en = str(node.get("link_en", ""))
+                if link_en.startswith(("../docs/", "../code/")):
+                    link_en = "./" + link_en[len("../"):]
+                if children:
+                    names_en = [str(c.get("label_en", "")
+                                    or c.get("label", ""))
+                                for c in children[:6]]
+                    summary_en = "Includes: " + ", ".join(names_en) + (
+                        f" and {len(children) - 6} more"
+                        if len(children) > 6 else "")
+                else:
+                    summary_en = str(node.get("desc_en", ""))
                 add(label, " › ".join(trail), link, kind,
-                    star=bool(node.get("star")), summary=clean(summary))
+                    star=bool(node.get("star")), summary=clean(summary),
+                    title_en=label_en, path_en=" › ".join(trail_en),
+                    url_en=link_en, summary_en=summary_en)
             for child in node.get("children") or []:
-                walk(child, depth + 1, trail + [label], kind)
+                walk(child, depth + 1, trail + [label], kind,
+                     trail_en + [label_en])
         walk(tree, 0, [])
     from app.workbench.code_render import code_files, code_page_relpath
 
@@ -265,21 +295,47 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
                 summary = m.group(1) if m else ""
         except OSError:
             pass
+        title_en = ""
+        for en_doc in (_REPO_ROOT / "docs/learning/stages").glob(
+                f"*/{code_file.doc_slug}.en.md"):
+            try:
+                en_head = en_doc.read_text(
+                    encoding="utf-8", errors="ignore")[:2000]
+            except OSError:
+                continue
+            en_match = re.search(r"^# (.+)$", en_head, re.M)
+            if en_match:
+                title_en = re.sub(
+                    r"^Stage \d+ [^·:]*·\s*", "",
+                    en_match.group(1).strip())
+                title_en = re.sub(
+                    r"^(Project Practice|Agent Development|"
+                    r"Companion Topics|Appendix) · ", "", title_en)
+            break
+        code_url = "./" + code_page_relpath(
+            code_file.stage, code_file.slug)
         add(
             code_file.display_name,
             code_file.source_label,
-            "./" + code_page_relpath(code_file.stage, code_file.slug),
+            code_url,
             "代码",
             summary=clean(summary),
+            title_en=title_en, path_en=code_file.source_label,
+            url_en=code_url, summary_en=title_en,
         )
     # Architecture lives outside docs/learning and out of the top
     # bar; keep it findable through search + the homepage button.
-    add("架构 Architecture", "docs/architecture.md",
+    add("架构", "docs/architecture.md",
         "./docs/architecture.html", "文档",
-        summary=doc_summary("docs/architecture.md"))
+        summary=doc_summary("docs/architecture.md"),
+        title_en="Architecture", path_en="docs/architecture.en.html",
+        url_en="./docs/architecture.en.html",
+        summary_en=doc_summary("docs/architecture.en.md"))
     docs_root = _REPO_ROOT / "docs/learning"
     if docs_root.is_dir():
         for doc in sorted(docs_root.rglob("*.md")):
+            if doc.name.endswith(".en.md"):
+                continue  # English twin rides on the zh entry
             try:
                 head = doc.read_text(encoding="utf-8", errors="ignore")[:2000]
             except OSError:
@@ -289,8 +345,27 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
                 continue
             rel = doc.relative_to(_REPO_ROOT).as_posix()
             url = _doc_url(rel)
+            en_doc = doc.with_name(doc.stem + ".en.md")
+            title_en = url_en = summary_en = ""
+            if en_doc.is_file():
+                en_rel = en_doc.relative_to(_REPO_ROOT).as_posix()
+                try:
+                    en_head = en_doc.read_text(
+                        encoding="utf-8", errors="ignore")[:2000]
+                except OSError:
+                    en_head = ""
+                en_match = re.search(r"^# (.+)$", en_head, re.M)
+                if en_match:
+                    title_en = en_match.group(1).strip()
+                    url_en = _doc_url(en_rel)
+                    summary_en = doc_summary(en_rel)
             add(title_match.group(1).strip(), rel, url, "文档",
-                summary=doc_summary(rel))
+                summary=doc_summary(rel),
+                title_en=title_en,
+                path_en=doc_page_relpath(
+                    en_doc.relative_to(_REPO_ROOT).as_posix())
+                if title_en else "",
+                url_en=url_en, summary_en=summary_en)
     return entries
 
 
