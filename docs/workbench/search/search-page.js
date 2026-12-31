@@ -21,7 +21,7 @@
       ph:"输入关键词，搜全部清单、子知识点、文档、代码…",
       cols:["","标题","类型","阶段","必学","操作"],required:"必学",
       open:"打开",summary:"摘要",path:"路径",empty:"暂无数据",
-      expand:"展开详情",perPage:"条/页",perPageLabel:"每页条数",
+      expand:"展开详情",loading:"正在加载索引…",perPage:"条/页",perPageLabel:"每页条数",
       prev:"上一页",next:"下一页",
       count:(n)=>n?`匹配 ${n} 条`:"没有匹配结果，换个关键词或放宽筛选。",
       total:(n,a,b)=>n?`共 ${n} 条 · 第 ${a}–${b} 条`:"共 0 条"},
@@ -35,7 +35,7 @@
       ph:"Search checklist, sub-topics, docs and code…",
       cols:["","Title","Type","Stage","Required","Action"],
       required:"Required",open:"Open",summary:"Summary",path:"Path",
-      empty:"No data",expand:"Expand details",perPage:"/ page",
+      empty:"No data",expand:"Expand details",loading:"Loading index…",perPage:"/ page",
       perPageLabel:"Results per page",prev:"Previous page",
       next:"Next page",
       count:(n)=>n?`${n} matches`
@@ -136,6 +136,7 @@
   }
 
   function render() {
+    resultsEl.removeAttribute("aria-busy");
     const hits = matched();
     const pages = Math.max(1, Math.ceil(hits.length / state.perPage));
     state.page = Math.min(state.page, pages);
@@ -395,6 +396,16 @@
     syncUrl();
     render();
   });
+
+  // Loading state until the index arrives (the generated HTML
+  // already carries it; this keeps the language switch honest).
+  countEl.textContent = t().loading;
+  resultsEl.setAttribute("aria-busy", "true");
+  resultsEl.innerHTML = "";
+  const loadingEl = document.createElement("p");
+  loadingEl.className = "search-loading";
+  loadingEl.textContent = t().loading;
+  resultsEl.appendChild(loadingEl);
 
   fetch("../search-index.json")
     .then((res) => (res.ok ? res.json() : []))
