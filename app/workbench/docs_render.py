@@ -1651,9 +1651,9 @@ _CHROME_STRINGS = {
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
         "backCode": "返回代码运行区", "codeList": "文件列表", "learningDoc": "学习文档",
         "runAll": "运行全部", "codeCells": "{a} 个 cell",
-        "stage0": "阶段 0 · 前置基础", "stage1": "阶段 1 · 教程-用户指南",
-        "stage2": "阶段 2 · 高级用户指南", "stage3": "阶段 3 · 部署",
-        "stageHowto": "如何操作 · 诀窍", "stage4": "阶段 4 · 配套知识",
+        "stage0": "阶段0 Python 学习", "stage1": "教程-用户指南",
+        "stage2": "高级用户指南", "stage3": "部署",
+        "stageHowto": "如何操作 - 诀窍", "stage4": "配套知识",
     },
     "en": {
         "home": "Workbench", "mindmap": "Mindmap", "notes": "Notes", "board": "Project board",
@@ -1682,9 +1682,9 @@ _CHROME_STRINGS = {
         "codeFiles": "{a} files", "codeLines": "{a} lines",
         "backCode": "Back to code playground", "codeList": "Files", "learningDoc": "Learning doc",
         "runAll": "Run all", "codeCells": "{a} cells",
-        "stage0": "Stage 0 · Foundations", "stage1": "Stage 1 · Tutorial",
-        "stage2": "Stage 2 · Advanced", "stage3": "Stage 3 · Deployment",
-        "stageHowto": "How-To Recipes", "stage4": "Stage 4 · Companion topics",
+        "stage0": "Stage 0 · Python", "stage1": "Tutorial - User Guide",
+        "stage2": "Advanced User Guide", "stage3": "Deployment",
+        "stageHowto": "How-To Recipes", "stage4": "Companion topics",
     },
 }
 
