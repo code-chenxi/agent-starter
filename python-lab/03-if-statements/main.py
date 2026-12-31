@@ -59,4 +59,39 @@ for value in [False, None, 0, "", [], {}, "text", [1]]:
 score = 85
 print("及格" if score >= 60 else "不及格")
 
+# ---- 比较链：区间判断一行写完 ----
+age = 20
+assert (0 < age < 120) is True
+assert (18 <= age < 65) is True
+assert (60 <= 85 < 90) is True
+print(0 < age < 120, 18 <= age < 65)
+
+# ---- elif 顺序：从严到宽；宽条件在前会截走严分支 ----
+def grade_of(score):
+    if score >= 90:
+        return "优秀"
+    elif score >= 60:
+        return "及格"
+    else:
+        return "不及格"
+
+assert grade_of(95) == "优秀" and grade_of(85) == "及格" and grade_of(30) == "不及格"
+print([grade_of(s) for s in (95, 85, 30)])
+
+# ---- 空列表判断：if lst 通用；区分 None 与空 ----
+tools = []
+assert (not tools) is True
+tools = [0]                                    # 非空即真，哪怕元素是 0
+assert bool(tools) is True
+maybe_tools = None
+assert (maybe_tools is None) is True           # 「没传」与「传了空」分开判
+assert bool("") is False and bool("False") is True
+print("空列表判断 ok")
+
+# ---- 短路防报错 ----
+empty = []
+assert (empty and empty[0]) == []              # 左边为假，不算右边，不越界
+assert ([9] and [9][0]) == 9
+print(empty and empty[0])
+
 print("03 跑完")
