@@ -1,5 +1,5 @@
 # 运行：python weekly-lab/week05/main.py
-"""阶段2 / 第 5 周：SQLite 持久化。
+"""阶段 2 / 第 5 周：SQLite 持久化。
 
 对应周记：docs/weekly/WEEK5.md
 要点：会话与消息落 SQLite，重启后能读回；用参数化查询防注入。

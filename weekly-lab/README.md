@@ -1,4 +1,4 @@
-# weekly-lab：阶段2 12 周项目学习代码
+# weekly-lab：阶段 2 12 周项目学习代码
 
 12 周项目学习每周一个文件夹、一个 `main.py`（week01–week12），
 对应周记 `docs/weekly/WEEK1–12.md` 的每周主题，纯标准库可直接运行，

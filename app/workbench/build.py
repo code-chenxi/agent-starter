@@ -75,17 +75,17 @@ def _asset_version(name: str) -> str:
     except OSError:
         return "0"
     return digest[:10]
-# Learning groups in display order: 阶段0, 阶段1 FastAPI (guides,
-# deploy, howto), 阶段2 12 周项目学习 (key "weekly"), 配套知识.
+# Learning groups in display order: 阶段 0, 阶段 1 FastAPI (guides,
+# deploy, howto), 阶段 2 12 周项目学习 (key "weekly"), 配套知识.
 # Existing stage numbers/keys are unchanged so saved ticks work.
 _GROUPS: list[tuple[int | str, str, str]] = [
-    (0, "阶段0 Python 学习", "stage0"),
+    (0, "阶段 0 Python 学习", "stage0"),
     (1, "教程-用户指南", "stage1"),
     (2, "高级用户指南", "stage2"),
     (3, "部署", "stage3"),
     ("howto", "如何操作 - 诀窍", "howto"),
-    ("weekly", "阶段2 12 周项目学习", "weekly"),
-    ("misc", "阶段3 杂项", "misc"),
+    ("weekly", "阶段 2 12 周项目学习", "weekly"),
+    ("misc", "阶段 3 杂项", "misc"),
     (4, "配套知识", "stage4"),
 ]
 
@@ -93,16 +93,16 @@ _GROUPS: list[tuple[int | str, str, str]] = [
 def _group_key(heading: str) -> int | str | None:
     """Checklist heading -> group key, or None if not a group.
 
-    Structure: ## 阶段0 Python 学习 / ## 阶段1 FastAPI 学习 with
+    Structure: ## 阶段 0 Python 学习 / ## 阶段 1 FastAPI 学习 with
     ### subsections （教程-用户指南=1, 高级用户指南=2, 部署=3,
-    如何操作-诀窍=howto) / ## 阶段2 12 周项目学习 (=weekly) /
+    如何操作-诀窍=howto) / ## 阶段 2 12 周项目学习 (=weekly) /
     ## 配套知识 (=4).  Keys unchanged so saved checklist ticks
     (``stage:token``) keep working.
     """
     text = heading.lstrip("#").strip()
-    if text.startswith("阶段0"):
+    if text.startswith("阶段 0"):
         return 0
-    if text.startswith("阶段1") or text.startswith("Python 类型提示"):
+    if text.startswith("阶段 1") or text.startswith("Python 类型提示"):
         return 1
     if text.startswith("教程-用户指南"):
         return 1
@@ -112,9 +112,9 @@ def _group_key(heading: str) -> int | str | None:
         return 3
     if text.startswith("如何操作"):
         return "howto"
-    if text.startswith("阶段2"):
+    if text.startswith("阶段 2"):
         return "weekly"
-    if text.startswith("阶段3"):
+    if text.startswith("阶段 3"):
         return "misc"
     if text.startswith("配套知识"):
         return 4
@@ -497,18 +497,18 @@ def build_workbench_html(data: WorkbenchData) -> str:
     learn_done = sum(done for done, _ in stages)
     learn_total = sum(total for _, total in stages)
     learn_percent = round(learn_done * 100 / learn_total) if learn_total else 0
-    # Homepage cards mirror the nav: 阶段0 Python 学习 /
-    # 阶段1 FastAPI 学习 (guides + deployment + how-to) /
-    # 阶段2 12 周项目学习 / 配套知识.
+    # Homepage cards mirror the nav: 阶段 0 Python 学习 /
+    # 阶段 1 FastAPI 学习 (guides + deployment + how-to) /
+    # 阶段 2 12 周项目学习 / 配套知识.
     by_key = {key: counts for (key, _, _), counts in zip(_GROUPS, stages)}
     fastapi_done = sum(by_key[k][0] for k in (1, 2, 3, "howto"))
     fastapi_total = sum(by_key[k][1] for k in (1, 2, 3, "howto"))
     card_defs = [
-        ("0", "阶段0 Python 学习", "stage0", by_key[0]),
-        ("fastapi", "阶段1 FastAPI 学习", "stage1",
+        ("0", "阶段 0 Python 学习", "stage0", by_key[0]),
+        ("fastapi", "阶段 1 FastAPI 学习", "stage1",
          (fastapi_done, fastapi_total)),
-        ("weekly", "阶段2 12 周项目学习", "weekly", by_key["weekly"]),
-        ("misc", "阶段3 杂项", "misc", by_key["misc"]),
+        ("weekly", "阶段 2 12 周项目学习", "weekly", by_key["weekly"]),
+        ("misc", "阶段 3 杂项", "misc", by_key["misc"]),
         ("4", "配套知识", "stage4", by_key[4]),
     ]
     stage_cards = "".join(
@@ -639,8 +639,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
               <button type="button" id="today-cancel">取消</button>
             </div>
           </div>
-          <span class="prereq-list">{prereq_rows}</span>
-          <span class="entry-next"><span data-i18n="prereqProgress">前置进度</span>
+          <span class="entry-next"><span data-i18n="prereqProgress">今日进度</span>
             <span class="entry-next-count" data-prereq-count>{prereq_done}/3</span></span>
           <span class="progress-track" role="progressbar" aria-label="Prerequisite progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="{prereq_done}"><span data-prereq-bar style="width: {round(prereq_done * 100 / 3)}%"></span></span>
         </div>
@@ -744,10 +743,10 @@ def build_search_html(data: WorkbenchData) -> str:
         <div class="filters" role="group" aria-label="阶段筛选">
           <span class="filter-label">阶段</span>
           <button type="button" class="chip is-on" data-stage="">全部</button>
-          <button type="button" class="chip" data-stage="0">阶段0 Python 学习</button>
-          <button type="button" class="chip" data-stage="fastapi">阶段1 FastAPI 学习</button>
-          <button type="button" class="chip" data-stage="weekly">阶段2 12 周项目学习</button>
-          <button type="button" class="chip" data-stage="misc">阶段3 杂项</button>
+          <button type="button" class="chip" data-stage="0">阶段 0 Python 学习</button>
+          <button type="button" class="chip" data-stage="fastapi">阶段 1 FastAPI 学习</button>
+          <button type="button" class="chip" data-stage="weekly">阶段 2 12 周项目学习</button>
+          <button type="button" class="chip" data-stage="misc">阶段 3 杂项</button>
           <button type="button" class="chip" data-stage="4">配套知识</button>
           <label class="must-toggle"><input type="checkbox" id="must"> 只看必学</label>
         </div>

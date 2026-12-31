@@ -1,4 +1,4 @@
-# 阶段0 Python 学习 · 13：接下来？
+# 阶段 0 Python 学习 · 13：13. 接下来？
 
 参考：[Python 官方教程 3.15 中文版 · 13. 接下来？](https://docs.python.org/zh-cn/3.15/tutorial/whatnow.html)，原文 © Python Software Foundation，采用 PSF 许可（Python Software Foundation License）。配套代码：`python-lab/13-whatnow/main.py`。以下正文为官方教程原文。
 
@@ -39,3 +39,5 @@
 在发问之前，请务必查看 [常见问题](https://docs.python.org/zh-cn/3.15/faq/index.html#faq-index)（或简写为 FAQ）。常见问题包含了很多一次又一次被提出的问题及其答案，所以可能已经包含了您的问题解决方案。
 
 备注
+
+[1] 这个昵称源自 Monty Python 的一个小品：店里号称卖奶酪，却什么奶酪都没有。

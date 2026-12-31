@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/11-schema-extra-example/main.py
-"""阶段1 / 11-schema-extra-example：Schema 示例数据。
+"""阶段 1 / 11-schema-extra-example：Schema 示例数据。
 
 给接口配“示例值”，让 /docs 里预填好可直接试的请求体。文档给了四种放法：
 模型级 json_schema_extra、字段级 Field(examples=...)、

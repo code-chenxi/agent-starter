@@ -1,9 +1,9 @@
 """Render learning Python files as Jupyter-style notebooks.
 
 Every group reads ``<lab>/<section>/main.py`` from its own lab:
-``python-lab/`` （阶段0 Python 学习）, ``ai-lab/`` （阶段1 FastAPI
+``python-lab/`` （阶段 0 Python 学习）, ``ai-lab/`` （阶段 1 FastAPI
 学习：stage1/stage2 guides, deploy, howto), ``weekly-lab/``
-（阶段2 12 周项目学习） and ``companion-lab/`` （配套知识）.
+（阶段 2 12 周项目学习） and ``companion-lab/`` （配套知识）.
 
 Pages land in ``docs/workbench/code/`` (index plus one page per file,
 grouped by stage) at build time, reusing the doc pages' CSS/JS so
@@ -37,19 +37,19 @@ from app.workbench.docs_render import (
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _OUT_ROOT = _REPO_ROOT / "docs" / "workbench" / "code"
-# Display order: 阶段0 / 阶段1 FastAPI (guides, deploy, howto) /
-# 阶段2 12 周项目学习 / 配套知识.  Each group reads
+# Display order: 阶段 0 / 阶段 1 FastAPI (guides, deploy, howto) /
+# 阶段 2 12 周项目学习 / 配套知识.  Each group reads
 # ``<lab>/<section>/main.py``; keys keep the historical stage
 # numbers (2 = 高级用户指南) so code/ URLs stay put, and the
 # 12-week group uses key "weekly".
 _GROUPS: list[tuple[int | str, str, str]] = [
-    (0, "阶段0 Python 学习", "python-lab"),
+    (0, "阶段 0 Python 学习", "python-lab"),
     (1, "教程-用户指南", "ai-lab/stage1"),
     (2, "高级用户指南", "ai-lab/stage2"),
     (3, "部署", "ai-lab/deploy"),
     ("howto", "如何操作 - 诀窍", "ai-lab/howto"),
-    ("weekly", "阶段2 12 周项目学习", "weekly-lab"),
-    ("misc", "阶段3 杂项", "misc-lab"),
+    ("weekly", "阶段 2 12 周项目学习", "weekly-lab"),
+    ("misc", "阶段 3 杂项", "misc-lab"),
     (4, "配套知识", "companion-lab"),
 ]
 _FASTAPI_GROUPS = (1, 2, 3, "howto")
@@ -98,7 +98,7 @@ def _doc_title(repo_root: Path, stage: int | str, slug: str) -> str:
                 title = line[2:].strip()
                 title = re.sub(r"\s*⭐.*$", "", title)
                 title = re.sub(r"（清单[^）]*）$", "", title)
-                title = re.sub(r"^(阶段0 Python 学习|阶段3 杂项) · ", "", title)
+                title = re.sub(r"^(阶段 0 Python 学习|阶段 3 杂项) · ", "", title)
                 return title.strip() or f"{slug}/main.py"
     except OSError:
         pass
@@ -120,7 +120,7 @@ def code_files(
             continue
         for section in sorted(
             (d for d in lab_dir.iterdir() if d.is_dir()),
-            key=lambda d: (d.name != "00-python-types", d.name),
+            key=lambda d: ({"00-features": 0, "00-python-types": 1}.get(d.name, 2), d.name),
         ):
             main = section / "main.py"
             if not main.is_file():
@@ -411,7 +411,7 @@ def _index_body(files: list[CodeFile]) -> str:
                 )
                 groups.append(
                     "<details><summary>"
-                    "<span>阶段1 FastAPI 学习</span>"
+                    "<span>阶段 1 FastAPI 学习</span>"
                     f'<span class="code-count">{total}</span></summary>'
                     f'<div class="nav-children">{"".join(fastapi_blocks)}'
                     "</div></details>"

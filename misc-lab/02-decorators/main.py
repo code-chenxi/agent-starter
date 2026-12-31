@@ -1,5 +1,5 @@
 # 运行：python misc-lab/02-decorators/main.py
-# 阶段3 杂项 · 09：装饰器原理（清单 0.4）
+# 阶段 3 杂项 · 09：装饰器原理（清单 0.4）
 # 内容：闭包与 nonlocal / wraps / 带参装饰器三层 / 类装饰器 / lru_cache
 import functools
 import time

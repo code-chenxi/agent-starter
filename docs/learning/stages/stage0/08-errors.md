@@ -1,4 +1,4 @@
-# 阶段0 Python 学习 · 08：8. 错误和异常
+# 阶段 0 Python 学习 · 08：8. 错误和异常
 
 > 参考：[Python 官方教程 3.15 中文版 · 8. 错误和异常](https://docs.python.org/zh-cn/3.15/tutorial/errors.html)，Python Software Foundation（PSF 许可）出品，下文为官方正文原文。配套代码：`python-lab/08-errors/main.py`。
 
@@ -17,11 +17,11 @@
 语法错误又称解析错误，是学习 Python 时最常见的错误：
 
 ```python
->>> while True print('Hello world')
-  File "<stdin>", line 1
-    while True print('Hello world')
-               ^^^^^
-SyntaxError: invalid syntax
+while True print('Hello world')
+# 输出:   File "<stdin>", line 1
+# 输出:     while True print('Hello world')
+# 输出:                ^^^^^
+# 输出: SyntaxError: invalid syntax
 ```
 
 解析器会重复出错的行并显示指向检测到错误的位置的小箭头。请注意这并不一定是需要被修复的位置。在这个例子中，错误在 [`print()`](https://docs.python.org/zh-cn/3.15/library/functions.html#print) 上被检测到，原因则是在它之前缺少一个冒号 (`':'`)。
@@ -33,24 +33,24 @@ SyntaxError: invalid syntax
 即使语句或表达式使用了正确的语法，执行时仍可能触发错误。执行时检测到的错误称为 *异常*，异常不一定导致严重的后果：很快我们就能学会如何处理 Python 的异常。大多数异常不会被程序处理，而是显示下列错误信息：
 
 ```python
->>> 10 * (1/0)
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-    10 * (1/0)
-          ~^~
-ZeroDivisionError: division by zero
->>> 4 + spam*3
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-    4 + spam*3
-        ^^^^
-NameError: name 'spam' is not defined
->>> '2' + 2
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-    '2' + 2
-    ~~~~^~~
-TypeError: can only concatenate str (not "int") to str
+10 * (1/0)
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出:     10 * (1/0)
+# 输出:           ~^~
+# 输出: ZeroDivisionError: division by zero
+4 + spam*3
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出:     4 + spam*3
+# 输出:         ^^^^
+# 输出: NameError: name 'spam' is not defined
+'2' + 2
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出:     '2' + 2
+# 输出:     ~~~~^~~
+# 输出: TypeError: can only concatenate str (not "int") to str
 ```
 
 错误信息的最后一行说明程序遇到了什么类型的错误。异常有不同的类型，而类型名称会作为错误信息的一部分打印出来：上述示例中的异常类型依次是：[`ZeroDivisionError`](https://docs.python.org/zh-cn/3.15/library/exceptions.html#ZeroDivisionError)， [`NameError`](https://docs.python.org/zh-cn/3.15/library/exceptions.html#NameError) 和 [`TypeError`](https://docs.python.org/zh-cn/3.15/library/exceptions.html#TypeError)。作为异常类型打印的字符串是发生的内置异常的名称。对于所有内置异常都是如此，但对于用户定义的异常则不一定如此（虽然这种规范很有用）。标准的异常类型是内置的标识符（不是保留关键字）。
@@ -66,13 +66,13 @@ TypeError: can only concatenate str (not "int") to str
 可以编写程序处理选定的异常。下例会要求用户一直输入内容，直到输入有效的整数，但允许用户中断程序（使用 `Control`-`C` 或操作系统支持的其他操作）；注意，用户中断程序会触发 [`KeyboardInterrupt`](https://docs.python.org/zh-cn/3.15/library/exceptions.html#KeyboardInterrupt) 异常。
 
 ```python
->>> while True:
-...     try:
-...         x = int(input("Please enter a number: "))
-...         break
-...     except ValueError:
-...         print("Oops!  That was no valid number.  Try again...")
-...
+while True:
+    try:
+        x = int(input("Please enter a number: "))
+        break
+    except ValueError:
+        print("Oops!  That was no valid number.  Try again...")
+
 ```
 
 [`try`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#try) 语句的工作原理如下：
@@ -85,8 +85,8 @@ TypeError: can only concatenate str (not "int") to str
 一条 [`try`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#try) 语句可以有多个 *except 子句*，以便为不同的异常指定处理器。 但最多只有一个处理器会被执行。 处理器只处理对应 *try 子句* 中发生的异常，而不处理同一 same `try` 子句内其他处理器中的异常。 一个 *except 子句* 可以指定多个异常，例如:
 
 ```python
-... except RuntimeError, TypeError, NameError:
-...     pass
+except RuntimeError, TypeError, NameError:
+    pass
 ```
 
 一个 [`except`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#except) 子句中的类匹配的异常将是该类本身的实例或其所派生的类的实例（但反过来则不可以 --- 列出派生类的 *except 子句* 不会匹配其基类的实例）。例如，下面的代码将依次打印 B, C, D:
@@ -119,22 +119,22 @@ for cls in [B, C, D]:
 *except 子句* 可能会在异常名称后面指定一个变量。这个变量将被绑定到异常实例，该实例通常会有一个存储参数的 `args` 属性。 为了方便起见，内置异常类型定义了 [`__str__()`](https://docs.python.org/zh-cn/3.15/reference/datamodel.html#object.__str__) 来打印所有参数而不必显式地访问 `.args`。
 
 ```python
->>> try:
-...     raise Exception('spam', 'eggs')
-... except Exception as inst:
-...     print(type(inst))    # 异常的类型
-...     print(inst.args)     # 参数保存在 .args 中
-...     print(inst)          # __str__ 允许 args 被直接打印，
-...                          # 但可能在异常子类中被覆盖
-...     x, y = inst.args     # 解包 args
-...     print('x =', x)
-...     print('y =', y)
-...
-<class 'Exception'>
-('spam', 'eggs')
-('spam', 'eggs')
-x = spam
-y = eggs
+try:
+    raise Exception('spam', 'eggs')
+except Exception as inst:
+    print(type(inst))    # 异常的类型
+    print(inst.args)     # 参数保存在 .args 中
+    print(inst)          # __str__ 允许 args 被直接打印，
+                         # 但可能在异常子类中被覆盖
+    x, y = inst.args     # 解包 args
+    print('x =', x)
+    print('y =', y)
+
+# 输出: <class 'Exception'>
+# 输出: ('spam', 'eggs')
+# 输出: ('spam', 'eggs')
+# 输出: x = spam
+# 输出: y = eggs
 ```
 
 未处理异常的 [`__str__()`](https://docs.python.org/zh-cn/3.15/reference/datamodel.html#object.__str__) 输出会被打印为该异常消息的最后部分 ('detail')。
@@ -179,15 +179,15 @@ for arg in sys.argv[1:]:
 异常处理程序不仅会处理在 *try 子句* 中立刻发生的异常，还会处理在 *try 子句* 中调用（包括间接调用）的函数。例如:
 
 ```python
->>> def this_fails():
-...     x = 1/0
-...
->>> try:
-...     this_fails()
-... except ZeroDivisionError as err:
-...     print('Handling run-time error:', err)
-...
-Handling run-time error: division by zero
+def this_fails():
+    x = 1/0
+
+try:
+    this_fails()
+except ZeroDivisionError as err:
+    print('Handling run-time error:', err)
+
+# 输出: Handling run-time error: division by zero
 ```
 
 ## 8.4. 触发异常
@@ -195,11 +195,11 @@ Handling run-time error: division by zero
 [`raise`](https://docs.python.org/zh-cn/3.15/reference/simple_stmts.html#raise) 语句支持强制触发指定的异常。例如：
 
 ```python
->>> raise NameError('HiThere')
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-    raise NameError('HiThere')
-NameError: HiThere
+raise NameError('HiThere')
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出:     raise NameError('HiThere')
+# 输出: NameError: HiThere
 ```
 
 [`raise`](https://docs.python.org/zh-cn/3.15/reference/simple_stmts.html#raise) 唯一的参数就是要触发的异常。这个参数必须是异常实例或异常类（派生自 [`BaseException`](https://docs.python.org/zh-cn/3.15/library/exceptions.html#BaseException) 类，例如 [`Exception`](https://docs.python.org/zh-cn/3.15/library/exceptions.html#Exception) 或其子类）。如果传递的是异常类，将通过调用没有参数的构造函数来隐式实例化：
@@ -211,17 +211,17 @@ raise ValueError  # 'raise ValueError()' 的简化
 如果只想判断是否触发了异常，但并不打算处理该异常，则可以使用更简单的 [`raise`](https://docs.python.org/zh-cn/3.15/reference/simple_stmts.html#raise) 语句重新触发异常：
 
 ```python
->>> try:
-...     raise NameError('HiThere')
-... except NameError:
-...     print('An exception flew by!')
-...     raise
-...
-An exception flew by!
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
+try:
     raise NameError('HiThere')
-NameError: HiThere
+except NameError:
+    print('An exception flew by!')
+    raise
+
+# 输出: An exception flew by!
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 2, in <module>
+# 输出:     raise NameError('HiThere')
+# 输出: NameError: HiThere
 ```
 
 ## 8.5. 异常链
@@ -229,23 +229,23 @@ NameError: HiThere
 如果一个未处理的异常发生在 [`except`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#except) 部分内，它将会有被处理的异常附加到它上面，并包括在错误信息中:
 
 ```python
->>> try:
-...     open("database.sqlite")
-... except OSError:
-...     raise RuntimeError("unable to handle error")
-...
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
+try:
     open("database.sqlite")
-    ~~~~^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'database.sqlite'
-
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
+except OSError:
     raise RuntimeError("unable to handle error")
-RuntimeError: unable to handle error
+
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 2, in <module>
+# 输出:     open("database.sqlite")
+# 输出:     ~~~~^^^^^^^^^^^^^^^^^^^
+# 输出: FileNotFoundError: [Errno 2] No such file or directory: 'database.sqlite'
+
+# 输出: During handling of the above exception, another exception occurred:
+
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 4, in <module>
+# 输出:     raise RuntimeError("unable to handle error")
+# 输出: RuntimeError: unable to handle error
 ```
 
 为了表明一个异常是另一个异常的直接后果， [`raise`](https://docs.python.org/zh-cn/3.15/reference/simple_stmts.html#raise) 语句允许一个可选的 `from` 子句:
@@ -258,41 +258,41 @@ raise RuntimeError from exc
 转换异常时，这种方式很有用。例如：
 
 ```python
->>> def func():
-...     raise ConnectionError
-...
->>> try:
-...     func()
-... except ConnectionError as exc:
-...     raise RuntimeError('Failed to open database') from exc
-...
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
+def func():
+    raise ConnectionError
+
+try:
     func()
-    ~~~~^^
-  File "<stdin>", line 2, in func
-ConnectionError
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
+except ConnectionError as exc:
     raise RuntimeError('Failed to open database') from exc
-RuntimeError: Failed to open database
+
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 2, in <module>
+# 输出:     func()
+# 输出:     ~~~~^^
+# 输出:   File "<stdin>", line 2, in func
+# 输出: ConnectionError
+
+# 输出: The above exception was the direct cause of the following exception:
+
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 4, in <module>
+# 输出:     raise RuntimeError('Failed to open database') from exc
+# 输出: RuntimeError: Failed to open database
 ```
 
 它还允许使用 `from None` 表达禁用自动异常链:
 
 ```python
->>> try:
-...     open('database.sqlite')
-... except OSError:
-...     raise RuntimeError from None
-...
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
+try:
+    open('database.sqlite')
+except OSError:
     raise RuntimeError from None
-RuntimeError
+
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 4, in <module>
+# 输出:     raise RuntimeError from None
+# 输出: RuntimeError
 ```
 
 异常链机制详见 [内置异常](https://docs.python.org/zh-cn/3.15/library/exceptions.html)。
@@ -312,16 +312,16 @@ RuntimeError
 [`try`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#try) 语句还有一个可选子句，用于定义在所有情况下都必须要执行的清理操作。例如：
 
 ```python
->>> try:
-...     raise KeyboardInterrupt
-... finally:
-...     print('Goodbye, world!')
-...
-Goodbye, world!
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
+try:
     raise KeyboardInterrupt
-KeyboardInterrupt
+finally:
+    print('Goodbye, world!')
+
+# 输出: Goodbye, world!
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 2, in <module>
+# 输出:     raise KeyboardInterrupt
+# 输出: KeyboardInterrupt
 ```
 
 如果存在 [`finally`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#finally) 子句，则 `finally` 子句是 [`try`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#try) 语句结束前执行的最后一项任务。不论 `try` 语句是否触发异常，都会执行 `finally` 子句。以下内容介绍了几种比较复杂的触发异常情景：
@@ -335,45 +335,45 @@ KeyboardInterrupt
 例如:
 
 ```python
->>> def bool_return():
-...     try:
-...         return True
-...     finally:
-...         return False
-...
->>> bool_return()
-False
+def bool_return():
+    try:
+        return True
+    finally:
+        return False
+
+bool_return()
+# 输出: False
 ```
 
 这是一个比较复杂的例子：
 
 ```python
->>> def divide(x, y):
-...     try:
-...         result = x / y
-...     except ZeroDivisionError:
-...         print("division by zero!")
-...     else:
-...         print("result is", result)
-...     finally:
-...         print("executing finally clause")
-...
->>> divide(2, 1)
-result is 2.0
-executing finally clause
->>> divide(2, 0)
-division by zero!
-executing finally clause
->>> divide("2", "1")
-executing finally clause
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-    divide("2", "1")
-    ~~~~~~^^^^^^^^^^
-  File "<stdin>", line 3, in divide
-    result = x / y
-              ~~^~~
-TypeError: unsupported operand type(s) for /: 'str' and 'str'
+def divide(x, y):
+    try:
+        result = x / y
+    except ZeroDivisionError:
+        print("division by zero!")
+    else:
+        print("result is", result)
+    finally:
+        print("executing finally clause")
+
+divide(2, 1)
+# 输出: result is 2.0
+# 输出: executing finally clause
+divide(2, 0)
+# 输出: division by zero!
+# 输出: executing finally clause
+divide("2", "1")
+# 输出: executing finally clause
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出:     divide("2", "1")
+# 输出:     ~~~~~~^^^^^^^^^^
+# 输出:   File "<stdin>", line 3, in divide
+# 输出:     result = x / y
+# 输出:               ~~^~~
+# 输出: TypeError: unsupported operand type(s) for /: 'str' and 'str'
 ```
 
 如上所示，任何情况下都会执行 [`finally`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#finally) 子句。[`except`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#except) 子句不处理两个字符串相除触发的 [`TypeError`](https://docs.python.org/zh-cn/3.15/library/exceptions.html#TypeError)，因此会在 `finally` 子句执行后被重新触发。
@@ -406,90 +406,90 @@ with open("myfile.txt") as f:
 内置的 [`ExceptionGroup`](https://docs.python.org/zh-cn/3.15/library/exceptions.html#ExceptionGroup) 打包了一个异常实例的列表，这样它们就可以一起被引发。它本身就是一个异常，所以它可以像其他异常一样被捕获。
 
 ```python
->>> def f():
-...     excs = [OSError('error 1'), SystemError('error 2')]
-...     raise ExceptionGroup('there were problems', excs)
-...
->>> f()
-  + Exception Group Traceback (most recent call last):
-  |   File "<stdin>", line 1, in <module>
-  |     f()
-  |     ~^^
-  |   File "<stdin>", line 3, in f
-  |     raise ExceptionGroup('there were problems', excs)
-  | ExceptionGroup: there were problems (2 sub-exceptions)
-  +-+---------------- 1 ----------------
-    | OSError: error 1
-    +---------------- 2 ----------------
-    | SystemError: error 2
-    +------------------------------------
->>> try:
-...     f()
-... except Exception as e:
-...     print(f'caught {type(e)}: {e}')
-...
-caught <class 'ExceptionGroup'>: there were problems (2 sub-exceptions)
->>>
+def f():
+    excs = [OSError('error 1'), SystemError('error 2')]
+    raise ExceptionGroup('there were problems', excs)
+
+f()
+# 输出:   + Exception Group Traceback (most recent call last):
+# 输出:   |   File "<stdin>", line 1, in <module>
+# 输出:   |     f()
+# 输出:   |     ~^^
+# 输出:   |   File "<stdin>", line 3, in f
+# 输出:   |     raise ExceptionGroup('there were problems', excs)
+# 输出:   | ExceptionGroup: there were problems (2 sub-exceptions)
+# 输出:   +-+---------------- 1 ----------------
+# 输出:     | OSError: error 1
+# 输出:     +---------------- 2 ----------------
+# 输出:     | SystemError: error 2
+# 输出:     +------------------------------------
+try:
+    f()
+except Exception as e:
+    print(f'caught {type(e)}: {e}')
+
+# 输出: caught <class 'ExceptionGroup'>: there were problems (2 sub-exceptions)
+
 ```
 
 通过使用 `except*` 代替 `except` ，我们可以有选择地只处理组中符合某种类型的异常。在下面的例子中，显示了一个嵌套的异常组，每个 `except*` 子句都从组中提取了某种类型的异常，而让所有其他的异常传播到其他子句，并最终被重新引发。
 
 ```python
->>> def f():
-...     raise ExceptionGroup(
-...         "group1",
-...         [
-...             OSError(1),
-...             SystemError(2),
-...             ExceptionGroup(
-...                 "group2",
-...                 [
-...                     OSError(3),
-...                     RecursionError(4)
-...                 ]
-...             )
-...         ]
-...     )
-...
->>> try:
-...     f()
-... except* OSError as e:
-...     print("There were OSErrors")
-... except* SystemError as e:
-...     print("There were SystemErrors")
-...
-There were OSErrors
-There were SystemErrors
-  + Exception Group Traceback (most recent call last):
-  |   File "<stdin>", line 2, in <module>
-  |     f()
-  |     ~^^
-  |   File "<stdin>", line 2, in f
-  |     raise ExceptionGroup(
-  |     ...<12 lines>...
-  |     )
-  | ExceptionGroup: group1 (1 sub-exception)
-  +-+---------------- 1 ----------------
-    | ExceptionGroup: group2 (1 sub-exception)
-    +-+---------------- 1 ----------------
-      | RecursionError: 4
-      +------------------------------------
->>>
+def f():
+    raise ExceptionGroup(
+        "group1",
+        [
+            OSError(1),
+            SystemError(2),
+            ExceptionGroup(
+                "group2",
+                [
+                    OSError(3),
+                    RecursionError(4)
+                ]
+            )
+        ]
+    )
+
+try:
+    f()
+except* OSError as e:
+    print("There were OSErrors")
+except* SystemError as e:
+    print("There were SystemErrors")
+
+# 输出: There were OSErrors
+# 输出: There were SystemErrors
+# 输出:   + Exception Group Traceback (most recent call last):
+# 输出:   |   File "<stdin>", line 2, in <module>
+# 输出:   |     f()
+# 输出:   |     ~^^
+# 输出:   |   File "<stdin>", line 2, in f
+# 输出:   |     raise ExceptionGroup(
+# 输出:   |     ...<12 lines>...
+# 输出:   |     )
+# 输出:   | ExceptionGroup: group1 (1 sub-exception)
+# 输出:   +-+---------------- 1 ----------------
+# 输出:     | ExceptionGroup: group2 (1 sub-exception)
+# 输出:     +-+---------------- 1 ----------------
+# 输出:       | RecursionError: 4
+# 输出:       +------------------------------------
+
 ```
 
 注意，嵌套在一个异常组中的异常必须是实例，而不是类型。这是因为在实践中，这些异常通常是那些已经被程序提出并捕获的异常，其模式如下:
 
 ```python
->>> excs = []
->>> for test in tests:
-...     try:
-...         test.run()
-...     except Exception as e:
-...         excs.append(e)
-...
->>> if excs:
-...    raise ExceptionGroup("Test Failures", excs)
-...
+excs = []
+for test in tests:
+    try:
+        test.run()
+    except Exception as e:
+        excs.append(e)
+
+if excs:
+   raise ExceptionGroup("Test Failures", excs)
+
 ```
 
 ## 8.10. 用注释细化异常情况
@@ -497,68 +497,68 @@ There were SystemErrors
 当一个异常被创建以引发时，它通常被初始化为描述所发生错误的信息。在有些情况下，在异常被捕获后添加信息是很有用的。为了这个目的，异常有一个 `add_note(note)` 方法接受一个字符串，并将其添加到异常的注释列表。标准的回溯在异常之后按照它们被添加的顺序呈现包括所有的注释。
 
 ```python
->>> try:
-...     raise TypeError('bad type')
-... except Exception as e:
-...     e.add_note('Add some information')
-...     e.add_note('Add some more information')
-...     raise
-...
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
+try:
     raise TypeError('bad type')
-TypeError: bad type
-Add some information
-Add some more information
->>>
+except Exception as e:
+    e.add_note('Add some information')
+    e.add_note('Add some more information')
+    raise
+
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 2, in <module>
+# 输出:     raise TypeError('bad type')
+# 输出: TypeError: bad type
+# 输出: Add some information
+# 输出: Add some more information
+
 ```
 
 例如，当把异常收集到一个异常组时，我们可能想为各个错误添加上下文信息。在下文中，组中的每个异常都有一个说明，指出这个错误是什么时候发生的。
 
 ```python
->>> def f():
-...     raise OSError('operation failed')
-...
->>> excs = []
->>> for i in range(3):
-...     try:
-...         f()
-...     except Exception as e:
-...         e.add_note(f'Happened in Iteration {i+1}')
-...         excs.append(e)
-...
->>> raise ExceptionGroup('We have some problems', excs)
-  + Exception Group Traceback (most recent call last):
-  |   File "<stdin>", line 1, in <module>
-  |     raise ExceptionGroup('We have some problems', excs)
-  | ExceptionGroup: We have some problems (3 sub-exceptions)
-  +-+---------------- 1 ----------------
-    | Traceback (most recent call last):
-    |   File "<stdin>", line 3, in <module>
-    |     f()
-    |     ~^^
-    |   File "<stdin>", line 2, in f
-    |     raise OSError('operation failed')
-    | OSError: operation failed
-    | Happened in Iteration 1
-    +---------------- 2 ----------------
-    | Traceback (most recent call last):
-    |   File "<stdin>", line 3, in <module>
-    |     f()
-    |     ~^^
-    |   File "<stdin>", line 2, in f
-    |     raise OSError('operation failed')
-    | OSError: operation failed
-    | Happened in Iteration 2
-    +---------------- 3 ----------------
-    | Traceback (most recent call last):
-    |   File "<stdin>", line 3, in <module>
-    |     f()
-    |     ~^^
-    |   File "<stdin>", line 2, in f
-    |     raise OSError('operation failed')
-    | OSError: operation failed
-    | Happened in Iteration 3
-    +------------------------------------
->>>
+def f():
+    raise OSError('operation failed')
+
+excs = []
+for i in range(3):
+    try:
+        f()
+    except Exception as e:
+        e.add_note(f'Happened in Iteration {i+1}')
+        excs.append(e)
+
+raise ExceptionGroup('We have some problems', excs)
+# 输出:   + Exception Group Traceback (most recent call last):
+# 输出:   |   File "<stdin>", line 1, in <module>
+# 输出:   |     raise ExceptionGroup('We have some problems', excs)
+# 输出:   | ExceptionGroup: We have some problems (3 sub-exceptions)
+# 输出:   +-+---------------- 1 ----------------
+# 输出:     | Traceback (most recent call last):
+# 输出:     |   File "<stdin>", line 3, in <module>
+# 输出:     |     f()
+# 输出:     |     ~^^
+# 输出:     |   File "<stdin>", line 2, in f
+# 输出:     |     raise OSError('operation failed')
+# 输出:     | OSError: operation failed
+# 输出:     | Happened in Iteration 1
+# 输出:     +---------------- 2 ----------------
+# 输出:     | Traceback (most recent call last):
+# 输出:     |   File "<stdin>", line 3, in <module>
+# 输出:     |     f()
+# 输出:     |     ~^^
+# 输出:     |   File "<stdin>", line 2, in f
+# 输出:     |     raise OSError('operation failed')
+# 输出:     | OSError: operation failed
+# 输出:     | Happened in Iteration 2
+# 输出:     +---------------- 3 ----------------
+# 输出:     | Traceback (most recent call last):
+# 输出:     |   File "<stdin>", line 3, in <module>
+# 输出:     |     f()
+# 输出:     |     ~^^
+# 输出:     |   File "<stdin>", line 2, in f
+# 输出:     |     raise OSError('operation failed')
+# 输出:     | OSError: operation failed
+# 输出:     | Happened in Iteration 3
+# 输出:     +------------------------------------
+
 ```

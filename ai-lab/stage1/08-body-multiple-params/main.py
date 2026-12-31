@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/08-body-multiple-params/main.py
-"""阶段1 / 08-body-multiple-params：请求体多参数。
+"""阶段 1 / 08-body-multiple-params：请求体多参数。
 
 一个接口可以同时接收路径参数、查询参数和多个请求体参数；
 多个 body 参数时，JSON 顶层按参数名分键。文档的变体

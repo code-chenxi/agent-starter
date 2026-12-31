@@ -1,5 +1,5 @@
 # 运行：python misc-lab/05-http/main.py
-# 阶段3 杂项 · 16：HTTP 协议（清单 0.11）——本地构造演示，不联网
+# 阶段 3 杂项 · 16：HTTP 协议（清单 0.11）——本地构造演示，不联网
 import json
 
 request = {

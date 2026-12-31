@@ -1,5 +1,5 @@
 # 运行：python weekly-lab/week04/main.py
-"""阶段2 / 第 4 周：流式响应与错误处理。
+"""阶段 2 / 第 4 周：流式响应与错误处理。
 
 对应周记：docs/weekly/WEEK4.md
 要点：流式输出逐块产出；中途出错也要发一个明确的 error 事件，

@@ -1,5 +1,5 @@
 # 运行：python python-lab/09-classes/main.py
-"""阶段0 · 09 类：官方教程第 9 章示例（作用域、类/实例变量、继承、私有变量、迭代器、生成器）。"""
+"""阶段 0 · 09 类：官方教程第 9 章示例（作用域、类/实例变量、继承、私有变量、迭代器、生成器）。"""
 
 from dataclasses import dataclass
 

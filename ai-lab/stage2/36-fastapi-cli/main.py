@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/36-fastapi-cli/main.py
-"""阶段2 / 36-fastapi-cli：用 fastapi 命令跑应用。
+"""阶段 2 / 36-fastapi-cli：用 fastapi 命令跑应用。
 
 这一节没有新 API，讲的是命令行工具本身，所以代码只放一个最小应用，
 命令和配置都写在这里和注释里。CLI 随 `uv add "fastapi[standard]"` 一起装，

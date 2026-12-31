@@ -1,5 +1,5 @@
 # 运行：python python-lab/07-inputoutput/main.py
-"""阶段0 Python 学习 · 07：7. 输入与输出（官方教程第 7 章配套代码）。
+"""阶段 0 Python 学习 · 07：7. 输入与输出（官方教程第 7 章配套代码）。
 
 配套文档：docs/learning/stages/stage0/07-inputoutput.md
 覆盖：f-字符串、str.format()、手动格式化、旧式 % 格式化、str()/repr()、

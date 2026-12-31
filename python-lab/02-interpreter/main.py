@@ -1,5 +1,5 @@
 # 运行：python python-lab/02-interpreter/main.py [任意参数...]
-"""阶段0 Python 学习 · 02：2. 使用 Python 的解释器。
+"""阶段 0 Python 学习 · 02：2. 使用 Python 的解释器。
 
 对应文档：docs/learning/stages/stage0/02-interpreter.md
 （Python 官方教程 3.15 中文版第 2 章）

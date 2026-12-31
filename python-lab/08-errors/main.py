@@ -1,5 +1,5 @@
 # 运行：python python-lab/08-errors/main.py
-"""阶段0 Python 学习 · 08：8. 错误和异常（官方教程第 8 章配套代码）。
+"""阶段 0 Python 学习 · 08：8. 错误和异常（官方教程第 8 章配套代码）。
 
 配套文档：docs/learning/stages/stage0/08-errors.md
 覆盖：语法错误与异常的区别、try/except/else/finally、raise、异常链、

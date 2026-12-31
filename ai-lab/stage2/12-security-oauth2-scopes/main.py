@@ -1,12 +1,12 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/12-security-oauth2-scopes/main.py
-"""阶段2 / 12-security-oauth2-scopes：OAuth2 作用域。
+"""阶段 2 / 12-security-oauth2-scopes：OAuth2 作用域。
 
 作用域就是表示权限的字符串（如 me、items），不含空格即可。
 在安全方案里声明可用作用域、在依赖上用 Security(..., scopes=[...])
 声明所需作用域、最后在核心依赖里用 SecurityScopes 拿到
 “这条路由整棵依赖树要求的作用域”并和令牌里带的作用域比对。
 
-ai-lab 没有安装 PyJWT / pwdlib，这里沿用阶段1 第38节的标准库等价实现：
+ai-lab 没有安装 PyJWT / pwdlib，这里沿用阶段 1 第38节的标准库等价实现：
 JWT 的 HS256 签名用 hmac + hashlib 手工拼三段式令牌，
 密码哈希用 hashlib.pbkdf2_hmac 加随机盐。
 真实项目应优先用成熟库（PyJWT、pwdlib/Argon2），不要自己造轮子。

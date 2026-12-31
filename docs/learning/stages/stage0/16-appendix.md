@@ -1,4 +1,4 @@
-# 阶段0 Python 学习 · 16：附录
+# 阶段 0 Python 学习 · 16：16. 附录
 
 参考：[Python 官方教程 3.15 中文版 · 16. 附录](https://docs.python.org/zh-cn/3.15/tutorial/appendix.html)，原文 © Python Software Foundation，采用 PSF 许可（Python Software Foundation License）。配套代码：`python-lab/16-appendix/main.py`。以下正文为官方教程原文。
 
@@ -68,9 +68,9 @@ if filename and os.path.isfile(filename):
 Python 提供了两个钩子供你进行自定义: sitecustomize 和 usercustomize。要了解它是如何工作的，首先需要找到用户 site-packages 目录的位置。启动 Python 并运行以下代码:
 
 ```
->>> import site
->>> site.getusersitepackages()
-'/home/user/.local/lib/python3.x/site-packages'
+import site
+site.getusersitepackages()
+# 输出: '/home/user/.local/lib/python3.x/site-packages'
 ```
 
 现在，您可以在该目录中创建一个名为 `usercustomize.py` 的文件，并将所需内容放入其中。它会影响 Python 的每次启动，除非它以 [`-s`](https://docs.python.org/zh-cn/3.15/using/cmdline.html#cmdoption-s) 选项启动，以禁用自动导入。
@@ -78,3 +78,5 @@ Python 提供了两个钩子供你进行自定义: sitecustomize 和 usercustomi
 sitecustomize 的工作方式相同，但通常由计算机管理员在全局 site-packages 目录中创建，并在 usercustomize 之前导入。更多细节请参阅 [`site`](https://docs.python.org/zh-cn/3.15/library/site.html) 模块的文档。
 
 脚注
+
+[1] GNU Readline 包的问题可能会阻止这种情况。

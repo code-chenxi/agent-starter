@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/22-request-files/main.py
-"""阶段1-22 文件上传：bytes 读进内存，UploadFile 拿到文件对象。
+"""阶段 1-22 文件上传：bytes 读进内存，UploadFile 拿到文件对象。
 
 运行（在 ai-lab 目录下）：uv run fastapi dev stage1/22-request-files/main.py
 打开根路径 / 有现成的上传表单可以点着试。

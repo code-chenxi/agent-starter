@@ -1,5 +1,5 @@
 # 运行：python weekly-lab/week03/main.py
-"""阶段2 / 第 3 周：从零构建 Agent Loop。
+"""阶段 2 / 第 3 周：从零构建 Agent Loop。
 
 对应周记：docs/weekly/WEEK3.md
 要点：模型决定调工具 -> 执行工具 -> 结果回填 -> 直到给出最终回答；

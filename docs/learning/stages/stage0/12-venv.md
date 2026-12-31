@@ -1,4 +1,4 @@
-# 阶段0 Python 学习 · 12：12. 虚拟环境和包
+# 阶段 0 Python 学习 · 12：12. 虚拟环境和包
 
 官方链接：https://docs.python.org/zh-cn/3.15/tutorial/venv.html（Python 官方教程 3.15 中文版，© Python Software Foundation，PSF 许可）
 
@@ -53,15 +53,15 @@ source tutorial-env/bin/activate
 激活虚拟环境将改变你所用终端的提示符，以显示你正在使用的虚拟环境，并修改环境以使 `python` 命令所运行的将是已安装的特定 Python 版本。 例如：
 
 ```text
-$ source ~/envs/tutorial-env/bin/activate
-(tutorial-env) $ python
-Python 3.5.1 (default, May  6 2016, 10:59:36)
-  ...
->>> import sys
->>> sys.path
-['', '/usr/local/lib/python35.zip', ...,
-'~/envs/tutorial-env/lib/python3.5/site-packages']
->>>
+# 输出: $ source ~/envs/tutorial-env/bin/activate
+# 输出: (tutorial-env) $ python
+# 输出: Python 3.5.1 (default, May  6 2016, 10:59:36)
+# 输出:   ...
+import sys
+sys.path
+# 输出: ['', '/usr/local/lib/python35.zip', ...,
+# 输出: '~/envs/tutorial-env/lib/python3.5/site-packages']
+
 ```
 
 请注意激活的虚拟环境不会以任何方式改变 `PYTHONPATH` 变量。 这在该路径包括对虚拟环境所使用的 Python 版本不兼容的代码的引用时可能导致非预期的结果。 最佳实践是执行 bash 命令 `unset PYTHONPATH` 或你所使用的 shell 的等价命令。

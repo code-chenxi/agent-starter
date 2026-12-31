@@ -1,4 +1,4 @@
-# 阶段0 Python 学习 · 04：4. 更多控制流工具
+# 阶段 0 Python 学习 · 04：4. 更多控制流工具
 
 官方链接：https://docs.python.org/zh-cn/3.15/tutorial/controlflow.html（Python 官方教程 3.15 中文版，© Python Software Foundation，PSF 许可）
 
@@ -19,19 +19,19 @@
 最让人耳熟能详的语句应当是 [`if`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#if) 语句：
 
 ```python
->>> x = int(input("Please enter an integer: "))
-Please enter an integer: 42
->>> if x < 0:
-...     x = 0
-...     print('Negative changed to zero')
-... elif x == 0:
-...     print('Zero')
-... elif x == 1:
-...     print('Single')
-... else:
-...     print('More')
-...
-More
+x = int(input("Please enter an integer: "))
+# 输出: Please enter an integer: 42
+if x < 0:
+    x = 0
+    print('Negative changed to zero')
+elif x == 0:
+    print('Zero')
+elif x == 1:
+    print('Single')
+else:
+    print('More')
+
+# 输出: More
 ```
 
 可有零个或多个 [`elif`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#if) 部分，[`else`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#if) 部分也是可选的。关键字 '`elif`' 是 'else if' 的缩写，用于避免过多的缩进。`if` ... `elif` ... `elif` ... 序列可以当作其它语言中 `switch` 或 `case` 语句的替代品。
@@ -43,14 +43,14 @@ More
 Python 的 [`for`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#for) 语句与 C 或 Pascal 中的不同。Python 的 `for` 语句不迭代算术递增数值（如 Pascal），或是给予用户定义迭代步骤和结束条件的能力（如 C），而是在列表或字符串等任意序列的元素上迭代，按它们在序列中出现的顺序。 例如（这不是有意要暗指什么）：
 
 ```python
->>> # 度量一些字符串：
->>> words = ['cat', 'window', 'defenestrate']
->>> for w in words:
-...     print(w, len(w))
-...
-cat 3
-window 6
-defenestrate 12
+# 度量一些字符串：
+words = ['cat', 'window', 'defenestrate']
+for w in words:
+    print(w, len(w))
+
+# 输出: cat 3
+# 输出: window 6
+# 输出: defenestrate 12
 ```
 
 很难正确地在迭代多项集的同时修改多项集的内容。更简单的方法是迭代多项集的副本或者创建新的多项集：
@@ -76,39 +76,39 @@ for user, status in users.items():
 内置函数 [`range()`](https://docs.python.org/zh-cn/3.15/library/functions.html#func-range) 用于生成等差数列：
 
 ```python
->>> for i in range(5):
-...     print(i)
-...
-0
-1
-2
-3
-4
+for i in range(5):
+    print(i)
+
+# 输出: 0
+# 输出: 1
+# 输出: 2
+# 输出: 3
+# 输出: 4
 ```
 
 生成的序列绝不会包括给定的终止值；`range(10)` 生成 10 个值——长度为 10 的序列的所有合法索引。range 可以不从 0 开始，且可以按给定的步长递增（即使是负数步长）：
 
 ```python
->>> list(range(5, 10))
-[5, 6, 7, 8, 9]
->>> list(range(0, 10, 3))
-[0, 3, 6, 9]
->>> list(range(-10, -100, -30))
-[-10, -40, -70]
+list(range(5, 10))
+# 输出: [5, 6, 7, 8, 9]
+list(range(0, 10, 3))
+# 输出: [0, 3, 6, 9]
+list(range(-10, -100, -30))
+# 输出: [-10, -40, -70]
 ```
 
 要按索引迭代序列，可以组合使用 [`range()`](https://docs.python.org/zh-cn/3.15/library/functions.html#func-range) 和 [`len()`](https://docs.python.org/zh-cn/3.15/library/functions.html#len):
 
 ```python
->>> a = ['Mary', 'had', 'a', 'little', 'lamb']
->>> for i in range(len(a)):
-...     print(i, a[i])
-...
-0 Mary
-1 had
-2 a
-3 little
-4 lamb
+a = ['Mary', 'had', 'a', 'little', 'lamb']
+for i in range(len(a)):
+    print(i, a[i])
+
+# 输出: 0 Mary
+# 输出: 1 had
+# 输出: 2 a
+# 输出: 3 little
+# 输出: 4 lamb
 ```
 
 不过大多数情况下 [`enumerate()`](https://docs.python.org/zh-cn/3.15/library/functions.html#enumerate) 函数很方便，详见 [循环的技巧](https://docs.python.org/zh-cn/3.15/tutorial/datastructures.html#looping-techniques)。
@@ -116,8 +116,8 @@ for user, status in users.items():
 如果直接打印一个 range 会发生意想不到的事情：
 
 ```python
->>> range(10)
-range(0, 10)
+range(10)
+# 输出: range(0, 10)
 ```
 
 [`range()`](https://docs.python.org/zh-cn/3.15/library/functions.html#func-range) 返回的对象在很多方面和列表的行为一样，但其实它和列表不一样。该对象只有在被迭代时才一个一个地返回所期望的列表项，并没有真正生成过一个含有全部项的列表，从而节省了空间。
@@ -125,8 +125,8 @@ range(0, 10)
 我们将这样的对象称为 [iterable](https://docs.python.org/zh-cn/3.15/glossary.html#term-iterable)，也就是说，适合作为需要获取连续条目直到其变为 [exhausted](https://docs.python.org/zh-cn/3.15/glossary.html#term-exhausted) 状态的函数和构造的目标的对象。 我们已经看到 [`for`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#for) 语句就是这样的构造，而接受可迭代对象的函数的一个例子是 [`sum()`](https://docs.python.org/zh-cn/3.15/library/functions.html#sum):
 
 ```python
->>> sum(range(4))  # 0 + 1 + 2 + 3
-6
+sum(range(4))  # 0 + 1 + 2 + 3
+# 输出: 6
 ```
 
 后续我们会看到更多返回可迭代对象并以可迭代对象作为参数的函数。 在 [数据结构](https://docs.python.org/zh-cn/3.15/tutorial/datastructures.html) 一章中，我们将讨论 [`list()`](https://docs.python.org/zh-cn/3.15/library/functions.html#func-list) 的更多细节。
@@ -136,35 +136,35 @@ range(0, 10)
 [`break`](https://docs.python.org/zh-cn/3.15/reference/simple_stmts.html#break) 语句将跳出最近的一层 [`for`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#for) 或 [`while`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#while) 循环:
 
 ```python
->>> for n in range(2, 10):
-...     for x in range(2, n):
-...         if n % x == 0:
-...             print(f"{n} equals {x} * {n//x}")
-...             break
-...
-4 equals 2 * 2
-6 equals 2 * 3
-8 equals 2 * 4
-9 equals 3 * 3
+for n in range(2, 10):
+    for x in range(2, n):
+        if n % x == 0:
+            print(f"{n} equals {x} * {n//x}")
+            break
+
+# 输出: 4 equals 2 * 2
+# 输出: 6 equals 2 * 3
+# 输出: 8 equals 2 * 4
+# 输出: 9 equals 3 * 3
 ```
 
 [`continue`](https://docs.python.org/zh-cn/3.15/reference/simple_stmts.html#continue) 语句将继续执行循环的下一次迭代:
 
 ```python
->>> for num in range(2, 10):
-...     if num % 2 == 0:
-...         print(f"Found an even number {num}")
-...         continue
-...     print(f"Found an odd number {num}")
-...
-Found an even number 2
-Found an odd number 3
-Found an even number 4
-Found an odd number 5
-Found an even number 6
-Found an odd number 7
-Found an even number 8
-Found an odd number 9
+for num in range(2, 10):
+    if num % 2 == 0:
+        print(f"Found an even number {num}")
+        continue
+    print(f"Found an odd number {num}")
+
+# 输出: Found an even number 2
+# 输出: Found an odd number 3
+# 输出: Found an even number 4
+# 输出: Found an odd number 5
+# 输出: Found an even number 6
+# 输出: Found an odd number 7
+# 输出: Found an even number 8
+# 输出: Found an odd number 9
 ```
 
 ## 4.5. 循环的 `else` 子句
@@ -180,23 +180,23 @@ Found an odd number 9
 下面的搜索质数的 `for` 循环就是一个例子：
 
 ```python
->>> for n in range(2, 10):
-...     for x in range(2, n):
-...         if n % x == 0:
-...             print(n, 'equals', x, '*', n//x)
-...             break
-...     else:
-...         # 循环到底未找到一个因数
-...         print(n, 'is a prime number')
-...
-2 is a prime number
-3 is a prime number
-4 equals 2 * 2
-5 is a prime number
-6 equals 2 * 3
-7 is a prime number
-8 equals 2 * 4
-9 equals 3 * 3
+for n in range(2, 10):
+    for x in range(2, n):
+        if n % x == 0:
+            print(n, 'equals', x, '*', n//x)
+            break
+    else:
+        # 循环到底未找到一个因数
+        print(n, 'is a prime number')
+
+# 输出: 2 is a prime number
+# 输出: 3 is a prime number
+# 输出: 4 equals 2 * 2
+# 输出: 5 is a prime number
+# 输出: 6 equals 2 * 3
+# 输出: 7 is a prime number
+# 输出: 8 equals 2 * 4
+# 输出: 9 equals 3 * 3
 ```
 
 （对，这是正确的代码。 仔细看：其中 `else` 子句属于 `for` 循环，而 **不属于** `if` 语句。）
@@ -210,25 +210,25 @@ Found an odd number 9
 [`pass`](https://docs.python.org/zh-cn/3.15/reference/simple_stmts.html#pass) 语句不执行任何动作。语法上需要一个语句，但程序毋需执行任何动作时，可以使用该语句。例如：
 
 ```python
->>> while True:
-...     pass  # 无限等待键盘中断 (Ctrl+C)
-...
+while True:
+    pass  # 无限等待键盘中断 (Ctrl+C)
+
 ```
 
 这常用于创建一个最小的类：
 
 ```python
->>> class MyEmptyClass:
-...     pass
-...
+class MyEmptyClass:
+    pass
+
 ```
 
 [`pass`](https://docs.python.org/zh-cn/3.15/reference/simple_stmts.html#pass) 还可用作函数或条件语句体的占位符，让你保持在更抽象的层次进行思考。`pass` 会被默默地忽略：
 
 ```python
->>> def initlog(*args):
-...     pass   # 记得实现这个！
-...
+def initlog(*args):
+    pass   # 记得实现这个！
+
 ```
 
 对于这后一种情况，许多人会使用省略符字面值 `...` 而不是 `pass`。 这种用法在 Python 中没有特殊含义，也不是语言定义的一部分（这里你可以使用任意常量表达式），但 `...` 在传统上也被用作占位符号。 参见 [省略符对象](https://docs.python.org/zh-cn/3.15/library/constants.html#Ellipsis)。
@@ -388,17 +388,17 @@ match point:
 下列代码创建一个可以输出限定数值内的斐波那契数列函数：
 
 ```python
->>> def fib(n):    # 打印小于 n 的斐波那契数列
-...     """Print a Fibonacci series less than n."""
-...     a, b = 0, 1
-...     while a < n:
-...         print(a, end=' ')
-...         a, b = b, a+b
-...     print()
-...
->>> # 现在调用我们刚定义的函数：
->>> fib(2000)
-0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597
+def fib(n):    # 打印小于 n 的斐波那契数列
+    """Print a Fibonacci series less than n."""
+    a, b = 0, 1
+    while a < n:
+        print(a, end=' ')
+        a, b = b, a+b
+    print()
+
+# 现在调用我们刚定义的函数：
+fib(2000)
+# 输出: 0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597
 ```
 
 *定义* 函数使用关键字 [`def`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#function-definitions)，后跟函数名与括号内的形参列表。函数语句从下一行开始，并且必须缩进。
@@ -412,36 +412,36 @@ match point:
 函数定义在当前符号表中把函数名与函数对象关联在一起。解释器把函数名指向的对象作为用户自定义函数。还可以使用其他名称指向同一个函数对象，并访问该函数：
 
 ```python
->>> fib
-<function fib at 10042ed0>
->>> f = fib
->>> f(100)
-0 1 1 2 3 5 8 13 21 34 55 89
+fib
+# 输出: <function fib at 10042ed0>
+f = fib
+f(100)
+# 输出: 0 1 1 2 3 5 8 13 21 34 55 89
 ```
 
 如果你用过其他语言，你可能会认为 `fib` 不是函数而是一个过程，因为它没有返回值。 事实上，即使没有 [`return`](https://docs.python.org/zh-cn/3.15/reference/simple_stmts.html#return) 语句的函数也有返回值，尽管这个值可能相当无聊。 这个值被称为 `None` (是一个内置名称)。 通常解释器会屏蔽单独的返回值 `None`。 如果你确有需要可以使用 [`print()`](https://docs.python.org/zh-cn/3.15/library/functions.html#print) 查看它:
 
 ```python
->>> fib(0)
->>> print(fib(0))
-None
+fib(0)
+print(fib(0))
+# 输出: None
 ```
 
 编写不直接输出斐波那契数列运算结果，而是返回运算结果列表的函数也非常简单：
 
 ```python
->>> def fib2(n):  # 返回斐波那契数组直到 n
-...     """Return a list containing the Fibonacci series up to n."""
-...     result = []
-...     a, b = 0, 1
-...     while a < n:
-...         result.append(a)    # 见下
-...         a, b = b, a+b
-...     return result
-...
->>> f100 = fib2(100)    # 调用它
->>> f100                # 输出结果
-[0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+def fib2(n):  # 返回斐波那契数组直到 n
+    """Return a list containing the Fibonacci series up to n."""
+    result = []
+    a, b = 0, 1
+    while a < n:
+        result.append(a)    # 见下
+        a, b = b, a+b
+    return result
+
+f100 = fib2(100)    # 调用它
+f100                # 输出结果
+# 输出: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
 ```
 
 本例也新引入了一些 Python 功能：
@@ -559,13 +559,13 @@ parrot(actor='John Cleese')  # 未知的关键字参数
 函数调用时，关键字参数必须跟在位置参数后面。所有传递的关键字参数都必须匹配一个函数接受的参数（比如，`actor` 不是函数 `parrot` 的有效参数），关键字参数的顺序并不重要。这也包括必选参数，（比如，`parrot(voltage=1000)` 也有效）。不能对同一个参数多次赋值，下面就是一个因此限制而失败的例子：
 
 ```python
->>> def function(a):
-...     pass
-...
->>> function(0, a=0)
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-TypeError: function() got multiple values for argument 'a'
+def function(a):
+    pass
+
+function(0, a=0)
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出: TypeError: function() got multiple values for argument 'a'
 ```
 
 当存在形式为 `**name` 最后一个形参时，它将接受一个字典 (见 [映射类型 --- dict，frozendict](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#mapping-types-dict))，其中包含与正式形参对应的参数以外的所有关键字参数。 它可以与接受包含正式形参列表以外的位置参数的 [tuple](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#tuples) 的 `*name` 形式的正式形参组合使用（将在下一小节介绍）。 (`*name` 必须出现在 `**name` 之前。) 例如，如果我们定义一个这样的函数:
@@ -642,65 +642,65 @@ def f(pos1, pos2, /, pos_or_kwd, *, kwd1, kwd2):
 请看下面的函数定义示例，注意 `/` 和 `*` 标记：
 
 ```python
->>> def standard_arg(arg):
-...     print(arg)
-...
->>> def pos_only_arg(arg, /):
-...     print(arg)
-...
->>> def kwd_only_arg(*, arg):
-...     print(arg)
-...
->>> def combined_example(pos_only, /, standard, *, kwd_only):
-...     print(pos_only, standard, kwd_only)
+def standard_arg(arg):
+    print(arg)
+
+def pos_only_arg(arg, /):
+    print(arg)
+
+def kwd_only_arg(*, arg):
+    print(arg)
+
+def combined_example(pos_only, /, standard, *, kwd_only):
+    print(pos_only, standard, kwd_only)
 ```
 
 第一个函数定义 `standard_arg` 是最常见的形式，对调用方式没有任何限制，可以按位置也可以按关键字传递参数：
 
 ```python
->>> standard_arg(2)
-2
->>> standard_arg(arg=2)
-2
+standard_arg(2)
+# 输出: 2
+standard_arg(arg=2)
+# 输出: 2
 ```
 
 第二个函数 `pos_only_arg` 的函数定义中有 `/`，仅限使用位置形参：
 
 ```python
->>> pos_only_arg(1)
-1
->>> pos_only_arg(arg=1)
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-TypeError: pos_only_arg() got some positional-only arguments passed as keyword arguments: 'arg'
+pos_only_arg(1)
+# 输出: 1
+pos_only_arg(arg=1)
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出: TypeError: pos_only_arg() got some positional-only arguments passed as keyword arguments: 'arg'
 ```
 
 第三个函数 `kwd_only_arg` 如在函数定义中通过 `*` 所指明的那样只允许关键字参数。
 
 ```python
->>> kwd_only_arg(3)
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-TypeError: kwd_only_arg() takes 0 positional arguments but 1 was given
->>> kwd_only_arg(arg=3)
-3
+kwd_only_arg(3)
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出: TypeError: kwd_only_arg() takes 0 positional arguments but 1 was given
+kwd_only_arg(arg=3)
+# 输出: 3
 ```
 
 最后一个函数在同一个函数定义中，使用了全部三种调用惯例：
 
 ```python
->>> combined_example(1, 2, 3)
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-TypeError: combined_example() takes 2 positional arguments but 3 were given
->>> combined_example(1, 2, kwd_only=3)
-1 2 3
->>> combined_example(1, standard=2, kwd_only=3)
-1 2 3
->>> combined_example(pos_only=1, standard=2, kwd_only=3)
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-TypeError: combined_example() got some positional-only arguments passed as keyword arguments: 'pos_only'
+combined_example(1, 2, 3)
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出: TypeError: combined_example() takes 2 positional arguments but 3 were given
+combined_example(1, 2, kwd_only=3)
+# 输出: 1 2 3
+combined_example(1, standard=2, kwd_only=3)
+# 输出: 1 2 3
+combined_example(pos_only=1, standard=2, kwd_only=3)
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出: TypeError: combined_example() got some positional-only arguments passed as keyword arguments: 'pos_only'
 ```
 
 下面的函数定义中，`kwds` 把 `name` 当作键，因此，可能与位置参数 `name` 产生潜在冲突：
@@ -713,21 +713,21 @@ def foo(name, **kwds):
 调用该函数不可能返回 `True`，因为关键字 `'name'` 总与第一个形参绑定。例如：
 
 ```python
->>> foo(1, **{'name': 2})
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-TypeError: foo() got multiple values for argument 'name'
->>>
+foo(1, **{'name': 2})
+# 输出: Traceback (most recent call last):
+# 输出:   File "<stdin>", line 1, in <module>
+# 输出: TypeError: foo() got multiple values for argument 'name'
+
 ```
 
 加上 `/` （仅限位置参数）后，就可以了。此时，函数定义把 `name` 当作位置参数，`'name'` 也可以作为关键字参数的键：
 
 ```python
->>> def foo(name, /, **kwds):
-...     return 'name' in kwds
-...
->>> foo(1, **{'name': 2})
-True
+def foo(name, /, **kwds):
+    return 'name' in kwds
+
+foo(1, **{'name': 2})
+# 输出: True
 ```
 
 换句话说，仅限位置形参的名称可以在 `**kwds` 中使用，而不产生歧义。
@@ -760,13 +760,13 @@ def write_multiple_items(file, separator, *args):
 *variadic* 参数用于采集传递给函数的所有剩余参数，因此，它们通常在形参列表的末尾。`*args` 形参后的任何形式参数只能是仅限关键字参数，即只能用作关键字参数，不能用作位置参数：
 
 ```python
->>> def concat(*args, sep="/"):
-...     return sep.join(args)
-...
->>> concat("earth", "mars", "venus")
-'earth/mars/venus'
->>> concat("earth", "mars", "venus", sep=".")
-'earth.mars.venus'
+def concat(*args, sep="/"):
+    return sep.join(args)
+
+concat("earth", "mars", "venus")
+# 输出: 'earth/mars/venus'
+concat("earth", "mars", "venus", sep=".")
+# 输出: 'earth.mars.venus'
 ```
 
 ### 4.9.5. 解包实参列表
@@ -774,24 +774,24 @@ def write_multiple_items(file, separator, *args):
 函数调用要求独立的位置参数，但实参在列表或元组里时，要执行相反的操作。例如，内置的 [`range()`](https://docs.python.org/zh-cn/3.15/library/functions.html#func-range) 函数要求独立的 *start* 和 *stop* 实参。如果这些参数不是独立的，则要在调用函数时，用 `*` 操作符把实参从列表或元组解包出来：
 
 ```python
->>> list(range(3, 6))            # 附带两个参数的正常调用
-[3, 4, 5]
->>> args = [3, 6]
->>> list(range(*args))            # 附带从一个列表解包的参数的调用
-[3, 4, 5]
+list(range(3, 6))            # 附带两个参数的正常调用
+# 输出: [3, 4, 5]
+args = [3, 6]
+list(range(*args))            # 附带从一个列表解包的参数的调用
+# 输出: [3, 4, 5]
 ```
 
 同样，字典可以用 `**` 操作符传递关键字参数：
 
 ```python
->>> def parrot(voltage, state='a stiff', action='voom'):
-...     print("-- This parrot wouldn't", action, end=' ')
-...     print("if you put", voltage, "volts through it.", end=' ')
-...     print("E's", state, "!")
-...
->>> d = {"voltage": "four million", "state": "bleedin' demised", "action": "VOOM"}
->>> parrot(**d)
--- This parrot wouldn't VOOM if you put four million volts through it. E's bleedin' demised !
+def parrot(voltage, state='a stiff', action='voom'):
+    print("-- This parrot wouldn't", action, end=' ')
+    print("if you put", voltage, "volts through it.", end=' ')
+    print("E's", state, "!")
+
+d = {"voltage": "four million", "state": "bleedin' demised", "action": "VOOM"}
+parrot(**d)
+# 输出: -- This parrot wouldn't VOOM if you put four million volts through it. E's bleedin' demised !
 ```
 
 ### 4.9.6. Lambda 表达式
@@ -799,23 +799,23 @@ def write_multiple_items(file, separator, *args):
 [`lambda`](https://docs.python.org/zh-cn/3.15/reference/expressions.html#lambda) 关键字用于创建小巧的匿名函数。`lambda a, b: a+b` 函数返回两个参数的和。Lambda 函数可用于任何需要函数对象的地方。在语法上，匿名函数只能是单个表达式。在语义上，它只是常规函数定义的语法糖。与嵌套函数定义一样，lambda 函数可以引用包含作用域中的变量：
 
 ```python
->>> def make_incrementor(n):
-...     return lambda x: x + n
-...
->>> f = make_incrementor(42)
->>> f(0)
-42
->>> f(1)
-43
+def make_incrementor(n):
+    return lambda x: x + n
+
+f = make_incrementor(42)
+f(0)
+# 输出: 42
+f(1)
+# 输出: 43
 ```
 
 上例用 lambda 表达式返回一个函数。 另一种用法是传入一个小函数作为参数。 例如，[`list.sort()`](https://docs.python.org/zh-cn/3.15/library/stdtypes.html#list.sort) 接受排序键函数 *key*，它可以是一个 lambda 函数:
 
 ```python
->>> pairs = [(1, 'one'), (2, 'two'), (3, 'three'), (4, 'four')]
->>> pairs.sort(key=lambda pair: pair[1])
->>> pairs
-[(4, 'four'), (1, 'one'), (3, 'three'), (2, 'two')]
+pairs = [(1, 'one'), (2, 'two'), (3, 'three'), (4, 'four')]
+pairs.sort(key=lambda pair: pair[1])
+pairs
+# 输出: [(4, 'four'), (1, 'one'), (3, 'three'), (2, 'two')]
 ```
 
 ### 4.9.7. 文档字符串
@@ -831,23 +831,23 @@ def write_multiple_items(file, separator, *args):
 下面是多行文档字符串的一个例子：
 
 ```python
->>> def my_function():
-...     """Do nothing, but document it.
-...
-...     No, really, it doesn't do anything:
-...
-...         >>> my_function()
-...         >>>
-...     """
-...     pass
-...
->>> print(my_function.__doc__)
-Do nothing, but document it.
+def my_function():
+    """Do nothing, but document it.
 
-No, really, it doesn't do anything:
+    No, really, it doesn't do anything:
 
-    >>> my_function()
-    >>>
+        >>> my_function()
+        >>>
+    """
+    pass
+
+print(my_function.__doc__)
+# 输出: Do nothing, but document it.
+
+# 输出: No, really, it doesn't do anything:
+
+# 输出:     >>> my_function()
+# 输出:     >>>
 ```
 
 ### 4.9.8. 函数注解
@@ -857,15 +857,15 @@ No, really, it doesn't do anything:
 [标注](https://docs.python.org/zh-cn/3.15/glossary.html#term-annotation) 是以字典形式存放在函数的 [`__annotations__`](https://docs.python.org/zh-cn/3.15/reference/datamodel.html#object.__annotations__) 属性中的而对函数的其他部分没有影响。 形参标注的定义方式是在形参名后加冒号，后面再跟一个将被求值为标注的值的表达式。 返回值标注的定义方式是加符号 `->`，后面再跟一个表达式，它位于形参列表和表示 [`def`](https://docs.python.org/zh-cn/3.15/reference/compound_stmts.html#function-definitions) 语句结束的冒号之间。 下面的示例具有加了标注的一个必需参数、一个可选参数以及返回值:
 
 ```python
->>> def f(ham: str, eggs: str = 'eggs') -> str:
-...     print("Annotations:", f.__annotations__)
-...     print("Arguments:", ham, eggs)
-...     return ham + ' and ' + eggs
-...
->>> f('spam')
-Annotations: {'ham': <class 'str'>, 'return': <class 'str'>, 'eggs': <class 'str'>}
-Arguments: spam eggs
-'spam and eggs'
+def f(ham: str, eggs: str = 'eggs') -> str:
+    print("Annotations:", f.__annotations__)
+    print("Arguments:", ham, eggs)
+    return ham + ' and ' + eggs
+
+f('spam')
+# 输出: Annotations: {'ham': <class 'str'>, 'return': <class 'str'>, 'eggs': <class 'str'>}
+# 输出: Arguments: spam eggs
+# 输出: 'spam and eggs'
 ```
 
 ## 4.10. 小插曲：编码风格
@@ -898,4 +898,4 @@ Python 项目大多都遵循 [**PEP 8**](https://peps.python.org/pep-0008/) 的�
 
 ## 备注
 
-[1] 脚注原文见官方链接。
+[1] 实际上，称之为*按对象引用调用*更准确：若传入的是可变对象，被调用函数对它所做的修改（如往列表里插入元素）调用者都能看到。

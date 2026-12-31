@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/12-extra-data-types/main.py
-"""阶段1-12 额外数据类型：注解写什么类型，函数里就拿到什么对象。
+"""阶段 1-12 额外数据类型：注解写什么类型，函数里就拿到什么对象。
 
 运行（在 ai-lab 目录下）：uv run fastapi dev stage1/12-extra-data-types/main.py
 """

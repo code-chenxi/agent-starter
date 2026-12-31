@@ -1,5 +1,5 @@
 # 运行：python python-lab/04-controlflow/main.py
-"""阶段0 Python 学习 · 04：4. 更多控制流工具。
+"""阶段 0 Python 学习 · 04：4. 更多控制流工具。
 
 对应文档：docs/learning/stages/stage0/04-controlflow.md
 （Python 官方教程 3.15 中文版第 4 章）

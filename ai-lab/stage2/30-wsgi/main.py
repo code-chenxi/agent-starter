@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage2/30-wsgi/main.py
-"""阶段2 / 30-wsgi：把老的 WSGI 应用挂到 FastAPI 下面。
+"""阶段 2 / 30-wsgi：把老的 WSGI 应用挂到 FastAPI 下面。
 
 思路是分工：某个子路径（这里是 /v1）交给 WSGI 应用处理，
 其余路径仍归 FastAPI。WSGI 是同步的老接口、ASGI 是异步的新接口，

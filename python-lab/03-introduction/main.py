@@ -1,5 +1,5 @@
 # 运行：python python-lab/03-introduction/main.py
-"""阶段0 Python 学习 · 03：3. Python 速览。
+"""阶段 0 Python 学习 · 03：3. Python 速览。
 
 对应文档：docs/learning/stages/stage0/03-introduction.md
 （Python 官方教程 3.15 中文版第 3 章）

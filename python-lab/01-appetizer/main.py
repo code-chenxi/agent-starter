@@ -1,5 +1,5 @@
 # 运行：python python-lab/01-appetizer/main.py
-"""阶段0 Python 学习 · 01：1. 课前甜点。
+"""阶段 0 Python 学习 · 01：1. 课前甜点。
 
 对应文档：docs/learning/stages/stage0/01-appetizer.md
 （Python 官方教程 3.15 中文版第 1 章）

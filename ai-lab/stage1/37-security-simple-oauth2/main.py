@@ -1,5 +1,5 @@
 # 运行（在 ai-lab 目录下执行）：uv run fastapi dev stage1/37-security-simple-oauth2/main.py
-"""阶段1-37：简单 OAuth2，把登录校验补真。
+"""阶段 1-37：简单 OAuth2，把登录校验补真。
 
 这一节把缺的 /token 接口补上：收表单里的 username/password，
 查用户、比对密码哈希，通过了就发令牌。
