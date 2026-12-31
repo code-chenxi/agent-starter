@@ -125,7 +125,47 @@ font-size:16px}
 .site-header .search-all{display:flex;align-items:center;
 justify-content:center;min-height:44px}}
 
-.top-nav a,.top-nav button,.lang-select{display:inline-flex;align-items:center;gap:5px}
+.top-nav a,.top-nav button,.lang-menu{display:inline-flex;align-items:center;gap:5px}
 .nav-icon{width:15px;height:15px;flex:none}
-.lang-select select{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer}
-.lang-select select option{color:#111}
+/* Top nav: icon + label vertically centred, one icon size. */
+.site-header .top-nav a,.site-header .top-nav button,
+.site-header .lang-btn{display:inline-flex;align-items:center;gap:5px;
+line-height:1}
+.site-header .nav-icon,.site-header .lang-chevron{display:block;
+width:15px;height:15px;flex:none}
+.site-header .top-nav span{line-height:1}
+/* Custom language dropdown: same surface/border/radius as the nav
+   buttons and search dropdown, in both themes (no native select). */
+.lang-menu{position:relative}
+.site-header .lang-btn{box-sizing:border-box;height:32px;min-height:32px;
+margin:0;padding:0 11px;font:inherit;font-size:12.5px;font-weight:500;
+color:var(--text,var(--ink,#18181b));background:var(--surface,#fff);
+border:1px solid var(--border,var(--line,#e4e4e7));border-radius:8px;
+box-shadow:var(--shadow,0 1px 2px rgba(0,0,0,.05))}
+.site-header .lang-btn:hover{background:var(--surface-2,#f4f4f5)}
+.lang-chevron{opacity:.65;transition:transform .15s ease}
+.lang-btn[aria-expanded="true"] .lang-chevron{transform:rotate(180deg)}
+.lang-options{position:absolute;top:calc(100% + 6px);right:0;z-index:90;
+min-width:152px;padding:6px;background:var(--surface,#fff);
+color:var(--text,var(--ink,#18181b));
+border:1px solid var(--border,var(--line,#e4e4e7));border-radius:12px;
+box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.lang-options[hidden]{display:none}
+.site-header .lang-options button{display:flex;align-items:center;
+justify-content:space-between;gap:16px;width:100%;height:auto;
+min-height:36px;margin:0;padding:8px 10px;font:inherit;font-size:13.5px;
+font-weight:500;line-height:1.2;text-align:left;color:inherit;
+background:none;border:0;border-radius:8px;box-shadow:none}
+.site-header .lang-options button:hover{background:var(--surface-2,#f4f4f5)}
+.lang-options button[aria-selected="true"]{color:var(--accent,#2563eb);
+font-weight:700}
+.lang-check{opacity:0}
+.lang-options button[aria-selected="true"] .lang-check{opacity:1}
+@media (max-width:640px){
+.site-header .lang-options button{min-height:44px}}
+/* Site-wide cursor: blue-black gradient arrow + hover hand on every
+   page (this sheet loads last; !important beats page cursor:pointer
+   class rules). Text fields keep the text cursor. */
+body{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233b82f6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.4%22%20d%3D%22M5%203l14%208-6.2%201.6L16%2019l-2.8%201.4-3.1-6.2L5%2018z%22%2F%3E%3C%2Fsvg%3E") 5 3,auto!important}
+a,button:not(:disabled),summary,label,[role="button"],input[type="checkbox"]:not(:disabled){cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233b82f6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%20d%3D%22M9%2011V4.5a1.8%201.8%200%200%201%203.6%200V10l.4.1V6a1.7%201.7%200%200%201%203.4%200v4.2l.4.1V7a1.6%201.6%200%200%201%203.2%200v7.5c0%203.6-2.9%206.5-6.5%206.5h-1.2c-2%200-3.9-.9-5.1-2.5L4%2014.8c-.6-.8-.5-1.9.3-2.5.7-.6%201.8-.5%202.4.2L9%2014.5z%22%2F%3E%3C%2Fsvg%3E") 11 3,pointer!important}
+input,textarea,[contenteditable],pre,code{cursor:text}

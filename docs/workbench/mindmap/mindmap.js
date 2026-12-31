@@ -57,7 +57,7 @@ view.x=(w-(maxX-minX)*view.k)/2-minX*view.k;
 view.y=(h-(maxY-minY)*view.k)/2-minY*view.k;apply()}
 function setOpen(root,maxRel){(function go(n){n.open=(n.depth-root.depth)<maxRel;(n.children||[]).forEach(go)})(root)}
 function switchView(next,idx){
-mode=next;if(idx!==undefined)stageIdx=idxselected=null;located=null;
+mode=next;if(idx!==undefined)stageIdx=idx;selected=null;located=null;
 document.getElementById('panel').style.display='none';
 document.querySelectorAll('.view-tab').forEach(b=>b.classList.toggle('active',b.dataset.view===mode));
 document.getElementById('stage-sep').hidden=mode!=='stage';
@@ -115,7 +115,7 @@ view.x=cx-(cx-view.x)*(nk/view.k);view.y=cy-(cy-view.y)*(nk/view.k);view.k=nk;ap
 document.getElementById('expand').onclick=()=>{(function o(n){n.open=true;(n.children||[]).forEach(o)})(ROOT);render();fit()};
 document.getElementById('collapse').onclick=()=>{switchView(mode,stageIdx)};
 document.getElementById('fit').onclick=fit;
-document.getElementById('theme').onclick=e=>{const h=document.documentElement;const dark=h.dataset.theme!=='dark';h.dataset.theme=dark?'dark':'light';try{localStorage.setItem('workbench-theme',h.dataset.theme)}catch(err){}e.currentTarget.querySelector('.theme-label').textContent=dark?MM[mlang].light:MM[mlang].dark};
+document.getElementById('theme-toggle').onclick=e=>{const h=document.documentElement;const dark=h.dataset.theme!=='dark';h.dataset.theme=dark?'dark':'light';try{localStorage.setItem('workbench-theme',h.dataset.theme)}catch(err){}e.currentTarget.querySelector('.theme-label').textContent=dark?MM[mlang].light:MM[mlang].dark};
 const MM={zh:{expand:'展开全部',collapse:'收起',fit:'适应屏幕',dark:'深色',light:'浅色',required:'必学',hint:'默认只展开到阶段层 · 点节点逐层展开/收起 · 拖动画布 · 滚轮缩放',open:'打开对应文档',notes:'学习笔记',board:'项目看板',code:'代码运行区',search:'索引',mindmap:'思维导图',arch:'架构',repo:'仓库',badge:'工作台',searchPh:'搜清单、知识点、文档…（ / ）',views:['大思维导图','阶段思维导图'],stage:'阶段 '},
 en:{expand:'Expand all',collapse:'Collapse',fit:'Fit screen',dark:'Dark',light:'Light',required:'Required',hint:'Stage level by default · click a node to expand/collapse · drag to pan · scroll to zoom',open:'Open document',notes:'Notes',board:'Project board',code:'Code playground',search:'Index',mindmap:'Mindmap',arch:'Architecture',repo:'Repository',badge:'Learning hub',searchPh:'Search checklist, topics, docs… ( / )',views:['Full mindmap','By stage'],stage:'Stage '}};
 let mlang=localStorage.getItem('workbench-lang')==='en'?'en':'zh';
@@ -126,7 +126,7 @@ document.getElementById('p-link').textContent=d.open;document.getElementById('no
 document.querySelectorAll('.view-tab').forEach((b,i)=>b.textContent=d.views[i]);
 document.querySelectorAll('.stage-tab').forEach((b,i)=>b.textContent=DATA.children[i].label);
 document.getElementById('lang-select').value=mlang;
-document.getElementById('theme').querySelector('.theme-label').textContent=document.documentElement.dataset.theme==='dark'?d.light:d.dark}
+document.getElementById('theme-toggle').querySelector('.theme-label').textContent=document.documentElement.dataset.theme==='dark'?d.light:d.dark}
 document.getElementById('lang-select').onchange=e=>{mlang=e.target.value==='en'?'en':'zh';localStorage.setItem('workbench-lang',mlang);applyMlang()};
 const headerEl=document.querySelector('.site-header');
 function syncChrome(){if(headerEl)document.documentElement.style
