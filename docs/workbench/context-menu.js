@@ -15,8 +15,8 @@
     ".wb-ctx button:disabled{opacity:.45;cursor:default}",
     ".wb-ctx svg{flex:none;width:16px;height:16px}",
     ".wb-ctx hr{border:0;border-top:1px solid var(--border,var(--line,#ddd));margin:5px 4px}",
-    ".wb-toast{position:fixed;left:50%;bottom:28px;z-index:10000;",
-    "transform:translateX(-50%) translateY(8px);opacity:0;",
+    ".wb-toast{position:fixed;left:50%;top:18px;z-index:10000;",
+    "transform:translateX(-50%) translateY(-16px);opacity:0;",
     "background:var(--surface,#222);color:var(--text,var(--ink,#fff));",
     "border:1px solid var(--border,var(--line,#444));border-radius:999px;",
     "padding:8px 18px;font-size:14px;pointer-events:none;",
@@ -88,7 +88,7 @@
       ta.value = text; document.body.appendChild(ta);
       ta.select(); document.execCommand("copy"); ta.remove();
     }
-    showToast(lang() === "en" ? "Copied" : "已复制");
+    showToast(lang() === "en" ? "Copied" : "复制成功");
   };
 
   const lang = () => {
@@ -144,4 +144,57 @@
     menu.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + "px";
     menu.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + "px";
   });
+})();
+
+// Custom language dropdown (shared by every page via this script):
+// the native <select id="lang-select"> stays hidden as the state
+// holder so each page's existing change handler keeps working;
+// picking an option sets its value and fires "change".
+(() => {
+  const menu = document.querySelector(".lang-menu");
+  const select = document.getElementById("lang-select");
+  if (!menu || !select) return;
+  const btn = menu.querySelector(".lang-btn");
+  const options = menu.querySelector(".lang-options");
+  const current = menu.querySelector(".lang-current");
+  const items = Array.from(menu.querySelectorAll("[data-lang]"));
+  const labels = { zh: "中文", en: "English" };
+  const sync = () => {
+    const value = select.value === "en" ? "en" : "zh";
+    current.textContent = labels[value];
+    items.forEach((item) =>
+      item.setAttribute("aria-selected",
+        item.dataset.lang === value ? "true" : "false"));
+  };
+  const close = () => {
+    options.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+  };
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = options.hidden;
+    options.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  items.forEach((item) => item.addEventListener("click", () => {
+    close();
+    if (select.value !== item.dataset.lang) {
+      select.value = item.dataset.lang;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    sync();
+  }));
+  document.addEventListener("click", (e) => {
+    if (!menu.contains(e.target)) close();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+  });
+  select.addEventListener("change", sync);
+  document.addEventListener("workbench-lang", sync);
+  try {
+    select.value =
+      localStorage.getItem("workbench-lang") === "en" ? "en" : "zh";
+  } catch (err) { /* keep markup default */ }
+  sync();
 })();
