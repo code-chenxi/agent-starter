@@ -1,7 +1,7 @@
 # 运行：python agent-lab/05-rag/main.py
 """阶段 3 Agent 开发 · 05：RAG 检索增强生成（纯标准库）。
 
-改编 weekly-lab/week07：切块保留来源/标题/偏移、中文双字组
+主题：切块保留来源/标题/偏移、中文双字组
 （bigram）分词 + BM25 词法检索、引用校验、无证据拒答。
 对应项目：app/rag/chunker.py 的 chunk_document /
 load_markdown_documents、app/rag/retriever.py 的 tokenize /

@@ -3,7 +3,7 @@
 Every group reads ``<lab>/<section>/main.py`` from its own lab:
 ``python-lab/`` （阶段 0 Python 学习）, ``ai-lab/`` （阶段 1 FastAPI
 学习：tutorial/advanced guides, deploy, howto), ``app-lab/``
-（阶段 2 应用开发）, ``agent-lab/`` （阶段 3 Agent 开发）,
+（阶段 2 项目实战）, ``agent-lab/`` （阶段 3 Agent 开发）,
 ``companion-lab/`` （配套知识） and ``misc-lab/`` （附录 · 杂项）.
 Section directory names match the learning-doc file names under
 ``docs/learning/stages/<group>/``, so each code page links to its
@@ -42,7 +42,7 @@ from app.workbench.docs_render import (
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _OUT_ROOT = _REPO_ROOT / "docs" / "workbench" / "code"
 # Display order (six groups): 阶段 0 / 阶段 1 FastAPI (guides,
-# deploy, howto) / 阶段 2 应用开发 / 阶段 3 Agent 开发 / 配套知识 /
+# deploy, howto) / 阶段 2 项目实战 / 阶段 3 Agent 开发 / 配套知识 /
 # 附录 · 杂项.  Each group reads ``<lab>/<section>/main.py``; keys
 # keep the historical stage numbers (2 = 高级用户指南) so code/
 # URLs stay put, and the newer groups use keys "app" / "agent" /
@@ -53,10 +53,10 @@ _GROUPS: list[tuple[int | str, str, str]] = [
     (2, "高级用户指南", "ai-lab/advanced"),
     (3, "部署", "ai-lab/deploy"),
     ("howto", "如何操作 - 诀窍", "ai-lab/howto"),
-    ("app", "阶段 2 应用开发", "app-lab"),
+    ("app", "阶段 2 项目实战", "app-lab"),
     ("agent", "阶段 3 Agent 开发", "agent-lab"),
     (4, "配套知识", "companion-lab"),
-    ("misc", "附录 · 杂项", "misc-lab"),
+    ("misc", "配套知识", "misc-lab"),
 ]
 _FASTAPI_GROUPS = (1, 2, 3, "howto")
 _STAGE_NAMES = {key: name for key, name, _ in _GROUPS}
@@ -73,6 +73,7 @@ def _i18n_key(stage: int | str) -> str:
         "howto": "stageHowto",
         "app": "stageApp",
         "agent": "stageAgent",
+        "frontend": "stageFrontend",
     }.get(stage, "stageMisc")
 
 
@@ -104,7 +105,7 @@ def _doc_title(repo_root: Path, stage: int | str, slug: str) -> str:
                 title = re.sub(r"\s*⭐.*$", "", title)
                 title = re.sub(r"（清单[^）]*）$", "", title)
                 title = re.sub(
-                    r"^(阶段 0 Python 学习|阶段 2 应用开发|"
+                    r"^(阶段 0 Python 学习|阶段 2 项目实战|"
                     r"阶段 3 Agent 开发|附录 · 杂项|阶段 3 杂项) · ",
                     "", title)
                 return title.strip() or f"{slug}/main.py"
@@ -132,14 +133,20 @@ def code_files(
         ):
             main = section / "main.py"
             if not main.is_file():
-                continue
+                for cand in ("App.tsx", "main.tsx", "index.tsx",
+                             "App.ts", "main.ts"):
+                    if (section / cand).is_file():
+                        main = section / cand
+                        break
+                else:
+                    continue
             found.append(CodeFile(
                 stage=stage,
                 path=main,
                 slug=section.name.replace("-", "_"),
                 doc_slug=section.name,
                 display_name=_doc_title(repo_root, stage, section.name),
-                source_label=f"{lab}/{section.name}/main.py",
+                source_label=f"{lab}/{section.name}/{main.name}",
             ))
     return found
 
@@ -209,6 +216,7 @@ def _chrome(*, title: str, up: str, body: str) -> str:
 </main>
 <script>{js}</script>
 <script src="{up}search.js" data-root="{up}" defer></script>
+<script src="{up}context-menu.js" data-root="{up}" defer></script>
 </body>
 </html>
 """
@@ -311,6 +319,13 @@ def split_cells(source: str) -> list[Cell]:
 
 
 def _notebook(path: Path) -> str:
+    if path.suffix in (".tsx", ".ts"):
+        source = path.read_text(encoding="utf-8")
+        return (
+            '<div class="code-block"><div class="code-head">'
+            f"<span>{path.name}</span></div>"
+            f"<pre><code>{html.escape(source)}</code></pre></div>"
+        )
     """Notebook cells for one file: In[n] code + Out[n] output."""
     cells = split_cells(path.read_text(encoding="utf-8"))
     parts: list[str] = []
@@ -390,13 +405,18 @@ def _index_body(files: list[CodeFile]) -> str:
     fastapi_blocks: list[str] = []
     panes: list[str] = []
     for stage, _name, _lab in _GROUPS:
+        if stage == "misc":
+            # 杂项文件并入配套知识组（上一组已渲染时跳过单列）。
+            continue
         in_stage = [f for f in files if f.stage == stage]
+        if stage == 4:
+            in_stage = in_stage + [f for f in files if f.stage == "misc"]
         gdir = _group_dir(stage)
         if not in_stage:
             continue
         items = "".join(
             f'<button type="button" class="code-file" '
-            f'data-target="{gdir}/{f.slug}" '
+            f'data-target="{_group_dir(f.stage)}/{f.slug}" '
             f'title="{html.escape(f.source_label)}">'
             f"{html.escape(f.display_name)}</button>"
             for f in in_stage
@@ -424,6 +444,7 @@ def _index_body(files: list[CodeFile]) -> str:
         else:
             groups.append(block)
         for f in in_stage:
+            gdir = _group_dir(f.stage)
             lines = len(f.path.read_text(encoding="utf-8").splitlines())
             panes.append(
                 f'<section class="code-pane-file" '

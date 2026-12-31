@@ -19,13 +19,14 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "docs/workbench/progress.json"
 
 
-def test_progress_data_covers_all_weeks_tasks_and_weekly_docs():
+def test_progress_data_covers_all_weeks_and_tasks():
     data = load_workbench_data(DATA_PATH)
     tasks = [task for week in data.weeks for task in week.tasks]
 
     assert [week.number for week in data.weeks] == list(range(1, 13))
     assert len(tasks) == 62
-    assert all((ROOT / week.doc).exists() for week in data.weeks)
+    # Board data is self-contained: no per-week doc links.
+    assert all(not hasattr(week, "doc") for week in data.weeks)
     assert all(task.issue is not None for task in tasks)
     assert data.project.repository == "code-chenxi/agent-starter"
 
@@ -89,8 +90,8 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
     ]
     assert stage_headings == [
         "## 阶段 0 Python 学习", "## 阶段 1 FastAPI 学习",
-        "## 阶段 2 应用开发",
-        "## 阶段 3 Agent 开发",
+        "## 阶段 2 项目实战",
+        "## 阶段 3 Agent 开发", "## 阶段 4 前端开发",
     ]
     # Six groups in order; 附录 · 杂项 last, after 配套知识.
     group_headings = [
@@ -99,8 +100,8 @@ def test_generated_html_is_deterministic_and_contains_the_complete_plan():
     ]
     assert group_headings == [
         "## 阶段 0 Python 学习", "## 阶段 1 FastAPI 学习",
-        "## 阶段 2 应用开发", "## 阶段 3 Agent 开发",
-        "## 配套知识", "## 附录 · 杂项",
+        "## 阶段 2 项目实战", "## 阶段 3 Agent 开发",
+        "## 阶段 4 前端开发", "## 配套知识",
     ]
     assert all("（" not in line for line in stage_headings)
     # Code font is self-hosted JetBrains Mono (no Google Fonts dependency),
@@ -900,10 +901,11 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     # their own clickable top-level titles after the group.
     stage2 = next(n for n in fastapi.children if n.label == "高级用户指南")
     assert stage2.page.endswith("stage2/00-advanced.html")
-    assert stage2.children[0].label == "学习计划"
-    assert len(stage2.children) == 36
+    # 高级用户指南不设学习计划，阶段 1 学习计划统一覆盖。
+    assert all(c.label != "学习计划" for c in stage2.children)
+    assert len(stage2.children) == 35
     assert all(not c.children for c in stage2.children)
-    assert stage2.children[1].page.endswith("01-stream-data.html")
+    assert stage2.children[0].page.endswith("01-stream-data.html")
     assert stage2.children[-1].page.endswith(
         "35-request-body-limits.html"
     )
@@ -933,14 +935,14 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     # 01-08 together, no duplicate 学习计划 child.
     stage4 = next(n for n in tree if n.label == "配套知识")
     assert stage4.page.endswith("stage4/README.html")
-    assert len(stage4.children) == 8
+    assert len(stage4.children) == 16
     assert stage4.children[0].page.endswith("01-pytest.html")
-    assert stage4.children[-1].page.endswith("08-evaluation.html")
+    assert stage4.children[-1].page.endswith("misc/08-cli-git.html")
     assert "阶段 4 配套知识" not in nav
-    # 阶段 2 应用开发 / 阶段 3 Agent 开发: clickable 学习计划 titles
-    # + numbered docs; 附录 · 杂项 after 配套知识.  The old weekly
-    # group is gone; WEEK notes stay under the 周记 group.
-    app = next(n for n in tree if n.label == "阶段 2 应用开发")
+    # 阶段 2 项目实战 / 阶段 3 Agent 开发: clickable 学习计划 titles
+    # + numbered docs; 附录 · 杂项 after 配套知识.  The weekly
+    # notes group is gone entirely.
+    app = next(n for n in tree if n.label == "阶段 2 项目实战")
     assert app.page.endswith("stages/app/README.html")
     assert len(app.children) == 6
     assert app.children[0].page.endswith("01-project-structure.html")
@@ -950,23 +952,37 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert len(agent.children) == 7
     assert agent.children[0].page.endswith("01-model-api.html")
     assert agent.children[-1].page.endswith("07-reliability-eval.html")
-    misc = next(n for n in tree if n.label == "附录 · 杂项")
-    assert misc.page.endswith("stages/misc/README.html")
-    assert len(misc.children) == 8
+    companion = next(n for n in tree if n.label == "配套知识")
+    assert companion.page.endswith("stages/stage4/README.html")
+    assert len(companion.children) == 16
+    assert companion.children[-1].page.endswith(
+        "misc/08-cli-git.html")
     assert "阶段 2 12 周项目学习" not in nav
     assert "阶段 3 杂项" not in nav
-    weekly_notes = next(n for n in tree if n.label == "周记")
-    week_pages = [
-        page for node in weekly_notes.children for page in leaves(node)
+    assert all(n.label != "周记" for n in tree)
+    all_pages = [page for node in tree for page in leaves(node)]
+    assert not any("weekly" in p or "weeks/" in p for p in all_pages)
+    assert not any(
+        "reports/" in p or "roadmap/" in p for p in all_pages
+    )
+    # 其他文档只留 ADR / Architecture / Five-Minute Demo.
+    others = next(n for n in tree if n.label == "其他文档")
+    other_pages = [page for node in others.children
+                   for page in leaves(node)]
+    assert sorted(other_pages) == [
+        "docs/adr/0001-agent-framework.html",
+        "docs/architecture.html",
+        "docs/demo.html",
     ]
-    assert any(p.endswith("docs/weekly/WEEK1.html") for p in week_pages)
-    assert any(p.endswith("docs/weekly/WEEK12.html") for p in week_pages)
     top_labels = [n.label for n in tree]
+    # 杂项并入配套知识一组，不再单独成组；其他文档殿后。
+    assert "附录 · 杂项" not in top_labels
     assert top_labels.index("阶段 1 FastAPI 学习") < \
-        top_labels.index("阶段 2 应用开发") < \
+        top_labels.index("阶段 2 项目实战") < \
         top_labels.index("阶段 3 Agent 开发") < \
         top_labels.index("配套知识") < \
-        top_labels.index("附录 · 杂项")
+        top_labels.index("参考资料") < \
+        top_labels.index("其他文档")
     # Standalone titles turn accent-blue when selected, like stage titles.
     assert ".side-nav a.nav-title.active{color:var(--accent)" in _DOC_CSS
     # Standalone titles hover like stage titles: accent text on
@@ -978,7 +994,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
         "background:var(--surface-2);text-decoration:none}"
     ) in _DOC_CSS
     # Every left-nav title uses the exact stage-title font (family,
-    # size, weight, line-height), including 部署/配套知识/周记/参考资料/
+    # size, weight, line-height), including 部署/配套知识/参考资料/
     # 其他文档 group summaries and standalone titles.
     assert (
         ".side-nav summary,.side-nav summary a,.side-nav a.nav-title{\n"
@@ -1300,8 +1316,8 @@ def test_search_keys_reading_time_and_checklist_sync() -> None:
     assert "data-i18n-tpl" in _DOC_JS
     # Checklist sync: 155 stable unique keys, localStorage only.
     items = _checklist_items()
-    assert len(items) == 155
-    assert len({item["key"] for item in items}) == 155
+    assert len(items) == 161
+    assert len({item["key"] for item in items}) == 161
     assert items[3]["key"] == "0:04-controlflow"
     keys = {item["key"] for item in items}
     assert "app:01-project-structure" in keys
@@ -1383,8 +1399,8 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     assert index_page.count('class="code-pane-file"') == 155
     # Six groups in order; app/agent replace weekly, misc last.
     group_labels = [
-        "阶段 0 Python 学习", "阶段 1 FastAPI 学习", "阶段 2 应用开发",
-        "阶段 3 Agent 开发", "配套知识", "附录 · 杂项",
+        "阶段 0 Python 学习", "阶段 1 FastAPI 学习", "阶段 2 项目实战",
+        "阶段 3 Agent 开发", "配套知识",
     ]
     positions = [index_page.index(">" + label + "</span>")
                  for label in group_labels]
@@ -1495,7 +1511,7 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
         and e["u"].endswith("code/stage1/01_first_steps.html")
         for e in ai_lab_entries
     )
-    assert kinds["清单项"] == 155
+    assert kinds["清单项"] == 161
     assert kinds["子知识点"] >= 686
     assert all("github.com" not in entry["u"] for entry in entries)
     assert all(entry["u"].startswith("./") for entry in entries)
@@ -1520,7 +1536,7 @@ def test_mindmap_split_assets_and_expand_collapse() -> None:
     assert "const DATA=" not in index
     data = (mindmap_dir / "data.js").read_text(encoding="utf-8")
     assert data.startswith("const DATA=")
-    assert "const WEEK=" in data
+    assert "const WEEK=" not in data
     css = (mindmap_dir / "mindmap.css").read_text(encoding="utf-8")
     assert ".node" in css and ".search-results" in css
     js = (mindmap_dir / "mindmap.js").read_text(encoding="utf-8")
@@ -1531,23 +1547,18 @@ def test_mindmap_split_assets_and_expand_collapse() -> None:
     assert guard < capture
     # Expand-all fits the view; collapse resets via switchView.
     assert "render();fit()}" in js
-    assert "switchView(mode,mode==='week'?weekIdx:stageIdx)" in js
+    assert "switchView(mode,stageIdx)" in js
     assert "if(n.children)n.open=!n.open;select(n)" in js
     # First load must render the big map: no reference to the removed
     # #nav-repo element (that TypeError aborted the script before the
     # initial switchView), and the initial render runs before i18n.
     assert "nav-repo" not in js and "nav-repo" not in index
     assert js.index("switchView('big');") < js.index("applyMlang();")
-    # Weekly view aligns with stage view: the selected week as root,
-    # measured like a stage root. Week 1-12 is a dropdown (a row of
-    # buttons overflowed the toolbar with a horizontal scrollbar);
-    # expand/collapse/fit stay, and the toolbar never scrolls sideways.
-    assert 'id="week-select"' in index and 'id="week-sep"' in index
-    assert "week-tabs" not in index and "week-tab" not in js
-    assert "WEEK.children.forEach(measureTree)" in js
-    assert "ROOT=WEEK.children[weekIdx];setOpen(ROOT,2)" in js
-    assert "weekSelectEl.onchange" in js
-    assert "#week-select" in css
+    # No by-week view: only the full map and the by-stage map.
+    assert 'data-view="week"' not in index
+    assert 'id="week-select"' not in index and 'id="week-sep"' not in index
+    assert "WEEK" not in js and "按周" not in index + js
+    assert "#week-select" not in css
     assert "overflow-x:auto" not in css.split("#tabs{")[1].split("}")[0]
     for label in ("展开全部", "收起", "适应屏幕"):
         assert label in index
@@ -1678,12 +1689,12 @@ def test_homepage_learning_workbench_hierarchy() -> None:
     )
     assert rendered.count('class="stage-card"') == 6
     card_labels = [
-        "阶段 0 Python 学习", "阶段 1 FastAPI 学习", "阶段 2 应用开发",
-        "阶段 3 Agent 开发", "配套知识", "附录 · 杂项",
+        "阶段 0 Python 学习", "阶段 1 FastAPI 学习", "阶段 2 项目实战",
+        "阶段 3 Agent 开发", "阶段 4 前端开发", "配套知识",
     ]
     positions = [rendered.index(label) for label in card_labels]
     assert positions == sorted(positions)
-    for key in ("app", "agent", "misc"):
+    for key in ("app", "agent", "companion"):
         assert f'data-stage-count="{key}"' in rendered
     # (The embedded search index may still carry old group names
     # from the mindmap / doc titles until integration regenerates;
@@ -1693,10 +1704,10 @@ def test_homepage_learning_workbench_hierarchy() -> None:
     assert "阶段 2 12 周项目学习" not in cards
     assert "阶段 3 杂项" not in cards
     # app.js i18n + stage list follow the same six groups.
-    for token in ('stageApp:"阶段 2 应用开发"',
+    for token in ('stageApp:"阶段 2 项目实战"',
                   'stageAgent:"阶段 3 Agent 开发"',
-                  'stageMisc:"附录 · 杂项"',
-                  '"app", "agent", 4, "misc"'):
+                  'stageMisc:"配套知识"',
+                  '"app", "agent", "frontend", 4, "misc"'):
         assert token in app_js, token
     assert "stageWeekly" not in app_js
 
@@ -1727,10 +1738,9 @@ def test_search_page_filters_board_tab_and_nav() -> None:
     chip_labels = [
         'data-stage="0">阶段 0 Python 学习',
         'data-stage="fastapi">阶段 1 FastAPI 学习',
-        'data-stage="app">阶段 2 应用开发',
+        'data-stage="app">阶段 2 项目实战',
         'data-stage="agent">阶段 3 Agent 开发',
         'data-stage="4">配套知识',
-        'data-stage="misc">附录 · 杂项',
     ]
     positions = [rendered.index(label) for label in chip_labels]
     assert positions == sorted(positions)
@@ -1739,9 +1749,9 @@ def test_search_page_filters_board_tab_and_nav() -> None:
         root / "docs/workbench/search/search-page.js"
     ).read_text(encoding="utf-8")
     assert "PER_PAGE = 20" in page_js
-    # stageOf maps the new groups; WEEK notes stay ungrouped.
-    for token in ('return "app"', 'return "agent"', 'return "misc"',
-                  "阶段 2 应用开发", "阶段 3 Agent 开发", "附录 · 杂项"):
+    # stageOf maps the new groups.
+    for token in ('return "app"', 'return "agent"',
+                  "阶段 2 项目实战", "阶段 3 Agent 开发", "配套知识"):
         assert token in page_js, token
     assert 'return "weekly"' not in page_js
     assert "阶段 3 杂项" not in page_js
@@ -2160,7 +2170,7 @@ def test_rendered_docs_have_no_markdown_residue() -> None:
         for p in Path("docs").rglob("*.md")
         if "workbench" not in p.parts
     )
-    assert len(docs) == 216
+    assert len(docs) == 194
     leaks = []
     for path in docs:
         body = _Renderer(path).render(path.read_text(encoding="utf-8"))

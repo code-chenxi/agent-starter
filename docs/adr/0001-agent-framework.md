@@ -11,7 +11,7 @@ approval, retries, and public errors. The framework integration must therefore
 prove a bounded use case without replacing stable components or adding a hosted
 service to the offline test path.
 
-The 12-week roadmap narrows the choice to OpenAI Agents SDK or LangGraph.
+The project plan narrows the choice to OpenAI Agents SDK or LangGraph.
 
 ## Decision
 

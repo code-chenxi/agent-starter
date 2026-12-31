@@ -1,7 +1,7 @@
 # 运行：python agent-lab/07-reliability-eval/main.py
 """阶段 3 Agent 开发 · 07：可靠性与评估（纯标准库）。
 
-改编 weekly-lab/week10 + week06 评估部分：只重试暂时错误且有
+主题：只重试暂时错误且有
 上限/退避、副作用幂等声明至多执行一次、指标计数、固定评估集
 分口径算通过率。对应项目：app/models/openai_compat.py 的重试、
 app/approvals/service.py 的幂等执行、app/observability/ 的

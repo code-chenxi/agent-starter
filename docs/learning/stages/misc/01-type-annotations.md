@@ -1,4 +1,4 @@
-# 附录 · 杂项 · 01：类型注解
+# 01 类型注解
 
 参考：本篇在《Python编程：从入门到实践》中无对应章，是为项目（FastAPI / Pydantic）需要补充的内容，参考 Python 官方 typing 文档的公开脉络。配套代码：`misc-lab/01-type-annotations/main.py`。本文为原创表述，例子自写。
 

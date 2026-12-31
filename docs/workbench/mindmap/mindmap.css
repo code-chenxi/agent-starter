@@ -105,10 +105,9 @@ box-shadow:var(--shadow);cursor:pointer}
 @media(max-width:640px){#minimap{width:132px;height:90px;right:10px;bottom:10px}
 #node-search{width:130px}.node{font-size:14px}.node.sub{font-size:13px}}
 
-/* Secondary filter tabs (stage / week) share one toolbar style. */
+/* Secondary filter tabs (stage) share the toolbar style. */
 #stage-tabs{display:inline-flex;gap:6px;flex:none}
-#stage-tabs[hidden],#week-select[hidden],.sep[hidden]{display:none!important}
-#week-select{font:inherit;font-size:13px;height:34px;padding:5px 28px 5px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;flex:none}
+#stage-tabs[hidden],.sep[hidden]{display:none!important}
 #tabs .spacer{min-width:0}
 #node-search{min-width:0;flex:0 1 190px}
 @media(max-width:900px){#node-search{display:none}#node-search-count{display:none}}
@@ -137,7 +136,6 @@ body .site-header{position:fixed;inset:0 0 auto 0}
 #tabs>*{flex:none}
 #tabs .spacer{display:none}
 #tabs button{min-height:40px}
-#week-select{height:40px;font-size:16px}
 #minimap{touch-action:none;
 right:max(10px,env(safe-area-inset-right));
 bottom:max(10px,env(safe-area-inset-bottom))}
@@ -145,3 +143,8 @@ bottom:max(10px,env(safe-area-inset-bottom))}
 max-height:42dvh;overflow-y:auto}
 #panel a{display:inline-flex;align-items:center;min-height:44px;
 padding:8px 16px}}
+
+/* Gradient arrow cursor (user request). */
+body{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233b82f6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.4%22%20d%3D%22M5%203l14%208-6.2%201.6L16%2019l-2.8%201.4-3.1-6.2L5%2018z%22%2F%3E%3C%2Fsvg%3E") 5 3,auto}
+a,button,summary,label,[role="button"],input[type="checkbox"]{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233b82f6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.4%22%20d%3D%22M5%203l14%208-6.2%201.6L16%2019l-2.8%201.4-3.1-6.2L5%2018z%22%2F%3E%3C%2Fsvg%3E") 5 3,pointer}
+input,textarea,[contenteditable],pre,code{cursor:text}

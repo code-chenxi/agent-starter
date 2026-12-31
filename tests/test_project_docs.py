@@ -15,8 +15,6 @@ def test_readme_links_cover_final_project_entry_points():
     for target in (
         "docs/architecture.md",
         "docs/demo.md",
-        "docs/weekly/README.md",
-        "docs/roadmap/03-python_agent_12_week_execution_plan.md",
     ):
         assert target in readme
         assert target in readme_en
@@ -61,69 +59,10 @@ def test_architecture_and_demo_cover_required_boundaries():
         assert surface in demo
 
 
-def test_week12_reports_match_current_fixed_evaluation_baselines():
-    week6 = json.loads(
-        (ROOT / "docs/reports/week6-baseline.json").read_text(encoding="utf-8")
-    )["metrics"]
-    week10 = json.loads(
-        (ROOT / "docs/reports/week10-evaluation.json").read_text(encoding="utf-8")
-    )["metrics"]
-    week12 = json.loads(
-        (
-            ROOT / "docs/reports/week12-final-verification.json"
-        ).read_text(encoding="utf-8")
-    )
-    final = week12["fixed_evaluation"]["metrics"]
-
-    for metrics in (week6, week10, final):
-        assert metrics["passed_tasks"] == 25
-        assert metrics["failed_tasks"] == 0
-        assert metrics["task_success_rate"] == 1.0
-        assert metrics["tool_selection_accuracy"] == 1.0
-        assert metrics["argument_accuracy"] == 1.0
-        assert metrics["exception_pass_rate"] == 1.0
-        assert metrics["total_tokens"] == 1540
-        assert metrics["total_cost_usd"] == 0.001111
-    assert week12["fixed_evaluation"]["regressions"] == 0
-
-
-def test_rag_parity_and_deployment_baselines_remain_green():
-    rag = json.loads(
-        (
-            ROOT / "docs/reports/week7-rag-baseline.json"
-        ).read_text(encoding="utf-8")
-    )
-    framework = json.loads(
-        (
-            ROOT / "docs/reports/week9-framework-comparison.json"
-        ).read_text(encoding="utf-8")
-    )
-    final = json.loads(
-        (
-            ROOT / "docs/reports/week12-final-verification.json"
-        ).read_text(encoding="utf-8")
-    )
-
-    assert rag["metrics"]["passed_questions"] == 10
-    assert rag["metrics"]["top_k_hits"] == 8
-    assert rag["metrics"]["correct_abstentions"] == 10
-    assert framework["parity_passed"] is True
-    assert framework["parity_matched"] == 6
-    assert framework["parity_total"] == 6
-    assert final["rag_evaluation"]["metrics"]["passed_questions"] == 10
-    assert final["framework_parity"]["scenarios_passed"] == 6
-    assert final["deployment_files"]["passed"] is True
-
-
 def test_release_manifest_records_completed_plan_and_live_pages():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     progress = json.loads(
         (ROOT / "docs/workbench/progress.json").read_text(encoding="utf-8")
-    )
-    report = json.loads(
-        (
-            ROOT / "docs/reports/week12-final-verification.json"
-        ).read_text(encoding="utf-8")
     )
     tasks = [
         task for week in progress["weeks"] for task in week["tasks"]
@@ -134,8 +73,6 @@ def test_release_manifest_records_completed_plan_and_live_pages():
     assert len(tasks) == 62
     assert all(task["status"] == "completed" for task in tasks)
     assert progress["weeks"][-1]["tests_passed"] == 370
-    assert report["pytest"]["tests_passed"] == 370
-    assert report["pages"]["http_status"] == 200
     assert "https://code-chenxi.github.io/agent-starter/" in readme
 
 
