@@ -246,10 +246,15 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
     except (OSError, ValueError):
         tree = None
     if tree:
-        def walk(node: dict, depth: int, trail: list[str]) -> None:
+        def walk(node: dict, depth: int, trail: list[str],
+                 parent_kind: str = "") -> None:
             label = str(node.get("label", ""))
-            kind = ("主题" if depth <= 2 else "清单项" if depth == 3
-                    else "子知识点")
+            # Checklist items carry a done flag wherever they sit
+            # (FastAPI items nest one level deeper under their
+            # parent group); their children are sub-topics.
+            kind = ("清单项" if "done" in node
+                    else "子知识点" if parent_kind == "清单项"
+                    else "主题")
             if depth >= 1:
                 link = str(node.get("link", ""))
                 blob_prefix = ("https://github.com/code-chenxi/"
@@ -283,7 +288,7 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
                 add(label, " › ".join(trail), link, kind,
                     star=bool(node.get("star")), summary=clean(summary))
             for child in node.get("children") or []:
-                walk(child, depth + 1, trail + [label])
+                walk(child, depth + 1, trail + [label], kind)
         walk(tree, 0, [])
     from app.workbench.code_render import code_files, code_page_relpath
 
@@ -741,12 +746,9 @@ def build_search_html(data: WorkbenchData) -> str:
         <div class="filters" role="group" aria-label="阶段筛选">
           <span class="filter-label">阶段</span>
           <button type="button" class="chip is-on" data-stage="">全部</button>
-          <button type="button" class="chip" data-stage="0">阶段 0</button>
-          <button type="button" class="chip" data-stage="1">阶段 1</button>
-          <button type="button" class="chip" data-stage="2">阶段 2</button>
-          <button type="button" class="chip" data-stage="3">阶段 3</button>
-          <button type="button" class="chip" data-stage="howto">诀窍</button>
-          <button type="button" class="chip" data-stage="4">阶段 4</button>
+          <button type="button" class="chip" data-stage="0">阶段0 Python 学习</button>
+          <button type="button" class="chip" data-stage="fastapi">阶段1 FastAPI 学习</button>
+          <button type="button" class="chip" data-stage="4">配套知识</button>
           <label class="must-toggle"><input type="checkbox" id="must"> 只看必学</label>
         </div>
         <p class="result-count" id="result-count"></p>
