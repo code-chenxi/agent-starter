@@ -1,66 +1,141 @@
-# 阶段 3 Agent 开发 · 05：RAG 检索增强生成
+# 05 RAG 检索增强生成
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套代码：`agent-lab/05-rag/main.py`（纯标准库，`python agent-lab/05-rag/main.py`）。项目落点：`app/rag/chunker.py`、`app/rag/retriever.py`、`app/rag/service.py`、`app/rag/models.py`。项目记录：[WEEK7 最小 RAG](../../../weekly/WEEK7.md)——本节含该周全部任务与验收要点。
+清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套：`agent-lab/05-rag/main.py`。项目落点：`app/rag/`。
 
-## 本节目标
+## 目标
 
-- 能说清 RAG 的基本链路：加载文档 → 切块 → 检索 → 带引用生成 → 证据不足时拒答；
-- 能安全地加载本地 Markdown：防路径逃逸、跳过隐藏路径、忽略空文件；
-- 能理解切块为什么要保留来源、标题与字符偏移，以及块编号为什么要稳定；
-- 能解释 BM25 与中文双字组分词（bigram）如何配合完成词法检索；
-- 能校验回答里的引用标记，无效引用要剔除、没有证据要拒答而不是编造。
+- 说清并实现链路：加载 → 切块 → 检索 → 带引用生成 → 无证据拒答；
+- 安全加载本地 Markdown，切块保留出处；
+- 用中文 bigram + BM25 做词法检索；
+- 引用可校验，无效引用剔除、没证据不编造。
 
-## 这篇学什么
+## 必要概念
 
-模型不知道你的私有文档，硬问只会编造。RAG（Retrieval-Augmented Generation）的解法是先检索、后生成：把文档切块建索引，问题来了先找最相关的块，把块连同出处塞进提示，让模型只依据证据回答并标注引用；找不到证据就明确拒答。本项目刻意不上向量库：先用词法检索（BM25）把可核查的出处与拒答做对——这两件事与检索算法无关，是 RAG 可信度的地基。语料默认在 `docs/knowledge/`（`AGENT_KNOWLEDGE_DIR` 可配），接口是 `GET /knowledge/status` 与 `POST /knowledge/query`。
+### 检索流水线
 
-## 概念讲解
+RAG（Retrieval-Augmented Generation）：模型不知道私有文档，先检索相关块、连出处塞进提示、只依据证据回答并标引用；找不到证据明确拒答。本项目先不上向量库——出处与拒答做对是可信度地基，与检索算法无关。`app/rag/service.py` 的 `RagService.query()` 串全程：加载索引（缓存）→ 检索 top-k → 选上下文拼提示 → 调模型 → 校验引用组装 `RagQueryResult`。语料默认 `docs/knowledge/`（`AGENT_KNOWLEDGE_DIR` 可配），接口 `GET /knowledge/status`、`POST /knowledge/query`。
 
-### 检索流水线五步
+```python
+    async def query(self, question: str, *, top_k: int = 4) -> RagQueryResult:
+        documents, chunks, retriever = self._load_index()
+        del documents
+        if not chunks:
+            raise KnowledgeBaseEmptyError("knowledge base has no documents")
+        hits = retriever.search(question, top_k=top_k)
+        if not hits:
+            return RagQueryResult(
+                question=question,
+                status="insufficient_evidence",
+                answer=INSUFFICIENT_EVIDENCE_ANSWER,
+                citations=[],
+                retrieved_count=0,
+                model_calls=0,
+                usage=ModelUsage(),
+            )
 
-`app/rag/service.py` 的 `RagService.query()` 串起全程：①加载索引（缓存，签名失效见阶段 2 第 05 节）；②用问题检索 top-k 块；③选上下文并拼提示（`_select_context` / `_messages`，带引用标记要求）；④调模型生成；⑤校验引用并组装 `RagQueryResult`（`app/rag/models.py`，含 `Citation` 列表单独暴露）。状态接口 `status()` 返回语料是否 ready、文档数与块数。
+        citations, context = self._select_context(hits)
+```
 
 ### 安全加载与切块保留出处
 
-`app/rag/chunker.py` 的 `load_markdown_documents()` / `_document_paths()` 安全加载：校验真实路径仍在知识根目录内（符号链接逃逸是真实攻击面）、跳过隐藏路径、忽略空文件。`chunk_document()` 按章节切块：追踪代码围栏状态（代码块里的 `#` 不是标题，`_iter_sections()` 处理）、长章节窗口切分带重叠（跨切口的句子两边都不完整就检索不到）、每块保留来源文件、标题、字符偏移。块编号由内容派生（`_chunk_id()`），重复运行稳定——随机编号会让引用与评估结果每次对不上。示例的 `chunk_document` 是简化版，保留同样的出处与稳定编号语义。
+`load_markdown_documents()` 校验真实路径仍在知识根目录内（符号链接逃逸是真实攻击面）、跳过隐藏路径、忽略空文件。`chunk_document()` 按章节切块：代码围栏里的 `#` 不是标题；长章节窗口切分带重叠（跨切口句子两边都不完整就检索不到）；每块保留来源文件、标题、字符偏移；块编号由内容派生、重复运行稳定（随机编号让引用与评估对不上）。
 
-### 为什么中文用双字组，BM25 在算什么
+```python
+def chunk_document(source: str, content: str) -> list[Chunk]:
+    """按 Markdown 标题切块；编号由内容派生，重复运行稳定。"""
+    chunks: list[Chunk] = []
+    heading: str | None = None
+    buffer: list[str] = []
+    pos = 0          # 当前行在原文中的字符偏移
+    chunk_start = 0  # 当前块正文的起始偏移
 
-英文按词分词，中文没有空格：整句当一个词永远匹配不上，单字又太泛。双字组（bigram）把连续汉字切成相邻两字组合（「启动命令」→ 启动/动命/命令），兼顾召回与区分度。`app/rag/retriever.py` 的 `tokenize()` 是查询与文档共用的唯一分词——两边不一致词面永远对不上。`BM25Retriever` 在此之上打分：词在块里出现越频繁分越高（但饱和）、越稀有的词权重越高（IDF）、长块做长度归一。直觉是「含查询稀有词的短块最相关」。词法检索的固有边界要心里有数：没有共同词的同义改写会漏检，这正是向量检索补的位置；但出处、引用、拒答的纪律换算法不变。
+    def flush() -> None:
+        text = "".join(buffer).strip()
+        if text:
+            digest = hashlib.sha256(
+                f"{source}:{chunk_start}:{text}".encode()).hexdigest()[:12]
+            chunks.append(Chunk(digest, source, heading, chunk_start, text))
 
-### 从检索结果到有依据的回答
+    for line in content.splitlines(keepends=True):
+        if line.startswith("# "):
+            flush()
+            heading, buffer = line[2:].strip(), []
+            chunk_start = pos + len(line)
+        else:
+            if not buffer:
+                chunk_start = pos
+            buffer.append(line)
+        pos += len(line)
+    flush()
+    return chunks
+```
 
-生成提示要求模型只依据给定块回答并标注引用标记；`_ground_answer()` 对照检索结果校验标记：编造的不存在引用剔除，没有有效证据支撑的回答不放行。检索为空时不调用模型自由发挥，直接返回 `insufficient_evidence` 且 `citations=[]`——拒答是正常结果不是报错；只有语料为空/不可读才用 409/503（`KnowledgeBaseEmptyError` / `KnowledgeUnavailableError`）。引用要齐：来源、标题、片段、偏移，缺一无法核对。
+### 中文 bigram 与 BM25
 
-### 检索评估
+中文没空格：整句当一词匹配不上，单字太泛。双字组把连续汉字切成相邻两字（「启动命令」→ 启动/动命/命令）。`app/rag/retriever.py` 的 `tokenize()` 是查询与文档共用的唯一分词，两边不一致永远对不上。BM25 打分：词频越高分越高（但饱和）、稀有词权重高（IDF）、长块长度归一——「含查询稀有词的短块最相关」。固有边界：无共同词的同义改写会漏检，那是向量检索补的位置；出处/引用/拒答纪律换算法不变。
 
-固定 10 题（含 2 题不可回答）记录检索与拒答结果，基线保存在项目报告中；`app/rag/evaluation/` 的 runner 可重跑。评估集必须含不可回答题，否则拒答能力退化了也看不出来——与第 07 节评估纪律一致。
+```python
+def tokenize(text: str) -> list[str]:
+    normalized = unicodedata.normalize("NFKC", text).lower()
+    tokens: list[str] = []
+    for match in TOKEN_PATTERN.finditer(normalized):
+        value = match.group(0)
+        if CJK_RUN.fullmatch(value):
+            if len(value) == 1:
+                tokens.append(value)
+            else:
+                tokens.extend(
+                    value[index : index + 2]
+                    for index in range(len(value) - 1)
+                )
+        else:
+            if value not in ENGLISH_STOPWORDS:
+                tokens.append(value)
+    return tokens
+```
 
-## 动手练习
+### 引用校验与拒答
 
-1. 跑示例：切块出处、bigram+BM25 命中、引用、拒答、编号稳定五组断言。
-2. 查 `GET /knowledge/status`，再用 `POST /knowledge/query` 问语料内与语料外各一题，对照 citations 与拒答。
-3. 往知识目录加一篇带代码围栏与多级标题的 Markdown，观察切块标题与偏移是否正确。
-4. 构造一个同义改写问题让词法检索漏检，记录现象并想清向量检索会怎样补、代价是什么。
+提示要求只依据给定块回答并标引用标记；`_ground_answer()` 对照检索结果校验：编造的引用剔除、无有效证据不放行。检索为空不调模型，直接 `insufficient_evidence` + `citations=[]`——拒答是正常结果不是报错；只有语料为空/不可读才 409/503。引用要齐：来源、标题、片段、偏移。
+
+```python
+def answer(retriever: BM25Retriever, query: str) -> dict:
+    hits = retriever.search(query)
+    if not hits:  # 没证据就拒答，不让模型自由发挥编造
+        return {"status": "insufficient_evidence", "citations": []}
+    chunk, _ = hits[0]
+    return {
+        "status": "answered",
+        "text": f"根据 [{chunk.id}]：{chunk.text}",
+        "citations": [{"id": chunk.id, "source": chunk.source,
+                       "heading": chunk.heading, "start": chunk.start}],
+    }
+```
+
+## 动手任务
+
+在 `app/` 上实现（已有参考实现时先自己写再对照）：
+
+1. 跑示例，对照切块出处、bigram+BM25 命中、引用、拒答、编号稳定五组断言：`python agent-lab/05-rag/main.py`。
+2. `app/rag/chunker.py`：安全加载（真实路径校验、跳隐藏/空文件）+ 按章节切块（围栏感知、长章重叠窗口、保留来源/标题/偏移、内容派生编号）。
+3. `app/rag/retriever.py`：`tokenize()`（中文 bigram、英文停用词）+ `BM25Retriever.search(question, top_k)`。
+4. `app/rag/service.py` + `models.py`：`RagService.query()` / `status()`、上下文选择、引用校验、拒答；接 `GET /knowledge/status` 与 `POST /knowledge/query`。
+5. 往知识目录加一篇带代码围栏与多级标题的 Markdown，查切块标题与偏移；再构造同义改写问题让词法检索漏检，记录现象。
+6. 固定 10 题评估（含 2 题不可回答）跑 `app/rag/evaluation/` runner，保存基线。
+
+## 验收标准
+
+- [ ] 示例断言全过；同一语料切块两次，块编号逐一相同；
+- [ ] `curl -s http://127.0.0.1:8000/knowledge/status` 为 ready，文档数与块数非零；
+- [ ] 语料内问题 `POST /knowledge/query` 返回 answered，引用来源/标题/片段/偏移齐全且能在原文核对；
+- [ ] 语料外问题返回 `insufficient_evidence` 且 `citations=[]`，且未调用模型（model_calls=0）；
+- [ ] 知识目录外的符号链接文件不被加载；
+- [ ] 10 题固定评估逐题有检索与拒答结果；`.venv/bin/python -m pytest -q` 全绿。
 
 ## 常见坑
 
-- 符号链接逃逸：加载时校验真实路径在根目录内。
-- 切块丢来源/标题/偏移，引用无从核对；块编号随机不稳定。
-- 引用不校验，模型编造标记照单全收；没证据硬答不拒答。
-- 切块把代码块里的 `#` 当标题；窗口无重叠跨切口丢句子。
-- 查询与文档分词不一致；把拒答做成报错（无匹配是正常结果）。
-- 引用只给文件名；评估只放可回答题。
-- 指望词法检索懂改写：同义漏检是固有边界，要明说。
-
-## 验收（含原 WEEK7 任务与验收要点）
-
-原任务：①安全加载 Markdown、保留来源的切块；②中文 BM25 检索器、摘要片段与引用；③有依据回答、引用校验、拒答与知识库接口；④固定 10 题检索评估与基线；⑤离线验证与流程记录。项目记录见 [WEEK7](../../../weekly/WEEK7.md)。
-
-自测验收（口诀：找得到、引得准、没证据就拒答）：
-
-- [ ] `GET /knowledge/status` 为 ready，文档数与块数非零；
-- [ ] 语料内问题返回 answered 与排序引用，来源/标题/片段/偏移齐全可核对；
-- [ ] 语料外问题返回 `insufficient_evidence` 且 `citations=[]`；
-- [ ] 10 题固定评估逐题有检索与拒答结果，含不可回答题；
-- [ ] 示例断言全过。
+- 符号链接逃逸不校验；切块丢来源/标题/偏移；块编号随机。
+- 引用不校验照单全收；没证据硬答；把拒答做成报错。
+- 代码块里的 `#` 当标题；窗口无重叠跨切口丢句子。
+- 查询与文档分词不一致；引用只给文件名。
+- 评估只放可回答题；指望词法检索懂同义改写。

@@ -36,15 +36,15 @@ GitHub Pages 站点是学习本仓库的主要入口：
   知识点、文档与代码的模糊搜索。
 - **[思维导图](https://code-chenxi.github.io/agent-starter/mindmap/)** — 三种
   视图：完整的 155 项导图（默认只展开阶段层、逐层展开、节点定位与
-  小地图）、分阶段导图（阶段 0 / 阶段 1 / 阶段 2 应用开发 / 阶段 3 Agent 开发 / 配套知识 / 附录 · 杂项），以及项目计划的分周导图
+  小地图）、分阶段导图（阶段 0 / 阶段 1 / 阶段 2 项目实战 / 阶段 3 Agent 开发 / 配套知识 / 配套知识），以及项目计划的分周导图
   （62 个任务，周次下拉选择）。
 - **[代码运行区](https://code-chenxi.github.io/agent-starter/code/)** — 155 个
   示例的 Jupyter Notebook 式布局：左侧文件列表可折叠，`In [n]` 代码格
   高亮带绿色运行按钮，`Out[n]` 输出格单独区分，可运行全部，可跳配套文档。
   六组文件列表：阶段 0 Python 学习（`python-lab/` 16）、阶段 1 FastAPI
-  学习（`ai-lab/` 110，含教程/高级/部署/诀窍子组）、阶段 2 应用开发
+  学习（`ai-lab/` 110，含教程/高级/部署/诀窍子组）、阶段 2 项目实战
   （`app-lab/` 6）、阶段 3 Agent 开发（`agent-lab/` 7）、配套知识
-  （`companion-lab/` 8）、附录 · 杂项（`misc-lab/` 8），文件列表标题为中文文档名。
+  （`companion-lab/` 8）、配套知识（`misc-lab/` 8），文件列表标题为中文文档名。
 - **[索引](https://code-chenxi.github.io/agent-starter/search/)** — 全量搜索的
   后台式表格（标题 / 类型多色 tag / 阶段 / 必学 / 操作打开），带类型、
   阶段、只看必学筛选与分页，展开详情显示内容摘要与路径；项目看板
@@ -56,17 +56,17 @@ GitHub Pages 站点是学习本仓库的主要入口：
 ## 学习课程（155 项）
 
 [FastAPI 前置清单](docs/learning/fastapi-prerequisites.md)跨阶段 0 Python
-学习、阶段 1 FastAPI 学习、阶段 2 应用开发、阶段 3 Agent 开发、配套知识与附录 · 杂项跟踪 155 项。每一项都有学习文档与可运行示例（学习材料为中文）。
+学习、阶段 1 FastAPI 学习、阶段 2 项目实战、阶段 3 Agent 开发与配套知识跟踪 155 项。每一项都有学习文档与可运行示例（学习材料为中文）。
 从[学习索引](docs/learning/README.md)开始。
 
 | 阶段 | 重点 | 项数 | 示例 | 发布 |
 |---|---|---:|---:|---|
 | 阶段 0 Python 学习 | Python 官方教程 3.15 中文版 16 章 | 16 | 16 | [stage0-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage0-v1.0.0) |
 | 阶段 1 FastAPI 学习 | 教程-用户指南、高级用户指南、部署、如何操作 - 诀窍 | 110 | 110 | [stage1-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage1-v1.0.0) |
-| 阶段 2 应用开发 | 项目结构与配置、数据库与 ORM、认证与权限、接口测试、缓存与后台任务、日志错误处理与部署 | 6 | 6 | — |
+| 阶段 2 项目实战 | 项目结构与配置、数据库与 ORM、认证与权限、接口测试、缓存与后台任务、日志错误处理与部署 | 6 | 6 | — |
 | 阶段 3 Agent 开发 | 大模型 API、工具调用与 Agent 循环、SSE、对话持久化、RAG、MCP、可靠性与评估 | 7 | 7 | — |
 | 配套知识 | pytest、httpx、SQLite、日志、Docker、LLM、Agent Loop、评估 | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
-| 附录 · 杂项 | 类型注解、装饰器、async、HTTP、REST、Pydantic、CLI 与 Git | 8 | 8 | — |
+| 配套知识 | 类型注解、装饰器、async、HTTP、REST、Pydantic、CLI 与 Git | 8 | 8 | — |
 
 材料位于 `docs/learning/stages/`（stage0、stage1、stage2、stage3、
 howto、app、agent、stage4、misc）；示例代码按组放 `python-lab/`、`ai-lab/`
@@ -128,14 +128,13 @@ curl -s -X POST http://127.0.0.1:8000/agent \
 ```text
 app/                 FastAPI 服务（Agent Loop、工具、持久化、RAG、MCP、工作台构建器）
 docs/learning/       155 项清单与各阶段学习材料
-docs/weekly/         每周任务与验收记录
 docs/workbench/      学习工作台源数据与静态页面
 python-lab/          阶段 0 Python 学习代码
 ai-lab/              阶段 1 FastAPI 学习代码
-app-lab/             阶段 2 应用开发代码
+app-lab/             阶段 2 项目实战代码
 agent-lab/           阶段 3 Agent 开发代码
 companion-lab/       配套知识代码
-misc-lab/            附录 · 杂项代码
+misc-lab/            配套知识代码
 evaluation/          固定评估任务与问题集
 docs/knowledge/      默认本地 Markdown 语料
 tests/               离线 pytest 套件（1212 个测试）
@@ -163,8 +162,7 @@ tests/               离线 pytest 套件（1212 个测试）
 - 非 root 容器镜像、Compose、健康检查和部署冒烟。
 
 暂不包含多 Agent 编排平台、用户/组织权限系统、Redis/任务队列、向量数据库或
-托管监控。引入条件见
-[执行计划](docs/roadmap/03-python_agent_12_week_execution_plan.md)。
+托管监控；出现具体需求时再评估引入。
 
 ## 技术栈
 
@@ -235,9 +233,6 @@ app/
 docs/knowledge/            默认本地 Markdown 语料
 evaluation/                固定任务、RAG 语料与问题集
 tests/                     离线 pytest 测试
-docs/roadmap/              项目计划与定稿依据
-docs/weekly/               每周任务、验收、运行与限制
-docs/reports/              可复现评估与基准报告
 docs/architecture.md       架构、请求流与信任边界
 docs/demo.md               3–5 分钟演示脚本
 docs/workbench/            结构化进度数据、静态页面、样式与筛选脚本
@@ -973,16 +968,16 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 
 ```bash
 .venv/bin/python -m app.evaluation \
-  --json-output docs/reports/week6-baseline.json \
-  --markdown-output docs/reports/week6-baseline.md
+  --json-output /tmp/evaluation-baseline.json \
+  --markdown-output /tmp/evaluation-baseline.md
 ```
 
 固定 10 题 RAG 评估：
 
 ```bash
 .venv/bin/python -m app.rag.evaluation \
-  --json-output docs/reports/week7-rag-baseline.json \
-  --markdown-output docs/reports/week7-rag-baseline.md
+  --json-output /tmp/rag-baseline.json \
+  --markdown-output /tmp/rag-baseline.md
 ```
 
 手写循环与 LangGraph 一致性基准：
@@ -990,8 +985,8 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 ```bash
 .venv/bin/python -m app.frameworks.benchmark \
   --iterations 15 \
-  --json-output docs/reports/week9-framework-comparison.json \
-  --markdown-output docs/reports/week9-framework-comparison.md
+  --json-output /tmp/framework-comparison.json \
+  --markdown-output /tmp/framework-comparison.md
 ```
 
 真实 stdio MCP 冒烟：
@@ -1002,8 +997,8 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 ```
 
 当前基线：固定任务 `25/25`、工具选择 `19/19`、参数 `19/19`、异常处理
-`10/10`；RAG 检索 `10/10`；手动/LangGraph 对照 `6/6`。第 10 周复跑与第 6 周
-没有行为回归，见 [评估报告](docs/reports/week10-evaluation.md)。
+`10/10`；RAG 检索 `10/10`；手动/LangGraph 对照 `6/6`。复跑上述命令即可
+重新生成报告并与基线对照。
 
 ## 执行流程
 
@@ -1047,4 +1042,4 @@ destructive）的可直接执行，destructive、非 read-only 或无 annotation
 - 第 11 周：Docker/Compose、SQLite 卷、校验与冒烟。
 - 第 12 周：最终文档与演示、回归报告、静态计划工作台和 GitHub Pages。
 
-每日任务、验收原文、运行命令和限制见 [每周记录](docs/weekly/README.md)。
+任务清单与完成状态见 [项目看板](https://code-chenxi.github.io/agent-starter/search/#board)（数据源 `docs/workbench/progress.json`）。

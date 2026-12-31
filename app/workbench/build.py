@@ -76,7 +76,7 @@ def _asset_version(name: str) -> str:
         return "0"
     return digest[:10]
 # Learning groups in display order: 阶段 0, 阶段 1 FastAPI (guides,
-# deploy, howto), 阶段 2 应用开发 (key "app"), 阶段 3 Agent 开发
+# deploy, howto), 阶段 2 项目实战 (key "app"), 阶段 3 Agent 开发
 # (key "agent"), 配套知识, 附录 · 杂项 (key "misc", unchanged so
 # saved ticks keep working).
 _GROUPS: list[tuple[int | str, str, str]] = [
@@ -85,8 +85,9 @@ _GROUPS: list[tuple[int | str, str, str]] = [
     (2, "高级用户指南", "stage2"),
     (3, "部署", "stage3"),
     ("howto", "如何操作 - 诀窍", "howto"),
-    ("app", "阶段 2 应用开发", "app"),
+    ("app", "阶段 2 项目实战", "app"),
     ("agent", "阶段 3 Agent 开发", "agent"),
+    ("frontend", "阶段 4 前端开发", "frontend"),
     (4, "配套知识", "stage4"),
     ("misc", "附录 · 杂项", "misc"),
 ]
@@ -97,7 +98,7 @@ def _group_key(heading: str) -> int | str | None:
 
     Structure: ## 阶段 0 Python 学习 / ## 阶段 1 FastAPI 学习 with
     ### subsections （教程-用户指南=1, 高级用户指南=2, 部署=3,
-    如何操作-诀窍=howto) / ## 阶段 2 应用开发 (=app) /
+    如何操作-诀窍=howto) / ## 阶段 2 项目实战 (=app) /
     ## 阶段 3 Agent 开发 (=agent) / ## 配套知识 (=4) /
     ## 附录 · 杂项 (=misc, key unchanged so saved checklist ticks
     ``misc:token`` keep working).
@@ -119,9 +120,11 @@ def _group_key(heading: str) -> int | str | None:
         return "app"
     if text.startswith("阶段 3"):
         return "agent"
-    if text.startswith("配套知识"):
+    if text.startswith("阶段 4"):
+        return "frontend"
+    if text.startswith("配套"):
         return 4
-    if text.startswith("附录"):
+    if text.startswith("杂项") or text.startswith("附录"):
         return "misc"
     return None
 
@@ -249,8 +252,8 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
         raw = _MINDMAP.read_text(encoding="utf-8")
         start = raw.find("const DATA=")
         # raw_decode stops at the end of the DATA object; a regex up
-        # to the next statement also swallowed the WEEK tree that
-        # follows it, silently emptying the mindmap search entries.
+        # to the next statement could swallow whatever follows it,
+        # silently emptying the mindmap search entries.
         tree = (
             json.JSONDecoder().raw_decode(raw[start + len("const DATA="):])[0]
             if start >= 0 else None
@@ -418,7 +421,6 @@ def _week_card(
     complete_tasks = sum(
         task.status == "completed" for task in week.tasks
     )
-    weekly_doc = _doc_url(week.doc, prefix)
     milestone = (
         _link(
             _github_url(data, f"milestone/{week.milestone}"),
@@ -453,7 +455,6 @@ def _week_card(
             <h2>{html.escape(week.title)}</h2>
           </div>
           <div class="week-links">
-            {_link(weekly_doc, "周记", css_class="week-doc-link")}
             {milestone}
           </div>
         </header>
@@ -504,7 +505,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
     learn_percent = round(learn_done * 100 / learn_total) if learn_total else 0
     # Homepage cards mirror the nav (six groups): 阶段 0 Python 学习 /
     # 阶段 1 FastAPI 学习 (guides + deployment + how-to) /
-    # 阶段 2 应用开发 / 阶段 3 Agent 开发 / 配套知识 / 附录 · 杂项.
+    # 阶段 2 项目实战 / 阶段 3 Agent 开发 / 配套知识 / 附录 · 杂项.
     by_key = {key: counts for (key, _, _), counts in zip(_GROUPS, stages)}
     fastapi_done = sum(by_key[k][0] for k in (1, 2, 3, "howto"))
     fastapi_total = sum(by_key[k][1] for k in (1, 2, 3, "howto"))
@@ -512,10 +513,12 @@ def build_workbench_html(data: WorkbenchData) -> str:
         ("0", "阶段 0 Python 学习", "stage0", by_key[0]),
         ("fastapi", "阶段 1 FastAPI 学习", "stage1",
          (fastapi_done, fastapi_total)),
-        ("app", "阶段 2 应用开发", "app", by_key["app"]),
+        ("app", "阶段 2 项目实战", "app", by_key["app"]),
         ("agent", "阶段 3 Agent 开发", "agent", by_key["agent"]),
-        ("4", "配套知识", "stage4", by_key[4]),
-        ("misc", "附录 · 杂项", "misc", by_key["misc"]),
+        ("frontend", "阶段 4 前端开发", "frontend", by_key["frontend"]),
+        ("companion", "配套知识", "stage4",
+         (by_key[4][0] + by_key["misc"][0],
+          by_key[4][1] + by_key["misc"][1])),
     ]
     stage_cards = "".join(
         f'<a class="stage-card" href="{_doc_url(f"docs/learning/stages/{dirname}/README.md")}">'
@@ -528,13 +531,13 @@ def build_workbench_html(data: WorkbenchData) -> str:
     _, prereq = _checklist_stats()
     prereq_done = sum(prereq.values())
     prereq_items = (
-        ("02-decorators", "prereqDec", "装饰器 · 附录 02", "todayDecDesc",
+        ("02-decorators", "prereqDec", "装饰器 · 配套 02", "todayDecDesc",
          "@app.get 的本质",
          "docs/learning/stages/misc/02-decorators.md"),
-        ("07-pydantic", "prereqPyd", "Pydantic · 附录 07", "todayPydDesc",
+        ("07-pydantic", "prereqPyd", "Pydantic · 配套 07", "todayPydDesc",
          "BaseModel 声明即校验",
          "docs/learning/stages/misc/07-pydantic.md"),
-        ("04-async", "prereqAsync", "async/await · 附录 04",
+        ("04-async", "prereqAsync", "async/await · 配套 04",
          "todayAsyncDesc", "协程与事件循环",
          "docs/learning/stages/misc/04-async.md"),
     )
@@ -671,6 +674,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
   <script type="application/json" id="search-index">{search_json}</script>
   <script type="application/json" id="checklist-data">{checklist_json}</script>
   <script src="./search.js?v={_asset_version('search.js')}" data-root="./" defer></script>
+  <script src="./context-menu.js?v={_asset_version('context-menu.js')}" data-root="./" defer></script>
 </body>
 </html>
 """
@@ -751,10 +755,10 @@ def build_search_html(data: WorkbenchData) -> str:
           <button type="button" class="chip is-on" data-stage="">全部</button>
           <button type="button" class="chip" data-stage="0">阶段 0 Python 学习</button>
           <button type="button" class="chip" data-stage="fastapi">阶段 1 FastAPI 学习</button>
-          <button type="button" class="chip" data-stage="app">阶段 2 应用开发</button>
+          <button type="button" class="chip" data-stage="app">阶段 2 项目实战</button>
           <button type="button" class="chip" data-stage="agent">阶段 3 Agent 开发</button>
+          <button type="button" class="chip" data-stage="frontend">阶段 4 前端开发</button>
           <button type="button" class="chip" data-stage="4">配套知识</button>
-          <button type="button" class="chip" data-stage="misc">附录 · 杂项</button>
           <label class="must-toggle"><input type="checkbox" id="must"> 只看必学</label>
         </div>
         <p class="result-count" id="result-count"></p>
@@ -796,6 +800,7 @@ def build_search_html(data: WorkbenchData) -> str:
   <script type="application/json" id="search-index">{search_json}</script>
   <script src="./search-page.js?v={_asset_version('search/search-page.js')}"></script>
   <script src="../search.js?v={_asset_version('search.js')}" data-root="../" defer></script>
+  <script src="../context-menu.js?v={_asset_version('context-menu.js')}" data-root="../" defer></script>
 </body>
 </html>
 """

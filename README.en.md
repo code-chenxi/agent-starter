@@ -142,7 +142,6 @@ permission system, Redis/task queues, and a vector database.
 ```text
 app/                 FastAPI service (agent loop, tools, persistence, RAG, MCP, workbench builder)
 docs/learning/       155-item checklist and stage materials
-docs/weekly/         weekly task and acceptance records
 docs/workbench/      Learning workbench source data and static pages
 python-lab/          Stage 0 Python code
 ai-lab/              Stage 1 FastAPI code
@@ -184,9 +183,8 @@ project, showcasing:
   checks.
 
 Out of scope for now: a multi-agent orchestration platform, a user/organization
-permission system, Redis/task queues, a vector database, and hosted monitoring.
-See the [execution plan](docs/roadmap/03-python_agent_12_week_execution_plan.md)
-for the conditions under which these would be introduced.
+permission system, Redis/task queues, a vector database, and hosted monitoring;
+each would be reconsidered only when a concrete need appears.
 
 ## Tech stack
 
@@ -278,9 +276,6 @@ app/
 docs/knowledge/            Default local Markdown corpus
 evaluation/                Fixed tasks, RAG corpus, question sets
 tests/                     Offline pytest tests
-docs/roadmap/              project plan and finalization rationale
-docs/weekly/               Weekly tasks, acceptance, runs, limitations
-docs/reports/              Reproducible evaluation and benchmark reports
 docs/architecture.md       Architecture, request flow, trust boundaries
 docs/demo.md               3-5 minute demo script
 docs/workbench/            Structured progress data, static pages, styles, filter scripts
@@ -1129,16 +1124,16 @@ Fixed 25-task evaluation:
 
 ```bash
 .venv/bin/python -m app.evaluation \
-  --json-output docs/reports/week6-baseline.json \
-  --markdown-output docs/reports/week6-baseline.md
+  --json-output /tmp/evaluation-baseline.json \
+  --markdown-output /tmp/evaluation-baseline.md
 ```
 
 Fixed 10-question RAG evaluation:
 
 ```bash
 .venv/bin/python -m app.rag.evaluation \
-  --json-output docs/reports/week7-rag-baseline.json \
-  --markdown-output docs/reports/week7-rag-baseline.md
+  --json-output /tmp/rag-baseline.json \
+  --markdown-output /tmp/rag-baseline.md
 ```
 
 Hand-written loop vs. LangGraph consistency benchmark:
@@ -1146,8 +1141,8 @@ Hand-written loop vs. LangGraph consistency benchmark:
 ```bash
 .venv/bin/python -m app.frameworks.benchmark \
   --iterations 15 \
-  --json-output docs/reports/week9-framework-comparison.json \
-  --markdown-output docs/reports/week9-framework-comparison.md
+  --json-output /tmp/framework-comparison.json \
+  --markdown-output /tmp/framework-comparison.md
 ```
 
 Real stdio MCP smoke check:
@@ -1158,9 +1153,8 @@ Real stdio MCP smoke check:
 ```
 
 Current baseline: fixed tasks `25/25`, tool selection `19/19`, arguments `19/19`, error
-handling `10/10`; RAG retrieval `10/10`; manual/LangGraph comparison `6/6`. The Week 10
-rerun showed no behavioral regression versus Week 6; see the
-[evaluation report](docs/reports/week10-evaluation.md).
+handling `10/10`; RAG retrieval `10/10`; manual/LangGraph comparison `6/6`.
+Rerun the commands above to regenerate the reports and compare with the baseline.
 
 ## Execution flow
 
@@ -1218,5 +1212,6 @@ For the full components, module responsibilities, and trust boundaries, see the
 - Week 12: Final documentation and demo, regression report, static plan workbench, and
   GitHub Pages.
 
-For daily tasks, original acceptance criteria, run commands, and limitations, see the
-[weekly records](docs/weekly/README.md).
+For the task list and completion status, see the
+[project board](https://code-chenxi.github.io/agent-starter/search/#board)
+(data source: `docs/workbench/progress.json`).

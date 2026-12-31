@@ -164,5 +164,5 @@ token.
 
 This project is a testable single-Agent service, not a multi-tenant platform.
 It has no user/role system, background queue, Redis, vector database,
-multi-Agent handoff system, or hosted tracing backend. Each omission has a
-documented trigger in `docs/roadmap/03-python_agent_12_week_execution_plan.md`.
+multi-Agent handoff system, or hosted tracing backend. Each omission is deliberate;
+revisit it only when a concrete need appears.

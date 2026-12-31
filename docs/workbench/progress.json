@@ -16,7 +16,6 @@
       "summary": "修复输入与工具边界，用 pytest 让 starter 可信。",
       "tests_passed": 13,
       "test_note": null,
-      "doc": "docs/weekly/WEEK1.md",
       "milestone": 1,
       "tasks": [
         {"id": "W01-T01", "title": "自动发现 pytest 测试", "status": "completed", "issue": 1, "pr": null},
@@ -36,7 +35,6 @@
       "summary": "加入与厂商无关的模型边界、校验响应与离线兜底。",
       "tests_passed": 53,
       "test_note": null,
-      "doc": "docs/weekly/WEEK2.md",
       "milestone": 2,
       "tasks": [
         {"id": "W02-T01", "title": "创建 app 包与环境驱动配置", "status": "completed", "issue": 67, "pr": 72},
@@ -54,7 +52,6 @@
       "summary": "执行有界多步工具任务，带关联追踪、白名单与日志。",
       "tests_passed": 70,
       "test_note": null,
-      "doc": "docs/weekly/WEEK3.md",
       "milestone": 3,
       "tasks": [
         {"id": "W03-T01", "title": "定义可序列化的运行、步骤与结果契约", "status": "completed", "issue": 77, "pr": 82},
@@ -72,7 +69,6 @@
       "summary": "流式输出类型化 SSE 事件，取消断开的工作，统一公开错误。",
       "tests_passed": 80,
       "test_note": null,
-      "doc": "docs/weekly/WEEK4.md",
       "milestone": 4,
       "tasks": [
         {"id": "W04-T01", "title": "加请求编号与关联结构化日志", "status": "completed", "issue": 87, "pr": 92},
@@ -90,7 +86,6 @@
       "summary": "跨进程重启持久化对话、消息与任务状态。",
       "tests_passed": 97,
       "test_note": null,
-      "doc": "docs/weekly/WEEK5.md",
       "milestone": 5,
       "tasks": [
         {"id": "W05-T01", "title": "加 SQLite schema 与仓储层", "status": "completed", "issue": 97, "pr": 102},
@@ -108,7 +103,6 @@
       "summary": "扩展安全工具，为破坏性操作加审批，建立固定质量基线。",
       "tests_passed": 124,
       "test_note": null,
-      "doc": "docs/weekly/WEEK6.md",
       "milestone": 6,
       "tasks": [
         {"id": "W06-T01", "title": "加安全的字数统计与单位换算工具", "status": "completed", "issue": 107, "pr": 112},
@@ -126,7 +120,6 @@
       "summary": "用 BM25 检索本地 Markdown，保留引用，无证据时拒答。",
       "tests_passed": 161,
       "test_note": null,
-      "doc": "docs/weekly/WEEK7.md",
       "milestone": 7,
       "tasks": [
         {"id": "W07-T01", "title": "加载 Markdown 并建带来源的分块", "status": "completed", "issue": 117, "pr": 122},
@@ -144,7 +137,6 @@
       "summary": "通过 MCP 暴露工具，并经 Agent 注册表边界消费。",
       "tests_passed": 177,
       "test_note": null,
-      "doc": "docs/weekly/WEEK8.md",
       "milestone": 8,
       "tasks": [
         {"id": "W08-T01", "title": "加 MCP SDK 与计算器服务", "status": "completed", "issue": 127, "pr": 132},
@@ -162,7 +154,6 @@
       "summary": "选定一个框架，保留手写循环作基线，证明行为可观察对等。",
       "tests_passed": 195,
       "test_note": null,
-      "doc": "docs/weekly/WEEK9.md",
       "milestone": 9,
       "tasks": [
         {"id": "W09-T01", "title": "选定 LangGraph 并记录决策", "status": "completed", "issue": 137, "pr": 142},
@@ -180,7 +171,6 @@
       "summary": "让重试、超时、幂等、取消、追踪与成本可预测。",
       "tests_passed": 226,
       "test_note": null,
-      "doc": "docs/weekly/WEEK10.md",
       "milestone": 10,
       "tasks": [
         {"id": "W10-T01", "title": "加模型超时与有界重试", "status": "completed", "issue": 147, "pr": 152},
@@ -198,7 +188,6 @@
       "summary": "打包安全、可持久化、带健康检查的部署与可复用验证工具。",
       "tests_passed": 234,
       "test_note": "Docker 构建与重启仍待在支持 Docker 的主机上验证。",
-      "doc": "docs/weekly/WEEK11.md",
       "milestone": 11,
       "tasks": [
         {"id": "W11-T01", "title": "加可复现的生产 Docker 镜像", "status": "completed", "issue": 157, "pr": 162},
@@ -216,7 +205,6 @@
       "summary": "整合文档、最终验证与静态计划工作台。",
       "tests_passed": 370,
       "test_note": "静态工作台已上线；真实厂商与 Docker 运行时检查仍依赖环境。",
-      "doc": "docs/weekly/WEEK12.md",
       "milestone": 12,
       "tasks": [
         {"id": "W12-T01", "title": "定稿 README、架构与演示指南", "status": "completed", "issue": 167, "pr": 172},

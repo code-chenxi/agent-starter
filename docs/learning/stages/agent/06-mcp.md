@@ -1,70 +1,144 @@
-# 阶段 3 Agent 开发 · 06：MCP（模型上下文协议）
+# 06 MCP（模型上下文协议）
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套代码：`agent-lab/06-mcp/main.py`（纯标准库 JSON-RPC 等价演示 + 图编排最小形态，`python agent-lab/06-mcp/main.py`）。项目落点：`app/mcp/server.py`、`app/mcp/client.py`、`app/mcp/bridge.py`、`app/mcp/schema.py`、`app/mcp/smoke.py`；LangGraph 在 `app/frameworks/langgraph_adapter.py`。项目记录：[WEEK8 MCP](../../../weekly/WEEK8.md) + [WEEK9 可选 LangGraph 编排](../../../weekly/WEEK9.md)（本节末尾单列小节）。
+清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套：`agent-lab/06-mcp/main.py`。项目落点：`app/mcp/`，LangGraph 在 `app/frameworks/`。
 
-## 本节目标
+## 目标
 
-- 能说清 MCP 解决什么问题：工具以协议形式暴露，客户端先发现再调用；
-- 能独立启动一个 stdio 传输的 MCP 服务端，并用异步客户端连接、初始化、发现工具；
-- 能把发现到的 MCP 工具桥接进 Agent 的工具注册表，调用走协议而非本地函数；
-- 能把发现到的 JSON 输入 schema 转成严格的 Pydantic 模型，参数在本地先校验；
-- 能把连接失败、超时、协议错误、工具错误映射成稳定的错误类型，并保证子进程干净退出；
-- （LangGraph 小节）先手动后框架、划清框架边界、用一致性证明等价。
+- 说清 MCP 解决什么：工具以协议暴露，先发现再调用；
+- 独立启动 stdio MCP 服务端，客户端连接、发现、调用；
+- MCP 工具桥接进 Agent 注册表，调用走协议不走本地函数；
+- （LangGraph 小节）划清框架边界，用一致性证明等价。
 
-## 这篇学什么
-
-第 02 节的工具是进程内函数：加工具要改代码、发版本。MCP（Model Context Protocol）把工具变成协议服务：服务端声明工具清单与输入 schema，客户端连接后先发现（list）再调用（call），工具可以独立进程、独立语言、独立发布。代价是多一层协议与进程管理：超时、错误分型、子进程生命周期都要管。本项目用官方 MCP SDK 把 calculator 做成 stdio 服务端，再桥接回 Agent 注册表，证明同一工具两种形态行为一致。
-
-## 概念讲解
+## 必要概念
 
 ### 三个角色与一条 stdio 通道
 
-服务端 `app/mcp/server.py` 的 `create_server()` 用 FastMCP 暴露 `calculate_tool`，`python -m app.mcp.server` 独立启动，经标准输入输出收发 JSON-RPC 消息。stdio 传输的铁律：stdout 是协议通道，服务端任何杂散输出（print、日志）都会破坏消息帧，日志一律走 stderr。客户端 `app/mcp/client.py` 的 `McpStdioClient` 拉起子进程、初始化会话、发现工具、发起调用，连接/发现/调用三段都有有界超时——超时只设在调用上，连接与发现卡死照样拖住工作流。
+02 节工具是进程内函数，加工具要改代码发版本。MCP（Model Context Protocol）把工具变协议服务：服务端声明工具清单与输入 schema，客户端先发现（list）再调用（call），工具可独立进程/语言/发布；代价是多一层协议与进程管理。服务端 `app/mcp/server.py` 用 FastMCP 暴露 calculator，`python -m app.mcp.server` 独立启动，经 stdio 收发 JSON-RPC。铁律：stdout 是协议通道，服务端日志一律走 stderr，杂散 print 会破帧。客户端 `McpStdioClient` 拉起子进程、初始化、发现、调用，三段都有有界超时。
+
+```python
+def create_server() -> FastMCP:
+    server = FastMCP(
+        SERVER_NAME,
+        instructions="Safe local tools exposed by Agent Starter.",
+    )
+
+    @server.tool(
+        name="calculator",
+        description="Safely evaluate a finite arithmetic expression (+, -, *, /).",
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
+    )
+    def calculator_tool(
+        expr: Annotated[
+            str,
+            Field(
+                min_length=1,
+                max_length=200,
+                description="Finite arithmetic expression using +, -, *, and /.",
+            ),
+        ],
+    ) -> str:
+        """Evaluate a bounded finite arithmetic expression."""
+        return calculate_tool(expr)
+
+    return server
+```
 
 ### 发现、校验、调用的顺序
 
-桥接层 `app/mcp/bridge.py` 的 `McpToolBridge.discover()` 发现工具，`register()` / `register_discovered_tools()` 把它们注册进 Agent 的 `ToolRegistry`，对循环而言与本地工具无区别——协议细节关在 `app/mcp` 内，不漏到上层。发现到的 JSON schema 先经 `app/mcp/schema.py` 的 `build_arguments_model()` 转成严格 Pydantic 模型，参数在本地校验通过才发协议请求，非法参数不浪费往返；转换器覆盖不了的复杂 schema 显式报错，宁可失败也不生成错误校验模型。示例的 `ToolServer` 用 JSON-RPC 形状演示 list/call/错误返回，真实协议细节（初始化握手、能力协商）由 SDK 处理。
+桥接层 `app/mcp/bridge.py` 的 `discover()` 发现工具、`register_discovered_tools()` 注册进 `ToolRegistry`，对循环与本地工具无区别，协议细节不漏上层。发现到的 JSON schema 先经 `app/mcp/schema.py` 的 `build_arguments_model()` 转严格 Pydantic 模型，本地校验通过才发请求；转换不了的复杂 schema 显式报错，宁可失败不生成错误校验。示例用 JSON-RPC 形状演示 list/call/错误，握手与能力协商由 SDK 处理。
 
-### 失败处理：错误分型与脱敏
+```python
+class ToolServer:
+    """模拟 MCP 服务端：工具带输入 schema 暴露，调用前本地校验。"""
 
-`app/mcp/client.py` 的错误类型分四档：`McpConnectionError`、`McpTimeoutError`、`McpProtocolError`、`McpToolError`，桥接后统一映射为工具层稳定错误（如 `TOOL_EXECUTION_FAILED`）。工具错误文本脱敏：`_public_error_message()` 对 POSIX/Windows 绝对路径打码，子进程 stderr 不原样外泄。生命周期收尾：取消或异常时关闭会话并退出子进程，测试覆盖无孤儿关闭；`app/mcp/smoke.py` 的 `run_smoke()` 与 `python -m app.mcp --list` 是离线冒烟入口。当前刻意不把 MCP 工具默认挂进生产注册表，避免启动时额外拉起进程；接入生产前要先想清常驻与重连策略——这是明写的限制，不是遗漏。
+    def __init__(self, tools: dict) -> None:
+        # tools: 名称 -> (处理函数, 必填参数集合)
+        self.tools = tools
 
-怎么证明「走了协议」：冒烟调用返回正确结果，停掉服务端则调用失败；若停了还能算，说明偷偷走了本地函数。
+    def handle(self, raw: str) -> str:
+        request = json.loads(raw)
+        method, req_id = request.get("method"), request.get("id")
+        try:
+            if method == "tools/list":
+                result = {"tools": [
+                    {"name": name, "inputSchema": {
+                        "type": "object", "required": sorted(required)}}
+                    for name, (_, required) in sorted(self.tools.items())]}
+            elif method == "tools/call":
+                params = request["params"]
+                handler, required = self.tools[params["name"]]
+                arguments = params.get("arguments", {})
+                missing = required - arguments.keys()
+                if missing:  # 参数不合法不浪费一次协议往返
+                    raise ValueError(f"缺少参数：{sorted(missing)}")
+                result = {"content": handler(**arguments)}
+            else:
+                raise ValueError(f"未知方法：{method}")
+            return json.dumps({"jsonrpc": "2.0", "id": req_id,
+                               "result": result}, ensure_ascii=False)
+        except Exception as exc:  # 错误分型走协议返回，不崩进程
+            return json.dumps({"jsonrpc": "2.0", "id": req_id,
+                               "error": {"message": str(exc)}},
+                              ensure_ascii=False)
+```
 
-### 小节：LangGraph 编排（原 WEEK9）
+### 失败处理与生命周期
 
-先自己写过手动循环（第 02 节），再只选一个框架引入，而不是一上来就绑框架。选型理由记录在 ADR（`docs/adr/0001-agent-framework.md`）：LangGraph 的显式状态与条件路由对应既有 `model → tools → model` 控制流、能调用自有的 `ModelClient` 与 `ToolRegistry`、离线路径小、不绑定单一服务商；交接与托管 Guardrails 成主需求时再改选。
+错误分四档：`McpConnectionError`、`McpTimeoutError`、`McpProtocolError`、`McpToolError`，桥接后映射工具层稳定错误。错误文本脱敏（绝对路径打码、子进程 stderr 不外泄）；取消/异常时关会话、退子进程，不留孤儿。冒烟入口：`python -m app.mcp --list`。当前刻意不把 MCP 工具默认挂生产注册表（启动多拉进程，常驻/重连策略未定）——是明写的限制。证明「走了协议」：停掉服务端调用必须失败，还能算说明偷走本地函数。
 
-图编排三要素：状态（`app/frameworks/langgraph_adapter.py` 的 `AgentGraphState`，只放可序列化数据，连接/客户端/锁放实例属性不进状态）、节点（`LangGraphAgent` 的模型/工具/收尾节点，只返回局部状态更新，不回写整份拷贝）、条件边（路由函数只看 `pending_calls` 是否为空决定去向，不做业务）。有环的图必须有步数上限，手动循环有的保护图里也要有。开关 `AGENT_ORCHESTRATOR`（manual/langgraph）经校验、写错启动即报错，`/health` 暴露当前选择，手动仍是默认。
+### 小节：LangGraph 编排
 
-边界划分：框架管状态合并、条件路由调度、图流事件分发；应用仍管凭据、工具注册与白名单、参数校验、审批、持久化、SSE 格式、对外错误码。把框架当平台替换（持久化审批全搬进去）边界就消失，换编排等于重写——先问「删掉框架还剩什么」。
+先手写循环（02 节）再选一个框架。选型理由在 ADR（`docs/adr/0001-agent-framework.md`）：显式状态与条件路由对应既有 `model → tools → model`、能调自有 `ModelClient` 与 `ToolRegistry`、不绑定服务商。图三要素：状态（`AgentGraphState`，只放可序列化数据）、节点（只返回局部更新）、条件边（只路由不做业务）；有环必须有步数上限。开关 `AGENT_ORCHESTRATOR`（manual/langgraph）校验后在 `/health` 暴露，手动为默认。边界：框架管状态合并/路由/事件分发，应用管凭据、白名单、校验、审批、持久化、SSE、错误码——先问「删掉框架还剩什么」。等价用证据：`app/frameworks/benchmark.py` 六个 parity 场景（多步成功、白名单拒绝、未知工具、工具失败、审批暂停、步数上限）逐项比对，只测正常路径不算等价。
 
-等价用证据不用口头：`app/frameworks/benchmark.py` 的六个 parity 场景（多步成功、白名单拒绝、未知工具、工具失败、审批暂停、步数上限）逐项比对内容、工具、参数、步骤状态、对外错误、审批与上限；不比耗时与诊断文本。只测正常路径不算等价，「不顺」的路径才最容易漂移。框架的节点边界事件也不是模型逐 token 流，对外承诺前分清。
+```python
+    def _build_graph(self):
+        builder = StateGraph(AgentGraphState)
+        builder.add_node("model", self._model_node)
+        builder.add_node("tools", self._tools_node)
+        builder.add_node("finalize", self._finalize_node)
+        builder.add_edge(START, "model")
+        builder.add_conditional_edges(
+            "model",
+            self._route_after_model,
+            {"tools": "tools", "finalize": "finalize"},
+        )
+        builder.add_conditional_edges(
+            "tools",
+            self._route_after_tools,
+            {"model": "model", "finalize": "finalize"},
+        )
+        builder.add_edge("finalize", END)
+        return builder.compile()
+```
 
-## 动手练习
+## 动手任务
 
-1. 跑示例：发现/schema、协议调用、错误返回、图编排环四组断言。
-2. 跑 `python -m app.mcp --list` 看发现到的工具与 schema；停服务端再调用，确认失败证明走协议。
-3. 读 `build_arguments_model()`，构造一个不支持的 schema 看它怎样显式报错。
-4. 以 `AGENT_ORCHESTRATOR=langgraph` 启动跑 multi 任务，与 manual 对照 steps；跑 parity 基准看 6/6 一致的比对口径。
+在 `app/` 上实现（已有参考实现时先自己写再对照）：
+
+1. 跑示例，对照发现/schema、协议调用、错误返回、图编排环四组断言：`python agent-lab/06-mcp/main.py`。
+2. `app/mcp/server.py`：FastMCP 暴露 calculator（带注解与参数约束），stdio 启动，日志走 stderr。
+3. `app/mcp/client.py`：异步 stdio 客户端——拉子进程、初始化、发现、调用；连接/发现/调用三段超时；四档错误类型；取消时干净关闭。
+4. `app/mcp/schema.py` + `bridge.py`：JSON schema 转严格 Pydantic 模型（不支持则显式报错）；发现到的工具注册进 `ToolRegistry`。
+5. 冒烟：`python -m app.mcp --list` 看工具与 schema；经桥接调用 calculator 算 `12*8+5`；停服务端再调用确认失败。
+6. LangGraph：`app/frameworks/langgraph_adapter.py` 用既有契约实现 model/tools/finalize 节点与条件边；`AGENT_ORCHESTRATOR` 开关校验；跑 parity 基准。
+
+## 验收标准
+
+- [ ] 示例断言全过；`python -m app.mcp --list` 列出 calculator 及输入 schema；
+- [ ] 经协议调用返回 101；停掉服务端后调用失败（证明走协议）；非法参数在本地被拒、不发协议请求；
+- [ ] 连接失败/超时/协议错误/工具错误映射稳定错误，文本无绝对路径；取消后无孤儿子进程；
+- [ ] `AGENT_ORCHESTRATOR=langgraph` 启动跑 multi 任务 steps 与 manual 一致，`/health` 显示当前编排；写错开关值启动即报错；
+- [ ] parity 6/6 一致；手动仍为默认；`.venv/bin/python -m pytest -q` 全绿。
 
 ## 常见坑
 
-- 往 stdout 打日志破坏 stdio 协议帧；日志走 stderr。
-- 发现后不校验直接调用；超时只设在调用上；取消后不关子进程留孤儿。
-- 错误文本带绝对路径/stderr 外泄；不支持的 schema 悄悄放行。
-- 把协议细节漏到上层；MCP 工具默认挂生产注册表不考虑常驻重连。
-- （LangGraph）把框架当平台替换、两个框架都上、等价只靠口头、图里忘步数上限、状态塞不可序列化对象、节点回写整份状态、路由函数做业务、开关不校验、只测正常 parity、把节点事件当 token 流。
-
-## 验收（含原 WEEK8 + WEEK9 任务与验收要点）
-
-原 WEEK8 任务：①官方 SDK + 独立 calculator stdio 服务端；②异步 stdio 客户端、有限超时、带类型错误；③桥接进异步工具注册表；④错误/取消/干净关闭/离线冒烟验证；⑤记录流程与边界。原 WEEK9 任务：①ADR 选定 LangGraph 并约束依赖；②用既有契约实现模型/工具/收尾节点；③`AGENT_ORCHESTRATOR` 校验选择并在 `/health` 暴露；④六个 parity 场景与离线基准；⑤记录集成、决策与限制。项目记录见 [WEEK8](../../../weekly/WEEK8.md) 与 [WEEK9](../../../weekly/WEEK9.md)。
-
-自测验收（口诀：先发现、再校验、后调用；错误分型、进程干净退出）：
-
-- [ ] 服务端可经 stdio 独立启动；客户端能连接、初始化、发现、调用；
-- [ ] Agent 能发现 calculator 且经协议执行（停服务端则失败）；
-- [ ] 工具错误、schema 不合法、超时、取消、关闭失败都映射稳定错误；
-- [ ] 能解释为何选 LangGraph、框架与应用的边界、改选条件；
-- [ ] langgraph 模式多步任务跑通，parity 6/6 一致，手动仍为默认且全量离线测试通过；
-- [ ] 示例断言全过。
+- 往 stdout 打日志破 stdio 帧；发现后不校验直接调用。
+- 超时只设在调用上；取消后不关子进程留孤儿。
+- 错误带绝对路径/stderr 外泄；不支持的 schema 悄悄放行。
+- 协议细节漏到上层；MCP 工具默认挂生产不考虑常驻重连。
+- （LangGraph）框架当平台替换、两个框架都上、等价靠口头、图忘步数上限、状态塞不可序列化对象、节点回写整份状态、路由做业务、只测正常 parity、节点事件当 token 流。

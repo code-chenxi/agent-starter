@@ -1,66 +1,146 @@
-# 阶段 2 应用开发 · 04：接口测试（pytest 与 TestClient）
+# 04 接口测试（pytest 与 TestClient）
 
-清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套代码：`app-lab/04-testing/main.py`（纯标准库模拟 TestClient 调用形状，`python app-lab/04-testing/main.py`）。项目落点：`tests/` 全目录，尤其 `tests/test_app.py`、`tests/test_config.py`。项目记录：[WEEK1 修复 starter，建立 pytest 基础](../../../weekly/WEEK1.md)——本节含该周全部任务与验收要点。
+清单：[FastAPI 从零完整学习清单](../../fastapi-prerequisites.md)（勾选只在总清单）。配套参考：`app-lab/04-testing/main.py`（`python app-lab/04-testing/main.py`）。动手对象：`tests/` 全目录与 `app/` 接口。
 
-## 本节目标
+> 本篇是任务单，不讲概念：TestClient 与依赖覆盖已在阶段 1 学完（回链见下）。本篇的任务是给自己的项目补齐测试：盘点缺口、先红后绿修一个真问题、把坏输入成表参数化。
 
-- 能把顶层断言改写成 pytest 自动发现的 `test_*` 函数并一键全量运行；
-- 能先写失败用例复现问题，再逐个修复，做到先红后绿；
-- 能用 TestClient 不起端口测接口，同时断言状态码与响应体；
-- 能拦截纯空白、bool 冒充数字、非有限值与运算溢出；
-- 能让工具/业务失败返回明确错误，而不是把失败包装成成功；
-- 能校验模型输出结构，未知工具、缺字段、坏参数都有明确报错；
-- 修复的同时保持原有正常行为不变。
+## 目标
 
-## 这篇学什么
+- 盘清 `tests/` 现有覆盖，找出没有用例守着的接口与坏输入；
+- 用先红后绿的节奏修掉一个真实问题：先写失败用例复现，再改代码；
+- 坏输入成表参数化，同时断言状态码与响应体；
+- 测试离线、隔离：注入假依赖与内存库，任意顺序跑结果一致。
 
-这一节的教材是项目自己的第一周：starter 能跑，但坏输入被当成功处理——`calc 1/0` 返回 HTTP 200、纯空白 `"   "` 返回 200、`calc True+1` 得 2、`calc 1e999` 得 inf、未知工具返回 200、模型输出缺字段直接 500。接口返回 200 不等于行为正确；错误输入被当成成功，比直接报错更危险，因为调用方会把坏结果继续往下用。修复的方法论就是本节内容：先把问题钉成失败测试，再逐个修，最后全量回归。
+## 动手任务
 
-| 知识点 | 要弄清的问题 | 在本项目里的落点 |
-|---|---|---|
-| pytest 测试发现 | 文件名、函数名写成什么样才会被自动收集 | `tests/test_*.py` 里的 `test_*` 函数 |
-| `assert` 与参数化 | 同类坏输入怎样共用一条用例又能定位是哪组 | `@pytest.mark.parametrize` 喂空白、非有限值等输入 |
-| 异常测试 | 预期抛错时怎样断言 | `pytest.raises`、接口层断言状态码与响应体 |
-| FastAPI `TestClient` | 不起真实端口怎样发请求、读状态码与 JSON | `tests/test_app.py` 对 `/health`、`/agent` 的调用 |
-| 状态码承诺 | 200、422、500 分别在向调用方承诺什么 | 工具失败与非法输入统一走明确错误 |
-| Pydantic 输入校验 | 校验放请求模型、工具参数模型还是函数内部 | `AgentRequest`、工具参数模型、`ToolCall` |
-| 数值类型边界 | bool、`nan`、`inf`、溢出为什么单独处理 | `calculator` 的常量与结果双重检查 |
-| 空与纯空白 | `""` 和 `"   "` 为什么不是一回事 | 先 `strip()` 再判空，返回规范化文本 |
+在 `app/` 自己的项目上做，按顺序执行：
 
-路线里「必须编写的测试」共九类：正常工具调用、未知工具、工具内部异常、缺必填参数、参数类型错误、空与纯空白、bool 传入数值参数、NaN 与 Infinity、模型输出格式错误。少任何一类，就有一条坏路径没被钉住，后面改代码时可能悄悄回归。
+1. **跑参考示例与全量测试**：`python app-lab/04-testing/main.py`；再在仓库根跑 `.venv/bin/python -m pytest -q`，记录收集到的用例数与耗时，作为补测试前的基线。
+2. **盘点缺口**：列出 `app/api/` 的全部路由，逐条对照 `tests/` 找对应 `test_*`；把「无正常路径用例」「无坏输入用例」「只断言状态码不断言响应体」三类缺口列成清单，按风险排序。
+3. **先红后绿修一个问题**：从缺口清单挑一个你怀疑的坏输入（如纯空白文本、bool 冒充数字、非有限值、超长输入、未知工具、模型输出缺字段），先写失败用例并确认它红、且红的原因正是你预期的；再改 `app/` 代码修复（校验放对层：请求模型、业务、工具各自管一段），每改一处跑一遍相关测试文件。
+4. **坏输入参数化**：把同类坏输入收进参数化表（参照代码示例的坏输入表形状），每组同时断言状态码与响应体里的错误信息；工具/业务失败必须返回明确错误码（如 422），不许包装成 200。
+5. **依赖覆盖**：用 `app.dependency_overrides`（或 `create_app()` 注入）把模型客户端、repository 换成假实现，补一条「模型返回坏结构（未知工具/缺字段/参数类型错误）时接口明确报错」的用例；确认测试不连真实服务、不碰真实数据库文件。
+6. **查隔离**：全量测试连跑两遍、再随机顺序跑一遍（如装了 `pytest-randomly`），结果必须一致；不一致就找共享状态污染并修掉，不许靠固定顺序掩盖。
 
-## 概念讲解
+## 回链原文（阶段 1 为主）
 
-### 红—绿循环：先复现，再修复
+卡住时回看原文，不在本篇重复讲：
 
-顺序是核心方法：先把问题写成会失败的测试（红），确认它确实因为目标问题失败；再改代码让它通过（绿）；最后跑全部测试确认没改坏旧行为。一次只修一个问题，失败原因始终单一。把顶层断言搬进 pytest 时改写成 `test_*` 函数放进 `tests/`，删掉根目录旧 `test_app.py`——pytest 靠命名约定收集用例（`test_*.py` 文件、`test_` 开头函数），不需要注册表；顶层断言只在直接运行时执行一次、失败也分不清是哪条，函数化后每条独立运行独立报告，`pytest -q` 一条命令跑全部。
+- [测试：用 TestClient 锁住接口行为](../stage1/49-testing.md)——TestClient 基本接法；
+- [测试依赖覆盖](../stage2/25-testing-dependencies.md)——`dependency_overrides` 的用法；
+- [异步测试](../stage2/26-async-tests.md)——异步接口/后台任务的测法；
+- [错误处理](../stage1/24-handling-errors.md)——状态码与错误响应形状的约定。
 
-### TestClient：不起端口的接口测试
+## 代码示例（任务参考）
 
-`TestClient(app)` 在进程内直接调 ASGI 应用：`client.post("/agent", json={...})` 返回带 `status_code` 与 `.json()` 的响应。配合第 01 节的应用工厂，测试注入 mock 模型与内存数据库，整套离线、确定、快。断言要同时看状态码与响应体：状态码对了但错误信息为空，调用方仍不知道错在哪。示例的 `FakeClient` 是它的极简等价物，调用形状一致；真实写法看 `tests/test_app.py` 的 `test_empty_or_whitespace_text_is_rejected`、`test_calculator_rejects_invalid_or_non_finite_expressions`、`test_invalid_tool_arguments_are_rejected`，注意它们的参数表就是坏输入清单本身。
+以下代码块保留自原文配套示例/项目代码，动手时对照着改。
 
-参数化让同类坏输入共用一条用例：`@pytest.mark.parametrize` 每组参数是独立用例，失败报告能看到是哪组红的；每组自带期望，不要把期望写死在表外。异常路径两层都断言：函数层 `pytest.raises(ValueError)` 断言「应该抛错」，接口层断言状态码与错误体——只测一层会出现函数抛了错、接口却吞成 200 的情况。用 monkeypatch 替换模型输出，专门构造未知工具、缺字段、缺参数、参数类型错误四种坏情况，不依赖真实模型也能稳定复现。
+项目测试 `tests/test_app.py` 节选：
 
-### 三层校验各管一段
+```python
+def make_client(model=None, registry=None):
+    application = create_app(
+        Settings(model_mode="mock", database_path=":memory:"),
+        model_client=model or MockModelClient(),
+        tool_registry=registry or build_default_registry(),
+    )
+    return TestClient(application), application
 
-WEEK1 立下的「先校验再使用」沉淀为三层，读代码按这个顺序找：
 
-1. **请求层**：`app/main.py` 的 `AgentRequest` 用 `@field_validator("text")` 先 `strip()`、为空抛 `ValueError`、否则返回规范化文本。FastAPI 把校验失败自动转 422，路由根本不被调用，路由拿到的 `text` 永远非空白。
-2. **工具参数层**：`app/tools/registry.py` 每个工具配参数模型（如 `CalculatorArguments`），`ToolSpec` 用 `model_validate` 校验、失败转 `ToolArgumentsError`；参数模型设 `extra="forbid"`，多传字段也算不合法。
-3. **模型输出层**：`app/models/base.py` 的 `ToolCall`、`Message`、`ModelResponse` 校验模型返回结构——无内容又无工具调用、重复工具调用标识、缺字段都在使用前被拒（阶段 3 第 01 节细讲）。
+def test_health_reports_active_mode_and_registered_tools():
+    client, _ = make_client()
 
-数值边界是校验的典型细节：bool 是 int 子类，`isinstance(True, int)` 为真，所以 calculator 必须先单独拒 bool 再做数值判断，顺序反了拦不住。非有限值两道关口：输入常量 `1e999` 解析即 inf，运算前用 `math.isfinite` 拦；结果 `1e308 * 10` 输入都有限、结果溢出 inf，结果也要再查一次。只查输入不查结果，溢出照样漏。表达式求值用 `ast` 白名单节点（`app/tools/builtin.py` 的 `calculator`），绝不用 `eval`——模型给的字符串是不可信输入。
+    response = client.get("/health")
 
-### 状态码是在向调用方承诺什么
+    assert response.status_code == 200
+```
 
-200 = 成功且结果可用；422 = 请求能被理解但内容处理不了（校验失败、工具执行失败）；404 = 资源不存在；500 = 服务端没预料到的故障。工具失败抛明确错误（后演进为统一错误信封 `code/message/request_id`，第 06 节），失败不能伪装成功：状态码、错误信息、测试断言三处都要能看出这是失败。
+项目代码 `app/main.py` 节选：
 
-## 动手练习
+```python
+class AgentRequest(BaseModel):
+    text: str = Field(
+        min_length=1,
+        max_length=500,
+        description="User message for this turn (1-500 characters, "
+        "surrounding whitespace stripped, must not be blank).",
+        examples=["multi 23*4 -> review plan"],
+    )
+    conversation_id: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=64,
+        description="Existing conversation to continue; omit to "
+        "start a new conversation (its id is returned).",
+    )
 
-1. 跑示例，逐组看坏输入表；再给它加一组「未知工具」用例并让 FakeClient 正确返回 422。
-2. 在项目里跑单个测试文件（如 `.venv/bin/python -m pytest tests/test_app.py -q`），找到参数化用例，改一组参数观察失败报告怎样定位。
-3. 挑一个你怀疑的坏输入（如超长文本、负数开方），先写失败用例确认红，再决定修代码还是修用例期望。
-4. 检查测试隔离：随机顺序跑两遍全量，确认结果一致；若不一致，找共享状态污染。
+    @field_validator("text")
+    @classmethod
+    def text_must_not_be_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("text must not be blank")
+        return value
+```
+
+配套示例 `app-lab/04-testing/main.py` 节选：
+
+```python
+class FakeClient:
+    """TestClient 的等价物：不起端口，直接调应用并返回状态码+JSON。"""
+
+    def post(self, path: str, json: dict) -> tuple[int, dict]:
+        if path != "/agent":
+            return 404, {"detail": "not found"}
+        text = json.get("text", "")
+        if not isinstance(text, str) or not text.strip():
+            return 422, {"detail": "text 不能为空"}  # 纯空白也拒绝
+        if text.startswith("calc "):
+            try:
+                left, right = text[5:].split("+")
+                values = tuple(
+                    True if part.strip() == "True" else float(part)
+                    for part in (left, right)
+                )
+                return 200, {"result": str(calculator(values))}
+            except (ValueError, ZeroDivisionError) as exc:
+                # 工具失败显形：422 + detail，不包装成 200 成功
+                return 422, {"detail": f"工具执行失败: {exc}"}
+        return 200, {"result": f"echo: {text.strip()}"}
+```
+
+配套示例 `app-lab/04-testing/main.py` 节选：
+
+```python
+def main() -> None:
+    client = FakeClient()
+    # 正常路径先钉住：修坏路径时不能把好路径改坏
+    assert client.post("/agent", {"text": "calc 12+8"}) == (
+        200, {"result": "20.0"})
+    # 参数化坏输入表：每组自带期望（pytest 里就是 parametrize）
+    bad_cases = [
+        ("   ", 422),                 # 纯空白
+        ("", 422),                    # 空字符串
+        ("calc True+1", 422),         # bool 冒充数字
+        ("calc 1e999+1", 422),        # inf 输入
+        ("calc nan+1", 422),          # nan 输入
+        ("calc 1e308+1e308", 422),    # 结果溢出
+    ]
+    for text, expected_status in bad_cases:
+        status, body = client.post("/agent", {"text": text})
+        assert status == expected_status, (text, status, body)
+        assert body["detail"]  # 同时断言响应体，不只看状态码
+    assert client.post("/nope", {"text": "hi"})[0] == 404
+```
+
+## 验收标准
+
+- [ ] 缺口清单完成，排在前面的缺口已补上用例；
+- [ ] 至少一个真实问题走完先红后绿：能指出先红的用例与修复的提交/改动；
+- [ ] 坏输入参数化成表，每组同时断言状态码与响应体；空白、bool、非有限值、溢出、坏参数、未知工具、缺字段各有拒绝用例；
+- [ ] 工具/业务失败返回明确错误码，不返回 200；
+- [ ] `pytest -q` 全量全绿，连跑两遍与随机顺序结果一致，测试不连真实服务与真实库；
+- [ ] 正常路径行为不变（原有用例保持绿）；参考示例断言全过。
 
 ## 常见坑
 
@@ -74,16 +154,3 @@ WEEK1 立下的「先校验再使用」沉淀为三层，读代码按这个顺�
 - 测试依赖顺序或共享状态：单独跑绿、全量跑红，多半是前一条污染了共享对象。
 - 把 `nan` 写进期望值比较：`nan != nan`，应断言「被拒绝」而非等于某值。
 - 测试连真实服务/真实库：结果不确定还花额度；注入假依赖、内存库。
-
-## 验收（含原 WEEK1 任务与验收要点）
-
-原任务三段：①建 `tests/`、断言改 `test_*`、为纯空白/bool/inf/溢出/工具失败各写失败用例并确认先红；②逐个修复——空白校验、数值边界、工具失败 422、模型输出 `ToolCall` 校验与未知工具 422，每修一个跑全部测试；③补齐未知工具/缺字段/缺参数/参数类型错误四个 monkeypatch 用例，更新 README 运行说明。项目记录与当时验收（13 passed、6 项全过）见 [WEEK1](../../../weekly/WEEK1.md)。
-
-自测验收：
-
-- [ ] 不指定文件时 `pytest -q` 能收集全部用例且全绿；
-- [ ] 九类必须测试逐类能指出对应`test_*` 用例；
-- [ ] `calc 1/0` 类工具失败返回 422 且带明确错误信息；
-- [ ] 空白、bool、非有限值、溢出、坏参数、未知工具、缺字段各有拒绝用例；
-- [ ] `/health` 与正常工具调用行为不变（正常路径用例保持绿）；
-- [ ] 示例断言全过。

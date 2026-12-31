@@ -11,13 +11,13 @@
       statTasks:"任务进度",tasksDone:"{a}/{b} 个任务完成",statWeeks:"周里程碑",weeksDone:"周已完成",statTests:"测试",
       testsPassing:"最新全量测试通过",statLearn:"学习进度",learnDone:"清单勾选 · {a}%",
       today:"今日任务",todaySub:"默认三块前置，可点设置自己改",stages:"学习阶段",stagesSub:"点阶段看计划与材料",
-      stage0:"阶段 0 Python 学习",stage1:"教程-用户指南",stage2:"高级用户指南",stage3:"部署",stageHowto:"如何操作 - 诀窍",stageApp:"阶段 2 应用开发",stageAgent:"阶段 3 Agent 开发",stageMisc:"附录 · 杂项",stage4:"配套知识",
+      stage0:"阶段 0 Python 学习",stage1:"教程-用户指南",stage2:"高级用户指南",stage3:"部署",stageHowto:"如何操作 - 诀窍",stageApp:"阶段 2 项目实战",stageAgent:"阶段 3 Agent 开发",stageFrontend:"阶段 4 前端开发",stageMisc:"配套知识",stage4:"配套知识",
       stageDone:"{a}/{b} 已学",
-      todayDecName:"装饰器原理",todayDecDesc:"附录 · 杂项 02 · @app.get 的本质",
-      todayPydName:"Pydantic 基础",todayPydDesc:"附录 · 杂项 07 · BaseModel 声明即校验",
-      todayAsyncName:"async/await",todayAsyncDesc:"附录 · 杂项 04 · 协程与事件循环",
+      todayDecName:"装饰器原理",todayDecDesc:"配套知识 02 · @app.get 的本质",
+      todayPydName:"Pydantic 基础",todayPydDesc:"配套知识 07 · BaseModel 声明即校验",
+      todayAsyncName:"async/await",todayAsyncDesc:"配套知识 04 · 协程与事件循环",
       entryMindmapDesc:"全清单 155 项，点开每项看子知识点",entryChecklist:"FastAPI 学习清单",
-      entryChecklistDesc:"唯一进度记录，学完一项勾一项",entryCurrent:"当前学习",entryCurrentDesc:"从阶段 1 开始，先补三块前置",entryNext:"下一步",statItems:"清单项",statSub:"子知识点",statMust:"必学",prereqDec:"装饰器 · 附录 02",prereqPyd:"Pydantic · 附录 07",prereqAsync:"async/await · 附录 04",prereqDone:"已勾选",prereqTodo:"待学习",entryStage1:"教程-用户指南",entryCurrentNote:"每块看学习文档、跑配套示例、做章末自检；三块勾完再进阶段 1。",
+      entryChecklistDesc:"唯一进度记录，学完一项勾一项",entryCurrent:"当前学习",entryCurrentDesc:"从阶段 1 开始，先补三块前置",entryNext:"下一步",statItems:"清单项",statSub:"子知识点",statMust:"必学",prereqDec:"装饰器 · 配套 02",prereqPyd:"Pydantic · 配套 07",prereqAsync:"async/await · 配套 04",prereqDone:"已勾选",prereqTodo:"待学习",entryStage1:"教程-用户指南",entryCurrentNote:"每块看学习文档、跑配套示例、做章末自检；三块勾完再进阶段 1。",
       weeksBoard:"项目看板",status:"状态",allWeeks:"全部周",completed:"已完成",
       inProgress:"进行中",pending:"待开始",noMatch:"没有符合筛选的周。",
       showing:"显示 {a} / {b} 周",searchNone:"没有找到，换个关键词试试",
@@ -30,11 +30,11 @@
       statTasks:"Task progress",tasksDone:"{a}/{b} tasks complete",statWeeks:"Weekly milestones",weeksDone:"weeks complete",
       statTests:"Tests",testsPassing:"latest tests passing",statLearn:"Learning progress",learnDone:"checklist · {a}%",
       today:"Today's tasks",todaySub:"Three default prerequisites — tap Settings to customize",stages:"Stages",stagesSub:"Open a stage for its plan and materials",
-      stage0:"Stage 0 · Python",stage1:"Tutorial - User Guide",stage2:"Advanced User Guide",stage3:"Deployment",stageHowto:"How-To Recipes",stageApp:"Stage 2 · App Development",stageAgent:"Stage 3 · Agent Development",stageMisc:"Appendix · Misc",stage4:"Companion topics",
+      stage0:"Stage 0 · Python",stage1:"Tutorial - User Guide",stage2:"Advanced User Guide",stage3:"Deployment",stageHowto:"How-To Recipes",stageApp:"Stage 2 · Project Practice",stageAgent:"Stage 3 · Agent Development",stageFrontend:"Stage 4 · Frontend",stageMisc:"Companion topics",stage4:"Companion topics",
       stageDone:"{a}/{b} done",
-      todayDecName:"Decorators",todayDecDesc:"Appendix · Misc 02 · what @app.get really does",
-      todayPydName:"Pydantic basics",todayPydDesc:"Appendix · Misc 07 · declare fields, get validation",
-      todayAsyncName:"async/await",todayAsyncDesc:"Appendix · Misc 04 · coroutines and the event loop",
+      todayDecName:"Decorators",todayDecDesc:"Companion topics 02 · what @app.get really does",
+      todayPydName:"Pydantic basics",todayPydDesc:"Companion topics 07 · declare fields, get validation",
+      todayAsyncName:"async/await",todayAsyncDesc:"Companion topics 04 · coroutines and the event loop",
       entryMindmapDesc:"Full 155-item checklist, expand any item for sub-topics",entryChecklist:"FastAPI checklist",
       entryChecklistDesc:"The single progress record — check items off as you learn",entryCurrent:"Current learning",entryCurrentDesc:"Start at Stage 1 after three prerequisites",entryNext:"Next",statItems:"items",statSub:"sub-topics",statMust:"Required",prereqDec:"Decorators · Appendix 02",prereqPyd:"Pydantic · Appendix 07",prereqAsync:"async/await · Appendix 04",prereqDone:"Checked",prereqTodo:"To learn",entryStage1:"Stage 1 · Tutorial",entryCurrentNote:"For each block: read the learning doc, run its example, and do the end-of-chapter check; then start Stage 1.",
       weeksBoard:"项目看板",status:"状态",allWeeks:"全部周",completed:"已完成",
@@ -172,10 +172,12 @@
       const track = el.closest("[role=progressbar]");
       if (track) track.setAttribute("aria-valuenow", pct);
     });
-    for (const stage of [0, 1, 2, 3, "howto", "app", "agent", 4, "misc", "fastapi"]) {
+    for (const stage of [0, 1, 2, 3, "howto", "app", "agent", "frontend", 4, "misc", "fastapi", "companion"]) {
       const inStage = stage === "fastapi"
         ? items.filter((i) => [1, 2, 3, "howto"].includes(i.stage))
-        : items.filter((i) => i.stage === stage);
+        : stage === "companion"
+          ? items.filter((i) => i.stage === 4 || i.stage === "misc")
+          : items.filter((i) => i.stage === stage);
       const stageDone = inStage.filter(doneOf).length;
       const stagePct = inStage.length
         ? Math.round((stageDone * 100) / inStage.length) : 0;

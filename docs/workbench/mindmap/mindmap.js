@@ -1,9 +1,9 @@
 let uid=0;
 function prep(n,d,parent){n.id=uid++;n.depth=d;n.parent=parent||null;(n.children||[]).forEach(c=>prep(c,d+1,n))}
-prep(DATA,0);prep(WEEK,0);
+prep(DATA,0);
 const GAP=72,ROWPAD=12,FONT='"JetBrains Mono","Noto Sans SC","PingFang SC","Microsoft YaHei",ui-monospace,monospace';
 const world=document.getElementById('world'),nodesEl=document.getElementById('nodes'),edgesEl=document.getElementById('edges'),canvas=document.getElementById('canvas');
-let view={x:40,y:20,k:1},selected=null,located=null,mode='big',stageIdx=0,weekIdx=0,ROOT=DATA;
+let view={x:40,y:20,k:1},selected=null,located=null,mode='big',stageIdx=0,ROOT=DATA;
 const mctx=document.createElement('canvas').getContext('2d');
 function measure(n){const rd=n.depth-(n._base||0);const fs=rd===0?18:rd===1?16:rd>=3?13.5:15;
 mctx.font=(rd===0?'700 ':rd===1?'600 ':'')+fs+'px '+FONT;
@@ -16,7 +16,7 @@ const lines=Math.max(1,Math.ceil(tw/inner));
 const padY=rd===0?32:rd===1?24:rd>=3?16:20;
 n.h=Math.ceil(lines*fs*1.45+padY)}
 function measureTree(root){(function go(n){n._base=root.depth;measure(n);(n.children||[]).forEach(go)})(root)}
-measureTree(DATA);DATA.children.forEach(measureTree);WEEK.children.forEach(measureTree);
+measureTree(DATA);DATA.children.forEach(measureTree);
 function columns(root){const maxW={};(function go(n){const rd=n.depth-root.depth;maxW[rd]=Math.max(maxW[rd]||0,n.w);(n.children||[]).forEach(go)})(root);
 const X={0:0};for(let d=1;maxW[d-1]!==undefined;d++)X[d]=X[d-1]+maxW[d-1]+GAP;return X}
 let COLX=columns(DATA);
@@ -57,26 +57,19 @@ view.x=(w-(maxX-minX)*view.k)/2-minX*view.k;
 view.y=(h-(maxY-minY)*view.k)/2-minY*view.k;apply()}
 function setOpen(root,maxRel){(function go(n){n.open=(n.depth-root.depth)<maxRel;(n.children||[]).forEach(go)})(root)}
 function switchView(next,idx){
-mode=next;if(idx!==undefined){if(mode==='week')weekIdx=idx;else stageIdx=idx}selected=null;located=null;
+mode=next;if(idx!==undefined)stageIdx=idxselected=null;located=null;
 document.getElementById('panel').style.display='none';
 document.querySelectorAll('.view-tab').forEach(b=>b.classList.toggle('active',b.dataset.view===mode));
 document.getElementById('stage-sep').hidden=mode!=='stage';
 document.getElementById('stage-tabs').hidden=mode!=='stage';
 document.querySelectorAll('.stage-tab').forEach((b,i)=>b.classList.toggle('active',i===stageIdx));
-document.getElementById('week-sep').hidden=mode!=='week';
-const weekSelect=document.getElementById('week-select');weekSelect.hidden=mode!=='week';weekSelect.value=String(weekIdx);
 if(mode==='big'){ROOT=DATA;setOpen(ROOT,1)}
-else if(mode==='stage'){ROOT=DATA.children[stageIdx];setOpen(ROOT,2)}
-else{ROOT=WEEK.children[weekIdx];setOpen(ROOT,2)}
+else{ROOT=DATA.children[stageIdx];setOpen(ROOT,2)}
 COLX=columns(ROOT);render();
 if(mode==='big')fit();else initialView()}
 const stageTabs=document.getElementById('stage-tabs');
 DATA.children.forEach((st,i)=>{const b=document.createElement('button');b.className='stage-tab';b.dataset.stage=i;
 b.textContent=st.label;b.onclick=()=>switchView('stage',i);stageTabs.appendChild(b)});
-const weekSelectEl=document.getElementById('week-select');
-WEEK.children.forEach((wk,i)=>{const o=document.createElement('option');o.value=String(i);
-o.textContent='周 '+(i+1);weekSelectEl.appendChild(o)});
-weekSelectEl.onchange=()=>switchView('week',Number(weekSelectEl.value));
 document.querySelectorAll('.view-tab').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 function initialView(){const{vis}=layout();const w=canvas.clientWidth,h=canvas.clientHeight;
 const contentW=Math.max(...vis.map(n=>n.x+n.w));
@@ -120,11 +113,11 @@ canvas.onwheel=e=>{e.preventDefault();const f=e.deltaY<0?1.1:0.9;const nk=Math.m
 const o=canvasOrigin(),cx=e.clientX-o.x,cy=e.clientY-o.y;
 view.x=cx-(cx-view.x)*(nk/view.k);view.y=cy-(cy-view.y)*(nk/view.k);view.k=nk;apply()},{passive:false};
 document.getElementById('expand').onclick=()=>{(function o(n){n.open=true;(n.children||[]).forEach(o)})(ROOT);render();fit()};
-document.getElementById('collapse').onclick=()=>{switchView(mode,mode==='week'?weekIdx:stageIdx)};
+document.getElementById('collapse').onclick=()=>{switchView(mode,stageIdx)};
 document.getElementById('fit').onclick=fit;
 document.getElementById('theme').onclick=e=>{const h=document.documentElement;const dark=h.dataset.theme!=='dark';h.dataset.theme=dark?'dark':'light';try{localStorage.setItem('workbench-theme',h.dataset.theme)}catch(err){}e.target.textContent=dark?MM[mlang].light:MM[mlang].dark};
-const MM={zh:{expand:'展开全部',collapse:'收起',fit:'适应屏幕',dark:'深色',light:'浅色',required:'必学',hint:'默认只展开到阶段层 · 点节点逐层展开/收起 · 拖动画布 · 滚轮缩放',open:'打开对应文档',notes:'学习笔记',board:'项目看板',code:'代码运行区',search:'索引',mindmap:'思维导图',arch:'架构',repo:'仓库',badge:'工作台',searchPh:'搜清单、知识点、文档…（ / ）',views:['大思维导图','阶段思维导图','按周思维导图'],stage:'阶段 ',week:'周 '},
-en:{expand:'Expand all',collapse:'Collapse',fit:'Fit screen',dark:'Dark',light:'Light',required:'Required',hint:'Stage level by default · click a node to expand/collapse · drag to pan · scroll to zoom',open:'Open document',notes:'Notes',board:'Project board',code:'Code playground',search:'Index',mindmap:'Mindmap',arch:'Architecture',repo:'Repository',badge:'Learning hub',searchPh:'Search checklist, topics, docs… ( / )',views:['Full mindmap','By stage','By week'],stage:'Stage ',week:'Week '}};
+const MM={zh:{expand:'展开全部',collapse:'收起',fit:'适应屏幕',dark:'深色',light:'浅色',required:'必学',hint:'默认只展开到阶段层 · 点节点逐层展开/收起 · 拖动画布 · 滚轮缩放',open:'打开对应文档',notes:'学习笔记',board:'项目看板',code:'代码运行区',search:'索引',mindmap:'思维导图',arch:'架构',repo:'仓库',badge:'工作台',searchPh:'搜清单、知识点、文档…（ / ）',views:['大思维导图','阶段思维导图'],stage:'阶段 '},
+en:{expand:'Expand all',collapse:'Collapse',fit:'Fit screen',dark:'Dark',light:'Light',required:'Required',hint:'Stage level by default · click a node to expand/collapse · drag to pan · scroll to zoom',open:'Open document',notes:'Notes',board:'Project board',code:'Code playground',search:'Index',mindmap:'Mindmap',arch:'Architecture',repo:'Repository',badge:'Learning hub',searchPh:'Search checklist, topics, docs… ( / )',views:['Full mindmap','By stage'],stage:'Stage '}};
 let mlang=localStorage.getItem('workbench-lang')==='en'?'en':'zh';
 function applyMlang(){const d=MM[mlang];document.getElementById('expand').textContent=d.expand;
 document.getElementById('collapse').textContent=d.collapse;document.getElementById('fit').textContent=d.fit;
@@ -132,7 +125,6 @@ document.querySelectorAll('.req-badge').forEach(b=>b.textContent=d.required);doc
 document.getElementById('p-link').textContent=d.open;document.getElementById('notes').textContent=d.notes;document.getElementById('nav-code').textContent=d.code;document.getElementById('nav-search').textContent=d.search;document.dispatchEvent(new Event('workbench-lang'));
 document.querySelectorAll('.view-tab').forEach((b,i)=>b.textContent=d.views[i]);
 document.querySelectorAll('.stage-tab').forEach((b,i)=>b.textContent=DATA.children[i].label);
-document.querySelectorAll('#week-select option').forEach((o,i)=>o.textContent=d.week+(i+1));
 document.getElementById('lang-toggle').textContent=mlang==='en'?'中文':'EN';
 document.getElementById('theme').textContent=document.documentElement.dataset.theme==='dark'?d.light:d.dark}
 document.getElementById('lang-toggle').onclick=()=>{mlang=mlang==='en'?'zh':'en';localStorage.setItem('workbench-lang',mlang);applyMlang()};
@@ -163,7 +155,7 @@ try{const overrides=JSON.parse(localStorage.getItem(
 if('done' in n&&n.link){const m=String(n.link).match(/stage(\d)/);
 const g=String(n.link).match(/stages\/(app|agent)\//);
 const token=String(n.label||'').split(/\s+/)[0];
-if(token){const key=(/^week\d+$/.test(token)?'weekly':/misc/.test(String(n.link))?'misc':g?g[1]:m&&m[1])+':'+token;
+if(token){const key=(/misc/.test(String(n.link))?'misc':g?g[1]:m&&m[1])+':'+token;
 if(key in overrides)n.done=!!overrides[key];}}
 (n.children||[]).forEach(walk)}})(DATA);
 measureTree(DATA);DATA.children.forEach(measureTree);render();

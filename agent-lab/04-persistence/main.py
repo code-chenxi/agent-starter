@@ -1,7 +1,7 @@
 # 运行：python agent-lab/04-persistence/main.py
 """阶段 3 Agent 开发 · 04：对话持久化与任务管理（纯标准库）。
 
-改编 weekly-lab/week05：conversations/messages/agent_tasks 三表
+主题：conversations/messages/agent_tasks 三表
 + 外键、repository 隔离 SQL、任务状态机终态不可变、重连后数据
 还在。对应项目：app/persistence/repository.py 的 SQLiteRepository
 （create_conversation / add_message / create_task / complete_task

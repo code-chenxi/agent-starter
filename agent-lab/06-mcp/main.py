@@ -1,7 +1,7 @@
 # 运行：python agent-lab/06-mcp/main.py
 """阶段 3 Agent 开发 · 06：MCP 与框架编排（纯标准库）。
 
-改编 weekly-lab/week08 + week09：JSON-RPC 风格的工具发现/调用
+主题：JSON-RPC 风格的工具发现/调用
 （先 list 再 call、错误走协议返回），以及节点+条件边的图编排
 最小形态。对应项目：app/mcp/server.py 的 create_server、
 app/mcp/client.py 的 McpStdioClient、app/mcp/bridge.py 的

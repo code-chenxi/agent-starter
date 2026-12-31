@@ -1,4 +1,4 @@
-# 附录 · 杂项 · 04：async/await 与事件循环
+# 04 async/await 与事件循环
 
 参考：《流畅的 Python》asyncio 对应主题的脉络。配套代码：`misc-lab/04-async/main.py`。讲解与例子均为原创表述，不照抄原书。
 

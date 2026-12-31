@@ -1,9 +1,9 @@
 # 运行：python app-lab/04-testing/main.py
-"""阶段 2 应用开发 · 04：接口测试（纯标准库等价演示，含 WEEK1 修复）。
+"""阶段 2 应用开发 · 04：接口测试（纯标准库等价演示）。
 
 用一个极简 dispatch 模拟 FastAPI TestClient 的调用形状
-（client.post(path, json=...) → status_code + json），把原 WEEK1
-「修复 starter」钉住的坏输入逐条变成断言：纯空白、bool 冒充数字、
+（client.post(path, json=...) → status_code + json），把修复 starter 时
+钉住的坏输入逐条变成断言：纯空白、bool 冒充数字、
 非有限值、溢出、工具失败不伪装成功。真实项目里对应
 tests/test_app.py 的 test_* 函数 + @pytest.mark.parametrize。
 """
@@ -12,7 +12,7 @@ import math
 
 
 def calculator(expr_values: tuple) -> float:
-    """WEEK1 的数值边界：先拒 bool，常量与结果都查 isfinite。"""
+    """数值边界：先拒 bool，常量与结果都查 isfinite。"""
     a, b = expr_values
     for value in (a, b):
         if isinstance(value, bool) or not math.isfinite(value):

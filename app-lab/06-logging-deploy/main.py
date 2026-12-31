@@ -1,5 +1,5 @@
 # 运行：python app-lab/06-logging-deploy/main.py
-"""阶段 2 应用开发 · 06：日志、错误处理与部署（纯标准库，含 WEEK11）。
+"""阶段 2 应用开发 · 06：日志、错误处理与部署（纯标准库）。
 
 三件事：结构化 JSON 日志带 request_id 且脱敏、统一错误信封
 code/message/request_id、Dockerfile/Compose 关键项自检。
@@ -87,7 +87,7 @@ def main() -> None:
     assert check_dockerfile(dockerfile()) == []
     assert check_dockerfile("FROM python:3.12-slim") != []
     print("断言通过：JSON 日志脱敏、错误信封、存活/就绪、Dockerfile 自检")
-    print("真实校验：python -m app.deployment（见 docs/weekly/WEEK11.md）")
+    print("真实校验：python -m app.deployment")
 
 
 if __name__ == "__main__":
