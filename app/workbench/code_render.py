@@ -203,12 +203,12 @@ def _chrome(*, title: str, up: str, body: str) -> str:
   </div>
   <button class="nav-burger" id="nav-burger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="top-nav">☰</button>
   <nav class="top-nav" id="top-nav">
-    <a href="{up}mindmap/" data-i18n="mindmap">思维导图</a>
-    <a href="{up}docs/learning/README.html" data-i18n="notes">学习笔记</a>
-    <a href="{up}code/" data-i18n="code" aria-current="page">代码运行区</a>
-    <a href="{up}search/" data-i18n="search">索引</a>
-    <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
-    <button id="theme-toggle" class="theme-toggle" type="button">深色</button>
+    <a href="{up}mindmap/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="5" r="1.8"/><circle cx="19.5" cy="5" r="1.8"/><circle cx="4.5" cy="19" r="1.8"/><circle cx="19.5" cy="19" r="1.8"/><path d="M10.2 10.2 6 6.3M13.8 10.2l4.2-3.9M10.2 13.8 6 17.7M13.8 13.8l4.2 3.9"/></svg><span data-i18n="mindmap">思维导图</span></a>
+    <a href="{up}docs/learning/README.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="notes">学习笔记</span></a>
+    <a href="{up}code/" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></svg><span data-i18n="code">代码运行区</span></a>
+    <a href="{up}search/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-i18n="search">索引</span></a>
+    <label class="lang-select"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><select id="lang-select" aria-label="语言 / Language"><option value="zh">中文</option><option value="en">English</option></select></label>
+    <button id="theme-toggle" class="theme-toggle" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg><span class="theme-label">深色</span></button>
   </nav>
 </header>
 <main class="code-main">

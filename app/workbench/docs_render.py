@@ -2059,6 +2059,10 @@ font-size:14.5px;letter-spacing:-.01em}
 padding:3px 7px;font-size:12px;font-weight:700;letter-spacing:.03em}
 .top-nav{margin-left:auto;display:flex;gap:16px;align-items:center;font-size:13.5px}
 .top-nav a{color:var(--muted);font-weight:500}
+.top-nav a,.top-nav button,.lang-select{display:inline-flex;align-items:center;gap:5px}
+.nav-icon{width:15px;height:15px;flex:none}
+.lang-select select{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer}
+.lang-select select option{color:#111}
 .top-nav a:hover{color:var(--text);text-decoration:none}
 .top-nav a[aria-current="page"]{color:var(--text);font-weight:700}
 .brand-badge{padding:2px 8px;border:1px solid var(--border);border-radius:999px;
@@ -2865,7 +2869,7 @@ min-height:40px}
 
 /* Gradient arrow cursor (user request). */
 body{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233b82f6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.4%22%20d%3D%22M5%203l14%208-6.2%201.6L16%2019l-2.8%201.4-3.1-6.2L5%2018z%22%2F%3E%3C%2Fsvg%3E") 5 3,auto}
-a,button,summary,label,[role="button"],input[type="checkbox"]{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233b82f6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.4%22%20d%3D%22M5%203l14%208-6.2%201.6L16%2019l-2.8%201.4-3.1-6.2L5%2018z%22%2F%3E%3C%2Fsvg%3E") 5 3,pointer}
+a,button,summary,label,[role="button"],input[type="checkbox"]{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233b82f6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%20d%3D%22M9%2011V4.5a1.8%201.8%200%200%201%203.6%200V10l.4.1V6a1.7%201.7%200%200%201%203.4%200v4.2l.4.1V7a1.6%201.6%200%200%201%203.2%200v7.5c0%203.6-2.9%206.5-6.5%206.5h-1.2c-2%200-3.9-.9-5.1-2.5L4%2014.8c-.6-.8-.5-1.9.3-2.5.7-.6%201.8-.5%202.4.2L9%2014.5z%22%2F%3E%3C%2Fsvg%3E") 11 3,pointer}
 input,textarea,[contenteditable],pre,code{cursor:text}
 """
 
@@ -2887,20 +2891,22 @@ function apply(){
     var v=STR[lang][el.getAttribute('data-i18n-title')];
     if(v){el.title=v;el.setAttribute('aria-label',v);}});
   if(typeof railLabels==='function')railLabels();
-  var lb=document.getElementById('lang-toggle');
-  if(lb)lb.textContent=STR[lang].lang;
+  var lb=document.getElementById('lang-select');
+  if(lb)lb.value=lang;
   var tb=document.getElementById('theme-toggle');
   var dark=document.documentElement.dataset.theme==='dark'||
     (!document.documentElement.dataset.theme&&
      matchMedia('(prefers-color-scheme: dark)').matches);
-  if(tb)tb.textContent=dark?STR[lang].light:STR[lang].dark;
+  if(tb)tb.querySelector('.theme-label').textContent=dark?STR[lang].light:STR[lang].dark;
 }
 var stored=localStorage.getItem('workbench-theme');
 if(stored)document.documentElement.dataset.theme=stored;
-document.getElementById('lang-toggle').onclick=function(){
-  lang=lang==='en'?'zh':'en';
+document.getElementById('lang-select').onchange=function(){
+  lang=this.value==='en'?'en':'zh';
   localStorage.setItem('workbench-lang',lang);apply();
-  document.dispatchEvent(new Event('workbench-lang'))};
+  document.dispatchEvent(new Event('workbench-lang'));
+  if(/\\/architecture(\\.en)?\\.html$/.test(location.pathname))
+    location.href=lang==='en'?'architecture.en.html':'architecture.html';};
 document.getElementById('theme-toggle').onclick=function(){
   var dark=document.documentElement.dataset.theme==='dark'||
     (!document.documentElement.dataset.theme&&
@@ -3116,7 +3122,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
 document.querySelectorAll('.code-copy').forEach(function(btn){
   btn.addEventListener('click',function(){
     var code=btn.closest('.code-block').querySelector('code');
-    var text=btn.dataset.copy||(code?code.textContent:'');
+    var text=btn.dataset.copy||(code?codeTextOf(code):'');
     function done(){btn.textContent=STR[lang].copied;
       setTimeout(function(){btn.textContent=STR[lang].copy;},1600);}
     if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -3257,9 +3263,18 @@ function nbKeyOf(block){
   var pane=block.closest('.code-pane-file');
   return pane?pane.dataset.key:location.pathname;
 }
+// Line-reveal wraps each line in a .code-line span and drops the
+// newline text nodes, so textContent concatenates lines (a leading
+// comment then swallows the rest). Re-join lines explicitly.
+function codeTextOf(codeEl){
+  var lines=codeEl.querySelectorAll(':scope > .code-line');
+  if(!lines.length)return codeEl.textContent;
+  return Array.prototype.map.call(lines,function(ln){
+    return ln.textContent;}).join('\\n');
+}
 async function runBlock(btn){
     var block=btn.closest('.code-block');
-    var code=block.querySelector('code').textContent;
+    var code=codeTextOf(block.querySelector('code'));
     var out=block.querySelector('.code-output');
     var outWrap=block.querySelector('.nb-out');
     if(outWrap)outWrap.hidden=false;
@@ -3648,8 +3663,8 @@ if(burger){
   };
   refresh();
   // Keep toolbar labels in the active language.
-  var langBtn=document.getElementById('lang-toggle');
-  if(langBtn)langBtn.addEventListener('click',function(){
+  var langBtn=document.getElementById('lang-select');
+  if(langBtn)langBtn.addEventListener('change',function(){
     setTimeout(refresh,0);});
 })();
 apply();
@@ -3889,14 +3904,14 @@ def _build_nav_tree(
         leaf("docs/learning/reference/fastapi-official-guides/README.md")
     )
     tree.append(group("参考资料", reference))
-    # 其他文档只留 ADR / Architecture / Five-Minute Demo
+    # 其他文档只留 ADR / Five-Minute Demo（架构独立页）
     # (user cleanup 2026-12-31); workflow rules, the docs index
     # and the RAG corpus stay in the repo but out of the nav.
     rest = [
         leaf(rel) for rel in sorted(by_rel)
         if rel not in included and (
             rel.startswith("docs/adr/")
-            or rel in {"docs/architecture.md", "docs/demo.md"}
+            or rel in {"docs/demo.md"}
         )
     ]
     tree.append(group("其他文档", rest))
@@ -4058,12 +4073,12 @@ def _page_html(
   </div>
   <button class="nav-burger" id="nav-burger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="top-nav">☰</button>
   <nav class="top-nav" id="top-nav">
-    <a href="{up}mindmap/" data-i18n="mindmap">思维导图</a>
-    <a href="{up}docs/learning/README.html" data-i18n="notes"{notes_current}>学习笔记</a>
-    <a href="{up}code/" data-i18n="code">代码运行区</a>
-    <a href="{up}search/" data-i18n="search">索引</a>
-    <button id="lang-toggle" class="theme-toggle" type="button">EN</button>
-    <button id="theme-toggle" class="theme-toggle" type="button">深色</button>
+    <a href="{up}mindmap/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="5" r="1.8"/><circle cx="19.5" cy="5" r="1.8"/><circle cx="4.5" cy="19" r="1.8"/><circle cx="19.5" cy="19" r="1.8"/><path d="M10.2 10.2 6 6.3M13.8 10.2l4.2-3.9M10.2 13.8 6 17.7M13.8 13.8l4.2 3.9"/></svg><span data-i18n="mindmap">思维导图</span></a>
+    <a href="{up}docs/learning/README.html"{notes_current}><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="notes">学习笔记</span></a>
+    <a href="{up}code/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></svg><span data-i18n="code">代码运行区</span></a>
+    <a href="{up}search/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-i18n="search">索引</span></a>
+    <label class="lang-select"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><select id="lang-select" aria-label="语言 / Language"><option value="zh">中文</option><option value="en">English</option></select></label>
+    <button id="theme-toggle" class="theme-toggle" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg><span class="theme-label">深色</span></button>
   </nav>
 </header>
 <div class="reading-progress" id="reading-progress"></div>

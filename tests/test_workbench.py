@@ -584,6 +584,11 @@ def test_pyodide_print_capture_uses_stringio() -> None:
     # not via globals (which showed "(no output)" in browser).
     assert "JSON.parse(await py.runPythonAsync(wrapped))" in _DOC_JS
     assert "_wb_captured_out" not in _DOC_JS
+    # Line-reveal spans drop newline text nodes; run/copy must
+    # re-join .code-line spans or a leading comment swallows
+    # the whole cell (print showed "(no output)").
+    assert "function codeTextOf" in _DOC_JS
+    assert "codeTextOf(block.querySelector('code'))" in _DOC_JS
 
 
 def test_context_menu_uses_doc_text_variable() -> None:
@@ -595,6 +600,16 @@ def test_context_menu_uses_doc_text_variable() -> None:
     js = Path("docs/workbench/context-menu.js").read_text(
         encoding="utf-8")
     assert "color:var(--text,var(--ink,#111))" in js
+    # Copy actions toast, reload replaces mark-done, every item
+    # carries an inline SVG icon, notes entry sits near home.
+    assert '"已复制"' in js and '"Copied"' in js
+    assert '"重新加载"' in js and '"Reload"' in js
+    assert "location.reload()" in js
+    assert "标记完成" not in js
+    assert "currentColor" in js and "createElementNS" in js
+    assert '"去学习笔记"' in js and '"Learning notes"' in js
+    assert "docs/learning/README.html" in js
+    assert "innerHTML" not in js
 
 
 def test_stage_plans_fold_long_lists() -> None:
@@ -892,10 +907,10 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     # Every page appears once, except stage0/stage1 README which
     # are both the clickable stage parent title and the standalone
     # 学习计划 item at the top of their stage.
-    # Minus the three nav-excluded docs (WORKFLOW / index /
-    # knowledge quickstart), kept in-repo but out of the nav.
-    assert len(pages) == len(md_files) + 2 - 3
-    assert len(set(pages)) == len(md_files) - 3
+    # Minus nav-excluded docs (WORKFLOW / index / knowledge
+    # quickstart / architecture zh+en standalone pages).
+    assert len(pages) == len(md_files) + 2 - 5
+    assert len(set(pages)) == len(md_files) - 5
     assert pages.count(
         "docs/learning/stages/stage1/README.html") == 2
     assert pages.count(
@@ -1003,15 +1018,15 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert not any(
         "reports/" in p or "roadmap/" in p for p in all_pages
     )
-    # 其他文档只留 ADR / Architecture / Five-Minute Demo.
+    # 其他文档只留 ADR / Five-Minute Demo；架构独立页不在导航。
     others = next(n for n in tree if n.label == "其他文档")
     other_pages = [page for node in others.children
                    for page in leaves(node)]
     assert sorted(other_pages) == [
         "docs/adr/0001-agent-framework.html",
-        "docs/architecture.html",
         "docs/demo.html",
     ]
+    assert not any("architecture" in p for p in all_pages)
     top_labels = [n.label for n in tree]
     # 杂项并入配套知识一组，不再单独成组；其他文档殿后。
     assert "附录 · 杂项" not in top_labels
@@ -1691,6 +1706,23 @@ def test_architecture_out_of_top_bar_homepage_entry() -> None:
     assert build_py.count('class="btn-icon"') == 4
     # Architecture page content stays and remains searchable.
     assert (root / "docs/architecture.md").is_file()
+    # Standalone architecture page: Chinese default + English twin,
+    # language select jumps between them.
+    arch_zh = (root / "docs/architecture.md").read_text(encoding="utf-8")
+    assert arch_zh.startswith("# 架构")
+    assert (root / "docs/architecture.en.md").is_file()
+    docs_render = (root / "app/workbench/docs_render.py").read_text(
+        encoding="utf-8")
+    assert "architecture.en.html" in docs_render
+    # Top nav: language dropdown + icon on every item.
+    for rel in ("app/workbench/build.py", "app/workbench/code_render.py",
+                "app/workbench/docs_render.py",
+                "docs/workbench/mindmap/index.html"):
+        text = (root / rel).read_text(encoding="utf-8")
+        assert 'id="lang-select"' in text, rel
+        assert 'value="zh">中文' in text, rel
+        assert 'value="en">English' in text, rel
+        assert text.count('class="nav-icon"') >= 6, rel
     from app.workbench.build import _search_index, load_workbench_data
 
     entries = _search_index(
@@ -2212,7 +2244,7 @@ def test_rendered_docs_have_no_markdown_residue() -> None:
         for p in Path("docs").rglob("*.md")
         if "workbench" not in p.parts
     )
-    assert len(docs) == 194
+    assert len(docs) == 195
     leaks = []
     for path in docs:
         body = _Renderer(path).render(path.read_text(encoding="utf-8"))
