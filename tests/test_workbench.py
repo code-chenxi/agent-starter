@@ -1603,7 +1603,8 @@ def test_mindmap_split_assets_and_expand_collapse() -> None:
     # Expand-all fits the view; collapse resets via switchView.
     assert "render();fit()}" in js
     assert "switchView(mode,stageIdx)" in js
-    assert "if(n.children)n.open=!n.open;select(n)" in js
+    assert "if(toggled)n.open=!n.open;select(n)" in js
+    assert "fitIfOverflow" in js
     # First load must render the big map: no reference to the removed
     # #nav-repo element (that TypeError aborted the script before the
     # initial switchView), and the initial render runs before i18n.
@@ -1670,7 +1671,7 @@ def test_shared_header_and_friendly_mindmap() -> None:
         root / "docs/workbench/mindmap/mindmap.js"
     ).read_text(encoding="utf-8")
     assert "setOpen(ROOT,1)" in mindmap_js
-    assert "if(n.children)n.open=!n.open" in mindmap_js
+    assert "if(toggled)n.open=!n.open" in mindmap_js
     assert "drawMinimap" in mindmap_js
     assert "node-search" in mindmap_js
     assert "located" in mindmap_js
@@ -2338,3 +2339,46 @@ def test_mindmap_search_bilingual_and_index_groups() -> None:
         encoding="utf-8")
     assert "max-width:100%;max-height:100%" in ctx
     assert "calc(100vw - 16px)" in ctx
+
+
+def test_workbench_polish_946() -> None:
+    """Index titles plain, loading state, progress contrast, aria zh."""
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    from app.workbench.build import (
+        _search_index, build_search_html, build_workbench_html,
+        load_workbench_data,
+    )
+
+    data = load_workbench_data(root / "docs/workbench/progress.json")
+    entries = _search_index(data)
+    for entry in entries:
+        for field in ("t", "te"):
+            title = entry.get(field, "")
+            assert "](" not in title and "`" not in title, title
+            assert not re.match(r"\d{2}-[a-z][a-z0-9-]*\s", title), title
+    assert any(e["t"] == "4.3. range() 函数" for e in entries)
+    assert any(e["t"] == "1. 课前甜点" for e in entries)
+
+    home = build_workbench_html(data)
+    assert '<html lang="zh-CN">' in home
+    assert "跳到主要内容" in home
+    assert "Skip to content" not in home
+    assert 'aria-label="学习进度"' in home
+    assert 'aria-label="今日任务与学习阶段"' in home
+    assert 'aria-label="今日进度"' in home
+    assert "Learning progress" not in home
+
+    search = build_search_html(data)
+    assert "索引加载中…" in search and "search-loading" in search
+    page_js = (root / "docs/workbench/search/search-page.js").read_text(
+        encoding="utf-8")
+    assert "正在加载索引…" in page_js and "aria-busy" in page_js
+
+    styles = (root / "docs/workbench/styles.css").read_text(
+        encoding="utf-8")
+    assert "--progress-track: #d9d1bf" in styles
+    assert "--progress-track: #3f3f46" in styles
+    assert "grid-auto-rows: 1fr" in styles

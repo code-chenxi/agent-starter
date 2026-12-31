@@ -45,7 +45,7 @@ if(located===n)el.classList.add('located');
 el.innerHTML=(n.color?`<span class="dot" style="background:${n.color}"></span>`:'')+
 `<span class="label">${L(n).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`+(n.star?'<span class="req-badge">'+MM[mlang].required+'</span>':'')+(n.done?'<span class="done">'+MM[mlang].done+'</span>':'')+
 (n.children?`<span class="toggle">${n.open?'−':'+'}</span>`:'');
-el.onclick=()=>{if(Date.now()<suppressClick)return;if(n.children)n.open=!n.open;select(n)};
+el.onclick=()=>{if(Date.now()<suppressClick)return;const toggled=!!n.children;if(toggled)n.open=!n.open;select(n);if(toggled)fitIfOverflow()};
 nodesEl.appendChild(el)}
 apply()}
 function select(n){selected=n;document.getElementById('panel').style.display='block';
@@ -53,6 +53,10 @@ document.getElementById('p-title').textContent=L(n)+(n.star?' · '+MM[mlang].req
 document.getElementById('p-desc').textContent=D(n)||(mlang==='en'?(n.star?'Required item — open for study material.':'Open for study material and examples.'):(n.star?'必学项，点开看学习材料。':'点开看学习材料与示例。'));
 const a=document.getElementById('p-link');if(LK(n)){a.href=LK(n);a.style.display='inline-block'}else a.style.display='none';render()}
 function apply(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;drawMinimap()}
+function fitIfOverflow(){const{vis}=layout();const w=canvas.clientWidth,h=canvas.clientHeight;
+const out=vis.some(n=>{const x=n.x*view.k+view.x,y=n.y*view.k+view.y;
+return x<0||y-(n.h/2)*view.k<0||x+n.w*view.k>w||y+(n.h/2)*view.k>h});
+if(out)fit()}
 function fit(){const{vis}=layout();const w=canvas.clientWidth,h=canvas.clientHeight;
 const minX=Math.min(...vis.map(n=>n.x)),maxX=Math.max(...vis.map(n=>n.x+n.w));
 const minY=Math.min(...vis.map(n=>n.y-n.h/2)),maxY=Math.max(...vis.map(n=>n.y+n.h/2));

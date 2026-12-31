@@ -144,10 +144,30 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
     doc_cache: dict[str, str] = {}
 
     def clean(text: str, limit: int = 140) -> str:
-        text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+        text = re.sub(r"!?\[([^\]]+)\]\([^)]+\)", r"\1", text)
         text = re.sub(r"[`*_>#]", "", text)
+        # Drop checklist slug prefixes (01-appetizer, 04-controlflow)
+        # wherever they lead a label or sit inside a summary.
+        text = re.sub(r"(?<![\w-])\d{2}-[a-z][a-z0-9-]*\s+", "", text)
         text = re.sub(r"\s+", " ", text).strip()
         return text[:limit] + ("…" if len(text) > limit else "")
+
+    def clean_title(text: str) -> str:
+        """Plain-text title: no Markdown syntax, no slug prefix.
+
+        Underscores survive (``__enter__`` stays readable); only
+        link/image syntax, code ticks and emphasis markers go.
+        """
+        text = re.sub(r"!?\[([^\]]+)\]\([^)]+\)", r"\1", text)
+        text = text.replace("`", "")
+        text = re.sub(r"(\*\*|~~|\*)", "", text)
+        text = re.sub(r"^\d{2}-[a-z][a-z0-9-]*\s+", "", text.strip())
+        return re.sub(r"\s+", " ", text).strip()
+
+    def clean_path(text: str) -> str:
+        if " › " not in text:
+            return text
+        return " › ".join(clean_title(part) for part in text.split(" › "))
 
     def doc_summary(md_rel: str, label: str = "") -> str:
         """One-sentence summary: paragraph after the matching heading,
@@ -182,10 +202,16 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
             summary_en: str = "") -> None:
         title = re.sub(r"⭐\s*（12 周计划必学）", "必学", title)
         title = re.sub(r"⭐\s*必学", "必学", title).replace("⭐", "必学")
+        title = clean_title(title)
+        path = clean_path(path)
+        path_en = clean_path(path_en)
         if path.startswith("docs/") and path.endswith(".md"):
             # Display the published English-slug URL, not the source path.
             path = doc_page_relpath(path)
-        key = (title, url)
+        # Kind is part of the key: a checklist item and its document
+        # share title+URL once slugs are stripped, but both rows
+        # belong in the index (type filter relies on it).
+        key = (title, url, kind)
         if title and url and key not in seen:
             seen.add(key)
             entry = {"t": title, "p": path, "u": url, "k": kind}
@@ -194,7 +220,7 @@ def _search_index(data: WorkbenchData) -> list[dict[str, str]]:
             # Bilingual fields: English UI shows te/pe/de and
             # links to ue (the English twin page) instead.
             if title_en:
-                entry["te"] = clean(title_en)
+                entry["te"] = clean_title(title_en)
             if path_en:
                 entry["pe"] = path_en
             if url_en:
@@ -589,7 +615,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
         _checklist_items(), ensure_ascii=False, separators=(",", ":")
     ).replace("</", "<\\/")
     return f"""<!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -605,7 +631,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
   <script src="./app.js?v={_asset_version('app.js')}" defer></script>
 </head>
 <body class="home">
-  <a class="skip-link" href="#top">Skip to content</a>
+  <a class="skip-link" href="#top">跳到主要内容</a>
     <header class="site-header">
       <a class="brand" href="#top" aria-label="{html.escape(data.project.name)} 首页">
         <span class="brand-mark" aria-hidden="true">AS</span>
@@ -638,10 +664,10 @@ def build_workbench_html(data: WorkbenchData) -> str:
             <a class="btn" href="{html.escape(repository_url, quote=True)}"><svg class="btn-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span data-i18n="githubRepo">GitHub 仓库</span></a>
           </div>
         </div>
-        <div class="learn-strip" aria-label="Learning progress">
+        <div class="learn-strip" aria-label="学习进度">
           <span class="learn-strip-label" data-i18n="statLearn">学习进度</span>
           <strong data-learn-value>{learn_done}/{learn_total}</strong>
-          <span class="progress-track" role="progressbar" aria-label="Learning progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{learn_percent}"><span data-learn-bar style="width: {learn_percent}%"></span></span>
+          <span class="progress-track" role="progressbar" aria-label="学习进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{learn_percent}"><span data-learn-bar style="width: {learn_percent}%"></span></span>
           <span data-learn-pct data-i18n-tpl="learnDone" data-a="{learn_percent}">清单勾选 · {learn_percent}%</span>
           <a class="learn-strip-link" href="./docs/learning/README.html" data-i18n="entryChecklist">学习索引</a>
         </div>
@@ -654,7 +680,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
         <span class="progress-track"><span id="continue-bar" style="width:0%"></span></span>
       </section>
 
-      <section class="learn-grid" aria-label="Today and stages">
+      <section class="learn-grid" aria-label="今日任务与学习阶段">
         <div class="today-card">
           <div class="today-head"><h2 data-i18n="today">今日任务</h2>
           <button type="button" class="today-edit" id="today-edit">设置</button></div>
@@ -670,7 +696,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
           </div>
           <span class="entry-next"><span data-i18n="prereqProgress">今日进度</span>
             <span class="entry-next-count" data-prereq-count>{prereq_done}/3</span></span>
-          <span class="progress-track" role="progressbar" aria-label="Prerequisite progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="{prereq_done}"><span data-prereq-bar style="width: {round(prereq_done * 100 / 3)}%"></span></span>
+          <span class="progress-track" role="progressbar" aria-label="今日进度" aria-valuemin="0" aria-valuemax="3" aria-valuenow="{prereq_done}"><span data-prereq-bar style="width: {round(prereq_done * 100 / 3)}%"></span></span>
         </div>
         <div class="stages-card">
           <h2 data-i18n="stages">学习阶段</h2>
@@ -781,8 +807,8 @@ def build_search_html(data: WorkbenchData) -> str:
           <button type="button" class="chip" data-stage="4">配套知识</button>
           <label class="must-toggle"><input type="checkbox" id="must"> 只看必学</label>
         </div>
-        <p class="result-count" id="result-count"></p>
-        <div id="results"></div>
+        <p class="result-count" id="result-count" aria-live="polite">索引加载中…</p>
+        <div id="results" aria-busy="true"><p class="search-loading">正在加载索引…</p></div>
         <nav class="pager" id="pager" aria-label="分页"></nav>
       </section>
       <section id="tab-board" hidden>
