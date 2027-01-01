@@ -173,3 +173,37 @@ Acceptance: one request's logs are traceable; load testing triggers 429; you can
 - Logging secrets and full parameters; errors returning the stack trace verbatim to the caller.
 - Unbounded metric labels (paths / user ids as labels); treating cost estimates as bill reconciliation.
 - A local build hitting the cache and assuming everything is fine; only a cold build in a clean environment counts.
+
+## Deepening: Docker Deployment and CI
+
+Deployment is not "it runs" but **repeatable, rollback-able, observable**: the same commit builds the same image, a bad release can be reverted, and health/logs tell you whether it is alive.
+
+| Step | Practice | Spring/Java parallel |
+|---|---|---|
+| Multi-stage build | Build layer installs deps; runtime layer carries artifacts only | Maven build layer + JRE runtime |
+| Dependency cache | Copy `pyproject.toml`/`uv.lock` first, source later | Copy `pom.xml` first to warm the local repo |
+| Non-root | Create a plain user in the image | Same blast-radius reduction |
+| Health check | `/health` checks process and key dependencies only | Actuator `/actuator/health` |
+| CI gate | lint → tests → build image → smoke; any red blocks merge | Same shape as Jenkins/GitHub Actions |
+
+### Tasks
+
+1. Time a cold build and a one-line-change build; confirm the dependency layer cache hits.
+2. Add a CI smoke step: poll `/health` to 200, then call one real endpoint; failure turns the pipeline red.
+3. Rehearse rollback to the previous image tag; verify volume data survives.
+4. Inspect the image: no `.env`, test data, or local databases inside.
+5. Verify structured single-line logs with request_id traceable end to end.
+
+### Acceptance
+
+- [ ] Cold vs incremental build times recorded, incremental clearly faster;
+- [ ] Red CI (tests or smoke) blocks merge;
+- [ ] Rollback rehearsed without data loss;
+- [ ] No secrets/local data in image; process runs non-root;
+- [ ] Health distinguishes "process alive" from "dependencies usable".
+
+<details class="fold-quote"><summary>Supplement: why not deploy latest</summary>
+
+`latest` is a mutable pointer; today's and tomorrow's differ, so rollback has no target. Deploy immutable tags (version or short commit hash); `latest` is only a convenience alias. If you cannot answer "which tag is live", deployment is out of control.
+
+</details>
