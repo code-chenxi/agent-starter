@@ -96,7 +96,7 @@ _GROUPS: list[tuple[int | str, str, str]] = [
 def _checklist_items() -> list[dict[str, object]]:
     """Checklist items with stable keys (``stage:token``) for sync.
 
-    Data lives in ``docs/workbench/checklist.json`` (161 items);
+    Data lives in ``docs/workbench/checklist.json`` (174 items);
     the old standalone checklist page was removed (#932) and
     ticking happens on the homepage / mindmap, keyed the same.
     """

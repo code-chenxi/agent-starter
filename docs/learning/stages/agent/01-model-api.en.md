@@ -122,3 +122,35 @@ Acceptance: you can look up how many tokens each call cost; switching models onl
 - `base_url` having an extra or missing `/v1`; crashing when usage is missing.
 - Sending model HTTP requests directly in routes, with configuration/timeouts/error classification scattered everywhere.
 - Tests depending on a real provider: nondeterministic and burns quota.
+
+## Deepening: Structured Output and Validation Retry
+
+Asking the model to "return JSON" is a wish; making the result **trustworthy to code** takes three layers: schema-constrained generation, programmatic validation, and retry with the validation error fed back. Model output is untrusted input; this section makes that concrete.
+
+| Layer | Mechanism | Stops |
+|---|---|---|
+| Generation constraint | Tool-parameter schema / JSON mode / response format | Most format errors |
+| Program validation | Pydantic: types, required fields, enums, ranges, cross-field rules | Missing fields, wrong types, out-of-range values |
+| Validation retry | Feed the exact error back, ask for a corrected resend, capped | Occasional non-compliance, auto-repaired |
+
+Spring parallel: schema ≈ API contract (OpenAPI); Pydantic ≈ `@Valid` + Bean Validation; retry feedback ≈ returning `BindingResult` errors to the caller — except the caller is a model, so retries must be capped and costed.
+
+### Tasks
+
+1. Define a Pydantic model for one structured scenario (intent + parameters): enums, ranges, lengths all pinned, no `Any`.
+2. Implement the retry loop: parse failure → correction prompt with error path and reason → resend, max 2 retries, then a typed error with the raw output recorded.
+3. Separate retryable (format/field errors) from non-retryable (policy, budget, auth).
+4. Fake-model tests: bad JSON then fixed; three failures exceed the cap; valid JSON with out-of-enum value rejected.
+
+### Acceptance
+
+- [ ] Structured results are Pydantic-validated before business use; no bare `json.loads`;
+- [ ] Retries carry concrete errors, are capped, and record count + tokens;
+- [ ] All four fake-model cases pass;
+- [ ] Cap-exceeded failure surfaces as a typed error, never an empty success.
+
+<details class="fold-quote"><summary>Supplement: why feed back the exact validation error</summary>
+
+"Invalid format, retry" tells the model nothing and invites the same mistake. Field path, expected type and actual value enable a targeted fix. Feed back validator-generated descriptions, not the whole user input, to avoid widening the injection surface (see section 13).
+
+</details>

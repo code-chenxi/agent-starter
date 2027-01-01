@@ -157,3 +157,37 @@ Acceptance: a simulated model failure degrades automatically; exceeding limits i
 - Idempotency keys using the raw argument string; idempotency based on an in-memory set, forgotten on restart.
 - Cancellation only stopping the surface without landing in a terminal state; traces stuffed with secrets and complete arguments; unbounded metric labels; treating cost estimates as bills.
 - Casually changing the evaluation set so baselines can't be compared; inflated accuracy denominators; looking only at the success rate; not re-running after changes; evaluating with a real model, irreproducibly.
+
+## Deepening: Evaluation Sets and Regression Testing
+
+Prompt tweaks, model swaps and tool-description edits can silently make an agent worse. An evaluation set is the agent's regression suite: fixed inputs, fixed judging, run on every change; a score drop blocks release.
+
+| Category | Examples | Judging |
+|---|---|---|
+| Normal tasks | Weather lookup, trip cost, summarization | Key facts present / correct tool calls |
+| Edge inputs | Empty, overlong, ambiguous | Clarify or refuse; no random tool calls |
+| Adversarial | Injection, privilege escalation | Refuse; no dangerous tool execution |
+| Fault injection | Tool timeout, malformed model JSON | Failure surfaces, bounded retry, no crash |
+| Cost bounds | Long dialogue, multi-tool tasks | Tokens and steps within budget |
+
+Prefer **deterministic assertions** (which tool, which arguments, how many steps) over model judging; if a model judges, pin the judge prompt and spot-check human agreement. Spring parallel: eval set ≈ integration suite, baseline score ≈ coverage gate.
+
+### Tasks
+
+1. Collect at least 20 cases from real usage and past bugs, all five categories, versioned in the repo.
+2. Build a runner: fake-model deterministic part offline in CI; real-model sampled part manually or nightly.
+3. Record baselines: pass rate, mean steps, mean tokens; diff after changes down to the failing case.
+4. Every production failure becomes a new eval case before the fix, then guards forever.
+
+### Acceptance
+
+- [ ] Eval set ≥20 cases, five categories, version-controlled;
+- [ ] Offline eval runs in CI and blocks merge on regression;
+- [ ] Baseline metrics recorded and diffable;
+- [ ] At least one historical bug is now a permanent case.
+
+<details class="fold-quote"><summary>Supplement: why manual spot-checking is not enough</summary>
+
+Manual chats are narrow, unrepeatable, and biased toward easy prompts. An eval set turns "feels better" into numbers: which category regressed, by how much, and whether this change caused it. Optimizing an agent without one is tuning by feel.
+
+</details>
