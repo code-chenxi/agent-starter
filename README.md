@@ -35,10 +35,10 @@ GitHub Pages 站点是学习本仓库的主要入口：
   真实清单进度（勾选本地同步）、阶段入口、继续上次，以及覆盖清单、
   知识点、文档与代码的模糊搜索。
 - **[思维导图](https://code-chenxi.github.io/agent-starter/mindmap/)** — 三种
-  视图：完整的 161 项导图（默认只展开阶段层、逐层展开、节点定位与
+  视图：完整的 174 项导图（默认只展开阶段层、逐层展开、节点定位与
   小地图）、分阶段导图（阶段 0 / 阶段 1 / 阶段 2 项目实战 / 阶段 3 Agent 开发 / 配套知识 / 配套知识），以及项目计划的分周导图
   （62 个任务，周次下拉选择）。
-- **[代码运行区](https://code-chenxi.github.io/agent-starter/code/)** — 155 个
+- **[代码运行区](https://code-chenxi.github.io/agent-starter/code/)** — 168 个
   示例的 Jupyter Notebook 式布局：左侧文件列表可折叠，`In [n]` 代码格
   高亮带绿色运行按钮，`Out[n]` 输出格单独区分，可运行全部，可跳配套文档。
   六组文件列表：阶段 0 Python 学习（`python-lab/` 16）、阶段 1 FastAPI
@@ -53,19 +53,19 @@ GitHub Pages 站点是学习本仓库的主要入口：
   GitHub），带左侧导航、本页目录、带复制按钮的语法高亮代码块、浏览器内
   Python 示例、阅读进度与续读、中英界面切换、深色模式与移动端布局。
 
-## 学习课程（161 项）
+## 学习课程（174 项）
 
 [学习索引](docs/learning/README.md)跨阶段 0 Python 学习、阶段 1 FastAPI
 学习、阶段 2 项目实战、阶段 3 Agent 开发、阶段 4 前端开发与配套知识
-跟踪 161 项，点开条目预览内容；勾选在工作台/思维导图。每一项都有学习
+跟踪 174 项，点开条目预览内容；勾选在工作台/思维导图。每一项都有学习
 文档与可运行示例（学习材料为中文）。
 
 | 阶段 | 重点 | 项数 | 示例 | 发布 |
 |---|---|---:|---:|---|
 | 阶段 0 Python 学习 | Python 官方教程 3.15 中文版 16 章 | 16 | 16 | [stage0-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage0-v1.0.0) |
 | 阶段 1 FastAPI 学习 | 教程-用户指南、高级用户指南、部署、如何操作 - 诀窍 | 110 | 110 | [stage1-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage1-v1.0.0) |
-| 阶段 2 项目实战 | 项目结构与配置、数据库与 ORM、认证与权限、接口测试、缓存与后台任务、日志错误处理与部署 | 6 | 6 | — |
-| 阶段 3 Agent 开发 | 大模型 API、工具调用与 Agent 循环、SSE、对话持久化、RAG、MCP、可靠性与评估 | 7 | 7 | — |
+| 阶段 2 项目实战 | 项目结构与配置、数据库与 ORM、认证与权限、接口测试、缓存与后台任务、日志错误处理与部署、Alembic 迁移、分页筛选排序、文件上传与对象存储、WebSocket、限流与幂等、接口版本与错误码 | 12 | 12 | — |
+| 阶段 3 Agent 开发 | 大模型 API、工具调用与 Agent 循环、SSE、对话持久化、RAG、MCP、可靠性与评估、上下文压缩、记忆分层、多工具并行、审批恢复、成本预算、提示词注入安全、tracing | 14 | 14 | — |
 | 阶段 4 前端开发 | React + TypeScript、Vite、SSE 聊天界面 | 6 | 0 | — |
 | 配套知识 | pytest、httpx、SQLite、日志、Docker、LLM、Agent Loop、评估 | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
 | 配套知识 | 类型注解、装饰器、async、HTTP、REST、Pydantic、CLI 与 Git | 8 | 8 | — |

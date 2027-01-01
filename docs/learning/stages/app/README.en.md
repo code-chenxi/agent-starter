@@ -22,7 +22,13 @@ Advance by number, don't skip:Sorting out the structure is the foundation, addin
 | [03 Authentication and Authorization (JWT)](03-auth-jwt.en.md) | Evolve from a single token to multi-user JWT: user table, login, signature verification, roles | `app-lab/03-auth-jwt/main.py` | `app/core/auth.py` |
 | [04 API Testing](04-testing.en.md) | Inventory coverage gaps, fix problems red-then-green, parameterize bad inputs | `app-lab/04-testing/main.py` | `tests/` |
 | [05 Caching and Background Tasks](05-cache-tasks.en.md) | Add cache-aside to read APIs, move slow work out of the request path | `app-lab/05-cache-tasks/main.py` | `app/rag/service.py`, `app/api/streaming.py` |
-| [06 Logging, Error Handling, and Deployment](06-logging-deploy.en.md) | Docker cold build, Compose startup, smoke test, no data loss on restart | `app-lab/06-logging-deploy/main.py` | `Dockerfile`, `compose.yaml`, `app/observability/` |
+| [06 Logging, Error Handling, and Deployment](06-logging-deploy.en.md) | Docker cold build, Compose startup, smoke test, no data loss on restart, CI gate and rollback | `app-lab/06-logging-deploy/main.py` | `Dockerfile`, `compose.yaml`, `app/observability/` |
+| [07 Database Migrations with Alembic](07-alembic-migrations.en.md) | Versioned migration chain, upgrade/downgrade, data migration and rollback rehearsal | `app-lab/07-alembic-migrations/main.py` | `app/persistence/`, migrations |
+| [08 Pagination, Filtering, and Sorting](08-pagination-filtering.en.md) | Cursor pagination without skipped rows, filter allowlists, stable sorting | `app-lab/08-pagination-filtering/main.py` | `app/api/`, `app/persistence/repository.py` |
+| [09 File Upload and Object Storage](09-file-upload-storage.en.md) | Chunk validation, hash deduplication, presigned direct upload, type/size limits | `app-lab/09-file-upload-storage/main.py` | `app/api/`, storage layer |
+| [10 WebSocket Real-Time Push](10-websocket.en.md) | Connection management, broadcast, heartbeat, disconnect cleanup, auth | `app-lab/10-websocket/main.py` | `app/api/` |
+| [11 Rate Limiting and Idempotency](11-rate-limit-idempotency.en.md) | Token-bucket rate limiting, idempotency keys against duplicate submits | `app-lab/11-rate-limit-idempotency/main.py` | `app/core/`, middleware |
+| [12 API Versioning and Error Code Conventions](12-api-versioning-errors.en.md) | Versioning strategy, error envelope, error code dictionary | `app-lab/12-api-versioning-errors/main.py` | `app/api/`, `app/core/` |
 
 After finishing this stage, `app/` will be a real application with a clear structure, complete data and permissions, guarded by tests, and deployable to production; then move on to [Stage 3 Agent Development](../agent/README.en.md), where models and tools are just one more layer of business logic in this application.
 

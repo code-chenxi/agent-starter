@@ -143,3 +143,36 @@ Acceptance: switching environment variables switches configuration; deliberately
 - Printing the whole configuration object for debugging: if the repr contains a secret, it ends up in the logs. Sensitive fields do not go into repr by default.
 - Writing business logic in routes and assembling SQL in business logic: convenient in the short term, but in the long term no layer can be tested. Put code according to the dependency direction.
 - A global singleton app that cannot be injected: tests are forced to connect to real dependencies. A factory function plus optional-parameter injection is the standard solution.
+
+## Deepening: Configuration and Environment Management
+
+Configuration is the contract between the application and its deployment environment: the same code and image behave differently per environment purely through configuration. Three rules: **separate config from code**, **validate everything at startup**, **never persist or log secrets**.
+
+| Source | Purpose | Priority |
+|---|---|---|
+| Code defaults | Local-run fallback | Lowest |
+| `.env` file | Local overrides | Medium |
+| Process environment | Container/CI injection | High |
+| Secret manager | Production secret rotation | Highest (injected as env vars) |
+
+Spring parallel: `application.yml` + profiles ≈ defaults + `.env`; environment overrides ≈ process env; `@ConfigurationProperties` startup validation ≈ `Settings.__post_init__`. Python has no profiles — do not branch business logic on `if env == "prod"`.
+
+### Tasks
+
+1. List every environment variable (name, type, default, required?, secret?) and reconcile it against `Settings` fields; any variable outside the list is a bug.
+2. Add boundary validation per field: port range, URL shape, positive timeouts, enum allowlists; errors name the field (secrets: name only, never the value).
+3. Classify config: startup-fixed, runtime-tunable (state whether restart is needed), secrets.
+4. Test three bad configs (missing required, wrong type, out of range) all failing startup; secret `repr`/logs contain no plaintext.
+
+### Acceptance
+
+- [ ] Variable list matches `Settings` one-to-one, no reads outside the list;
+- [ ] Three bad configs fail startup with named errors;
+- [ ] Switching env vars alone moves mock→real model and relocates the database;
+- [ ] No real secrets in the repo; `.env` is gitignored.
+
+<details class="fold-quote"><summary>Supplement: why production secrets do not live in config files</summary>
+
+Config files end up in images, backups and screenshots. Environment variables are injected by the platform and rotated there; a secret manager (Vault, cloud KMS) goes further with dynamic delivery. Either way, code contains variable names only, never values.
+
+</details>

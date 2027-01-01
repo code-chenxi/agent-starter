@@ -39,17 +39,17 @@ repository are linked from the homepage.
   stage entries, resume-reading, and fuzzy search over the checklist,
   knowledge points, documents, and code.
 - **[Mindmap](https://code-chenxi.github.io/agent-starter/mindmap/)** — three
-  views: the full 161-item map (stage level by default, expand level by
+  views: the full 174-item map (stage level by default, expand level by
   level, node search + minimap), per-stage maps (Stage 0 / Stage 1 / Stage 2 App Development / Stage 3 Agent Development / Companion / Appendix · Misc), and a per-week
   map of the project plan (62 tasks, week picked from a dropdown).
 - **[Code playground](https://code-chenxi.github.io/agent-starter/code/)** —
-  all 155 examples in a Jupyter-Notebook layout: collapsible file list,
+  all 168 examples in a Jupyter-Notebook layout: collapsible file list,
   highlighted `In [n]` code cells with green run buttons, separate `Out[n]`
   output cells, run-all, and jumps to the companion documents.
   Six file-list groups: Stage 0 Python (`python-lab/`, 16), Stage 1
   FastAPI (`ai-lab/`, 110 with Tutorial/Advanced/Deployment/How-To
-  subgroups), Stage 2 App Development (`app-lab/`, 6), Stage 3 Agent
-  Development (`agent-lab/`, 7), Companion topics (`companion-lab/`, 8),
+  subgroups), Stage 2 App Development (`app-lab/`, 12), Stage 3 Agent
+  Development (`agent-lab/`, 14), Companion topics (`companion-lab/`, 8),
   and Appendix · Misc (`misc-lab/`, 8),
   with Chinese document titles in the file list.
 - **[Index](https://code-chenxi.github.io/agent-starter/search/)** — full
@@ -63,9 +63,9 @@ repository are linked from the homepage.
   in-browser Python examples, reading progress with resume, Chinese/English
   UI switching, dark mode, and mobile layout.
 
-## Learning curriculum (161 items)
+## Learning curriculum (174 items)
 
-The [learning index](docs/learning/README.md) tracks 161 items across
+The [learning index](docs/learning/README.md) tracks 174 items across
 Stage 0 Python, Stage 1 FastAPI, Stage 2 App Development, Stage 3 Agent
 Development, Stage 4 Frontend, and Companion topics; expand an entry to
 preview it, and tick items off on the workbench / mindmap. Every item has
@@ -75,8 +75,8 @@ a learning document and a runnable example (materials are in Chinese).
 |---|---|---:|---:|---|
 | Stage 0 Python | Official Python Tutorial 3.15 (Chinese), 16 chapters | 16 | 16 | [stage0-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage0-v1.0.0) |
 | Stage 1 FastAPI | Tutorial, Advanced, Deployment, How-To Recipes | 110 | 110 | [stage1-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage1-v1.0.0) |
-| Stage 2 App Development | Project structure & config, database & ORM, auth & permissions, API testing, cache & background tasks, logging, errors & deployment | 6 | 6 | — |
-| Stage 3 Agent Development | LLM API, tool calling & Agent loop, SSE, conversation persistence, RAG, MCP, reliability & evaluation | 7 | 7 | — |
+| Stage 2 App Development | Project structure & config, database & ORM, auth & permissions, API testing, cache & background tasks, logging, errors & deployment, Alembic migrations, pagination/filtering/sorting, file upload & object storage, WebSocket, rate limiting & idempotency, API versioning & error codes | 12 | 12 | — |
+| Stage 3 Agent Development | LLM API, tool calling & Agent loop, SSE, conversation persistence, RAG, MCP, reliability & evaluation, context compression, memory layers, parallel tools, approval resume, cost budgets, prompt-injection security, tracing | 14 | 14 | — |
 | Stage 4 Frontend | React + TypeScript, Vite, SSE chat UI | 6 | 0 | — |
 | Companion | pytest, httpx, SQLite, logging, Docker, LLM, Agent Loop, evaluation | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
 | Appendix · Misc | Type hints, decorators, async, HTTP, REST, Pydantic, CLI & Git | 8 | 8 | — |
