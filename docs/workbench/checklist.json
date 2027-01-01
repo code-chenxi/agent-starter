@@ -924,6 +924,48 @@
   "star": false
  },
  {
+  "key": "app:07-alembic-migrations",
+  "stage": "app",
+  "label": "07-alembic-migrations 数据库迁移 Alembic",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "app:08-pagination-filtering",
+  "stage": "app",
+  "label": "08-pagination-filtering 分页、筛选与排序",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "app:09-file-upload-storage",
+  "stage": "app",
+  "label": "09-file-upload-storage 文件上传与对象存储",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "app:10-websocket",
+  "stage": "app",
+  "label": "10-websocket WebSocket 实时推送",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "app:11-rate-limit-idempotency",
+  "stage": "app",
+  "label": "11-rate-limit-idempotency 限流与幂等",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "app:12-api-versioning-errors",
+  "stage": "app",
+  "label": "12-api-versioning-errors 接口版本与错误码规范",
+  "done": false,
+  "star": false
+ },
+ {
   "key": "agent:01-model-api",
   "stage": "agent",
   "label": "01-model-api 模型 API 与结构化输出",
@@ -969,6 +1011,55 @@
   "key": "agent:07-reliability-eval",
   "stage": "agent",
   "label": "07-reliability-eval 可靠性与评估",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "agent:08-context-management",
+  "stage": "agent",
+  "label": "08-context-management 上下文管理与压缩",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "agent:09-memory-layers",
+  "stage": "agent",
+  "label": "09-memory-layers 记忆分层",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "agent:10-multi-tool-parallel",
+  "stage": "agent",
+  "label": "10-multi-tool-parallel 多工具编排与并行调用",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "agent:11-approval-resume",
+  "stage": "agent",
+  "label": "11-approval-resume 人工审批与中断恢复",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "agent:12-cost-budget",
+  "stage": "agent",
+  "label": "12-cost-budget 成本与 token 预算",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "agent:13-prompt-injection",
+  "stage": "agent",
+  "label": "13-prompt-injection 提示词注入与安全",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "agent:14-tracing-observability",
+  "stage": "agent",
+  "label": "14-tracing-observability 可观测性 tracing",
   "done": false,
   "star": false
  },
