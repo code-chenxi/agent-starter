@@ -1106,9 +1106,51 @@
   "star": false
  },
  {
-  "key": "4:pytest：发现、断言、fixture、monkeypatch、异步测试",
+  "key": "misc:01-type-annotations",
   "stage": 4,
-  "label": "pytest：发现、断言、fixture、monkeypatch、异步测试",
+  "label": "01-type-annotations 类型注解 ⭐",
+  "done": false,
+  "star": true
+ },
+ {
+  "key": "misc:02-decorators",
+  "stage": 4,
+  "label": "02-decorators 装饰器原理 ⭐",
+  "done": false,
+  "star": true
+ },
+ {
+  "key": "misc:03-context-managers",
+  "stage": 4,
+  "label": "03-context-managers 上下文管理器 with",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "misc:04-async",
+  "stage": 4,
+  "label": "04-async async/await 与事件循环 ⭐",
+  "done": false,
+  "star": true
+ },
+ {
+  "key": "misc:07-pydantic",
+  "stage": 4,
+  "label": "05-pydantic Pydantic 基础 ⭐",
+  "done": false,
+  "star": true
+ },
+ {
+  "key": "misc:05-http",
+  "stage": 4,
+  "label": "06-http HTTP 协议",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "misc:06-rest",
+  "stage": 4,
+  "label": "07-rest REST 接口设计概念",
   "done": false,
   "star": false
  },
@@ -1116,6 +1158,13 @@
   "key": "4:httpx：同步/异步客户端、超时、连接池",
   "stage": 4,
   "label": "httpx：同步/异步客户端、超时、连接池",
+  "done": false,
+  "star": false
+ },
+ {
+  "key": "4:pytest：发现、断言、fixture、monkeypatch、异步测试",
+  "stage": 4,
+  "label": "pytest：发现、断言、fixture、monkeypatch、异步测试",
   "done": false,
   "star": false
  },
@@ -1141,6 +1190,13 @@
   "star": false
  },
  {
+  "key": "misc:08-cli-git",
+  "stage": 4,
+  "label": "13-cli-git CLI 与 Git",
+  "done": false,
+  "star": false
+ },
+ {
   "key": "4:LLM",
   "stage": 4,
   "label": "LLM 接口：Chat Completions、Tool Calling、结构化输出、Token 与上下文",
@@ -1158,62 +1214,6 @@
   "key": "4:评估方法：用例集与通过率",
   "stage": 4,
   "label": "评估方法：用例集与通过率",
-  "done": false,
-  "star": false
- },
- {
-  "key": "misc:01-type-annotations",
-  "stage": "misc",
-  "label": "01-type-annotations 类型注解 ⭐",
-  "done": false,
-  "star": true
- },
- {
-  "key": "misc:02-decorators",
-  "stage": "misc",
-  "label": "02-decorators 装饰器原理 ⭐",
-  "done": false,
-  "star": true
- },
- {
-  "key": "misc:03-context-managers",
-  "stage": "misc",
-  "label": "03-context-managers 上下文管理器 with",
-  "done": false,
-  "star": false
- },
- {
-  "key": "misc:04-async",
-  "stage": "misc",
-  "label": "04-async async/await 与事件循环 ⭐",
-  "done": false,
-  "star": true
- },
- {
-  "key": "misc:05-http",
-  "stage": "misc",
-  "label": "05-http HTTP 协议",
-  "done": false,
-  "star": false
- },
- {
-  "key": "misc:06-rest",
-  "stage": "misc",
-  "label": "06-rest REST 接口设计概念",
-  "done": false,
-  "star": false
- },
- {
-  "key": "misc:07-pydantic",
-  "stage": "misc",
-  "label": "07-pydantic Pydantic 基础 ⭐",
-  "done": false,
-  "star": true
- },
- {
-  "key": "misc:08-cli-git",
-  "stage": "misc",
-  "label": "08-cli-git CLI 与 Git",
   "done": false,
   "star": false
  }

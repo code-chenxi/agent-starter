@@ -1,6 +1,6 @@
 # Stage 0 Python Learning: Study Plan
 
-Work through the 16 chapters of the official Python tutorial 3.15 in order; the body text is the official original (© Python Software Foundation, PSF License), official entry point https://docs.python.org/3.15/tutorial/ . Companion code lives in `python-lab/` at the repository root, one `main.py` per chapter — read and run as you go. Tick items off in the workbench / mind map, based on passing each chapter's acceptance check. Topics not covered by the official tutorial (type annotations, decorators, async, etc.) are in the companion-knowledge miscellany; cover them after this stage, before moving on to Stage 1.
+Work through the 16 chapters of the official Python tutorial 3.15 in order; the body text is the official original (© Python Software Foundation, PSF License), official entry point https://docs.python.org/3.15/tutorial/ . Companion code lives in `python-lab/` at the repository root, one `main.py` per chapter — read and run as you go. Tick items off in the workbench / mind map, based on passing each chapter's acceptance check. Topics not covered by the official tutorial (type annotations, decorators, async, etc.) are in Companion Knowledge; cover them after this stage, before moving on to Stage 1.
 
 ## 1. Getting Started (Chapters 1–3)
 

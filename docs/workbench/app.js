@@ -172,11 +172,11 @@
       const track = el.closest("[role=progressbar]");
       if (track) track.setAttribute("aria-valuenow", pct);
     });
-    for (const stage of [0, 1, 2, 3, "howto", "app", "agent", "frontend", 4, "misc", "fastapi", "companion"]) {
+    for (const stage of [0, 1, 2, 3, "howto", "app", "agent", "frontend", 4, "fastapi", "companion"]) {
       const inStage = stage === "fastapi"
         ? items.filter((i) => [1, 2, 3, "howto"].includes(i.stage))
         : stage === "companion"
-          ? items.filter((i) => i.stage === 4 || i.stage === "misc")
+          ? items.filter((i) => i.stage === 4)
           : items.filter((i) => i.stage === stage);
       const stageDone = inStage.filter(doneOf).length;
       const stagePct = inStage.length
@@ -223,9 +223,9 @@
     const nextCard = document.querySelector("[data-next-card]");
     if (nextCard) {
       const targets = {
-        "misc:02-decorators": ["prereqDec", "./docs/learning/stages/misc/02-decorators.html"],
-        "misc:07-pydantic": ["prereqPyd", "./docs/learning/stages/misc/07-pydantic.html"],
-        "misc:04-async": ["prereqAsync", "./docs/learning/stages/misc/04-async.html"],
+        "misc:02-decorators": ["prereqDec", "./docs/learning/stages/stage4/02-decorators.html"],
+        "misc:07-pydantic": ["prereqPyd", "./docs/learning/stages/stage4/05-pydantic.html"],
+        "misc:04-async": ["prereqAsync", "./docs/learning/stages/stage4/04-async.html"],
       };
       const label = nextCard.querySelector("[data-next-label]");
       if (nextKey && targets[nextKey]) {
@@ -273,9 +273,9 @@
   if (todayList && todayEditor) {
     const KEY = "workbench-today-tasks";
     const defaults = [
-      { text: "装饰器原理", href: "./docs/learning/stages/misc/02-decorators.html" },
-      { text: "Pydantic 基础", href: "./docs/learning/stages/misc/07-pydantic.html" },
-      { text: "async/await", href: "./docs/learning/stages/misc/04-async.html" },
+      { text: "装饰器原理", href: "./docs/learning/stages/stage4/02-decorators.html" },
+      { text: "Pydantic 基础", href: "./docs/learning/stages/stage4/05-pydantic.html" },
+      { text: "async/await", href: "./docs/learning/stages/stage4/04-async.html" },
     ];
     const load = () => {
       try { return JSON.parse(window.localStorage.getItem(KEY)) || null; }

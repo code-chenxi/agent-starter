@@ -1749,7 +1749,7 @@ _CHROME_STRINGS = {
         "exportCheck": "导出勾选变更", "exportCopied": "已复制变更文本",
         "exportNone": "与仓库清单一致，没有本地变更。",
         "routesTitle": "已注册路由：", "code": "代码运行区", "search": "索引",
-        "codeTitle": "代码运行区", "codeDesc": "全部 168 个示例文件（python-lab / ai-lab / app-lab / agent-lab / companion-lab / misc-lab），站内看源码、复制、直接运行。",
+        "codeTitle": "代码运行区", "codeDesc": "全部 168 个示例文件（python-lab / ai-lab / app-lab / agent-lab / companion-lab），站内看源码、复制、直接运行。",
         "codeFiles": "{a} 个文件", "codeLines": "{a} 行",
         "backCode": "返回代码运行区", "codeList": "文件列表", "learningDoc": "学习文档",
         "runAll": "运行全部", "codeCells": "{a} 个 cell",
@@ -1782,7 +1782,7 @@ _CHROME_STRINGS = {
         "exportCopied": "Change text copied",
         "exportNone": "Matches the repository checklist; no local changes.",
         "routesTitle": "Registered routes:", "code": "Code playground", "search": "Index",
-        "codeTitle": "Code playground", "codeDesc": "All 168 example files (python-lab / ai-lab / app-lab / agent-lab / companion-lab / misc-lab): read, copy and run in-site.",
+        "codeTitle": "Code playground", "codeDesc": "All 168 example files (python-lab / ai-lab / app-lab / agent-lab / companion-lab): read, copy and run in-site.",
         "codeFiles": "{a} files", "codeLines": "{a} lines",
         "backCode": "Back to code playground", "codeList": "Files", "learningDoc": "Learning doc",
         "runAll": "Run all", "codeCells": "{a} cells",
@@ -3739,7 +3739,6 @@ def _build_nav_tree(
         "agent": "阶段 3 Agent 开发",
         "frontend": "阶段 4 前端开发",
         4: "配套知识",
-        "misc": "配套知识",
     }
     fastapi_nodes: list[_NavNode] = []
     for stage, name in stage_names.items():
@@ -3769,7 +3768,7 @@ def _build_nav_tree(
         # 36-38 are pulled out as their own clickable top-level
         # titles right after the stage 2 group: FastAPI CLI,
         # 编辑器支持, 使用 AI 开发.  "配套知识" links to its README.
-        overview = {0: "README.md", 1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md", "howto": "00-index.md", "app": "README.md", "agent": "README.md", "frontend": "README.md", 4: "README.md", "misc": "README.md"}.get(stage)
+        overview = {0: "README.md", 1: "00-tutorial.md", 2: "00-advanced.md", 3: "00-index.md", "howto": "00-index.md", "app": "README.md", "agent": "README.md", "frontend": "README.md", 4: "README.md"}.get(stage)
         standalone = [
             ("36-fastapi-cli.md", "FastAPI CLI"),
             ("37-editor-support.md", "编辑器支持"),
@@ -3787,7 +3786,7 @@ def _build_nav_tree(
             # 也链同一页，允许该页在导航出现两次。
             # 高级用户指南不设学习计划：阶段 1 学习计划统一覆盖。
             children = [] if stage in (
-                1, 2, 4, "app", "agent", "frontend", "misc"
+                1, 2, 4, "app", "agent", "frontend"
             ) else [
                 leaf(base + "README.md", "学习计划")
             ]
@@ -3827,23 +3826,12 @@ def _build_nav_tree(
                         target.append(node)
             if overview_path is not None and stage != "howto":
                 included.add(overview_rel)
-                if stage == "misc":
-                    # 杂项并入配套知识一组，不再单独成组。
-                    companion = next(
-                        n for n in tree if n.label == "配套知识")
-                    companion.children.extend(
-                        c for c in children if c)
-                else:
-                    target.append(_NavNode(
-                        name,
-                        doc_page_relpath(overview_rel),
-                        children=[c for c in children if c],
-                        title=titles[overview_path],
-                    ))
-            elif stage == "misc":
-                companion = next(
-                    n for n in tree if n.label == "配套知识")
-                companion.children.extend(c for c in children if c)
+                target.append(_NavNode(
+                    name,
+                    doc_page_relpath(overview_rel),
+                    children=[c for c in children if c],
+                    title=titles[overview_path],
+                ))
             else:
                 target.append(group(name, children))
             for filename, label in standalone:
