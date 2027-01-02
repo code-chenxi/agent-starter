@@ -15,7 +15,6 @@ on:
       - "agent-lab/**"
       - "react-lab/**"
       - "companion-lab/**"
-      - "misc-lab/**"
       - "tests/test_workbench.py"
       - "tests/test_workbench_assets.py"
       - "pyproject.toml"

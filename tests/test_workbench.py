@@ -907,7 +907,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
         "docs/learning/stages/stage0/README.html") == 2
 
     current = doc_page_relpath(
-        "docs/learning/stages/misc/02-decorators.md"
+        "docs/learning/stages/stage4/02-decorators.md"
     )
     nav = _nav_html(tree, current, "../../../")
     assert 'class="active" aria-current="page"' in nav
@@ -979,8 +979,8 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     stage4 = next(n for n in tree if n.label == "配套知识")
     assert stage4.page.endswith("stage4/README.html")
     assert len(stage4.children) == 16
-    assert stage4.children[0].page.endswith("01-pytest.html")
-    assert stage4.children[-1].page.endswith("misc/08-cli-git.html")
+    assert stage4.children[0].page.endswith("01-type-annotations.html")
+    assert stage4.children[-1].page.endswith("16-evaluation.html")
     assert "阶段 4 配套知识" not in nav
     # 阶段 2 项目实战 / 阶段 3 Agent 开发: clickable 学习计划 titles
     # + numbered docs; 附录 · 杂项 after 配套知识.  The weekly
@@ -999,7 +999,7 @@ def test_docs_nav_tree_covers_every_page_and_marks_current() -> None:
     assert companion.page.endswith("stages/stage4/README.html")
     assert len(companion.children) == 16
     assert companion.children[-1].page.endswith(
-        "misc/08-cli-git.html")
+        "16-evaluation.html")
     assert "阶段 2 12 周项目学习" not in nav
     assert "阶段 3 杂项" not in nav
     assert all(n.label != "周记" for n in tree)
@@ -1095,8 +1095,8 @@ def test_doc_urls_use_english_slugs_with_legacy_redirects(tmp_path) -> None:
 
     # Stage docs are flat beside the stage README.
     assert doc_page_relpath(
-        "docs/learning/stages/misc/02-decorators.md"
-    ) == "docs/learning/stages/misc/02-decorators.html"
+        "docs/learning/stages/stage4/02-decorators.md"
+    ) == "docs/learning/stages/stage4/02-decorators.html"
     assert doc_page_relpath(
         "docs/learning/stages/stage1/01-first-steps.md"
     ) == "docs/learning/stages/stage1/01-first-steps.html"
@@ -1371,13 +1371,13 @@ def test_search_keys_reading_time_and_checklist_sync() -> None:
     assert "app:06-logging-deploy" in keys
     assert "agent:01-model-api" in keys
     assert "agent:07-reliability-eval" in keys
-    # 附录 keeps the historical misc key; weekly keys are gone.
+    # 配套知识 keeps the historical misc keys; weekly keys are gone.
     assert "misc:02-decorators" in keys
     assert not any(key.startswith("weekly:") for key in keys)
     assert [
         sum(1 for i in items if i["stage"] == stage)
-        for stage in ("app", "agent", 4, "misc")
-    ] == [12, 14, 8, 8]
+        for stage in ("app", "agent", 4)
+    ] == [12, 14, 16]
     assert "workbench-checklist" in app_js
     assert "workbench-checklist" in mindmap
     assert "checklist-data" in (
@@ -1418,15 +1418,15 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     assert len(files) == 168
     assert [
         sum(1 for s, _ in files if s == stage)
-        for stage in (0, 1, 2, 3, "howto", "app", "agent", 4, "misc")
-    ] == [16, 54, 39, 9, 8, 12, 14, 8, 8]
+        for stage in (0, 1, 2, 3, "howto", "app", "agent", 4)
+    ] == [16, 54, 39, 9, 8, 12, 14, 16]
     # Each group reads its own lab; slugs keep the historical
     # page URLs (code/stage1/01_first_steps.html).
     lab_of = {
         0: "python-lab/", 1: "ai-lab/tutorial/", 2: "ai-lab/advanced/",
         3: "ai-lab/deploy/", "howto": "ai-lab/howto/",
         "app": "app-lab/", "agent": "agent-lab/",
-        4: "companion-lab/", "misc": "misc-lab/",
+        4: "companion-lab/",
     }
     labelled = code_files()
     for code_file in labelled:
@@ -1452,7 +1452,7 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     assert 'class="code-card"' not in index_page
     assert index_page.count('class="code-file"') == 168
     assert index_page.count('class="code-pane-file"') == 168
-    # Six groups in order; app/agent replace weekly, misc last.
+    # Five groups in order; companion topics last.
     group_labels = [
         "阶段 0 Python 学习", "阶段 1 FastAPI 学习", "阶段 2 项目实战",
         "阶段 3 Agent 开发", "配套知识",
@@ -1499,11 +1499,11 @@ def test_code_playground_and_unified_search(tmp_path) -> None:
     assert "nbNamespaceKey" in index_page  # shared per-file namespace
     assert 'id="code-list-btn"' in index_page  # mobile drawer
     assert "pre .tok-k" in _DOC_CSS  # highlight not scoped to article
-    sample = (out / "misc/02_decorators.html").read_text(encoding="utf-8")
+    sample = (out / "stage4/02_decorators.html").read_text(encoding="utf-8")
     assert 'class="language-python"' in sample
     sample_cells = [
         c for c in split_cells(
-            (root / "misc-lab/02-decorators/main.py").read_text(
+            (root / "companion-lab/02-decorators/main.py").read_text(
                 encoding="utf-8"
             )
         ) if c.kind == "code"
@@ -1790,7 +1790,7 @@ def test_homepage_learning_workbench_hierarchy() -> None:
     for token in ('stageApp:"阶段 2 项目实战"',
                   'stageAgent:"阶段 3 Agent 开发"',
                   'stageMisc:"配套知识"',
-                  '"app", "agent", "frontend", 4, "misc"'):
+                  '"app", "agent", "frontend", 4, "fastapi", "companion"'):
         assert token in app_js, token
     assert "stageWeekly" not in app_js
 

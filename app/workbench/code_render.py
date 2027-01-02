@@ -4,7 +4,7 @@ Every group reads ``<lab>/<section>/main.py`` from its own lab:
 ``python-lab/`` （阶段 0 Python 学习）, ``ai-lab/`` （阶段 1 FastAPI
 学习：tutorial/advanced guides, deploy, howto), ``app-lab/``
 （阶段 2 项目实战）, ``agent-lab/`` （阶段 3 Agent 开发）,
-``companion-lab/`` （配套知识） and ``misc-lab/`` （附录 · 杂项）.
+``companion-lab/`` （配套知识，16 节）.
 Section directory names match the learning-doc file names under
 ``docs/learning/stages/<group>/``, so each code page links to its
 companion doc.
@@ -42,11 +42,10 @@ from app.workbench.docs_render import (
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _OUT_ROOT = _REPO_ROOT / "docs" / "workbench" / "code"
 # Display order (six groups): 阶段 0 / 阶段 1 FastAPI (guides,
-# deploy, howto) / 阶段 2 项目实战 / 阶段 3 Agent 开发 / 配套知识 /
-# 附录 · 杂项.  Each group reads ``<lab>/<section>/main.py``; keys
-# keep the historical stage numbers (2 = 高级用户指南) so code/
-# URLs stay put, and the newer groups use keys "app" / "agent" /
-# "misc".
+# deploy, howto) / 阶段 2 项目实战 / 阶段 3 Agent 开发 / 配套知识.
+# Each group reads ``<lab>/<section>/main.py``; keys keep the
+# historical stage numbers (2 = 高级用户指南) so code/ URLs stay
+# put, and the newer groups use keys "app" / "agent".
 _GROUPS: list[tuple[int | str, str, str]] = [
     (0, "阶段 0 Python 学习", "python-lab"),
     (1, "教程-用户指南", "ai-lab/tutorial"),
@@ -56,7 +55,6 @@ _GROUPS: list[tuple[int | str, str, str]] = [
     ("app", "阶段 2 项目实战", "app-lab"),
     ("agent", "阶段 3 Agent 开发", "agent-lab"),
     (4, "配套知识", "companion-lab"),
-    ("misc", "配套知识", "misc-lab"),
 ]
 _FASTAPI_GROUPS = (1, 2, 3, "howto")
 _STAGE_NAMES = {key: name for key, name, _ in _GROUPS}
@@ -106,7 +104,7 @@ def _doc_title(repo_root: Path, stage: int | str, slug: str) -> str:
                 title = re.sub(r"（清单[^）]*）$", "", title)
                 title = re.sub(
                     r"^(阶段 0 Python 学习|阶段 2 项目实战|"
-                    r"阶段 3 Agent 开发|附录 · 杂项|阶段 3 杂项) · ",
+                    r"阶段 3 Agent 开发|配套知识) · ",
                     "", title)
                 return title.strip() or f"{slug}/main.py"
     except OSError:
@@ -405,12 +403,7 @@ def _index_body(files: list[CodeFile]) -> str:
     fastapi_blocks: list[str] = []
     panes: list[str] = []
     for stage, _name, _lab in _GROUPS:
-        if stage == "misc":
-            # 杂项文件并入配套知识组（上一组已渲染时跳过单列）。
-            continue
         in_stage = [f for f in files if f.stage == stage]
-        if stage == 4:
-            in_stage = in_stage + [f for f in files if f.stage == "misc"]
         gdir = _group_dir(stage)
         if not in_stage:
             continue

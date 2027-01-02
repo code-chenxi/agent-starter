@@ -77,8 +77,8 @@ def _asset_version(name: str) -> str:
     return digest[:10]
 # Learning groups in display order: 阶段 0, 阶段 1 FastAPI (guides,
 # deploy, howto), 阶段 2 项目实战 (key "app"), 阶段 3 Agent 开发
-# (key "agent"), 配套知识, 附录 · 杂项 (key "misc", unchanged so
-# saved ticks keep working).
+# (key "agent"), 配套知识 (key 4; checklist keys of the former
+# misc items stay "misc:..." so saved ticks keep working).
 _GROUPS: list[tuple[int | str, str, str]] = [
     (0, "阶段 0 Python 学习", "stage0"),
     (1, "教程-用户指南", "stage1"),
@@ -89,7 +89,6 @@ _GROUPS: list[tuple[int | str, str, str]] = [
     ("agent", "阶段 3 Agent 开发", "agent"),
     ("frontend", "阶段 4 前端开发", "frontend"),
     (4, "配套知识", "stage4"),
-    ("misc", "附录 · 杂项", "misc"),
 ]
 
 
@@ -124,7 +123,7 @@ def _learning_progress() -> list[tuple[int, int]]:
 
 def _checklist_stats() -> tuple[int, dict[str, bool]]:
     """Must-learn count and prerequisite checked state."""
-    prereq = {"02-decorators": False, "07-pydantic": False, "04-async": False}
+    prereq = {"02-decorators": False, "05-pydantic": False, "04-async": False}
     stars = 0
     for item in _checklist_items():
         if item.get("star"):
@@ -562,7 +561,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
     learn_percent = round(learn_done * 100 / learn_total) if learn_total else 0
     # Homepage cards mirror the nav (six groups): 阶段 0 Python 学习 /
     # 阶段 1 FastAPI 学习 (guides + deployment + how-to) /
-    # 阶段 2 项目实战 / 阶段 3 Agent 开发 / 配套知识 / 附录 · 杂项.
+    # 阶段 2 项目实战 / 阶段 3 Agent 开发 / 阶段 4 前端开发 / 配套知识.
     by_key = {key: counts for (key, _, _), counts in zip(_GROUPS, stages)}
     fastapi_done = sum(by_key[k][0] for k in (1, 2, 3, "howto"))
     fastapi_total = sum(by_key[k][1] for k in (1, 2, 3, "howto"))
@@ -573,9 +572,7 @@ def build_workbench_html(data: WorkbenchData) -> str:
         ("app", "阶段 2 项目实战", "app", by_key["app"]),
         ("agent", "阶段 3 Agent 开发", "agent", by_key["agent"]),
         ("frontend", "阶段 4 前端开发", "frontend", by_key["frontend"]),
-        ("companion", "配套知识", "stage4",
-         (by_key[4][0] + by_key["misc"][0],
-          by_key[4][1] + by_key["misc"][1])),
+        ("companion", "配套知识", "stage4", by_key[4]),
     ]
     stage_cards = "".join(
         f'<a class="stage-card" href="{_doc_url(f"docs/learning/stages/{dirname}/README.md")}">'
@@ -590,17 +587,17 @@ def build_workbench_html(data: WorkbenchData) -> str:
     prereq_items = (
         ("02-decorators", "prereqDec", "装饰器 · 配套 02", "todayDecDesc",
          "@app.get 的本质",
-         "docs/learning/stages/misc/02-decorators.md"),
-        ("07-pydantic", "prereqPyd", "Pydantic · 配套 07", "todayPydDesc",
+         "docs/learning/stages/stage4/02-decorators.md"),
+        ("05-pydantic", "prereqPyd", "Pydantic · 配套 05", "todayPydDesc",
          "BaseModel 声明即校验",
-         "docs/learning/stages/misc/07-pydantic.md"),
+         "docs/learning/stages/stage4/05-pydantic.md"),
         ("04-async", "prereqAsync", "async/await · 配套 04",
          "todayAsyncDesc", "协程与事件循环",
-         "docs/learning/stages/misc/04-async.md"),
+         "docs/learning/stages/stage4/04-async.md"),
     )
     prereq_rows = "".join(
         f'<span class="prereq-row{" is-done" if prereq[key] else ""}" '
-        f'data-prereq="misc:{key}">'
+        f'data-prereq="misc:{"07-pydantic" if key == "05-pydantic" else key}">'
         f'<span class="prereq-check" aria-hidden="true">'
         f'{"✓" if prereq[key] else "○"}</span>'
         f'<span class="prereq-main"><span data-i18n="{i18n}">{label}</span>'

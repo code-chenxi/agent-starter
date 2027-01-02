@@ -41,10 +41,10 @@ GitHub Pages 站点是学习本仓库的主要入口：
 - **[代码运行区](https://code-chenxi.github.io/agent-starter/code/)** — 168 个
   示例的 Jupyter Notebook 式布局：左侧文件列表可折叠，`In [n]` 代码格
   高亮带绿色运行按钮，`Out[n]` 输出格单独区分，可运行全部，可跳配套文档。
-  六组文件列表：阶段 0 Python 学习（`python-lab/` 16）、阶段 1 FastAPI
+  五组文件列表：阶段 0 Python 学习（`python-lab/` 16）、阶段 1 FastAPI
   学习（`ai-lab/` 110，含教程/高级/部署/诀窍子组）、阶段 2 项目实战
-  （`app-lab/` 6）、阶段 3 Agent 开发（`agent-lab/` 7）、配套知识
-  （`companion-lab/` 8）、配套知识（`misc-lab/` 8），文件列表标题为中文文档名。
+  （`app-lab/` 12）、阶段 3 Agent 开发（`agent-lab/` 14）、配套知识
+  （`companion-lab/` 16），文件列表标题为中文文档名。
 - **[索引](https://code-chenxi.github.io/agent-starter/search/)** — 全量搜索的
   后台式表格（标题 / 类型多色 tag / 阶段 / 必学 / 操作打开），带类型、
   阶段、只看必学筛选与分页，展开详情显示内容摘要与路径；项目看板
@@ -67,13 +67,12 @@ GitHub Pages 站点是学习本仓库的主要入口：
 | 阶段 2 项目实战 | 项目结构与配置、数据库与 ORM、认证与权限、接口测试、缓存与后台任务、日志错误处理与部署、Alembic 迁移、分页筛选排序、文件上传与对象存储、WebSocket、限流与幂等、接口版本与错误码 | 12 | 12 | — |
 | 阶段 3 Agent 开发 | 大模型 API、工具调用与 Agent 循环、SSE、对话持久化、RAG、MCP、可靠性与评估、上下文压缩、记忆分层、多工具并行、审批恢复、成本预算、提示词注入安全、tracing | 14 | 14 | — |
 | 阶段 4 前端开发 | React + TypeScript、Vite、SSE 聊天界面 | 6 | 0 | — |
-| 配套知识 | pytest、httpx、SQLite、日志、Docker、LLM、Agent Loop、评估 | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
-| 配套知识 | 类型注解、装饰器、async、HTTP、REST、Pydantic、CLI 与 Git | 8 | 8 | — |
+| 配套知识 | 类型注解、装饰器、上下文管理器、async、Pydantic、HTTP、REST、httpx、pytest、SQLite、日志、Docker、CLI 与 Git、LLM、Agent Loop、评估 | 16 | 16 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
 
 材料位于 `docs/learning/stages/`（stage0、stage1、stage2、stage3、
-howto、app、agent、stage4、misc）；示例代码按组放 `python-lab/`、`ai-lab/`
+howto、app、agent、frontend、stage4）；示例代码按组放 `python-lab/`、`ai-lab/`
 （stage1、stage2、deploy、howto）、`app-lab/`、`agent-lab/`、
-`companion-lab/`、`misc-lab/`，每节一个 `main.py`，代码运行区直接读这六个 lab。项目本身发布为
+`companion-lab/`，每节一个 `main.py`，代码运行区直接读这五个 lab。项目本身发布为
 [v0.16.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.16.0)。
 
 ## 快速开始
@@ -135,8 +134,7 @@ python-lab/          阶段 0 Python 学习代码
 ai-lab/              阶段 1 FastAPI 学习代码
 app-lab/             阶段 2 项目实战代码
 agent-lab/           阶段 3 Agent 开发代码
-companion-lab/       配套知识代码
-misc-lab/            配套知识代码
+companion-lab/       配套知识代码（16 节）
 evaluation/          固定评估任务与问题集
 docs/knowledge/      默认本地 Markdown 语料
 tests/               离线 pytest 套件（1212 个测试）
@@ -239,7 +237,7 @@ docs/architecture.md       架构、请求流与信任边界
 docs/demo.md               3–5 分钟演示脚本
 docs/workbench/            结构化进度数据、静态页面、样式与筛选脚本
 .github/workflows/pages.yml  Pages 测试、构建、校验与部署
-python-lab/ ai-lab/ app-lab/ agent-lab/ companion-lab/ misc-lab/  各组自学示例，不属于应用实现
+python-lab/ ai-lab/ app-lab/ agent-lab/ companion-lab/  各组自学示例，不属于应用实现
 Dockerfile                 非 root 生产容器镜像
 compose.yaml               本地安全绑定、健康检查与持久化卷
 ```
