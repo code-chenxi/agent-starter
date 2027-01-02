@@ -2,16 +2,16 @@
 
 All of Stage 1 is in this one plan; study in the order below: the three prerequisite articles → features and basic concepts → Tutorial - User Guide → Advanced User Guide → CLI / editor / AI development → deployment → recipes. Tick items off based on passing a self-test, in the workbench/mind map. Verify against the official FastAPI website https://fastapi.tiangolo.com; each article notes its corresponding official link. Example code is in `ai-lab/` at the repository root (the tutorial / advanced / deploy / howto groups correspond to the groups below), one directory per section with entry point `main.py`, numbered to match the documents.
 
-## 0. The Three Prerequisite Articles (companion knowledge miscellany, read first)
+## 0. The Three Prerequisite Articles (Companion Knowledge, read first)
 
 Stage 1 makes heavy use of decorators, Pydantic models, and async, so fill in these three articles before formally starting; read them, then move on, and look back at the relevant article when you hit unfamiliar syntax.
 
 <details class="fold-list" open>
 <summary>Checklist for this group (3 items)</summary>
 
-- [02 How Decorators Work](../misc/02-decorators.en.md): where the `@app.get` and `@field_validator` of routes and dependencies come from. Acceptance: be able to explain that a decorator is "receives a function, returns a new function" and `@` is just syntactic sugar.
-- [07 Pydantic Basics](../misc/07-pydantic.en.md): the validation mechanism of request/response models. Acceptance: be able to explain why `BaseModel` doesn't require writing validation code yourself.
-- [04 async/await and the Event Loop](../misc/04-async.en.md): `async def` routes and the concurrency model. Acceptance: be able to distinguish synchronous/asynchronous waiting and know that a coroutine object must be `await`ed to run.
+- [02 How Decorators Work](../stage4/02-decorators.en.md): where the `@app.get` and `@field_validator` of routes and dependencies come from. Acceptance: be able to explain that a decorator is "receives a function, returns a new function" and `@` is just syntactic sugar.
+- [05 Pydantic Basics](../stage4/05-pydantic.en.md): the validation mechanism of request/response models. Acceptance: be able to explain why `BaseModel` doesn't require writing validation code yourself.
+- [04 async/await and the Event Loop](../stage4/04-async.en.md): `async def` routes and the concurrency model. Acceptance: be able to distinguish synchronous/asynchronous waiting and know that a coroutine object must be `await`ed to run.
 
 </details>
 

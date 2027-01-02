@@ -1,27 +1,31 @@
 # Companion Knowledge
 
-All materials have been generated (2026-12-18). Study in checklist-number order; checking off is based on passing the self-test, ticked in the workbench / mind map. Each item has one learning document, at the same level as this learning plan and matching the example code by name and number; the example code is in `companion-lab/` at the repository root, matching by number.
+Topics outside the main track that help with FastAPI and Agent development: 16 lessons grouped by theme — Python basics, Web, Engineering, AI. Study in number order; checking off is based on passing the self-test, ticked in the workbench / mind map. Each item has one learning document, at the same level as this learning plan and matching the example code by name and number; the example code is in `companion-lab/` at the repository root, matching by number.
 
-Verification follows the official FastAPI website https://fastapi.tiangolo.com, and each lesson notes the corresponding official links.
+## Python basics
 
-- [01-pytest pytest](01-pytest.en.md)
-- [02-httpx httpx](02-httpx.en.md)
-- [03-sqlite SQLite and SQL Basics](03-sqlite.en.md)
-- [04-logging Logging](04-logging.en.md)
-- [05-docker Docker Basics](05-docker.en.md)
-- [06-llm-api LLM APIs](06-llm-api.en.md)
-- [07-agent-loop Agent Loop and Tool Registry](07-agent-loop.en.md)
-- [08-evaluation Evaluation Methods](08-evaluation.en.md)
+- [01-type-annotations Type Annotations](01-type-annotations.en.md)
+- [02-decorators How Decorators Work](02-decorators.en.md)
+- [03-context-managers Context Managers and with](03-context-managers.en.md)
+- [04-async async/await and the Event Loop](04-async.en.md)
+- [05-pydantic Pydantic Basics](05-pydantic.en.md)
 
-## Miscellaneous
+## Web
 
-Topics not covered by the official Python tutorial but useful for learning FastAPI; companion code is in `misc-lab/` at the repository root.
+- [06-http The HTTP Protocol](06-http.en.md)
+- [07-rest REST API Design Concepts](07-rest.en.md)
+- [08-httpx The httpx Client](08-httpx.en.md)
 
-- [01 Type Annotations](../misc/01-type-annotations.en.md)
-- [02 How Decorators Work](../misc/02-decorators.en.md)
-- [03 Context Managers](../misc/03-context-managers.en.md)
-- [04 async/await and the Event Loop](../misc/04-async.en.md)
-- [05 The HTTP Protocol](../misc/05-http.en.md)
-- [06 REST API Design Concepts](../misc/06-rest.en.md)
-- [07 Pydantic Basics](../misc/07-pydantic.en.md)
-- [08 Command Line and Git Basics](../misc/08-cli-git.en.md)
+## Engineering
+
+- [09-pytest pytest Testing](09-pytest.en.md)
+- [10-sqlite SQLite and SQL Basics](10-sqlite.en.md)
+- [11-logging Logging](11-logging.en.md)
+- [12-docker Docker Basics](12-docker.en.md)
+- [13-cli-git Command Line and Git Basics](13-cli-git.en.md)
+
+## AI
+
+- [14-llm-api LLM APIs](14-llm-api.en.md)
+- [15-agent-loop Agent Loop and Tool Registry](15-agent-loop.en.md)
+- [16-evaluation Evaluation Methods](16-evaluation.en.md)

@@ -1,6 +1,6 @@
 # 阶段 0 Python 学习：学习计划
 
-按 Python 官方教程 3.15 中文版 16 章顺序学，正文为官方原文（© Python Software Foundation，PSF 许可），官方入口 https://docs.python.org/zh-cn/3.15/tutorial/ 。配套代码在仓库根 `python-lab/`，每章一个 `main.py`，边读边跑。勾选在工作台/思维导图打勾，以每章验收过关为准。官方未覆盖的主题（类型注解、装饰器、async 等）在配套知识杂项，学完本阶段、进阶段 1 前补。
+按 Python 官方教程 3.15 中文版 16 章顺序学，正文为官方原文（© Python Software Foundation，PSF 许可），官方入口 https://docs.python.org/zh-cn/3.15/tutorial/ 。配套代码在仓库根 `python-lab/`，每章一个 `main.py`，边读边跑。勾选在工作台/思维导图打勾，以每章验收过关为准。官方未覆盖的主题（类型注解、装饰器、async 等）在配套知识里，学完本阶段、进阶段 1 前补。
 
 ## 1. 入门（第 1–3 章）
 

@@ -2,16 +2,16 @@
 
 阶段 1 全部内容都在这一份计划里，按下面顺序学：前置三篇 → 特性与基础概念 → 教程-用户指南 → 高级用户指南 → CLI / 编辑器 / AI 开发 → 部署 → 诀窍。勾选以自测过关为准、在工作台/思维导图打勾。查证以 FastAPI 官方网页 https://fastapi.tiangolo.com 为准，每篇注明对应官方链接；示例代码在仓库根 `ai-lab/`（tutorial / advanced / deploy / howto 四组与下面各组对应），每节一个目录、入口 `main.py`，与文档同编号对应。
 
-## 0. 前置三篇（配套知识杂项，先读）
+## 0. 前置三篇（配套知识，先读）
 
 阶段 1 大量用到装饰器、Pydantic 模型与 async，正式开始前先补这三篇，读完再往下，遇到不懂的语法回查对应篇。
 
 <details class="fold-list" open>
 <summary>本组清单（3 项）</summary>
 
-- [02 装饰器原理](../misc/02-decorators.md)：路由与依赖的 `@app.get`、`@field_validator` 从哪来。验收：能说清装饰器是「接收函数、返回新函数」，`@` 只是语法糖。
-- [07 Pydantic 基础](../misc/07-pydantic.md)：请求/响应模型的校验机制。验收：能解释 `BaseModel` 为什么不用自己写校验代码。
-- [04 async/await 与事件循环](../misc/04-async.md)：`async def` 路由与并发模型。验收：能区分同步/异步等待，知道协程对象要 `await` 才执行。
+- [02 装饰器原理](../stage4/02-decorators.md)：路由与依赖的 `@app.get`、`@field_validator` 从哪来。验收：能说清装饰器是「接收函数、返回新函数」，`@` 只是语法糖。
+- [05 Pydantic 基础](../stage4/05-pydantic.md)：请求/响应模型的校验机制。验收：能解释 `BaseModel` 为什么不用自己写校验代码。
+- [04 async/await 与事件循环](../stage4/04-async.md)：`async def` 路由与并发模型。验收：能区分同步/异步等待，知道协程对象要 `await` 才执行。
 
 </details>
 

@@ -86,7 +86,7 @@
         /阶段 4 前端开发/.test(String(entry.p))) {
       return "frontend";
     }
-    if (/misc/.test(String(entry.u)) || /附录 · 杂项|misc-lab/.test(String(entry.p))) {
+    if (/stages\/stage4\/|code\/stage4\//.test(String(entry.u)) || /配套知识|companion-lab/.test(String(entry.p))) {
       return "4";
     }
     if (/howto/.test(String(entry.u)) || /如何操作/.test(String(entry.p))) {

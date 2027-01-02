@@ -46,11 +46,10 @@ repository are linked from the homepage.
   all 168 examples in a Jupyter-Notebook layout: collapsible file list,
   highlighted `In [n]` code cells with green run buttons, separate `Out[n]`
   output cells, run-all, and jumps to the companion documents.
-  Six file-list groups: Stage 0 Python (`python-lab/`, 16), Stage 1
+  Five file-list groups: Stage 0 Python (`python-lab/`, 16), Stage 1
   FastAPI (`ai-lab/`, 110 with Tutorial/Advanced/Deployment/How-To
   subgroups), Stage 2 App Development (`app-lab/`, 12), Stage 3 Agent
-  Development (`agent-lab/`, 14), Companion topics (`companion-lab/`, 8),
-  and Appendix · Misc (`misc-lab/`, 8),
+  Development (`agent-lab/`, 14), and Companion topics (`companion-lab/`, 16),
   with Chinese document titles in the file list.
 - **[Index](https://code-chenxi.github.io/agent-starter/search/)** — full
   search as an admin-style table (title / type tag / stage / required /
@@ -78,13 +77,12 @@ a learning document and a runnable example (materials are in Chinese).
 | Stage 2 App Development | Project structure & config, database & ORM, auth & permissions, API testing, cache & background tasks, logging, errors & deployment, Alembic migrations, pagination/filtering/sorting, file upload & object storage, WebSocket, rate limiting & idempotency, API versioning & error codes | 12 | 12 | — |
 | Stage 3 Agent Development | LLM API, tool calling & Agent loop, SSE, conversation persistence, RAG, MCP, reliability & evaluation, context compression, memory layers, parallel tools, approval resume, cost budgets, prompt-injection security, tracing | 14 | 14 | — |
 | Stage 4 Frontend | React + TypeScript, Vite, SSE chat UI | 6 | 0 | — |
-| Companion | pytest, httpx, SQLite, logging, Docker, LLM, Agent Loop, evaluation | 8 | 8 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
-| Appendix · Misc | Type hints, decorators, async, HTTP, REST, Pydantic, CLI & Git | 8 | 8 | — |
+| Companion topics | Type hints, decorators, context managers, async, Pydantic, HTTP, REST, httpx, pytest, SQLite, logging, Docker, CLI & Git, LLM, Agent Loop, evaluation | 16 | 16 | [stage4-v1.0.0](https://github.com/code-chenxi/agent-starter/releases/tag/stage4-v1.0.0) |
 
 Materials live in `docs/learning/stages/` (stage0, stage1, stage2,
-stage3, howto, app, agent, stage4, misc); example code lives per group in
+stage3, howto, app, agent, frontend, stage4); example code lives per group in
 `python-lab/`, `ai-lab/` (stage1, stage2, deploy, howto),
-`app-lab/`, `agent-lab/`, `companion-lab/`, and `misc-lab/` (one `main.py` per section),
+`app-lab/`, `agent-lab/`, and `companion-lab/` (one `main.py` per section),
 which is what the code playground reads. The project itself is released as
 [v0.16.0](https://github.com/code-chenxi/agent-starter/releases/tag/v0.16.0).
 
@@ -148,8 +146,7 @@ python-lab/          Stage 0 Python code
 ai-lab/              Stage 1 FastAPI code
 app-lab/             Stage 2 App Development code
 agent-lab/           Stage 3 Agent Development code
-companion-lab/       Companion topics code
-misc-lab/            Appendix · Misc code
+companion-lab/       Companion topics code (16 lessons)
 evaluation/          Fixed evaluation tasks and question sets
 docs/knowledge/      Default local Markdown corpus
 tests/               Offline pytest suite (1212 tests)
@@ -281,7 +278,7 @@ docs/architecture.md       Architecture, request flow, trust boundaries
 docs/demo.md               3-5 minute demo script
 docs/workbench/            Structured progress data, static pages, styles, filter scripts
 .github/workflows/pages.yml  Pages tests, build, validation, deployment
-python-lab/ ai-lab/ app-lab/ agent-lab/ companion-lab/ misc-lab/  Self-study examples only; not part of the application
+python-lab/ ai-lab/ app-lab/ agent-lab/ companion-lab/  Self-study examples only; not part of the application
 Dockerfile                 Non-root production container image
 compose.yaml               Local safe binding, health checks, persistent volume
 ```
